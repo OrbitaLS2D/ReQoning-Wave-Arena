@@ -82,20 +82,28 @@ Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an o
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux (and Windows via the Makefile's MinGW path). The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **0.3.3** (not yet tested in a running game). See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **0.3.3a** (not yet tested in a running game). See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+
+Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt).
 
 ## License
 
-Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e.
+Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e. The GPL text is `engine/COPYING.txt`; id Software's extra notices (zlib, University of California libc replacements, ADPCM) are in `engine/id-readme.txt`.
 
-Original RWA menu art is ours: the themed art in `assets/menu/` (buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The UIE art in `assets/menu/uie_art/` is HypoThermia's (see Credits). Other original assets will be listed here with their licenses when added. Community maps keep whatever license their authors set — we do not claim them.
+`CREDITS.txt`, `COPYING.txt`, `id-readme.txt`, and the bundled library licenses (libogg, libvorbis, libjpeg) also ship inside `baserwa/rwapak0.pk3` under `docs/`.
+
+Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in `assets/menu/` (buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The themed controls in `assets/menu/uie_art/` are part of that original art. Other original assets will be listed here with their licenses when added. Community maps keep whatever license their authors set — we do not claim them.
 
 ## Credits
 
+Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak0.pk3` as `docs/CREDITS.txt`).
+
 - id Software — Quake III Arena / Team Arena *source*
-- Eugene **ec-** — [Quake3e](https://github.com/ec-/Quake3e)
-- **Kr3m** — [missionpackplus](https://github.com/Kr3m/missionpackplus)
-- Menus (`gamecode/code/q3_ui`) derived from id Software's q3_ui and **UI Enhanced 1.0** — Ian Jefferies, HypoThermia, uie@planetquake.com. UIE menu art (`assets/menu/uie_art`, `assets/scripts/uie_icons.shader`) is HypoThermia's, from the UIE 1.2 release. RWA is not UI Enhanced and is not endorsed by its author.
+- Eugene **ec-** — [Quake3e](https://github.com/ec-/Quake3e), based on [ioquake3](https://github.com/ioquake/ioq3). Vulkan renderer based on [Quake-III-Arena-Kenny-Edition](https://github.com/kennyalive/Quake-III-Arena-Kenny-Edition); classic OpenGL renderer based on idq3 / ioquake3 / cnq3 / openarena.
+- **Kr3m** — [missionpackplus](https://github.com/Kr3m/missionpackplus) gamecode, and its assets ("Created and optimized by Kr3m"). missionpackplus was based on [foundation](https://github.com/RemyTek/foundation); special thanks there to Ensiform and wiz @q3retro.
+- Menus (`gamecode/code/q3_ui`) derived from id Software's q3_ui and **UI Enhanced 1.0** — Ian Jefferies, HypoThermia, uie@planetquake.com. `assets/scripts/uie_icons.shader` is HypoThermia's, from the UIE 1.2 release. The unused UIE 1.2 `.tga` art was removed; `assets/menu/uie_art/` now holds RWA redraws of those controls. RWA is not UI Enhanced and is not endorsed by its author.
+- Bundled libraries: libogg, libvorbis, libjpeg (license texts in `engine/code/` and in the pak under `docs/third-party/`).
+- Threewave — "ThreeWave level requirements" v1.2 (Casey, threewave 2001), kept in `docs/` for reference.
 - Map authors who released pk3s for Q3 / QL
 
 ## Disclaimer

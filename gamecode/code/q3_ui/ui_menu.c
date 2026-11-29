@@ -78,10 +78,6 @@ typedef struct {
 	menutext_s		name;
 	menutext_s		modeltype;
 
-#ifndef NO_UIE_MINILOGO
-	menubitmap_s	logo;
-#endif
-
 	modelAnim_t 	model;
 	char 			playername[MAX_NAME_LENGTH];
 
@@ -327,11 +323,9 @@ skipBanner:
 	}
 
 	if (uis.demoversion) {
-		UI_DrawString( 320, 420 - 2*SMALLCHAR_HEIGHT - 8, "Menus based on UI Enhanced "UIE_VERSION" by Ian Jefferies (HypoThermia)", UI_CENTER|UI_SMALLFONT, color );
 		UI_DrawProportionalString( 320, 420 - SMALLCHAR_HEIGHT - 4, "DEMO      FOR MATURE AUDIENCES      DEMO", UI_CENTER|UI_SMALLFONT, color );
 		UI_DrawString( 320, 420, "Quake III Arena(c) 1999-2000, Id Software, Inc.  All Rights Reserved", UI_CENTER|UI_SMALLFONT, color );
 	} else {
-		UI_DrawString( 320, 450 - SMALLCHAR_HEIGHT - 4, "Menus based on UI Enhanced "UIE_VERSION" by Ian Jefferies (HypoThermia)", UI_CENTER|UI_SMALLFONT, color );
 		UI_DrawString( 320, 450, "Quake III Arena(c) 1999-2000, Id Software, Inc.  All Rights Reserved", UI_CENTER|UI_SMALLFONT, color );
 	}
 }
@@ -503,19 +497,6 @@ void UI_MainMenu( void ) {
 	s_main.model.bitmap.width	            = PLAYERMODEL_WIDTH;
 	s_main.model.bitmap.height            = PLAYERMODEL_HEIGHT;
 
-#ifndef NO_UIE_MINILOGO
-	s_main.logo.generic.type			= MTYPE_BITMAP;
-	s_main.logo.generic.flags		= QMF_INACTIVE|QMF_HIGHLIGHT;
-	s_main.logo.generic.x			= UIE_LOGO_X;
-	s_main.logo.generic.y			= UIE_LOGO_Y;
-	s_main.logo.width				= 64;
-	s_main.logo.height				= 16;
-	s_main.logo.focuspic 			= UIE_LOGO_NAME;
-	s_main.logo.focuscolor 			= color_translucent;
-
-	Menu_AddItem( &s_main.menu,	&s_main.logo);
-#endif
-
 	Menu_AddItem( &s_main.menu,	&s_main.singleplayer );
 	Menu_AddItem( &s_main.menu,	&s_main.skirmish );
 	Menu_AddItem( &s_main.menu,	&s_main.multiplayer );
@@ -526,7 +507,6 @@ void UI_MainMenu( void ) {
 	Menu_AddItem( &s_main.menu,	&s_main.name );
 	Menu_AddItem( &s_main.menu,	&s_main.modeltype );
 	Menu_AddItem( &s_main.menu,	&s_main.model.bitmap);
-
 	// prepare the player model
 	UIE_PlayerInfo_InitModel(&s_main.model);
 

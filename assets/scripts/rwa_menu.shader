@@ -1456,14 +1456,3 @@ menu/uie_art/vote_1
 	}
 }
 
-ui/assets/3_cursor3
-{
-	nopicmip
-	nomipmaps
-	{
-		clampmap ui/assets/3_cursor3.tga
-		blendFunc blend
-		rgbGen vertex
-		alphaGen vertex
-	}
-}

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.3a — 2026-11-29
+
+Engine and gamecode both report **RWA 0.3.3a**. Docs and assets cleanup. Menu cursor is unchanged from 0.3.3. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).
+
+### Docs and assets
+- One `assets/` folder. The missionpackplus files that lived in `gamecode/assets` moved into it. `make pak` copies only `assets/`.
+- New root `docs/`: `CREDITS.txt`, `BUILD.md` (Linux, MinGW, MSYS2, MSVC; no macOS or OpenGL2), cvar notes (`docs/cvars/`), the `sv_filter` format (`filter.txt`), and the Threewave level-requirements PDF. The PDF, build guide, and cvar notes stay in the repo only.
+- `make pak` also packs `docs/CREDITS.txt`, the GPL `COPYING.txt`, `id-readme.txt`, and the libogg, libvorbis, and libjpeg license texts under `docs/` / `docs/third-party/`. `make install` copies `CREDITS.txt` next to the game.
+- Removed the upstream Quake3e and missionpackplus READMEs, the rest of `engine/docs`, the Quake3e GitHub workflow, `gamecode/MAPS.md`, the 195 `example-maps` `.ent` files, both old id SDK license copies, the Visual Studio `.user` files, and the unused edawn `gamecode/build/linux/Makefile`.
+- GPL `COPYING.txt` and `id-readme.txt` stay in `engine/`. Library licenses stay in `engine/code/`. `docs/cvars/server.txt` notes that its gametype list is the old Missionpack+ 0–4 set. `docs/filter.txt` notes the server loads `filter.txt` from the game folder, not this repo copy.
+
+### Menus
+- Removed the unused UI Enhanced 1.2 `.tga` art (50 files) and the unused `ui/assets/3_cursor3.tga` plus its `rwa_menu.shader` stanza. The 36 themed controls in `assets/menu/uie_art/` stay. `uie_creditdisc` was removed from `uie_icons.shader` with `disc.tga`.
+- Corner UIE logo removed from the main, map, map-select, and player-model menus. No replacement mark.
+- UIE credit line removed from the main menu. Id Software line kept (and the DEMO line in the demo branch). Credits screen, README, `CREDITS.txt`, and INSTALL still credit UI Enhanced 1.0 by Ian Jefferies / HypoThermia.
+- Menu cursor remains the 0.3.3 original arrow (`menu/art/3_cursor2`).
+
 ## 0.3.3 — 2026-11-29
 
 Engine and gamecode both report **RWA 0.3.3**. Renderer purge, menu theme, connect/loading screens, controller, default binds, and id pak join check. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).

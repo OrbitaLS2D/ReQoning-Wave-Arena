@@ -384,16 +384,3 @@ uie_icons/noammo
 	}
 }
 
-
-
-uie_creditdisc
-{
-	nopicmip
-	{
-		map menu/uie_art/disc.tga
-		blendFunc blend
-		rgbgen vertex
-	}
-}
-
-

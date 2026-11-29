@@ -146,10 +146,6 @@ typedef struct mapselect_s {
 
 	menulist_s maplist;
 
-#ifndef NO_UIE_MINILOGO_SKIRMISH
-	menubitmap_s	logo;
-#endif
-
 	int gametype;	// GT_* format
 	int nummaps;
 	int maxpages;
@@ -1764,17 +1760,6 @@ static void MapSelect_MenuInit(int gametype, int index, const char* mapname)
 	s_mapselect.multisel.curvalue = (int)Com_Clamp(0,1, trap_Cvar_VariableValue("uie_map_multisel"));
 	s_mapselect.listview.curvalue = (int)Com_Clamp(0,1, trap_Cvar_VariableValue("uie_map_list"));
 
-#ifndef NO_UIE_MINILOGO_SKIRMISH
-	s_mapselect.logo.generic.type			= MTYPE_BITMAP;
-	s_mapselect.logo.generic.flags		= QMF_INACTIVE|QMF_HIGHLIGHT;
-	s_mapselect.logo.generic.x			= UIE_LOGO_X;
-	s_mapselect.logo.generic.y			= UIE_LOGO_Y;
-	s_mapselect.logo.width				= 64;
-	s_mapselect.logo.height				= 16;
-	s_mapselect.logo.focuspic 			= UIE_LOGO_NAME;
-	s_mapselect.logo.focuscolor 			= color_translucent;
-#endif
-
 	// register for display
 	Menu_AddItem( &s_mapselect.menu, &s_mapselect.banner);
 	Menu_AddItem( &s_mapselect.menu, &s_mapselect.arrows);
@@ -1807,11 +1792,6 @@ static void MapSelect_MenuInit(int gametype, int index, const char* mapname)
 
 	MapSelect_SetNewMapPage();
 	MapSelect_SetMapTypeIcons();
-
-#ifndef NO_UIE_MINILOGO_SKIRMISH
-	if (random() < 0.1)
-		Menu_AddItem( &s_mapselect.menu, &s_mapselect.logo);
-#endif
 
 	UI_PushMenu( &s_mapselect.menu );
 }

@@ -187,10 +187,6 @@ typedef struct
 	menulist_s			teamModel;
 	menulist_s			animsfx;
 
-#ifndef NO_UIE_MINILOGO_PLAYERMODEL
-	menubitmap_s logo;
-#endif
-
 /*	menuradiobutton_s	forceHeadMatch;
 	menulist_s			modelChange;
 	menulist_s			teamModel;
@@ -1908,17 +1904,6 @@ static void PlayerModel_MenuInit( void )
 	PlayerModel_InitLargeSpinControl( &s_playermodel.modelChange);
 
 
-#ifndef NO_UIE_MINILOGO_PLAYERMODEL
-	s_playermodel.logo.generic.type			= MTYPE_BITMAP;
-	s_playermodel.logo.generic.flags		= QMF_INACTIVE|QMF_HIGHLIGHT;
-	s_playermodel.logo.generic.x			= UIE_LOGO_X;
-	s_playermodel.logo.generic.y			= UIE_LOGO_Y;
-	s_playermodel.logo.width				= 64;
-	s_playermodel.logo.height				= 16;
-	s_playermodel.logo.focuspic 			= UIE_LOGO_NAME;
-	s_playermodel.logo.focuscolor 			= color_translucent;
-#endif
-
 	if (NUMANIM_CONTROLS < num_animControls) {
 		trap_Print("Animation menu: not enough controls\n");
 		num_animControls = NUMANIM_CONTROLS;
@@ -1978,11 +1963,6 @@ static void PlayerModel_MenuInit( void )
 	{
 		Menu_AddItem( &s_playermodel.menu,	&s_playermodel.animation[i] );
 	}
-
-#ifndef NO_UIE_MINILOGO_PLAYERMODEL
-	if (random() < 0.1)
-		Menu_AddItem( &s_playermodel.menu, &s_playermodel.logo);
-#endif
 
 	// set initial states
 	UIE_PlayerInfo_InitModel(&s_playermodel.model);

@@ -14,6 +14,18 @@ PK3         := build/rwapak0.pk3
 
 BINS := reqwa.x64 reqwa.ded.x64 reqwa_opengl_$(ARCH).so reqwa_vulkan_$(ARCH).so
 
+# credit / license texts packed into rwapak0.pk3 under docs/ (copied from their
+# single source files at pak time, not duplicated in assets/)
+define STAGE_DOCS
+	@mkdir -p $(STAGE)/docs/third-party
+	@cp -a docs/CREDITS.txt $(STAGE)/docs/CREDITS.txt
+	@cp -a $(ENGINE)/COPYING.txt $(STAGE)/docs/COPYING.txt
+	@cp -a $(ENGINE)/id-readme.txt $(STAGE)/docs/id-readme.txt
+	@cp -a $(ENGINE)/code/libogg/COPYING $(STAGE)/docs/third-party/libogg-COPYING
+	@cp -a $(ENGINE)/code/libvorbis/COPYING $(STAGE)/docs/third-party/libvorbis-COPYING
+	@cp -a $(ENGINE)/code/libjpeg/README $(STAGE)/docs/third-party/libjpeg-README
+endef
+
 .PHONY: all engine gamecode pak menus dirs install clean help
 
 all: engine gamecode pak install
@@ -34,8 +46,8 @@ pak: $(PK3)
 $(PK3): gamecode
 	@rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/vm
-	@if [ -d gamecode/assets ]; then cp -a gamecode/assets/. $(STAGE)/; fi
-	@if [ -d assets ]; then cp -a assets/. $(STAGE)/; fi
+	@cp -a assets/. $(STAGE)/
+	$(STAGE_DOCS)
 	@cp -a $(QVMDIR)/vm/*.qvm $(STAGE)/vm/
 	@cp -a $(QVMDIR)/vm/*.jts $(STAGE)/vm/ 2>/dev/null || true
 	@rm -f $(PK3)
@@ -47,8 +59,8 @@ menus:
 	@test -f $(QVMDIR)/vm/ui.qvm || { echo "run: make gamecode   first"; exit 1; }
 	@rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/vm
-	@if [ -d gamecode/assets ]; then cp -a gamecode/assets/. $(STAGE)/; fi
-	@if [ -d assets ]; then cp -a assets/. $(STAGE)/; fi
+	@cp -a assets/. $(STAGE)/
+	$(STAGE_DOCS)
 	@cp -a $(QVMDIR)/vm/*.qvm $(STAGE)/vm/
 	@cp -a $(QVMDIR)/vm/*.jts $(STAGE)/vm/ 2>/dev/null || true
 	@rm -f $(PK3)
@@ -84,6 +96,7 @@ install-pak: dirs $(PK3)
 
 install-docs: dirs
 	@if [ -f INSTALL.txt ]; then cp -v INSTALL.txt $(PREFIX)/README.txt; else echo "NOTE: no INSTALL.txt"; fi
+	cp -v docs/CREDITS.txt $(PREFIX)/CREDITS.txt
 
 play.sh: dirs
 	@printf '%s\n' \

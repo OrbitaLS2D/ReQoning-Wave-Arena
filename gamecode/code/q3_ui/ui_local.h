@@ -81,17 +81,6 @@ typedef void (*voidfunc_f)(void);
 #define MAX_MAPS_LIST 512
 
 
-// logo art, all are 128x32 but they view very well at 64x16
-// define NO_UIE_MINILOGO to remove 
-#define UIE_LOGO_POWERED "menu/uie_art/uie_powered"
-#define UIE_LOGO_ASSISTED "menu/uie_art/uie_assisted"
-#define UIE_LOGO_INCLUDE "menu/uie_art/uie_include"
-#define UIE_LOGO_IMPROVED "menu/uie_art/uie_improved"
-#define UIE_LOGO_USING "menu/uie_art/uie_using"
-#define UIE_LOGO_NAME "menu/uie_art/uie_name"
-
-#define UIE_LOGO_X 570
-#define UIE_LOGO_Y 400
 
 
 //

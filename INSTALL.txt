@@ -146,8 +146,10 @@ Credits
 Engine: Quake3e
 Gamecode: missionpackplus
 Menus: id Software q3_ui + UI Enhanced 1.0 - Ian Jefferies, HypoThermia, uie@planetquake.com
-      (menu art from the UI Enhanced 1.2 release; RWA is not UI Enhanced)
+      (RWA is not UI Enhanced; unused UIE 1.2 .tga art was removed)
 Original games: id Software — Quake III Arena / Team Arena
+Full list: CREDITS.txt next to the game, and inside baserwa/rwapak0.pk3 as
+docs/CREDITS.txt.
 
 Settings are saved to baserwa/rwaconfig.cfg (server: rwaconfig_server.cfg).
 Do not copy q3config.cfg from Quake 3 into idassets. Paks only.

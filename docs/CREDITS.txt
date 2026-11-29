@@ -1,0 +1,132 @@
+ReQoning Wave Arena - Credits
+=============================
+
+This file also ships inside baserwa/rwapak0.pk3 as docs/CREDITS.txt.
+
+
+License
+-------
+Engine and gamecode: GNU General Public License v2.
+
+  COPYING.txt     the GPL v2 text           (source: engine/COPYING.txt)
+  id-readme.txt   id Software source notes  (source: engine/id-readme.txt)
+
+Both are in this folder in the pak (docs/), and in engine/ in the source.
+
+
+id Software
+-----------
+Quake III Arena / Team Arena source code.
+
+id-readme.txt has the GPL source release notice and lists the parts of the
+source that are not covered by the GPL:
+  - zip file IO using portions of zlib (Gilles Vollant; zlib by
+    Jean-loup Gailly and Mark Adler)
+  - libc replacements, Copyright The Regents of the University of California
+  - ADPCM code, Copyright Stichting Mathematisch Centrum (CWI), Amsterdam
+
+
+Engine: Quake3e
+---------------
+Eugene "ec-" - Quake3e
+  https://github.com/ec-/Quake3e
+  (changelog and history are upstream; RWA no longer carries a copy)
+
+Quake3e is based on the last non-SDL source dump of ioquake3:
+  https://github.com/ioquake/ioq3
+
+Vulkan renderer: based on Quake-III-Arena-Kenny-Edition
+  https://github.com/kennyalive/Quake-III-Arena-Kenny-Edition
+
+Classic OpenGL renderer: based on the classic OpenGL renderers from
+idq3 / ioquake3 / cnq3 / openarena
+  https://github.com/id-Software/Quake-III-Arena
+  https://github.com/ioquake/ioq3
+  https://bitbucket.org/CPMADevs/cnq3
+  https://github.com/OpenArena/engine
+
+
+Gamecode: missionpackplus
+-------------------------
+Kr3m - missionpackplus
+  https://github.com/Kr3m/missionpackplus
+
+Gamecode assets from missionpackplus (icons, fullbright / pm player skins,
+extra models, shaders, hitsounds, and the rest of the missionpackplus asset
+set, now under assets/ in the source): "Created and optimized by Kr3m".
+
+missionpackplus was based on foundation, a mod to build mods on:
+  https://github.com/RemyTek/foundation
+
+Special thanks recorded in missionpackplus: Ensiform; wiz @q3retro.
+
+
+Menus: q3_ui + UI Enhanced
+--------------------------
+Menus are id Software's q3_ui plus UI Enhanced 1.0.
+
+  Ian Jefferies - HypoThermia ( uie@planetquake.com )
+  http://www.planetquake.com/uie
+
+UI Enhanced terms, from the source header (in short):
+  1) credit is given where users of the mod can read it;
+  2) no one may misrepresent who made the alterations, and the UI Enhanced
+     copyright owner does not permit releasing software under the
+     UI Enhanced name.
+
+assets/scripts/uie_icons.shader is HypoThermia's, from the UI Enhanced
+1.2 release. The unused UIE 1.2 .tga art was removed. assets/menu/uie_art/
+now holds RWA redraws of those controls (see RWA original art).
+
+RWA is not UI Enhanced and is not endorsed by its author.
+
+
+RWA original art
+----------------
+Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in assets/menu/ (buttons,
+frames, tabs, medals, cursor, unknownmap, rwa_loadback, the connecting-screen
+shot rwa_connectshot), the themed controls in assets/menu/uie_art/, and
+assets/ui/assets/rwa_menuback.jpg.
+
+The menu prop font atlases (assets/menu/art/font1_prop*.png, font2_prop.png)
+are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font
+License 1.1). No font file (.ttf) is shipped.
+
+
+Bundled libraries
+-----------------
+libogg, libvorbis, and libjpeg are bundled with the engine source. Their
+license / readme texts are in docs/third-party/ in the pak:
+
+  third-party/libogg-COPYING      (source: engine/code/libogg/COPYING)
+  third-party/libvorbis-COPYING   (source: engine/code/libvorbis/COPYING)
+  third-party/libjpeg-README      (source: engine/code/libjpeg/README)
+
+
+Threewave
+---------
+RWA is an homage to Quake III Arena, Team Arena, Rocket Arena, OSP, and
+Threewave.
+
+The source repository keeps docs/Threewave-Level-Requirements.pdf, a copy of
+"ThreeWave level requirements" (Cross platform compatibility - Q3CTF - CCTF -
+TA gametypes), Version 1.2, Oct 4, 2001. Author: Casey. Copyright threewave
+2001. Thanks listed in the document: Paul Jaquays, Johnny Law, Mr. Elusive,
+Ark, and Robert Duffy. Kr3m used it for a Team Arena map-support audit in
+missionpackplus. RWA does not claim to implement that spec.
+
+
+Maps
+----
+Map authors who released pk3s for Quake III / Quake Live. Community maps keep
+whatever license their authors set; we do not claim them.
+
+
+Disclaimer
+----------
+This project is not affiliated with, endorsed by, or sponsored by id Software,
+ZeniMax, Bethesda, Microsoft, or Quake Live.
+
+Quake(R), Quake III Arena, and Team Arena are trademarks of id Software LLC.
+Rocket Arena, OSP, and Threewave are the work of their original authors.
+RWA is an independent homage built from GPL source.
