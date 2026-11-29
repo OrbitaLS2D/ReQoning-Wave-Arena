@@ -290,12 +290,16 @@ PROTOCOL
 ==============================================================
 */
 
+// legacy id protocol (no UDP spoofing checksum); kept only so that
+// .dm_66/.dm_67/.dm_68 demo playback uses the legacy netchan
 #define	OLD_PROTOCOL_VERSION	68
-// new protocol with UDP spoofing protection:
-#define	NEW_PROTOCOL_VERSION	71
 // 1.31 - 67
+// RWA: 75 is ReQoning Wave Arena's own network protocol. It always uses the
+// netchan with UDP spoofing protection (checksum); live client/server
+// connections never fall back to the legacy 68 netchan.
+#define	NEW_PROTOCOL_VERSION	75
 
-#define DEFAULT_PROTOCOL_VERSION	OLD_PROTOCOL_VERSION
+#define DEFAULT_PROTOCOL_VERSION	NEW_PROTOCOL_VERSION
 
 
 // maintain a list of compatible protocols for demo playing
@@ -945,10 +949,6 @@ MISC
 ==============================================================
 */
 
-// centralizing the declarations for cl_cdkey
-// https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=470
-extern char cl_cdkey[34];
-
 // customizable client window title
 extern char cl_title[ MAX_CVAR_VALUE_STRING ];
 
@@ -1009,7 +1009,6 @@ char		*Com_MD5Buf( const char *data, int length, const char *data2, int length2 
 void		Com_MD5Init( void );
 int			Com_MD5Addr( const netadr_t *addr, int timestamp );
 
-qboolean	Com_CDKeyValidate( const char *key, const char *checksum );
 qboolean	Com_EarlyParseCmdLine( char *commandLine, char *con_title, int title_size, int *vid_xpos, int *vid_ypos );
 int			Com_Split( char *in, char **out, int outsz, int delim );
 
@@ -1262,7 +1261,6 @@ void SV_RemoveDedicatedCommands( void );
 // UI interface
 //
 qboolean UI_GameCommand( void );
-qboolean UI_usesUniqueCDKey(void);
 
 /*
 ==============================================================

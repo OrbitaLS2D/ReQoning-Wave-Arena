@@ -2,7 +2,7 @@
 
 | Path | What it is |
 |---|---|
-| [`BUILD.md`](BUILD.md) | How to build RWA (Linux, Windows MinGW / MSYS2 / MSVC) from the repository root |
+| [`BUILD.md`](BUILD.md) | How to build RWA (Linux, Windows MinGW / MSYS2) from the repository root |
 | [`CREDITS.txt`](CREDITS.txt) | Full credits and license pointers |
 | [`cvars/client.txt`](cvars/client.txt) | Client cvars and commands (carried over from the gamecode docs) |
 | [`cvars/server.txt`](cvars/server.txt) | Server cvars and commands (carried over from the gamecode docs) |

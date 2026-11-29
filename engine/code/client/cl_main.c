@@ -257,13 +257,11 @@ void CL_StopRecord_f( void ) {
 		clc.recordfile = FS_INVALID_HANDLE;
 
 		// select proper extension
-		if ( clc.dm68compat || clc.demoplaying ) {
+		// RWA: live recordings always use our protocol (.dm_75); only a
+		// re-recording of a legacy (66/67/68) demo playback keeps .dm_68
+		if ( clc.demoplaying && clc.compat ) {
 			protocol = OLD_PROTOCOL_VERSION;
 		} else {
-			protocol = NEW_PROTOCOL_VERSION;
-		}
-
-		if ( com_protocol->integer != DEFAULT_PROTOCOL_VERSION ) {
 			protocol = com_protocol->integer;
 		}
 
@@ -588,15 +586,14 @@ static void CL_Record_f( void ) {
 		Q_strncpyz( demoName, Cmd_Argv( 1 ), sizeof( demoName ) );
 		ext = COM_GetExtension( demoName );
 		if ( *ext ) {
-			// strip demo extension
-			sprintf( demoExt, "%s%d", DEMOEXT, OLD_PROTOCOL_VERSION );
-			if ( Q_stricmp( ext, demoExt ) == 0 ) {
-				*(strrchr( demoName, '.' )) = '\0';
-			} else {
-				// check both protocols
-				sprintf( demoExt, "%s%d", DEMOEXT, NEW_PROTOCOL_VERSION );
+			// strip demo extension (dm_68, dm_71, dm_75 or current protocol)
+			const int stripProtocols[] = { OLD_PROTOCOL_VERSION, 71, NEW_PROTOCOL_VERSION, com_protocol->integer };
+			int n;
+			for ( n = 0; n < (int)ARRAY_LEN( stripProtocols ); n++ ) {
+				sprintf( demoExt, "%s%d", DEMOEXT, stripProtocols[ n ] );
 				if ( Q_stricmp( ext, demoExt ) == 0 ) {
 					*(strrchr( demoName, '.' )) = '\0';
+					break;
 				}
 			}
 		}
@@ -641,7 +638,8 @@ static void CL_Record_f( void ) {
 	// don't start saving messages until a non-delta compressed message is received
 	clc.demowaiting = qtrue;
 
-	// we will rename record to dm_68 or dm_71 depending from this flag
+	// RWA: no longer selects the extension; live recordings are named
+	// .dm_<protocol> (.dm_75), see CL_StopRecord_f
 	clc.dm68compat = qtrue;
 
 	// write out the gamestate message
@@ -1135,7 +1133,7 @@ void CL_ClearState( void ) {
 ====================
 CL_UpdateGUID
 
-update cl_guid using QKEY_FILE and optional prefix
+update cl_guid using QKEY_FILE (rwakey) and optional prefix
 ====================
 */
 static void CL_UpdateGUID( const char *prefix, int prefix_len )
@@ -1153,7 +1151,7 @@ static void CL_UpdateGUID( const char *prefix, int prefix_len )
 		Cvar_Set( "cl_guid", Com_MD5File( QKEY_FILE, QKEY_SIZE,
 			prefix, prefix_len ) );
 #else
-	Cvar_Set( "cl_guid", Com_MD5Buf( &cl_cdkey[0], sizeof(cl_cdkey), prefix, prefix_len));
+	Cvar_Set( "cl_guid", "" );
 #endif
 }
 
@@ -1378,91 +1376,6 @@ static void CL_RequestMotd( void ) {
 	NET_OutOfBandPrint( NS_CLIENT, &cls.updateServer, "getmotd \"%s\"\n", info );
 }
 #endif
-
-/*
-===================
-CL_RequestAuthorization
-
-Authorization server protocol
------------------------------
-
-All commands are text in Q3 out of band packets (leading 0xff 0xff 0xff 0xff).
-
-Whenever the client tries to get a challenge from the server it wants to
-connect to, it also blindly fires off a packet to the authorize server:
-
-getKeyAuthorize <challenge> <cdkey>
-
-cdkey may be "demo"
-
-
-#OLD The authorize server returns a:
-#OLD
-#OLD keyAthorize <challenge> <accept | deny>
-#OLD
-#OLD A client will be accepted if the cdkey is valid and it has not been used by any other IP
-#OLD address in the last 15 minutes.
-
-
-The server sends a:
-
-getIpAuthorize <challenge> <ip>
-
-The authorize server returns a:
-
-ipAuthorize <challenge> <accept | deny | demo | unknown >
-
-A client will be accepted if a valid cdkey was sent by that ip (only) in the last 15 minutes.
-If no response is received from the authorize server after two tries, the client will be let
-in anyway.
-===================
-*/
-#if 0 // RWA: no CD key, so never send one to id's (defunct) authorize server (was: #ifndef STANDALONE)
-static void CL_RequestAuthorization( void ) {
-	char	nums[64];
-	int		i, j, l;
-	cvar_t	*fs;
-
-	if ( !cls.authorizeServer.port ) {
-		Com_Printf( "Resolving %s\n", AUTHORIZE_SERVER_NAME );
-		if ( !NET_StringToAdr( AUTHORIZE_SERVER_NAME, &cls.authorizeServer, NA_IP ) ) {
-			Com_Printf( "Couldn't resolve address\n" );
-			return;
-		}
-
-		cls.authorizeServer.port = BigShort( PORT_AUTHORIZE );
-		Com_Printf( "%s resolved to %i.%i.%i.%i:%i\n", AUTHORIZE_SERVER_NAME,
-			cls.authorizeServer.ipv._4[0], cls.authorizeServer.ipv._4[1],
-			cls.authorizeServer.ipv._4[2], cls.authorizeServer.ipv._4[3],
-			BigShort( cls.authorizeServer.port ) );
-	}
-	if ( cls.authorizeServer.type == NA_BAD ) {
-		return;
-	}
-
-	// only grab the alphanumeric values from the cdkey, to avoid any dashes or spaces
-	j = 0;
-	l = strlen( cl_cdkey );
-	if ( l > 32 ) {
-		l = 32;
-	}
-	for ( i = 0 ; i < l ; i++ ) {
-		if ( ( cl_cdkey[i] >= '0' && cl_cdkey[i] <= '9' )
-				|| ( cl_cdkey[i] >= 'a' && cl_cdkey[i] <= 'z' )
-				|| ( cl_cdkey[i] >= 'A' && cl_cdkey[i] <= 'Z' )
-			 ) {
-			nums[j] = cl_cdkey[i];
-			j++;
-		}
-	}
-	nums[j] = 0;
-
-	fs = Cvar_Get( "cl_anonymous", "0", CVAR_INIT | CVAR_SYSTEMINFO );
-
-	NET_OutOfBandPrint(NS_CLIENT, &cls.authorizeServer, "getKeyAuthorize %i %s", fs->integer, nums );
-}
-#endif
-
 
 /*
 ======================================================================
@@ -2339,10 +2252,6 @@ static void CL_CheckForResend( void ) {
 	switch ( cls.state ) {
 	case CA_CONNECTING:
 		// requesting a challenge .. IPv6 users always get in as authorize server supports no ipv6.
-#if 0 // RWA: no CD key authorization request (was: #ifndef STANDALONE)
-		if (!Cvar_VariableIntegerValue("com_standalone") && clc.serverAddress.type == NA_IP && !Sys_IsLANAddress( &clc.serverAddress ) )
-			CL_RequestAuthorization();
-#endif
 		// The challenge request shall be followed by a client challenge so no malicious server can hijack this connection.
 		NET_OutOfBandPrint( NS_CLIENT, &clc.serverAddress, "getchallenge %d %s", clc.challenge, GAMENAME_FOR_MASTER );
 		break;
@@ -2367,13 +2276,9 @@ static void CL_CheckForResend( void ) {
 			notOverflowed = qtrue;
 		}
 
-		if ( com_protocol->integer != DEFAULT_PROTOCOL_VERSION ) {
-			notOverflowed &= Info_SetValueForKey_s( info, MAX_USERINFO_LENGTH, "protocol",
-				com_protocol->string );
-		} else {
-			notOverflowed &= Info_SetValueForKey_s( info, MAX_USERINFO_LENGTH, "protocol",
-				clc.compat ? XSTRING( OLD_PROTOCOL_VERSION ) : XSTRING( NEW_PROTOCOL_VERSION ) );
-		}
+		// RWA: always advertise our own protocol (75), never legacy 68
+		notOverflowed &= Info_SetValueForKey_s( info, MAX_USERINFO_LENGTH, "protocol",
+			va( "%i", com_protocol->integer ) );
 
 		notOverflowed &= Info_SetValueForKey_s( info, MAX_USERINFO_LENGTH, "qport",
 			va( "%i", port ) );
@@ -2694,47 +2599,36 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 		if ( *c != '\0' )
 			challenge = atoi( c );
 
-		clc.compat = qtrue;
-		s = Cmd_Argv( 3 ); // analyze server protocol version
-		if ( *s != '\0' ) {
-			int sv_proto = atoi( s );
-			if ( sv_proto > OLD_PROTOCOL_VERSION ) {
-				if ( sv_proto == NEW_PROTOCOL_VERSION || sv_proto == com_protocol->integer ) {
-					clc.compat = qfalse;
-				} else {
-					int cl_proto = com_protocol->integer;
-					if ( cl_proto == DEFAULT_PROTOCOL_VERSION ) {
-						// we support new protocol features by default
-						cl_proto = NEW_PROTOCOL_VERSION;
+		// RWA: live connections only use our own protocol (75) with the
+		// UDP spoofing checksum; there is no fallback to legacy protocol 68
+		{
+			int sv_proto = 0;
+			s = Cmd_Argv( 3 ); // analyze server protocol version
+			if ( *s != '\0' ) {
+				sv_proto = atoi( s );
+			}
+			if ( sv_proto != com_protocol->integer ) {
+				if ( NET_CompareAdr( from, &clc.serverAddress ) ) {
+					// legacy/foreign server: fail the connect instead of trying 68
+					if ( sv_proto > 0 ) {
+						Com_Error( ERR_DROP, "Server uses protocol version %d, "
+							"this client requires protocol %d.", sv_proto, com_protocol->integer );
+					} else {
+						Com_Error( ERR_DROP, "Server did not report a protocol version "
+							"(legacy server), this client requires protocol %d.", com_protocol->integer );
 					}
-					Com_Printf( S_COLOR_YELLOW "Warning: Server reports protocol version %d, "
-						"we have %d. Trying legacy protocol %d.\n",
-						sv_proto, cl_proto, OLD_PROTOCOL_VERSION );
 				}
+				Com_DPrintf( "Challenge response with protocol %d from unexpected source. Ignored.\n", sv_proto );
+				return qfalse;
 			}
 		}
 
-		if ( clc.compat )
+		clc.compat = qfalse;
+
+		if ( *c == '\0' || challenge != clc.challenge )
 		{
-			if ( !NET_CompareAdr( from, &clc.serverAddress ) )
-			{
-				// This challenge response is not coming from the expected address.
-				// Check whether we have a matching client challenge to prevent
-				// connection hi-jacking.
-				if ( *c == '\0' || challenge != clc.challenge )
-				{
-					Com_DPrintf( "Challenge response received from unexpected source. Ignored.\n" );
-					return qfalse;
-				}
-			}
-		}
-		else
-		{
-			if ( *c == '\0' || challenge != clc.challenge )
-			{
-				Com_Printf( "Bad challenge for challengeResponse. Ignored.\n" );
-				return qfalse;
-			}
+			Com_Printf( "Bad challenge for challengeResponse. Ignored.\n" );
+			return qfalse;
 		}
 
 		// start sending connect instead of challenge request packets
@@ -2780,26 +2674,22 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 				return qfalse;
 			}
 
-			if ( com_protocolCompat ) {
-				// enforce dm68-compatible stream for legacy/unknown servers
-				clc.compat = qtrue;
-			}
-
 			// second (optional) argument: actual protocol version used on server-side
+			// RWA: anything other than our protocol fails the connect; the
+			// legacy (no checksum) netchan is never used for live connections
 			c = Cmd_Argv( 2 );
 			if ( *c != '\0' ) {
 				int protocol = atoi( c );
-				if ( protocol > 0 ) {
-					if ( protocol <= OLD_PROTOCOL_VERSION ) {
-						clc.compat = qtrue;
-					} else {
-						clc.compat = qfalse;
-					}
+				if ( protocol > 0 && protocol != com_protocol->integer ) {
+					Com_Error( ERR_DROP, "Server uses protocol version %d, "
+						"this client requires protocol %d.", protocol, com_protocol->integer );
+					return qfalse;
 				}
 			}
 		}
 
-		Netchan_Setup( NS_CLIENT, &clc.netchan, from, Cvar_VariableIntegerValue( "net_qport" ), clc.challenge, clc.compat );
+		clc.compat = qfalse;
+		Netchan_Setup( NS_CLIENT, &clc.netchan, from, Cvar_VariableIntegerValue( "net_qport" ), clc.challenge, qfalse );
 
 		cls.state = CA_CONNECTED;
 		clc.lastPacketSentTime = cls.realtime - RETRANSMIT_TIMEOUT; // send first packet immediately
@@ -3747,7 +3637,7 @@ static void CL_CompleteVideoName(const char *args, int argNum )
 ===============
 CL_GenerateQKey
 
-test to see if a valid QKEY_FILE exists.  If one does not, try to generate
+test to see if a valid QKEY_FILE (rwakey) exists.  If one does not, try to generate
 it by filling it with 2048 bytes of random data.
 ===============
 */
@@ -3761,27 +3651,27 @@ static void CL_GenerateQKey(void)
 	len = FS_SV_FOpenFileRead( QKEY_FILE, &f );
 	FS_FCloseFile( f );
 	if( len == QKEY_SIZE ) {
-		Com_Printf( "QKEY found.\n" );
+		Com_Printf( "%s found.\n", QKEY_FILE );
 		return;
 	}
 	else {
 		if( len > 0 ) {
-			Com_Printf( "QKEY file size != %d, regenerating\n",
-				QKEY_SIZE );
+			Com_Printf( "%s file size != %d, regenerating\n",
+				QKEY_FILE, QKEY_SIZE );
 		}
 
-		Com_Printf( "QKEY building random string\n" );
+		Com_Printf( "%s building random string\n", QKEY_FILE );
 		Com_RandomBytes( buff, sizeof(buff) );
 
 		f = FS_SV_FOpenFileWrite( QKEY_FILE );
 		if( !f ) {
-			Com_Printf( "QKEY could not open %s for write\n",
+			Com_Printf( "could not open %s for write\n",
 				QKEY_FILE );
 			return;
 		}
 		FS_Write( buff, sizeof(buff), f );
 		FS_FCloseFile( f );
-		Com_Printf( "QKEY generated\n" );
+		Com_Printf( "%s generated\n", QKEY_FILE );
 	}
 }
 #endif
@@ -4315,7 +4205,8 @@ static void CL_ServerInfoPacket( const netadr_t *from, msg_t *msg ) {
 
 	// if this isn't the correct protocol version, ignore it
 	prot = atoi( Info_ValueForKey( infoString, "protocol" ) );
-	if ( prot != OLD_PROTOCOL_VERSION && prot != NEW_PROTOCOL_VERSION && prot != com_protocol->integer ) {
+	// RWA: only list servers speaking our protocol (75); 68/71 servers are not shown
+	if ( prot != com_protocol->integer ) {
 		Com_DPrintf( "Different protocol info packet: %s\n", infoString );
 		return;
 	}

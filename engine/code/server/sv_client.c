@@ -571,23 +571,21 @@ void SV_DirectConnect( const netadr_t *from ) {
 		sv_proto = NEW_PROTOCOL_VERSION;
 	}
 
-	if ( cl_proto <= OLD_PROTOCOL_VERSION )
-		compat = qtrue;
-	else
+	// RWA: only our own protocol is accepted; legacy 68 (no UDP spoofing
+	// checksum) and any other version is rejected
+	if ( cl_proto != sv_proto )
 	{
-		if ( cl_proto != sv_proto )
+		// avoid excessive outgoing traffic
+		if ( !SVC_RateLimit( &bucket, 10, 200 ) )
 		{
-			// avoid excessive outgoing traffic
-			if ( !SVC_RateLimit( &bucket, 10, 200 ) )
-			{
-				NET_OutOfBandPrint( NS_SERVER, from, "print\nServer uses protocol version %i "
-					"(yours is %i).\n", sv_proto, cl_proto );
-			}
-			Com_DPrintf( "    rejected connect from version %i\n", cl_proto );
-			return;
+			NET_OutOfBandPrint( NS_SERVER, from, "print\nServer uses protocol version %i "
+				"(yours is %i).\n", sv_proto, cl_proto );
 		}
-		compat = qfalse;
+		Com_DPrintf( "    rejected connect from version %i\n", cl_proto );
+		return;
 	}
+	// live connections always use the checksum netchan
+	compat = qfalse;
 
 	v = Info_ValueForKey( userinfo, "qport" );
 	if ( *v == '\0' )
@@ -602,14 +600,11 @@ void SV_DirectConnect( const netadr_t *from ) {
 
 	// if "client" is present in userinfo and it is a modern client
 	// then assume it can properly decode long strings and protocol extensions
-	if ( !compat && *Info_ValueForKey( userinfo, "client" ) != '\0' ) {
+	// RWA: com_protocolCompat no longer forces the legacy netchan
+	if ( *Info_ValueForKey( userinfo, "client" ) != '\0' ) {
 		longstr = qtrue;
 	} else {
 		longstr = qfalse;
-		if ( com_protocolCompat ) {
-			// enforce dm68-compatible stream for other clients
-			compat = qtrue;
-		}
 	}
 
 	// we don't need these keys after connection, release some space in userinfo

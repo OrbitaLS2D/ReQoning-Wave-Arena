@@ -61,15 +61,9 @@ Install the build dependencies from `MSYS2 MSYS`:
 
 Then, from `MSYS2 MINGW64` (or `MINGW32` for 32-bit), run `make -C engine` and copy the binaries from `engine/build/release-<platform>-<arch>/` into the game folder by hand.
 
-## Windows / MSVC
-
-Solution: `engine/code/win32/msvc2017/quake3e.sln` (Visual Studio 2017 or later). Both renderer projects (`renderer` and `renderervk`) are in the solution. Output goes to `engine/code/win32/msvc2017/output/`.
-
-The MSVC projects are still upstream Quake3e's: they produce `quake3e*.exe` names and link one renderer into the executable instead of building the `reqwa_*` renderer libraries. The shipping DLOPEN layout comes from the Makefile builds above.
-
 QVMs are platform-independent bytecode, so the `rwapak0.pk3` built on Linux (`make pak`) is the same one Windows uses. `gamecode/build/win32-qvm/compile.bat` also exists.
 
-The Windows MSVC and MinGW paths were not tested in this pass.
+There is no Visual Studio / MSVC project. The Windows MinGW and MSYS2 Makefile paths were not tested in this pass.
 
 ## Makefile options
 

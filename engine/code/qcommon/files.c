@@ -62,7 +62,7 @@ should still function correctly, but all file writes will fail (harmlessly).
 
 The "home path" is the path used for all write access. On win32 systems we have "base path"
 == "home path", but on *nix systems the base installation is usually read-only, and
-"home path" points to ~/.q3a or similar
+"home path" points to ~/RWA (RWA default) or similar
 
 The user can also install custom mods and content in "home path", so it should be searched
 along with "home path" and "cd path" for game content.
@@ -375,9 +375,6 @@ int	fs_lastPakIndex;
 #ifdef FS_MISSING
 static FILE*		missingFiles = NULL;
 #endif
-
-void Com_AppendCDKey( const char *filename );
-void Com_ReadCDKey( const char *filename );
 
 static int FS_GetModList( char *listbuf, int bufsize );
 static void FS_CheckIdPaks( void );
@@ -1697,13 +1694,6 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
 				}
 			}
 		}
-		return -1;
-	}
-
-	// make sure the q3key file is only readable by the quake3.exe at initialization
-	// any other time the key should only be accessed in memory using the provided functions
-	if ( com_fullyInitialized && strstr( filename, "q3key" ) ) {
-		*file = FS_INVALID_HANDLE;
 		return -1;
 	}
 
@@ -5073,11 +5063,6 @@ static void FS_Startup( void ) {
 	FS_LoadedPakPureChecksums();
 
 	end = Sys_Milliseconds();
-
-	Com_ReadCDKey( basegame );
-	if ( !FS_IsBaseGame( fs_gamedirvar->string ) ) {
-		Com_AppendCDKey( fs_gamedirvar->string );
-	}
 
 	// add our commands
 	Cmd_AddCommand( "path", FS_Path_f );

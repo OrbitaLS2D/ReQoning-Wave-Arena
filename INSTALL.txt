@@ -128,6 +128,10 @@ Linux
      cd ~/RWA
      ./reqwa.x64 +set fs_basepath "$HOME/RWA" +set fs_homepath "$HOME/RWA"
 
+   Without +set fs_homepath, the engine's default home on Linux is also ~/RWA.
+   The client writes a random "rwakey" file in the home folder on first launch;
+   it is hashed into cl_guid. On Windows it goes in the install folder.
+
 Windows
 -------
 1. Unpack the Windows build to a folder (example C:\RWA).
@@ -136,6 +140,9 @@ Windows
 4. Run reqwa.x64.exe
 
 Same folder names as Linux.
+
+RWA 0.3.3b clients and servers only connect to other 0.3.3b (network
+protocol 75). Older RWA, Quake 3, ioquake3, and Quake3e will not connect.
 
 Maps
 ----

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.3b — 2026-11-29
+
+Engine and gamecode both report **RWA 0.3.3b**. Own network protocol (75), random `rwakey` for `cl_guid`, `~/RWA` home folder on Linux, Visual Studio projects removed. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).
+
+### Protocol 75
+- Network protocol is 75 (was 68, with 71 as the checksum protocol). Client and server speak only 75. Protocol 68 connects are rejected. The UDP spoofing checksum is always used on live connections. The client no longer falls back to 68, and the server browser lists only protocol 75 servers. Older RWA, Quake 3, and ioquake3 / Quake3e builds cannot connect to an RWA 0.3.3b server, and RWA 0.3.3b cannot connect to theirs.
+- New recordings are `.dm_75`. Playback of `.dm_66`, `.dm_67`, `.dm_68`, and `.dm_71` is kept.
+- Dedicated servers still heartbeat `QuakeArena-1`, so they keep listing on the existing Quake 3 masters, under the protocol 75 query (`getservers 75`). `sv_master1-3` hosts and the IPv6 `getserversExt` game name `ReQoningWaveArena` are unchanged.
+
+### cl_guid / home folder
+- Client writes a 2048-byte random `rwakey` in the home folder on first launch (`~/RWA/rwakey` on Linux, the install folder on Windows) and hashes it into `cl_guid`. Random bytes come from the OS (`/dev/urandom` / `CryptGenRandom`). `cl_guid` comes only from `rwakey`.
+- The engine no longer reads or writes `q3key`, and the CD key code path is removed (no `cl_cdkey`, no CD key validation, no authorize-server request). The UI CD key syscalls stay at the same numbers: get returns an empty string, set is ignored, verify always passes.
+- Makefile and CMake client builds define `USE_MD5` and `USE_Q3KEY` so that path is compiled in.
+- Linux default home folder is `~/RWA` (was `~/.q3a`). Windows default remains the install folder. An existing `~/.q3a` config and the old `cl_guid` do not carry over; RWA starts with a fresh config and a new `rwakey` in `~/RWA`.
+
+### Build
+- Removed the Visual Studio project files (`engine/code/win32/msvc2005/`, `engine/code/win32/msvc2017/`, `gamecode/build/win32-msvc/`) and the MSVC section of `docs/BUILD.md`. Windows builds with the MinGW / MSYS2 engine Makefile. `gamecode/build/win32-qvm/` is kept.
+- `./reqwa.x64 --version` / `-v` (and the dedicated binary) print `Linux RWA 0.3.3b Full Executable` / `Linux RWA 0.3.3b Dedicated Server` plus the build date. That text is not shown on a normal launch. Windows has no matching `--version` print.
+
+### Menus
+- Internet server browser no longer shows "Visit www.quake3world.com - News, Community, Events, Files" in the status bar. That bar is blank, same as the other server lists.
+
 ## 0.3.3a — 2026-11-29
 
 Engine and gamecode both report **RWA 0.3.3a**. Docs and assets cleanup. Menu cursor is unchanged from 0.3.3. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).

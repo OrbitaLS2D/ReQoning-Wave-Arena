@@ -99,6 +99,9 @@ ELSE()
 	ADD_LIBRARY(client OBJECT ${CLIENT_SRCS} ${JPEG_SRCS})
 ENDIF()
 
+# RWA: random per-install rwakey is hashed into cl_guid instead of the CD key
+TARGET_COMPILE_DEFINITIONS(client PRIVATE USE_MD5 USE_Q3KEY)
+
 # renderers
 AUX_SOURCE_DIRECTORY(code/renderercommon RENDERER_COMMON_SRCS)
 AUX_SOURCE_DIRECTORY(code/renderer RENDERER_GL_SRCS)

@@ -291,6 +291,9 @@ endif
 
 BASE_CFLAGS =
 
+# RWA: random per-install rwakey (fs_homepath) is hashed into cl_guid instead of the CD key
+BASE_CFLAGS += -DUSE_MD5 -DUSE_Q3KEY
+
 ifeq ($(USE_SYSTEM_JPEG),1)
   BASE_CFLAGS += -DUSE_SYSTEM_JPEG
 endif

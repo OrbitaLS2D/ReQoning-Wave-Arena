@@ -397,7 +397,7 @@ const char *Sys_DefaultHomePath( void )
 	if ( (p = getenv("HOME")) != NULL ) 
 	{
 		Q_strncpyz( homePath, p, sizeof( homePath ) );
-		Q_strcat( homePath, sizeof( homePath ), "/.q3a" );
+		Q_strcat( homePath, sizeof( homePath ), "/RWA" );
 		if ( mkdir( homePath, 0750 ) ) 
 		{
 			if ( errno != EEXIST ) 

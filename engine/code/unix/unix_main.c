@@ -810,9 +810,9 @@ void Sys_PrintBinVersion( const char* name )
 
 	fprintf( stdout, "\n\n%s\n", sep );
 #ifdef DEDICATED
-	fprintf( stdout, "Linux Quake3 Dedicated Server [%s %s]\n", date, time );
+	fprintf( stdout, "Linux %s Dedicated Server [%s %s]\n", Q3_VERSION, date, time );
 #else
-	fprintf( stdout, "Linux Quake3 Full Executable  [%s %s]\n", date, time );
+	fprintf( stdout, "Linux %s Full Executable  [%s %s]\n", Q3_VERSION, date, time );
 #endif
 	fprintf( stdout, " local install: %s\n", name );
 	fprintf( stdout, "%s\n\n", sep );

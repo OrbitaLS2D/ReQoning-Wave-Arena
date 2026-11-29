@@ -35,8 +35,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "cl_curl.h"
 #endif
 
-// file full of random crap that gets used to create cl_guid
-#define QKEY_FILE "qkey"
+// file of random bytes, written to fs_homepath on first launch, that gets hashed into cl_guid
+#define QKEY_FILE "rwakey"
 #define QKEY_SIZE 2048
 
 #define	RECONNECT_TIMEOUT	3000	// time between packet retransmits at CA_CONNECTING / CA_CHALLENGING

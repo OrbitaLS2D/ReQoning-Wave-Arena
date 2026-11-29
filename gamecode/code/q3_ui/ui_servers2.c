@@ -111,8 +111,6 @@ static char* netnames[] = {
 	NULL
 };
 
-static char quake3worldMessage[] = "Visit www.quake3world.com - News, Community, Events, Files";
-
 const char* punkbuster_items[] = {
 	"Disabled",
 	"Enabled",
@@ -543,11 +541,7 @@ static void ArenaServers_UpdateMenu( void ) {
 			//g_arenaservers.punkbuster.generic.flags &= ~QMF_GRAYED;
 
 			// update status bar
-			if ( g_servertype == AS_GLOBAL ) {
-				g_arenaservers.statusbar.string = quake3worldMessage;
-			} else {
-				g_arenaservers.statusbar.string = "";
-			}
+			g_arenaservers.statusbar.string = "";
 		}
 	}
 	else {
@@ -574,11 +568,7 @@ static void ArenaServers_UpdateMenu( void ) {
 			}
 
 			// update status bar
-			if ( g_servertype == AS_GLOBAL ) {
-				g_arenaservers.statusbar.string = quake3worldMessage;
-			} else {
-				g_arenaservers.statusbar.string = "";
-			}
+			g_arenaservers.statusbar.string = "";
 
 			// end of refresh - set control state
 			g_arenaservers.master.generic.flags		&= ~QMF_GRAYED;
