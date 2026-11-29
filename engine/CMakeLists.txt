@@ -6,7 +6,7 @@ SET(CNAME "quake3e")
 SET(DNAME "quake3e.ded")
 
 SET(RENDERER_PREFIX ${CNAME})
-SET(RENDERER_DEFAULT opengl) # valid options: opengl, vulkan, opengl2
+SET(RENDERER_DEFAULT opengl) # valid options: opengl, vulkan
 
 OPTION(USE_SDL "" ON)
 OPTION(USE_CURL "" ON)
@@ -149,13 +149,6 @@ IF(UNIX)
 		ENDIF()
 	ENDIF()
 
-	IF(APPLE)
-		SET(EXE_TYPE MACOSX_BUNDLE)
-		list(APPEND Q3_SRCS code/unix/quake3_flat.icns)
-		set_source_files_properties(code/unix/quake3_flat.icns PROPERTIES
-			MACOSX_PACKAGE_LOCATION Resources)
-		SET(MACOSX_BUNDLE_ICON_FILE quake3_flat.icns)
-	ENDIF()
 ELSEIF(WIN32)
 	SET(EXE_TYPE WIN32)
 	IF(MSVC)

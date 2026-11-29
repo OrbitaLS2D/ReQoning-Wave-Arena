@@ -397,11 +397,7 @@ const char *Sys_DefaultHomePath( void )
 	if ( (p = getenv("HOME")) != NULL ) 
 	{
 		Q_strncpyz( homePath, p, sizeof( homePath ) );
-#ifdef MACOS_X
-		Q_strcat( homePath, sizeof(homePath), "/Library/Application Support/Quake3" );
-#else
 		Q_strcat( homePath, sizeof( homePath ), "/.q3a" );
-#endif
 		if ( mkdir( homePath, 0750 ) ) 
 		{
 			if ( errno != EEXIST ) 
@@ -428,11 +424,7 @@ const char *Sys_SteamPath( void )
 
 	if( ( p = getenv( "HOME" ) ) != NULL )
 	{
-#ifdef MACOS_X
-		char *steamPathEnd = "/Library/Application Support/Steam/SteamApps/common/" STEAMPATH_NAME;
-#else
 		char *steamPathEnd = "/.steam/steam/SteamApps/common/" STEAMPATH_NAME;
-#endif
 		Com_sprintf(steamPath, sizeof(steamPath), "%s%s", p, steamPathEnd);
 	}
 #endif

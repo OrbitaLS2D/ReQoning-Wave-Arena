@@ -509,7 +509,7 @@ static void UI_BotSelect_UpdateView( void )
 				botSelectInfo.botcolor[i] = color_red;
 			}
 			else {
-				botSelectInfo.botcolor[i] = color_orange;
+				botSelectInfo.botcolor[i] = text_color_normal;
 			}
 		}
 		else {
@@ -980,7 +980,7 @@ static void UI_BotSelect_ScrollListDraw( void* ptr )
 			trap_R_SetColor(NULL);
 
 			if (selected) {
-				trap_R_SetColor( colorRed );
+				trap_R_SetColor( colorWhite );	// RWA: art is cyan already
 				UI_DrawNamedPic(x, y + (lineheight - BOTLIST_ICONSIZE)/2,
 					BOTLIST_ICONSIZE , BOTLIST_ICONSIZE , BOTSELECT_SMALLSELECTED);
 				trap_R_SetColor( NULL );
@@ -1039,7 +1039,7 @@ static void UI_BotSelect_BotGridDraw( void* ptr )
 	if (botSelectInfo.botnames[index][0]) {
 		UI_DrawNamedPic(x, y, w, h, botSelectInfo.boticons[index]);
 		if (b->generic.flags & QMF_HIGHLIGHT) {
-			trap_R_SetColor( color_red );
+			trap_R_SetColor( color_white );	// RWA: art is cyan already
 			UI_DrawNamedPic(x, y, w, h, BOTSELECT_SELECTED);
 			trap_R_SetColor( NULL );
 		}
@@ -1246,7 +1246,7 @@ static void UI_BotSelect_Init( char *bot , int index) {
 			botSelectInfo.picbuttons[k].width				= 128;
 			botSelectInfo.picbuttons[k].height				= 128;
 			botSelectInfo.picbuttons[k].focuspic			= BOTSELECT_SELECT;
-			botSelectInfo.picbuttons[k].focuscolor			= colorRed;
+			botSelectInfo.picbuttons[k].focuscolor			= colorWhite;	// RWA
 
 			x += (64 + 6);
 		}

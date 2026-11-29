@@ -211,13 +211,13 @@ static void UI_TeamOrdersMenu_ListDraw( void *self ) {
 	for( i = 0; i < l->numitems; i++ ) {
 		style = UI_LEFT|UI_SMALLFONT|UI_CENTER;
 		if( i == l->curvalue ) {
-			color = color_yellow;
+			color = text_color_highlight;
 			if( hasfocus ) {
 				style |= UI_PULSE;
 			}
 		}
 		else {
-			color = color_orange;
+			color = text_color_normal;
 		}
 
 		UI_DrawProportionalString( x, y, l->itemnames[i], style, color );

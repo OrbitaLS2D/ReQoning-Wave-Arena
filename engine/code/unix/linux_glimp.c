@@ -1977,7 +1977,7 @@ static qboolean GLW_StartVulkan( void )
 	//
 	if ( !GLW_LoadVulkan() )
 	{
-		Com_Error( ERR_FATAL, "GLW_StartVulkan() - could not load Vulkan subsystem\n" );
+		// RWA: no ERR_FATAL, VKimp_Init reports it and the client falls back to OpenGL
 		return qfalse;
 	}
 
@@ -2007,6 +2007,14 @@ void VKimp_Init( glconfig_t *config )
 	// load and initialize the specific Vulkan driver
 	if ( !GLW_StartVulkan() )
 	{
+		// RWA: tear down any window, leave vidWidth at 0 and report the reason;
+		// the Vulkan renderer returns not inited and the client falls back to OpenGL
+		const char *reason = "GLW_StartVulkan() - could not load Vulkan subsystem";
+		Com_Printf( S_COLOR_YELLOW "%s\n", reason );
+		Cvar_Set( VK_INIT_ERROR_CVAR, reason );
+		VKimp_Shutdown( qtrue );
+		config->vidWidth = 0;
+		config->vidHeight = 0;
 		return;
 	}
 

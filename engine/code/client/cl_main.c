@@ -30,6 +30,7 @@ cvar_t	*cl_motd;
 
 #ifdef USE_RENDERER_DLOPEN
 static cvar_t *cl_renderer;
+static cvar_t *cl_vkInitError;	// RWA: VK_INIT_ERROR_CVAR, see tr_public.h
 #endif
 
 cvar_t	*rcon_client_password;
@@ -2168,6 +2169,12 @@ void CL_NextDownload( void )
 		else
 			s = localName + strlen(localName); // point at the null byte
 
+		// RWA: never download id assets, whatever put them on the list
+		if ( FS_NeverDownloadPak( remoteName ) || FS_NeverDownloadPak( localName ) ) {
+			Com_Error( ERR_DROP, "Cannot autodownload id file %s", remoteName );
+			return;
+		}
+
 #ifdef USE_CURL
 		if(!(cl_allowDownload->integer & DLF_NO_REDIRECT)) {
 			if(clc.sv_allowDownload & DLF_NO_REDIRECT) {
@@ -2232,6 +2239,14 @@ and determine if we need to download them
 =================
 */
 void CL_InitDownloads( void ) {
+	char idPakError[ MAXPRINTMSG ];
+
+	// RWA: Team Arena / Quake III paks the server uses but we do not have with the
+	// same checksum can never be downloaded, so refuse to join with a clear reason
+	if ( FS_CheckServerIdPaks( idPakError, sizeof( idPakError ) ) ) {
+		Com_Error( ERR_DROP, "%s", idPakError );
+		return;
+	}
 
 	if ( !(cl_allowDownload->integer & DLF_ENABLE) )
 	{
@@ -3227,14 +3242,51 @@ CL_InitRenderer
 ============
 */
 static void CL_InitRenderer( void ) {
+#ifdef USE_RENDERER_DLOPEN
+	qboolean triedOpenGLFallback = qfalse;
+#endif
 
 	// fixup renderer -EC-
 	if ( !re.BeginRegistration ) {
 		CL_InitRef();
 	}
 
+	// RWA: the Vulkan renderer sets this if Vulkan fails to start
+	Cvar_Set( VK_INIT_ERROR_CVAR, "" );
+
 	// this sets up the renderer and calls R_Init
 	re.BeginRegistration( &cls.glconfig );
+
+	// RWA: Vulkan did not start -> unload it and restart on the classic
+	// OpenGL renderer, once. Never fall back from OpenGL to Vulkan.
+	if ( cl_vkInitError->string[0] != '\0' ) {
+		char reason[ MAX_CVAR_VALUE_STRING ];
+
+		Q_strncpyz( reason, cl_vkInitError->string, sizeof( reason ) );
+#ifdef USE_RENDERER_DLOPEN
+		if ( !triedOpenGLFallback && Q_stricmp( cl_renderer->string, "opengl" ) != 0 ) {
+			triedOpenGLFallback = qtrue;
+
+			Com_Printf( S_COLOR_YELLOW "WARNING: Vulkan renderer could not start: %s\n", reason );
+			Com_Printf( S_COLOR_YELLOW "Falling back to the OpenGL renderer (cl_renderer \"opengl\").\n" );
+
+			// unload the Vulkan library; its device and window are already gone
+			CL_ShutdownRef( REF_UNLOAD_DLL );
+			cls.rendererStarted = qtrue; // CL_ShutdownRef cleared it, we are still starting
+
+			// archived, so the next launch does not retry a broken Vulkan
+			Cvar_Set( "cl_renderer", "opengl" );
+			Cvar_Set( VK_INIT_ERROR_CVAR, "" );
+
+			CL_InitRef();
+			re.BeginRegistration( &cls.glconfig );
+		}
+		if ( cl_vkInitError->string[0] != '\0' )
+#endif
+		{
+			Com_Error( ERR_FATAL, "Renderer could not start: %s", reason );
+		}
+	}
 
 	// load character sets
 	cls.charSetShader = re.RegisterShader( "gfx/2d/bigchars" );
@@ -3400,6 +3452,10 @@ static void CL_InitRef( void ) {
 
 	CL_InitGLimp_Cvars();
 
+	// RWA: set by the Vulkan renderer when Vulkan fails to start, read by CL_InitRenderer
+	cl_vkInitError = Cvar_Get( VK_INIT_ERROR_CVAR, "", CVAR_ROM );
+	Cvar_SetDescription( cl_vkInitError, "Why the Vulkan renderer failed to start (empty if it did not fail). The client then falls back to OpenGL." );
+
 	Com_Printf( "----- Initializing Renderer ----\n" );
 
 #ifdef USE_RENDERER_DLOPEN
@@ -3416,6 +3472,9 @@ static void CL_InitRef( void ) {
 	if ( !rendererLib )
 	{
 		Cvar_ForceReset( "cl_renderer" );
+		// RWA: say so when a missing/broken Vulkan library drops us to OpenGL
+		Com_Printf( S_COLOR_YELLOW "WARNING: could not load renderer %s, using the \"%s\" renderer instead\n",
+			dllName, cl_renderer->string );
 		Com_sprintf( dllName, sizeof( dllName ), RENDERER_PREFIX "_%s_" REND_ARCH_STRING DLL_EXT, cl_renderer->string );
 		ospath = FS_BuildOSPath( Sys_DefaultBasePath(), dllName, NULL );
 		rendererLib = Sys_LoadLibrary( ospath );
@@ -3765,7 +3824,9 @@ static const vidmode_t cl_vidModes[] =
 	{ "Mode 21: 2560x1080 (21:9)",	2560,	1080,	1 },
 	{ "Mode 22: 3440x1440 (21:9)",	3440,	1440,	1 },
 	{ "Mode 23: 3840x2160",			3840,	2160,	1 },
-	{ "Mode 24: 4096x2160 (4K)",	4096,	2160,	1 }
+	{ "Mode 24: 4096x2160 (4K)",	4096,	2160,	1 },
+	// RWA: appended, do not renumber the modes above
+	{ "Mode 25: 2560x1440",			2560,	1440,	1 }
 };
 static const int s_numVidModes = ARRAY_LEN( cl_vidModes );
 
@@ -3999,12 +4060,7 @@ void CL_Init( void ) {
 	cl_conColor = Cvar_Get( "cl_conColor", "", 0 );
 	Cvar_SetDescription( cl_conColor, "Console background color, set as R G B A values from 0-255, use with \\seta to save in config." );
 
-#ifdef MACOS_X
-	// In game video is REALLY slow in Mac OS X right now due to driver slowness
-	cl_inGameVideo = Cvar_Get( "r_inGameVideo", "0", CVAR_ARCHIVE_ND );
-#else
 	cl_inGameVideo = Cvar_Get( "r_inGameVideo", "1", CVAR_ARCHIVE_ND );
-#endif
 	Cvar_SetDescription( cl_inGameVideo, "Controls whether in-game video should be drawn." );
 
 	cl_serverStatusResendTime = Cvar_Get ("cl_serverStatusResendTime", "750", 0);

@@ -305,10 +305,6 @@ static	char		fs_gamedir[MAX_OSPATH];	// this will be a single file name with no 
 static	cvar_t		*fs_debug;
 static	cvar_t		*fs_homepath;
 
-#ifdef __APPLE__
-// Also search the .app bundle for .pk3 files
-static  cvar_t          *fs_apppath;
-#endif
 static	cvar_t		*fs_steampath;
 
 static	cvar_t		*fs_basepath;
@@ -4368,6 +4364,91 @@ qboolean FS_idPak(const char *pak, const char *base, int numPaks)
 
 /*
 ================
+RWA: id / Team Arena pak detection
+
+Referenced pak names look like "idassets/baseq3/pak0" or
+"idassets/missionpack/pak1" here (those dirs are not FS_IsBaseGame), and
+"baseq3/pak0" / "missionpack/pak0" on stock servers. None of them may ever
+be autodownloaded or served: we cannot distribute id assets.
+================
+*/
+static void FS_StripPk3Ext( const char *in, char *out, int size )
+{
+	int len;
+
+	Q_strncpyz( out, in, size );
+	len = (int)strlen( out );
+	if ( len > 4 && !Q_stricmp( out + len - 4, ".pk3" ) )
+		out[len - 4] = '\0';
+}
+
+static qboolean FS_PakNameIn( const char *pak, const char *dir, int numPaks )
+{
+	int i;
+
+	for ( i = 0; i < numPaks; i++ ) {
+		if ( !FS_FilenameCompare( pak, va( "%s/pak%d", dir, i ) ) )
+			return qtrue;
+	}
+	return qfalse;
+}
+
+// any path under idassets/ (case and separator insensitive)
+qboolean FS_IsIdAssetsPath( const char *path )
+{
+	static const char prefix[] = "idassets/";
+	int i, c;
+
+	if ( !path )
+		return qfalse;
+	for ( i = 0; prefix[i]; i++ ) {
+		c = path[i];
+		if ( c >= 'A' && c <= 'Z' )
+			c += 'a' - 'A';
+		else if ( c == '\\' || c == ':' )
+			c = '/';
+		if ( c != prefix[i] )
+			return qfalse;
+	}
+	return qtrue;
+}
+
+// Team Arena pak0..pak3, with or without the idassets/ prefix and .pk3
+qboolean FS_IsTeamArenaPak( const char *pak )
+{
+	char name[MAX_OSPATH];
+
+	FS_StripPk3Ext( pak, name, sizeof( name ) );
+	return FS_PakNameIn( name, "idassets/missionpack", NUM_TA_PAKS )
+		|| FS_PakNameIn( name, "missionpack", NUM_TA_PAKS );
+}
+
+// Quake III pak0..pak8, with or without the idassets/ prefix and .pk3
+qboolean FS_IsQ3IdPak( const char *pak )
+{
+	char name[MAX_OSPATH];
+
+	FS_StripPk3Ext( pak, name, sizeof( name ) );
+	return FS_PakNameIn( name, "idassets/baseq3", NUM_ID_PAKS )
+		|| FS_PakNameIn( name, "baseq3", NUM_ID_PAKS );
+}
+
+// never autodownload or serve this (id pak in any known location, or anything under idassets/)
+qboolean FS_NeverDownloadPak( const char *pak )
+{
+	char name[MAX_OSPATH];
+
+	if ( !pak )
+		return qfalse;
+	FS_StripPk3Ext( pak, name, sizeof( name ) );
+	return FS_IsIdAssetsPath( name )
+		|| FS_IsTeamArenaPak( name ) || FS_IsQ3IdPak( name )
+		|| FS_idPak( name, BASEGAME, NUM_ID_PAKS ) || FS_idPak( name, BASETA, NUM_TA_PAKS );
+}
+
+
+/*
+================
 FS_InvalidGameDir
 return true if path is a reference to current directory or directory traversal
 or a sub-directory
@@ -4427,7 +4508,10 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 		havepak = qfalse;
 
 		// never autodownload any of the id paks
-		if ( FS_idPak(fs_serverReferencedPakNames[i], BASEGAME, NUM_ID_PAKS) || FS_idPak(fs_serverReferencedPakNames[i], BASETA, NUM_TA_PAKS) ) {
+		// RWA: also idassets/baseq3, idassets/missionpack, baseq3, missionpack and
+		// anything else under idassets/. Missing/mismatched TA (and Q3) paks are
+		// refused earlier by FS_CheckServerIdPaks, so they never get here as a download.
+		if ( FS_NeverDownloadPak( fs_serverReferencedPakNames[i] ) ) {
 			continue;
 		}
 
@@ -4503,6 +4587,123 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 	}
 
 	return qfalse; // We have them all
+}
+
+
+/*
+================
+FS_CheckServerIdPaks
+
+RWA: id paks can never be downloaded, so if the server references a Team
+Arena (or Quake III) pak that we do not have with the exact same checksum,
+we cannot join. Fills msg with a short, player readable reason and
+returns qtrue in that case. Only paks the server actually references
+count; extra paks on our side do not matter.
+
+missing  = no pak with that name loaded and no such file on disk
+mismatch = a pak/file with that name exists here but its checksum is not
+           the server's (and no loaded pak has the server's checksum)
+================
+*/
+static qboolean FS_HaveIdPakName( const char *refName )
+{
+	const searchpath_t *sp;
+	char base[MAX_OSPATH];
+	const char *slash;
+	qboolean ta = FS_IsTeamArenaPak( refName );
+
+	// basename "pakN"
+	slash = strrchr( refName, '/' );
+	Q_strncpyz( base, slash ? slash + 1 : refName, sizeof( base ) );
+
+	for ( sp = fs_searchpaths ; sp ; sp = sp->next ) {
+		if ( !sp->pack )
+			continue;
+		if ( !FS_FilenameCompare( va( "%s/%s", sp->pack->pakGamename, sp->pack->pakBasename ), refName ) )
+			return qtrue;
+		// same pak number in the equivalent dir (server says missionpack/pak0, we have idassets/missionpack/pak0)
+		if ( !FS_FilenameCompare( sp->pack->pakBasename, base ) ) {
+			if ( ta ? FS_IsTeamArenaPak( va( "%s/%s", sp->pack->pakGamename, sp->pack->pakBasename ) )
+				: FS_IsQ3IdPak( va( "%s/%s", sp->pack->pakGamename, sp->pack->pakBasename ) ) )
+				return qtrue;
+		}
+	}
+
+	if ( FS_SV_FileExists( va( "%s.pk3", refName ) ) )
+		return qtrue;
+	if ( ta ) {
+		return FS_SV_FileExists( va( "idassets/missionpack/%s.pk3", base ) )
+			|| FS_SV_FileExists( va( "missionpack/%s.pk3", base ) );
+	}
+	return FS_SV_FileExists( va( "idassets/baseq3/%s.pk3", base ) )
+		|| FS_SV_FileExists( va( "baseq3/%s.pk3", base ) );
+}
+
+qboolean FS_CheckServerIdPaks( char *msg, int len )
+{
+	const searchpath_t	*sp;
+	char taMissing[1024], taBad[1024], q3Missing[1024], q3Bad[1024];
+	qboolean havepak, ta;
+	int i;
+
+	*msg = '\0';
+	taMissing[0] = taBad[0] = q3Missing[0] = q3Bad[0] = '\0';
+
+	for ( i = 0 ; i < fs_numServerReferencedPaks ; i++ ) {
+		const char *name = fs_serverReferencedPakNames[i];
+
+		if ( !name || !*name )
+			continue;
+
+		ta = FS_IsTeamArenaPak( name );
+		if ( !ta && !FS_IsQ3IdPak( name ) )
+			continue;	// maps, baserwa and other paks are handled by FS_ComparePaks
+
+		havepak = qfalse;
+		for ( sp = fs_searchpaths ; sp ; sp = sp->next ) {
+			if ( sp->pack && sp->pack->checksum == fs_serverReferencedPaks[i] ) {
+				havepak = qtrue;
+				break;
+			}
+		}
+		if ( havepak )
+			continue;
+
+		if ( FS_HaveIdPakName( name ) ) {
+			Q_strcat( ta ? taBad : q3Bad, sizeof( taBad ), va( "  %s.pk3 \n", name ) );
+		} else {
+			Q_strcat( ta ? taMissing : q3Missing, sizeof( taMissing ), va( "  %s.pk3 \n", name ) );
+		}
+	}
+
+	if ( !taMissing[0] && !taBad[0] && !q3Missing[0] && !q3Bad[0] )
+		return qfalse;
+
+	// trailing space before each newline: the q3_ui error box wraps on spaces and ignores '\n'
+	Q_strcat( msg, len, "Cannot join this server. \n" );
+	if ( taMissing[0] ) {
+		Q_strcat( msg, len, "Missing Team Arena pak: \n" );
+		Q_strcat( msg, len, taMissing );
+	}
+	if ( taBad[0] ) {
+		Q_strcat( msg, len, "Team Arena pak checksum mismatch: \n" );
+		Q_strcat( msg, len, taBad );
+	}
+	if ( q3Missing[0] ) {
+		Q_strcat( msg, len, "Missing Quake III pak: \n" );
+		Q_strcat( msg, len, q3Missing );
+	}
+	if ( q3Bad[0] ) {
+		Q_strcat( msg, len, "Quake III pak checksum mismatch: \n" );
+		Q_strcat( msg, len, q3Bad );
+	}
+	Q_strcat( msg, len, "These files cannot be autodownloaded." );
+	if ( taMissing[0] || taBad[0] )
+		Q_strcat( msg, len, " Copy them from your own Team Arena install into idassets/missionpack." );
+	if ( q3Missing[0] || q3Bad[0] )
+		Q_strcat( msg, len, " Copy them from your own Quake III Arena install into idassets/baseq3." );
+
+	return qtrue;
 }
 
 
@@ -4838,16 +5039,6 @@ static void FS_Startup( void ) {
 		}
 	}
 
-#ifdef __APPLE__
-	fs_apppath = Cvar_Get( "fs_apppath", Sys_DefaultAppPath(), CVAR_INIT | CVAR_PROTECTED );
-	// Make MacOSX also include the base path included with the .app bundle
-	if ( fs_apppath->string[0] ) {
-		// handle multiple basegames:
-		for ( i = 0; i < basegame_cnt; i++ ) {
-			FS_AddGameDirectory( fs_apppath->string, basegames[i] );
-		}
-	}
-#endif
 
 	// fs_homepath is somewhat particular to *nix systems, only add if relevant
 	// NOTE: same filtering below for mods and basegame

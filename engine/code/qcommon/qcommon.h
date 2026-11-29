@@ -860,6 +860,12 @@ qboolean FS_IsPureChecksum( int sum );
 qboolean FS_InvalidGameDir( const char *gamedir );
 qboolean FS_idPak( const char *pak, const char *base, int numPaks );
 qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring );
+// RWA: id assets can never be downloaded or served
+qboolean FS_IsIdAssetsPath( const char *path );
+qboolean FS_IsTeamArenaPak( const char *pak );
+qboolean FS_IsQ3IdPak( const char *pak );
+qboolean FS_NeverDownloadPak( const char *pak );
+qboolean FS_CheckServerIdPaks( char *msg, int len );
 
 void FS_Rename( const char *from, const char *to );
 
@@ -1348,9 +1354,6 @@ const char *Sys_DefaultBasePath( void );
 const char *Sys_DefaultHomePath( void );
 const char *Sys_SteamPath( void );
 
-#ifdef __APPLE__
-char    *Sys_DefaultAppPath( void );
-#endif
 
 char **Sys_ListFiles( const char *directory, const char *extension, const char *filter, int *numfiles, int subdirs );
 void Sys_FreeFileList( char **list );

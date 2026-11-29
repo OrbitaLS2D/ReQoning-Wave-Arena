@@ -819,87 +819,6 @@ void Sys_PrintBinVersion( const char* name )
 }
 
 
-#ifdef __APPLE__
-static char binaryPath[ MAX_OSPATH ] = { 0 };
-static char installPath[ MAX_OSPATH ] = { 0 };
-
-
-/*
-=================
-Sys_SetBinaryPath
-=================
-*/
-static void Sys_SetBinaryPath( const char *path )
-{
-	char *d;
-	Q_strncpyz( binaryPath, path, sizeof( binaryPath ) );
-
-	d = dirname( binaryPath );
-	if ( d != NULL && d != binaryPath )
-	{
-		Q_strncpyz( binaryPath, d, sizeof( binaryPath ) );
-	}
-}
-
-
-/*
-=================
-Sys_SetDefaultBasePath
-=================
-*/
-static void Sys_SetDefaultBasePath( const char *path )
-{
-	Q_strncpyz( installPath, path, sizeof( installPath ) );
-}
-
-
-/*
-=================
-Sys_StripAppBundle
-Discovers if passed dir is suffixed with the directory structure of a Mac OS X
-.app bundle. If it is, the .app directory structure is stripped off the end and
-the result is returned. If not, dir is returned untouched.
-=================
-*/
-// Used to determine where to store user-specific files
-static char *Sys_StripAppBundle( char *dir )
-{
-	static char cwd[MAX_OSPATH];
-
-	Q_strncpyz( cwd, dir, sizeof( cwd ) );
-	if ( strcmp( basename( cwd ), "MacOS" ) != 0 )
-	{ 
-		return dir;
-	}
-
-	Q_strncpyz( cwd, dirname( cwd ), sizeof( cwd ) );
-	if ( strcmp( basename( cwd ), "Contents" ) != 0 )
-	{
-		return dir;
-	}
-
-	Q_strncpyz( cwd, dirname( cwd ), sizeof( cwd ) ); 
-	if ( strstr( basename( cwd ), ".app") == NULL )
-	{
-		return dir;
-	}
-
-	Q_strncpyz(cwd, dirname( cwd ), sizeof( cwd ) );
-
-	return cwd;
-}
-
-
-/*
-=================
-Sys_DefaultAppPath
-=================
-*/
-char *Sys_DefaultAppPath( void )
-{
-	return binaryPath;
-}
-#endif // __APPLE__
 
 
 /*
@@ -909,11 +828,6 @@ Sys_DefaultBasePath
 */
 const char *Sys_DefaultBasePath( void )
 {
-#ifdef __APPLE__
-	if ( installPath[0] != '\0' )
-		return installPath;
-	else
-#endif
 		return Sys_Pwd();
 }
 
@@ -927,9 +841,6 @@ builds because there are situations where you are likely to want
 to symlink to binaries and /not/ have the links resolved.
 =================
 */
-#ifdef __APPLE__
-#include <mach-o/dyld.h>
-#endif
 const char *Sys_BinName( const char *arg0 )
 {
 	static char dst[ PATH_MAX ];
@@ -943,13 +854,6 @@ const char *Sys_BinName( const char *arg0 )
 		dst[ n ] = '\0';
 	else
 		Q_strncpyz( dst, arg0, PATH_MAX );
-#elif defined (__APPLE__)
-	uint32_t bufsize = sizeof( dst );
-
-	if ( _NSGetExecutablePath( dst, &bufsize ) == -1 )
-	{
-		Q_strncpyz( dst, arg0, PATH_MAX );
-	}
 #else
 
 #warning Sys_BinName not implemented
@@ -987,22 +891,12 @@ int main( int argc, const char* argv[] )
 	int   len, i;
 	tty_err	err;
 
-#ifdef __APPLE__
-	// This is passed if we are launched by double-clicking
-	if ( argc >= 2 && Q_strncmp( argv[1], "-psn", 4 ) == 0 ) {
-		argc = 1;
-	}
-#endif
 
 	if ( Sys_ParseArgs( argc, argv ) )
 	{
 		return 0; // print version and exit
 	}
 
-#ifdef __APPLE__
-	Sys_SetBinaryPath( argv[ 0 ] );
-	Sys_SetDefaultBasePath( Sys_StripAppBundle( binaryPath ) );
-#endif
 
 	// merge the command line, this is kinda silly
 	for ( len = 1, i = 1; i < argc; i++ )

@@ -298,7 +298,7 @@ static void UI_SPPostgameMenu_DrawAwardsMedals( int max ) {
 			Com_sprintf( buf, sizeof(buf), "%i", amount );
 		}
 
-		UI_DrawString( x + 24, y + 52, buf, UI_CENTER, color_yellow );
+		UI_DrawString( x + 24, y + 52, buf, UI_CENTER, text_color_highlight );
 	}
 }
 

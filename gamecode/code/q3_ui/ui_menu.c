@@ -248,8 +248,12 @@ static void Main_MenuDraw( void ) {
 	vec3_t			angles;
 	float			adjust;
 	float			x, y, w, h;
-	vec4_t			color = {0.5, 0, 0, 1};
+	vec4_t			color = {0.55f, 0.72f, 0.86f, 1};	// RWA: credit line in steel blue (was dark red)
 	char 			buffer[MAX_NAME_LENGTH];
+
+	// RWA: the rwa_menuback art has the title painted in, skip the 3D id banner over it
+	if ( uis.rwaMenuBackShader )
+		goto skipBanner;
 
 	// setup the refdef
 
@@ -298,6 +302,7 @@ static void Main_MenuDraw( void ) {
 
 	trap_R_RenderScene( &refdef );
 
+skipBanner:
 	if (strlen(s_errorMessage.errorMessage))
 	{
 		UI_DrawProportionalString_AutoWrapped( 320, 192, 600, 20, s_errorMessage.errorMessage, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
@@ -400,7 +405,7 @@ void UI_MainMenu( void ) {
 	s_main.singleplayer.generic.id			= ID_SINGLEPLAYER;
 	s_main.singleplayer.generic.callback	= Main_MenuEvent;
 	s_main.singleplayer.string				= "SINGLE PLAYER";
-	s_main.singleplayer.color				= color_red;
+	s_main.singleplayer.color				= color_menu;
 	s_main.singleplayer.style				= style;
 
 	y += MAIN_MENU_VERTICAL_SPACING;
@@ -411,7 +416,7 @@ void UI_MainMenu( void ) {
 	s_main.skirmish.generic.id	    		= ID_SKIRMISH;
 	s_main.skirmish.generic.callback		= Main_MenuEvent;
 	s_main.skirmish.string			    	= "SKIRMISH";
-	s_main.skirmish.color				    = color_red;
+	s_main.skirmish.color				    = color_menu;
 	s_main.skirmish.style		    		= style;
 
 	y += MAIN_MENU_VERTICAL_SPACING;
@@ -422,7 +427,7 @@ void UI_MainMenu( void ) {
 	s_main.multiplayer.generic.id			= ID_MULTIPLAYER;
 	s_main.multiplayer.generic.callback		= Main_MenuEvent;
 	s_main.multiplayer.string				= "MULTIPLAYER";
-	s_main.multiplayer.color				= color_red;
+	s_main.multiplayer.color				= color_menu;
 	s_main.multiplayer.style				= style;
 
 	y += MAIN_MENU_VERTICAL_SPACING;
@@ -433,7 +438,7 @@ void UI_MainMenu( void ) {
 	s_main.setup.generic.id					= ID_SETUP;
 	s_main.setup.generic.callback			= Main_MenuEvent;
 	s_main.setup.string						= "SETUP";
-	s_main.setup.color						= color_red;
+	s_main.setup.color						= color_menu;
 	s_main.setup.style						= style | UI_SMALLFONT;
 
 	y += MAIN_MENU_VERTICAL_SPACING * sizeScale;
@@ -444,7 +449,7 @@ void UI_MainMenu( void ) {
 	s_main.demos.generic.id					= ID_DEMOS;
 	s_main.demos.generic.callback			= Main_MenuEvent;
 	s_main.demos.string						= "DEMOS";
-	s_main.demos.color						= color_red;
+	s_main.demos.color						= color_menu;
 	s_main.demos.style						= style | UI_SMALLFONT;
 
 	y += MAIN_MENU_VERTICAL_SPACING * sizeScale;
@@ -455,7 +460,7 @@ void UI_MainMenu( void ) {
 	s_main.cinematics.generic.id			= ID_CINEMATICS;
 	s_main.cinematics.generic.callback		= Main_MenuEvent;
 	s_main.cinematics.string				= "CINEMATICS";
-	s_main.cinematics.color					= color_red;
+	s_main.cinematics.color					= color_menu;
 	s_main.cinematics.style					= style | UI_SMALLFONT;
 
 	y += MAIN_MENU_VERTICAL_SPACING;
@@ -466,7 +471,7 @@ void UI_MainMenu( void ) {
 	s_main.exit.generic.id					= ID_EXIT;
 	s_main.exit.generic.callback			= Main_MenuEvent;
 	s_main.exit.string						= "EXIT";
-	s_main.exit.color						= color_red;
+	s_main.exit.color						= color_menu;
 	s_main.exit.style						= style;
 
 

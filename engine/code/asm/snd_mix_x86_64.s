@@ -1,7 +1,3 @@
-#if defined(__APPLE__)
-#undef ELF
-#endif
-
 #ifdef __ELF__
 .section .note.GNU-stack,"",@progbits
 #endif

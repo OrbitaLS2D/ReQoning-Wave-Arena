@@ -1655,11 +1655,11 @@ static void PlayerModel_MenuDraw( void )
 		while (*ptr)
 		{
 			buf[0] = *ptr++;
-			UI_DrawProportionalString( 24, y, buf, UI_SMALLFONT|UI_CENTER, color_red );
+			UI_DrawProportionalString( 24, y, buf, UI_SMALLFONT|UI_CENTER, color_menu );
 			y += 19;
 		};
 
-		UI_DrawProportionalString( 288, 412, "SKINS", UI_SMALLFONT, color_red );
+		UI_DrawProportionalString( 288, 412, "SKINS", UI_SMALLFONT, color_menu );
 	}
 }
 
@@ -1739,7 +1739,7 @@ static void PlayerModel_MenuInit( void )
 			s_playermodel.models[k].width  		     = ICON_SIZE;
 			s_playermodel.models[k].height  		 = ICON_SIZE;
 			s_playermodel.models[k].focuspic  		 = MODEL_SELECT;
-			s_playermodel.models[k].focuscolor  	 = colorRed;
+			s_playermodel.models[k].focuscolor  	 = colorWhite;	// RWA
 			PlayerModel_PicInit( &s_playermodel.models[k] );
 
 			x += ICON_SIZE + PICTURE_GAP;
@@ -1770,7 +1770,7 @@ static void PlayerModel_MenuInit( void )
 		s_playermodel.skins[i].width  		     = ICON_SIZE;
 		s_playermodel.skins[i].height  		 = ICON_SIZE;
 		s_playermodel.skins[i].focuspic  		 = MODEL_SELECT;
-		s_playermodel.skins[i].focuscolor  	 = colorRed;
+		s_playermodel.skins[i].focuscolor  	 = colorWhite;	// RWA
 		PlayerModel_PicInit( &s_playermodel.skins[i] );
 
 		x += ICON_SIZE + PICTURE_GAP;
@@ -1938,7 +1938,7 @@ static void PlayerModel_MenuInit( void )
 		ctrl->generic.callback = PlayerModel_AnimEvent;
 		ctrl->string	      = animControl[i].text;
 		ctrl->style		  = UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW;
-		ctrl->color         = color_red;
+		ctrl->color         = color_menu;
 	}
 
 	UIE_PlayerInfo_InitRotateModel(&s_playermodel.menu, &s_playermodel.model.spin,

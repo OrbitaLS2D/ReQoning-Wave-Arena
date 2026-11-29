@@ -197,9 +197,9 @@ static void UI_RemoveBotsMenu_BotEvent( void* ptr, int event ) {
 		return;
 	}
 
-	removeBotsMenuInfo.bots[removeBotsMenuInfo.selectedBotNum].color = color_orange;
+	removeBotsMenuInfo.bots[removeBotsMenuInfo.selectedBotNum].color = text_color_normal;
 	removeBotsMenuInfo.selectedBotNum = ((menucommon_s*)ptr)->id - ID_BOTNAME0;
-	removeBotsMenuInfo.bots[removeBotsMenuInfo.selectedBotNum].color = color_white;
+	removeBotsMenuInfo.bots[removeBotsMenuInfo.selectedBotNum].color = text_color_highlight;
 
 	RemoveBots_SetBotIcon();
 }
@@ -447,7 +447,7 @@ static void UI_RemoveBotsMenu_Init( int action) {
 		removeBotsMenuInfo.bots[n].generic.y		= y;
 		removeBotsMenuInfo.bots[n].generic.callback	= UI_RemoveBotsMenu_BotEvent;
 		removeBotsMenuInfo.bots[n].string			= removeBotsMenuInfo.botnames[n];
-		removeBotsMenuInfo.bots[n].color			= color_orange;
+		removeBotsMenuInfo.bots[n].color			= text_color_normal;
 		removeBotsMenuInfo.bots[n].style			= UI_LEFT|UI_SMALLFONT;
 	}
 
@@ -491,7 +491,7 @@ static void UI_RemoveBotsMenu_Init( int action) {
 	removeBotsMenuInfo.icon_hilite.width				= 128;
 	removeBotsMenuInfo.icon_hilite.height				= 128;
 	removeBotsMenuInfo.icon_hilite.focuspic				= ART_SELECT;
-	removeBotsMenuInfo.icon_hilite.focuscolor			= color_red;
+	removeBotsMenuInfo.icon_hilite.focuscolor			= color_white;	// RWA: team colour is set per bot
 
 	removeBotsMenuInfo.icon.generic.type		= MTYPE_BITMAP;
 	removeBotsMenuInfo.icon.generic.flags		= QMF_LEFT_JUSTIFY|QMF_INACTIVE;

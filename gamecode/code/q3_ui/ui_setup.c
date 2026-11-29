@@ -203,7 +203,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupplayer.generic.id			= ID_CUSTOMIZEPLAYER;
 	setupMenuInfo.setupplayer.generic.callback		= UI_SetupMenu_Event;
 	setupMenuInfo.setupplayer.string				= "PLAYER";
-	setupMenuInfo.setupplayer.color					= color_red;
+	setupMenuInfo.setupplayer.color					= color_menu;
 	setupMenuInfo.setupplayer.style					= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
@@ -214,7 +214,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupmodel.generic.id			= ID_CUSTOMIZEMODEL;
 	setupMenuInfo.setupmodel.generic.callback	= UI_SetupMenu_Event;
 	setupMenuInfo.setupmodel.string				= "MODEL";
-	setupMenuInfo.setupmodel.color				= color_red;
+	setupMenuInfo.setupmodel.color				= color_menu;
 	setupMenuInfo.setupmodel.style				= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
@@ -225,7 +225,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupcontrols.generic.id			= ID_CUSTOMIZECONTROLS;
 	setupMenuInfo.setupcontrols.generic.callback	= UI_SetupMenu_Event;
 	setupMenuInfo.setupcontrols.string				= "CONTROLS";
-	setupMenuInfo.setupcontrols.color				= color_red;
+	setupMenuInfo.setupcontrols.color				= color_menu;
 	setupMenuInfo.setupcontrols.style				= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
@@ -236,7 +236,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupsystem.generic.id			= ID_SYSTEMCONFIG;
 	setupMenuInfo.setupsystem.generic.callback		= UI_SetupMenu_Event; 
 	setupMenuInfo.setupsystem.string				= "SYSTEM";
-	setupMenuInfo.setupsystem.color					= color_red;
+	setupMenuInfo.setupsystem.color					= color_menu;
 	setupMenuInfo.setupsystem.style					= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
@@ -247,7 +247,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.game.generic.id					= ID_GAME;
 	setupMenuInfo.game.generic.callback				= UI_SetupMenu_Event;
 	setupMenuInfo.game.string						= "GAME OPTIONS";
-	setupMenuInfo.game.color						= color_red;
+	setupMenuInfo.game.color						= color_menu;
 	setupMenuInfo.game.style						= UI_CENTER;
 
 	style = QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -263,7 +263,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.load.generic.id					= ID_LOAD;
 	setupMenuInfo.load.generic.callback				= UI_SetupMenu_Event;
 	setupMenuInfo.load.string						= "LOAD/EXEC CONFIG";
-	setupMenuInfo.load.color						= color_red;
+	setupMenuInfo.load.color						= color_menu;
 	setupMenuInfo.load.style						= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
@@ -274,7 +274,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.save.generic.id					= ID_SAVE;
 	setupMenuInfo.save.generic.callback				= UI_SetupMenu_Event;
 	setupMenuInfo.save.string						= "SAVE CONFIG";
-	setupMenuInfo.save.color						= color_red;
+	setupMenuInfo.save.color						= color_menu;
 	setupMenuInfo.save.style						= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
@@ -285,7 +285,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.defaults.generic.id				= ID_DEFAULTS;
 	setupMenuInfo.defaults.generic.callback			= UI_SetupMenu_Event;
 	setupMenuInfo.defaults.string					= "DEFAULTS";
-	setupMenuInfo.defaults.color					= color_red;
+	setupMenuInfo.defaults.color					= color_menu;
 	setupMenuInfo.defaults.style					= UI_CENTER;
 
 	setupMenuInfo.back.generic.type					= MTYPE_BITMAP;

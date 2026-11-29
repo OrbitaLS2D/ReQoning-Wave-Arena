@@ -207,27 +207,33 @@ typedef struct
 
 static controls_t s_controls;
 
-static vec4_t controls_binding_color  = {1.00f, 0.43f, 0.00f, 1.00f};
+static void Controls_KeyName( int key, char *buf, int size );
 
+static vec4_t controls_binding_color  = {0.86f, 0.93f, 1.00f, 1.00f};	// RWA: was orange
+
+// RWA: defaultbind2 = controller (SDL game controller, Xbox layout names).
+// Left stick move, right stick look, RT fire, LT zoom, A jump, B crouch,
+// X use item, Y gesture, LB/RB weapon prev/next, View = scores.
+// D-Pad, Menu, Guide and stick clicks are left free.
 static bind_t g_bindings[] = 
 {
-	{"+scores",			"show scores",		ID_SHOWSCORES,	ANIM_IDLE,		K_TAB,			-1,		-1, -1},
-	{"+button2",		"use item",			ID_USEITEM,		ANIM_IDLE,		K_ENTER,		-1,		-1, -1},
+	{"+scores",			"show scores",		ID_SHOWSCORES,	ANIM_IDLE,		K_TAB,			K_PAD0_BACK,		-1, -1},
+	{"+button2",		"use item",			ID_USEITEM,		ANIM_IDLE,		K_ENTER,		K_PAD0_X,		-1, -1},
 	{"+speed", 			"run / walk",		ID_SPEED,		ANIM_RUN,		K_SHIFT,		-1,		-1,	-1},
-	{"+forward", 		"walk forward",		ID_FORWARD,		ANIM_WALK,		K_UPARROW,		-1,		-1, -1},
-	{"+back", 			"backpedal",		ID_BACKPEDAL,	ANIM_BACK,		K_DOWNARROW,	-1,		-1, -1},
-	{"+moveleft", 		"step left",		ID_MOVELEFT,	ANIM_STEPLEFT,	',',			-1,		-1, -1},
-	{"+moveright", 		"step right",		ID_MOVERIGHT,	ANIM_STEPRIGHT,	'.',			-1,		-1, -1},
-	{"+moveup",			"up / jump",		ID_MOVEUP,		ANIM_JUMP,		K_SPACE,		-1,		-1, -1},
-	{"+movedown",		"down / crouch",	ID_MOVEDOWN,	ANIM_CROUCH,	'c',			-1,		-1, -1},
-	{"+left", 			"turn left",		ID_LEFT,		ANIM_TURNLEFT,	K_LEFTARROW,	-1,		-1, -1},
-	{"+right", 			"turn right",		ID_RIGHT,		ANIM_TURNRIGHT,	K_RIGHTARROW,	-1,		-1, -1},
+	{"+forward", 		"walk forward",		ID_FORWARD,		ANIM_WALK,		'w',			K_PAD0_LEFTSTICK_UP,		-1, -1},
+	{"+back", 			"backpedal",		ID_BACKPEDAL,	ANIM_BACK,		's',			K_PAD0_LEFTSTICK_DOWN,		-1, -1},
+	{"+moveleft", 		"step left",		ID_MOVELEFT,	ANIM_STEPLEFT,	'a',			K_PAD0_LEFTSTICK_LEFT,		-1, -1},
+	{"+moveright", 		"step right",		ID_MOVERIGHT,	ANIM_STEPRIGHT,	'd',			K_PAD0_LEFTSTICK_RIGHT,		-1, -1},
+	{"+moveup",			"up / jump",		ID_MOVEUP,		ANIM_JUMP,		K_SPACE,		K_PAD0_A,		-1, -1},
+	{"+movedown",		"down / crouch",	ID_MOVEDOWN,	ANIM_CROUCH,	'c',			K_PAD0_B,		-1, -1},
+	{"+left", 			"turn left",		ID_LEFT,		ANIM_TURNLEFT,	-1,				K_PAD0_RIGHTSTICK_LEFT,		-1, -1},
+	{"+right", 			"turn right",		ID_RIGHT,		ANIM_TURNRIGHT,	-1,				K_PAD0_RIGHTSTICK_RIGHT,		-1, -1},
 	{"+strafe", 		"sidestep / turn",	ID_STRAFE,		ANIM_IDLE,		K_ALT,			-1,		-1, -1},
-	{"+lookup", 		"look up",			ID_LOOKUP,		ANIM_LOOKUP,	K_PGDN,			-1,		-1, -1},
-	{"+lookdown", 		"look down",		ID_LOOKDOWN,	ANIM_LOOKDOWN,	K_DEL,			-1,		-1, -1},
+	{"+lookup", 		"look up",			ID_LOOKUP,		ANIM_LOOKUP,	K_PGDN,			K_PAD0_RIGHTSTICK_UP,		-1, -1},
+	{"+lookdown", 		"look down",		ID_LOOKDOWN,	ANIM_LOOKDOWN,	K_DEL,			K_PAD0_RIGHTSTICK_DOWN,		-1, -1},
 	{"+mlook", 			"mouse look",		ID_MOUSELOOK,	ANIM_IDLE,		'/',			-1,		-1, -1},
 	{"centerview", 		"center view",		ID_CENTERVIEW,	ANIM_IDLE,		K_END,			-1,		-1, -1},
-	{"+zoom", 			"zoom view",		ID_ZOOMVIEW,	ANIM_IDLE,		-1,				-1,		-1, -1},
+	{"+zoom", 			"zoom view",		ID_ZOOMVIEW,	ANIM_IDLE,		-1,				K_PAD0_LEFTTRIGGER,		-1, -1},
 	{"weapon 1",		"gauntlet",			ID_WEAPON1,		ANIM_WEAPON1,	'1',			-1,		-1, -1},
 	{"weapon 2",		"machinegun",		ID_WEAPON2,		ANIM_WEAPON2,	'2',			-1,		-1, -1},
 	{"weapon 3",		"shotgun",			ID_WEAPON3,		ANIM_WEAPON3,	'3',			-1,		-1, -1},
@@ -237,10 +243,10 @@ static bind_t g_bindings[] =
 	{"weapon 7",		"railgun",			ID_WEAPON7,		ANIM_WEAPON7,	'7',			-1,		-1, -1},
 	{"weapon 8",		"plasma gun",		ID_WEAPON8,		ANIM_WEAPON8,	'8',			-1,		-1, -1},
 	{"weapon 9",		"BFG",				ID_WEAPON9,		ANIM_WEAPON9,	'9',			-1,		-1, -1},
-	{"+attack", 		"attack",			ID_ATTACK,		ANIM_ATTACK,	K_CTRL,			-1,		-1, -1},
-	{"weapprev",		"prev weapon",		ID_WEAPPREV,	ANIM_IDLE,		'[',			-1,		-1, -1},
-	{"weapnext", 		"next weapon",		ID_WEAPNEXT,	ANIM_IDLE,		']',			-1,		-1, -1},
-	{"+button3", 		"gesture",			ID_GESTURE,		ANIM_GESTURE,	K_MOUSE3,		-1,		-1, -1},
+	{"+attack", 		"attack",			ID_ATTACK,		ANIM_ATTACK,	K_CTRL,			K_PAD0_RIGHTTRIGGER,		-1, -1},
+	{"weapprev",		"prev weapon",		ID_WEAPPREV,	ANIM_IDLE,		'[',			K_PAD0_LEFTSHOULDER,		-1, -1},
+	{"weapnext", 		"next weapon",		ID_WEAPNEXT,	ANIM_IDLE,		']',			K_PAD0_RIGHTSHOULDER,		-1, -1},
+	{"+button3", 		"gesture",			ID_GESTURE,		ANIM_GESTURE,	K_MOUSE3,		K_PAD0_Y,		-1, -1},
 	{"messagemode", 	"chat",				ID_CHAT,		ANIM_CHAT,		't',			-1,		-1, -1},
 	{"messagemode2", 	"chat - team",		ID_CHAT2,		ANIM_CHAT,		-1,				-1,		-1, -1},
 	{"messagemode3", 	"chat - target",	ID_CHAT3,		ANIM_CHAT,		-1,				-1,		-1, -1},
@@ -524,7 +530,7 @@ static void Controls_DrawKeyBinding( void *self )
 	int				b1;
 	int				b2;
 	qboolean		c;
-	char			name[32];
+	char			name[48];	// RWA: room for "UPARROW or Left Stick Up"
 	char			name2[32];
 
 	a = (menuaction_s*) self;
@@ -539,14 +545,12 @@ static void Controls_DrawKeyBinding( void *self )
 		strcpy(name,"???");
 	else
 	{
-		trap_Key_KeynumToStringBuf( b1, name, 32 );
-		Q_strupr(name);
+		Controls_KeyName( b1, name, sizeof( name ) );
 
 		b2 = g_bindings[a->generic.id].bind2;
 		if (b2 != -1)
 		{
-			trap_Key_KeynumToStringBuf( b2, name2, 32 );
-			Q_strupr(name2);
+			Controls_KeyName( b2, name2, sizeof( name2 ) );
 
 			strcat( name, " or " );
 			strcat( name, name2 );
@@ -589,6 +593,43 @@ static void Controls_DrawKeyBinding( void *self )
 
 /*
 =================
+Controls_KeyName
+
+RWA: friendly controller names. The stored bind tokens stay PAD0_*.
+=================
+*/
+static void Controls_KeyName( int key, char *buf, int size )
+{
+	static const struct { int key; const char *name; } padNames[] = {
+		{ K_PAD0_A, "A" }, { K_PAD0_B, "B" }, { K_PAD0_X, "X" }, { K_PAD0_Y, "Y" },
+		{ K_PAD0_BACK, "View" }, { K_PAD0_GUIDE, "Guide" }, { K_PAD0_START, "Menu" },
+		{ K_PAD0_LEFTSTICK_CLICK, "LS Click" }, { K_PAD0_RIGHTSTICK_CLICK, "RS Click" },
+		{ K_PAD0_LEFTSHOULDER, "LB" }, { K_PAD0_RIGHTSHOULDER, "RB" },
+		{ K_PAD0_DPAD_UP, "D-Pad Up" }, { K_PAD0_DPAD_DOWN, "D-Pad Down" },
+		{ K_PAD0_DPAD_LEFT, "D-Pad Left" }, { K_PAD0_DPAD_RIGHT, "D-Pad Right" },
+		{ K_PAD0_LEFTSTICK_LEFT, "Left Stick Left" }, { K_PAD0_LEFTSTICK_RIGHT, "Left Stick Right" },
+		{ K_PAD0_LEFTSTICK_UP, "Left Stick Up" }, { K_PAD0_LEFTSTICK_DOWN, "Left Stick Down" },
+		{ K_PAD0_RIGHTSTICK_LEFT, "Right Stick Left" }, { K_PAD0_RIGHTSTICK_RIGHT, "Right Stick Right" },
+		{ K_PAD0_RIGHTSTICK_UP, "Right Stick Up" }, { K_PAD0_RIGHTSTICK_DOWN, "Right Stick Down" },
+		{ K_PAD0_LEFTTRIGGER, "LT" }, { K_PAD0_RIGHTTRIGGER, "RT" },
+		{ K_PAD0_MISC1, "Share" }, { K_PAD0_PADDLE1, "Paddle 1" }, { K_PAD0_PADDLE2, "Paddle 2" },
+		{ K_PAD0_PADDLE3, "Paddle 3" }, { K_PAD0_PADDLE4, "Paddle 4" }, { K_PAD0_TOUCHPAD, "Touchpad" },
+	};
+	int i;
+
+	for ( i = 0; i < (int)( sizeof( padNames ) / sizeof( padNames[0] ) ); i++ ) {
+		if ( padNames[i].key == key ) {
+			Q_strncpyz( buf, padNames[i].name, size );
+			return;
+		}
+	}
+
+	trap_Key_KeynumToStringBuf( key, buf, size );
+	Q_strupr( buf );
+}
+
+/*
+=================
 Controls_StatusBar
 =================
 */
@@ -597,6 +638,26 @@ static void Controls_StatusBar( void *self )
 	UI_DrawString(SCREEN_WIDTH * 0.50, SCREEN_HEIGHT * 0.80, "Use Arrow Keys or CLICK to change", UI_SMALLFONT|UI_CENTER, colorWhite );
 }
 
+
+/*
+=================
+Controls_JoyStatusBar
+
+RWA: show which controller is in use (in_controllerName is set by the
+SDL input code; empty when off or none found).
+=================
+*/
+static void Controls_JoyStatusBar( void *self )
+{
+	char devname[64];
+
+	trap_Cvar_VariableStringBuffer( "in_controllerName", devname, sizeof( devname ) );
+	if ( !devname[0] )
+		Q_strncpyz( devname, trap_Cvar_VariableValue( "in_joystick" ) ? "no controller found" : "off", sizeof( devname ) );
+
+	UI_DrawString( SCREEN_WIDTH * 0.50, SCREEN_HEIGHT * 0.76, va( "Controller: %s", devname ), UI_SMALLFONT|UI_CENTER, text_color_highlight );
+	Controls_StatusBar( self );
+}
 
 /*
 =================
@@ -622,7 +683,7 @@ static void Controls_GetKeyAssignment (char *command, int *twokeys)
 	twokeys[0] = twokeys[1] = -1;
 	count = 0;
 
-	for ( j = 0; j < 256; j++ )
+	for ( j = 0; j < K_LAST_KEY; j++ )	// RWA: controller keys are > 255
 	{
 		trap_Key_GetBindingBuf( j, b, 256 );
 		if ( *b == 0 ) {
@@ -737,6 +798,10 @@ static void Controls_SetDefaults( void )
 
 		bindptr->bind1 = bindptr->defaultbind1;
 		bindptr->bind2 = bindptr->defaultbind2;
+		if ( bindptr->bind1 == -1 ) {	// RWA: pad-only default (zoom)
+			bindptr->bind1 = bindptr->bind2;
+			bindptr->bind2 = -1;
+		}
 	}
 
 	s_controls.invertmouse.curvalue  = Controls_GetCvarDefault( "m_pitch" ) < 0;
@@ -1084,7 +1149,7 @@ static void Controls_MenuInit( void )
 	s_controls.looking.generic.y	    = 240 - 2 * PROP_HEIGHT;
 	s_controls.looking.string			= "LOOK";
 	s_controls.looking.style			= UI_RIGHT;
-	s_controls.looking.color			= color_red;
+	s_controls.looking.color			= color_menu;
 
 	s_controls.movement.generic.type     = MTYPE_PTEXT;
 	s_controls.movement.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -1094,7 +1159,7 @@ static void Controls_MenuInit( void )
 	s_controls.movement.generic.y	     = 240 - PROP_HEIGHT;
 	s_controls.movement.string			= "MOVE";
 	s_controls.movement.style			= UI_RIGHT;
-	s_controls.movement.color			= color_red;
+	s_controls.movement.color			= color_menu;
 
 	s_controls.weapons.generic.type	    = MTYPE_PTEXT;
 	s_controls.weapons.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -1104,7 +1169,7 @@ static void Controls_MenuInit( void )
 	s_controls.weapons.generic.y	    = 240;
 	s_controls.weapons.string			= "SHOOT";
 	s_controls.weapons.style			= UI_RIGHT;
-	s_controls.weapons.color			= color_red;
+	s_controls.weapons.color			= color_menu;
 
 	s_controls.misc.generic.type	 = MTYPE_PTEXT;
 	s_controls.misc.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -1114,7 +1179,7 @@ static void Controls_MenuInit( void )
 	s_controls.misc.generic.y		 = 240 + PROP_HEIGHT;
 	s_controls.misc.string			= "MISC";
 	s_controls.misc.style			= UI_RIGHT;
-	s_controls.misc.color			= color_red;
+	s_controls.misc.color			= color_menu;
 
 	s_controls.back.generic.type	 = MTYPE_BITMAP;
 	s_controls.back.generic.name     = ART_BACK0;
@@ -1398,20 +1463,20 @@ static void Controls_MenuInit( void )
 	s_controls.joyenable.generic.type      = MTYPE_RADIOBUTTON;
 	s_controls.joyenable.generic.flags	   = QMF_SMALLFONT;
 	s_controls.joyenable.generic.x	       = SCREEN_WIDTH/2;
-	s_controls.joyenable.generic.name	   = "Joystick";
+	s_controls.joyenable.generic.name	   = "Controller";
 	s_controls.joyenable.generic.id        = ID_JOYENABLE;
 	s_controls.joyenable.generic.callback  = Controls_MenuEvent;
-	s_controls.joyenable.generic.statusbar = Controls_StatusBar;
+	s_controls.joyenable.generic.statusbar = Controls_JoyStatusBar;
 
 	s_controls.joythreshold.generic.type	  = MTYPE_SLIDER;
 	s_controls.joythreshold.generic.x		  = SCREEN_WIDTH/2;
 	s_controls.joythreshold.generic.flags	  = QMF_SMALLFONT;
-	s_controls.joythreshold.generic.name	  = "Joystick Threshold";
+	s_controls.joythreshold.generic.name	  = "Stick Deadzone";
 	s_controls.joythreshold.generic.id 	      = ID_JOYTHRESHOLD;
 	s_controls.joythreshold.generic.callback  = Controls_MenuEvent;
 	s_controls.joythreshold.minvalue		  = 0.05f;
 	s_controls.joythreshold.maxvalue		  = 0.75f;
-	s_controls.joythreshold.generic.statusbar = Controls_StatusBar;
+	s_controls.joythreshold.generic.statusbar = Controls_JoyStatusBar;
 
 	s_controls.name.generic.type	= MTYPE_PTEXT;
 	s_controls.name.generic.flags	= QMF_CENTER_JUSTIFY|QMF_INACTIVE;

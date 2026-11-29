@@ -46,117 +46,179 @@ static void UI_PrintTime ( char *buf, int bufsize, int time ) {
 	}
 }
 
-static void UI_DisplayDownloadInfo( const char *downloadName ) {
-	static char dlText[]	= "Downloading:";
-	static char etaText[]	= "Estimated time left:";
-	static char xferText[]	= "Transfer rate:";
+/*
+===============================================================================
 
+RWA connect screen (QL-style layout in the RWA menu theme).
+cgame/cg_info.c CG_DrawInformation draws the same layout while loading, so
+the screen does not jump when the client goes from connecting to loading.
+All coordinates are virtual 640x480; the layout spreads into the widescreen
+side areas through uis.screenXmin/screenXmax without changing the scale.
+
+===============================================================================
+*/
+
+#define RWACS_TOP		92		// top of map preview
+#define RWACS_PH		240		// preview height (4:3 box, how id draws levelshots)
+#define RWACS_PW		320
+#define RWACS_GAP		24
+#define RWACS_COLMIN	248
+#define RWACS_COLMAX	340
+#define RWACS_BAR		392		// bottom bar (cgame puts the loading icons here)
+
+typedef struct {
+	float	L, R;			// visible virtual x range
+	float	sx, total;		// content block
+	float	px, py, pw, ph;	// map preview
+	float	cx, cw;			// right column
+} rwaConnLayout_t;
+
+static vec4_t rwacs_dim		= { 0.62f, 0.72f, 0.82f, 1.00f };
+static vec4_t rwacs_panel	= { 0.02f, 0.05f, 0.09f, 0.72f };
+static vec4_t rwacs_steel	= { 0.45f, 0.58f, 0.72f, 0.90f };
+static vec4_t rwacs_cyan	= { 0.00f, 0.69f, 0.86f, 1.00f };
+static vec4_t rwacs_shade	= { 0.00f, 0.00f, 0.00f, 0.55f };
+
+static void UI_RWAConnLayout( rwaConnLayout_t *l ) {
+	float W;
+
+	l->L = uis.screenXmin;
+	l->R = uis.screenXmax;
+	W = l->R - l->L;
+
+	l->pw = RWACS_PW;
+	l->ph = RWACS_PH;
+	l->cw = W - 2 * RWACS_GAP - l->pw - RWACS_GAP;
+	if ( l->cw > RWACS_COLMAX ) l->cw = RWACS_COLMAX;
+	if ( l->cw < RWACS_COLMIN ) l->cw = RWACS_COLMIN;
+	l->total = l->pw + RWACS_GAP + l->cw;
+	l->sx = l->L + ( W - l->total ) * 0.5f;
+	if ( l->sx < l->L + RWACS_GAP ) l->sx = l->L + RWACS_GAP;
+
+	l->px = l->sx;
+	l->py = RWACS_TOP;
+	l->cx = l->px + l->pw + RWACS_GAP;
+}
+
+// trim a string with "..." until it fits maxw virtual pixels
+static void UI_RWAFit( char *buf, float maxw, int style, qboolean keepEnd ) {
+	float scale = UI_ProportionalSizeScale( style );
+	int len = strlen( buf );
+
+	if ( UI_ProportionalStringWidth( buf ) * scale <= maxw )
+		return;
+	while ( len > 4 && UI_ProportionalStringWidth( buf ) * scale > maxw ) {
+		if ( keepEnd ) {
+			memmove( buf + 3, buf + 4, len - 3 );	// drop the char after "..."
+			buf[0] = buf[1] = buf[2] = '.';
+		} else {
+			buf[len - 4] = '.'; buf[len - 3] = '.'; buf[len - 2] = '.'; buf[len - 1] = '\0';
+		}
+		len = strlen( buf );
+	}
+}
+
+static void UI_RWABox( float x, float y, float w, float h, float t, const float *color ) {
+	UI_FillRect( x, y, w, t, color );
+	UI_FillRect( x, y + h - t, w, t, color );
+	UI_FillRect( x, y + t, t, h - 2 * t, color );
+	UI_FillRect( x + w - t, y + t, t, h - 2 * t, color );
+}
+
+static void UI_RWAFrame( float x, float y, float w, float h ) {
+	UI_FillRect( x - 5, y - 5, w + 10, h + 10, rwacs_panel );
+	UI_RWABox( x - 5, y - 5, w + 10, h + 10, 1.5f, rwacs_steel );
+	UI_RWABox( x - 2, y - 2, w + 4, h + 4, 1.0f, rwacs_cyan );
+}
+
+static void UI_RWABackground( void ) {
+	// 16:9 art, cropped (not stretched) to the window aspect
+	float aspect = (float)uis.glconfig.vidWidth / (float)uis.glconfig.vidHeight;
+	float s0 = 0, s1 = 1, t0 = 0, t1 = 1, f;
+
+	if ( !uis.rwaLoadBackShader ) {
+		UI_FillRect( uis.screenXmin, -uis.biasY / uis.scale, uis.screenXmax - uis.screenXmin, 480 + 2 * uis.biasY / uis.scale, rwacs_panel );
+		return;
+	}
+	if ( aspect < 16.0f / 9.0f ) {
+		f = aspect / ( 16.0f / 9.0f );
+		s0 = 0.5f - f * 0.5f; s1 = 0.5f + f * 0.5f;
+	} else {
+		f = ( 16.0f / 9.0f ) / aspect;
+		t0 = 0.5f - f * 0.5f; t1 = 0.5f + f * 0.5f;
+	}
+	UI_SetColor( NULL );
+	trap_R_DrawStretchPic( 0, 0, uis.glconfig.vidWidth, uis.glconfig.vidHeight, s0, t0, s1, t1, uis.rwaLoadBackShader );
+}
+
+static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayout_t *l ) {
 	int downloadSize, downloadCount, downloadTime, percentage;
-	char dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64], buf[64];
-	int xferRate;
-	int width, leftWidth, div;
+	char dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64], buf[MAX_INFO_VALUE];
+	int xferRate, div;
 	int style = UI_LEFT|UI_SMALLFONT|UI_DROPSHADOW;
-	const char *s;
+	float x = l->px + 12, y = l->py + 30, w = l->pw - 24;
+	vec4_t barCol;
 
 	trap_Cvar_VariableStringBuffer( "cl_downloadSize", buf, sizeof( buf ) );
 	downloadSize = atoi( buf );
 	trap_Cvar_VariableStringBuffer( "cl_downloadCount", buf, sizeof( buf ) );
-	downloadCount = atoi( buf ); 
+	downloadCount = atoi( buf );
 	trap_Cvar_VariableStringBuffer( "cl_downloadTime", buf, sizeof( buf ) );
 	downloadTime = atoi( buf );
 
-#if 0 // bk010104
-	fprintf( stderr, "\n\n-----------------------------------------------\n");
-	fprintf( stderr, "DB: downloadSize:  %16d\n", downloadSize );
-	fprintf( stderr, "DB: downloadCount: %16d\n", downloadCount );
-	fprintf( stderr, "DB: downloadTime:  %16d\n", downloadTime );  
-  	fprintf( stderr, "DB: UI realtime:   %16d\n", uis.realtime );	// bk
-	fprintf( stderr, "DB: UI frametime:  %16d\n", uis.frametime );	// bk
-#endif
-
-	leftWidth = width = UI_ProportionalStringWidth( dlText ) * UI_ProportionalSizeScale( style );
-	width = UI_ProportionalStringWidth( etaText ) * UI_ProportionalSizeScale( style );
-	if (width > leftWidth) leftWidth = width;
-	width = UI_ProportionalStringWidth( xferText ) * UI_ProportionalSizeScale( style );
-	if (width > leftWidth) leftWidth = width;
-	leftWidth += 16;
-
-	UI_DrawProportionalString( 8, 128, dlText, style, color_white );
-	UI_DrawProportionalString( 8, 160, etaText, style, color_white );
-	UI_DrawProportionalString( 8, 224, xferText, style, color_white );
-
-	if (downloadSize > 0) {
+	percentage = 0;
+	if ( downloadSize > 0 ) {
 		if ( downloadCount > 21474836 ) {// x100 could cause overflow!
 			div = downloadSize >> 8;
 			if ( div )
 				percentage = (downloadCount >> 8) * 100 / div;
-			else
-				percentage = 0;
 		} else
 			percentage = downloadCount * 100 / downloadSize;
-		if ( percentage > 100 ) 
+		if ( percentage > 100 )
 			percentage = 100;
-		s = va( "%s (%d%%)", downloadName, percentage );
-	} else {
-		s = downloadName;
 	}
 
-	UI_DrawProportionalString( leftWidth, 128, s, style, color_white );
+	// darken the preview so the text reads
+	UI_FillRect( l->px, l->py, l->pw, l->ph, rwacs_shade );
+
+	UI_DrawProportionalString( x, y, "DOWNLOADING", style, color_menu_focus );
+	Q_strncpyz( buf, downloadName, sizeof( buf ) );
+	UI_RWAFit( buf, w, style, qtrue );
+	UI_DrawProportionalString( x, y + 26, buf, style, color_menu );
 
 	UI_ReadableSize( dlSizeBuf,		sizeof dlSizeBuf,		downloadCount );
 	UI_ReadableSize( totalSizeBuf,	sizeof totalSizeBuf,	downloadSize );
 
-	if (downloadCount < 4096 || !downloadTime) {
-		UI_DrawProportionalString( leftWidth, 160, "estimating", style, color_white );
-		UI_DrawProportionalString( leftWidth, 192, 
-			va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), style, color_white );
+	if ( downloadSize )
+		UI_DrawProportionalString( x, y + 60, va( "%d%%  %s of %s", percentage, dlSizeBuf, totalSizeBuf ), style, color_menu );
+	else
+		UI_DrawProportionalString( x, y + 60, va( "%s copied", dlSizeBuf ), style, color_menu );
+
+	xferRate = 0;
+	if ( downloadCount >= 4096 && downloadTime && ( uis.realtime - downloadTime ) / 1000 )
+		xferRate = downloadCount / ( ( uis.realtime - downloadTime ) / 1000 );
+
+	if ( downloadSize && xferRate ) {
+		int n = downloadSize / xferRate; // estimated time for entire d/l in secs
+
+		// We do it in K (/1024) because we'd overflow around 4MB
+		n = (n - (((downloadCount/1024) * n) / (downloadSize/1024))) * 1000;
+		UI_PrintTime( dlTimeBuf, sizeof dlTimeBuf, n );
+		UI_DrawProportionalString( x, y + 86, va( "Time left: %s", dlTimeBuf ), style, rwacs_dim );
 	} else {
-	  // bk010108
-	  //float elapsedTime = (float)(uis.realtime - downloadTime); // current - start (msecs)
-	  //elapsedTime = elapsedTime * 0.001f; // in seconds
-	  //if ( elapsedTime <= 0.0f ) elapsedTime == 0.0f;
-	  if ( (uis.realtime - downloadTime) / 1000) {
-			xferRate = downloadCount / ((uis.realtime - downloadTime) / 1000);
-		  //xferRate = (int)( ((float)downloadCount) / elapsedTime);
-		} else {
-			xferRate = 0;
-		}
+		UI_DrawProportionalString( x, y + 86, "Time left: estimating", style, rwacs_dim );
+	}
 
-	  //fprintf( stderr, "DB: elapsedTime:  %16.8f\n", elapsedTime );	// bk
-	  //fprintf( stderr, "DB: xferRate:   %16d\n", xferRate );	// bk
-
+	if ( xferRate ) {
 		UI_ReadableSize( xferRateBuf, sizeof xferRateBuf, xferRate );
+		UI_DrawProportionalString( x, y + 112, va( "Rate: %s/sec", xferRateBuf ), style, rwacs_dim );
+	}
 
-		// Extrapolate estimated completion time
-		if (downloadSize && xferRate) {
-			int n = downloadSize / xferRate; // estimated time for entire d/l in secs
-
-			// We do it in K (/1024) because we'd overflow around 4MB
-			n = (n - (((downloadCount/1024) * n) / (downloadSize/1024))) * 1000;
-			
-			UI_PrintTime ( dlTimeBuf, sizeof dlTimeBuf, n ); // bk010104
-				//(n - (((downloadCount/1024) * n) / (downloadSize/1024))) * 1000);
-
-			UI_DrawProportionalString( leftWidth, 160, 
-				dlTimeBuf, style, color_white );
-			UI_DrawProportionalString( leftWidth, 192, 
-				va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), style, color_white );
-		} else {
-			UI_DrawProportionalString( leftWidth, 160, 
-				"estimating", style, color_white );
-			if (downloadSize) {
-				UI_DrawProportionalString( leftWidth, 192, 
-					va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), style, color_white );
-			} else {
-				UI_DrawProportionalString( leftWidth, 192, 
-					va("(%s copied)", dlSizeBuf), style, color_white );
-			}
-		}
-
-		if (xferRate) {
-			UI_DrawProportionalString( leftWidth, 224, 
-				va("%s/Sec", xferRateBuf), style, color_white );
-		}
+	// progress bar
+	UI_RWABox( x, l->py + l->ph - 30, w, 12, 1.0f, rwacs_steel );
+	if ( downloadSize > 0 ) {
+		Vector4Copy( rwacs_cyan, barCol );
+		UI_FillRect( x + 2, l->py + l->ph - 28, ( w - 4 ) * percentage / 100.0f, 8, barCol );
 	}
 }
 
@@ -166,73 +228,76 @@ UI_DrawConnectScreen
 
 This will also be overlaid on the cgame info screen during loading
 to prevent it from blinking away too rapidly on local or lan games.
+RWA: the cgame info screen now draws the full layout itself, so the
+overlay pass draws nothing (it would only double the panels).
 ========================
 */
 void UI_DrawConnectScreen( qboolean overlay ) {
 	char			*s;
 	uiClientState_t	cstate;
-	char			info[MAX_INFO_VALUE];
+	char			buf[MAX_INFO_VALUE];
+	rwaConnLayout_t	l;
+	float			fx;		// frame center
 
 	UI_VideoCheck( trap_Milliseconds() );
 
 	Menu_Cache();
 
-	if ( !overlay ) {
-		// draw the dialog background
-		UI_SetColor( color_white );
-		// fill whole screen, not just 640x480 virtual rectangle
-		trap_R_DrawStretchPic( 0, 0, uis.glconfig.vidWidth, uis.glconfig.vidHeight, 0, 0, 1, 1, uis.menuBackShader );
-	}
-
 	// see what information we should display
 	trap_GetClientState( &cstate );
-
-	info[0] = '\0';
-	if( trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) ) ) {
-		UI_DrawProportionalString( 320, 16, va( "Loading %s", Info_ValueForKey( info, "mapname" ) ), UI_BIGFONT|UI_CENTER|UI_DROPSHADOW, color_white );
-	}
-
-	UI_DrawProportionalString( 320, 64, va("Connecting to %s", cstate.servername), UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
-	//UI_DrawProportionalString( 320, 96, "Press Esc to abort", UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
-
-	// display global MOTD at bottom
-	UI_DrawProportionalString( SCREEN_WIDTH/2, SCREEN_HEIGHT-32, 
-		Info_ValueForKey( cstate.updateInfoString, "motd" ), UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
-	
-	// print any server info (server full, bad version, etc)
-	if ( cstate.connState < CA_CONNECTED ) {
-		UI_DrawProportionalString_AutoWrapped( 320, 192, 630, 20, cstate.messageString, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
-	}
-
-#if 0
-	// display password field
-	if ( passwordNeeded ) {
-		s_ingame_menu.x = SCREEN_WIDTH * 0.50 - 128;
-		s_ingame_menu.nitems = 0;
-		s_ingame_menu.wrapAround = qtrue;
-
-		passwordField.generic.type = MTYPE_FIELD;
-		passwordField.generic.name = "Password:";
-		passwordField.generic.callback = 0;
-		passwordField.generic.x		= 10;
-		passwordField.generic.y		= 180;
-		Field_Clear( &passwordField.field );
-		passwordField.width = 256;
-		passwordField.field.widthInChars = 16;
-		Q_strncpyz( passwordField.field.buffer, Cvar_VariableString("password"), 
-			sizeof(passwordField.field.buffer) );
-
-		Menu_AddItem( &s_ingame_menu, ( void * ) &s_customize_player_action );
-
-		MField_Draw( &passwordField );
-	}
-#endif
 
 	if ( lastConnState > cstate.connState ) {
 		lastLoadingText[0] = '\0';
 	}
 	lastConnState = cstate.connState;
 
+	if ( overlay ) {
+		return;
+	}
+
+	// dark untitled RWA backdrop (not the main menu art)
+	UI_RWABackground();
+	UI_RWAConnLayout( &l );
+
+	// RWA: the UI only ever draws the centered connecting screen, also while
+	// downloading (CA_CONNECTED + cl_downloadName). The two-column layout with
+	// SERVER HOST, levelshot and GAME DETAILS is cgame CG_DrawInformation at
+	// CA_LOADING, so there is no serverinfo / levelshot lookup here.
+	l.px = l.L + ( l.R - l.L - l.pw ) * 0.5f;
+	l.py = RWACS_TOP;
+	fx = l.px + l.pw * 0.5f;
+
+	// header: CONNECTING TO <address>, centered on the frame
+	UI_DrawProportionalString( fx, 24, "CONNECTING TO", UI_CENTER|UI_SMALLFONT, color_menu_focus );
+	Q_strncpyz( buf, cstate.servername, sizeof( buf ) );
+	UI_RWAFit( buf, l.pw, 0, qfalse );
+	UI_DrawProportionalString( fx, 46, buf, UI_CENTER|UI_DROPSHADOW, color_menu );
+	UI_FillRect( l.px, 80, l.pw, 1, rwacs_cyan );
+	UI_FillRect( l.px, 81, l.pw, 1, rwacs_steel );
+
+	// frame: always the RWA arena render
+	UI_RWAFrame( l.px, l.py, l.pw, l.ph );
+	if ( uis.rwaConnectShotShader ) {
+		UI_SetColor( NULL );
+		UI_DrawHandlePic( l.px, l.py, l.pw, l.ph, uis.rwaConnectShotShader );
+	}
+
+	// server info (server full, bad version, etc), centered under the status
+	if ( cstate.connState < CA_CONNECTED && cstate.messageString[0] ) {
+		UI_DrawProportionalString_AutoWrapped( fx, l.py + l.ph + 32, l.pw, 20, cstate.messageString, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, color_menu );
+	}
+
+	// bottom bar (global MOTD while connecting; cgame puts loading icons here)
+	UI_FillRect( l.L, RWACS_BAR, l.R - l.L, 480 + uis.biasY / uis.scale - RWACS_BAR, rwacs_panel );
+	UI_FillRect( l.L, RWACS_BAR, l.R - l.L, 1, rwacs_cyan );
+	UI_FillRect( l.L, RWACS_BAR + 1, l.R - l.L, 1, rwacs_steel );
+	Q_strncpyz( buf, Info_ValueForKey( cstate.updateInfoString, "motd" ), sizeof( buf ) );
+	if ( buf[0] ) {
+		UI_RWAFit( buf, l.R - l.L - 32, UI_SMALLFONT, qfalse );
+		UI_DrawProportionalString( ( l.L + l.R ) / 2, RWACS_BAR + 30, buf, UI_CENTER|UI_SMALLFONT, rwacs_dim );
+	}
+
+	// status under the preview
 	switch ( cstate.connState ) {
 	case CA_CONNECTING:
 		s = va("Awaiting challenge...%i", cstate.connectPacketCount);
@@ -245,21 +310,18 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 
 			trap_Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof(downloadName) );
 			if (*downloadName) {
-				UI_DisplayDownloadInfo( downloadName );
-				return;
+				UI_DisplayDownloadInfo( downloadName, &l );
+				s = "Downloading...";
+				break;
 			}
 		}
 		s = "Awaiting gamestate...";
 		break;
-	case CA_LOADING:
-		return;
-	case CA_PRIMED:
-		return;
 	default:
 		return;
 	}
 
-	UI_DrawProportionalString( 320, 128, s, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, color_white );
+	UI_DrawProportionalString( fx, l.py + l.ph + 10, s, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, color_menu );
 
 	// password required / connection rejected information goes here
 }

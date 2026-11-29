@@ -62,13 +62,16 @@ vec4_t color_lightOrange    = {1.00f, 0.68f, 0.00f, 1.00f };
 vec4_t color_orange	        = {1.00f, 0.43f, 0.00f, 1.00f};
 vec4_t color_red		    = {1.00f, 0.00f, 0.00f, 1.00f};
 vec4_t color_dim		    = {0.00f, 0.00f, 0.00f, 0.25f};
+// RWA theme: menu words (was color_red) and their focus colour
+vec4_t color_menu		    = {0.97f, 0.99f, 1.00f, 1.00f};	// white
+vec4_t color_menu_focus	    = {0.35f, 0.90f, 1.00f, 1.00f};	// hot cyan
 
 // current color scheme
 vec4_t pulse_color          = {1.00f, 1.00f, 1.00f, 1.00f};
 vec4_t text_color_disabled  = {0.50f, 0.50f, 0.50f, 1.00f};	// light gray
-vec4_t text_color_normal	= {1.00f, 0.43f, 0.00f, 1.00f};	// light orange
-vec4_t text_color_highlight = {1.00f, 1.00f, 0.00f, 1.00f};	// bright yellow
-vec4_t listbar_color        = {1.00f, 0.43f, 0.00f, 0.30f};	// transluscent orange
+vec4_t text_color_normal	= {0.86f, 0.93f, 1.00f, 1.00f};	// RWA: cool white (was light orange)
+vec4_t text_color_highlight = {0.35f, 0.90f, 1.00f, 1.00f};	// RWA: hot cyan (was bright yellow)
+vec4_t listbar_color        = {0.00f, 0.69f, 0.86f, 0.30f};	// RWA: translucent cyan (was orange)
 vec4_t text_color_status    = {1.00f, 1.00f, 1.00f, 1.00f};	// bright white	
 
 // action widget
@@ -1680,6 +1683,23 @@ sfxHandle_t Menu_DefaultKey( menuframework_s *m, int key )
 	menucommon_s	*item;
 	int				cursor_prev;
 
+	// RWA: game controller menu navigation (only when a key is not
+	// being captured; the Controls menu handles that before it gets here)
+	switch ( key )
+	{
+		case K_PAD0_A:			key = K_ENTER; break;
+		case K_PAD0_B:
+		case K_PAD0_START:		key = K_ESCAPE; break;
+		case K_PAD0_DPAD_UP:
+		case K_PAD0_LEFTSTICK_UP:	key = K_UPARROW; break;
+		case K_PAD0_DPAD_DOWN:
+		case K_PAD0_LEFTSTICK_DOWN:	key = K_DOWNARROW; break;
+		case K_PAD0_DPAD_LEFT:
+		case K_PAD0_LEFTSTICK_LEFT:	key = K_LEFTARROW; break;
+		case K_PAD0_DPAD_RIGHT:
+		case K_PAD0_LEFTSTICK_RIGHT:	key = K_RIGHTARROW; break;
+	}
+
 	// menu system keys
 	switch ( key )
 	{
@@ -1823,6 +1843,10 @@ void Menu_Cache( void )
 		uis.menuBackShader	= trap_R_RegisterShaderNoMip( "menuback" );
 	}
 	uis.menuBackNoLogoShader = trap_R_RegisterShaderNoMip( "menubacknologo" );
+	// RWA: main menu background (assets/scripts/rwa_menuback.shader), 0 if it failed to load
+	uis.rwaMenuBackShader = trap_R_RegisterShaderNoMip( "rwa_menuback" );
+	uis.rwaLoadBackShader = trap_R_RegisterShaderNoMip( "menu/art/rwa_loadback" );
+	uis.rwaConnectShotShader = trap_R_RegisterShaderNoMip( "menu/art/rwa_connectshot" );
 
 	menu_in_sound	= trap_S_RegisterSound( "sound/misc/menu1.wav", qfalse );
 	menu_move_sound	= trap_S_RegisterSound( "sound/misc/menu2.wav", qfalse );

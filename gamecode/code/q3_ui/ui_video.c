@@ -73,9 +73,9 @@ static void DriverInfo_MenuDraw( void )
 
 	Menu_Draw( &s_driverinfo.menu );
 
-	UI_DrawString( 320, 80, "VENDOR", UI_CENTER|UI_SMALLFONT, color_red );
-	UI_DrawString( 320, 152, "PIXELFORMAT", UI_CENTER|UI_SMALLFONT, color_red );
-	UI_DrawString( 320, 192, "EXTENSIONS", UI_CENTER|UI_SMALLFONT, color_red );
+	UI_DrawString( 320, 80, "VENDOR", UI_CENTER|UI_SMALLFONT, color_menu );
+	UI_DrawString( 320, 152, "PIXELFORMAT", UI_CENTER|UI_SMALLFONT, color_menu );
+	UI_DrawString( 320, 192, "EXTENSIONS", UI_CENTER|UI_SMALLFONT, color_menu );
 
 	UI_DrawString( 320, 80+16, uis.glconfig.vendor_string, UI_CENTER|UI_SMALLFONT, text_color_normal );
 	UI_DrawString( 320, 96+16, uis.glconfig.version_string, UI_CENTER|UI_SMALLFONT, text_color_normal );
@@ -241,7 +241,8 @@ typedef struct {
 	menutext_s		network;
 
 	menulist_s		list;
-	menulist_s		mode;
+	menulist_s		renderer;	// RWA: cl_renderer, OpenGL or Vulkan
+	menulist_s		mode;		// RWA: one-item row, click opens the resolution menu
 	menuslider_s	tq;
 	menulist_s  	fs;
 	menulist_s  	lighting;
@@ -254,6 +255,14 @@ typedef struct {
 
 	menubitmap_s	apply;
 	menubitmap_s	back;
+
+	// RWA: pending resolution (applied by Accept): -2 desktop, -1 custom, else engine r_mode
+	int				vidmode;
+	int				customw;
+	int				customh;
+	char			modelabel[32];
+	const char		*modeitems[2];
+	int				currenty;	// y of the "Current:" line
 } graphicsoptions_t;
 
 typedef struct
@@ -267,6 +276,9 @@ typedef struct
 	int geometry;
 	int filter;
 	qboolean extensions;
+	int renderer;	// RWA: 0 = opengl, 1 = vulkan; not part of the templates
+	int customw;	// RWA: r_customWidth/Height, only compared when mode is -1
+	int customh;
 } InitialVideoOptions_s;
 
 static InitialVideoOptions_s	s_ivo;
@@ -294,6 +306,61 @@ static InitialVideoOptions_s s_ivo_templates[] =
 #define NUM_IVO_TEMPLATES ( ARRAY_LEN( s_ivo_templates ) )
 
 /*
+RWA: copy of the engine cl_vidModes[] sizes (cl_main.c), index = r_mode.
+Keep in sync if the engine list grows; modes are only ever appended there.
+*/
+static const int rwa_modeSizes[][2] =
+{
+	{  320,  240 }, {  400,  300 }, {  512,  384 }, {  640,  480 },	//  0- 3
+	{  800,  600 }, {  960,  720 }, { 1024,  768 }, { 1152,  864 },	//  4- 7
+	{ 1280, 1024 }, { 1600, 1200 }, { 2048, 1536 }, {  856,  480 },	//  8-11
+	{ 1280,  960 }, { 1280,  720 }, { 1280,  800 }, { 1366,  768 },	// 12-15
+	{ 1440,  900 }, { 1600,  900 }, { 1680, 1050 }, { 1920, 1080 },	// 16-19
+	{ 1920, 1200 }, { 2560, 1080 }, { 3440, 1440 }, { 3840, 2160 },	// 20-23
+	{ 4096, 2160 }, { 2560, 1440 }									// 24-25
+};
+#define RWA_NUM_MODES	( ARRAY_LEN( rwa_modeSizes ) )
+
+// RWA: the only modes offered in the resolution menu columns
+static const int rwa_modes43[] = { 3, 4, 5, 6, 7, 12, 9, 10 };
+static const int rwa_modes169[] = { 13, 15, 17, 19, 25, 23 };
+#define RWA_NUM_43	( ARRAY_LEN( rwa_modes43 ) )
+#define RWA_NUM_169	( ARRAY_LEN( rwa_modes169 ) )
+
+/*
+=================
+GraphicsOptions_ModeString
+
+RWA: "Desktop", "Custom WxH" or "WxH" for a pending/effective mode
+=================
+*/
+static const char *GraphicsOptions_ModeString( int mode, int customw, int customh )
+{
+	if ( mode == -2 )
+		return "Desktop";
+	if ( mode == -1 )
+		return va( "Custom %ix%i", customw, customh );
+	if ( mode >= 0 && mode < RWA_NUM_MODES )
+		return va( "%ix%i", rwa_modeSizes[mode][0], rwa_modeSizes[mode][1] );
+	return "Unknown";
+}
+
+/*
+=================
+GraphicsOptions_CurrentString
+
+RWA: live size from the renderer's glconfig, display only
+=================
+*/
+static const char *GraphicsOptions_CurrentString( void )
+{
+	trap_GetGlconfig( &uis.glconfig );
+	if ( uis.glconfig.vidWidth <= 0 || uis.glconfig.vidHeight <= 0 )
+		return "Current: unknown";
+	return va( "Current: %ix%i", uis.glconfig.vidWidth, uis.glconfig.vidHeight );
+}
+
+/*
 =================
 GraphicsOptions_GetInitialVideo
 =================
@@ -301,7 +368,9 @@ GraphicsOptions_GetInitialVideo
 static void GraphicsOptions_GetInitialVideo( void )
 {
 	s_ivo.colordepth  = s_graphicsoptions.colordepth.curvalue;
-	s_ivo.mode        = s_graphicsoptions.mode.curvalue;
+	s_ivo.mode        = s_graphicsoptions.vidmode;
+	s_ivo.customw     = s_graphicsoptions.customw;
+	s_ivo.customh     = s_graphicsoptions.customh;
 	s_ivo.fullscreen  = s_graphicsoptions.fs.curvalue;
 	s_ivo.extensions  = s_graphicsoptions.allow_extensions.curvalue;
 	s_ivo.tq          = s_graphicsoptions.tq.curvalue;
@@ -309,6 +378,7 @@ static void GraphicsOptions_GetInitialVideo( void )
 	s_ivo.geometry    = s_graphicsoptions.geometry.curvalue;
 	s_ivo.filter      = s_graphicsoptions.filter.curvalue;
 	s_ivo.texturebits = s_graphicsoptions.texturebits.curvalue;
+	s_ivo.renderer    = s_graphicsoptions.renderer.curvalue;
 }
 
 /*
@@ -324,7 +394,7 @@ static void GraphicsOptions_CheckConfig( void )
 	{
 		if ( s_ivo_templates[i].colordepth != s_graphicsoptions.colordepth.curvalue )
 			continue;
-		if ( s_ivo_templates[i].mode != s_graphicsoptions.mode.curvalue )
+		if ( s_ivo_templates[i].mode != s_graphicsoptions.vidmode )
 			continue;
 		if ( s_ivo_templates[i].fullscreen != s_graphicsoptions.fs.curvalue )
 			continue;
@@ -371,7 +441,18 @@ static void GraphicsOptions_UpdateMenuItems( void )
 
 	s_graphicsoptions.apply.generic.flags |= QMF_HIDDEN|QMF_INACTIVE;
 
-	if ( s_ivo.mode != s_graphicsoptions.mode.curvalue )
+	// RWA: refresh the Video Mode row text and its click area
+	Q_strncpyz( s_graphicsoptions.modelabel,
+		GraphicsOptions_ModeString( s_graphicsoptions.vidmode, s_graphicsoptions.customw, s_graphicsoptions.customh ),
+		sizeof( s_graphicsoptions.modelabel ) );
+	s_graphicsoptions.mode.generic.right = s_graphicsoptions.mode.generic.x +
+		( strlen( s_graphicsoptions.modelabel ) + 1 ) * SMALLCHAR_WIDTH;
+
+	if ( s_ivo.mode != s_graphicsoptions.vidmode )
+	{
+		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
+	}
+	if ( s_graphicsoptions.vidmode == -1 && ( s_ivo.customw != s_graphicsoptions.customw || s_ivo.customh != s_graphicsoptions.customh ) )
 	{
 		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
 	}
@@ -407,6 +488,10 @@ static void GraphicsOptions_UpdateMenuItems( void )
 	{
 		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
 	}
+	if ( s_ivo.renderer != s_graphicsoptions.renderer.curvalue )
+	{
+		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
+	}
 
 	GraphicsOptions_CheckConfig();
 }	
@@ -435,7 +520,14 @@ static void GraphicsOptions_ApplyChanges( void *unused, int notification )
 	}
 	trap_Cvar_SetValue( "r_picmip", 3 - s_graphicsoptions.tq.curvalue );
 	trap_Cvar_SetValue( "r_allowExtensions", s_graphicsoptions.allow_extensions.curvalue );
-	trap_Cvar_SetValue( "r_mode", s_graphicsoptions.mode.curvalue );
+	// RWA: windowed and fullscreen use the same mode; -1 also writes the custom size
+	if ( s_graphicsoptions.vidmode == -1 )
+	{
+		trap_Cvar_SetValue( "r_customWidth", s_graphicsoptions.customw );
+		trap_Cvar_SetValue( "r_customHeight", s_graphicsoptions.customh );
+	}
+	trap_Cvar_SetValue( "r_mode", s_graphicsoptions.vidmode );
+	trap_Cvar_SetValue( "r_modeFullscreen", s_graphicsoptions.vidmode );
 	trap_Cvar_SetValue( "r_fullscreen", s_graphicsoptions.fs.curvalue );
 
 	switch ( s_graphicsoptions.colordepth.curvalue )
@@ -482,8 +574,324 @@ static void GraphicsOptions_ApplyChanges( void *unused, int notification )
 		trap_Cvar_Set( "r_textureMode", "GL_LINEAR_MIPMAP_NEAREST" );
 	}
 
+	// RWA: renderer choice; cl_renderer is latched, so vid_restart swaps the
+	// renderer library. The engine falls back to OpenGL if Vulkan fails to start.
+	trap_Cvar_Set( "cl_renderer", s_graphicsoptions.renderer.curvalue ? "vulkan" : "opengl" );
+
 	trap_Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 }
+
+/*
+=======================================================================
+
+RWA: RESOLUTION MENU
+
+Opened from the Video Mode row. Picks the pending resolution only;
+Accept on the graphics page applies it (r_mode + r_modeFullscreen).
+
+=======================================================================
+*/
+
+#define ID_VM_BACK		120
+#define ID_VM_DESKTOP	121
+#define ID_VM_CUSTOM	122
+#define ID_VM_WIDTH		123
+#define ID_VM_HEIGHT	124
+#define ID_VM_43		130	// + index
+#define ID_VM_169		150	// + index
+
+#define VM_COL43_X		224
+#define VM_COL169_X		416
+#define VM_ROW_Y		144
+#define VM_ROW_STEP		20
+
+typedef struct
+{
+	menuframework_s	menu;
+	menutext_s		banner;
+	menubitmap_s	framel;
+	menubitmap_s	framer;
+
+	menutext_s		desktop;
+	menutext_s		col43[ RWA_NUM_43 ];
+	menutext_s		col169[ RWA_NUM_169 ];
+	menutext_s		custom;
+	menufield_s		width;
+	menufield_s		height;
+
+	menubitmap_s	back;
+
+	char			names43[ RWA_NUM_43 ][ 16 ];
+	char			names169[ RWA_NUM_169 ][ 16 ];
+	char			lastw[ 8 ];
+	char			lasth[ 8 ];
+} vidmodes_t;
+
+static vidmodes_t s_vidmodes;
+
+/*
+=================
+VidModes_SetFields
+
+Show a size in the custom fields without selecting Custom
+=================
+*/
+static void VidModes_SetFields( int w, int h )
+{
+	Com_sprintf( s_vidmodes.width.field.buffer, sizeof( s_vidmodes.width.field.buffer ), "%i", w );
+	Com_sprintf( s_vidmodes.height.field.buffer, sizeof( s_vidmodes.height.field.buffer ), "%i", h );
+	s_vidmodes.width.field.cursor = strlen( s_vidmodes.width.field.buffer );
+	s_vidmodes.height.field.cursor = strlen( s_vidmodes.height.field.buffer );
+	Q_strncpyz( s_vidmodes.lastw, s_vidmodes.width.field.buffer, sizeof( s_vidmodes.lastw ) );
+	Q_strncpyz( s_vidmodes.lasth, s_vidmodes.height.field.buffer, sizeof( s_vidmodes.lasth ) );
+}
+
+/*
+=================
+VidModes_ReadCustom
+
+Custom fields -> pending custom size; values under the engine minimum (4) are ignored
+=================
+*/
+static void VidModes_ReadCustom( void )
+{
+	int w = atoi( s_vidmodes.width.field.buffer );
+	int h = atoi( s_vidmodes.height.field.buffer );
+
+	if ( w >= 4 )
+		s_graphicsoptions.customw = w;
+	if ( h >= 4 )
+		s_graphicsoptions.customh = h;
+}
+
+/*
+=================
+VidModes_SelectMode
+=================
+*/
+static void VidModes_SelectMode( int mode )
+{
+	s_graphicsoptions.vidmode = mode;
+	if ( mode >= 0 && mode < RWA_NUM_MODES )
+		VidModes_SetFields( rwa_modeSizes[mode][0], rwa_modeSizes[mode][1] );
+}
+
+/*
+=================
+VidModes_Event
+=================
+*/
+static void VidModes_Event( void *ptr, int event )
+{
+	int id;
+
+	if ( event != QM_ACTIVATED )
+		return;
+
+	id = ((menucommon_s*)ptr)->id;
+
+	if ( id >= ID_VM_43 && id < ID_VM_43 + RWA_NUM_43 ) {
+		VidModes_SelectMode( rwa_modes43[ id - ID_VM_43 ] );
+		return;
+	}
+	if ( id >= ID_VM_169 && id < ID_VM_169 + RWA_NUM_169 ) {
+		VidModes_SelectMode( rwa_modes169[ id - ID_VM_169 ] );
+		return;
+	}
+
+	switch ( id ) {
+	case ID_VM_DESKTOP:
+		s_graphicsoptions.vidmode = -2;
+		break;
+
+	case ID_VM_CUSTOM:
+	case ID_VM_WIDTH:
+	case ID_VM_HEIGHT:
+		if ( id == ID_VM_CUSTOM || s_graphicsoptions.vidmode == -1 ) {
+			VidModes_ReadCustom();
+			s_graphicsoptions.vidmode = -1;
+		}
+		break;
+
+	case ID_VM_BACK:
+		UI_PopMenu();
+		break;
+	}
+}
+
+/*
+=================
+VidModes_Key
+
+Typing in a custom field selects Custom
+=================
+*/
+static sfxHandle_t VidModes_Key( int key )
+{
+	sfxHandle_t sound = Menu_DefaultKey( &s_vidmodes.menu, key );
+
+	if ( strcmp( s_vidmodes.width.field.buffer, s_vidmodes.lastw ) || strcmp( s_vidmodes.height.field.buffer, s_vidmodes.lasth ) ) {
+		Q_strncpyz( s_vidmodes.lastw, s_vidmodes.width.field.buffer, sizeof( s_vidmodes.lastw ) );
+		Q_strncpyz( s_vidmodes.lasth, s_vidmodes.height.field.buffer, sizeof( s_vidmodes.lasth ) );
+		VidModes_ReadCustom();
+		s_graphicsoptions.vidmode = -1;
+	}
+
+	return sound;
+}
+
+/*
+=================
+VidModes_MenuDraw
+=================
+*/
+static void VidModes_MenuDraw( void )
+{
+	char selected[ 48 ];
+	int i;
+	int mode = s_graphicsoptions.vidmode;
+
+	// highlight the pending choice
+	s_vidmodes.desktop.color = ( mode == -2 ) ? text_color_highlight : color_menu;
+	s_vidmodes.custom.color = ( mode == -1 ) ? text_color_highlight : color_menu;
+	for ( i = 0; i < RWA_NUM_43; i++ )
+		s_vidmodes.col43[i].color = ( mode == rwa_modes43[i] ) ? text_color_highlight : color_menu;
+	for ( i = 0; i < RWA_NUM_169; i++ )
+		s_vidmodes.col169[i].color = ( mode == rwa_modes169[i] ) ? text_color_highlight : color_menu;
+
+	Menu_Draw( &s_vidmodes.menu );
+
+	UI_DrawString( 320, 76, GraphicsOptions_CurrentString(), UI_CENTER|UI_SMALLFONT, color_white );
+	UI_DrawString( VM_COL43_X, VM_ROW_Y - 22, "4:3", UI_CENTER|UI_SMALLFONT, color_white );
+	UI_DrawString( VM_COL169_X, VM_ROW_Y - 22, "16:9", UI_CENTER|UI_SMALLFONT, color_white );
+	Com_sprintf( selected, sizeof( selected ), "Selected: %s",
+		GraphicsOptions_ModeString( mode, s_graphicsoptions.customw, s_graphicsoptions.customh ) );
+	UI_DrawString( 320, 392, selected, UI_CENTER|UI_SMALLFONT, text_color_normal );
+}
+
+/*
+=================
+VidModes_InitText
+=================
+*/
+static void VidModes_InitText( menutext_s *t, int id, int x, int y, const char *str )
+{
+	t->generic.type     = MTYPE_PTEXT;
+	t->generic.flags    = QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	t->generic.callback = VidModes_Event;
+	t->generic.id       = id;
+	t->generic.x        = x;
+	t->generic.y        = y;
+	t->string           = (char *)str;
+	t->style            = UI_CENTER|UI_SMALLFONT;
+	t->color            = color_menu;
+}
+
+/*
+=================
+UI_VidModes_Menu
+=================
+*/
+static void UI_VidModes_Menu( void )
+{
+	int i, m;
+
+	memset( &s_vidmodes, 0, sizeof( s_vidmodes ) );
+
+	s_vidmodes.menu.wrapAround = qtrue;
+	s_vidmodes.menu.fullscreen = qtrue;
+	s_vidmodes.menu.draw       = VidModes_MenuDraw;
+	s_vidmodes.menu.key        = VidModes_Key;
+
+	s_vidmodes.banner.generic.type  = MTYPE_BTEXT;
+	s_vidmodes.banner.generic.x     = 320;
+	s_vidmodes.banner.generic.y     = 16;
+	s_vidmodes.banner.string        = "VIDEO MODE";
+	s_vidmodes.banner.color         = color_white;
+	s_vidmodes.banner.style         = UI_CENTER;
+
+	// same frame art as the graphics page
+	s_vidmodes.framel.generic.type  = MTYPE_BITMAP;
+	s_vidmodes.framel.generic.name  = GRAPHICSOPTIONS_FRAMEL;
+	s_vidmodes.framel.generic.flags = QMF_INACTIVE;
+	s_vidmodes.framel.generic.x     = 0;
+	s_vidmodes.framel.generic.y     = 78;
+	s_vidmodes.framel.width         = 256;
+	s_vidmodes.framel.height        = 329;
+
+	s_vidmodes.framer.generic.type  = MTYPE_BITMAP;
+	s_vidmodes.framer.generic.name  = GRAPHICSOPTIONS_FRAMER;
+	s_vidmodes.framer.generic.flags = QMF_INACTIVE;
+	s_vidmodes.framer.generic.x     = 376;
+	s_vidmodes.framer.generic.y     = 76;
+	s_vidmodes.framer.width         = 256;
+	s_vidmodes.framer.height        = 334;
+
+	VidModes_InitText( &s_vidmodes.desktop, ID_VM_DESKTOP, 320, 96, "Desktop" );
+
+	for ( i = 0; i < RWA_NUM_43; i++ ) {
+		m = rwa_modes43[i];
+		Com_sprintf( s_vidmodes.names43[i], sizeof( s_vidmodes.names43[i] ), "%ix%i", rwa_modeSizes[m][0], rwa_modeSizes[m][1] );
+		VidModes_InitText( &s_vidmodes.col43[i], ID_VM_43 + i, VM_COL43_X, VM_ROW_Y + i * VM_ROW_STEP, s_vidmodes.names43[i] );
+	}
+	for ( i = 0; i < RWA_NUM_169; i++ ) {
+		m = rwa_modes169[i];
+		Com_sprintf( s_vidmodes.names169[i], sizeof( s_vidmodes.names169[i] ), "%ix%i", rwa_modeSizes[m][0], rwa_modeSizes[m][1] );
+		VidModes_InitText( &s_vidmodes.col169[i], ID_VM_169 + i, VM_COL169_X, VM_ROW_Y + i * VM_ROW_STEP, s_vidmodes.names169[i] );
+	}
+
+	VidModes_InitText( &s_vidmodes.custom, ID_VM_CUSTOM, 320, 308, "Custom" );
+
+	s_vidmodes.width.generic.type       = MTYPE_FIELD;
+	s_vidmodes.width.generic.name       = "Width:";
+	s_vidmodes.width.generic.id         = ID_VM_WIDTH;
+	s_vidmodes.width.generic.callback   = VidModes_Event;
+	s_vidmodes.width.generic.flags      = QMF_SMALLFONT|QMF_PULSEIFFOCUS|QMF_NUMBERSONLY;
+	s_vidmodes.width.generic.x          = 320;
+	s_vidmodes.width.generic.y          = 334;
+	s_vidmodes.width.field.widthInChars = 5;
+	s_vidmodes.width.field.maxchars     = 5;
+
+	s_vidmodes.height.generic.type       = MTYPE_FIELD;
+	s_vidmodes.height.generic.name       = "Height:";
+	s_vidmodes.height.generic.id         = ID_VM_HEIGHT;
+	s_vidmodes.height.generic.callback   = VidModes_Event;
+	s_vidmodes.height.generic.flags      = QMF_SMALLFONT|QMF_PULSEIFFOCUS|QMF_NUMBERSONLY;
+	s_vidmodes.height.generic.x          = 320;
+	s_vidmodes.height.generic.y          = 334 + BIGCHAR_HEIGHT + 2;
+	s_vidmodes.height.field.widthInChars = 5;
+	s_vidmodes.height.field.maxchars     = 5;
+
+	s_vidmodes.back.generic.type     = MTYPE_BITMAP;
+	s_vidmodes.back.generic.name     = GRAPHICSOPTIONS_BACK0;
+	s_vidmodes.back.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_vidmodes.back.generic.callback = VidModes_Event;
+	s_vidmodes.back.generic.id       = ID_VM_BACK;
+	s_vidmodes.back.generic.x        = 0;
+	s_vidmodes.back.generic.y        = 480-64;
+	s_vidmodes.back.width            = 128;
+	s_vidmodes.back.height           = 64;
+	s_vidmodes.back.focuspic         = GRAPHICSOPTIONS_BACK1;
+
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.banner );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.framel );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.framer );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.desktop );
+	for ( i = 0; i < RWA_NUM_43; i++ )
+		Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.col43[i] );
+	for ( i = 0; i < RWA_NUM_169; i++ )
+		Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.col169[i] );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.custom );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.width );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.height );
+	Menu_AddItem( &s_vidmodes.menu, &s_vidmodes.back );
+
+	// fields after Menu_AddItem (MenuField_Init clears them)
+	VidModes_SetFields( s_graphicsoptions.customw, s_graphicsoptions.customh );
+
+	UI_PushMenu( &s_vidmodes.menu );
+}
+
 
 /*
 =================
@@ -499,12 +907,13 @@ static void GraphicsOptions_Event( void* ptr, int event ) {
 
 	switch( ((menucommon_s*)ptr)->id ) {
 	case ID_MODE:
+		UI_VidModes_Menu();	// RWA
 		break;
 
 	case ID_LIST:
 		ivo = &s_ivo_templates[s_graphicsoptions.list.curvalue];
 
-		s_graphicsoptions.mode.curvalue        = ivo->mode;
+		s_graphicsoptions.vidmode              = ivo->mode;	// RWA: templates keep their r_mode numbers
 		s_graphicsoptions.tq.curvalue          = ivo->tq;
 		s_graphicsoptions.lighting.curvalue    = ivo->lighting;
 		s_graphicsoptions.colordepth.curvalue  = ivo->colordepth;
@@ -567,6 +976,11 @@ void GraphicsOptions_MenuDraw (void)
 	GraphicsOptions_UpdateMenuItems();
 
 	Menu_Draw( &s_graphicsoptions.menu );
+
+	// RWA: what the game is running at now (Video Mode above is what Accept applies)
+	UI_DrawString( 400 - SMALLCHAR_WIDTH, s_graphicsoptions.currenty, "Current:", UI_RIGHT|UI_SMALLFONT, color_white );
+	UI_DrawString( 400 + SMALLCHAR_WIDTH, s_graphicsoptions.currenty,
+		GraphicsOptions_CurrentString() + 9, UI_LEFT|UI_SMALLFONT, color_white );
 }
 
 /*
@@ -576,12 +990,26 @@ GraphicsOptions_SetMenuItems
 */
 static void GraphicsOptions_SetMenuItems( void )
 {
-	s_graphicsoptions.mode.curvalue = trap_Cvar_VariableValue( "r_mode" );
-	if ( s_graphicsoptions.mode.curvalue < 0 )
-	{
-		s_graphicsoptions.mode.curvalue = 3;
-	}
+	char modeFS[ 16 ];
+
 	s_graphicsoptions.fs.curvalue = trap_Cvar_VariableValue("r_fullscreen");
+
+	// RWA: the mode the engine will actually use: r_modeFullscreen when
+	// fullscreen and set, otherwise r_mode (no more forcing desktop/custom to 640x480)
+	trap_Cvar_VariableStringBuffer( "r_modeFullscreen", modeFS, sizeof( modeFS ) );
+	if ( s_graphicsoptions.fs.curvalue && modeFS[0] )
+		s_graphicsoptions.vidmode = atoi( modeFS );
+	else
+		s_graphicsoptions.vidmode = (int)trap_Cvar_VariableValue( "r_mode" );
+	if ( s_graphicsoptions.vidmode < -2 || s_graphicsoptions.vidmode >= RWA_NUM_MODES )
+		s_graphicsoptions.vidmode = 3;	// the engine falls back to mode 3 for invalid values
+
+	s_graphicsoptions.customw = (int)trap_Cvar_VariableValue( "r_customWidth" );
+	s_graphicsoptions.customh = (int)trap_Cvar_VariableValue( "r_customHeight" );
+	if ( s_graphicsoptions.customw < 4 )
+		s_graphicsoptions.customw = 4;
+	if ( s_graphicsoptions.customh < 4 )
+		s_graphicsoptions.customh = 4;
 	s_graphicsoptions.allow_extensions.curvalue = trap_Cvar_VariableValue("r_allowExtensions");
 	s_graphicsoptions.tq.curvalue = 3-trap_Cvar_VariableValue( "r_picmip");
 	if ( s_graphicsoptions.tq.curvalue < 0 )
@@ -651,6 +1079,16 @@ static void GraphicsOptions_SetMenuItems( void )
 	{
 		s_graphicsoptions.colordepth.curvalue = 0;
 	}
+
+	// RWA: anything other than "vulkan" is shown as OpenGL
+	if ( !Q_stricmp( UI_Cvar_VariableString( "cl_renderer" ), "vulkan" ) )
+	{
+		s_graphicsoptions.renderer.curvalue = 1;
+	}
+	else
+	{
+		s_graphicsoptions.renderer.curvalue = 0;
+	}
 }
 
 /*
@@ -694,22 +1132,6 @@ void GraphicsOptions_MenuInit( void )
 		0
 	};
 
-	static const char *resolutions[] = 
-	{
-		"320x240",
-		"400x300",
-		"512x384",
-		"640x480",
-		"800x600",
-		"960x720",
-		"1024x768",
-		"1152x864",
-		"1280x1024",
-		"1600x1200",
-		"2048x1536",
-		"856x480 wide screen",
-		0
-	};
 	static const char *filter_names[] =
 	{
 		"Bilinear",
@@ -727,6 +1149,13 @@ void GraphicsOptions_MenuInit( void )
 	{
 		"Off",
 		"On",
+		NULL
+	};
+	// RWA: renderer libraries (OpenGL 1.1 and Vulkan; OpenGL2 was removed)
+	static const char *renderer_names[] =
+	{
+		"OpenGL",
+		"Vulkan",
 		NULL
 	};
 
@@ -772,7 +1201,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.graphics.generic.y		= 240 - 2 * PROP_HEIGHT;
 	s_graphicsoptions.graphics.string			= "GRAPHICS";
 	s_graphicsoptions.graphics.style			= UI_RIGHT;
-	s_graphicsoptions.graphics.color			= color_red;
+	s_graphicsoptions.graphics.color			= color_menu;
 
 	s_graphicsoptions.display.generic.type		= MTYPE_PTEXT;
 	s_graphicsoptions.display.generic.flags		= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -782,7 +1211,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.display.generic.y			= 240 - PROP_HEIGHT;
 	s_graphicsoptions.display.string			= "DISPLAY";
 	s_graphicsoptions.display.style				= UI_RIGHT;
-	s_graphicsoptions.display.color				= color_red;
+	s_graphicsoptions.display.color				= color_menu;
 
 	s_graphicsoptions.sound.generic.type		= MTYPE_PTEXT;
 	s_graphicsoptions.sound.generic.flags		= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -792,7 +1221,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.sound.generic.y			= 240;
 	s_graphicsoptions.sound.string				= "SOUND";
 	s_graphicsoptions.sound.style				= UI_RIGHT;
-	s_graphicsoptions.sound.color				= color_red;
+	s_graphicsoptions.sound.color				= color_menu;
 
 	s_graphicsoptions.network.generic.type		= MTYPE_PTEXT;
 	s_graphicsoptions.network.generic.flags		= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -802,9 +1231,9 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.network.generic.y			= 240 + PROP_HEIGHT;
 	s_graphicsoptions.network.string			= "NETWORK";
 	s_graphicsoptions.network.style				= UI_RIGHT;
-	s_graphicsoptions.network.color				= color_red;
+	s_graphicsoptions.network.color				= color_menu;
 
-	y = 240 - 6 * (BIGCHAR_HEIGHT + 2);
+	y = 240 - 8 * (BIGCHAR_HEIGHT + 2);	// RWA: two rows higher for Renderer and Current
 	s_graphicsoptions.list.generic.type     = MTYPE_SPINCONTROL;
 	s_graphicsoptions.list.generic.name     = "Graphics Settings:";
 	s_graphicsoptions.list.generic.flags    = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
@@ -814,6 +1243,15 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.list.generic.id       = ID_LIST;
 	s_graphicsoptions.list.itemnames        = s_graphics_options_names;
 	y += 2 * ( BIGCHAR_HEIGHT + 2 );
+
+	// RWA: references/modifies "cl_renderer"
+	s_graphicsoptions.renderer.generic.type  = MTYPE_SPINCONTROL;
+	s_graphicsoptions.renderer.generic.name  = "Renderer:";
+	s_graphicsoptions.renderer.generic.flags = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_graphicsoptions.renderer.generic.x     = 400;
+	s_graphicsoptions.renderer.generic.y     = y;
+	s_graphicsoptions.renderer.itemnames     = renderer_names;
+	y += BIGCHAR_HEIGHT+2;
 
 	// references/modifies "r_allowExtensions"
 	s_graphicsoptions.allow_extensions.generic.type     = MTYPE_SPINCONTROL;
@@ -825,14 +1263,22 @@ void GraphicsOptions_MenuInit( void )
 	y += BIGCHAR_HEIGHT+2;
 
 	// references/modifies "r_mode"
+	// RWA: shows the pending resolution, clicking opens the resolution menu
+	s_graphicsoptions.modelabel[0]          = '\0';
+	s_graphicsoptions.modeitems[0]          = s_graphicsoptions.modelabel;
+	s_graphicsoptions.modeitems[1]          = NULL;
 	s_graphicsoptions.mode.generic.type     = MTYPE_SPINCONTROL;
 	s_graphicsoptions.mode.generic.name     = "Video Mode:";
 	s_graphicsoptions.mode.generic.flags    = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.mode.generic.x        = 400;
 	s_graphicsoptions.mode.generic.y        = y;
-	s_graphicsoptions.mode.itemnames        = resolutions;
+	s_graphicsoptions.mode.itemnames        = s_graphicsoptions.modeitems;
 	s_graphicsoptions.mode.generic.callback = GraphicsOptions_Event;
 	s_graphicsoptions.mode.generic.id       = ID_MODE;
+	y += BIGCHAR_HEIGHT+2;
+
+	// RWA: display-only "Current: WxH" line, drawn in GraphicsOptions_MenuDraw
+	s_graphicsoptions.currenty = y;
 	y += BIGCHAR_HEIGHT+2;
 
 	// references "r_colorbits"
@@ -908,7 +1354,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.driverinfo.generic.y        = y;
 	s_graphicsoptions.driverinfo.string           = "Driver Info";
 	s_graphicsoptions.driverinfo.style            = UI_CENTER|UI_SMALLFONT;
-	s_graphicsoptions.driverinfo.color            = color_red;
+	s_graphicsoptions.driverinfo.color            = color_menu;
 	y += BIGCHAR_HEIGHT+2;
 
 	s_graphicsoptions.back.generic.type	    = MTYPE_BITMAP;
@@ -942,6 +1388,7 @@ void GraphicsOptions_MenuInit( void )
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.network );
 
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.list );
+	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.renderer );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.allow_extensions );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.mode );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.colordepth );

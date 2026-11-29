@@ -948,7 +948,7 @@ static void StartServer_ItemPage_MenuDraw(void)
 		if (!groupInfo[i].title)
 			continue;
 
-		UI_DrawProportionalString( groupInfo[i].x, groupInfo[i].y, groupInfo[i].title, style, color_red );
+		UI_DrawProportionalString( groupInfo[i].x, groupInfo[i].y, groupInfo[i].title, style, color_menu );
 	}
 
 	// draw the controls
@@ -1297,7 +1297,7 @@ void StartServer_ItemPage_MenuInit(qboolean ingame)
 		s_itemcontrols.ingame.title.generic.x		= 320;
 		s_itemcontrols.ingame.title.generic.y		= 4;
 		s_itemcontrols.ingame.title.string			= "DISABLE ITEMS";
-		s_itemcontrols.ingame.title.color			= color_red;
+		s_itemcontrols.ingame.title.color			= color_menu;
 		s_itemcontrols.ingame.title.style			= UI_CENTER;
 
 		s_itemcontrols.ingame.cancel.generic.type     = MTYPE_BITMAP;
@@ -1327,7 +1327,7 @@ void StartServer_ItemPage_MenuInit(qboolean ingame)
 		s_itemcontrols.ingame.info.generic.x		= 320;
 		s_itemcontrols.ingame.info.generic.y		= 480 - 64 - 36;
 		s_itemcontrols.ingame.info.string			= "Requires RESTART or NEXT MAP";
-		s_itemcontrols.ingame.info.color			= color_red;
+		s_itemcontrols.ingame.info.color			= color_menu;
 		s_itemcontrols.ingame.info.style			= UI_CENTER|UI_SMALLFONT;
 
 		Menu_AddItem( menuptr, &s_itemcontrols.ingame.title);

@@ -1133,10 +1133,10 @@ static void UI_DrawBannerString2( int x, int y, const char* str, vec4_t color )
 		}
 		else if ( ch >= 'A' && ch <= 'Z' ) {
 			ch -= 'A';
-			fcol = (float)propMapB[ch][0] / 256.0f;
-			frow = (float)propMapB[ch][1] / 256.0f;
-			fwidth = (float)propMapB[ch][2] / 256.0f;
-			fheight = (float)PROPB_HEIGHT / 256.0f;
+			fcol = (float)propMapB[ch][0] / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
+			frow = (float)propMapB[ch][1] / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
+			fwidth = (float)propMapB[ch][2] / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
+			fheight = (float)PROPB_HEIGHT / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
 			aw = (float)propMapB[ch][2] * cgs.screenXScale;
 			ah = (float)PROPB_HEIGHT * cgs.screenXScale;
 			trap_R_DrawStretchPic( ax, ay, aw, ah, fcol, frow, fcol+fwidth, frow+fheight, cgs.media.charsetPropB );
@@ -1241,10 +1241,10 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 		if ( ch == ' ' ) {
 			aw = (float)PROP_SPACE_WIDTH * cgs.screenXScale * sizeScale;
 		} else if ( propMap[ch][2] != -1 ) {
-			fcol = (float)propMap[ch][0] / 256.0f;
-			frow = (float)propMap[ch][1] / 256.0f;
-			fwidth = (float)propMap[ch][2] / 256.0f;
-			fheight = (float)PROP_HEIGHT / 256.0f;
+			fcol = (float)propMap[ch][0] / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
+			frow = (float)propMap[ch][1] / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
+			fwidth = (float)propMap[ch][2] / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
+			fheight = (float)PROP_HEIGHT / 256.0f;	// RWA: normalized UV; atlas is any whole multiple of the id 256 layout (now 2048)
 			aw = (float)propMap[ch][2] * cgs.screenXScale * sizeScale;
 			ah = (float)PROP_HEIGHT * cgs.screenXScale * sizeScale;
 			trap_R_DrawStretchPic( ax, ay, aw, ah, fcol, frow, fcol+fwidth, frow+fheight, charset );
@@ -1333,4 +1333,152 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 
 	UI_DrawProportionalString2( x, y, str, color, sizeScale, cgs.media.charsetProp );
 }
+
+#define RWA_XSCALE	cgs.screenXScale
+#define RWA_YSCALE	cgs.screenYScale
+#define RWA_XBIAS	cgs.screenXBias
+#define RWA_YBIAS	cgs.screenYBias
+#define RWA_CHARSET	cgs.media.charsetProp
+
+/*
+=================
+RWA colored, fitted proportional string (connect / loading screen hostname)
+
+Draws str on ONE line with ^x color codes honored. Starts at 1.0 and
+shrinks to the largest scale in [PROP_SMALL_SIZE_SCALE, 1.0] that fits maxw
+virtual px; if it still does not fit at the small scale it is cut with "..."
+(measured at that scale). Color codes take no room, are never split, and the
+ones before the cut are kept; "..." is always drawn in the default color.
+^7 returns to the passed default color. The drop shadow stays
+black and skips the codes so it lines up with the glyphs.
+Only used by the connect screen and the cgame loading screen, which must
+look the same.
+=================
+*/
+static int RWA_ColorPropWidth( const char *str ) {
+	const char *s = str;
+	int width = 0, cw, ch;
+
+	while ( *s ) {
+		if ( Q_IsColorString( s ) ) {
+			s += 2;
+			continue;
+		}
+		ch = *s & 127;
+		cw = ( ch < ' ' ) ? -1 : propMap[ch][2];
+		if ( cw != -1 )
+			width += cw + PROP_GAP_WIDTH;
+		s++;
+	}
+	if ( width )
+		width -= PROP_GAP_WIDTH;
+	return width;
+}
+
+// cut buf so visible prefix + "..." fits maxw unscaled px; keeps codes, never leaves a dangling '^'
+static void RWA_ColorPropEllipsis( char *buf, int size, float maxw ) {
+	const char *s = buf;
+	int dots = RWA_ColorPropWidth( "..." ) + PROP_GAP_WIDTH;
+	int width = 0, cw, ch, cut = 0;
+
+	while ( *s ) {
+		if ( Q_IsColorString( s ) ) {
+			s += 2;		// a code after the last kept char would only tint "...", so it is not kept
+			continue;
+		}
+		ch = *s & 127;
+		cw = ( ch < ' ' ) ? -1 : propMap[ch][2];
+		if ( cw != -1 ) {
+			if ( width + cw + dots > maxw )
+				break;
+			width += cw + PROP_GAP_WIDTH;
+		}
+		s++;
+		cut = s - buf;
+	}
+	// no trailing blanks before "...", and no lone '^' that would eat a dot as a color code
+	while ( cut > 0 && ( buf[cut - 1] == ' ' || buf[cut - 1] == Q_COLOR_ESCAPE ) )
+		cut--;
+	buf[cut] = '\0';
+	Q_strcat( buf, size, S_COLOR_WHITE "..." );	// "..." always in the default hostname color (^7 = default here)
+}
+
+static void RWA_ColorPropDraw( float x, float y, const char *str, const float *color, qboolean useCodes, float sizeScale ) {
+	const char *s = str;
+	vec4_t c;
+	float ax, ay, aw, ah;
+	int ch;
+
+	c[0] = color[0]; c[1] = color[1]; c[2] = color[2]; c[3] = color[3];
+	trap_R_SetColor( c );
+	ax = x * RWA_XSCALE + RWA_XBIAS;
+	ay = y * RWA_YSCALE + RWA_YBIAS;
+	ah = (float)PROP_HEIGHT * RWA_XSCALE * sizeScale;
+
+	while ( *s ) {
+		if ( Q_IsColorString( s ) ) {
+			if ( useCodes ) {
+				if ( s[1] == COLOR_WHITE ) {
+					c[0] = color[0]; c[1] = color[1]; c[2] = color[2];
+				} else {
+					const float *tc = g_color_table[ ColorIndex( s[1] ) ];
+					c[0] = tc[0]; c[1] = tc[1]; c[2] = tc[2];
+				}
+				trap_R_SetColor( c );
+			}
+			s += 2;
+			continue;
+		}
+		ch = *s & 127;
+		if ( ch == ' ' ) {
+			aw = (float)PROP_SPACE_WIDTH * RWA_XSCALE * sizeScale;
+		} else if ( ch >= ' ' && propMap[ch][2] != -1 ) {
+			aw = (float)propMap[ch][2] * RWA_XSCALE * sizeScale;
+			trap_R_DrawStretchPic( ax, ay, aw, ah,
+				(float)propMap[ch][0] / 256.0f, (float)propMap[ch][1] / 256.0f,
+				(float)( propMap[ch][0] + propMap[ch][2] ) / 256.0f, (float)( propMap[ch][1] + PROP_HEIGHT ) / 256.0f,
+				RWA_CHARSET );
+		} else {
+			s++;
+			continue;
+		}
+		ax += aw + (float)PROP_GAP_WIDTH * RWA_XSCALE * sizeScale;
+		s++;
+	}
+	trap_R_SetColor( NULL );
+}
+
+float UI_DrawRWAHostname( int x, int y, const char *str, float maxw, vec4_t color ) {
+	char buf[1024];
+	vec4_t shadow;
+	float scale;
+	int w;
+
+	Q_strncpyz( buf, str, sizeof( buf ) );
+	w = RWA_ColorPropWidth( buf );
+	if ( w <= 0 )
+		return 1.0f;
+
+	if ( w <= maxw ) {
+		scale = 1.0f;
+	} else {
+		scale = (float)( (int)( maxw * 100.0f / w ) ) / 100.0f;	// largest 0.01 step that fits
+		if ( scale < PROP_SMALL_SIZE_SCALE ) {
+			scale = PROP_SMALL_SIZE_SCALE;
+			RWA_ColorPropEllipsis( buf, sizeof( buf ), maxw / scale );
+		}
+	}
+
+	shadow[0] = shadow[1] = shadow[2] = 0;
+	shadow[3] = color[3];
+	RWA_ColorPropDraw( x + 2, y + 2, buf, shadow, qfalse, scale );
+	RWA_ColorPropDraw( x, y, buf, color, qtrue, scale );
+	return scale;
+}
+
+#undef RWA_XSCALE
+#undef RWA_YSCALE
+#undef RWA_XBIAS
+#undef RWA_YBIAS
+#undef RWA_CHARSET
 #endif // Q3STATIC

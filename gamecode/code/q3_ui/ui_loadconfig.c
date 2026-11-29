@@ -427,7 +427,7 @@ static void UI_SaveConfigMenu_SavenameDraw( void *self ) {
 	UI_DrawNamedPic(320 + 40, FILENAME_Y - 12, 80, SMALLCHAR_HEIGHT + 24, ART_FRAMER);
 	trap_R_SetColor(NULL);
 
-	UI_DrawProportionalString( 320, FILENAME_Y - 36, "Enter filename:", UI_CENTER|UI_SMALLFONT, color_orange );
+	UI_DrawProportionalString( 320, FILENAME_Y - 36, "Enter filename:", UI_CENTER|UI_SMALLFONT, text_color_normal );
 	UI_FillRect( f->generic.x, f->generic.y, f->field.widthInChars*SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, colorBlack );
 	MField_Draw( &f->field, f->generic.x, f->generic.y, style, color );
 }

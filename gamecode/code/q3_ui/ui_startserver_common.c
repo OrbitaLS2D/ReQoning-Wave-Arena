@@ -285,7 +285,7 @@ void StartServer_CommonControls_Init(
 	common->maptext.generic.y			= height;
 	common->maptext.generic.flags			= QMF_INACTIVE;
 	common->maptext.string  				= "Maps";
-	common->maptext.color  				= color_red;
+	common->maptext.color  				= color_menu;
 	common->maptext.style  				= UI_CENTER|UI_GIANTFONT;
 
 	common->bottext.generic.type			= MTYPE_PTEXT;
@@ -293,7 +293,7 @@ void StartServer_CommonControls_Init(
 	common->bottext.generic.y			= height;
 	common->bottext.generic.flags			= QMF_INACTIVE;
 	common->bottext.string  				= "Bots";
-	common->bottext.color  				= color_red;
+	common->bottext.color  				= color_menu;
 	common->bottext.style  				= UI_CENTER|UI_GIANTFONT;
 
 	common->itemtext.generic.type			= MTYPE_PTEXT;
@@ -301,7 +301,7 @@ void StartServer_CommonControls_Init(
 	common->itemtext.generic.y			= height;
 	common->itemtext.generic.flags			= QMF_INACTIVE;
 	common->itemtext.string  				= "Items";
-	common->itemtext.color  				= color_red;
+	common->itemtext.color  				= color_menu;
 	common->itemtext.style  				= UI_CENTER|UI_GIANTFONT;
 
 	common->servertext.generic.type			= MTYPE_PTEXT;
@@ -309,7 +309,7 @@ void StartServer_CommonControls_Init(
 	common->servertext.generic.y			= height;
 	common->servertext.generic.flags			= QMF_INACTIVE;
 	common->servertext.string  				= "Server";
-	common->servertext.color  				= color_red;
+	common->servertext.color  				= color_menu;
 	common->servertext.style  				= UI_CENTER|UI_GIANTFONT;
 
 

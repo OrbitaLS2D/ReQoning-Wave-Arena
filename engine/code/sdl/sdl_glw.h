@@ -29,7 +29,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #	include <SDL.h>
 #endif
 
-//#define USE_JOYSTICK
+// RWA: game controller support on (SDL GameController + raw joystick)
+#define USE_JOYSTICK
 
 typedef struct
 {

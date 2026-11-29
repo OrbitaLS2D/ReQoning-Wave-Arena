@@ -400,14 +400,53 @@ void CL_JoystickEvent( int axis, int value, int time ) {
 CL_JoystickMove
 =================
 */
-static void CL_JoystickMove( usercmd_t *cmd ) {
-	//int		movespeed;
-	float	anglespeed;
+static cvar_t *j_pitch, *j_yaw, *j_forward, *j_side, *j_up;
+static cvar_t *j_pitch_axis, *j_yaw_axis, *j_forward_axis, *j_side_axis, *j_up_axis;
 
-	if ( in_speed.active ^ cl_run->integer ) {
-		//movespeed = 2;
-	} else {
-		//movespeed = 1;
+/*
+RWA: analog stick input. The SDL input code (sdl_input.c) sends each
+stick axis on the axis number given by j_*_axis (left stick = side 0 /
+forward 1, right stick = yaw 2 / pitch 3) already scaled -32767..32767.
+The old id code here only read AXIS_SIDE/AXIS_FORWARD and used them for
+turning, so right-stick look never worked and left-stick strafe turned
+the view. This is the ioquake3 mapping with the same j_* cvars/defaults.
+No other input path sends SE_JOYSTICK_AXIS (win32 joystick code sends keys).
+*/
+static void CL_JoystickCvars( void ) {
+	if ( j_pitch )
+		return;
+	j_pitch        = Cvar_Get( "j_pitch",        "0.022", CVAR_ARCHIVE_ND );
+	j_yaw          = Cvar_Get( "j_yaw",          "-0.022", CVAR_ARCHIVE_ND );
+	j_forward      = Cvar_Get( "j_forward",      "-0.25", CVAR_ARCHIVE_ND );
+	j_side         = Cvar_Get( "j_side",         "0.25", CVAR_ARCHIVE_ND );
+	j_up           = Cvar_Get( "j_up",           "0", CVAR_ARCHIVE_ND );
+	j_pitch_axis   = Cvar_Get( "j_pitch_axis",   "3", CVAR_ARCHIVE_ND );
+	j_yaw_axis     = Cvar_Get( "j_yaw_axis",     "2", CVAR_ARCHIVE_ND );
+	j_forward_axis = Cvar_Get( "j_forward_axis", "1", CVAR_ARCHIVE_ND );
+	j_side_axis    = Cvar_Get( "j_side_axis",    "0", CVAR_ARCHIVE_ND );
+	j_up_axis      = Cvar_Get( "j_up_axis",      "4", CVAR_ARCHIVE_ND );
+}
+
+static float CL_JoyAxis( const cvar_t *axis ) {
+	int i = axis->integer;
+	if ( i < 0 || i >= MAX_JOYSTICK_AXIS )
+		return 0.0f;
+	return (float)cl.joystickAxis[ i ];
+}
+
+static void CL_JoystickMove( usercmd_t *cmd ) {
+	float	anglespeed;
+	float	yaw, right, forward, pitch, up;
+
+	CL_JoystickCvars();
+
+	yaw     = j_yaw->value     * CL_JoyAxis( j_yaw_axis );
+	right   = j_side->value    * CL_JoyAxis( j_side_axis );
+	forward = j_forward->value * CL_JoyAxis( j_forward_axis );
+	pitch   = j_pitch->value   * CL_JoyAxis( j_pitch_axis );
+	up      = j_up->value      * CL_JoyAxis( j_up_axis );
+
+	if ( !( in_speed.active ^ cl_run->integer ) ) {
 		cmd->buttons |= BUTTON_WALKING;
 	}
 
@@ -418,18 +457,22 @@ static void CL_JoystickMove( usercmd_t *cmd ) {
 	}
 
 	if ( !in_strafe.active ) {
-		cl.viewangles[YAW] += anglespeed * cl_yawspeed->value * cl.joystickAxis[AXIS_SIDE];
+		cl.viewangles[YAW] += anglespeed * yaw;
+		cmd->rightmove = ClampCharMove( cmd->rightmove + (int)right );
 	} else {
-		cmd->rightmove = ClampCharMove( cmd->rightmove + cl.joystickAxis[AXIS_SIDE] );
+		cl.viewangles[YAW] += anglespeed * right;
+		cmd->rightmove = ClampCharMove( cmd->rightmove + (int)yaw );
 	}
 
 	if ( in_mlooking ) {
-		cl.viewangles[PITCH] += anglespeed * cl_pitchspeed->value * cl.joystickAxis[AXIS_FORWARD];
+		cl.viewangles[PITCH] += anglespeed * forward;
+		cmd->forwardmove = ClampCharMove( cmd->forwardmove + (int)pitch );
 	} else {
-		cmd->forwardmove = ClampCharMove( cmd->forwardmove + cl.joystickAxis[AXIS_FORWARD] );
+		cl.viewangles[PITCH] += anglespeed * pitch;
+		cmd->forwardmove = ClampCharMove( cmd->forwardmove + (int)forward );
 	}
 
-	cmd->upmove = ClampCharMove( cmd->upmove + cl.joystickAxis[AXIS_UP] );
+	cmd->upmove = ClampCharMove( cmd->upmove + (int)up );
 }
 
 
@@ -1013,12 +1056,7 @@ void CL_InitInput( void ) {
 	Cvar_SetDescription( m_forward, "Set the back and forth movement distance of the player in relation to how much the mouse moves." );
 	m_side = Cvar_Get( "m_side", "0.25", CVAR_ARCHIVE_ND );
 	Cvar_SetDescription( m_side, "Set the strafe movement distance of the player in relation to how much the mouse moves." );
-#ifdef MACOS_X
-	// Input is jittery on OS X w/o this
-	m_filter = Cvar_Get( "m_filter", "1", CVAR_ARCHIVE_ND );
-#else
 	m_filter = Cvar_Get( "m_filter", "0", CVAR_ARCHIVE_ND );
-#endif
 	Cvar_SetDescription( m_filter, "Toggle use of mouse 'smoothing'." );
 }
 

@@ -938,6 +938,12 @@ void RE_BeginRegistration( glconfig_t *glconfigOut ) {
 
 	R_Init();
 
+	if ( !tr.inited ) {
+		// RWA: Vulkan failed to start; VK_INIT_ERROR_CVAR tells the client
+		// to unload this renderer and fall back to OpenGL
+		return;
+	}
+
 	*glconfigOut = glConfig;
 
 	tr.viewCluster = -1;		// force markleafs to regenerate

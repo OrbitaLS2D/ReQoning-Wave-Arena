@@ -752,7 +752,7 @@ static void MapSelect_SetNewMapPics( void )
 
 		StartServer_InitMapPictureFromIndex(&s_mapselect.mapinfo[i], s_mapselect.index_maplist[top + i]);
 
-		s_mapselect.maptext_color[i] = color_orange;
+		s_mapselect.maptext_color[i] = text_color_normal;
 
 		// check if map has been used before
 		if (s_mapselect.index < 0 || s_mapselect.index >= MAX_NUMMAPS)

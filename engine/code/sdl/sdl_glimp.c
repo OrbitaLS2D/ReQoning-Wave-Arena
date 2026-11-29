@@ -281,11 +281,7 @@ static int GLW_SetMode( int mode, const char *modeFS, qboolean fullscreen, qbool
 
 	if ( fullscreen )
 	{
-#ifdef MACOS_X
-		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
-#else
 		flags |= SDL_WINDOW_FULLSCREEN;
-#endif
 	}
 	else if ( r_noborder->integer )
 	{
@@ -691,6 +687,23 @@ This routine is responsible for initializing the OS specific portions
 of Vulkan
 ===============
 */
+/*
+** RWA: Vulkan start-up failure. Tear the window down, leave vidWidth at 0 and
+** report the reason; the Vulkan renderer then returns not inited and the
+** client falls back to OpenGL instead of ERR_FATAL.
+*/
+static void VKimp_StartFailed( glconfig_t *config, const char *reason )
+{
+	Com_Printf( S_COLOR_YELLOW "%s\n", reason );
+	Cvar_Set( VK_INIT_ERROR_CVAR, reason );
+
+	VKimp_Shutdown( qtrue );
+
+	config->vidWidth = 0;
+	config->vidHeight = 0;
+}
+
+
 void VKimp_Init( glconfig_t *config )
 {
 	rserr_t err;
@@ -717,7 +730,7 @@ void VKimp_Init( glconfig_t *config )
 	{
 		if ( err == RSERR_FATAL_ERROR )
 		{
-			Com_Error( ERR_FATAL, "VKimp_Init() - could not load Vulkan subsystem" );
+			VKimp_StartFailed( config, "VKimp_Init() - could not load Vulkan subsystem" );
 			return;
 		}
 
@@ -727,7 +740,7 @@ void VKimp_Init( glconfig_t *config )
 		if( err != RSERR_OK )
 		{
 			// Nothing worked, give up
-			Com_Error( ERR_FATAL, "VKimp_Init() - could not load Vulkan subsystem" );
+			VKimp_StartFailed( config, "VKimp_Init() - could not load Vulkan subsystem" );
 			return;
 		}
 	}
@@ -736,8 +749,8 @@ void VKimp_Init( glconfig_t *config )
 
 	if ( qvkGetInstanceProcAddr == NULL )
 	{
-		SDL_QuitSubSystem( SDL_INIT_VIDEO );
-		Com_Error( ERR_FATAL, "VKimp_Init: qvkGetInstanceProcAddr is NULL" );
+		VKimp_StartFailed( config, "VKimp_Init: qvkGetInstanceProcAddr is NULL" );
+		return;
 	}
 
 	// These values force the UI to disable driver selection

@@ -89,17 +89,6 @@ Copy the resulting binaries from created `build` directory or use command:
 
 ---
 
-### macos
-
-* install the official SDL2 framework to /Library/Frameworks
-* `brew install molten-vk` or install Vulkan SDK to use MoltenVK library
-
-Build with: `make`
-
-Copy the resulting binaries from created `build` directory
-
----
-
 ### ppc64le / ppc64 (PowerPC 64-bit)
 
 Install the build dependencies (same as generic linux above), then build with:
@@ -123,23 +112,21 @@ Without explicit `-mcpu`, the optimizations depend on the compiler/distro defaul
 
 ---
 
-Several Makefile options are available for linux/mingw/macos builds:
+Several Makefile options are available for linux/mingw builds (RWA: no macOS build):
 
 `BUILD_CLIENT=1` - build unified client/server executable, enabled by default
 
 `BUILD_SERVER=1` - build dedicated server executable, enabled by default
 
-`USE_SDL=0`- use SDL2 backend for video, audio, input subsystems, enabled by default, enforced for macos
+`USE_SDL=0`- use SDL2 backend for video, audio, input subsystems, enabled by default
 
 `USE_VULKAN=1` - build vulkan modular renderer, enabled by default
 
 `USE_OPENGL=1` - build opengl modular renderer, enabled by default
 
-`USE_OPENGL2=0` - build opengl2 modular renderer, disabled by default
-
 `USE_RENDERER_DLOPEN=1` - do not link single renderer into client binary, compile all enabled renderers as dynamic libraries and allow to switch them on the fly via `\cl_renderer` cvar, enabled by default
 
-`RENDERER_DEFAULT=opengl` - set default value for `\cl_renderer` cvar or use selected renderer for static build for `USE_RENDERER_DLOPEN=0`, valid options are `opengl`, `opengl2`, `vulkan`
+`RENDERER_DEFAULT=opengl` - set default value for `\cl_renderer` cvar or use selected renderer for static build for `USE_RENDERER_DLOPEN=0`, valid options are `opengl`, `vulkan`
 
 `USE_SYSTEM_JPEG=0` - use current system JPEG library, disabled by default
 

@@ -78,13 +78,17 @@ Skill is recorded and logged. A balance system is included when teams are filled
 
 Pre-alpha. Engine and gamecode compile first; gametypes, queue, and our own maps follow.
 
-Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button). The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check. See `CHANGELOG.md` (0.3.2).
+Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
+
+The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux (and Windows via the Makefile's MinGW path). The dedicated server `reqwa.ded` has no renderer.
+
+Current version is **0.3.3** (not yet tested in a running game). See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
 ## License
 
 Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e.
 
-Our original assets (when added) will be listed here with their licenses. Community maps keep whatever license their authors set — we do not claim them.
+Original RWA menu art is ours: the themed art in `assets/menu/` (buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The UIE art in `assets/menu/uie_art/` is HypoThermia's (see Credits). Other original assets will be listed here with their licenses when added. Community maps keep whatever license their authors set — we do not claim them.
 
 ## Credits
 

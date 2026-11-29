@@ -27,6 +27,12 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #define	REF_API_VERSION		8
 
+// RWA: the client creates this cvar empty before each BeginRegistration.
+// The Vulkan renderer (or the platform VKimp_Init) sets it to the reason when
+// Vulkan fails to start; the renderer then returns from BeginRegistration not
+// inited and the client falls back to the OpenGL renderer.
+#define VK_INIT_ERROR_CVAR	"cl_vkInitError"
+
 //
 // these are the functions exported by the refresh module
 //

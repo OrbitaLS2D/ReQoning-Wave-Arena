@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.3.3 — 2026-11-29
+
+Engine and gamecode both report **RWA 0.3.3**. Renderer purge, menu theme, connect/loading screens, controller, default binds, and id pak join check. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).
+
+### Renderer / platforms
+- Removed the ioquake3 OpenGL2 renderer (`engine/code/renderer2`), its Makefile targets (`USE_OPENGL2`, `reqwa_opengl2_*`, GLSL stringify) and its MSVC projects.
+- Removed the macOS build: Darwin section of the engine Makefile, `libsdl/macosx`, `make-macosx-*.sh`, the `.icns`, and Mac-only `MACOS_X` / `__APPLE__` branches in RWA engine code. Bundled third-party code (libsdl headers, libcurl, libjpeg, libogg, libvorbis, Vulkan headers) is unchanged.
+- The client still DLOPENs `reqwa_opengl_*` and `reqwa_vulkan_*`. OpenGL is the default `cl_renderer`. Setup → Graphics offers OpenGL / Vulkan.
+- If Vulkan fails to start, the client unloads it, restarts on the classic OpenGL 1.1 renderer, and saves `cl_renderer` `opengl`.
+- Added `r_mode 25` 2560x1440. Existing mode numbers are unchanged.
+- Video menu uses the real modes, including desktop and custom, instead of forcing 640x480.
+
+### Fonts
+- FreeType TrueType rasterizer removed from `tr_font.c`. The stub still loads pre-rendered `fonts/fontImage_<n>.dat` if present. `r_saveFontData` is removed. No runtime TTF.
+- Console stays on `gfx/2d/bigchars`.
+
+### Menu theme
+- Original RWA steel/cyan/white art: buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`.
+- User menuback `ui/assets/rwa_menuback.jpg` on the main and error menus only (not connect/load).
+- Thin frame rails at any resolution. Menu text colors are white / cyan.
+- Prop fonts are outlined Michroma in 2048 atlases; UV math is still `/ 256`.
+- UIE 1.0 `q3_ui` is kept. UIE `.tga` art is still in the repo; the themed `.png` files are used through `rwa_menu.shader`. RWA is not shipped as UI Enhanced.
+- Sliders are still sliders. Setup, Main, and in-game ESC layouts are not moved to a left column.
+
+### Connecting / loading
+- Connecting (UI): centered CONNECTING TO + IP. The 320x240 frame always shows `menu/art/rwa_connectshot`. This screen stays up through downloads; download progress draws inside the frame.
+- Loading (cgame): two-column QL-style layout with levelshot, SERVER HOST = `sv_hostname` with `^` colors (shrinks from 1.0 to 0.75 to fit, then a white "..."), and GAME DETAILS.
+- Background is `rwa_loadback`, not the menuback.
+- The global MOTD bar still reads `motd` from `updateInfoString`; it is empty because `CL_RequestMotd` is `#if 0`.
+
+### Controller
+- Called Controller, not Joystick. SDL game controller is on by default and can be toggled live. Analog look. `in_joystickRaw` for wheels / flight sticks.
+- Pad defaults are in `default.cfg`. In menus A = enter, B / Start = back, d-pad = arrows.
+- Deadzone is still a slider, named Stick Deadzone.
+
+### default.cfg
+- WASD keyboard layout (stock id layout minus arrow keys) plus pad binds.
+- An existing `rwaconfig.cfg` starts with `unbindall`, so this does not rewrite an existing user's binds.
+
+### sv_pure / id paks
+- If the server references Quake III or Team Arena paks the client does not have with the same checksum, the client refuses to join and says which paks are missing and which have a checksum mismatch.
+- id / `idassets` paks are never autodownloaded or served.
+- Extra Team Arena paks on the client do not block a join. Booting still does not require Team Arena.
+
 ## 0.3.2 — 2026-11-29
 
 Engine and gamecode both report **RWA 0.3.2**. Menus, HUD, and CD key. Not yet tested in a running game (client still needs id `pak0.pk3` to boot).

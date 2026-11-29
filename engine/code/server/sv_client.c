@@ -1374,13 +1374,23 @@ static int SV_WriteDownloadToClient( client_t *cl )
 
 						// now that we know the file is referenced,
 						// check whether it's legal to download it.
-						missionPack = FS_idPak(pakbuf, BASETA, NUM_TA_PAKS);
-						idPack = missionPack || FS_idPak(pakbuf, BASEGAME, NUM_ID_PAKS);
+						// RWA: idassets/missionpack/pakN, idassets/baseq3/pakN,
+						// missionpack/, baseq3/, baserwa/pakN and anything under idassets/
+						missionPack = FS_IsTeamArenaPak(pakbuf) || FS_idPak(pakbuf, BASETA, NUM_TA_PAKS);
+						idPack = missionPack || FS_NeverDownloadPak(pakbuf);
 
 						break;
 					}
 				}
 			}
+		}
+
+		// RWA: belt and suspenders - never serve id assets, even if the
+		// referenced list or the path spelling slipped past the checks above
+		if ( FS_NeverDownloadPak( cl->downloadName ) ) {
+			unreferenced = 0;
+			idPack = qtrue;
+			missionPack = missionPack || FS_IsTeamArenaPak( cl->downloadName );
 		}
 
 		cl->download = FS_INVALID_HANDLE;

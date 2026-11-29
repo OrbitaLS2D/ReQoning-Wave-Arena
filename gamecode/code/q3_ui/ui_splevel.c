@@ -556,7 +556,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	// draw player name
 	trap_Cvar_VariableStringBuffer( "name", string, sizeof( string ) );
 	Q_CleanStr( string );
-	UI_DrawProportionalString( 320, PLAYER_Y, string, UI_CENTER|UI_SMALLFONT, color_orange );
+	UI_DrawProportionalString( 320, PLAYER_Y, string, UI_CENTER|UI_SMALLFONT, text_color_normal );
 
 	// check for model changes
 	trap_Cvar_VariableStringBuffer( "model", buf, sizeof(buf) );
@@ -572,7 +572,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	// draw player award levels
 	UIE_AwardIcons_DrawValues(&levelMenuInfo.awards);
 
-	UI_DrawProportionalString( 18, 38, va( "Tier %i", selectedArenaSet + 1 ), UI_LEFT|UI_SMALLFONT, color_orange );
+	UI_DrawProportionalString( 18, 38, va( "Tier %i", selectedArenaSet + 1 ), UI_LEFT|UI_SMALLFONT, text_color_normal );
 
 	for ( n = 0; n < levelMenuInfo.numMaps; n++ ) {
 		x = levelMenuInfo.item_maps[n].generic.x;
@@ -592,7 +592,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 		x = levelMenuInfo.item_maps[n].generic.x;
 		y = levelMenuInfo.item_maps[n].generic.y;
 
-		UI_DrawString( x + 64, y + 96, levelMenuInfo.levelNames[n], UI_CENTER|UI_SMALLFONT, color_orange );
+		UI_DrawString( x + 64, y + 96, levelMenuInfo.levelNames[n], UI_CENTER|UI_SMALLFONT, text_color_normal );
 
 		if( levelMenuInfo.levelScores[n] == 1 ) {
 			UI_DrawHandlePic( x, y, 128, 96, levelMenuInfo.levelCompletePic[levelMenuInfo.levelScoresSkill[n] - 1] ); 
@@ -617,10 +617,10 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	Q_strncpyz( buf, Info_ValueForKey( levelMenuInfo.selectedArenaInfo, "map" ), 20 );
 	Q_strupr( buf );
 	Com_sprintf( string, sizeof(string), "%s: %s", buf, Info_ValueForKey( levelMenuInfo.selectedArenaInfo, "longname" ) );
-	UI_DrawProportionalString( 320, y, string, UI_CENTER|UI_SMALLFONT, color_orange );
+	UI_DrawProportionalString( 320, y, string, UI_CENTER|UI_SMALLFONT, text_color_normal );
 
 //	fraglimit = atoi( Info_ValueForKey( levelMenuInfo.selectedArenaInfo, "fraglimit" ) );
-//	UI_DrawString( 18, 212, va("Frags %i", fraglimit) , UI_LEFT|UI_SMALLFONT, color_orange );
+//	UI_DrawString( 18, 212, va("Frags %i", fraglimit) , UI_LEFT|UI_SMALLFONT, text_color_normal );
 
 	// draw bot opponents
 	y += 24;
@@ -632,9 +632,9 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 		}
 		else {
 			UI_FillRect( x, y, 64, 64, color_black );
-			UI_DrawProportionalString( x+22, y+18, "?", UI_BIGFONT, color_orange );
+			UI_DrawProportionalString( x+22, y+18, "?", UI_BIGFONT, text_color_normal );
 		}
-		UI_DrawString( x, y + 64, levelMenuInfo.botNames[n], UI_SMALLFONT|UI_LEFT, color_orange );
+		UI_DrawString( x, y + 64, levelMenuInfo.botNames[n], UI_SMALLFONT|UI_LEFT, text_color_normal );
 	}
 }
 
@@ -704,7 +704,7 @@ static void UI_SPLevelMenu_Init( void ) {
 	levelMenuInfo.item_banner.generic.x				= 320;
 	levelMenuInfo.item_banner.generic.y				= 16;
 	levelMenuInfo.item_banner.string				= "CHOOSE LEVEL";
-	levelMenuInfo.item_banner.color					= color_red;
+	levelMenuInfo.item_banner.color					= color_menu;
 	levelMenuInfo.item_banner.style					= UI_CENTER;
 
 	levelMenuInfo.item_leftarrow.generic.type		= MTYPE_BITMAP;
@@ -1099,7 +1099,7 @@ void UIE_AwardIcons_DrawValues(awardInfo_t* a)
 				Com_sprintf( string, sizeof(string), "%i", level );
 			}
 
-			UI_DrawString( x + 24, y + 48, string, UI_CENTER, color_yellow );
+			UI_DrawString( x + 24, y + 48, string, UI_CENTER, text_color_highlight );
 		}
 	}
 }

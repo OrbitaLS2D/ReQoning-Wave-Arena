@@ -1,5 +1,6 @@
 #include "tr_local.h"
 #include "vk.h"
+#include <setjmp.h>
 
 #if defined (_DEBUG)
 #if defined (_WIN32)
@@ -17,6 +18,79 @@ static VkSurfaceKHR vk_surface = VK_NULL_HANDLE;
 #ifndef NDEBUG
 VkDebugReportCallbackEXT vk_debug_callback = VK_NULL_HANDLE;
 #endif
+
+/*
+RWA: Vulkan start-up failure handling.
+
+While vk_start() is running a start-up step, vk_fatal() records the reason
+and longjmps back to vk_start(). Both the setjmp and the longjmp are in this
+renderer library and only skip renderer frames (never client/engine frames or
+driver callbacks), so nothing jumps across the library boundary. Outside
+vk_start(), vk_fatal() is the same ERR_FATAL as before, so mid-game Vulkan
+errors are unchanged.
+*/
+#if defined (_WIN32) && !defined (_MSC_VER)
+// same choice as Q_setjmp in q_shared.h for MinGW
+#define VK_SETJMP __builtin_setjmp
+#define VK_LONGJMP __builtin_longjmp
+#else
+#define VK_SETJMP setjmp
+#define VK_LONGJMP longjmp
+#endif
+
+static qboolean vk_starting;
+static jmp_buf vk_start_jmp;
+static char vk_start_error[ MAX_CVAR_VALUE_STRING ];
+
+void NORETURN QDECL vk_fatal( const char *fmt, ... )
+{
+	char msg[ MAX_CVAR_VALUE_STRING ];
+	va_list argptr;
+
+	va_start( argptr, fmt );
+	Q_vsnprintf( msg, sizeof( msg ), fmt, argptr );
+	va_end( argptr );
+
+	if ( vk_starting ) {
+		Q_strncpyz( vk_start_error, msg, sizeof( vk_start_error ) );
+		VK_LONGJMP( vk_start_jmp, 1 );
+	}
+
+	ri.Error( ERR_FATAL, "%s", msg );
+}
+
+
+qboolean vk_start( void (*func)( void ) )
+{
+	if ( vk_starting ) {
+		// nested start-up step, the outer vk_start() catches failures
+		func();
+		return qtrue;
+	}
+
+	vk_start_error[0] = '\0';
+	vk_starting = qtrue;
+
+	if ( VK_SETJMP( vk_start_jmp ) ) {
+		vk_starting = qfalse;
+
+		if ( vk_start_error[0] == '\0' ) {
+			Q_strncpyz( vk_start_error, "unknown error", sizeof( vk_start_error ) );
+		}
+
+		ri.Printf( PRINT_WARNING, "Vulkan failed to start: %s\n", vk_start_error );
+		ri.Cvar_Set( VK_INIT_ERROR_CVAR, vk_start_error );
+
+		// destroy whatever part of the device/instance got created
+		vk_shutdown( REF_UNLOAD_DLL );
+		return qfalse;
+	}
+
+	func();
+
+	vk_starting = qfalse;
+	return qtrue;
+}
 
 //
 // Vulkan API functions used by the renderer.
@@ -147,7 +221,7 @@ static uint32_t find_memory_type( uint32_t memory_type_bits, VkMemoryPropertyFla
 			return i;
 		}
 	}
-	ri.Error( ERR_FATAL, "Vulkan: failed to find matching memory type with requested properties" );
+	vk_fatal( "Vulkan: failed to find matching memory type with requested properties" );
 	return ~0U;
 }
 
@@ -276,7 +350,7 @@ static const char *vk_result_string( VkResult code ) {
 #define VK_CHECK( function_call ) { \
 	VkResult res = function_call; \
 	if ( res < 0 ) { \
-		ri.Error( ERR_FATAL, "Vulkan: %s returned %s", #function_call, vk_result_string( res ) ); \
+		vk_fatal( "Vulkan: %s returned %s", #function_call, vk_result_string( res ) ); \
 	} \
 }
 
@@ -508,7 +582,7 @@ static void vk_create_swapchain( VkPhysicalDevice physical_device, VkDevice devi
 		}
 		// VK_IMAGE_USAGE_TRANSFER_SRC_BIT is required in order to take screenshots.
 		if ((surface_caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) == 0) {
-			ri.Error(ERR_FATAL, "create_swapchain: VK_IMAGE_USAGE_TRANSFER_SRC_BIT is not supported by the swapchain");
+			vk_fatal( "create_swapchain: VK_IMAGE_USAGE_TRANSFER_SRC_BIT is not supported by the swapchain");
 		}
 	}
 
@@ -1043,7 +1117,7 @@ static void allocate_and_bind_image_memory(VkImage image) {
 	qvkGetImageMemoryRequirements(vk.device, image, &memory_requirements);
 
 	if ( memory_requirements.size > vk.image_chunk_size ) {
-		ri.Error( ERR_FATAL, "Vulkan: could not allocate memory, image is too large (%ikbytes).",
+		vk_fatal( "Vulkan: could not allocate memory, image is too large (%ikbytes).",
 			(int)(memory_requirements.size/1024) );
 	}
 
@@ -1068,7 +1142,7 @@ static void allocate_and_bind_image_memory(VkImage image) {
 		VkDeviceMemory memory;
 
 		if (vk_world.num_image_chunks >= MAX_IMAGE_CHUNKS) {
-			ri.Error(ERR_FATAL, "Vulkan: image chunk limit has been reached" );
+			vk_fatal( "Vulkan: image chunk limit has been reached" );
 		}
 
 		alloc_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
@@ -1122,7 +1196,7 @@ static qboolean vk_wait_staging_buffer( void )
 	if ( vk.aux_fence_wait ) {
 		VkResult res = qvkWaitForFences( vk.device, 1, &vk.aux_fence, VK_TRUE, 5 * 1000000000ULL );
 		if ( res != VK_SUCCESS ) {
-			ri.Error( ERR_FATAL, "vkWaitForFences() failed with %s at %s", vk_result_string( res ), __func__ );
+			vk_fatal( "vkWaitForFences() failed with %s at %s", vk_result_string( res ), __func__ );
 		}
 		qvkResetFences( vk.device, 1, &vk.aux_fence );
 		VK_CHECK( qvkResetCommandBuffer( vk.staging_command_buffer, 0 ) );
@@ -1172,7 +1246,7 @@ static void vk_flush_staging_buffer( qboolean final )
 	submit_info.pCommandBuffers = &vk.staging_command_buffer;
 
 	if ( vk.image_uploaded != VK_NULL_HANDLE ) {
-		ri.Error( ERR_FATAL, "Vulkan: incorrect state during image upload" );
+		vk_fatal( "Vulkan: incorrect state during image upload" );
 	}
 	if ( final ) {
 		// final submission before recording
@@ -1188,7 +1262,7 @@ static void vk_flush_staging_buffer( qboolean final )
 		VK_CHECK( qvkQueueSubmit( vk.queue, 1, &submit_info, vk.aux_fence ) );
 		res = qvkWaitForFences( vk.device, 1, &vk.aux_fence, VK_TRUE, 5 * 1000000000ULL );
 		if ( res != VK_SUCCESS ) {
-			ri.Error( ERR_FATAL, "vkWaitForFences() failed with %s at %s", vk_result_string( res ), __func__ );
+			vk_fatal( "vkWaitForFences() failed with %s at %s", vk_result_string( res ), __func__ );
 		}
 		qvkResetFences( vk.device, 1, &vk.aux_fence );
 		VK_CHECK( qvkResetCommandBuffer( vk.staging_command_buffer, 0 ) );
@@ -1393,7 +1467,7 @@ static void create_instance( void )
 	ri.Free( extension_properties );
 
 	if ( res != VK_SUCCESS ) {
-		ri.Error( ERR_FATAL, "Vulkan: instance creation failed with %s", vk_result_string( res ) );
+		vk_fatal( "Vulkan: instance creation failed with %s", vk_result_string( res ) );
 	}
 }
 
@@ -1418,7 +1492,7 @@ static VkFormat get_depth_format( VkPhysicalDevice physical_device ) {
 		}
 	}
 
-	ri.Error( ERR_FATAL, "get_depth_format: failed to find depth attachment format" );
+	vk_fatal( "get_depth_format: failed to find depth attachment format" );
 	return VK_FORMAT_UNDEFINED; // never get here
 }
 
@@ -1866,7 +1940,7 @@ static qboolean vk_create_device( VkPhysicalDevice physical_device, int device_i
 #define INIT_INSTANCE_FUNCTION(func) \
 	q##func = /*(PFN_ ## func)*/ ri.VK_GetInstanceProcAddr(vk_instance, #func); \
 	if (q##func == NULL) {											\
-		ri.Error(ERR_FATAL, "Failed to find entrypoint %s", #func);	\
+		vk_fatal( "Failed to find entrypoint %s", #func);	\
 	}
 
 #define INIT_INSTANCE_FUNCTION_EXT(func) \
@@ -1876,7 +1950,7 @@ static qboolean vk_create_device( VkPhysicalDevice physical_device, int device_i
 #define INIT_DEVICE_FUNCTION(func) \
 	q##func = (PFN_ ## func) qvkGetDeviceProcAddr(vk.device, #func);\
 	if (q##func == NULL) {											\
-		ri.Error(ERR_FATAL, "Failed to find entrypoint %s", #func);	\
+		vk_fatal( "Failed to find entrypoint %s", #func);	\
 	}
 
 #define INIT_DEVICE_FUNCTION_EXT(func) \
@@ -1968,18 +2042,18 @@ static void init_vulkan_library( void )
 
 		// create surface
 		if ( !ri.VK_CreateSurface( vk_instance, &vk_surface ) ) {
-			ri.Error( ERR_FATAL, "Error creating Vulkan surface" );
+			vk_fatal( "Error creating Vulkan surface" );
 			return;
 		}
 	} // vk_instance == VK_NULL_HANDLE
 
 	res = qvkEnumeratePhysicalDevices( vk_instance, &device_count, NULL );
 	if ( device_count == 0 ) {
-		ri.Error( ERR_FATAL, "Vulkan: no physical devices found" );
+		vk_fatal( "Vulkan: no physical devices found" );
 		return;
 	}
 	else if ( res < 0 ) {
-		ri.Error( ERR_FATAL, "vkEnumeratePhysicalDevices returned %s", vk_result_string( res ) );
+		vk_fatal( "vkEnumeratePhysicalDevices returned %s", vk_result_string( res ) );
 		return;
 	}
 
@@ -2015,7 +2089,7 @@ static void init_vulkan_library( void )
 	ri.Free( physical_devices );
 
 	if ( vk.physical_device == VK_NULL_HANDLE ) {
-		ri.Error( ERR_FATAL, "Vulkan: unable to find any suitable physical device" );
+		vk_fatal( "Vulkan: unable to find any suitable physical device" );
 		return;
 	}
 
@@ -2246,7 +2320,7 @@ static VkShaderModule SHADER_MODULE(const uint8_t *bytes, const int count) {
 	VkShaderModule module;
 
 	if ( count % 4 != 0 ) {
-		ri.Error( ERR_FATAL, "Vulkan: SPIR-V binary buffer size is not a multiple of 4" );
+		vk_fatal( "Vulkan: SPIR-V binary buffer size is not a multiple of 4" );
 	}
 
 	desc.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -2337,7 +2411,7 @@ static VkSampler vk_find_sampler( const Vk_Sampler_Def *def ) {
 	} else if (def->gl_mag_filter == GL_LINEAR) {
 		mag_filter = VK_FILTER_LINEAR;
 	} else {
-		ri.Error(ERR_FATAL, "vk_find_sampler: invalid gl_mag_filter");
+		vk_fatal( "vk_find_sampler: invalid gl_mag_filter");
 		return VK_NULL_HANDLE;
 	}
 
@@ -2364,7 +2438,7 @@ static VkSampler vk_find_sampler( const Vk_Sampler_Def *def ) {
 		min_filter = VK_FILTER_LINEAR;
 		mipmap_mode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
 	} else {
-		ri.Error(ERR_FATAL, "vk_find_sampler: invalid gl_min_filter");
+		vk_fatal( "vk_find_sampler: invalid gl_min_filter");
 		return VK_NULL_HANDLE;
 	}
 
@@ -3373,7 +3447,7 @@ static void vk_alloc_attachments( void )
 static void vk_add_attachment_desc( VkImage desc, VkImageView *image_view, VkImageUsageFlags usage, VkMemoryRequirements *reqs, VkFormat image_format, VkImageAspectFlags aspect_flags, VkImageLayout image_layout )
 {
 	if ( num_attachments >= ARRAY_LEN( attachments ) ) {
-		ri.Error( ERR_FATAL, "Attachments array overflow" );
+		vk_fatal( "Attachments array overflow" );
 	} else {
 		attachments[ num_attachments ].descriptor = desc;
 		attachments[ num_attachments ].image_view = image_view;
@@ -4666,7 +4740,8 @@ void vk_shutdown( refShutdownCode_t code )
 	qvkDestroyShaderModule(vk.device, vk.modules.gamma_fs, NULL);
 
 __cleanup:
-	if ( vk.device != VK_NULL_HANDLE ) {
+	// RWA: qvkDestroyDevice may not be resolved yet after a failed start-up
+	if ( vk.device != VK_NULL_HANDLE && qvkDestroyDevice != NULL ) {
 		qvkDestroyDevice( vk.device, NULL );
 	}
 
@@ -6604,7 +6679,7 @@ VkPipeline vk_gen_pipeline( uint32_t index ) {
 		}
 		return pipeline->handle[ pass ];
 	} else {
-		ri.Error( ERR_FATAL, "%s(%i): NULL pipeline", __func__, index );
+		vk_fatal( "%s(%i): NULL pipeline", __func__, index );
 		return VK_NULL_HANDLE;
 	}
 }
@@ -7373,7 +7448,7 @@ void vk_begin_frame( void )
 				ri.Printf( PRINT_WARNING, "Vulkan: %s returned %s", "vkWaitForFences", vk_result_string( res ) );
 			}
 			else {
-				ri.Error( ERR_FATAL, "Vulkan: %s returned %s", "vkWaitForFences", vk_result_string( res ) );
+				vk_fatal( "Vulkan: %s returned %s", "vkWaitForFences", vk_result_string( res ) );
 			}
 		}
 		VK_CHECK( qvkResetFences( vk.device, 1, &vk.cmd->rendering_finished_fence ) );
@@ -7392,7 +7467,7 @@ _retry:
 				vk_restart_swapchain( __func__, res );
 				goto _retry;
 			} else {
-				ri.Error( ERR_FATAL, "vkAcquireNextImageKHR returned %s", vk_result_string( res ) );
+				vk_fatal( "vkAcquireNextImageKHR returned %s", vk_result_string( res ) );
 			}
 		}
 		vk.cmd->swapchain_image_acquired = qtrue;
@@ -7658,7 +7733,7 @@ void vk_present_frame( void )
 			break;
 		default:
 			// or we don't
-			ri.Error( ERR_FATAL, "vkQueuePresentKHR returned %s", vk_result_string( res ) );
+			vk_fatal( "vkQueuePresentKHR returned %s", vk_result_string( res ) );
 	}
 
 	// pickup next command buffer for rendering
@@ -7760,7 +7835,7 @@ void vk_read_pixels( byte *buffer, uint32_t width, uint32_t height )
 			memory_reqs = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 			alloc_info.memoryTypeIndex = find_memory_type2( memory_requirements.memoryTypeBits, memory_reqs, &memory_flags );
 			if ( alloc_info.memoryTypeIndex == ~0U ) {
-				ri.Error( ERR_FATAL, "%s(): failed to find matching memory type for image capture", __func__ );
+				vk_fatal( "%s(): failed to find matching memory type for image capture", __func__ );
 			}
 		}
 	}

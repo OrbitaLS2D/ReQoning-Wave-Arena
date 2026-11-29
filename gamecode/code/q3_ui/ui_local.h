@@ -368,6 +368,8 @@ extern vec4_t		color_yellow;
 extern vec4_t		color_blue;
 extern vec4_t		color_orange;
 extern vec4_t		color_red;
+extern vec4_t		color_menu;
+extern vec4_t		color_menu_focus;
 extern vec4_t		color_dim;
 extern vec4_t		name_color;
 extern vec4_t		list_color;
@@ -740,6 +742,9 @@ typedef struct {
 	qhandle_t			whiteShader;
 	qhandle_t			menuBackShader;
 	qhandle_t			menuBackNoLogoShader;
+	qhandle_t			rwaMenuBackShader;	// RWA: 16:9 main menu art, 0 if missing
+	qhandle_t			rwaLoadBackShader;	// RWA: dark untitled connect/loading backdrop
+	qhandle_t			rwaConnectShotShader;	// RWA: arena render in the connecting screen frame
 	qhandle_t			charset;
 	qhandle_t			charsetProp;
 	qhandle_t			charsetPropGlow;
@@ -784,6 +789,7 @@ extern float		UI_ProportionalSizeScale( int style );
 extern void			UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawProportionalString_AutoWrapped( int x, int ystart, int xmax, int ystep, const char* str, int style, vec4_t color );
 extern int			UI_ProportionalStringWidth( const char* str );
+extern float		UI_DrawRWAHostname( int x, int y, const char *str, float maxw, vec4_t color );	// RWA: colored, fitted, one line
 extern void			UI_DrawString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawChar( int x, int y, int ch, int style, vec4_t color );
 extern qboolean 	UI_CursorInRect (int x, int y, int width, int height);

@@ -171,7 +171,6 @@ cvar_t	*r_directedScale;
 cvar_t	*r_debugLight;
 cvar_t	*r_debugSort;
 cvar_t	*r_printShaders;
-cvar_t	*r_saveFontData;
 
 cvar_t	*r_marksOnTriangleMeshes;
 
@@ -510,7 +509,104 @@ static void R_InitExtensions( void )
 ** setting variables, checking GL constants, and reporting the gfx system config
 ** to the user.
 */
-static void InitOpenGL( void )
+#ifdef USE_VULKAN
+// RWA: set when Vulkan failed to start in R_Init, see RE_Shutdown
+static qboolean vk_start_failed;
+
+/*
+** RWA: Vulkan start-up steps, run under vk_start() so a failure to bring
+** Vulkan up returns to InitOpenGL instead of ERR_FATAL.
+*/
+static void InitVulkanWindow( void )
+{
+	if ( !ri.VKimp_Init )
+	{
+		vk_fatal( "Vulkan interface is not initialized" );
+	}
+
+	// This function is responsible for initializing a valid Vulkan subsystem.
+	ri.VKimp_Init( &glConfig );
+
+	// RWA: VKimp_Init leaves vidWidth at 0 (and its window torn down) on failure
+	if ( glConfig.vidWidth == 0 )
+	{
+		const char *err = ri.Cvar_VariableString( VK_INIT_ERROR_CVAR );
+		vk_fatal( "%s", *err ? err : "VKimp_Init() - could not load Vulkan subsystem" );
+	}
+
+	gls.windowWidth = glConfig.vidWidth;
+	gls.windowHeight = glConfig.vidHeight;
+
+	gls.captureWidth = glConfig.vidWidth;
+	gls.captureHeight = glConfig.vidHeight;
+
+	ri.CL_SetScaling( 1.0, glConfig.vidWidth, glConfig.vidHeight );
+
+	if ( r_fbo->integer )
+	{
+		if ( r_renderScale->integer )
+		{
+			glConfig.vidWidth = r_renderWidth->integer;
+			glConfig.vidHeight = r_renderHeight->integer;
+		}
+
+		gls.captureWidth = glConfig.vidWidth;
+		gls.captureHeight = glConfig.vidHeight;
+
+		ri.CL_SetScaling( 1.0, gls.captureWidth, gls.captureHeight );
+
+		if ( r_ext_supersample->integer )
+		{
+			glConfig.vidWidth *= 2;
+			glConfig.vidHeight *= 2;
+			ri.CL_SetScaling( 2.0, gls.captureWidth, gls.captureHeight );
+		}
+	}
+
+	vk_initialize();
+}
+
+
+static void InitVulkanDevice( void )
+{
+	if ( !vk.active ) {
+		// might happen after REF_KEEP_WINDOW
+		vk_initialize();
+		gls.initTime = ri.Milliseconds();
+	}
+	if ( vk.active ) {
+		vk_init_descriptors();
+	} else {
+		vk_fatal( "Recursive error during Vulkan initialization" );
+	}
+}
+
+
+/*
+** RWA: Vulkan did not start. vk_start() already destroyed the partial
+** device/instance; take the window down too and leave the renderer not inited.
+*/
+static void VulkanStartFailed( void )
+{
+	if ( glConfig.vidWidth != 0 && ri.VKimp_Shutdown )
+	{
+		ri.VKimp_Shutdown( qtrue );
+	}
+
+	Com_Memset( &glState, 0, sizeof( glState ) );
+	Com_Memset( &glConfig, 0, sizeof( glConfig ) );
+
+	tr.inited = qfalse;
+	tr.registered = qfalse;
+	vk_start_failed = qtrue;
+}
+#endif
+
+
+/*
+** InitOpenGL returns qfalse only when Vulkan failed to start (RWA).
+*/
+static qboolean InitOpenGL( void )
 {
 	//
 	// initialize OS specific portions of the renderer
@@ -526,44 +622,12 @@ static void InitOpenGL( void )
 	if ( glConfig.vidWidth == 0 )
 	{
 #ifdef USE_VULKAN
-		if ( !ri.VKimp_Init )
+		// RWA: no ERR_FATAL if Vulkan cannot start, the client falls back to OpenGL
+		if ( !vk_start( InitVulkanWindow ) )
 		{
-			ri.Error( ERR_FATAL, "Vulkan interface is not initialized" );
+			VulkanStartFailed();
+			return qfalse;
 		}
-
-		// This function is responsible for initializing a valid Vulkan subsystem.
-		ri.VKimp_Init( &glConfig );
-
-		gls.windowWidth = glConfig.vidWidth;
-		gls.windowHeight = glConfig.vidHeight;
-
-		gls.captureWidth = glConfig.vidWidth;
-		gls.captureHeight = glConfig.vidHeight;
-
-		ri.CL_SetScaling( 1.0, glConfig.vidWidth, glConfig.vidHeight );
-
-		if ( r_fbo->integer )
-		{
-			if ( r_renderScale->integer )
-			{
-				glConfig.vidWidth = r_renderWidth->integer;
-				glConfig.vidHeight = r_renderHeight->integer;
-			}
-
-			gls.captureWidth = glConfig.vidWidth;
-			gls.captureHeight = glConfig.vidHeight;
-
-			ri.CL_SetScaling( 1.0, gls.captureWidth, gls.captureHeight );
-
-			if ( r_ext_supersample->integer )
-			{
-				glConfig.vidWidth *= 2;
-				glConfig.vidHeight *= 2;
-				ri.CL_SetScaling( 2.0, gls.captureWidth, gls.captureHeight );
-			}
-		}
-
-		vk_initialize();
 #else
 		const char *err;
 
@@ -594,15 +658,10 @@ static void InitOpenGL( void )
 	}
 
 #ifdef USE_VULKAN
-	if ( !vk.active ) {
-		// might happen after REF_KEEP_WINDOW
-		vk_initialize();
-		gls.initTime = ri.Milliseconds();
-	}
-	if ( vk.active ) {
-		vk_init_descriptors();
-	} else {
-		ri.Error( ERR_FATAL, "Recursive error during Vulkan initialization" );
+	if ( !vk_start( InitVulkanDevice ) )
+	{
+		VulkanStartFailed();
+		return qfalse;
 	}
 #endif
 
@@ -610,6 +669,8 @@ static void InitOpenGL( void )
 	GL_SetDefaultState();
 
 	tr.inited = qtrue;
+
+	return qtrue;
 }
 
 
@@ -1663,7 +1724,6 @@ static void R_Register( void )
 	ri.Cvar_SetDescription( r_debugSort, "Debugging tool to filter out shaders with depth sorting order values higher than the set value." );
 	r_printShaders = ri.Cvar_Get( "r_printShaders", "0", 0 );
 	ri.Cvar_SetDescription( r_printShaders, "Debugging tool to print on console of the number of shaders used." );
-	r_saveFontData = ri.Cvar_Get( "r_saveFontData", "0", 0 );
 
 	r_nocurves = ri.Cvar_Get ("r_nocurves", "0", CVAR_CHEAT );
 	ri.Cvar_SetDescription( r_nocurves, "Set to 1 to disable drawing world bezier curves. Set to 0 to enable." );
@@ -1843,6 +1903,10 @@ void R_Init( void ) {
 
 	ri.Printf( PRINT_ALL, "----- R_Init -----\n" );
 
+#ifdef USE_VULKAN
+	vk_start_failed = qfalse;
+#endif
+
 	// clear all our internal state
 	Com_Memset( &tr, 0, sizeof( tr ) );
 	Com_Memset( &backEnd, 0, sizeof( backEnd ) );
@@ -1900,7 +1964,11 @@ void R_Init( void ) {
 
 	R_InitNextFrame();
 
-	InitOpenGL();
+	if ( !InitOpenGL() ) {
+		// RWA: Vulkan failed to start, tr.inited stays qfalse for the client
+		ri.Printf( PRINT_ALL, "----- R_Init aborted: Vulkan not started -----\n" );
+		return;
+	}
 
 	R_InitImages();
 
@@ -1954,6 +2022,16 @@ static void RE_Shutdown( refShutdownCode_t code ) {
 	ri.Cmd_RemoveCommand( "shaderstate" );
 #ifdef USE_VULKAN
 	ri.Cmd_RemoveCommand( "vkinfo" );
+
+	if ( vk_start_failed ) {
+		// RWA: Vulkan never started; its device, instance and window were
+		// already torn down in VulkanStartFailed(), nothing else to release
+		vk_start_failed = qfalse;
+		ri.FreeAll();
+		tr.registered = qfalse;
+		tr.inited = qfalse;
+		return;
+	}
 #endif
 
 	//if ( tr.registered ) {

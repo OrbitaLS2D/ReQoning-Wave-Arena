@@ -240,6 +240,14 @@ void vk_initialize( void );
 // Called after initialization or renderer restart
 void vk_init_descriptors( void );
 
+// RWA: runs func() as a Vulkan start-up step. If Vulkan cannot be started,
+// the partial device/instance is destroyed, VK_INIT_ERROR_CVAR is set and
+// qfalse is returned instead of ERR_FATAL. Window teardown is up to the caller.
+qboolean vk_start( void (*func)( void ) );
+
+// RWA: ERR_FATAL outside vk_start(), a start-up failure inside it.
+void NORETURN FORMAT_PRINTF(1, 2) QDECL vk_fatal( const char *fmt, ... );
+
 // Shutdown vulkan subsystem by releasing resources acquired by Vk_Instance.
 void vk_shutdown( refShutdownCode_t code );
 

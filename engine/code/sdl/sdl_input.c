@@ -47,6 +47,7 @@ static cvar_t *in_joystick;
 static cvar_t *in_joystickThreshold;
 static cvar_t *in_joystickNo;
 static cvar_t *in_joystickUseAnalog;
+static cvar_t *in_joystickRaw;	// RWA: also open non-gamepad joysticks (wheels, sticks)
 
 static cvar_t *j_pitch;
 static cvar_t *j_yaw;
@@ -302,13 +303,8 @@ static keyNum_t IN_TranslateSDLToQ3Key( SDL_Keysym *keysym, qboolean down )
 			case SDLK_LCTRL:
 			case SDLK_RCTRL:        key = K_CTRL;          break;
 
-#ifdef __APPLE__
-			case SDLK_RGUI:
-			case SDLK_LGUI:         key = K_COMMAND;       break;
-#else
 			case SDLK_RGUI:
 			case SDLK_LGUI:         key = K_SUPER;         break;
-#endif
 
 			case SDLK_RALT:
 			case SDLK_LALT:         key = K_ALT;           break;
@@ -527,6 +523,33 @@ struct
 
 /*
 ===============
+IN_JoyReleaseAll
+
+RWA: when the controller is closed or swapped (live toggle, hotplug),
+release every pad/joystick key that is still held and zero the analog
+axes, so nothing stays stuck "pressed" or keeps turning the view.
+===============
+*/
+static void IN_JoyReleaseAll( void )
+{
+	int k;
+	int t = Sys_Milliseconds();
+
+	for ( k = K_JOY1; k <= K_AUX16; k++ ) {
+		if ( Key_IsDown( k ) )
+			Com_QueueEvent( t, SE_KEY, k, qfalse, 0, NULL );
+	}
+	for ( k = K_PAD0_A; k <= K_PAD0_TOUCHPAD; k++ ) {
+		if ( Key_IsDown( k ) )
+			Com_QueueEvent( t, SE_KEY, k, qfalse, 0, NULL );
+	}
+	for ( k = 0; k < MAX_JOYSTICK_AXIS; k++ )
+		Com_QueueEvent( t, SE_JOYSTICK_AXIS, k, 0, 0, NULL );
+}
+
+
+/*
+===============
 IN_InitJoystick
 ===============
 */
@@ -536,6 +559,8 @@ static void IN_InitJoystick( void )
 	int i = 0;
 	int total = 0;
 	char buf[16384] = "";
+
+	IN_JoyReleaseAll();
 
 	if (gamepad)
 		SDL_GameControllerClose(gamepad);
@@ -586,32 +611,63 @@ static void IN_InitJoystick( void )
 	cv = Cvar_Get( "in_availableJoysticks", buf, CVAR_ROM );
 	Cvar_SetDescription( cv, "List of available joysticks." );
 
+	// RWA: cvars may change at any time now (no latch); remember what we applied
+	in_joystick->modified = qfalse;
+	in_joystickNo->modified = qfalse;
+	in_joystickRaw->modified = qfalse;
+	Cvar_Set( "in_controllerName", "" );
+
 	if( !in_joystick->integer ) {
 		Com_DPrintf( "Joystick is not active.\n" );
 		SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
 		return;
 	}
 
-	in_joystickNo = Cvar_Get( "in_joystickNo", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription( in_joystickNo, "Select which joystick to use." );
 	if( in_joystickNo->integer < 0 || in_joystickNo->integer >= total )
 		Cvar_Set( "in_joystickNo", "0" );
+	in_joystickNo->modified = qfalse;
 
-	in_joystickUseAnalog = Cvar_Get( "in_joystickUseAnalog", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription( in_joystickUseAnalog, "Do not translate joystick axis events to keyboard commands." );
+	// RWA: controllers on by default, so only open things SDL knows as a
+	// game controller (Xbox/PlayStation/Switch/8BitDo/Steam style pads).
+	// A wheel, pedals, flight stick or a keyboard that reports a joystick
+	// would otherwise feed raw axes into movement. in_joystickRaw 1 allows them.
+	{
+		int want = in_joystickNo->integer;
+		int pick = -1;
 
-	stick = SDL_JoystickOpen( in_joystickNo->integer );
+		if ( want < total && SDL_IsGameController( want ) )
+			pick = want;
+		else if ( want < total && in_joystickRaw->integer )
+			pick = want;
+		else {
+			for ( i = 0; i < total; i++ ) {
+				if ( SDL_IsGameController( i ) ) {
+					pick = i;
+					break;
+				}
+			}
+		}
 
-	if (stick == NULL) {
-		Com_DPrintf( "No joystick opened: %s\n", SDL_GetError() );
-		return;
+		if ( pick < 0 ) {
+			Com_DPrintf( "No game controller found.\n" );
+			return;
+		}
+
+		stick = SDL_JoystickOpen( pick );
+
+		if (stick == NULL) {
+			Com_DPrintf( "No joystick opened: %s\n", SDL_GetError() );
+			return;
+		}
+
+		if (SDL_IsGameController(pick))
+			gamepad = SDL_GameControllerOpen(pick);
+
+		Cvar_Set( "in_controllerName", SDL_JoystickNameForIndex( pick ) ? SDL_JoystickNameForIndex( pick ) : "Controller" );
+
+		Com_DPrintf( "Joystick %d opened\n", pick );
+		Com_DPrintf( "Name:       %s\n", SDL_JoystickNameForIndex(pick) );
 	}
-
-	if (SDL_IsGameController(in_joystickNo->integer))
-		gamepad = SDL_GameControllerOpen(in_joystickNo->integer);
-
-	Com_DPrintf( "Joystick %d opened\n", in_joystickNo->integer );
-	Com_DPrintf( "Name:       %s\n", SDL_JoystickNameForIndex(in_joystickNo->integer) );
 	Com_DPrintf( "Axes:       %d\n", SDL_JoystickNumAxes(stick) );
 	Com_DPrintf( "Hats:       %d\n", SDL_JoystickNumHats(stick) );
 	Com_DPrintf( "Buttons:    %d\n", SDL_JoystickNumButtons(stick) );
@@ -636,6 +692,8 @@ static void IN_ShutdownJoystick( void )
 
 	if ( !SDL_WasInit( SDL_INIT_JOYSTICK ) )
 		return;
+
+	IN_JoyReleaseAll();
 
 	if (gamepad)
 	{
@@ -1179,10 +1237,6 @@ void HandleEvents( void )
 						Com_QueueEvent( in_eventTime, SE_CHAR, key, 0, 0, NULL );
 					else if( keys[K_CTRL].down && key >= 'a' && key <= 'z' )
 						Com_QueueEvent( in_eventTime, SE_CHAR, CTRL(key), 0, 0, NULL );
-#ifdef MACOS_X
-					else if( keys[K_COMMAND].down && key == 'v' )
-						Com_QueueEvent( in_eventTime, SE_CHAR, CTRL(key), 0, 0, NULL );
-#endif
 				}
 
 				lastKeyDown = key;
@@ -1355,6 +1409,10 @@ IN_Frame
 void IN_Frame( void )
 {
 #ifdef USE_JOYSTICK
+	// RWA: Controller on/off and device choice apply live, no restart
+	if ( in_joystick->modified || in_joystickNo->modified || in_joystickRaw->modified )
+		IN_InitJoystick();
+
 	IN_JoyMove();
 #endif
 
@@ -1427,10 +1485,18 @@ void IN_Init( void )
 		" -1 - win32 mouse" );
 
 #ifdef USE_JOYSTICK
-	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE|CVAR_LATCH );
-	Cvar_SetDescription( in_joystick, "Whether or not joystick support is on." );
+	// RWA: on by default and applied live (was 0 + CVAR_LATCH); see IN_Frame
+	in_joystick = Cvar_Get( "in_joystick", "1", CVAR_ARCHIVE );
+	Cvar_SetDescription( in_joystick, "Controller support on/off. Applies immediately." );
 	in_joystickThreshold = Cvar_Get( "joy_threshold", "0.15", CVAR_ARCHIVE );
-	Cvar_SetDescription( in_joystickThreshold, "Threshold of joystick moving distance." );
+	Cvar_SetDescription( in_joystickThreshold, "Stick deadzone (0..1)." );
+	in_joystickNo = Cvar_Get( "in_joystickNo", "0", CVAR_ARCHIVE );
+	Cvar_SetDescription( in_joystickNo, "Select which controller to use (index into in_availableJoysticks)." );
+	in_joystickUseAnalog = Cvar_Get( "in_joystickUseAnalog", "1", CVAR_ARCHIVE );
+	Cvar_SetDescription( in_joystickUseAnalog, "Analog sticks: stick directions bound to move/look commands give proportional movement instead of key presses." );
+	in_joystickRaw = Cvar_Get( "in_joystickRaw", "0", CVAR_ARCHIVE );
+	Cvar_SetDescription( in_joystickRaw, "Also use devices that are not SDL game controllers (wheels, flight sticks)." );
+	Cvar_Get( "in_controllerName", "", CVAR_ROM );
 
 	j_pitch =        Cvar_Get( "j_pitch",        "0.022", CVAR_ARCHIVE_ND );
 	Cvar_SetDescription( j_pitch, "Joystick pitch rotation speed/direction." );

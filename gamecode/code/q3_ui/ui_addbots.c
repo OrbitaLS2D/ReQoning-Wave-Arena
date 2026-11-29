@@ -148,9 +148,9 @@ static void UI_AddBotsMenu_BotEvent( void* ptr, int event ) {
 		return;
 	}
 
-	addBotsMenuInfo.bots[addBotsMenuInfo.selectedBotNum].color = color_orange;
+	addBotsMenuInfo.bots[addBotsMenuInfo.selectedBotNum].color = text_color_normal;
 	addBotsMenuInfo.selectedBotNum = ((menucommon_s*)ptr)->id - ID_BOTNAME0;
-	addBotsMenuInfo.bots[addBotsMenuInfo.selectedBotNum].color = color_white;
+	addBotsMenuInfo.bots[addBotsMenuInfo.selectedBotNum].color = text_color_highlight;
 
 	AddBots_SetBotIcon();
 }
@@ -424,7 +424,7 @@ static void UI_AddBotsMenu_Init( void ) {
 		addBotsMenuInfo.bots[n].generic.y			= y;
 		addBotsMenuInfo.bots[n].generic.callback	= UI_AddBotsMenu_BotEvent;
 		addBotsMenuInfo.bots[n].string				= addBotsMenuInfo.botnames[n];
-		addBotsMenuInfo.bots[n].color				= color_orange;
+		addBotsMenuInfo.bots[n].color				= text_color_normal;
 		addBotsMenuInfo.bots[n].style				= UI_LEFT|UI_SMALLFONT;
 	}
 
@@ -483,7 +483,7 @@ static void UI_AddBotsMenu_Init( void ) {
 	addBotsMenuInfo.icon_hilite.width				= 128;
 	addBotsMenuInfo.icon_hilite.height				= 128;
 	addBotsMenuInfo.icon_hilite.focuspic			= ART_SELECT;
-	addBotsMenuInfo.icon_hilite.focuscolor			= color_red;
+	addBotsMenuInfo.icon_hilite.focuscolor			= ( addBotsMenuInfo.gametype >= GT_TEAM ) ? color_red : color_white;	// RWA: red team, else neutral
 
 	addBotsMenuInfo.icon.generic.type		= MTYPE_BITMAP;
 	addBotsMenuInfo.icon.generic.flags		= QMF_LEFT_JUSTIFY|QMF_INACTIVE;

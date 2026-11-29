@@ -69,7 +69,7 @@ Performance is usually greater or equal to other opengl1 renderers
 
 ## OpenGL2 renderer
 
-Original ioquake3 renderer, performance is very poor on non-nvidia systems, unmaintained
+Removed in ReQoning Wave Arena 0.3.3 (unmaintained ioquake3 renderer). RWA ships the OpenGL 1.1 and Vulkan renderers only, and has no macOS build.
 
 ## [Build Instructions](BUILD.md)
 
