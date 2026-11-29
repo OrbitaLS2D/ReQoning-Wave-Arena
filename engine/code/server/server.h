@@ -249,7 +249,6 @@ typedef struct {
 	entityState_t	*snapshotEntities;		// [numSnapshotEntities]
 	int			nextHeartbeatTime;
 
-	netadr_t	authorizeAddress;			// for rcon return messages
 	int			masterResolveTime[MAX_MASTER_SERVERS]; // next svs.time that server should do dns lookup for master server
 
 	// common snapshot storage
@@ -262,19 +261,6 @@ typedef struct {
 	snapshotFrame_t	*currFrame; // current frame that clients can refer
 
 } serverStatic_t;
-
-#ifdef USE_BANS
-#define SERVER_MAXBANS	1024
-// Structure for managing bans
-typedef struct
-{
-	netadr_t ip;
-	// For a CIDR-Notation type suffix
-	int subnet;
-
-	qboolean isexception;
-} serverBan_t;
-#endif
 
 //=============================================================================
 
@@ -312,12 +298,6 @@ extern	cvar_t	*sv_lanForceRate;
 
 extern	cvar_t *sv_levelTimeReset;
 extern	cvar_t *sv_filter;
-
-#ifdef USE_BANS
-extern	cvar_t	*sv_banFile;
-extern	serverBan_t serverBans[SERVER_MAXBANS];
-extern	int serverBansCount;
-#endif
 
 //===========================================================
 

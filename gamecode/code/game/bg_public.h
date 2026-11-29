@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"0.3.3b" /* RWA-VER */
+#define	RWA_GAMECODE_VERSION	"0.3.4" /* RWA-VER */
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -697,7 +697,7 @@ typedef enum {
 							// this avoids having to set eFlags and eventNum
 } entityType_t;
 
-// calculated by modulus.c for appropriate dividers:
+// Precomputed moduli so (time % TMOD_n) stays close to a multiple of 2*pi*n, keeping sin() pulses smooth.
 #define TMOD_004  4272943
 #define TMOD_075  2292106
 #define TMOD_1000 5730265

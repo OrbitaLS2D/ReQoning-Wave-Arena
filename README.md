@@ -82,9 +82,9 @@ Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an o
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux (and Windows via the Makefile's MinGW path). The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **0.3.3b** (not yet tested in a running game). See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **0.3.4** (not yet tested in a running game). See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 0.3.3b clients and servers only connect to other 0.3.3b (network protocol 75); older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 0.3.4 clients and servers speak network protocol 75, the same as 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt).
 

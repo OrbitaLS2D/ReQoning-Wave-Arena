@@ -101,18 +101,9 @@ We do this to prevent denial of service attacks that
 flood the server with invalid connection IPs.  With a
 challenge, they must give a valid IP address.
 
-If we are authorizing, a challenge request will cause a packet
-to be sent to the authorize server.
-
-When an authorizeip is returned, a challenge response will be
-sent to that ip.
-
 ioquake3: we added a possibility for clients to add a challenge
 to their packets, to make it more difficult for malicious servers
 to hi-jack client connections.
-Also, the auth stuff is completely disabled for com_standalone games
-as well as IPv6 connections, since there is no way to use the
-v4-only auth server for these new types of connections.
 =================
 */
 void SV_GetChallenge( const netadr_t *from ) {
@@ -155,43 +146,6 @@ void SV_GetChallenge( const netadr_t *from ) {
 			challenge, clientChallenge, sv_proto );
 	}
 }
-
-
-/*
-==================
-SV_IsBanned
-
-Check whether a certain address is banned
-==================
-*/
-#ifdef USE_BANS
-
-static qboolean SV_IsBanned( const netadr_t *from, qboolean isexception )
-{
-	int index;
-	serverBan_t *curban;
-
-	if(!isexception)
-	{
-		// If this is a query for a ban, first check whether the client is excepted
-		if(SV_IsBanned(from, qtrue))
-			return qfalse;
-	}
-
-	for(index = 0; index < serverBansCount; index++)
-	{
-		curban = &serverBans[index];
-
-		if(curban->isexception == isexception)
-		{
-			if(NET_CompareBaseAdrMask(&curban->ip, from, curban->subnet))
-				return qtrue;
-		}
-	}
-
-	return qfalse;
-}
-#endif
 
 
 /*
@@ -489,15 +443,6 @@ void SV_DirectConnect( const netadr_t *from ) {
 
 	Com_DPrintf( "SVC_DirectConnect()\n" );
 
-#ifdef USE_BANS
-	// Check whether this client is banned.
-	if(SV_IsBanned(from, qfalse))
-	{
-		NET_OutOfBandPrint(NS_SERVER, &from, "print\nYou are banned from this server.\n");
-		return;
-	}
-#endif
-
 	// Prevent using connect as an amplifier
 	if ( SVC_RateLimitAddress( from, 10, 1000 ) ) {
 		if ( com_developer->integer ) {
@@ -600,7 +545,6 @@ void SV_DirectConnect( const netadr_t *from ) {
 
 	// if "client" is present in userinfo and it is a modern client
 	// then assume it can properly decode long strings and protocol extensions
-	// RWA: com_protocolCompat no longer forces the legacy netchan
 	if ( *Info_ValueForKey( userinfo, "client" ) != '\0' ) {
 		longstr = qtrue;
 	} else {

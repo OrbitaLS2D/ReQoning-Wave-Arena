@@ -285,7 +285,6 @@ typedef struct {
 	int			maxPing;
 	int			ping;
 	qboolean	visible;
-	int			punkbuster;
 	int			g_humanplayers;
 	int			g_needpass;
 } serverInfo_t;
@@ -293,8 +292,6 @@ typedef struct {
 typedef struct {
 	connstate_t	state;				// connection status
 	qboolean	gameSwitch;
-
-	qboolean	cddialog;			// bring up the cd needed dialog next frame
 
 	char		servername[MAX_OSPATH];		// name of server from original connect (used by reconnect)
 
@@ -329,8 +326,6 @@ typedef struct {
 	netadr_t	updateServer;
 	char		updateChallenge[MAX_TOKEN_CHARS];
 	char		updateInfoString[MAX_INFO_STRING];
-
-	netadr_t	authorizeServer;
 
 	// rendering info
 	glconfig_t	glconfig;

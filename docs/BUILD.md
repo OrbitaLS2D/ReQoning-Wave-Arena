@@ -61,7 +61,7 @@ Install the build dependencies from `MSYS2 MSYS`:
 
 Then, from `MSYS2 MINGW64` (or `MINGW32` for 32-bit), run `make -C engine` and copy the binaries from `engine/build/release-<platform>-<arch>/` into the game folder by hand.
 
-QVMs are platform-independent bytecode, so the `rwapak0.pk3` built on Linux (`make pak`) is the same one Windows uses. `gamecode/build/win32-qvm/compile.bat` also exists.
+QVMs are platform-independent bytecode, so the `rwapak0.pk3` built on Linux (`make pak`) is the same one Windows uses.
 
 There is no Visual Studio / MSVC project. The Windows MinGW and MSYS2 Makefile paths were not tested in this pass.
 

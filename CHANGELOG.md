@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.4 — 2026-11-29
+
+Engine and gamecode both report **RWA 0.3.4**. Unused engine and gamecode removed. The team orders menu is now defined by game type. The Urban Terror server-browser filter is gone. Network protocol is still 75, so 0.3.4 connects to 0.3.3b. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).
+
+### Unused code
+Removed code that was not compiled, not reachable, or not used:
+
+- Global rankings: engine `sv_rankings.c`, game `g_rankings.c` / `g_rankings.h`.
+- Unread `com_protocolCompat` flag. A `-compat` suffix on `protocol` is still stripped and ignored, so `+set protocol 75-compat` still becomes 75.
+- Unused `Com_MD5Buf`. `cl_guid` still hashes `rwakey` with `Com_MD5File`.
+- Unused MASM files `engine/code/asm/common_x64.asm` and `snd_mix_x64.asm`. The `.s` mixer files and `qasm.h` stay.
+- Never-compiled `engine/code/unix/linux_joystick.c`. SDL joystick support is unchanged.
+- Windows MIDI input (`USE_MIDI` in `win_input.c`).
+- Unused Mumble stub and the dead VoIP capture ifdefs (`USE_VOIP` was never defined). Sound playback is unchanged. `svc_voipSpeex` / `svc_voipOpus` still just return. Those enum values stay.
+- Leading `q3a:/` strip on the connect address. Trailing-slash trim stays.
+- Server `USE_BANS` (`banUser`, `banClient`, the ban file) and the leftover authorize-server `ipAuthorize` handler. `sv_filter` / `filtercmd` stay as the ban system.
+- PunkBuster: browser filter, unused item/message strings, `serverInfo_t.punkbuster`, the info-key parse, and unused `SORT_PUNKBUSTER` (both `ui_public.h` copies). Sort keys 0–4 are unchanged. UI syscall `trap_SetPbClStatus` stays at `-88`; the engine still returns 0.
+- Remaining CD key leftovers after 0.3.3b: `CL_CDDialog` / `cls.cddialog`, the gamecode `trap_GetCDKey` / `trap_SetCDKey` / `trap_VerifyCDKey` C wrappers, `CDKEY_LEN` / `CDCHKSUM_LEN`, and the UI `UI_HASUNIQUECDKEY` case (an unknown UI command still returns `-1`). Syscall numbers and the engine no-ops stay. `ERR_NEED_CD` is never raised; if it arrived it would be handled like `ERR_DROP`. `UIMENU_NEED_CD` / `UIMENU_BAD_CD_KEY` still open the main menu.
+- Unreachable q3_ui files: old System Setup `ui_options.c` (Setup still opens Options through `ui_preferences.c`), `ui_spreset.c`, and `ui_teamorders.c`. The `ui_teamOrders` command, the Controls bind, ESC TEAM ORDERS, and DynamicMenu Team Orders open the team orders menu (still the UI Enhanced dynamic menu).
+- Unused `modulus.c` (a standalone helper, never built into the game) and `cg_particles.c`. The `TMOD_*` defines stay. Live particle code stays in `cg_marks.c`.
+- `cgame.def`, `game.def`, and `ui.def`.
+- Stale `gamecode/build/win32-qvm/` (Windows copies of the QVM tools, `compile.bat`, and incomplete q3asm lists). QVMs still build with `make gamecode` via `gamecode/build/linux-qvm`. Windows still uses the pk3 from Linux `make pak`. MinGW / MSYS2 still builds the Windows engine and renderer DLLs, not QVMs. `docs/BUILD.md` no longer mentions `compile.bat`.
+- Unused UI copy of the connect-screen hostname draw helper in `ui_atoms.c`. Cgame still draws the loading-screen hostname.
+
+### Menus
+- Team orders: the Controls bind label is now `team orders` (the command is still `ui_teamorders`). The team orders command list is defined by `g_gametype`. Team Deathmatch has the general orders only. CTF adds Capture Flag, Defend Base, Escort the Carrier, and Retrieve Our Flag. One Flag CTF adds Capture Flag, Defend Base, and Escort the Carrier. Overload adds Attack Enemy Base and Defend Base. Harvester adds Harvest and Defend Base. My task? shows in CTF, One Flag CTF, Overload, and Harvester. Retrieve Our Flag is team chat `%s return the flag`. Escort the Carrier is the Mission Pack voice order: `vsay_team followflagcarrier` for Everyone, `vtell <client> followflagcarrier` for a named bot. Other orders stay team chat (`%s get the flag`, `%s defend the base`, `%s attack the enemy base`, `%s harvest`, `What is my job`). The Team Arena scripted menu and HUD team-order picker stay removed.
+- Server browser no longer drops servers whose `game` key is `q3ut4` (Urban Terror). Protocol 75 already lists only RWA servers.
+
+### Comments
+- The `TMOD_*` comment in `bg_public.h` no longer names the deleted `modulus.c`.
+- The particle section in `cg_marks.c` no longer names the deleted `cg_particles.c`.
+
 ## 0.3.3b — 2026-11-29
 
 Engine and gamecode both report **RWA 0.3.3b**. Own network protocol (75), random `rwakey` for `cl_guid`, `~/RWA` home folder on Linux, Visual Studio projects removed. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).

@@ -1380,7 +1380,11 @@ enum {
 	BC_REPORT,
 	BC_POINT,
 	BC_GETFLAG,
-	BC_DEFENDBASE
+	BC_DEFENDBASE,
+	BC_ATTACKENEMYBASE,
+	BC_HARVEST,
+	BC_ESCORT,
+	BC_RETURNFLAG
 } botCommandId;
 
 
@@ -1397,6 +1401,10 @@ static char* botCommandStrings[] = {
 	"%s lead the way", // BC_POINT
 	"%s get the flag",	// BC_GETFLAG
 	"%s defend the base",	// BC_DEFENDBASE
+	"%s attack the enemy base",	// BC_ATTACKENEMYBASE
+	"%s harvest",	// BC_HARVEST
+	"",	// BC_ESCORT (voice command, see DM_BotEscort)
+	"%s return the flag",	// BC_RETURNFLAG
 	0
 };
 
@@ -1579,6 +1587,53 @@ static void DM_BotItemTarget_Event( int index)
 
 /*
 =================
+DM_BotEscort
+
+Escort the Carrier: Mission Pack voice order, the bots find the carrier
+=================
+*/
+static void DM_BotEscort( const char* botname )
+{
+	uiClientState_t	cs;
+	char	info[MAX_INFO_STRING];
+	char	name[64];
+	int		numPlayers;
+	int		n;
+
+	if (!Q_stricmp(botname, "Everyone"))
+	{
+		trap_Cmd_ExecuteText( EXEC_APPEND, "cmd vsay_team followflagcarrier\n");
+		return;
+	}
+
+	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
+	numPlayers = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
+	trap_GetClientState( &cs );
+
+	for( n = 0; n < numPlayers; n++ ) {
+		if (n == cs.clientNum)
+			continue;
+
+		trap_GetConfigString( CS_PLAYERS + n, info, MAX_INFO_STRING );
+		Q_strncpyz(name, Info_ValueForKey(info, "n"), sizeof(name));
+		Q_CleanStr(name);
+		if (!name[0])
+			continue;
+
+		if (!Q_stricmp(name, botname))
+		{
+			trap_Cmd_ExecuteText( EXEC_APPEND, va("cmd vtell %i followflagcarrier\n", n));
+			return;
+		}
+	}
+
+	Com_Printf("Escort the Carrier: %s not found\n", botname);
+}
+
+
+
+/*
+=================
 DM_BotCommand_Event
 
 Issues a command to a bot
@@ -1589,6 +1644,7 @@ static void DM_BotCommand_Event( int index )
 	int depth;
 	int bot, cmd;
 	const char* s;
+	char botname[64];
 
 	depth = DynamicMenu_DepthOfIndex(index);
 
@@ -1607,7 +1663,16 @@ static void DM_BotCommand_Event( int index )
 	case BC_POINT:
 	case BC_GETFLAG:
 	case BC_DEFENDBASE:
+	case BC_ATTACKENEMYBASE:
+	case BC_HARVEST:
+	case BC_RETURNFLAG:
 		break;
+	case BC_ESCORT:
+		bot = DynamicMenu_ActiveIndexAtDepth(depth - 1);
+		Q_strncpyz(botname, DynamicMenu_StringAtIndex(bot), sizeof(botname));
+		BotCommand_MenuClose();
+		DM_BotEscort(botname);
+		return;
 	default:
 		Com_Printf("BotCommand_Event: unknown command (%i)\n", cmd);
 		BotCommand_MenuClose();
@@ -1806,10 +1871,29 @@ static void DM_CommandList_SubMenu( void )
 	DynamicMenu_AddItem("Report", BC_REPORT, NULL, DM_BotCommand_Event);
 	DynamicMenu_AddItem("Help", BC_HELP, DM_TeamList_SubMenu, NULL);
 
-	if (botcommandmenu_gametype == GT_CTF)
-	{
+	// team orders for the game type (TDM has only the general orders below)
+	switch (botcommandmenu_gametype) {
+	case GT_CTF:
 		DynamicMenu_AddItem("Capture Flag", BC_GETFLAG, NULL, DM_BotCommand_Event);
 		DynamicMenu_AddItem("Defend Base", BC_DEFENDBASE, NULL, DM_BotCommand_Event);
+		DynamicMenu_AddItem("Escort the Carrier", BC_ESCORT, NULL, DM_BotCommand_Event);
+		DynamicMenu_AddItem("Retrieve Our Flag", BC_RETURNFLAG, NULL, DM_BotCommand_Event);
+		break;
+	case GT_1FCTF:
+		DynamicMenu_AddItem("Capture Flag", BC_GETFLAG, NULL, DM_BotCommand_Event);
+		DynamicMenu_AddItem("Defend Base", BC_DEFENDBASE, NULL, DM_BotCommand_Event);
+		DynamicMenu_AddItem("Escort the Carrier", BC_ESCORT, NULL, DM_BotCommand_Event);
+		break;
+	case GT_OBELISK:
+		DynamicMenu_AddItem("Attack Enemy Base", BC_ATTACKENEMYBASE, NULL, DM_BotCommand_Event);
+		DynamicMenu_AddItem("Defend Base", BC_DEFENDBASE, NULL, DM_BotCommand_Event);
+		break;
+	case GT_HARVESTER:
+		DynamicMenu_AddItem("Harvest", BC_HARVEST, NULL, DM_BotCommand_Event);
+		DynamicMenu_AddItem("Defend Base", BC_DEFENDBASE, NULL, DM_BotCommand_Event);
+		break;
+	default:
+		break;
 	}
 
 	DynamicMenu_AddItem("Follow", BC_FOLLOW, DM_TeamList_SubMenu, NULL);
@@ -1839,7 +1923,7 @@ static void BotCommand_InitPrimaryMenu( void )
 	DynamicMenu_AddListOfPlayers(PT_FRIENDLY|PT_BOTONLY, DM_CommandList_SubMenu, NULL);
 	DynamicMenu_AddItem("Leader?", COM_WHOLEADER, NULL, DM_Command_Event);
 
-	if (botcommandmenu_gametype == GT_CTF)
+	if (botcommandmenu_gametype >= GT_CTF)
 	{
 		DynamicMenu_AddItem("My task?", COM_MYTASK, NULL, DM_Command_Event);
 	}

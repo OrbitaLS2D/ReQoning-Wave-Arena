@@ -141,8 +141,9 @@ Windows
 
 Same folder names as Linux.
 
-RWA 0.3.3b clients and servers only connect to other 0.3.3b (network
-protocol 75). Older RWA, Quake 3, ioquake3, and Quake3e will not connect.
+RWA 0.3.4 clients and servers speak network protocol 75, the same as
+0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and
+Quake3e will not connect.
 
 Maps
 ----

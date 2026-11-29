@@ -111,19 +111,6 @@ static char* netnames[] = {
 	NULL
 };
 
-const char* punkbuster_items[] = {
-	"Disabled",
-	"Enabled",
-	NULL
-};
-
-const char* punkbuster_msg[] = {
-	"PunkBuster will be",
-	"disabled the next time",
-	"Quake III Arena",
-	"is started.",
-	NULL
-};
 
 typedef struct {
 	char	adrstr[MAX_ADDRESSLENGTH];
@@ -538,7 +525,6 @@ static void ArenaServers_UpdateMenu( void ) {
 			g_arenaservers.list.generic.flags		&= ~QMF_GRAYED;
 			g_arenaservers.refresh.generic.flags	&= ~QMF_GRAYED;
 			g_arenaservers.go.generic.flags			&= ~QMF_GRAYED;
-			//g_arenaservers.punkbuster.generic.flags &= ~QMF_GRAYED;
 
 			// update status bar
 			g_arenaservers.statusbar.string = "";
@@ -703,17 +689,6 @@ static void ArenaServers_Insert( const char *adrstr, const char *info, int pingt
 	servernode_t	*servernodeptr;
 	char			*s;
 	int				i;
-
-	s = Info_ValueForKey( info, "game" );
-	if ( !Q_stricmp( s, "q3ut4" ) ) 
-	{
-		return; // filter urbanterror servers
-	}
-
-	if ( atoi( Info_ValueForKey( info, "punkbuster" ) ) ) 
-	{
-		return; // filter PunkBuster servers
-	}
 
 	if ((pingtime >= ArenaServers_MaxPing()) && (g_servertype != AS_FAVORITES))
 	{

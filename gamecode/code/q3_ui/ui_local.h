@@ -778,7 +778,6 @@ extern float		UI_ProportionalSizeScale( int style );
 extern void			UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawProportionalString_AutoWrapped( int x, int ystart, int xmax, int ystep, const char* str, int style, vec4_t color );
 extern int			UI_ProportionalStringWidth( const char* str );
-extern float		UI_DrawRWAHostname( int x, int y, const char *str, float maxw, vec4_t color );	// RWA: colored, fitted, one line
 extern void			UI_DrawString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawChar( int x, int y, int ch, int style, vec4_t color );
 extern qboolean 	UI_CursorInRect (int x, int y, int width, int height);
@@ -907,13 +906,6 @@ void			trap_LAN_ClearPing( int n );
 void			trap_LAN_GetPing( int n, char *buf, int buflen, int *pingtime );
 void			trap_LAN_GetPingInfo( int n, char *buf, int buflen );
 int				trap_MemoryRemaining( void );
-// RWA: CD key traps are unused; kept so the syscall table/numbering stays intact
-void			trap_GetCDKey( char *buf, int buflen );
-void			trap_SetCDKey( char *buf );
-
-qboolean		trap_VerifyCDKey( const char *key, const char *chksum); // bk001208 - RC4
-
-void			trap_SetPbClStatus( int status );
 
 //
 // ui_addbots.c
@@ -932,13 +924,6 @@ enum {
 
 void UI_RemoveBots_Cache( void );
 void UI_RemoveBotsMenu( int menutype );
-
-//
-// ui_teamorders.c
-//
-extern void UI_TeamOrdersMenu( void );
-extern void UI_TeamOrdersMenu_f( void );
-extern void UI_TeamOrdersMenu_Cache( void );
 
 //
 // ui_loadconfig.c

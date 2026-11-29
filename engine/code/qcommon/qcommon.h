@@ -311,15 +311,9 @@ extern const int demo_protocols[];
 #ifndef MASTER_SERVER_NAME
 #define MASTER_SERVER_NAME	"master.quake3arena.com"
 #endif
-#ifndef AUTHORIZE_SERVER_NAME
-#define	AUTHORIZE_SERVER_NAME	"authorize.quake3arena.com"
-#endif
 
 #define	PORT_MASTER			27950
 #define	PORT_UPDATE			27951
-#ifndef PORT_AUTHORIZE
-#define	PORT_AUTHORIZE		27952
-#endif
 #define	PORT_SERVER			27960
 #define	NUM_SERVER_PORTS	4		// broadcast scan this many ports after
 									// PORT_SERVER so a single machine can
@@ -1003,7 +997,6 @@ unsigned	Com_BlockChecksum( const void *buffer, int length );
 // MD5 functions
 
 char		*Com_MD5File(const char *filename, int length, const char *prefix, int prefix_len);
-char		*Com_MD5Buf( const char *data, int length, const char *data2, int length2 );
 
 // stateless challenge functions
 void		Com_MD5Init( void );
@@ -1055,7 +1048,6 @@ extern	cvar_t	*com_version;
 extern	cvar_t	*com_journal;
 extern	cvar_t	*com_cameraMode;
 extern	cvar_t	*com_protocol;
-extern	qboolean com_protocolCompat;
 
 // both client and server must agree to pause
 extern	cvar_t	*sv_paused;
@@ -1207,9 +1199,6 @@ void	CL_ForwardCommandToServer( const char *string );
 // adds the current command line as a clc_clientCommand to the client message.
 // things like godmode, noclip, etc, are commands directed to the server,
 // so when they are typed in at the console, they will need to be forwarded.
-
-void CL_CDDialog( void );
-// bring up the "need a cd to play" dialog
 
 void CL_ShutdownAll( void );
 // shutdown all the client stuff

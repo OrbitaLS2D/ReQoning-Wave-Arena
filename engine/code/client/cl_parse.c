@@ -904,21 +904,10 @@ void CL_ParseServerMessage( msg_t *msg ) {
 			CL_ParseDownload( msg );
 			break;
 		case svc_voipSpeex: // ioq3 extension
-			clc.dm68compat = qfalse;
-#ifdef USE_VOIP
-			CL_ParseVoip( msg, qtrue );
-			break;
-#else
-			return;
-#endif
 		case svc_voipOpus: // ioq3 extension
+			// RWA: no VoIP; stop parsing this message
 			clc.dm68compat = qfalse;
-#ifdef USE_VOIP
-			CL_ParseVoip( msg, !clc.voipEnabled );
-			break;
-#else
 			return;
-#endif
 		}
 	}
 }

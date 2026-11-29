@@ -89,9 +89,6 @@ DLLEXPORT intptr_t vmMain( int command, int arg0, int arg1 ) {
 	case UI_DRAW_CONNECT_SCREEN:
 		UI_DrawConnectScreen( arg0 );
 		return 0;
-
-	case UI_HASUNIQUECDKEY:	// RWA: no CD key; kept only because the engine still queries it
-		return qfalse;
 	}
 
 	return -1;
