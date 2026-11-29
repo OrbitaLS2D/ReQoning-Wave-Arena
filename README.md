@@ -78,7 +78,7 @@ Skill is recorded and logged. A balance system is included when teams are filled
 
 Pre-alpha. Engine and gamecode compile first; gametypes, queue, and our own maps follow.
 
-Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button). The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check. See `CHANGELOG.md` (Unreleased).
+Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button). The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check. See `CHANGELOG.md` (0.3.2).
 
 ## License
 

@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 — 2026-11-29
 
-Menus, HUD, and CD key. Built on 0.3.1. Not a version bump; engine still reports **RWA 0.3.1**. Not yet tested in a running game (client still needs id `pak0.pk3` to boot).
+Engine and gamecode both report **RWA 0.3.2**. Menus, HUD, and CD key. Not yet tested in a running game (client still needs id `pak0.pk3` to boot).
 
 ### Menus
 - Menus are id `q3_ui` plus **UI Enhanced 1.0** (Ian Jefferies / HypoThermia). Art is `assets/menu/uie_art/` and `assets/scripts/uie_icons.shader`, taken from the UIE 1.2 release. The 1.2 `ui.qvm`, `.arena` files, and levelshots are not used. RWA is not UI Enhanced.
