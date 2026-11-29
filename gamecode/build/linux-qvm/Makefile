@@ -29,7 +29,6 @@ vm/ui.qvm: $(ui_asm)
 vm/game/%.asm: $(QADIR)/%.c; $(qa_cc)
 vm/cgame/%.asm: $(QADIR)/%.c; $(cg_cc)
 vm/cgame/%.asm: $(CGDIR)/%.c; $(cg_cc)
-vm/cgame/%.asm: $(UIDIR)/%.c; $(cg_cc)
 vm/ui/%.asm: $(QADIR)/%.c; $(ui_cc)
 vm/ui/%.asm: $(UIDIR)/%.c; $(ui_cc)
 

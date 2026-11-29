@@ -7,7 +7,7 @@
 #include "cg_local.h"
 
 #ifdef MISSIONPACK // bk001204
-#include "../../ui/menudef.h" // bk001205 - for Q3_ui as well
+#include "../game/menudef.h" // bk001205 - for Q3_ui as well
 
 typedef struct {
 	const char *order;
@@ -82,9 +82,6 @@ static void CG_ParseScores( void ) {
 
 		cg.scores[i].team = cgs.clientinfo[cg.scores[i].client].team;
 	}
-#ifdef MISSIONPACK
-	CG_SetScoreSelection(NULL);
-#endif
 }
 
 
@@ -870,8 +867,6 @@ void CG_PlayVoiceChat( bufferedVoiceChat_t *vchat ) {
 				cgs.acceptTask = orderTask;
 				cgs.acceptLeader = vchat->clientNum;
 			}
-			// see if this was an order
-			CG_ShowResponseHead();
 		}
 	}
 	if (!vchat->voiceOnly && !cg_noVoiceText.integer) {

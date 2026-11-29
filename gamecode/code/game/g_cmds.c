@@ -3,7 +3,7 @@
 #include "g_local.h"
 
 #ifdef MISSIONPACK
-#include "../../ui/menudef.h"			// for the voice chats
+#include "menudef.h"			// for the voice chats
 #endif
 
 /*

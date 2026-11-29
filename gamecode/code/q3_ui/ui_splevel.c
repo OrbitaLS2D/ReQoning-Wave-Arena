@@ -8,6 +8,38 @@ SINGLE PLAYER LEVEL SELECT MENU
 =============================================================================
 */
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 
@@ -37,12 +69,6 @@ SINGLE PLAYER LEVEL SELECT MENU
 #define ID_PICTURE3			14
 #define ID_RIGHTARROW		15
 #define ID_PLAYERPIC		16
-#define ID_AWARD1			17
-#define ID_AWARD2			18
-#define ID_AWARD3			19
-#define ID_AWARD4			20
-#define ID_AWARD5			21
-#define ID_AWARD6			22
 #define ID_BACK				23
 #define ID_RESET			24
 #define ID_CUSTOM			25
@@ -52,6 +78,7 @@ SINGLE PLAYER LEVEL SELECT MENU
 #define AWARDS_Y			(PLAYER_Y + 26)
 
 
+
 typedef struct {
 	menuframework_s	menu;
 	menutext_s		item_banner;
@@ -59,7 +86,6 @@ typedef struct {
 	menubitmap_s	item_maps[4];
 	menubitmap_s	item_rightarrow;
 	menubitmap_s	item_player;
-	menubitmap_s	item_awards[6];
 	menubitmap_s	item_back;
 	menubitmap_s	item_reset;
 	menubitmap_s	item_custom;
@@ -80,8 +106,8 @@ typedef struct {
 
 	char			playerModel[MAX_QPATH];
 	char			playerPicName[MAX_QPATH];
-	int				awardLevels[6];
-	sfxHandle_t		awardSounds[6];
+
+    awardInfo_t		awards;
 
 	int				numBots;
 	qhandle_t		botPics[7];
@@ -446,8 +472,7 @@ static void UI_SPLevelMenu_AwardEvent( void* ptr, int notification ) {
 		return;
 	}
 
-	n = ((menucommon_s*)ptr)->id - ID_AWARD1;
-	trap_S_StartLocalSound( levelMenuInfo.awardSounds[n], CHAN_ANNOUNCER );
+	UIE_AwardIcons_PlaySound(&levelMenuInfo.awards, (menucommon_s*)ptr);
 }
 
 
@@ -545,36 +570,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	Menu_Draw( &levelMenuInfo.menu );
 
 	// draw player award levels
-	y = AWARDS_Y;
-	i = 0;
-	for( n = 0; n < 6; n++ ) {
-		level = levelMenuInfo.awardLevels[n];
-		if( level > 0 ) {
-			if( i & 1 ) {
-				x = 224 - (i - 1 ) / 2 * (48 + 16);
-			}
-			else {
-				x = 368 + i / 2 * (48 + 16);
-			}
-			i++;
-
-			if( level == 1 ) {
-				continue;
-			}
-
-			if( level >= 1000000 ) {
-				Com_sprintf( string, sizeof(string), "%im", level / 1000000 );
-			}
-			else if( level >= 1000 ) {
-				Com_sprintf( string, sizeof(string), "%ik", level / 1000 );
-			}
-			else {
-				Com_sprintf( string, sizeof(string), "%i", level );
-			}
-
-			UI_DrawString( x + 24, y + 48, string, UI_CENTER, color_yellow );
-		}
-	}
+	UIE_AwardIcons_DrawValues(&levelMenuInfo.awards);
 
 	UI_DrawProportionalString( 18, 38, va( "Tier %i", selectedArenaSet + 1 ), UI_LEFT|UI_SMALLFONT, color_orange );
 
@@ -649,8 +645,6 @@ UI_SPLevelMenu_Cache
 =================
 */
 void UI_SPLevelMenu_Cache( void ) {
-	int				n;
-
 	trap_R_RegisterShaderNoMip( ART_LEVELFRAME_FOCUS );
 	trap_R_RegisterShaderNoMip( ART_LEVELFRAME_SELECTED );
 	trap_R_RegisterShaderNoMip( ART_ARROW );
@@ -670,10 +664,7 @@ void UI_SPLevelMenu_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_CUSTOM0 );
 	trap_R_RegisterShaderNoMip( ART_CUSTOM1 );
 
-	for( n = 0; n < 6; n++ ) {
-		trap_R_RegisterShaderNoMip( ui_medalPicNames[n] );
-		levelMenuInfo.awardSounds[n] = trap_S_RegisterSound( ui_medalSounds[n], qfalse );
-	}
+	UIE_AwardIcons_Cache(&levelMenuInfo.awards);
 
 	levelMenuInfo.levelSelectedPic = trap_R_RegisterShaderNoMip( ART_LEVELFRAME_SELECTED );
 	levelMenuInfo.levelFocusPic = trap_R_RegisterShaderNoMip( ART_LEVELFRAME_FOCUS );
@@ -790,35 +781,6 @@ static void UI_SPLevelMenu_Init( void ) {
 	levelMenuInfo.item_player.width					= 64;
 	levelMenuInfo.item_player.height				= 64;
 
-	for( n = 0; n < 6; n++ ) {
-		levelMenuInfo.awardLevels[n] = UI_GetAwardLevel( n );
-	}
-	levelMenuInfo.awardLevels[AWARD_FRAGS] = 100 * (levelMenuInfo.awardLevels[AWARD_FRAGS] / 100);
-
-	y = AWARDS_Y;
-	count = 0;
-	for( n = 0; n < 6; n++ ) {
-		if( levelMenuInfo.awardLevels[n] ) {
-			if( count & 1 ) {
-				x = 224 - (count - 1 ) / 2 * (48 + 16);
-			}
-			else {
-				x = 368 + count / 2 * (48 + 16);
-			}
-
-			levelMenuInfo.item_awards[count].generic.type		= MTYPE_BITMAP;
-			levelMenuInfo.item_awards[count].generic.name		= ui_medalPicNames[n];
-			levelMenuInfo.item_awards[count].generic.flags		= QMF_LEFT_JUSTIFY|QMF_SILENT|QMF_MOUSEONLY;
-			levelMenuInfo.item_awards[count].generic.x			= x;
-			levelMenuInfo.item_awards[count].generic.y			= y;
-			levelMenuInfo.item_awards[count].generic.id			= ID_AWARD1 + n;
-			levelMenuInfo.item_awards[count].generic.callback	= UI_SPLevelMenu_AwardEvent;
-			levelMenuInfo.item_awards[count].width				= 48;
-			levelMenuInfo.item_awards[count].height				= 48;
-			count++;
-		}
-	}
-
 	levelMenuInfo.item_back.generic.type			= MTYPE_BITMAP;
 	levelMenuInfo.item_back.generic.name			= ART_BACK0;
 	levelMenuInfo.item_back.generic.flags			= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -885,9 +847,10 @@ static void UI_SPLevelMenu_Init( void ) {
 
 	Menu_AddItem( &levelMenuInfo.menu, &levelMenuInfo.item_player );
 
-	for( n = 0; n < count; n++ ) {
-		Menu_AddItem( &levelMenuInfo.menu, &levelMenuInfo.item_awards[n] );
-	}
+	// setup and display the award icons
+	levelMenuInfo.awards.iconCentralGap = 64 + 16;
+	UIE_AwardIcons_InitControls(&levelMenuInfo.menu, &levelMenuInfo.awards, UI_SPLevelMenu_AwardEvent);
+
 	Menu_AddItem( &levelMenuInfo.menu, &levelMenuInfo.item_back );
 	Menu_AddItem( &levelMenuInfo.menu, &levelMenuInfo.item_reset );
 	Menu_AddItem( &levelMenuInfo.menu, &levelMenuInfo.item_custom );
@@ -985,3 +948,162 @@ UI_SPLevelMenu_ReInit
 void UI_SPLevelMenu_ReInit( void ) {
 	levelMenuInfo.reinit = qtrue;
 }
+
+
+
+
+//----------------------------------------------------------------
+
+
+
+
+/*
+=================
+AwardIcons_PositionX
+=================
+*/
+static int AwardIcons_PositionX(awardInfo_t* a, int n)
+{
+	int x;
+
+	if( n & 1 ) {
+		x = 224 - (n - 1 ) / 2 * (48 + 16);
+	}
+	else {
+		x = 288 + n / 2 * (48 + 16);
+		x += a->iconCentralGap;
+	}
+
+	x += a->iconOffset;
+
+	return x;
+}
+
+
+
+/*
+=================
+UIE_AwardIcons_Cache
+=================
+*/
+void UIE_AwardIcons_Cache(awardInfo_t* a)
+{
+	int n;
+
+	for( n = 0; n < 6; n++ ) {
+		trap_R_RegisterShaderNoMip( ui_medalPicNames[n] );
+		a->sounds[n] = trap_S_RegisterSound( ui_medalSounds[n], qfalse );
+	}
+}
+
+
+
+
+/*
+=================
+UIE_AwardIcons_InitControls
+=================
+*/
+void UIE_AwardIcons_InitControls(menuframework_s* m, awardInfo_t* a, callbackFunc callback)
+{
+	int n, x, y;
+	int count;
+
+	for( n = 0; n < 6; n++ ) {
+		a->levels[n] = UI_GetAwardLevel( n );
+	}
+	a->levels[AWARD_FRAGS] = 100 * (a->levels[AWARD_FRAGS] / 100);
+
+
+	if (a->bCentre) {
+		count = 0;
+		for (n = 0; n < 6; n++)
+			if (a->levels[n])
+				count++;
+
+		if ((count & 1) == 0)
+			a->iconOffset += (48 + 16)/2; 
+	}
+
+	y = AWARDS_Y - a->iconRaise;
+	count = 0;
+	for( n = 0; n < 6; n++ ) {
+		if( a->levels[n] ) {
+			x = AwardIcons_PositionX(a, count);
+
+			a->item[count].generic.type		= MTYPE_BITMAP;
+			a->item[count].generic.name		= ui_medalPicNames[n];
+			a->item[count].generic.flags		= QMF_LEFT_JUSTIFY|QMF_SILENT|QMF_MOUSEONLY;
+			a->item[count].generic.x			= x;
+			a->item[count].generic.y			= y;
+			a->item[count].generic.id			= ID_AWARD1 + n;
+			a->item[count].generic.callback		= callback;
+			a->item[count].width				= 48;
+			a->item[count].height				= 48;
+			count++;
+		}
+	}
+
+	for( n = 0; n < count; n++ ) {
+		Menu_AddItem( m, &a->item[n] );
+	}
+}
+
+
+
+
+/*
+=================
+UIE_AwardIcons_DrawValues
+=================
+*/
+void UIE_AwardIcons_PlaySound(awardInfo_t* a, menucommon_s* ptr)
+{
+	int n;
+
+	n = ptr->id - ID_AWARD1;
+	trap_S_StartLocalSound( a->sounds[n], CHAN_ANNOUNCER );
+}
+
+
+/*
+=================
+UIE_AwardIcons_DrawValues
+=================
+*/
+void UIE_AwardIcons_DrawValues(awardInfo_t* a)
+{
+	int 			x, y, i, n;
+	int 			level;
+	char			string[64];
+
+	y = AWARDS_Y  - a->iconRaise;
+	i = 0;
+	for( n = 0; n < 6; n++ ) {
+		level = a->levels[n];
+		if( level > 0 ) {
+			x = AwardIcons_PositionX(a, i);
+			i++;
+
+			if( level == 1 ) {
+				continue;
+			}
+
+			if( level >= 1000000 ) {
+				Com_sprintf( string, sizeof(string), "%im", level / 1000000 );
+			}
+			else if( level >= 1000 ) {
+				Com_sprintf( string, sizeof(string), "%ik", level / 1000 );
+			}
+			else {
+				Com_sprintf( string, sizeof(string), "%i", level );
+			}
+
+			UI_DrawString( x + 24, y + 48, string, UI_CENTER, color_yellow );
+		}
+	}
+}
+
+
+
+

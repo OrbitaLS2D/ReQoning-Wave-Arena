@@ -1162,7 +1162,8 @@ static intptr_t CL_UISystemCalls( intptr_t *args ) {
 		return 0;
 
 	case UI_VERIFY_CDKEY:
-		return Com_CDKeyValidate(VMA(1), VMA(2));
+		// RWA: no CD key check -- any key (or none) is accepted
+		return qtrue;
 
 	// engine extensions
 	case UI_R_ADDREFENTITYTOSCENE2:

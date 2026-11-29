@@ -9,6 +9,38 @@ CONTROLS MENU
 */
 
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 #define ART_BACK0			"menu/art/back_0"
@@ -74,15 +106,15 @@ typedef struct
 #define ID_MOUSELOOK	14
 #define ID_CENTERVIEW	15
 #define ID_ZOOMVIEW		16
-#define ID_WEAPON1		17	
-#define ID_WEAPON2		18	
-#define ID_WEAPON3		19	
-#define ID_WEAPON4		20	
-#define ID_WEAPON5		21	
-#define ID_WEAPON6		22	
-#define ID_WEAPON7		23	
-#define ID_WEAPON8		24	
-#define ID_WEAPON9		25	
+#define ID_WEAPON1		17
+#define ID_WEAPON2		18
+#define ID_WEAPON3		19
+#define ID_WEAPON4		20
+#define ID_WEAPON5		21
+#define ID_WEAPON6		22
+#define ID_WEAPON7		23
+#define ID_WEAPON8		24
+#define ID_WEAPON9		25
 #define ID_ATTACK		26
 #define ID_WEAPPREV		27
 #define ID_WEAPNEXT		28
@@ -91,43 +123,19 @@ typedef struct
 #define ID_CHAT2		31
 #define ID_CHAT3		32
 #define ID_CHAT4		33
+#define ID_BOTMENU		34
+
 
 // all others
-#define ID_FREELOOK		34
-#define ID_INVERTMOUSE	35
-#define ID_ALWAYSRUN	36
-#define ID_AUTOSWITCH	37
-#define ID_MOUSESPEED	38
-#define ID_JOYENABLE	39
-#define ID_JOYTHRESHOLD	40
-#define ID_SMOOTHMOUSE	41
+#define ID_FREELOOK		35
+#define ID_INVERTMOUSE	36
+#define ID_ALWAYSRUN	37
+#define ID_AUTOSWITCH	38
+#define ID_MOUSESPEED	39
+#define ID_JOYENABLE	40
+#define ID_JOYTHRESHOLD	41
+#define ID_SMOOTHMOUSE	42
 
-#define ANIM_IDLE		0
-#define ANIM_RUN		1
-#define ANIM_WALK		2
-#define ANIM_BACK		3
-#define ANIM_JUMP		4
-#define ANIM_CROUCH		5
-#define ANIM_STEPLEFT	6
-#define ANIM_STEPRIGHT	7
-#define ANIM_TURNLEFT	8
-#define ANIM_TURNRIGHT	9
-#define ANIM_LOOKUP		10
-#define ANIM_LOOKDOWN	11
-#define ANIM_WEAPON1	12
-#define ANIM_WEAPON2	13
-#define ANIM_WEAPON3	14
-#define ANIM_WEAPON4	15
-#define ANIM_WEAPON5	16
-#define ANIM_WEAPON6	17
-#define ANIM_WEAPON7	18
-#define ANIM_WEAPON8	19
-#define ANIM_WEAPON9	20
-#define ANIM_WEAPON10	21
-#define ANIM_ATTACK		22
-#define ANIM_GESTURE	23
-#define ANIM_DIE		24
-#define ANIM_CHAT		25
 
 typedef struct
 {
@@ -136,7 +144,7 @@ typedef struct
 	menutext_s			banner;
 	menubitmap_s		framel;
 	menubitmap_s		framer;
-	menubitmap_s		player;
+//	menubitmap_s		player;
 
 	menutext_s			movement;
 	menutext_s			looking;
@@ -185,17 +193,13 @@ typedef struct
 	menuaction_s		chat2;
 	menuaction_s		chat3;
 	menuaction_s		chat4;
+	menuaction_s		botmenu;
 	menuradiobutton_s	joyenable;
 	menuslider_s		joythreshold;
 	int					section;
 	qboolean			waitingforkey;
-	char				playerModel[64];
-	vec3_t				playerViewangles;
-	vec3_t				playerMoveangles;
-	int					playerLegs;
-	int					playerTorso;
-	weapon_t			playerWeapon;
-	qboolean			playerChat;
+
+	modelAnim_t			model;
 
 	menubitmap_s		back;
 	menutext_s			name;
@@ -203,7 +207,7 @@ typedef struct
 
 static controls_t s_controls;
 
-static vec4_t controls_binding_color  = {1.00f, 0.43f, 0.00f, 1.00f}; // bk: Win32 C4305
+static vec4_t controls_binding_color  = {1.00f, 0.43f, 0.00f, 1.00f};
 
 static bind_t g_bindings[] = 
 {
@@ -241,6 +245,7 @@ static bind_t g_bindings[] =
 	{"messagemode2", 	"chat - team",		ID_CHAT2,		ANIM_CHAT,		-1,				-1,		-1, -1},
 	{"messagemode3", 	"chat - target",	ID_CHAT3,		ANIM_CHAT,		-1,				-1,		-1, -1},
 	{"messagemode4", 	"chat - attacker",	ID_CHAT4,		ANIM_CHAT,		-1,				-1,		-1, -1},
+	{"ui_teamorders", 	"bot command menu",	ID_BOTMENU,		ANIM_CHAT,		-1,				-1,		-1, -1},
 	{(char*)NULL,		(char*)NULL,		0,				0,				-1,				-1,		-1,	-1},
 };
 
@@ -313,6 +318,7 @@ static menucommon_s *g_misc_controls[] = {
 	(menucommon_s *)&s_controls.chat2,
 	(menucommon_s *)&s_controls.chat3,
 	(menucommon_s *)&s_controls.chat4,
+	(menucommon_s *)&s_controls.botmenu,
 	NULL,
 };
 
@@ -404,125 +410,7 @@ Controls_UpdateModel
 =================
 */
 static void Controls_UpdateModel( int anim ) {
-	VectorClear( s_controls.playerViewangles );
-	VectorClear( s_controls.playerMoveangles );
-	s_controls.playerViewangles[YAW] = 180 - 30;
-	s_controls.playerMoveangles[YAW] = s_controls.playerViewangles[YAW];
-	s_controls.playerLegs		     = LEGS_IDLE;
-	s_controls.playerTorso			 = TORSO_STAND;
-	s_controls.playerWeapon			 = -1;
-	s_controls.playerChat			 = qfalse;
-
-	switch( anim ) {
-	case ANIM_RUN:	
-		s_controls.playerLegs = LEGS_RUN;
-		break;
-
-	case ANIM_WALK:	
-		s_controls.playerLegs = LEGS_WALK;
-		break;
-
-	case ANIM_BACK:	
-		s_controls.playerLegs = LEGS_BACK;
-		break;
-
-	case ANIM_JUMP:	
-		s_controls.playerLegs = LEGS_JUMP;
-		break;
-
-	case ANIM_CROUCH:	
-		s_controls.playerLegs = LEGS_IDLECR;
-		break;
-
-	case ANIM_TURNLEFT:
-		s_controls.playerViewangles[YAW] += 90;
-		break;
-
-	case ANIM_TURNRIGHT:
-		s_controls.playerViewangles[YAW] -= 90;
-		break;
-
-	case ANIM_STEPLEFT:
-		s_controls.playerLegs = LEGS_WALK;
-		s_controls.playerMoveangles[YAW] = s_controls.playerViewangles[YAW] + 90;
-		break;
-
-	case ANIM_STEPRIGHT:
-		s_controls.playerLegs = LEGS_WALK;
-		s_controls.playerMoveangles[YAW] = s_controls.playerViewangles[YAW] - 90;
-		break;
-
-	case ANIM_LOOKUP:
-		s_controls.playerViewangles[PITCH] = -45;
-		break;
-
-	case ANIM_LOOKDOWN:
-		s_controls.playerViewangles[PITCH] = 45;
-		break;
-
-	case ANIM_WEAPON1:
-		s_controls.playerWeapon = WP_GAUNTLET;
-		break;
-
-	case ANIM_WEAPON2:
-		s_controls.playerWeapon = WP_MACHINEGUN;
-		break;
-
-	case ANIM_WEAPON3:
-		s_controls.playerWeapon = WP_SHOTGUN;
-		break;
-
-	case ANIM_WEAPON4:
-		s_controls.playerWeapon = WP_GRENADE_LAUNCHER;
-		break;
-
-	case ANIM_WEAPON5:
-		s_controls.playerWeapon = WP_ROCKET_LAUNCHER;
-		break;
-
-	case ANIM_WEAPON6:
-		s_controls.playerWeapon = WP_LIGHTNING;
-		break;
-
-	case ANIM_WEAPON7:
-		s_controls.playerWeapon = WP_RAILGUN;
-		break;
-
-	case ANIM_WEAPON8:
-		s_controls.playerWeapon = WP_PLASMAGUN;
-		break;
-
-	case ANIM_WEAPON9:
-		s_controls.playerWeapon = WP_BFG;
-		break;
-
-	case ANIM_WEAPON10:
-		s_controls.playerWeapon = WP_GRAPPLING_HOOK;
-		break;
-
-	case ANIM_ATTACK:
-		s_controls.playerTorso = TORSO_ATTACK;
-		break;
-
-	case ANIM_GESTURE:
-		s_controls.playerTorso = TORSO_GESTURE;
-		break;
-
-	case ANIM_DIE:
-		s_controls.playerLegs = BOTH_DEATH1;
-		s_controls.playerTorso = BOTH_DEATH1;
-		s_controls.playerWeapon = WP_NONE;
-		break;
-
-	case ANIM_CHAT:
-		s_controls.playerChat = qtrue;
-		break;
-
-	default:
-		break;
-	}
-
-	UI_PlayerInfo_SetInfo( &s_controls.playerinfo, s_controls.playerLegs, s_controls.playerTorso, s_controls.playerViewangles, s_controls.playerMoveangles, s_controls.playerWeapon, s_controls.playerChat );
+	UIE_PlayerInfo_ChangeAnimation(&s_controls.model, anim);
 }
 
 
@@ -716,18 +604,7 @@ Controls_DrawPlayer
 =================
 */
 static void Controls_DrawPlayer( void *self ) {
-	menubitmap_s	*b;
-	char			buf[MAX_QPATH];
-
-	trap_Cvar_VariableStringBuffer( "model", buf, sizeof( buf ) );
-	if ( strcmp( buf, s_controls.playerModel ) != 0 ) {
-		UI_PlayerInfo_SetModel( &s_controls.playerinfo, buf );
-		strcpy( s_controls.playerModel, buf );
-		Controls_UpdateModel( ANIM_IDLE );
-	}
-
-	b = (menubitmap_s*) self;
-	UI_DrawPlayer( b->generic.x, b->generic.y, b->width, b->height, &s_controls.playerinfo, uis.realtime/2 );
+	UIE_PlayerInfo_AnimateModel(&s_controls.model);
 }
 
 
@@ -1137,11 +1014,8 @@ Controls_InitModel
 */
 static void Controls_InitModel( void )
 {
-	memset( &s_controls.playerinfo, 0, sizeof(playerInfo_t) );
-
-	UI_PlayerInfo_SetModel( &s_controls.playerinfo, UI_Cvar_VariableString( "model" ) );
-
-	Controls_UpdateModel( ANIM_IDLE );
+	UIE_PlayerInfo_InitModel(&s_controls.model);
+	s_controls.model.bNoIdleAnim = qtrue;
 }
 
 /*
@@ -1253,13 +1127,13 @@ static void Controls_MenuInit( void )
 	s_controls.back.height  		 = 64;
 	s_controls.back.focuspic         = ART_BACK1;
 
-	s_controls.player.generic.type      = MTYPE_BITMAP;
-	s_controls.player.generic.flags     = QMF_INACTIVE;
-	s_controls.player.generic.ownerdraw = Controls_DrawPlayer;
-	s_controls.player.generic.x	        = 400;
-	s_controls.player.generic.y	        = -40;
-	s_controls.player.width	            = 32*10;
-	s_controls.player.height            = 56*10;
+	s_controls.model.bitmap.generic.type      = MTYPE_BITMAP;
+	s_controls.model.bitmap.generic.flags     = QMF_INACTIVE;
+	s_controls.model.bitmap.generic.ownerdraw = Controls_DrawPlayer;
+	s_controls.model.bitmap.generic.x	        = PLAYERMODEL_X;
+	s_controls.model.bitmap.generic.y	        = PLAYERMODEL_Y;
+	s_controls.model.bitmap.width	            = PLAYERMODEL_WIDTH;
+	s_controls.model.bitmap.height            = PLAYERMODEL_HEIGHT;
 
 	s_controls.walkforward.generic.type	     = MTYPE_ACTION;
 	s_controls.walkforward.generic.flags     = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_GRAYED|QMF_HIDDEN;
@@ -1515,6 +1389,12 @@ static void Controls_MenuInit( void )
 	s_controls.chat4.generic.ownerdraw = Controls_DrawKeyBinding;
 	s_controls.chat4.generic.id        = ID_CHAT4;
 
+	s_controls.botmenu.generic.type	   = MTYPE_ACTION;
+	s_controls.botmenu.generic.flags     = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_GRAYED|QMF_HIDDEN;
+	s_controls.botmenu.generic.callback  = Controls_ActionEvent;
+	s_controls.botmenu.generic.ownerdraw = Controls_DrawKeyBinding;
+	s_controls.botmenu.generic.id        = ID_BOTMENU;
+
 	s_controls.joyenable.generic.type      = MTYPE_RADIOBUTTON;
 	s_controls.joyenable.generic.flags	   = QMF_SMALLFONT;
 	s_controls.joyenable.generic.x	       = SCREEN_WIDTH/2;
@@ -1544,7 +1424,7 @@ static void Controls_MenuInit( void )
 	Menu_AddItem( &s_controls.menu, &s_controls.banner );
 	Menu_AddItem( &s_controls.menu, &s_controls.framel );
 	Menu_AddItem( &s_controls.menu, &s_controls.framer );
-	Menu_AddItem( &s_controls.menu, &s_controls.player );
+	Menu_AddItem( &s_controls.menu, &s_controls.model.bitmap );
 	Menu_AddItem( &s_controls.menu, &s_controls.name );
 
 	Menu_AddItem( &s_controls.menu, &s_controls.looking );
@@ -1597,10 +1477,11 @@ static void Controls_MenuInit( void )
 	Menu_AddItem( &s_controls.menu, &s_controls.chat2 );
 	Menu_AddItem( &s_controls.menu, &s_controls.chat3 );
 	Menu_AddItem( &s_controls.menu, &s_controls.chat4 );
+	Menu_AddItem( &s_controls.menu, &s_controls.botmenu );
 
 	Menu_AddItem( &s_controls.menu, &s_controls.back );
 
-	trap_Cvar_VariableStringBuffer( "name", s_controls.name.string, 16 );
+	trap_Cvar_VariableStringBuffer( "name", s_controls.name.string, 32 );
 	Q_CleanStr( s_controls.name.string );
 
 	// initialize the configurable cvars

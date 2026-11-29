@@ -4,6 +4,39 @@
 // gameinfo.c
 //
 
+
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 
@@ -11,7 +44,10 @@
 // arena and bot info
 //
 
-#define POOLSIZE	128 * 1024
+#define DIRLIST_SIZE 	16384
+#define POOLSIZE	48 * DIRLIST_SIZE
+
+#define MAX_MAPNAME 32
 
 int				ui_numBots;
 static char		*ui_botInfos[MAX_BOTS];
@@ -22,6 +58,7 @@ static char		*ui_arenaInfos[MAX_ARENAS];
 static int		ui_numSinglePlayerArenas;
 static int		ui_numSpecialSinglePlayerArenas;
 
+static char		dirlist[DIRLIST_SIZE];
 static char		memoryPool[POOLSIZE];
 static int		allocPoint, outOfMemory;
 
@@ -56,12 +93,35 @@ void UI_InitMemory( void ) {
 	outOfMemory = qfalse;
 }
 
+
+
+/*
+===============
+UI_StoreMapInfo
+===============
+*/
+qboolean UI_StoreInfo( char *info, char **infos )
+{
+	//NOTE: extra space for arena number
+	*infos = UI_Alloc(strlen(info) + strlen("\\num\\") + strlen(va("%d", MAX_ARENAS)) + 1);
+	if (*infos) {
+		strcpy(*infos, info);
+		return qtrue;
+	}
+
+	return qfalse;
+}
+
+
 /*
 ===============
 UI_ParseInfos
 ===============
 */
 int UI_ParseInfos( char *buf, int max, char *infos[] ) {
+	fileHandle_t file;
+	const char* filename;
+	int len;
 	char	*token;
 	int		count;
 	char	key[MAX_TOKEN_CHARS];
@@ -102,13 +162,27 @@ int UI_ParseInfos( char *buf, int max, char *infos[] ) {
 			}
 			Info_SetValueForKey( info, key, token );
 		}
-		//NOTE: extra space for arena number
-		infos[count] = UI_Alloc(strlen(info) + strlen("\\num\\") + strlen(va("%d", MAX_ARENAS)) + 1);
-		if (infos[count]) {
-			strcpy(infos[count], info);
-			count++;
+
+		// Hypo: check arena actually exists as a .bsp file
+		// since bots also use this code, we don't want to exclude them!
+		filename = Info_ValueForKey(info, "map");
+		if (filename[0])
+		{
+			len = trap_FS_FOpenFile(va("maps/%s.bsp", filename), &file, FS_READ);
+			if (len <= 0)
+			{
+//				trap_Print(va("Map not found (ignored): %s, code=%i\n", filename, len));
+				continue;
+			}
+
+			trap_FS_FCloseFile(file);
+//			trap_Print(va("Map Found: %s\n", filename));
 		}
+
+		if (UI_StoreInfo(info, &infos[count]))
+			count++;
 	}
+
 	return count;
 }
 
@@ -141,6 +215,94 @@ static void UI_LoadArenasFromFile( const char *filename ) {
 }
 
 
+
+
+/*
+===============
+UI_LoadUnscriptedMaps
+===============
+*/
+static void UI_LoadUnscriptedMaps( void )
+{
+	int i;
+	int dirlen;
+	int nummaps;
+	char* dirptr;
+
+	nummaps = trap_FS_GetFileList("maps", ".bsp", dirlist, DIRLIST_SIZE );
+	dirptr = dirlist;
+	for (i = 0; i < nummaps;  i++, dirptr+= dirlen + 1) {
+		if (ui_numArenas == MAX_ARENAS)
+			break;
+
+		dirlen = strlen(dirptr);
+
+		// specifically avoid this map in pak0.pk3
+		if (Q_stricmp(dirptr, "test_bigbox.bsp") == 0)
+			continue;
+
+		COM_StripExtension(dirptr, dirptr, dirlen + 1);
+
+		if (UI_GetArenaInfoByMap( dirptr ))
+			continue;
+
+		if (UI_StoreInfo(va("\\map\\%s", dirptr), &ui_arenaInfos[ui_numArenas])) {
+			trap_Print(va("Found unscripted map: %s\n", dirptr));
+			ui_numArenas++;
+		}
+	}
+}
+
+
+
+
+/*
+===============
+GameInfo_RemoveSingleFromArena
+
+The replacement value is always the same length or shorter, so
+we won't have problems with overruns in UI_Alloc()
+===============
+*/
+static void GameInfo_RemoveSingleFromArena( char* info )
+{
+	char newvalue[MAX_INFO_STRING];
+	char* value;
+	char* single;
+	char *p, *q;
+
+	value = Info_ValueForKey(info, "type");
+	if (!value[0])
+		return;
+
+	single = strstr(value, "single");
+	if (!single)
+		return;
+
+	p = newvalue;
+	q = value;
+	while (qtrue) {
+		if (q == single) {
+			q += strlen("single");
+			while (*q == ' ')
+				q++;
+		}
+
+		*p = *q;
+
+		if (!*p)
+			break;
+		p++;
+		q++;
+	};
+
+//	trap_Print(va("replacement value: %s\n", newvalue));
+	Info_SetValueForKey(info, "type", newvalue);
+}
+
+
+
+
 /*
 ===============
 UI_LoadArenas
@@ -150,13 +312,18 @@ static void UI_LoadArenas( void ) {
 	int			numdirs;
 	vmCvar_t	arenasFile;
 	char		filename[128];
-	char		dirlist[8192];
 	char*		dirptr;
-	int			i, n;
+	int			i, j, n;
 	int			dirlen;
 	char		*type;
 	char		*tag;
 	int			singlePlayerNum, specialNum, otherNum;
+//	char		tmpinfo[MAX_INFO_STRING];
+	char*		tmpinfo;
+	int			startArenaScript;
+	int			swap;
+	char 		bestMap[MAX_MAPNAME];
+	char*		thisMap;
 
 	ui_numArenas = 0;
 
@@ -168,9 +335,10 @@ static void UI_LoadArenas( void ) {
 		UI_LoadArenasFromFile("scripts/arenas.txt");
 	}
 
-	// get all arenas from .arena files
-	numdirs = trap_FS_GetFileList( "scripts", ".arena", dirlist, sizeof( dirlist ) );
+	startArenaScript = ui_numArenas;
 
+	// get all arenas from .arena files
+	numdirs = trap_FS_GetFileList("scripts", ".arena", dirlist, DIRLIST_SIZE );
 	dirptr  = dirlist;
 	for (i = 0; i < numdirs; i++, dirptr += dirlen+1) {
 		dirlen = strlen(dirptr);
@@ -178,8 +346,44 @@ static void UI_LoadArenas( void ) {
 		strcat(filename, dirptr);
 		UI_LoadArenasFromFile(filename);
 	}
+
+	UI_LoadUnscriptedMaps();
+
 	trap_Print( va( "%i arenas parsed\n", ui_numArenas ) );
 	if (outOfMemory) trap_Print(S_COLOR_YELLOW"WARNING: not anough memory in pool to load all arenas\n");
+
+//	trap_Print(va("Sort: %i to %i\n", startArenaScript, ui_numArenas));
+
+	// sort the arenas we loaded from the .arena files, by mapname
+	// we leave the original Id levels (and those in an overriding
+	// arenas.txt) unchanged
+	// not the most efficient sorting method, but we're only going to do it once
+	for (i = startArenaScript - 1; i < ui_numArenas - 1; i++) {
+		swap = 0;
+		Q_strncpyz(bestMap, Info_ValueForKey(ui_arenaInfos[i],"map"), MAX_MAPNAME);
+
+		if (!bestMap[0])
+			continue;
+
+		for (j = i + 1; j < ui_numArenas; j++) {
+			thisMap = Info_ValueForKey(ui_arenaInfos[j], "map");
+
+			if (!thisMap[0])
+				continue;
+
+			if (Q_stricmp(thisMap, bestMap) < 0) {
+				Q_strncpyz(bestMap, thisMap, MAX_MAPNAME);
+				swap = j;
+			}
+		}
+
+		if (swap) {
+//			trap_Print(va("swap: %s with %s\n", bestMap, Info_ValueForKey(ui_arenaInfos[i], "map")));
+			tmpinfo = ui_arenaInfos[i];
+			ui_arenaInfos[i] = ui_arenaInfos[swap];
+			ui_arenaInfos[swap] = tmpinfo;
+		}
+	}
 
 	// set initial numbers
 	for( n = 0; n < ui_numArenas; n++ ) {
@@ -234,8 +438,23 @@ static void UI_LoadArenas( void ) {
 					continue;
 				}
 
-				Info_SetValueForKey( ui_arenaInfos[n], "num", va( "%i", singlePlayerNum++ ) );
-				continue;
+				// if some arenas were ignored (above), then we bypass giving them
+				// a single player number, and give them an otherNum instead.
+				// Id maps will always grab the single player values first because
+				// they're in the legacy arenas.txt. Other multiples of ARENAS_PER_TIER
+				// will also get through, so we can still add in tier packs.
+				// Unfortunately, 1 map pk3's (like halven.pk3) with the "single" tag set
+				// might "push" off one of the tier maps... there's nothing we can
+				// do about this except provide an over-riding .arena script
+				// that removes the "single" tag
+				if (singlePlayerNum < ui_numSinglePlayerArenas) {
+					Info_SetValueForKey( ui_arenaInfos[n], "num", va( "%i", singlePlayerNum++ ) );
+					continue;
+				}
+				else {
+					trap_Print(va("..single player map \"%s\" dropped\n", Info_ValueForKey(ui_arenaInfos[n], "map")));
+					GameInfo_RemoveSingleFromArena(ui_arenaInfos[n]);
+				}
 			}
 		}
 
@@ -270,7 +489,7 @@ const char *UI_GetArenaInfoByNumber( int num ) {
 
 /*
 ===============
-UI_GetArenaInfoByNumber
+UI_GetArenaInfoByMap
 ===============
 */
 const char *UI_GetArenaInfoByMap( const char *map ) {
@@ -342,7 +561,7 @@ static void UI_LoadBots( void ) {
 	vmCvar_t	botsFile;
 	int			numdirs;
 	char		filename[128];
-	char		dirlist[2048];
+//	char		dirlist[1024];
 	char*		dirptr;
 	int			i;
 	int			dirlen;
@@ -357,7 +576,7 @@ static void UI_LoadBots( void ) {
 	}
 
 	// get all bots from .bot files
-	numdirs = trap_FS_GetFileList( "scripts", ".bot", dirlist, sizeof( dirlist ) );
+	numdirs = trap_FS_GetFileList("scripts", ".bot", dirlist, DIRLIST_SIZE );
 	dirptr  = dirlist;
 	for (i = 0; i < numdirs; i++, dirptr += dirlen+1) {
 		dirlen = strlen(dirptr);
@@ -401,6 +620,27 @@ char *UI_GetBotInfoByName( const char *name ) {
 
 	return NULL;
 }
+
+
+/*
+===============
+UI_GetBotNumByName
+===============
+*/
+int UI_GetBotNumByName( const char *name ) {
+	int		n;
+	char	*value;
+
+	for ( n = 0; n < ui_numBots ; n++ ) {
+		value = Info_ValueForKey( ui_botInfos[n], "name" );
+		if ( !Q_stricmp( value, name ) ) {
+			return n;
+		}
+	}
+
+	return -1;
+}
+
 
 
 //

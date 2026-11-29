@@ -1019,34 +1019,12 @@ static void CG_LightningBolt( centity_t *cent, vec3_t origin ) {
 		}
 	}
 
-	// CPMA  "true" lightning
-	if ( directView && cg_trueLightning.value ) {
-		//vec3_t	viewangles;
-		vec3_t angle;
-		int i;
-
-		for (i = 0; i < 3; i++) {
-			float a = cent->lerpAngles[i] - cg.refdefViewAngles[i];
-			if (a > 180) {
-				a -= 360;
-			}
-			if (a < -180) {
-				a += 360;
-			}
-
-			angle[i] = cg.refdefViewAngles[i] + a * (1.0 - cg_trueLightning.value);
-			if (angle[i] < 0) {
-				angle[i] += 360;
-			}
-			if (angle[i] > 360) {
-				angle[i] -= 360;
-			}
-		}
-
-		AngleVectors(angle, forward, NULL, NULL );
-
+	/* RWA: first-person lightning always aims at the current view
+	   (old cg_trueLightning 1). The cvar is gone. Other players and
+	   third person still use the lagging entity angles. */
+	if ( directView ) {
+		AngleVectors( cg.refdefViewAngles, forward, NULL, NULL );
 	} else {
-		// !CPMA
 		AngleVectors( cent->lerpAngles, forward, NULL, NULL );
 	}
 

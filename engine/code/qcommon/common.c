@@ -43,7 +43,7 @@ const int demo_protocols[] = { 66, 67, OLD_PROTOCOL_VERSION, NEW_PROTOCOL_VERSIO
 
 #ifdef DEDICATED
 #define MIN_COMHUNKMEGS		48
-#define DEF_COMHUNKMEGS		128	/* RWA-DEF: dedicated */
+#define DEF_COMHUNKMEGS		256	/* RWA-DEF: dedicated, same as client */
 #else
 #define MIN_COMHUNKMEGS		64
 #define DEF_COMHUNKMEGS		256	/* RWA-DEF: client */

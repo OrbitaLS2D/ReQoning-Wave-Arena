@@ -104,7 +104,7 @@ CG_CVAR( cg_singlePlayerActive, "ui_singlePlayerActive", "0", CVAR_USERINFO )
 CG_CVAR( cg_recordSPDemo, "ui_recordSPDemo", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_recordSPDemoName, "ui_recordSPDemoName", "", CVAR_ARCHIVE )
 CG_CVAR( cg_obeliskRespawnDelay, "g_obeliskRespawnDelay", "10", CVAR_SERVERINFO )
-CG_CVAR( cg_hudFiles, "cg_hudFiles", "ui/mpp.txt", CVAR_ARCHIVE )
+/* RWA: cg_hudFiles / TA HUD removed; cgame uses the stock Quake 3 HUD */
 #endif
 CG_CVAR( cg_cameraOrbit, "cg_cameraOrbit", "0", CVAR_CHEAT )
 CG_CVAR( cg_cameraOrbitDelay, "cg_cameraOrbitDelay", "50", CVAR_ARCHIVE )
@@ -121,7 +121,7 @@ CG_CVAR( cg_bigFont, "ui_bigFont", "0.4", CVAR_ARCHIVE )
 CG_CVAR( cg_oldRail, "cg_oldRail", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_oldRocket, "cg_oldRocket", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_oldPlasma, "cg_oldPlasma", "1", CVAR_ARCHIVE )
-CG_CVAR( cg_trueLightning, "cg_trueLightning", "0.0", CVAR_ARCHIVE )
+/* RWA: cg_trueLightning removed; first-person lightning always uses the current view */
 CG_CVAR( cg_kickScale, "cg_kickScale", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_hitSounds, "cg_hitSounds", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_enemyModel, "cg_enemyModel", "", CVAR_ARCHIVE )
@@ -131,8 +131,7 @@ CG_CVAR( cg_teamColors, "cg_teamColors", "", CVAR_ARCHIVE )
 CG_CVAR( cg_deadBodyDarken, "cg_deadBodyDarken", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_fovAdjust, "cg_fovAdjust", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_followKiller, "cg_followKiller", "0", CVAR_ARCHIVE )
-/* RWA-UNLAGGED: predicted hitscan (1=all 2=sg 4=mg 16=rail) */
-CG_CVAR( cg_delag, "cg_delag", "1", CVAR_ARCHIVE )
+/* RWA-UNLAGGED: cg_delag removed; client hitscan predict always runs when cgs.g_unlagged */
 /* RWA-UNLAGGED: rewind AABB debug — cheats only */
 CG_CVAR( cg_drawBBox, "cg_drawBBox", "0", CVAR_CHEAT )
 /* RWA-UNLAGGED: rocket/plasma visual nudge */

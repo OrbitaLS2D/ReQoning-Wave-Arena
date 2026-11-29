@@ -91,6 +91,9 @@ static void UI_CreditMenu_Draw( void ) {
 	UI_DrawString( 320, y, "To order: 1-800-idgames     www.quake3arena.com     www.idsoftware.com", UI_CENTER|UI_SMALLFONT, color_red );
 	y += SMALLCHAR_HEIGHT;
 	UI_DrawString( 320, y, "Quake III Arena(c) 1999-2000, Id Software, Inc.  All Rights Reserved", UI_CENTER|UI_SMALLFONT, color_red );
+	// RWA: credit required by the UI Enhanced license (developer.txt section 10)
+	y += SMALLCHAR_HEIGHT;
+	UI_DrawString( 320, y, "Menus: Id q3_ui + UI Enhanced 1.0 by Ian Jefferies, HypoThermia, uie@planetquake.com", UI_CENTER|UI_SMALLFONT, color_white );
 }
 
 

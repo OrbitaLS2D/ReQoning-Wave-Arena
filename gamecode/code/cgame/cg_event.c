@@ -6,7 +6,7 @@
 
 // for the voice chats
 #ifdef MISSIONPACK // bk001205
-#include "../../ui/menudef.h"
+#include "../game/menudef.h"
 #endif
 //==========================================================================
 
@@ -983,7 +983,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 
 	case EV_RAILTRAIL: /* RWA-UNLAGGED: skip if we already predicted it */
 		if ( es->clientNum == cg.predictedPlayerState.clientNum &&
-			cgs.g_unlagged && ( cg_delag.integer & 1 || cg_delag.integer & 16 ) ) {
+			cgs.g_unlagged ) {
 			break;
 		}
 		cent->currentState.weapon = WP_RAILGUN;
@@ -1012,7 +1012,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 
 	case EV_BULLET_HIT_WALL: /* RWA-UNLAGGED: skip if predicted */
 		if ( es->otherEntityNum == cg.predictedPlayerState.clientNum &&
-			cgs.g_unlagged && ( cg_delag.integer & 1 || cg_delag.integer & 4 ) ) {
+			cgs.g_unlagged ) {
 			break;
 		}
 		ByteToDir( es->eventParm, dir );
@@ -1021,7 +1021,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 
 	case EV_BULLET_HIT_FLESH: /* RWA-UNLAGGED: skip if predicted */
 		if ( es->otherEntityNum == cg.predictedPlayerState.clientNum &&
-			cgs.g_unlagged && ( cg_delag.integer & 1 || cg_delag.integer & 4 ) ) {
+			cgs.g_unlagged ) {
 			break;
 		}
 		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm );
@@ -1029,7 +1029,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 
 	case EV_SHOTGUN: /* RWA-UNLAGGED: skip if predicted */
 		if ( es->otherEntityNum == cg.predictedPlayerState.clientNum &&
-			cgs.g_unlagged && ( cg_delag.integer & 1 || cg_delag.integer & 2 ) ) {
+			cgs.g_unlagged ) {
 			break;
 		}
 		CG_ShotgunFire( es );

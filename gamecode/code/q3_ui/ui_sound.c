@@ -8,6 +8,38 @@ SOUND OPTIONS MENU
 =======================================================================
 */
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 
@@ -25,6 +57,7 @@ SOUND OPTIONS MENU
 #define ID_QUALITY			16
 //#define ID_A3D				17
 #define ID_BACK				18
+#define ID_ANIMSFX			19
 
 
 static const char *quality_items[] = {
@@ -47,6 +80,7 @@ typedef struct {
 	menuslider_s		musicvolume;
 	menulist_s			quality;
 //	menuradiobutton_s	a3d;
+	menuradiobutton_s	animsfx;
 
 	menubitmap_s		back;
 } soundOptionsInfo_t;
@@ -114,6 +148,10 @@ static void UI_SoundOptionsMenu_Event( void* ptr, int event ) {
 		soundOptionsInfo.a3d.curvalue = (int)trap_Cvar_VariableValue( "s_usingA3D" );
 		break;
 */
+
+	case ID_ANIMSFX:
+		trap_Cvar_SetValue("uie_s_animsfx", soundOptionsInfo.animsfx.curvalue);
+		break;
 	case ID_BACK:
 		UI_PopMenu();
 		break;
@@ -199,7 +237,7 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	soundOptionsInfo.network.style				= UI_RIGHT;
 	soundOptionsInfo.network.color				= color_red;
 
-	y = 240 - 1.5 * (BIGCHAR_HEIGHT + 2);
+	y = 240 - 2.0 * (BIGCHAR_HEIGHT + 2);
 	soundOptionsInfo.sfxvolume.generic.type		= MTYPE_SLIDER;
 	soundOptionsInfo.sfxvolume.generic.name		= "Effects Volume:";
 	soundOptionsInfo.sfxvolume.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
@@ -240,6 +278,16 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	soundOptionsInfo.a3d.generic.x				= 400;
 	soundOptionsInfo.a3d.generic.y				= y;
 */
+
+	y += BIGCHAR_HEIGHT+2;
+	soundOptionsInfo.animsfx.generic.type			= MTYPE_RADIOBUTTON;
+	soundOptionsInfo.animsfx.generic.name			= "Animation sfx:";
+	soundOptionsInfo.animsfx.generic.flags			= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	soundOptionsInfo.animsfx.generic.callback		= UI_SoundOptionsMenu_Event;
+	soundOptionsInfo.animsfx.generic.id				= ID_ANIMSFX;
+	soundOptionsInfo.animsfx.generic.x				= 400;
+	soundOptionsInfo.animsfx.generic.y				= y;
+
 	soundOptionsInfo.back.generic.type			= MTYPE_BITMAP;
 	soundOptionsInfo.back.generic.name			= ART_BACK0;
 	soundOptionsInfo.back.generic.flags			= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -262,12 +310,14 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	Menu_AddItem( &soundOptionsInfo.menu, ( void * ) &soundOptionsInfo.musicvolume );
 	Menu_AddItem( &soundOptionsInfo.menu, ( void * ) &soundOptionsInfo.quality );
 //	Menu_AddItem( &soundOptionsInfo.menu, ( void * ) &soundOptionsInfo.a3d );
+	Menu_AddItem( &soundOptionsInfo.menu, ( void * ) &soundOptionsInfo.animsfx );
 	Menu_AddItem( &soundOptionsInfo.menu, ( void * ) &soundOptionsInfo.back );
 
 	soundOptionsInfo.sfxvolume.curvalue = trap_Cvar_VariableValue( "s_volume" ) * 10;
 	soundOptionsInfo.musicvolume.curvalue = trap_Cvar_VariableValue( "s_musicvolume" ) * 10;
 	soundOptionsInfo.quality.curvalue = !trap_Cvar_VariableValue( "s_compression" );
 //	soundOptionsInfo.a3d.curvalue = (int)trap_Cvar_VariableValue( "s_usingA3D" );
+	soundOptionsInfo.animsfx.curvalue = (int)trap_Cvar_VariableValue( "uie_s_animsfx" );
 }
 
 

@@ -145,6 +145,8 @@ Credits
 -------
 Engine: Quake3e
 Gamecode: missionpackplus
+Menus: id Software q3_ui + UI Enhanced 1.0 - Ian Jefferies, HypoThermia, uie@planetquake.com
+      (menu art from the UI Enhanced 1.2 release; RWA is not UI Enhanced)
 Original games: id Software — Quake III Arena / Team Arena
 
 Settings are saved to baserwa/rwaconfig.cfg (server: rwaconfig_server.cfg).

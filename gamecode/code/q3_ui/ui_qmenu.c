@@ -5,6 +5,40 @@
 
 	Quake's menu framework system.
 **********************************************************************/
+
+
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 sfxHandle_t menu_in_sound;
@@ -20,19 +54,19 @@ static qhandle_t	sliderButton_1;
 
 vec4_t menu_text_color	    = {1.0f, 1.0f, 1.0f, 1.0f};
 vec4_t menu_dim_color       = {0.0f, 0.0f, 0.0f, 0.75f};
-vec4_t color_black	    = {0.00f, 0.00f, 0.00f, 1.00f};
-vec4_t color_white	    = {1.00f, 1.00f, 1.00f, 1.00f};
-vec4_t color_yellow	    = {1.00f, 1.00f, 0.00f, 1.00f};
-vec4_t color_blue	    = {0.00f, 0.00f, 1.00f, 1.00f};
+vec4_t color_black	        = {0.00f, 0.00f, 0.00f, 1.00f};
+vec4_t color_white	        = {1.00f, 1.00f, 1.00f, 1.00f};
+vec4_t color_yellow	        = {1.00f, 1.00f, 0.00f, 1.00f};
+vec4_t color_blue	        = {0.00f, 0.00f, 1.00f, 1.00f};
 vec4_t color_lightOrange    = {1.00f, 0.68f, 0.00f, 1.00f };
-vec4_t color_orange	    = {1.00f, 0.43f, 0.00f, 1.00f};
-vec4_t color_red	    = {1.00f, 0.00f, 0.00f, 1.00f};
-vec4_t color_dim	    = {0.00f, 0.00f, 0.00f, 0.25f};
+vec4_t color_orange	        = {1.00f, 0.43f, 0.00f, 1.00f};
+vec4_t color_red		    = {1.00f, 0.00f, 0.00f, 1.00f};
+vec4_t color_dim		    = {0.00f, 0.00f, 0.00f, 0.25f};
 
 // current color scheme
 vec4_t pulse_color          = {1.00f, 1.00f, 1.00f, 1.00f};
 vec4_t text_color_disabled  = {0.50f, 0.50f, 0.50f, 1.00f};	// light gray
-vec4_t text_color_normal    = {1.00f, 0.43f, 0.00f, 1.00f};	// light orange
+vec4_t text_color_normal	= {1.00f, 0.43f, 0.00f, 1.00f};	// light orange
 vec4_t text_color_highlight = {1.00f, 1.00f, 0.00f, 1.00f};	// bright yellow
 vec4_t listbar_color        = {1.00f, 0.43f, 0.00f, 0.30f};	// transluscent orange
 vec4_t text_color_status    = {1.00f, 1.00f, 1.00f, 1.00f};	// bright white	
@@ -61,11 +95,9 @@ static void Text_Init( menutext_s *b );
 static void Text_Draw( menutext_s *b );
 
 // scrolllist widget
-static void	ScrollList_Init( menulist_s *l );
 sfxHandle_t ScrollList_Key( menulist_s *l, int key );
 
 // proportional text widget
-static void PText_Init( menutext_s *b );
 static void PText_Draw( menutext_s *b );
 
 // proportional banner text widget
@@ -152,7 +184,7 @@ static void BText_Draw( menutext_s *t )
 PText_Init
 =================
 */
-static void PText_Init( menutext_s *t )
+void PText_Init( menutext_s *t )
 {
 	int	x;
 	int	y;
@@ -307,10 +339,7 @@ void Bitmap_Draw( menubitmap_s *b )
 		if (b->shader)
 			UI_DrawHandlePic( x, y, w, h, b->shader );
 
-		// bk001204 - parentheses
-		if (  ( (b->generic.flags & QMF_PULSE) 
-			|| (b->generic.flags & QMF_PULSEIFFOCUS) )
-		      && (Menu_ItemAtCursor( b->generic.parent ) == b))
+		if ((b->generic.flags & QMF_PULSE) || (b->generic.flags & QMF_PULSEIFFOCUS) && (Menu_ItemAtCursor( b->generic.parent ) == b))
 		{	
 			if (b->focuscolor)			
 			{
@@ -864,7 +893,7 @@ static void SpinControl_Draw( menulist_s *s )
 ScrollList_Init
 =================
 */
-static void ScrollList_Init( menulist_s *l )
+void ScrollList_Init( menulist_s *l )
 {
 	int		w;
 
@@ -900,17 +929,20 @@ ScrollList_Key
 */
 sfxHandle_t ScrollList_Key( menulist_s *l, int key )
 {
+	static int clicktime = 0;
+
 	int	x;
 	int	y;
 	int	w;
 	int	i;
-	int	j;	
+	int	j;
 	int	c;
 	int	cursorx;
 	int	cursory;
 	int	column;
 	int	index;
 	int	time;
+	int clickdelay;
 
 	switch (key)
 	{
@@ -951,14 +983,25 @@ sfxHandle_t ScrollList_Key( menulist_s *l, int key )
 							l->mouse1time = trap_Milliseconds();
 						}
 						
-						if (l->oldvalue != l->curvalue && l->generic.callback)
+						clickdelay = uis.realtime - clicktime;
+						clicktime = uis.realtime;
+						if (l->oldvalue != l->curvalue)
 						{
-							l->generic.callback( l, QM_GOTFOCUS );
+							if (l->generic.callback) {
+								l->generic.callback( l, QM_GOTFOCUS );
+							}
 							return (menu_move_sound);
+						}
+						else {
+							// double click
+							if ((clickdelay < 350) && !(l->generic.flags & (QMF_GRAYED|QMF_INACTIVE)))
+							{
+								return (Menu_ActivateItem( l->generic.parent, &l->generic ));
+							}
 						}
 					}
 				}
-			
+
 				// absorbed, silent sound effect
 				return (menu_null_sound);
 			}

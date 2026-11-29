@@ -78,6 +78,8 @@ Skill is recorded and logged. A balance system is included when teams are filled
 
 Pre-alpha. Engine and gamecode compile first; gametypes, queue, and our own maps follow.
 
+Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button). The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check. See `CHANGELOG.md` (Unreleased).
+
 ## License
 
 Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e.
@@ -89,6 +91,7 @@ Our original assets (when added) will be listed here with their licenses. Commun
 - id Software — Quake III Arena / Team Arena *source*
 - Eugene **ec-** — [Quake3e](https://github.com/ec-/Quake3e)
 - **Kr3m** — [missionpackplus](https://github.com/Kr3m/missionpackplus)
+- Menus (`gamecode/code/q3_ui`) derived from id Software's q3_ui and **UI Enhanced 1.0** — Ian Jefferies, HypoThermia, uie@planetquake.com. UIE menu art (`assets/menu/uie_art`, `assets/scripts/uie_icons.shader`) is HypoThermia's, from the UIE 1.2 release. RWA is not UI Enhanced and is not endorsed by its author.
 - Map authors who released pk3s for Q3 / QL
 
 ## Disclaimer

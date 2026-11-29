@@ -8,9 +8,43 @@ SINGLE PLAYER POSTGAME MENU
 =============================================================================
 */
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 #define MAX_SCOREBOARD_CLIENTS		8
+
+#define MAX_PLAYER_NAME 32
 
 #define AWARD_PRESENTATION_TIME		2000
 
@@ -76,6 +110,56 @@ char	*ui_medalSounds[] = {
 };
 
 
+
+
+/*
+=================
+UI_SPKickDupe_f
+=================
+*/
+void UI_SPKickDupe_f( void )
+{
+	char	info[MAX_INFO_STRING];
+	char	info2[MAX_INFO_STRING];
+	int numPlayers;
+	int i, j;
+	char name[MAX_PLAYER_NAME];
+
+	if (!trap_Cvar_VariableValue( "sv_running" ) || trap_Cvar_VariableValue( "g_gametype" ) != GT_SINGLE_PLAYER) {
+		Com_Printf("Local server and single player game only\n");
+		return;
+	}
+
+	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
+	numPlayers = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
+
+	for( i = 0; i < numPlayers; i++ ) {
+		trap_GetConfigString( CS_PLAYERS + i, info, MAX_INFO_STRING );
+
+		if (!atoi( Info_ValueForKey( info, "skill" ) ))
+			continue;
+
+		Q_strncpyz(name, Info_ValueForKey( info, "n" ), MAX_PLAYER_NAME);
+		for (j = i + 1; j < numPlayers; j++) {
+			trap_GetConfigString( CS_PLAYERS + j, info2, MAX_INFO_STRING );
+			if (!atoi( Info_ValueForKey( info2, "skill" ) ))
+				continue;
+
+			if (Q_stricmpn(name, Info_ValueForKey( info2, "n" ), MAX_PLAYER_NAME))
+				continue;
+
+            trap_Print(va("Duplicate kicked: %s\n", name));
+
+			// kick the dupe	
+			trap_Cmd_ExecuteText( EXEC_APPEND, va("clientkick %i\n", i));
+		}
+	}
+}
+
+
+
+
+
 /*
 =================
 UI_SPPostgameMenu_AgainEvent
@@ -87,8 +171,11 @@ static void UI_SPPostgameMenu_AgainEvent( void* ptr, int event )
 		return;
 	}
 	UI_PopMenu();
-	trap_Cmd_ExecuteText( EXEC_APPEND, "map_restart 0\n" );
+	trap_Cmd_ExecuteText( EXEC_APPEND, "set activeAction uie_kickdupe\nmap_restart 0\n" );
 }
+
+
+
 
 
 /*
@@ -312,11 +399,6 @@ static void UI_SPPostgameMenu_MenuDraw( void ) {
 	if( postgameMenuInfo.phase == 2 ) {
 		timer = uis.realtime - postgameMenuInfo.starttime;
 		if( timer >= ( postgameMenuInfo.numAwards * AWARD_PRESENTATION_TIME ) ) {
-
-			if( timer < 5000 ) {
-				return;
-			}
-
 			postgameMenuInfo.phase = 3;
 			postgameMenuInfo.starttime = uis.realtime;
 		}
@@ -397,8 +479,8 @@ void UI_SPPostgameMenu_Cache( void ) {
 	}
 
 	if( buildscript ) {
-		trap_S_RegisterSound( "music/loss.wav", qfalse );
-		trap_S_RegisterSound( "music/win.wav", qfalse );
+		trap_S_RegisterSound( "music music/loss.wav", qfalse );
+		trap_S_RegisterSound( "music music/win.wav", qfalse );
 		trap_S_RegisterSound( "sound/player/announce/youwin.wav", qfalse );
 	}
 }

@@ -1,6 +1,6 @@
 # ReQoning Wave Arena — run inside distrobox q3dev:
 #   make          # engine + gamecode + pak + install
-#   make menus    # only repack ui into rwapak0.pk3 (no compile)
+#   make menus    # only repack assets + already-built QVMs into rwapak0.pk3 (no compile)
 
 PREFIX      ?= $(HOME)/RWA
 ARCH        ?= x86_64
@@ -20,7 +20,7 @@ all: engine gamecode pak install
 
 help:
 	@echo "make          - build everything and install to $(PREFIX)"
-	@echo "make menus    - pack .menu files into rwapak0.pk3 (no compile)"
+	@echo "make menus    - repack assets + built QVMs (q3_ui menus live in ui.qvm) into rwapak0.pk3"
 	@echo "make install  - copy bins + rwapak0.pk3 to $(PREFIX)"
 
 engine:
@@ -42,7 +42,7 @@ $(PK3): gamecode
 	@cd $(STAGE) && zip -r -9 "$(CURDIR)/$(PK3)" .
 	@echo "created $(PK3)"
 
-# .menu only — uses QVMs already built
+# repack only — uses QVMs already built (menus are q3_ui code in ui.qvm; no .menu scripts)
 menus:
 	@test -f $(QVMDIR)/vm/ui.qvm || { echo "run: make gamecode   first"; exit 1; }
 	@rm -rf $(STAGE)

@@ -414,13 +414,13 @@ $(B)/$(MOD)/qagame$(SHLIBNAME): $(QAOBJ)
 ## BASEQ3 UI
 #############################################################################
 
+# RWA: Id q3_ui + UI Enhanced 1.0 (no CD key menu; Mods/old start-server/save-config/GRank files deleted)
 UIOBJ_ = \
   $(B)/$(MOD)/ui/ui_main.o \
   $(B)/$(MOD)/ui/bg_misc.o \
   $(B)/$(MOD)/ui/bg_lib.o \
   $(B)/$(MOD)/ui/ui_addbots.o \
   $(B)/$(MOD)/ui/ui_atoms.o \
-  $(B)/$(MOD)/ui/ui_cdkey.o \
   $(B)/$(MOD)/ui/ui_cinematics.o \
   $(B)/$(MOD)/ui/ui_confirm.o \
   $(B)/$(MOD)/ui/ui_connect.o \
@@ -428,12 +428,13 @@ UIOBJ_ = \
   $(B)/$(MOD)/ui/ui_credits.o \
   $(B)/$(MOD)/ui/ui_demo2.o \
   $(B)/$(MOD)/ui/ui_display.o \
+  $(B)/$(MOD)/ui/ui_dynamicmenu.o \
   $(B)/$(MOD)/ui/ui_gameinfo.o \
   $(B)/$(MOD)/ui/ui_ingame.o \
+  $(B)/$(MOD)/ui/ui_ingame_mapvote.o \
   $(B)/$(MOD)/ui/ui_loadconfig.o \
   $(B)/$(MOD)/ui/ui_menu.o \
   $(B)/$(MOD)/ui/ui_mfield.o \
-  $(B)/$(MOD)/ui/ui_mods.o \
   $(B)/$(MOD)/ui/ui_network.o \
   $(B)/$(MOD)/ui/ui_options.o \
   $(B)/$(MOD)/ui/ui_playermodel.o \
@@ -442,7 +443,6 @@ UIOBJ_ = \
   $(B)/$(MOD)/ui/ui_preferences.o \
   $(B)/$(MOD)/ui/ui_qmenu.o \
   $(B)/$(MOD)/ui/ui_removebots.o \
-  $(B)/$(MOD)/ui/ui_saveconfig.o \
   $(B)/$(MOD)/ui/ui_serverinfo.o \
   $(B)/$(MOD)/ui/ui_servers2.o \
   $(B)/$(MOD)/ui/ui_setup.o \
@@ -452,7 +452,16 @@ UIOBJ_ = \
   $(B)/$(MOD)/ui/ui_splevel.o \
   $(B)/$(MOD)/ui/ui_sppostgame.o \
   $(B)/$(MOD)/ui/ui_spskill.o \
-  $(B)/$(MOD)/ui/ui_startserver.o \
+  $(B)/$(MOD)/ui/ui_startserver_bot.o \
+  $(B)/$(MOD)/ui/ui_startserver_botsel.o \
+  $(B)/$(MOD)/ui/ui_startserver_common.o \
+  $(B)/$(MOD)/ui/ui_startserver_custommaps.o \
+  $(B)/$(MOD)/ui/ui_startserver_data.o \
+  $(B)/$(MOD)/ui/ui_startserver_items.o \
+  $(B)/$(MOD)/ui/ui_startserver_map.o \
+  $(B)/$(MOD)/ui/ui_startserver_mapsel.o \
+  $(B)/$(MOD)/ui/ui_startserver_script.o \
+  $(B)/$(MOD)/ui/ui_startserver_server.o \
   $(B)/$(MOD)/ui/ui_team.o \
   $(B)/$(MOD)/ui/ui_teamorders.o \
   $(B)/$(MOD)/ui/ui_video.o \

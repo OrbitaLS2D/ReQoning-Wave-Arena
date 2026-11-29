@@ -1,5 +1,38 @@
 // Copyright (C) 1999-2000 Id Software, Inc.
 //
+
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 #define ART_FRAMEL			"menu/art/frame2_l"
@@ -22,9 +55,11 @@
 #define ID_EFFECTS		12
 #define ID_BACK			13
 #define ID_MODEL		14
+#define ID_MODELTYPE	15
 
 #define MAX_NAMELENGTH	20
 
+#define MENUTEXT_COLUMN 144
 
 typedef struct {
 	menuframework_s		menu;
@@ -32,7 +67,6 @@ typedef struct {
 	menutext_s			banner;
 	menubitmap_s		framel;
 	menubitmap_s		framer;
-	menubitmap_s		player;
 
 	menufield_s			name;
 	menulist_s			handicap;
@@ -41,13 +75,16 @@ typedef struct {
 	menubitmap_s		back;
 	menubitmap_s		model;
 	menubitmap_s		item_null;
+	menutext_s			modeltype;
 
 	qhandle_t			fxBasePic;
 	qhandle_t			fxPic;
-	playerInfo_t		playerinfo;
 	int					current_fx;
-	char				playerModel[MAX_QPATH];
+	modelAnim_t			player;
+
+	awardInfo_t			awards;
 } playersettings_t;
+
 
 static playersettings_t	s_playersettings;
 
@@ -74,6 +111,51 @@ static const char *handicap_items[] = {
 	"5",
 	NULL
 };
+
+
+
+/*
+=================
+PlayerSettings_SetPlayerModelType
+=================
+*/
+static void PlayerSettings_SetPlayerModelType( void )
+{
+	if (UIE_PlayerInfo_IsTeamModel())
+	{
+		s_playersettings.modeltype.string = "Team Model";
+	}
+	else
+	{
+		s_playersettings.modeltype.string = "DM Model";
+	}
+
+	PText_Init(&s_playersettings.modeltype);
+}
+
+
+
+/*
+=================
+PlayerSettings_ToggleModelType
+=================
+*/
+static void PlayerSettings_ToggleModelType( void )
+{
+	qboolean type;
+
+	if (UIE_PlayerInfo_IsTeamModel()) {
+		type = qfalse;
+	}
+	else {
+		type = qtrue;
+	}
+
+	UIE_PlayerInfo_DrawTeamModel(&s_playersettings.player, type);
+	PlayerSettings_SetPlayerModelType();
+}
+
+
 
 
 /*
@@ -217,23 +299,24 @@ PlayerSettings_DrawPlayer
 =================
 */
 static void PlayerSettings_DrawPlayer( void *self ) {
-	menubitmap_s	*b;
-	vec3_t			viewangles;
-	char			buf[MAX_QPATH];
+	UIE_PlayerInfo_AnimateModel(&s_playersettings.player);
+}
 
-	trap_Cvar_VariableStringBuffer( "model", buf, sizeof( buf ) );
-	if ( strcmp( buf, s_playersettings.playerModel ) != 0 ) {
-		UI_PlayerInfo_SetModel( &s_playersettings.playerinfo, buf );
-		strcpy( s_playersettings.playerModel, buf );
 
-		viewangles[YAW]   = 180 - 30;
-		viewangles[PITCH] = 0;
-		viewangles[ROLL]  = 0;
-		UI_PlayerInfo_SetInfo( &s_playersettings.playerinfo, LEGS_IDLE, TORSO_STAND, viewangles, vec3_origin, WP_MACHINEGUN, qfalse );
-	}
+/*
+=================
+PlayerSettings_DrawMenu
+=================
+*/
+static void PlayerSettings_MenuDraw(void)
+{
+	UIE_AwardIcons_DrawValues(&s_playersettings.awards);
 
-	b = (menubitmap_s*) self;
-	UI_DrawPlayer( b->generic.x, b->generic.y, b->width, b->height, &s_playersettings.playerinfo, uis.realtime/2 );
+	if (uis.firstdraw)
+		PlayerSettings_SetPlayerModelType();
+
+	// standard menu drawing
+	Menu_Draw( &s_playersettings.menu );
 }
 
 
@@ -288,19 +371,29 @@ static void PlayerSettings_SetMenuItems( void ) {
 	s_playersettings.effects.curvalue = c;
 
 	// model/skin
-	memset( &s_playersettings.playerinfo, 0, sizeof(playerInfo_t) );
-	
-	viewangles[YAW]   = 180 - 30;
-	viewangles[PITCH] = 0;
-	viewangles[ROLL]  = 0;
-
-	UI_PlayerInfo_SetModel( &s_playersettings.playerinfo, UI_Cvar_VariableString( "model" ) );
-	UI_PlayerInfo_SetInfo( &s_playersettings.playerinfo, LEGS_IDLE, TORSO_STAND, viewangles, vec3_origin, WP_MACHINEGUN, qfalse );
+	UIE_PlayerInfo_InitModel(&s_playersettings.player);
 
 	// handicap
 	h = Com_Clamp( 5, 100, trap_Cvar_VariableValue("handicap") );
 	s_playersettings.handicap.curvalue = 20 - h / 5;
 }
+
+
+/*
+=================
+PlayerSettings_AwardEvent
+=================
+*/
+static void PlayerSettings_AwardEvent( void* ptr, int notification ) {
+	int		n;
+
+	if (notification != QM_ACTIVATED) {
+		return;
+	}
+
+	UIE_AwardIcons_PlaySound(&s_playersettings.awards, (menucommon_s*)ptr);
+}
+
 
 
 /*
@@ -323,6 +416,10 @@ static void PlayerSettings_MenuEvent( void* ptr, int event ) {
 		UI_PlayerModelMenu();
 		break;
 
+	case ID_MODELTYPE:
+		PlayerSettings_ToggleModelType();
+		break;
+
 	case ID_BACK:
 		PlayerSettings_SaveChanges();
 		UI_PopMenu();
@@ -338,14 +435,21 @@ PlayerSettings_MenuInit
 */
 static void PlayerSettings_MenuInit( void ) {
 	int		y;
+	float 	sizeScale;
 
 	memset(&s_playersettings,0,sizeof(playersettings_t));
+
+	s_playersettings.menu.fullscreen = qtrue;
+	s_playersettings.menu.wrapAround = qtrue;
+	s_playersettings.menu.draw = PlayerSettings_MenuDraw;
 
 	PlayerSettings_Cache();
 
 	s_playersettings.menu.key        = PlayerSettings_MenuKey;
 	s_playersettings.menu.wrapAround = qtrue;
 	s_playersettings.menu.fullscreen = qtrue;
+
+	sizeScale = UI_ProportionalSizeScale( UI_SMALLFONT );
 
 	s_playersettings.banner.generic.type  = MTYPE_BTEXT;
 	s_playersettings.banner.generic.x     = 320;
@@ -370,42 +474,42 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.framer.width         = 256;
 	s_playersettings.framer.height        = 334;
 
-	y = 144;
+	y = 112;
 	s_playersettings.name.generic.type			= MTYPE_FIELD;
 	s_playersettings.name.generic.flags			= QMF_NODEFAULTINIT;
 	s_playersettings.name.generic.ownerdraw		= PlayerSettings_DrawName;
 	s_playersettings.name.field.widthInChars	= MAX_NAMELENGTH;
 	s_playersettings.name.field.maxchars		= MAX_NAMELENGTH;
-	s_playersettings.name.generic.x				= 192;
+	s_playersettings.name.generic.x				= MENUTEXT_COLUMN;
 	s_playersettings.name.generic.y				= y;
-	s_playersettings.name.generic.left			= 192 - 8;
+	s_playersettings.name.generic.left			= MENUTEXT_COLUMN - 8;
 	s_playersettings.name.generic.top			= y - 8;
-	s_playersettings.name.generic.right			= 192 + 200;
+	s_playersettings.name.generic.right			= MENUTEXT_COLUMN + 200;
 	s_playersettings.name.generic.bottom		= y + 2 * PROP_HEIGHT;
 
-	y += 3 * PROP_HEIGHT;
+	y += 5 * PROP_HEIGHT / 2;
 	s_playersettings.handicap.generic.type		= MTYPE_SPINCONTROL;
 	s_playersettings.handicap.generic.flags		= QMF_NODEFAULTINIT;
 	s_playersettings.handicap.generic.id		= ID_HANDICAP;
 	s_playersettings.handicap.generic.ownerdraw	= PlayerSettings_DrawHandicap;
-	s_playersettings.handicap.generic.x			= 192;
+	s_playersettings.handicap.generic.x			= MENUTEXT_COLUMN;
 	s_playersettings.handicap.generic.y			= y;
-	s_playersettings.handicap.generic.left		= 192 - 8;
+	s_playersettings.handicap.generic.left		= MENUTEXT_COLUMN - 8;
 	s_playersettings.handicap.generic.top		= y - 8;
-	s_playersettings.handicap.generic.right		= 192 + 200;
+	s_playersettings.handicap.generic.right		= MENUTEXT_COLUMN + 200;
 	s_playersettings.handicap.generic.bottom	= y + 2 * PROP_HEIGHT;
 	s_playersettings.handicap.numitems			= 20;
 
-	y += 3 * PROP_HEIGHT;
+	y += 5 * PROP_HEIGHT / 2;
 	s_playersettings.effects.generic.type		= MTYPE_SPINCONTROL;
 	s_playersettings.effects.generic.flags		= QMF_NODEFAULTINIT;
 	s_playersettings.effects.generic.id			= ID_EFFECTS;
 	s_playersettings.effects.generic.ownerdraw	= PlayerSettings_DrawEffects;
-	s_playersettings.effects.generic.x			= 192;
+	s_playersettings.effects.generic.x			= MENUTEXT_COLUMN;
 	s_playersettings.effects.generic.y			= y;
-	s_playersettings.effects.generic.left		= 192 - 8;
+	s_playersettings.effects.generic.left		= MENUTEXT_COLUMN - 8;
 	s_playersettings.effects.generic.top		= y - 8;
-	s_playersettings.effects.generic.right		= 192 + 200;
+	s_playersettings.effects.generic.right		= MENUTEXT_COLUMN + 200;
 	s_playersettings.effects.generic.bottom		= y + 2* PROP_HEIGHT;
 	s_playersettings.effects.numitems			= 7;
 
@@ -420,13 +524,13 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.model.height				= 64;
 	s_playersettings.model.focuspic				= ART_MODEL1;
 
-	s_playersettings.player.generic.type		= MTYPE_BITMAP;
-	s_playersettings.player.generic.flags		= QMF_INACTIVE;
-	s_playersettings.player.generic.ownerdraw	= PlayerSettings_DrawPlayer;
-	s_playersettings.player.generic.x			= 400;
-	s_playersettings.player.generic.y			= -40;
-	s_playersettings.player.width				= 32*10;
-	s_playersettings.player.height				= 56*10;
+	s_playersettings.player.bitmap.generic.type		= MTYPE_BITMAP;
+	s_playersettings.player.bitmap.generic.flags		= QMF_INACTIVE;
+	s_playersettings.player.bitmap.generic.ownerdraw	= PlayerSettings_DrawPlayer;
+	s_playersettings.player.bitmap.generic.x			= PLAYERMODEL_X;
+	s_playersettings.player.bitmap.generic.y			= PLAYERMODEL_Y;
+	s_playersettings.player.bitmap.width				= PLAYERMODEL_WIDTH;
+	s_playersettings.player.bitmap.height				= PLAYERMODEL_HEIGHT;
 
 	s_playersettings.back.generic.type			= MTYPE_BITMAP;
 	s_playersettings.back.generic.name			= ART_BACK0;
@@ -446,18 +550,37 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.item_null.width			= 640;
 	s_playersettings.item_null.height			= 480;
 
+	s_playersettings.modeltype.generic.type			= MTYPE_PTEXT;
+	s_playersettings.modeltype.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_playersettings.modeltype.generic.x				= 480;
+	s_playersettings.modeltype.generic.y				= PLAYERMODEL_TEXTHEIGHT + PROP_HEIGHT*sizeScale;
+	s_playersettings.modeltype.generic.id				= ID_MODELTYPE;
+	s_playersettings.modeltype.generic.callback		= PlayerSettings_MenuEvent;
+	s_playersettings.modeltype.string					= "";
+	s_playersettings.modeltype.color					= text_color_normal;
+	s_playersettings.modeltype.style					= UI_CENTER|UI_DROPSHADOW|UI_SMALLFONT;
+
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.banner );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.framel );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.framer );
+
+	// setup and add award values
+	s_playersettings.awards.bCentre = qtrue;
+	s_playersettings.awards.iconOffset = 0;
+	s_playersettings.awards.iconRaise = 24;
+	UIE_AwardIcons_InitControls(&s_playersettings.menu, &s_playersettings.awards, PlayerSettings_AwardEvent);
 
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.name );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.handicap );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.effects );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.model );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.back );
+	Menu_AddItem( &s_playersettings.menu, &s_playersettings.modeltype );
 
-	Menu_AddItem( &s_playersettings.menu, &s_playersettings.player );
+	Menu_AddItem( &s_playersettings.menu, &s_playersettings.player.bitmap );
 
+	// kills selected item when cursor moves off it, no item
+	// registered after this will activate
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.item_null );
 
 	PlayerSettings_SetMenuItems();
@@ -476,6 +599,8 @@ void PlayerSettings_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_MODEL1 );
 	trap_R_RegisterShaderNoMip( ART_BACK0 );
 	trap_R_RegisterShaderNoMip( ART_BACK1 );
+
+	UIE_AwardIcons_Cache(&s_playersettings.awards);
 
 	s_playersettings.fxBasePic = trap_R_RegisterShaderNoMip( ART_FX_BASE );
 	s_playersettings.fxPic = trap_R_RegisterShaderNoMip( ART_FX_WHITE );

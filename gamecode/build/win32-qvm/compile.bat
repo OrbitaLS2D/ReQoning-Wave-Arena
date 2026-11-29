@@ -192,8 +192,6 @@ cd vm\ui
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_atoms.c
 @if errorlevel 1 goto quit
-%cc3% %uidir%\ui_cdkey.c
-@if errorlevel 1 goto quit
 %cc3% %uidir%\ui_cinematics.c
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_confirm.c
@@ -220,8 +218,6 @@ cd vm\ui
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_mfield.c
 @if errorlevel 1 goto quit
-%cc3% %uidir%\ui_mods.c
-@if errorlevel 1 goto quit
 %cc3% %uidir%\ui_network.c
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_options.c
@@ -237,8 +233,6 @@ cd vm\ui
 %cc3% %uidir%\ui_qmenu.c
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_removebots.c
-@if errorlevel 1 goto quit
-%cc3% %uidir%\ui_saveconfig.c
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_serverinfo.c
 @if errorlevel 1 goto quit
@@ -257,8 +251,6 @@ cd vm\ui
 %cc3% %uidir%\ui_sppostgame.c
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_spskill.c
-@if errorlevel 1 goto quit
-%cc3% %uidir%\ui_startserver.c
 @if errorlevel 1 goto quit
 %cc3% %uidir%\ui_team.c
 @if errorlevel 1 goto quit

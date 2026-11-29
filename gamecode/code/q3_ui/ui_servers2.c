@@ -792,8 +792,8 @@ static void ArenaServers_Insert( const char *adrstr, const char *info, int pingt
 	}
 
 	i = atoi( Info_ValueForKey( info, "gametype" ) );
-	if ( (unsigned)i > GT_MAX_GAME_TYPE-1 ) {
-		i = GT_MAX_GAME_TYPE-1;
+	if ( (unsigned)i > RWA_GT_MAX-1 ) {	// RWA: keep Missionpack+ gametypes distinct
+		i = RWA_GT_MAX-1;
 	}
 	servernodeptr->gametype = i;
 

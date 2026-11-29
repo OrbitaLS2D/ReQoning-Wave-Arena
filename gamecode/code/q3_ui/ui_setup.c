@@ -9,13 +9,44 @@ SETUP MENU
 */
 
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
 #include "ui_local.h"
 
 
 #define SETUP_MENU_VERTICAL_SPACING		34
 
 #define ART_BACK0		"menu/art/back_0"
-#define ART_BACK1		"menu/art/back_1"	
+#define ART_BACK1		"menu/art/back_1"
 #define ART_FRAMEL		"menu/art/frame2_l"
 #define ART_FRAMER		"menu/art/frame1_r"
 
@@ -23,11 +54,11 @@ SETUP MENU
 #define ID_CUSTOMIZECONTROLS	11
 #define ID_SYSTEMCONFIG			12
 #define ID_GAME					13
-#define ID_CDKEY				14
 #define ID_LOAD					15
 #define ID_SAVE					16
 #define ID_DEFAULTS				17
 #define ID_BACK					18
+#define ID_CUSTOMIZEMODEL		19
 
 
 typedef struct {
@@ -37,12 +68,12 @@ typedef struct {
 	menubitmap_s	framel;
 	menubitmap_s	framer;
 	menutext_s		setupplayer;
+	menutext_s		setupmodel;
 	menutext_s		setupcontrols;
 	menutext_s		setupsystem;
 	menutext_s		game;
-	menutext_s		cdkey;
-//	menutext_s		load;
-//	menutext_s		save;
+	menutext_s		load;
+	menutext_s		save;
 	menutext_s		defaults;
 	menubitmap_s	back;
 } setupMenuInfo_t;
@@ -91,6 +122,10 @@ static void UI_SetupMenu_Event( void *ptr, int event ) {
 		UI_PlayerSettingsMenu();
 		break;
 
+	case ID_CUSTOMIZEMODEL:
+		UI_PlayerModelMenu();
+		break;
+
 	case ID_CUSTOMIZECONTROLS:
 		UI_ControlsMenu();
 		break;
@@ -103,17 +138,13 @@ static void UI_SetupMenu_Event( void *ptr, int event ) {
 		UI_PreferencesMenu();
 		break;
 
-	case ID_CDKEY:
-		UI_CDKeyMenu();
+	case ID_LOAD:
+		UI_LoadConfigMenu();
 		break;
 
-//	case ID_LOAD:
-//		UI_LoadConfigMenu();
-//		break;
-
-//	case ID_SAVE:
-//		UI_SaveConfigMenu();
-//		break;
+	case ID_SAVE:
+		UI_SaveConfigMenu();
+		break;
 
 	case ID_DEFAULTS:
 		UI_ConfirmMenu( "SET TO DEFAULTS?", Setup_ResetDefaults_Draw, Setup_ResetDefaults_Action );
@@ -133,6 +164,7 @@ UI_SetupMenu_Init
 */
 static void UI_SetupMenu_Init( void ) {
 	int				y;
+	int 			style;
 
 	UI_SetupMenu_Cache();
 
@@ -163,16 +195,27 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.framer.width  					= 256;
 	setupMenuInfo.framer.height  					= 334;
 
-	y = 134;
+	y = 128 - SETUP_MENU_VERTICAL_SPACING;
 	setupMenuInfo.setupplayer.generic.type			= MTYPE_PTEXT;
 	setupMenuInfo.setupplayer.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
 	setupMenuInfo.setupplayer.generic.x				= 320;
 	setupMenuInfo.setupplayer.generic.y				= y;
 	setupMenuInfo.setupplayer.generic.id			= ID_CUSTOMIZEPLAYER;
-	setupMenuInfo.setupplayer.generic.callback		= UI_SetupMenu_Event; 
+	setupMenuInfo.setupplayer.generic.callback		= UI_SetupMenu_Event;
 	setupMenuInfo.setupplayer.string				= "PLAYER";
 	setupMenuInfo.setupplayer.color					= color_red;
 	setupMenuInfo.setupplayer.style					= UI_CENTER;
+
+	y += SETUP_MENU_VERTICAL_SPACING;
+	setupMenuInfo.setupmodel.generic.type		= MTYPE_PTEXT;
+	setupMenuInfo.setupmodel.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	setupMenuInfo.setupmodel.generic.x			= 320;
+	setupMenuInfo.setupmodel.generic.y			= y;
+	setupMenuInfo.setupmodel.generic.id			= ID_CUSTOMIZEMODEL;
+	setupMenuInfo.setupmodel.generic.callback	= UI_SetupMenu_Event;
+	setupMenuInfo.setupmodel.string				= "MODEL";
+	setupMenuInfo.setupmodel.color				= color_red;
+	setupMenuInfo.setupmodel.style				= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
 	setupMenuInfo.setupcontrols.generic.type		= MTYPE_PTEXT;
@@ -180,7 +223,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupcontrols.generic.x			= 320;
 	setupMenuInfo.setupcontrols.generic.y			= y;
 	setupMenuInfo.setupcontrols.generic.id			= ID_CUSTOMIZECONTROLS;
-	setupMenuInfo.setupcontrols.generic.callback	= UI_SetupMenu_Event; 
+	setupMenuInfo.setupcontrols.generic.callback	= UI_SetupMenu_Event;
 	setupMenuInfo.setupcontrols.string				= "CONTROLS";
 	setupMenuInfo.setupcontrols.color				= color_red;
 	setupMenuInfo.setupcontrols.style				= UI_CENTER;
@@ -202,58 +245,48 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.game.generic.x					= 320;
 	setupMenuInfo.game.generic.y					= y;
 	setupMenuInfo.game.generic.id					= ID_GAME;
-	setupMenuInfo.game.generic.callback				= UI_SetupMenu_Event; 
+	setupMenuInfo.game.generic.callback				= UI_SetupMenu_Event;
 	setupMenuInfo.game.string						= "GAME OPTIONS";
 	setupMenuInfo.game.color						= color_red;
 	setupMenuInfo.game.style						= UI_CENTER;
 
-	y += SETUP_MENU_VERTICAL_SPACING;
-	setupMenuInfo.cdkey.generic.type				= MTYPE_PTEXT;
-	setupMenuInfo.cdkey.generic.flags				= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-	setupMenuInfo.cdkey.generic.x					= 320;
-	setupMenuInfo.cdkey.generic.y					= y;
-	setupMenuInfo.cdkey.generic.id					= ID_CDKEY;
-	setupMenuInfo.cdkey.generic.callback			= UI_SetupMenu_Event; 
-	setupMenuInfo.cdkey.string						= "CD Key";
-	setupMenuInfo.cdkey.color						= color_red;
-	setupMenuInfo.cdkey.style						= UI_CENTER;
-
-	if( !trap_Cvar_VariableValue( "cl_paused" ) ) {
-#if 0
-		y += SETUP_MENU_VERTICAL_SPACING;
-		setupMenuInfo.load.generic.type					= MTYPE_PTEXT;
-		setupMenuInfo.load.generic.flags				= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-		setupMenuInfo.load.generic.x					= 320;
-		setupMenuInfo.load.generic.y					= y;
-		setupMenuInfo.load.generic.id					= ID_LOAD;
-		setupMenuInfo.load.generic.callback				= UI_SetupMenu_Event; 
-		setupMenuInfo.load.string						= "LOAD";
-		setupMenuInfo.load.color						= color_red;
-		setupMenuInfo.load.style						= UI_CENTER;
-
-		y += SETUP_MENU_VERTICAL_SPACING;
-		setupMenuInfo.save.generic.type					= MTYPE_PTEXT;
-		setupMenuInfo.save.generic.flags				= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-		setupMenuInfo.save.generic.x					= 320;
-		setupMenuInfo.save.generic.y					= y;
-		setupMenuInfo.save.generic.id					= ID_SAVE;
-		setupMenuInfo.save.generic.callback				= UI_SetupMenu_Event; 
-		setupMenuInfo.save.string						= "SAVE";
-		setupMenuInfo.save.color						= color_red;
-		setupMenuInfo.save.style						= UI_CENTER;
-#endif
-
-		y += SETUP_MENU_VERTICAL_SPACING;
-		setupMenuInfo.defaults.generic.type				= MTYPE_PTEXT;
-		setupMenuInfo.defaults.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-		setupMenuInfo.defaults.generic.x				= 320;
-		setupMenuInfo.defaults.generic.y				= y;
-		setupMenuInfo.defaults.generic.id				= ID_DEFAULTS;
-		setupMenuInfo.defaults.generic.callback			= UI_SetupMenu_Event; 
-		setupMenuInfo.defaults.string					= "DEFAULTS";
-		setupMenuInfo.defaults.color					= color_red;
-		setupMenuInfo.defaults.style					= UI_CENTER;
+	style = QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	if( trap_Cvar_VariableValue( "cl_paused" ) ) {
+		style |= QMF_GRAYED;
 	}
+
+	y += SETUP_MENU_VERTICAL_SPACING;
+	setupMenuInfo.load.generic.type					= MTYPE_PTEXT;
+	setupMenuInfo.load.generic.flags				= style;
+	setupMenuInfo.load.generic.x					= 320;
+	setupMenuInfo.load.generic.y					= y;
+	setupMenuInfo.load.generic.id					= ID_LOAD;
+	setupMenuInfo.load.generic.callback				= UI_SetupMenu_Event;
+	setupMenuInfo.load.string						= "LOAD/EXEC CONFIG";
+	setupMenuInfo.load.color						= color_red;
+	setupMenuInfo.load.style						= UI_CENTER;
+
+	y += SETUP_MENU_VERTICAL_SPACING;
+	setupMenuInfo.save.generic.type					= MTYPE_PTEXT;
+	setupMenuInfo.save.generic.flags				= style;
+	setupMenuInfo.save.generic.x					= 320;
+	setupMenuInfo.save.generic.y					= y;
+	setupMenuInfo.save.generic.id					= ID_SAVE;
+	setupMenuInfo.save.generic.callback				= UI_SetupMenu_Event;
+	setupMenuInfo.save.string						= "SAVE CONFIG";
+	setupMenuInfo.save.color						= color_red;
+	setupMenuInfo.save.style						= UI_CENTER;
+
+	y += SETUP_MENU_VERTICAL_SPACING;
+	setupMenuInfo.defaults.generic.type				= MTYPE_PTEXT;
+	setupMenuInfo.defaults.generic.flags			= style;
+	setupMenuInfo.defaults.generic.x				= 320;
+	setupMenuInfo.defaults.generic.y				= y;
+	setupMenuInfo.defaults.generic.id				= ID_DEFAULTS;
+	setupMenuInfo.defaults.generic.callback			= UI_SetupMenu_Event;
+	setupMenuInfo.defaults.string					= "DEFAULTS";
+	setupMenuInfo.defaults.color					= color_red;
+	setupMenuInfo.defaults.style					= UI_CENTER;
 
 	setupMenuInfo.back.generic.type					= MTYPE_BITMAP;
 	setupMenuInfo.back.generic.name					= ART_BACK0;
@@ -270,15 +303,13 @@ static void UI_SetupMenu_Init( void ) {
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.framel );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.framer );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupplayer );
+	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupmodel );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupcontrols );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupsystem );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.game );
-	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.cdkey );
-//	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.load );
-//	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.save );
-	if( !trap_Cvar_VariableValue( "cl_paused" ) ) {
-		Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.defaults );
-	}
+	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.defaults );
+	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.load );
+	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.save );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.back );
 }
 

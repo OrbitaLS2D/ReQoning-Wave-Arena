@@ -10,14 +10,23 @@ QA_SRC = \
 CG_SRC = \
  cg_main $(CGDIR)/cg_syscalls.asm \
  cg_consolecmds cg_draw cg_drawtools cg_effects cg_ents cg_event cg_info \
- cg_localents cg_marks cg_newdraw cg_players cg_playerstate cg_predict \
+ cg_localents cg_marks cg_players cg_playerstate cg_predict \
  cg_scoreboard cg_servercmds cg_snapshot cg_view cg_weapons cg_unlagged \
- ui_shared \
  bg_slidemove bg_pmove bg_lib bg_misc \
  q_math q_shared \
 
 UI_SRC = \
  ui_main $(UIDIR)/ui_syscalls.asm \
- ui_atoms ui_gameinfo ui_players ui_shared \
+ ui_addbots ui_atoms ui_cinematics ui_confirm ui_connect \
+ ui_controls2 ui_credits ui_demo2 ui_display ui_dynamicmenu ui_gameinfo \
+ ui_ingame ui_ingame_mapvote ui_loadconfig ui_menu ui_mfield ui_network \
+ ui_options ui_playermodel ui_players ui_playersettings ui_preferences \
+ ui_qmenu ui_removebots ui_serverinfo ui_servers2 ui_setup \
+ ui_sound ui_sparena ui_specifyserver ui_splevel ui_sppostgame ui_spskill \
+ ui_startserver_bot ui_startserver_botsel ui_startserver_common \
+ ui_startserver_custommaps ui_startserver_data ui_startserver_items \
+ ui_startserver_map ui_startserver_mapsel ui_startserver_script \
+ ui_startserver_server \
+ ui_team ui_teamorders ui_video \
  bg_misc bg_lib \
  q_math q_shared \

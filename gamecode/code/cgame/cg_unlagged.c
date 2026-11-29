@@ -23,16 +23,13 @@ void CG_PredictWeaponEffects( centity_t *cent ) {
 	if ( !cgs.g_unlagged ) {
 		return;
 	}
-	if ( !cg_delag.integer ) {
-		return;
-	}
 
 	VectorCopy( cg.predictedPlayerState.origin, muzzlePoint );
 	muzzlePoint[2] += cg.predictedPlayerState.viewheight;
 	AngleVectors( cg.predictedPlayerState.viewangles, forward, right, up );
 	VectorMA( muzzlePoint, 14, forward, muzzlePoint );
 
-	if ( ent->weapon == WP_RAILGUN && ( cg_delag.integer & 1 || cg_delag.integer & 16 ) ) {
+	if ( ent->weapon == WP_RAILGUN ) {
 		VectorMA( muzzlePoint, 8192, forward, endPoint );
 		CG_Trace( &trace, muzzlePoint, vec3_origin, vec3_origin, endPoint,
 			cg.predictedPlayerState.clientNum, MASK_SHOT );
@@ -46,14 +43,13 @@ void CG_PredictWeaponEffects( centity_t *cent ) {
 		return;
 	}
 
-	if ( ent->weapon == WP_SHOTGUN && ( cg_delag.integer & 1 || cg_delag.integer & 2 ) ) {
+	if ( ent->weapon == WP_SHOTGUN ) {
 		CG_ShotgunPattern( muzzlePoint, forward, cg.predictedPlayerState.commandTime,
 			cg.predictedPlayerState.clientNum );
 		return;
 	}
 
-	if ( ( ent->weapon == WP_MACHINEGUN || ent->weapon == WP_CHAINGUN ) &&
-		( cg_delag.integer & 1 || cg_delag.integer & 4 ) ) {
+	if ( ent->weapon == WP_MACHINEGUN || ent->weapon == WP_CHAINGUN ) {
 		VectorMA( muzzlePoint, 8192, forward, endPoint );
 		CG_Trace( &trace, muzzlePoint, vec3_origin, vec3_origin, endPoint,
 			cg.predictedPlayerState.clientNum, MASK_SHOT );

@@ -1,12 +1,45 @@
 // Copyright (C) 1999-2000 Id Software, Inc.
 //
+
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #ifndef __UI_LOCAL_H__
 #define __UI_LOCAL_H__
 
 #include "../game/q_shared.h"
 #include "../cgame/tr_types.h"
-//NOTE: include the ui_public.h from the new UI
-#include "../ui/ui_public.h" // bk001205 - yes, do have to use this
+//NOTE: ui_public.h (formerly in code/ui, the removed Team Arena UI) now lives in q3_ui
+#include "ui_public.h"
 //redefine to old API version
 #undef UI_API_VERSION
 #define UI_API_VERSION	4
@@ -14,6 +47,57 @@
 #include "../game/bg_public.h"
 
 typedef void (*voidfunc_f)(void);
+
+// RWA: qagame/cgame are built with MISSIONPACK, these q3_ui menus are not.
+// Mirror the Missionpack+ gametype numbers (bg_public.h) so the menus can
+// offer One Flag CTF, Overload and Harvester without pulling in the TA UI.
+#ifndef MISSIONPACK
+#define GT_1FCTF		(GT_CTF + 1)
+#define GT_OBELISK		(GT_CTF + 2)
+#define GT_HARVESTER	(GT_CTF + 3)
+#define RWA_GT_MAX		(GT_CTF + 4)
+#else
+#define RWA_GT_MAX		GT_MAX_GAME_TYPE
+#endif
+
+// RWA: gametypes that use capturelimit instead of fraglimit
+#define RWA_GT_CAPTURELIMITED(gt)	((gt) >= GT_CTF)
+
+// HypoThermia: UIE version string
+#define UIE_VERSION "v1.0" 
+
+// model screen position
+#define PLAYERMODEL_X 360
+#define PLAYERMODEL_Y  -40
+#define PLAYERMODEL_WIDTH 32*10
+#define PLAYERMODEL_HEIGHT 56*10
+#define PLAYERMODEL_TEXTHEIGHT  370
+
+// status bar text buffer
+#define MAX_STATUSBAR_TEXT 64
+#define STATUSBAR_FADETIME 1500
+
+// map lists
+#define MAX_MAPS_LIST 512
+
+
+// logo art, all are 128x32 but they view very well at 64x16
+// define NO_UIE_MINILOGO to remove 
+#define UIE_LOGO_POWERED "menu/uie_art/uie_powered"
+#define UIE_LOGO_ASSISTED "menu/uie_art/uie_assisted"
+#define UIE_LOGO_INCLUDE "menu/uie_art/uie_include"
+#define UIE_LOGO_IMPROVED "menu/uie_art/uie_improved"
+#define UIE_LOGO_USING "menu/uie_art/uie_using"
+#define UIE_LOGO_NAME "menu/uie_art/uie_name"
+
+#define UIE_LOGO_X 570
+#define UIE_LOGO_Y 400
+
+
+//
+// ui_main.c
+//
+
 
 #define EXTERN_UI_CVAR
 	#include "ui_cvar.h"
@@ -74,8 +158,13 @@ extern vmCvar_t	ui_server14;
 extern vmCvar_t	ui_server15;
 extern vmCvar_t	ui_server16;
 
-extern vmCvar_t	ui_cdkey;
-extern vmCvar_t	ui_cdkeychecked;
+
+extern vmCvar_t	uie_animsfx;
+extern vmCvar_t	uie_mapicons;
+extern vmCvar_t	uie_autoclosebotmenu;
+extern vmCvar_t	uie_ingame_dynamicmenu;
+
+qboolean UI_IsValidCvar(const char* cvar);
 
 
 //
@@ -89,7 +178,7 @@ extern vmCvar_t	ui_cdkeychecked;
 #define	MAX_EDIT_LINE			256
 
 #define MAX_MENUDEPTH			8
-#define MAX_MENUITEMS			64
+#define MAX_MENUITEMS			96
 
 #define MTYPE_NULL				0
 #define MTYPE_SLIDER			1	
@@ -129,6 +218,10 @@ extern vmCvar_t	ui_cdkeychecked;
 #define QM_GOTFOCUS				1
 #define QM_LOSTFOCUS			2
 #define QM_ACTIVATED			3
+
+// control event handler
+typedef void (*callbackFunc)(void* self, int event);
+
 
 typedef struct _tag_menuframework
 {
@@ -279,9 +372,13 @@ extern vec4_t		color_dim;
 extern vec4_t		name_color;
 extern vec4_t		list_color;
 extern vec4_t		listbar_color;
-extern vec4_t		text_color_disabled; 
+extern vec4_t		pulse_color;
+extern vec4_t		text_color_disabled;
 extern vec4_t		text_color_normal;
 extern vec4_t		text_color_highlight;
+
+extern void PText_Init( menutext_s *b );
+extern void	ScrollList_Init( menulist_s *l );
 
 extern char	*ui_medalNames[];
 extern char	*ui_medalPicNames[];
@@ -304,14 +401,6 @@ extern void			MenuField_Draw( menufield_s *f );
 extern sfxHandle_t	MenuField_Key( menufield_s* m, int* key );
 
 //
-// ui_menu.c
-//
-extern void MainMenu_Cache( void );
-extern void UI_MainMenu(void);
-extern void UI_RegisterCvars( void );
-extern void UI_UpdateCvars( void );
-
-//
 // ui_credits.c
 //
 extern void UI_CreditMenu( void );
@@ -319,8 +408,11 @@ extern void UI_CreditMenu( void );
 //
 // ui_ingame.c
 //
+extern int UI_CurrentPlayerTeam( void );
 extern void InGame_Cache( void );
 extern void UI_InGameMenu(void);
+extern void UI_DynamicMenuCache(void);
+extern void UI_BotCommandMenu_f( void );
 
 //
 // ui_confirm.c
@@ -369,19 +461,13 @@ extern void UI_CinematicsMenu_Cache( void );
 //
 // ui_mods.c
 //
-extern void UI_ModsMenu( void );
-extern void UI_ModsMenu_Cache( void );
-
-//
-// ui_cdkey.c
-//
-extern void UI_CDKeyMenu( void );
-extern void UI_CDKeyMenu_Cache( void );
-extern void UI_CDKeyMenu_f( void );
+// RWA: ui_mods.c is not built; no Mods menu
 
 //
 // ui_playermodel.c
 //
+#define LOW_MEMORY			(5 * 1024 * 1024)
+
 extern void UI_PlayerModelMenu( void );
 extern void PlayerModel_Cache( void );
 
@@ -398,12 +484,6 @@ extern void UI_PreferencesMenu( void );
 extern void Preferences_Cache( void );
 
 //
-// ui_specifyleague.c
-//
-extern void UI_SpecifyLeagueMenu( void );
-extern void SpecifyLeague_Cache( void );
-
-//
 // ui_specifyserver.c
 //
 extern void UI_SpecifyServerMenu( void );
@@ -418,13 +498,20 @@ extern void UI_ArenaServersMenu( void );
 extern void ArenaServers_Cache( void );
 
 //
-// ui_startserver.c
+// ui_startserver.c group of files
 //
 extern void UI_StartServerMenu( qboolean multiplayer );
 extern void StartServer_Cache( void );
 extern void ServerOptions_Cache( void );
-extern void UI_BotSelectMenu( char *bot );
-extern void UI_BotSelectMenu_Cache( void );
+extern void UI_BotSelect( char *bot );
+extern void UI_BotSelect_Cache( void );
+extern int Clamp_Random(int range);
+extern void UI_ServerPlayerIcon( const char *modelAndSkin, char *iconName, int iconNameMaxSize );
+extern void UIE_InGame_EnabledItems(void);
+extern void UIE_StartServer_RegisterDisableCvars(qboolean init);
+extern const char* UIE_DefaultIconFromGameType(int gametype);
+
+
 
 //
 // ui_serverinfo.c
@@ -483,6 +570,8 @@ typedef struct {
 	qhandle_t		flashModel;
 	vec3_t			flashDlightColor;
 	int				muzzleFlashTime;
+	int				humTimer;
+	int				delayFireTimer;
 
 	// currently in use drawing parms
 	vec3_t			viewAngles;
@@ -510,12 +599,130 @@ typedef struct {
 	int				barrelTime;
 
 	int				realWeapon;
+
+	int 			oldFrame;
 } playerInfo_t;
 
-void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time );
-void UI_PlayerInfo_SetModel( playerInfo_t *pi, const char *model );
-void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t viewAngles, vec3_t moveAngles, weapon_t weaponNum, qboolean chat );
-qboolean UI_RegisterClientModelname( playerInfo_t *pi, const char *modelSkinName );
+
+#define ANIM_IDLE		1
+#define ANIM_RUN		2
+#define ANIM_WALK		3
+#define ANIM_BACK		4
+#define ANIM_JUMP		5
+#define ANIM_CROUCH		6
+#define ANIM_STEPLEFT	7
+#define ANIM_STEPRIGHT	8
+#define ANIM_TURNLEFT	9
+#define ANIM_TURNRIGHT	10
+#define ANIM_LOOKUP		11
+#define ANIM_LOOKDOWN	12
+#define ANIM_WEAPON1	13
+#define ANIM_WEAPON2	14
+#define ANIM_WEAPON3	15
+#define ANIM_WEAPON4	16
+#define ANIM_WEAPON5	17
+#define ANIM_WEAPON6	18
+#define ANIM_WEAPON7	19
+#define ANIM_WEAPON8	20
+#define ANIM_WEAPON9	21
+#define ANIM_WEAPON10	22
+#define ANIM_ATTACK		23
+#define ANIM_GESTURE	24
+#define ANIM_DIE		25
+#define ANIM_DIE2		26
+#define ANIM_DIE3		27
+#define ANIM_SWIM		28
+
+// ANIM_CHAT should always be the last animation value
+#define ANIM_CHAT		29
+
+#define ANIM_MAX (ANIM_CHAT + 1)
+
+#define MAX_RECENT_ANIMS 10
+#define MODELNAME_BUFFER MAX_QPATH
+
+
+
+typedef struct {
+	menubitmap_s stop;
+	menubitmap_s pause;
+	menubitmap_s left;
+	menubitmap_s right;
+
+	float yaw;
+	int rotate;
+	qboolean paused;
+
+	qboolean useSpin;
+} modelRotate_t;
+
+
+
+typedef struct {
+	playerInfo_t player;
+	char modelskin[MODELNAME_BUFFER];
+	char headskin[MODELNAME_BUFFER];	// head model for 1.27
+	char team_modelskin[MODELNAME_BUFFER];	// team model
+	char team_headskin[MODELNAME_BUFFER];	// team head for 1.27
+	menubitmap_s bitmap;
+
+	modelRotate_t spin;
+
+	int anim;
+	int playerLegs;
+	int playerTorso;
+	int playerWeapon;
+	qboolean playerChat;
+	vec3_t viewangles;
+	vec3_t moveangles;
+
+	int cursorx;
+	int cursory;
+	int NextIdleAnimTime;
+	qboolean bDoingIdleAnim;
+	int recent_anims[MAX_RECENT_ANIMS];
+	int recent_anims_index;
+	int current_weapon;
+	int shotsRemaining;
+	int nextFireTime;
+
+	qboolean bUnknownModel;
+	qboolean bUnknownHeadModel;
+	qboolean bNoIdleAnim;
+	qboolean bNoAutoUpdate;
+	qboolean bForceUpdate;
+	qboolean allowCursorFire;
+} modelAnim_t;
+
+
+// these enums are used in several places
+// and match the items on drawmodel_list[]
+enum {
+	DRAWMODEL_DM,
+	DRAWMODEL_TEAM
+};
+
+
+typedef void (*callbackOwnerDraw)(void* self);
+
+// finally: function declarations
+//extern void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time );
+//extern void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t viewAngles, vec3_t moveAngles, weapon_t weaponNum, qboolean chat );
+
+extern void UIE_PlayerInfo_ChangeTimedAnimation( modelAnim_t* m, int anim);
+extern void UIE_PlayerInfo_ChangeAnimation( modelAnim_t* m, int anim);
+extern void UIE_PlayerInfo_InitModel(modelAnim_t* m);
+extern void UIE_PlayerInfo_AnimateModel( modelAnim_t* m);
+
+extern const char* UIE_ModelName( const char* modelname );
+extern const char* UIE_ModelSkin( const char* modelname );
+
+extern void UIE_PlayerInfo_DrawTeamModel( modelAnim_t* m, qboolean teamModel );
+extern qboolean UIE_PlayerInfo_IsTeamModel( void );
+
+// spin/rotate controls
+extern void PlayerInfo_ModelSpinEvent( modelRotate_t* rm, int id);
+extern void UIE_PlayerInfo_InitRotateModel(menuframework_s* mf, modelRotate_t* rm, callbackFunc event_handler, int x, int y);
 
 //
 // ui_atoms.c
@@ -566,7 +773,7 @@ extern void			UI_Refresh( int realtime );
 extern qboolean		UI_ConsoleCommand( int realTime );
 extern float		UI_ClampCvar( float min, float max, float value );
 extern void			UI_DrawNamedPic( float x, float y, float width, float height, const char *picname );
-extern void			UI_DrawHandlePic( float x, float y, float w, float h, qhandle_t hShader ); 
+extern void			UI_DrawHandlePic( float x, float y, float w, float h, qhandle_t hShader );
 extern void			UI_FillRect( float x, float y, float width, float height, const float *color );
 extern void			UI_DrawRect( float x, float y, float width, float height, const float *color );
 extern void			UI_UpdateScreen( void );
@@ -597,10 +804,34 @@ extern uiStatic_t	uis;
 //
 // ui_spLevel.c
 //
-void UI_SPLevelMenu_Cache( void );
-void UI_SPLevelMenu( void );
-void UI_SPLevelMenu_f( void );
-void UI_SPLevelMenu_ReInit( void );
+#define ID_AWARD1			1000
+#define ID_AWARD2			1001
+#define ID_AWARD3			1002
+#define ID_AWARD4			1003
+#define ID_AWARD5			1004
+#define ID_AWARD6			1005
+
+typedef struct {
+	menubitmap_s	item[6];
+	int				levels[6];
+	sfxHandle_t		sounds[6];
+
+	qboolean bCentre;
+	int iconOffset;
+	int iconRaise;
+	int iconCentralGap;
+} awardInfo_t;
+
+
+extern void UIE_AwardIcons_Cache(awardInfo_t* a);
+extern void UIE_AwardIcons_InitControls(menuframework_s* m, awardInfo_t* a, callbackFunc callback);
+extern void UIE_AwardIcons_PlaySound(awardInfo_t* a, menucommon_s* ptr);
+extern void UIE_AwardIcons_DrawValues(awardInfo_t* a);
+
+extern void UI_SPLevelMenu_Cache( void );
+extern void UI_SPLevelMenu( void );
+extern void UI_SPLevelMenu_f( void );
+extern void UI_SPLevelMenu_ReInit( void );
 
 //
 // ui_spArena.c
@@ -681,6 +912,7 @@ void			trap_LAN_ClearPing( int n );
 void			trap_LAN_GetPing( int n, char *buf, int buflen, int *pingtime );
 void			trap_LAN_GetPingInfo( int n, char *buf, int buflen );
 int				trap_MemoryRemaining( void );
+// RWA: CD key traps are unused; kept so the syscall table/numbering stays intact
 void			trap_GetCDKey( char *buf, int buflen );
 void			trap_SetCDKey( char *buf );
 
@@ -697,8 +929,14 @@ void UI_AddBotsMenu( void );
 //
 // ui_removebots.c
 //
+enum {
+	RBM_KICKBOT,
+	RBM_CALLVOTEKICK,
+	RBM_CALLVOTELEADER
+};
+
 void UI_RemoveBots_Cache( void );
-void UI_RemoveBotsMenu( void );
+void UI_RemoveBotsMenu( int menutype );
 
 //
 // ui_teamorders.c
@@ -710,14 +948,13 @@ extern void UI_TeamOrdersMenu_Cache( void );
 //
 // ui_loadconfig.c
 //
+typedef qboolean (*configCallback)(const char* filename);
+
+void LoadConfig_SetStatusText(const char* text);
 void UI_LoadConfig_Cache( void );
 void UI_LoadConfigMenu( void );
-
-//
-// ui_saveconfig.c
-//
-void UI_SaveConfigMenu_Cache( void );
 void UI_SaveConfigMenu( void );
+void UI_ConfigMenu(const char* title, qboolean load, configCallback handler);
 
 //
 // ui_display.c
@@ -736,6 +973,20 @@ void UI_SoundOptionsMenu( void );
 //
 void UI_NetworkOptionsMenu_Cache( void );
 void UI_NetworkOptionsMenu( void );
+
+
+
+//
+// ui_menu.c
+//
+
+extern vec4_t		color_translucent;
+
+
+extern void MainMenu_Cache( void );
+extern void UI_MainMenu(void);
+extern void UI_RegisterCvars( void );
+extern void UI_UpdateCvars( void );
 
 //
 // ui_gameinfo.c
@@ -758,6 +1009,7 @@ int UI_GetNumSPTiers( void );
 
 char *UI_GetBotInfoByNumber( int num );
 char *UI_GetBotInfoByName( const char *name );
+int UI_GetBotNumByName( const char *name );
 int UI_GetNumBots( void );
 
 void UI_GetBestScore( int level, int *score, int *skill );
@@ -775,33 +1027,21 @@ void UI_SPUnlockMedals_f( void );
 
 void UI_InitGameinfo( void );
 
-//GRank
+//
+// ui_sppostgame.c
+//
+void UI_SPKickDupe_f( void );
+
 
 //
-// ui_rankings.c
+// ui_ingame_mapvote.c
 //
-void Rankings_DrawText( void* self );
-void Rankings_DrawName( void* self );
-void Rankings_DrawPassword( void* self );
-void Rankings_Cache( void );
-void UI_RankingsMenu( void );
 
-//
-// ui_login.c
-//
-void Login_Cache( void );
-void UI_LoginMenu( void );
+typedef qboolean (*callbackMapList)(const char*);
 
-//
-// ui_signup.c
-//
-void Signup_Cache( void );
-void UI_SignupMenu( void );
+void UI_MapCallVote( void );
+int GametypeBits( char *string );
+int UI_BuildMapListByType(int* list, int listmax, int gametype, callbackMapList);
 
-//
-// ui_rankstatus.c
-//
-void RankStatus_Cache( void );
-void UI_RankStatusMenu( void );
 
 #endif

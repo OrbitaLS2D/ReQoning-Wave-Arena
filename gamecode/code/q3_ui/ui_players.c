@@ -2,6 +2,38 @@
 //
 // ui_players.c
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 
@@ -20,9 +52,258 @@
 #define SPIN_SPEED				0.9f
 #define COAST_TIME				1000
 
+#define DEFAULT_MODEL	"sarge"
+#define IDLE_ANIM_STARTTIME 	8000
 
+#define ANIM_SLOWDOWN 			1.7
+
+#define LIGHTNING_SFX_DURATION	964
+
+
+#define MODELSPIN_STOP "menu/uie_art/rotate_stop"
+#define MODELSPIN_STOP1 "menu/uie_art/rotate_stop1"
+#define MODELSPIN_PAUSE "menu/uie_art/rotate_pause"
+#define MODELSPIN_PAUSE1 "menu/uie_art/rotate_pause1"
+#define MODELSPIN_LEFT "menu/uie_art/rotate_left"
+#define MODELSPIN_LEFT1 "menu/uie_art/rotate_left1"
+#define MODELSPIN_RIGHT "menu/uie_art/rotate_right"
+#define MODELSPIN_RIGHT1 "menu/uie_art/rotate_right1"
+
+
+#define ID_MODELSPIN_STOP   1
+#define ID_MODELSPIN_LEFT   2
+#define ID_MODELSPIN_RIGHT	3
+#define ID_MODELSPIN_PAUSE	4
+
+
+
+
+// copied from cg_local.h
+typedef enum {
+	FOOTSTEP_NORMAL,
+	FOOTSTEP_BOOT,
+	FOOTSTEP_FLESH,
+	FOOTSTEP_MECH,
+	FOOTSTEP_ENERGY,
+	FOOTSTEP_METAL,
+	FOOTSTEP_SPLASH,
+
+	FOOTSTEP_TOTAL
+} footstep_t;
+
+
+typedef struct {
+	sfxHandle_t		gesture;
+	sfxHandle_t		footstep;
+	sfxHandle_t		jump;
+	sfxHandle_t		land;
+	sfxHandle_t 	death1;
+	sfxHandle_t 	death2;
+	sfxHandle_t 	death3;
+    sfxHandle_t		drop;
+
+	footstep_t footsteps;
+	sfxHandle_t step[4];
+} sfxModel_t;
+
+
+
+typedef struct {
+	sfxHandle_t	flash[MAX_WEAPONS][4];
+	sfxHandle_t	firing[MAX_WEAPONS];
+} sfxWeapon_t;
+
+
+static qboolean		weaponSfxInit = qfalse;
+static sfxWeapon_t	sfxWeapon;
+static sfxModel_t	sfxModel;
 static int			dp_realtime;
 static float		jumpHeight;
+static int			forceNextAnim;
+
+// set team model drawing here so all modelAnim_t
+// structs use the same value
+static qboolean drawTeamModel = qfalse;
+
+// Detection for model code crashing the UI (VM builds)
+// never expected to be true in a public release,
+// but might allow the UI to run if bugs have been
+// introduced into the model code
+static qboolean		crashProtected;
+static qboolean		startupCrashDetect = qtrue;
+static int 			crashAnimCount = 3;
+
+char* ui_footstepName[] = {
+	"step",
+	"boot",
+	"flesh",
+	"mech",
+	"energy",
+	"clank",
+	"splash"
+};
+
+
+static int PlayerInfo_WeaponCycleTime( playerInfo_t* m);
+
+
+
+/*
+=================
+PlayerInfo_CacheWeaponSfx
+=================
+*/
+static void PlayerInfo_CacheWeaponSfx( void )
+{
+	memset(&sfxWeapon, 0, sizeof(sfxWeapon));
+
+	sfxWeapon.flash[WP_GAUNTLET][0] = trap_S_RegisterSound( "sound/weapons/melee/fstatck.wav", qfalse );
+	sfxWeapon.flash[WP_MACHINEGUN][0] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf1b.wav", qfalse );
+	sfxWeapon.flash[WP_MACHINEGUN][1] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf2b.wav", qfalse );
+	sfxWeapon.flash[WP_MACHINEGUN][2] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf3b.wav", qfalse );
+	sfxWeapon.flash[WP_MACHINEGUN][3] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf4b.wav", qfalse );
+	sfxWeapon.flash[WP_SHOTGUN][0] = trap_S_RegisterSound( "sound/weapons/shotgun/sshotf1b.wav", qfalse );
+	sfxWeapon.flash[WP_GRENADE_LAUNCHER][0] = trap_S_RegisterSound( "sound/weapons/grenade/grenlf1a.wav", qfalse );
+	sfxWeapon.flash[WP_ROCKET_LAUNCHER][0] = trap_S_RegisterSound( "sound/weapons/rocket/rocklf1a.wav", qfalse );
+	sfxWeapon.flash[WP_LIGHTNING][0] = trap_S_RegisterSound( "sound/weapons/lightning/lg_fire.wav", qfalse );
+	sfxWeapon.flash[WP_RAILGUN][0] = trap_S_RegisterSound( "sound/weapons/railgun/railgf1a.wav", qfalse );
+	sfxWeapon.flash[WP_PLASMAGUN][0] = trap_S_RegisterSound( "sound/weapons/plasma/hyprbf1a.wav", qfalse );
+	sfxWeapon.flash[WP_BFG][0] = trap_S_RegisterSound( "sound/weapons/bfg/bfg_fire.wav", qfalse );
+	sfxWeapon.flash[WP_GRAPPLING_HOOK][0] = trap_S_RegisterSound( "sound/weapons/melee/fstrun.wav", qfalse );
+
+	sfxWeapon.firing[WP_LIGHTNING] = trap_S_RegisterSound( "sound/weapons/lightning/lg_hum.wav", qfalse );
+	sfxWeapon.firing[WP_GAUNTLET] = trap_S_RegisterSound( "sound/weapons/melee/fstrun.wav", qfalse );
+	sfxWeapon.firing[WP_GRAPPLING_HOOK] = trap_S_RegisterSound( "sound/weapons/melee/fstrun.wav", qfalse );
+
+	weaponSfxInit = qtrue;
+}
+
+
+/*
+===============
+PlayerInfo_FireWeaponSound
+===============
+*/
+static void PlayerInfo_FireWeaponSound(playerInfo_t* pi)
+{
+	int index;
+	int weapon;
+
+	weapon = pi->weapon;
+	pi->muzzleFlashTime = dp_realtime + UI_TIMER_MUZZLE_FLASH;
+	if (weapon == WP_GAUNTLET)
+		pi->muzzleFlashTime += UI_TIMER_MUZZLE_FLASH * 2;
+
+	// allows muzzle flash to start, before returning	
+	if (!uie_animsfx.integer)
+		return;
+
+	if (weapon == WP_LIGHTNING) {
+		if (pi->humTimer > 0)
+			return;
+
+		pi->humTimer = 1;	// force start on next display	
+	}
+
+	index = 0;
+	if (weapon == WP_MACHINEGUN) {
+		index = rand() & 3;
+	}
+	trap_S_StartLocalSound( sfxWeapon.flash[weapon][index], CHAN_WEAPON );
+}
+
+
+
+
+/*
+===============
+PlayerInfo_PlayModelSound
+===============
+*/
+static void PlayerInfo_PlayModelSound(int torsoAnim, int legsAnim)
+{
+	sfxHandle_t sfx;
+	int channel;
+
+	if (!uie_animsfx.integer)
+		return;
+
+	sfx = 0;
+	channel = CHAN_VOICE;
+	switch (torsoAnim) {
+	case TORSO_GESTURE:
+		sfx = sfxModel.gesture;
+		break;
+	case BOTH_DEATH1:
+		sfx = sfxModel.death1;
+		break;
+	case BOTH_DEATH2:
+		sfx = sfxModel.death2;
+		break;
+	case BOTH_DEATH3:
+		sfx = sfxModel.death3;
+		break;
+	case TORSO_DROP:
+		sfx = sfxModel.drop;
+		channel = CHAN_BODY;
+		break;
+	}
+
+	if (sfx)
+		trap_S_StartLocalSound( sfx, channel);
+
+	sfx = 0;
+	switch (legsAnim) {
+	case LEGS_JUMP:
+		sfx = sfxModel.jump;
+		break;
+	case LEGS_LAND:
+		sfx = sfxModel.land;
+		break;	
+	}
+
+	if (sfx)
+		trap_S_StartLocalSound( sfx, CHAN_BODY);
+}
+
+
+/*
+===============
+PlayerInfo_PlayModelFootstep
+===============
+*/
+static void PlayerInfo_PlayModelFootstep(playerInfo_t* pi)
+{
+	lerpFrame_t* lf;
+	animation_t* anim;
+	int f, old, mid, animNum;
+
+	if (!uie_animsfx.integer)
+		return;
+
+	old = pi->oldFrame;
+	lf = &pi->legs;
+	anim = lf->animation;
+	f = ( lf->frameTime - lf->animationTime ) / anim->frameLerp;
+
+	if ( f >= anim->numFrames ) {
+		f -= anim->numFrames;
+		if ( anim->loopFrames ) {
+			f %= anim->loopFrames;
+			f += anim->numFrames - anim->loopFrames;
+		}
+	}
+	pi->oldFrame = f;
+
+	animNum = lf->animationNumber & ~ANIM_TOGGLEBIT;
+	if (animNum != LEGS_RUN && animNum != LEGS_BACK)
+		return; 
+
+	mid = anim->numFrames/2;
+	if ((old <= mid && f > mid) || (old > f && f >= 0) )
+		trap_S_StartLocalSound( sfxModel.step[rand() & 3], CHAN_BODY );
+}
+
 
 
 /*
@@ -79,47 +360,47 @@ tryagain:
 
 	switch( weaponNum ) {
 	case WP_GAUNTLET:
-		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1 );
+		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1.0f );
 		break;
 
 	case WP_MACHINEGUN:
-		MAKERGB( pi->flashDlightColor, 1, 1, 0 );
+		MAKERGB( pi->flashDlightColor, 1.0f, 1.0f, 0.0f );
 		break;
 
 	case WP_SHOTGUN:
-		MAKERGB( pi->flashDlightColor, 1, 1, 0 );
+		MAKERGB( pi->flashDlightColor, 1.0f, 1.0f, 0.0f );
 		break;
 
 	case WP_GRENADE_LAUNCHER:
-		MAKERGB( pi->flashDlightColor, 1, 0.7f, 0.5f );
+		MAKERGB( pi->flashDlightColor, 1.0f, 0.7f, 0.5f );
 		break;
 
 	case WP_ROCKET_LAUNCHER:
-		MAKERGB( pi->flashDlightColor, 1, 0.75f, 0 );
+		MAKERGB( pi->flashDlightColor, 1.0f, 0.75f, 0.0f );
 		break;
 
 	case WP_LIGHTNING:
-		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1 );
+		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1.0f );
 		break;
 
 	case WP_RAILGUN:
-		MAKERGB( pi->flashDlightColor, 1, 0.5f, 0 );
+		MAKERGB( pi->flashDlightColor, 1.0f, 0.5f, 0.0f );
 		break;
 
 	case WP_PLASMAGUN:
-		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1 );
+		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1.0f );
 		break;
 
 	case WP_BFG:
-		MAKERGB( pi->flashDlightColor, 1, 0.7f, 1 );
+		MAKERGB( pi->flashDlightColor, 1.0f, 0.7f, 1.0f );
 		break;
 
 	case WP_GRAPPLING_HOOK:
-		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1 );
+		MAKERGB( pi->flashDlightColor, 0.6f, 0.6f, 1.0f );
 		break;
 
 	default:
-		MAKERGB( pi->flashDlightColor, 1, 1, 1 );
+		MAKERGB( pi->flashDlightColor, 1.0f, 1.0f, 1.0f );
 		break;
 	}
 }
@@ -256,6 +537,7 @@ static void UI_LegsSequencing( playerInfo_t *pi ) {
 	}
 
 	if ( currentAnim == LEGS_LAND ) {
+		PlayerInfo_PlayModelSound(-1, LEGS_LAND);
 		UI_SetLegsAnim( pi, LEGS_IDLE );
 		return;
 	}
@@ -550,11 +832,15 @@ static float UI_MovedirAdjustment( playerInfo_t *pi ) {
 UI_PlayerAngles
 ===============
 */
-static void UI_PlayerAngles( playerInfo_t *pi, vec3_t legs[3], vec3_t torso[3], vec3_t head[3] ) {
+static void UI_PlayerAngles( modelAnim_t* m, vec3_t legs[3], vec3_t torso[3], vec3_t head[3] ) {
 	vec3_t		legsAngles, torsoAngles, headAngles;
 	float		dest;
 	float		adjust;
+	float		delta;
+	playerInfo_t *pi;
+	modelRotate_t* mr;
 
+	pi = &m->player;
 	VectorCopy( pi->viewAngles, headAngles );
 	headAngles[YAW] = AngleMod( headAngles[YAW] );
 	VectorClear( legsAngles );
@@ -563,7 +849,7 @@ static void UI_PlayerAngles( playerInfo_t *pi, vec3_t legs[3], vec3_t torso[3], 
 	// --------- yaw -------------
 
 	// allow yaw to drift a bit
-	if ( ( pi->legsAnim & ~ANIM_TOGGLEBIT ) != LEGS_IDLE 
+	if ( ( pi->legsAnim & ~ANIM_TOGGLEBIT ) != LEGS_IDLE
 		|| ( pi->torsoAnim & ~ANIM_TOGGLEBIT ) != TORSO_STAND  ) {
 		// if not standing still, always point all in the same direction
 		pi->torso.yawing = qtrue;	// always center
@@ -578,8 +864,8 @@ static void UI_PlayerAngles( playerInfo_t *pi, vec3_t legs[3], vec3_t torso[3], 
 
 
 	// torso
-	UI_SwingAngles( torsoAngles[YAW], 25, 90, SWINGSPEED, &pi->torso.yawAngle, &pi->torso.yawing );
-	UI_SwingAngles( legsAngles[YAW], 40, 90, SWINGSPEED, &pi->legs.yawAngle, &pi->legs.yawing );
+	UI_SwingAngles( torsoAngles[YAW], 25.0f, 90.0f, SWINGSPEED, &pi->torso.yawAngle, &pi->torso.yawing );
+	UI_SwingAngles( legsAngles[YAW], 40.0f, 90.0f, SWINGSPEED, &pi->legs.yawAngle, &pi->legs.yawing );
 
 	torsoAngles[YAW] = pi->torso.yawAngle;
 	legsAngles[YAW] = pi->legs.yawAngle;
@@ -598,6 +884,31 @@ static void UI_PlayerAngles( playerInfo_t *pi, vec3_t legs[3], vec3_t torso[3], 
 	// pull the angles back out of the hierarchial chain
 	AnglesSubtract( headAngles, torsoAngles, headAngles );
 	AnglesSubtract( torsoAngles, legsAngles, torsoAngles );
+
+	// ------------- model rotation ----------------
+
+	// Insert model rotation into legs only
+	// Torso and head are relative to the legs
+	// Do this here, before animation makes model "step" to rotate 
+	mr = &m->spin;
+	if (mr->useSpin) {
+		delta = 0.0;
+		if (!mr->paused) {
+			// roate at 90 degrees every 4 seconds
+			// or multiples of
+			delta = (float)(mr->rotate * uis.frametime) * 0.0225;
+
+			mr->yaw += delta;
+			if (mr->yaw > 360.0)
+				mr->yaw -= 360.0;
+
+			if (mr->yaw < -360.0)
+				mr->yaw += 360.0;
+
+		}
+		legsAngles[YAW] += mr->yaw;
+	}
+
 	AnglesToAxis( legsAngles, legs );
 	AnglesToAxis( torsoAngles, torso );
 	AnglesToAxis( headAngles, head );
@@ -665,7 +976,7 @@ float	UI_MachinegunSpinAngle( playerInfo_t *pi ) {
 UI_DrawPlayer
 ===============
 */
-void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time ) {
+static void UI_DrawPlayer( float x, float y, float w, float h, modelAnim_t *m, int time ) {
 	refdef_t		refdef;
 	refEntity_t		legs;
 	refEntity_t		torso;
@@ -679,7 +990,9 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	vec3_t			maxs = {16, 16, 32};
 	float			len;
 	float			xx;
+	playerInfo_t	*pi;
 
+	pi = &m->player;	
 	if ( !pi->legsModel || !pi->torsoModel || !pi->headModel || !pi->animations[0].numFrames ) {
 		return;
 	}
@@ -692,7 +1005,8 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 		pi->pendingWeapon = WP_PENDING;
 		pi->weaponTimer = 0;
 		if( pi->currentWeapon != pi->weapon ) {
-			trap_S_StartLocalSound( weaponChangeSound, CHAN_LOCAL );
+			if (uie_animsfx.integer)
+				trap_S_StartLocalSound( trap_S_RegisterSound( "sound/weapons/change.wav", qfalse ), CHAN_WEAPON );
 		}
 	}
 
@@ -732,7 +1046,7 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	trap_R_ClearScene();
 
 	// get the rotation information
-	UI_PlayerAngles( pi, legs.axis, torso.axis, head.axis );
+	UI_PlayerAngles( m, legs.axis, torso.axis, head.axis );
 	
 	// get the animation state (after rotation, to allow feet shuffle)
 	UI_PlayerAnimation( pi, &legs.oldframe, &legs.frame, &legs.backlerp,
@@ -885,20 +1199,29 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 UI_RegisterClientSkin
 ==========================
 */
-static qboolean UI_RegisterClientSkin( playerInfo_t *pi, const char *modelName, const char *skinName ) {
+static qboolean UI_RegisterClientSkin( playerInfo_t *pi, const char *modelName, const char *skinName , qboolean head)
+{
 	char		filename[MAX_QPATH];
 
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/lower_%s.skin", modelName, skinName );
-	pi->legsSkin = trap_R_RegisterSkin( filename );
+	if (head)
+	{
+		Com_sprintf( filename, sizeof( filename ), "models/players/%s/head_%s.skin", modelName, skinName );
+		pi->headSkin = trap_R_RegisterSkin( filename );
 
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/upper_%s.skin", modelName, skinName );
-	pi->torsoSkin = trap_R_RegisterSkin( filename );
+		if (!pi->headSkin)
+			return qfalse;
+	}
+	else
+	{
+		Com_sprintf( filename, sizeof( filename ), "models/players/%s/lower_%s.skin", modelName, skinName );
+		pi->legsSkin = trap_R_RegisterSkin( filename );
 
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/head_%s.skin", modelName, skinName );
-	pi->headSkin = trap_R_RegisterSkin( filename );
+		Com_sprintf( filename, sizeof( filename ), "models/players/%s/upper_%s.skin", modelName, skinName );
+		pi->torsoSkin = trap_R_RegisterSkin( filename );
 
-	if ( !pi->legsSkin || !pi->torsoSkin || !pi->headSkin ) {
-		return qfalse;
+		if ( !pi->legsSkin || !pi->torsoSkin) {
+			return qfalse;
+		}
 	}
 
 	return qtrue;
@@ -942,6 +1265,7 @@ static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animat
 	// parse the text
 	text_p = text;
 	skip = 0;	// quite the compiler warning
+	sfxModel.footsteps = FOOTSTEP_NORMAL;
 
 	// read optional parameters
 	while ( 1 ) {
@@ -954,6 +1278,19 @@ static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animat
 			token = COM_Parse( &text_p );
 			if ( !token[0] ) {
 				break;
+			}
+			if ( !Q_stricmp( token, "default" ) || !Q_stricmp( token, "normal" ) ) {
+				sfxModel.footsteps = FOOTSTEP_NORMAL;
+			} else if ( !Q_stricmp( token, "boot" ) ) {
+				sfxModel.footsteps = FOOTSTEP_BOOT;
+			} else if ( !Q_stricmp( token, "flesh" ) ) {
+				sfxModel.footsteps = FOOTSTEP_FLESH;
+			} else if ( !Q_stricmp( token, "mech" ) ) {
+				sfxModel.footsteps = FOOTSTEP_MECH;
+			} else if ( !Q_stricmp( token, "energy" ) ) {
+				sfxModel.footsteps = FOOTSTEP_ENERGY;
+			} else {
+				Com_Printf( "Bad footsteps parm in %s: %s\n", filename, token );
 			}
 			continue;
 		} else if ( !Q_stricmp( token, "headoffset" ) ) {
@@ -1045,64 +1382,127 @@ static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animat
 UI_RegisterClientModelname
 ==========================
 */
-qboolean UI_RegisterClientModelname( playerInfo_t *pi, const char *modelSkinName ) {
-	char		modelName[MAX_QPATH];
-	char		skinName[MAX_QPATH];
+qboolean UI_RegisterClientModelname( modelAnim_t* m)
+{
+	playerInfo_t *pi;
+
+	// separated skin and model names
+	char		bodyName[MAX_QPATH];
+	char		headName[MAX_QPATH];
+	char		skinBodyName[MAX_QPATH];
+	char		skinHeadName[MAX_QPATH];
+
 	char		filename[MAX_QPATH];
 	char		*slash;
+
+	// combined model and skin name, before splitting
+	char		*modelSkinName, *modelHeadName;
+
+	pi = &m->player;
 
 	pi->torsoModel = 0;
 	pi->headModel = 0;
 
-	if ( !modelSkinName[0] ) {
+	// define which model we're working with
+	if (UIE_PlayerInfo_IsTeamModel())
+	{
+		modelSkinName = m->team_modelskin;
+		modelHeadName = m->team_headskin;
+	}
+	else
+	{
+		modelSkinName = m->modelskin;
+		modelHeadName = m->headskin;
+	}
+
+	// validate
+	m->bUnknownModel = qfalse;
+	m->bUnknownHeadModel = qfalse;
+	if ( !modelSkinName[0])
+	{
+		m->bUnknownModel = qtrue;
 		return qfalse;
 	}
 
-	Q_strncpyz( modelName, modelSkinName, sizeof( modelName ) );
+	if (!modelHeadName[0])
+	{
+		m->bUnknownHeadModel = qtrue;
+		return qfalse;
+	}
 
-	slash = strchr( modelName, '/' );
+	// do the body model
+	Q_strncpyz( bodyName, modelSkinName, sizeof( bodyName ) );
+
+	slash = strchr( bodyName, '/' );
 	if ( !slash ) {
 		// modelName did not include a skin name
-		Q_strncpyz( skinName, "default", sizeof( skinName ) );
+		Q_strncpyz( skinBodyName, "default", sizeof( skinBodyName ) );
 	} else {
-		Q_strncpyz( skinName, slash + 1, sizeof( skinName ) );
+		Q_strncpyz( skinBodyName, slash + 1, sizeof( skinBodyName ) );
+		// truncate bodyName
+		*slash = 0;
+	}
+
+	// do the head model separately
+	Q_strncpyz( headName, modelHeadName, sizeof( headName ) );
+
+	slash = strchr( headName, '/' );
+	if ( !slash ) {
+		// modelName did not include a skin name
+		Q_strncpyz( skinHeadName, "default", sizeof( skinHeadName ) );
+	} else {
+		Q_strncpyz( skinHeadName, slash + 1, sizeof( skinHeadName ) );
 		// truncate modelName
 		*slash = '\0';
 	}
 
 	// load cmodels before models so filecache works
-
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/lower.md3", modelName );
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/lower.md3", bodyName );
 	pi->legsModel = trap_R_RegisterModel( filename );
 	if ( !pi->legsModel ) {
 		Com_Printf( "Failed to load model file %s\n", filename );
+		m->bUnknownModel = qtrue;
 		return qfalse;
 	}
 
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/upper.md3", modelName );
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/upper.md3", bodyName );
 	pi->torsoModel = trap_R_RegisterModel( filename );
 	if ( !pi->torsoModel ) {
 		Com_Printf( "Failed to load model file %s\n", filename );
+		m->bUnknownModel = qtrue;
 		return qfalse;
 	}
 
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/head.md3", modelName );
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/head.md3", headName );
 	pi->headModel = trap_R_RegisterModel( filename );
 	if ( !pi->headModel ) {
 		Com_Printf( "Failed to load model file %s\n", filename );
+		m->bUnknownHeadModel = qtrue;
 		return qfalse;
 	}
 
 	// if any skins failed to load, fall back to default
-	if ( !UI_RegisterClientSkin( pi, modelName, skinName ) ) {
-		if ( !UI_RegisterClientSkin( pi, modelName, "default" ) ) {
-			Com_Printf( "Failed to load skin file: %s : %s\n", modelName, skinName );
+	// this is the body part of the model
+	if ( !UI_RegisterClientSkin( pi, bodyName, skinBodyName, qfalse ) ) {
+		if ( !UI_RegisterClientSkin( pi, bodyName, "default", qfalse ) ) {
+			Com_Printf( "Failed to load skin file: %s : %s\n", bodyName, skinBodyName );
+			m->bUnknownModel = qtrue;
+			return qfalse;
+		}
+	}
+
+	// and this is the head part of the model
+	if ( !UI_RegisterClientSkin( pi, headName, skinHeadName, qtrue ) ) {
+		if ( !UI_RegisterClientSkin( pi, headName, "default", qtrue ) ) {
+			Com_Printf( "Failed to load skin file: %s : %s\n", headName, skinHeadName );
+			m->bUnknownHeadModel = qtrue;
 			return qfalse;
 		}
 	}
 
 	// load the animations
-	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation.cfg", modelName );
+	// always for the body, never the head!
+	Com_sprintf( filename, sizeof( filename ), "models/players/%s/animation.cfg", bodyName );
 	if ( !UI_ParseAnimationFile( filename, pi->animations ) ) {
 		Com_Printf( "Failed to load animation file %s\n", filename );
 		return qfalse;
@@ -1117,17 +1517,24 @@ qboolean UI_RegisterClientModelname( playerInfo_t *pi, const char *modelSkinName
 UI_PlayerInfo_SetModel
 ===============
 */
-void UI_PlayerInfo_SetModel( playerInfo_t *pi, const char *model ) {
-	memset( pi, 0, sizeof(*pi) );
-	UI_RegisterClientModelname( pi, model );
-	pi->weapon = WP_MACHINEGUN;
-	pi->currentWeapon = pi->weapon;
-	pi->lastWeapon = pi->weapon;
+static qboolean UI_PlayerInfo_SetModel( modelAnim_t* m, int weapon )
+{
+	playerInfo_t *pi;
+
+	pi = &m->player;
+	if (!UI_RegisterClientModelname( m ))
+		return qfalse;
+
+	pi->weapon = weapon;
+	pi->currentWeapon = weapon;
+	pi->lastWeapon = weapon;
 	pi->pendingWeapon = WP_PENDING;
 	pi->weaponTimer = 0;
 	pi->chat = qfalse;
 	pi->newModel = qtrue;
 	UI_PlayerInfo_SetWeapon( pi, pi->weapon );
+
+	return qtrue;
 }
 
 
@@ -1136,9 +1543,11 @@ void UI_PlayerInfo_SetModel( playerInfo_t *pi, const char *model ) {
 UI_PlayerInfo_SetInfo
 ===============
 */
-void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t viewAngles, vec3_t moveAngles, weapon_t weaponNumber, qboolean chat ) {
+static void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t viewAngles, vec3_t moveAngles, weapon_t weaponNumber, qboolean chat ) {
 	int			currentAnim;
 	weapon_t	weaponNum;
+	int 		deathAnim;
+	qboolean	useDeathAnim;
 
 	pi->chat = chat;
 
@@ -1161,6 +1570,8 @@ void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_
 		UI_ForceTorsoAnim( pi, torsoAnim );
 		pi->torso.yawAngle = viewAngles[YAW];
 		pi->torso.yawing = qfalse;
+		pi->torso.pitchAngle = viewAngles[PITCH];
+		pi->torso.pitching = qfalse;
 
 		if ( weaponNumber != WP_PENDING ) {
 			pi->weapon = weaponNumber;
@@ -1175,6 +1586,8 @@ void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_
 	}
 
 	// weapon
+	weaponNum = pi->lastWeapon;
+	pi->weapon = weaponNum;
 	if ( weaponNumber == WP_PENDING ) {
 		pi->pendingWeapon = WP_PENDING;
 		pi->weaponTimer = 0;
@@ -1182,12 +1595,26 @@ void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_
 	else if ( weaponNumber != WP_NONE ) {
 		pi->pendingWeapon = weaponNumber;
 		pi->weaponTimer = dp_realtime + UI_TIMER_WEAPON_DELAY;
+		if (weaponNumber != weaponNum)
+			weaponNum = weaponNumber;
 	}
-	weaponNum = pi->lastWeapon;
-	pi->weapon = weaponNum;
 
-	if ( torsoAnim == BOTH_DEATH1 || legsAnim == BOTH_DEATH1 ) {
-		torsoAnim = legsAnim = BOTH_DEATH1;
+	deathAnim = 0;
+	useDeathAnim = qfalse;
+	if (torsoAnim == BOTH_DEATH1 || torsoAnim == BOTH_DEATH2 || torsoAnim == BOTH_DEATH3) {
+		deathAnim = torsoAnim;
+		useDeathAnim = qtrue;
+	}
+	if (legsAnim == BOTH_DEATH1 || legsAnim == BOTH_DEATH2 || legsAnim == BOTH_DEATH3) {
+		deathAnim = legsAnim;
+		useDeathAnim = qtrue;
+	}
+
+	// play sfx
+	PlayerInfo_PlayModelSound(torsoAnim, legsAnim);
+
+	if ( useDeathAnim ) {
+		torsoAnim = legsAnim = deathAnim;
 		pi->weapon = pi->currentWeapon = WP_NONE;
 		UI_PlayerInfo_SetWeapon( pi, pi->weapon );
 
@@ -1229,8 +1656,12 @@ void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_
 		else {
 			torsoAnim = TORSO_ATTACK;
 		}
-		pi->muzzleFlashTime = dp_realtime + UI_TIMER_MUZZLE_FLASH;
-		//FIXME play firing sound here
+
+		if (weaponNum == WP_GAUNTLET) {
+			pi->delayFireTimer = PlayerInfo_WeaponCycleTime(pi) / 2;
+		}
+		else
+			PlayerInfo_FireWeaponSound(pi);
 	}
 
 	currentAnim = pi->torsoAnim & ~ANIM_TOGGLEBIT;
@@ -1246,3 +1677,1151 @@ void UI_PlayerInfo_SetInfo( playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_
 		UI_ForceTorsoAnim( pi, torsoAnim );
 	}
 }
+
+
+
+//------------------------------------------------------------------------
+
+
+// allows a new model to inherit previous weapon
+static int currentWeapon = WP_MACHINEGUN;
+
+
+
+/*
+=================
+PlayerInfo_MergeModelViewAngles
+=================
+*/
+static void PlayerInfo_MergeModelViewAngles( modelAnim_t* m) {
+	switch( m->anim ) {
+	case ANIM_TURNLEFT:
+		m->viewangles[YAW] += 90;
+		break;
+
+	case ANIM_TURNRIGHT:
+		m->viewangles[YAW] -= 90;
+		break;
+
+	case ANIM_STEPLEFT:
+		m->moveangles[YAW] = m->viewangles[YAW] + 90;
+		break;
+
+	case ANIM_STEPRIGHT:
+		m->moveangles[YAW] = m->viewangles[YAW] - 90;
+		break;
+
+	case ANIM_LOOKUP:
+		m->viewangles[PITCH] += -45;
+		break;
+
+	case ANIM_LOOKDOWN:
+		m->viewangles[PITCH] += 45;
+		break;
+	default:
+		break;
+	}
+}
+
+
+
+
+/*
+=================
+PlayerInfo_SetAnimation
+=================
+*/
+static void PlayerInfo_SetAnimation( modelAnim_t* m)
+{
+	m->playerChat = qfalse;
+
+	switch( m->anim ) {
+	case ANIM_CHAT:
+		m->playerChat = qtrue;
+		m->playerLegs		     = LEGS_IDLE;
+		m->playerTorso			 = TORSO_STAND;
+		m->playerWeapon			 = WP_PENDING;
+		break;
+
+	case ANIM_IDLE:
+		m->playerLegs		     = LEGS_IDLE;
+		m->playerTorso			 = TORSO_STAND;
+		m->playerWeapon			 = WP_PENDING;
+		break;
+
+	case ANIM_SWIM:
+		m->playerLegs = LEGS_SWIM;
+		break;
+
+	case ANIM_RUN:
+		m->playerLegs = LEGS_RUN;
+		break;
+
+	case ANIM_WALK:
+		m->playerLegs = LEGS_WALK;
+		break;
+
+	case ANIM_BACK:
+		m->playerLegs = LEGS_BACK;
+		break;
+
+	case ANIM_JUMP:
+		m->playerLegs = LEGS_JUMP;
+		break;
+
+	case ANIM_CROUCH:
+		m->playerLegs = LEGS_IDLECR;
+		break;
+
+	case ANIM_TURNLEFT:
+		break;
+
+	case ANIM_TURNRIGHT:
+		break;
+
+	case ANIM_STEPLEFT:
+		m->playerLegs = LEGS_WALK;
+		break;
+
+	case ANIM_STEPRIGHT:
+		m->playerLegs = LEGS_WALK;
+		break;
+
+	case ANIM_LOOKUP:
+		break;
+
+	case ANIM_LOOKDOWN:
+		break;
+
+	case ANIM_WEAPON1:
+		currentWeapon = m->playerWeapon = WP_GAUNTLET;
+		break;
+
+	case ANIM_WEAPON2:
+		currentWeapon = m->playerWeapon = WP_MACHINEGUN;
+		break;
+
+	case ANIM_WEAPON3:
+		currentWeapon = m->playerWeapon = WP_SHOTGUN;
+		break;
+
+	case ANIM_WEAPON4:
+		currentWeapon = m->playerWeapon = WP_GRENADE_LAUNCHER;
+		break;
+
+	case ANIM_WEAPON5:
+		currentWeapon = m->playerWeapon = WP_ROCKET_LAUNCHER;
+		break;
+
+	case ANIM_WEAPON6:
+		currentWeapon = m->playerWeapon = WP_LIGHTNING;
+		break;
+
+	case ANIM_WEAPON7:
+		currentWeapon = m->playerWeapon = WP_RAILGUN;
+		break;
+
+	case ANIM_WEAPON8:
+		currentWeapon = m->playerWeapon = WP_PLASMAGUN;
+		break;
+
+	case ANIM_WEAPON9:
+		currentWeapon = m->playerWeapon = WP_BFG;
+		break;
+
+	case ANIM_WEAPON10:
+		currentWeapon = m->playerWeapon = WP_GRAPPLING_HOOK;
+		break;
+
+	case ANIM_ATTACK:
+		m->playerTorso = TORSO_ATTACK;
+		break;
+
+	case ANIM_GESTURE:
+		m->playerTorso = TORSO_GESTURE;
+		break;
+
+	case ANIM_DIE:
+		m->playerLegs = BOTH_DEATH1;
+		m->playerTorso = BOTH_DEATH1;
+		m->playerWeapon = WP_NONE;
+		break;
+
+	case ANIM_DIE2:
+		m->playerLegs = BOTH_DEATH2;
+		m->playerTorso = BOTH_DEATH2;
+		m->playerWeapon = WP_NONE;
+		break;
+
+	case ANIM_DIE3:
+		m->playerLegs = BOTH_DEATH3;
+		m->playerTorso = BOTH_DEATH3;
+		m->playerWeapon = WP_NONE;
+		break;
+
+	default:
+		Com_Printf( "Unknown anim: %i\n", m->anim );
+		break;
+	}
+}
+
+
+
+
+/*
+=================
+PlayerInfo_IsWeaponAnim
+=================
+*/
+static qboolean PlayerInfo_IsWeaponAnim( int anim)
+{
+	switch (anim) {
+	case ANIM_WEAPON1:
+	case ANIM_WEAPON2:
+	case ANIM_WEAPON3:
+	case ANIM_WEAPON4:
+	case ANIM_WEAPON5:
+	case ANIM_WEAPON6:
+	case ANIM_WEAPON7:
+	case ANIM_WEAPON8:
+	case ANIM_WEAPON9:
+	case ANIM_WEAPON10:
+		return qtrue;
+	}
+	return qfalse;
+}
+
+
+
+/*
+=================
+PlayerInfo_IsDeathAnim
+=================
+*/
+static qboolean PlayerInfo_IsDeathAnim( int anim)
+{
+	if (anim == ANIM_DIE || anim == ANIM_DIE2 || anim == ANIM_DIE3)
+		return qtrue;
+
+	return qfalse;
+}
+
+
+
+
+/*
+=================
+PlayerInfo_UsableAnimation
+=================
+*/
+static qboolean PlayerInfo_UsableAnimation( modelAnim_t* m, int anim)
+{
+	int i;
+	int a;
+	qboolean weapon;
+	qboolean death;
+
+	if (anim == 0 || anim == ANIM_IDLE || anim == ANIM_WEAPON10 || anim == ANIM_CHAT)
+		return qfalse;
+
+	// infrequent swimmer	
+	if (anim == ANIM_SWIM && random() > 0.3)
+		return qfalse;
+
+	// check anim not used recently
+	// reject any recent weapon change, or death anim
+	weapon = qfalse;
+	death = PlayerInfo_IsDeathAnim(anim);
+	for (i = 0; i < MAX_RECENT_ANIMS; i++) {
+		a = m->recent_anims[i];
+		if ( a == anim)
+			return qfalse;
+		if (PlayerInfo_IsWeaponAnim(a))
+			weapon = qtrue;
+		if (death && PlayerInfo_IsDeathAnim(a))
+			return qfalse;
+	}
+
+	// prevent weapon fire after death anim
+	// firing starts too early, and it looks ugly
+	if (anim == ANIM_ATTACK && PlayerInfo_IsDeathAnim(m->anim))
+		return qfalse;
+
+	// refuse if we have a recent weapon change
+	if (PlayerInfo_IsWeaponAnim(anim)) {
+		if (weapon)
+			return qfalse;
+
+		if (anim == m->current_weapon)
+			return qfalse;
+
+		m->current_weapon = anim;
+	}
+
+	// reduce frequency of death animation
+	if (death && random() < 0.25) {
+		return qfalse;
+	}
+
+	return qtrue;
+}
+
+
+
+
+
+/*
+=================
+PlayerInfo_WeaponCycleTime
+=================
+*/
+static int PlayerInfo_WeaponCycleTime( playerInfo_t* pi)
+{
+	int addTime;
+
+	//
+	// lifted directly from PM_Weapon() in bg_pmove.c
+	//
+
+	addTime = 0;
+	switch( pi->currentWeapon ) {
+	default:
+	case WP_GAUNTLET:
+		addTime = 800;
+		break;
+	case WP_LIGHTNING:
+		addTime = 50;
+		break;
+	case WP_SHOTGUN:
+		addTime = 1000;
+		break;
+	case WP_MACHINEGUN:
+		addTime = 100;
+		break;
+	case WP_GRENADE_LAUNCHER:
+		addTime = 800;
+		break;
+	case WP_ROCKET_LAUNCHER:
+		addTime = 800;
+		break;
+	case WP_PLASMAGUN:
+		addTime = 100;
+		break;
+	case WP_RAILGUN:
+		addTime = 1500;
+		break;
+	case WP_BFG:
+		addTime = 200;
+		break;
+	case WP_GRAPPLING_HOOK:
+		addTime = 400;
+		break;
+	}
+
+	return addTime;
+}
+
+
+
+
+/*
+=================
+PlayerInfo_ChangeTimedAnimation
+=================
+*/
+static void PlayerInfo_ChangeTimedAnimation( modelAnim_t* m)
+{
+	int changetime;
+	int anim;
+	int firetime;
+
+	if (forceNextAnim) {
+		anim = forceNextAnim;
+		forceNextAnim = 0;
+	}
+	else
+		do {
+			anim = Clamp_Random(ANIM_MAX - 1);
+		} while (!PlayerInfo_UsableAnimation(m, anim));
+
+	changetime = 5000;
+
+	switch( anim ) {
+	case ANIM_RUN:
+	case ANIM_WALK:
+	case ANIM_BACK:
+	case ANIM_SWIM:
+		break;
+
+	case ANIM_JUMP:
+		changetime = 3000;
+		break;
+
+	case ANIM_CROUCH:
+		break;
+
+	case ANIM_TURNLEFT:
+	case ANIM_TURNRIGHT:
+		break;
+
+	case ANIM_STEPLEFT:
+	case ANIM_STEPRIGHT:
+		break;
+
+	case ANIM_LOOKUP:
+	case ANIM_LOOKDOWN:
+		changetime = 2500;
+		break;
+
+	case ANIM_WEAPON1:
+	case ANIM_WEAPON2:
+	case ANIM_WEAPON3:
+	case ANIM_WEAPON4:
+	case ANIM_WEAPON5:
+	case ANIM_WEAPON6:
+	case ANIM_WEAPON7:
+	case ANIM_WEAPON8:
+	case ANIM_WEAPON9:
+	case ANIM_WEAPON10:
+		if (m->bDoingIdleAnim && random() < 0.3)
+			forceNextAnim = ANIM_ATTACK;
+		changetime = 3000;
+		break;
+
+	case ANIM_ATTACK:
+		firetime = PlayerInfo_WeaponCycleTime(&m->player);
+		changetime = 4000;
+		m->shotsRemaining = 0;
+		if (firetime) {
+			// allow for fixed duration of lightning "hum", so it doesn't
+			// over-run the firing by much
+			m->nextFireTime = uis.realtime + firetime;
+			m->shotsRemaining = (LIGHTNING_SFX_DURATION * 3) / firetime + 1;
+		}
+		break;
+
+	case ANIM_GESTURE:
+		changetime = 5000;
+		break;
+
+	case ANIM_DIE:
+	case ANIM_DIE2:
+	case ANIM_DIE3:
+		changetime = 5000;
+		break;
+
+	case ANIM_CHAT:
+		changetime = 2000;
+		break;
+
+	default:
+		break;
+	}
+
+	if (anim != ANIM_ATTACK) {
+		m->shotsRemaining = 0;
+		m->player.humTimer = 0;
+		m->player.delayFireTimer = 0;
+	}
+
+	// store the anim value
+	if (m->bDoingIdleAnim)
+	{
+		m->recent_anims[ m->recent_anims_index++ ] = anim;
+		if (m->recent_anims_index == MAX_RECENT_ANIMS)
+			m->recent_anims_index = 0;
+	}
+
+	// reset current anims that cause problems
+	if (PlayerInfo_IsDeathAnim(m->anim) || m->anim == ANIM_GESTURE || m->anim == ANIM_JUMP || m->anim == ANIM_ATTACK) {
+		m->playerTorso = TORSO_STAND;
+		m->playerLegs = LEGS_IDLE;
+		m->playerWeapon = WP_PENDING;
+		if (m->bDoingIdleAnim)
+		{
+			switch (Clamp_Random(5)) {
+			default:
+			case 0:
+				m->playerLegs = LEGS_IDLE; break;
+			case 1:
+				m->playerLegs = LEGS_RUN; break;
+			case 2:
+				m->playerLegs = LEGS_WALK; break;
+			case 3:
+				m->playerLegs = LEGS_IDLECR; break;
+			case 4:
+				m->playerLegs = LEGS_BACK; break;
+			case 5:
+				m->playerLegs = LEGS_SWIM; break;
+			}
+		}
+	}
+
+	// make the anim change
+	UIE_PlayerInfo_ChangeAnimation(m, anim);
+	m->NextIdleAnimTime = uis.realtime + changetime;
+}
+
+
+
+/*
+=================
+UIE_PlayerInfo_ChangeTimedAnimation
+=================
+*/
+void UIE_PlayerInfo_ChangeTimedAnimation( modelAnim_t* m, int anim)
+{
+	if (crashProtected)
+		return;
+
+	forceNextAnim = anim;
+	PlayerInfo_ChangeTimedAnimation(m);
+}
+
+
+
+/*
+=================
+PlayerInfo_CursorChanged
+=================
+*/
+static qboolean PlayerInfo_CursorChanged( modelAnim_t* m)
+{
+	// check for cursor position change
+	if (uis.cursorx != m->cursorx || uis.cursory != m->cursory) {
+		if (m->bDoingIdleAnim) {
+			UIE_PlayerInfo_ChangeAnimation(m, ANIM_IDLE);
+			m->bDoingIdleAnim = qfalse;
+		}
+		m->cursorx = uis.cursorx;
+		m->cursory = uis.cursory;
+
+		return qtrue;
+	}
+
+	return qfalse;
+}
+
+
+
+
+/*
+=================
+PlayerInfo_ModelTrackCursor
+=================
+*/
+static void PlayerInfo_ModelTrackCursor( modelAnim_t* m)
+{
+	vec3_t cursor3d;
+	menubitmap_s* b;
+
+	b = &m->bitmap;
+	cursor3d[0] = 175.0;
+	cursor3d[1] = ( m->cursorx - ( b->generic.x + b->width/4 ));
+	cursor3d[2] = ( m->cursory - ( b->generic.y + b->height/4 ));
+
+	VectorClear(m->viewangles);
+	VectorClear(m->moveangles);
+
+	vectoangles(cursor3d, m->viewangles);
+
+	// prevent cursor movement "rotating" while body is spinning
+	if (m->spin.useSpin && m->spin.rotate)
+		m->viewangles[YAW] = 0;
+
+	VectorCopy(m->viewangles, m->moveangles);
+
+	// prevent stoop or back-breaking during attract mode
+	if (m->bDoingIdleAnim) {
+		if (m->viewangles[PITCH] > 20)
+			m->viewangles[PITCH] = 20;
+		else
+		if (m->viewangles[PITCH] < -20)
+			m->viewangles[PITCH] = -20;
+	}
+
+	// prevent cursor moving torso during death
+	if (PlayerInfo_IsDeathAnim(m->anim))
+		m->viewangles[PITCH] = 0;
+
+	// orient for co-ordinate system	
+	m->viewangles[PITCH] = -m->viewangles[PITCH];
+	m->viewangles[YAW]   += 180;
+
+	PlayerInfo_MergeModelViewAngles(m);
+
+	VectorCopy(m->viewangles, m->player.viewAngles);
+	VectorCopy(m->moveangles, m->player.moveAngles);
+}
+
+
+
+/*
+=================
+PlayerInfo_SetupNewModel
+=================
+*/
+static void PlayerInfo_SetupNewModel( modelAnim_t* m)
+{
+	char dir[MODELNAME_BUFFER];
+	int i;
+	char* fallback;
+	char* slash;
+	char* str;
+	vec3_t tmp_view;
+	vec3_t tmp_move;
+
+	// store current orientation to avoid too much
+	// snap movement when changing models
+	if (m->bForceUpdate) {
+		VectorCopy(m->player.viewAngles, tmp_view );
+		VectorCopy(m->player.moveAngles, tmp_move);
+	}
+	else {
+		VectorClear(tmp_view);
+		VectorClear(tmp_move);
+
+		tmp_view[YAW] = 180 - 30;
+	}
+
+	forceNextAnim = ANIM_IDLE;
+	memset( &m->player, 0, sizeof(playerInfo_t));
+	memset( &sfxModel, 0, sizeof(sfxModel_t));
+
+	VectorCopy(tmp_view, m->viewangles);
+	VectorCopy(tmp_move, m->moveangles);
+	VectorCopy(tmp_view, m->player.viewAngles);
+	VectorCopy(tmp_move, m->player.moveAngles);
+
+	m->bUnknownModel = qfalse;
+	if (!UI_PlayerInfo_SetModel( m, currentWeapon )) {
+		m->bForceUpdate = qfalse;
+		return;
+	}
+
+	//
+	// load sfx for model
+	//
+
+	if (!weaponSfxInit)
+		PlayerInfo_CacheWeaponSfx();
+
+	// get model name only, handle case where "/default" assumed
+	slash = 0;
+	fallback = DEFAULT_MODEL;
+	if (UIE_PlayerInfo_IsTeamModel())
+		str = m->team_modelskin;
+	else
+		str = m->modelskin;
+
+	slash = strchr(str, '/');
+	if (slash)
+	{
+		Q_strncpyz(dir, str, slash - str + 1);
+	}
+	else
+	{
+		strcpy(dir, str);
+	}
+
+	// load the sfx, using fallback if not provided
+	sfxModel.gesture = trap_S_RegisterSound( va("sound/player/%s/taunt.wav", dir), qfalse );
+	if (!sfxModel.gesture)
+		sfxModel.gesture = trap_S_RegisterSound( va("sound/player/%s/taunt.wav", fallback), qfalse );
+
+	sfxModel.death1 = trap_S_RegisterSound( va("sound/player/%s/death1.wav", dir), qfalse );
+	if (!sfxModel.death1)
+		sfxModel.death1 = trap_S_RegisterSound( va("sound/player/%s/death1.wav", fallback), qfalse );
+
+	sfxModel.death2 = trap_S_RegisterSound( va("sound/player/%s/death2.wav", dir), qfalse );
+	if (!sfxModel.death2)
+		sfxModel.death2 = trap_S_RegisterSound( va("sound/player/%s/death2.wav", fallback), qfalse );
+
+	sfxModel.death3 = trap_S_RegisterSound( va("sound/player/%s/death3.wav", dir), qfalse );
+	if (!sfxModel.death3)
+		sfxModel.death3 = trap_S_RegisterSound( va("sound/player/%s/death3.wav", fallback), qfalse );
+
+	sfxModel.jump = trap_S_RegisterSound( va("sound/player/%s/jump1.wav", dir), qfalse );
+	if (!sfxModel.jump)
+		sfxModel.jump= trap_S_RegisterSound( va("sound/player/%s/jump1.wav", fallback), qfalse );
+
+	sfxModel.land = trap_S_RegisterSound( "sound/player/land1.wav", qfalse );
+	sfxModel.drop = trap_S_RegisterSound( "sound/weapons/change.wav", qfalse );
+
+	for (i = 0; i < 4; i++) {
+		sfxModel.step[i] = trap_S_RegisterSound( va("sound/player/footsteps/%s%i.wav",
+			ui_footstepName[sfxModel.footsteps], i+1), qfalse );
+	}
+
+	// update animation
+	UIE_PlayerInfo_ChangeAnimation( m, ANIM_IDLE );
+
+	// model change done
+	m->cursorx = m->cursory = -1;
+	m->NextIdleAnimTime = 0;
+}
+
+
+
+/*
+=================
+UIE_PlayerInfo_ChangeAnimation
+=================
+*/
+void UIE_PlayerInfo_ChangeAnimation( modelAnim_t* m, int anim)
+{
+	if (crashProtected)
+		return;
+
+	m->anim = anim;
+	PlayerInfo_SetAnimation(m);
+	PlayerInfo_ModelTrackCursor(m);
+
+	UI_PlayerInfo_SetInfo( &m->player, m->playerLegs, m->playerTorso,
+		m->viewangles, m->moveangles, m->playerWeapon, m->playerChat );
+}
+
+
+
+/*
+=================
+UIE_PlayerInfo_SetupCrashProtection
+=================
+*/
+static void UIE_PlayerInfo_SetupCrashProtection( void )
+{
+	int crash;
+
+	if (!startupCrashDetect)
+		return;
+
+	startupCrashDetect = qfalse;
+
+	crash = (int)trap_Cvar_VariableValue("uie_crashprotection");
+	if (crash)
+	{
+		crashProtected = qtrue;
+		return;
+	}
+
+	// create cvar with default value of 0
+	trap_Cvar_Create( "uie_crashprotection", "0", CVAR_ROM);
+	trap_Cvar_Set( "uie_crashprotection", "1");
+}
+
+
+
+/*
+=================
+UIE_PlayerInfo_ClearCrashProtection
+=================
+*/
+static void UIE_PlayerInfo_ClearCrashProtection( void )
+{
+	trap_Cvar_Set( "uie_crashprotection", "0");
+}
+
+
+
+
+
+/*
+=================
+UIE_PlayerInfo_InitModel
+=================
+*/
+void UIE_PlayerInfo_InitModel(modelAnim_t* m)
+{
+	char 	buffer[MODELNAME_BUFFER];
+	int 	i;
+
+	UIE_PlayerInfo_SetupCrashProtection();
+
+	if (crashProtected)
+		return;
+
+	trap_Cvar_VariableStringBuffer( "model", buffer, MODELNAME_BUFFER );
+	strcpy(m->modelskin, buffer);
+
+	trap_Cvar_VariableStringBuffer( "headmodel", buffer, MODELNAME_BUFFER );
+	strcpy(m->headskin, buffer);
+
+	trap_Cvar_VariableStringBuffer( "team_model", buffer, MODELNAME_BUFFER );
+	strcpy(m->team_modelskin, buffer);
+
+	trap_Cvar_VariableStringBuffer( "team_headmodel", buffer, MODELNAME_BUFFER );
+	strcpy(m->team_headskin, buffer);
+
+	// init the recent animations history
+	for (i = 0; i < MAX_RECENT_ANIMS; i++) {
+		m->recent_anims[i] = ANIM_IDLE;
+	}
+
+	PlayerInfo_SetupNewModel(m);
+}
+
+
+
+/*
+=================
+PlayerInfo_UpdateIdleAnimation
+=================
+*/
+static void PlayerInfo_UpdateIdleAnimation( modelAnim_t* m)
+{
+	int weapon;
+	playerInfo_t* pi;
+
+	pi = &m->player;
+	weapon = pi->weapon;
+
+	// handle repeated firing animation
+	if (m->shotsRemaining && uis.realtime > m->nextFireTime)
+	{
+		m->shotsRemaining--;
+		UIE_PlayerInfo_ChangeAnimation(m, ANIM_ATTACK);
+		if (m->shotsRemaining)
+		{
+			m->nextFireTime = uis.realtime + PlayerInfo_WeaponCycleTime(&m->player);
+		}
+	}
+
+	if ((weapon == WP_LIGHTNING || weapon == WP_GAUNTLET) && pi->humTimer > 0) {
+		pi->humTimer -= uis.frametime;
+		if (pi->humTimer <= 0  && m->shotsRemaining) {
+			trap_S_StartLocalSound( sfxWeapon.firing[weapon], CHAN_ITEM );
+			pi->humTimer = 965;
+		}
+	}
+
+	// handle delayed firing weapon sfx
+	if (pi->delayFireTimer > 0) {
+		pi->delayFireTimer -= uis.frametime;
+		if (pi->delayFireTimer <= 0) {
+			pi->delayFireTimer = 0;
+			PlayerInfo_FireWeaponSound(pi);
+		}
+	}
+
+	// check its time to change the animation
+	if (uis.realtime >= m->NextIdleAnimTime && !m->bNoIdleAnim) {
+		// make the animation change
+		m->bDoingIdleAnim = qtrue;
+		PlayerInfo_ChangeTimedAnimation(m);
+	}
+}
+
+
+
+
+/*
+=================
+UIE_PlayerInfo_SetTeamModel
+=================
+*/
+void UIE_PlayerInfo_DrawTeamModel( modelAnim_t* m, qboolean teamModel )
+{
+	if (teamModel != drawTeamModel)
+	{
+		drawTeamModel = teamModel;
+		m->bForceUpdate = qtrue;
+	}
+}
+
+
+
+/*
+=================
+UIE_PlayerInfo_IsTeamModel
+=================
+*/
+qboolean UIE_PlayerInfo_IsTeamModel( void )
+{
+	return drawTeamModel;
+}
+
+
+
+
+/*
+=================
+UIE_ModelSkin
+=================
+*/
+const char* UIE_ModelSkin( const char* modelname )
+{
+	static char skin[MODELNAME_BUFFER];
+	char* ptr;
+
+	skin[0] = 0;
+	if (!modelname || !modelname[0])
+	{
+		ptr = "default";
+	}
+	else
+	{
+		ptr = strchr(modelname, '/');
+		if (!ptr) {
+			ptr = "default";
+		}
+		else {
+			ptr++;
+		}
+	}
+
+	strcpy(skin, ptr);
+	return skin;
+}
+
+
+/*
+=================
+UIE_ModelName
+=================
+*/
+const char* UIE_ModelName( const char* modelname )
+{
+	static char model[MODELNAME_BUFFER];
+	char* ptr;
+
+	model[0] = 0;
+	if (!modelname || !modelname[0])
+	{
+		strcpy(model, DEFAULT_MODEL);
+		return model;
+	}
+
+
+	ptr = strchr(modelname, '/');
+
+	if (ptr)
+		Q_strncpyz(model, modelname, ptr - modelname + 1);
+	else {
+		strcpy(model, modelname);
+	}
+
+	return model;
+}
+
+
+
+
+/*
+=================
+UIE_PlayerInfo_AnimateModel
+=================
+*/
+void UIE_PlayerInfo_AnimateModel( modelAnim_t* m)
+{
+	menubitmap_s* b;
+	char buffer[MODELNAME_BUFFER];
+	qboolean modelchange, team_modelchange, draw_team;
+	float f;
+
+	b = &m->bitmap;
+
+	if( crashProtected ) {
+		UI_DrawProportionalString( b->generic.x, b->generic.y + b->height / 2, "CRASH DETECTED", UI_LEFT, color_white );
+		return;
+	}
+
+	if (crashAnimCount > 0)
+	{
+		crashAnimCount--;
+		if (crashAnimCount == 0)
+			UIE_PlayerInfo_ClearCrashProtection();
+	}
+
+	if( trap_MemoryRemaining() <= LOW_MEMORY ) {
+		UI_DrawProportionalString( b->generic.x, b->generic.y + b->height / 2, "LOW MEMORY", UI_LEFT, color_white );
+		return;
+	}
+
+	// check if model has changed
+	// only update models when we're actually viewing them
+	modelchange = qfalse;
+	team_modelchange = qfalse;
+	draw_team = UIE_PlayerInfo_IsTeamModel();
+	if (!m->bNoAutoUpdate)
+	{
+		trap_Cvar_VariableStringBuffer( "model", buffer, MODELNAME_BUFFER );
+		if (Q_stricmp(buffer, m->modelskin) ) {
+			strcpy(m->modelskin, buffer);
+			modelchange = qtrue;
+		}
+
+		trap_Cvar_VariableStringBuffer( "headmodel", buffer, MODELNAME_BUFFER );
+		if (Q_stricmp(buffer, m->headskin) ) {
+			strcpy(m->headskin, buffer);
+			modelchange = qtrue;
+		}
+
+		trap_Cvar_VariableStringBuffer( "team_model", buffer, MODELNAME_BUFFER );
+		if (Q_stricmp(buffer, m->team_modelskin) ) {
+			strcpy(m->team_modelskin, buffer);
+			team_modelchange = qtrue;
+		}
+
+		trap_Cvar_VariableStringBuffer( "team_headmodel", buffer, MODELNAME_BUFFER );
+		if (Q_stricmp(buffer, m->team_headskin) ) {
+			strcpy(m->team_headskin, buffer);
+			team_modelchange = qtrue;
+		}
+
+		if ((modelchange && !draw_team) || (team_modelchange && draw_team))
+			m->bForceUpdate = qtrue;
+	}
+
+	// update might be forced from elsewhere
+	if (m->bForceUpdate || uis.firstdraw) {
+		PlayerInfo_SetupNewModel(m);
+	}
+
+	if( m->bUnknownModel ) {
+		UI_DrawProportionalString( b->generic.x, b->generic.y + b->height / 2, "UNKNOWN MODEL", UI_LEFT, color_white );
+		return;
+	}
+
+	if( m->bUnknownHeadModel ) {
+		UI_DrawProportionalString( b->generic.x, b->generic.y + b->height / 2, "UNKNOWN HEAD", UI_LEFT, color_white );
+		return;
+	}
+
+	if (PlayerInfo_CursorChanged(m) || m->bForceUpdate) {
+		// follow cursor, and delay idle animation
+		PlayerInfo_ModelTrackCursor(m);
+		if (!m->allowCursorFire) {
+			m->shotsRemaining = 0;
+			m->player.delayFireTimer = 0;
+		}
+		m->NextIdleAnimTime = uis.realtime + IDLE_ANIM_STARTTIME;
+	}
+
+	m->bForceUpdate = qfalse;
+
+	// shift random number generator
+	// otherwise we see identical model animation sequences
+	f = random();
+
+	PlayerInfo_UpdateIdleAnimation(m);
+
+	UI_DrawPlayer( b->generic.x, b->generic.y, b->width, b->height, m, uis.realtime/ANIM_SLOWDOWN );
+	PlayerInfo_PlayModelFootstep(&m->player);
+}
+
+
+
+
+//----------------------------------------------
+
+
+#define ROTATION_MAX 6
+
+
+/*
+=================
+PlayerInfo_ModelSpinEvent
+=================
+*/
+void PlayerInfo_ModelSpinEvent( modelRotate_t* rm, int id)
+{
+	rm->pause.generic.flags &= ~QMF_HIGHLIGHT;
+	rm->pause.generic.flags |= QMF_PULSEIFFOCUS;
+
+	switch (id) {
+	case ID_MODELSPIN_LEFT:
+		rm->paused = qfalse;
+		if (rm->rotate > -ROTATION_MAX)
+			rm->rotate--;
+		break;
+
+	case ID_MODELSPIN_RIGHT:
+		rm->paused = qfalse;
+		if (rm->rotate < ROTATION_MAX)
+			rm->rotate++;
+		break;
+
+	case ID_MODELSPIN_STOP:
+		rm->paused = qfalse;
+		rm->rotate = 0;
+		rm->yaw = 0.0;
+		break;
+
+	case ID_MODELSPIN_PAUSE:
+		if (rm->paused) {
+			rm->paused = qfalse;
+		}
+		else {
+			rm->pause.generic.flags |= QMF_HIGHLIGHT;
+			rm->pause.generic.flags &= ~QMF_PULSEIFFOCUS;
+			rm->paused = qtrue;
+		}
+		break;
+
+	};
+}
+
+
+/*
+=================
+UIE_PlayerInfo_InitRotateModel
+=================
+*/
+void UIE_PlayerInfo_InitRotateModel(menuframework_s* mf, modelRotate_t* rm, callbackFunc event_handler, int x, int y)
+{
+	rm->yaw = 0.0;
+	rm->rotate = 0;
+	rm->paused = qtrue;
+
+	rm->left.generic.type	    = MTYPE_BITMAP;
+	rm->left.generic.name     = MODELSPIN_LEFT;
+	rm->left.generic.flags    = QMF_PULSEIFFOCUS;
+	rm->left.generic.callback = event_handler;
+	rm->left.generic.id	    = ID_MODELSPIN_LEFT;
+	rm->left.generic.x		= x;
+	rm->left.generic.y		= y;
+	rm->left.width  		    = 32;
+	rm->left.height  		    = 32;
+	rm->left.focuspic         = MODELSPIN_LEFT1;
+
+	rm->right.generic.type	    = MTYPE_BITMAP;
+	rm->right.generic.name     = MODELSPIN_RIGHT;
+	rm->right.generic.flags    = QMF_PULSEIFFOCUS;
+	rm->right.generic.callback = event_handler;
+	rm->right.generic.id	    = ID_MODELSPIN_RIGHT;
+	rm->right.generic.x		= x + 32;
+	rm->right.generic.y		= y;
+	rm->right.width  		    = 32;
+	rm->right.height  		    = 32;
+	rm->right.focuspic         = MODELSPIN_RIGHT1;
+
+	rm->stop.generic.type	    = MTYPE_BITMAP;
+	rm->stop.generic.name     = MODELSPIN_STOP;
+	rm->stop.generic.flags    = QMF_PULSEIFFOCUS;
+	rm->stop.generic.callback = event_handler;
+	rm->stop.generic.id	    = ID_MODELSPIN_STOP;
+	rm->stop.generic.x		= x;
+	rm->stop.generic.y		= y + 32;
+	rm->stop.width  		    = 32;
+	rm->stop.height  		    = 32;
+	rm->stop.focuspic         = MODELSPIN_STOP1;
+
+	rm->pause.generic.type	    = MTYPE_BITMAP;
+	rm->pause.generic.name     = MODELSPIN_PAUSE;
+	rm->pause.generic.flags    = QMF_PULSEIFFOCUS;
+	rm->pause.generic.callback = event_handler;
+	rm->pause.generic.id	    = ID_MODELSPIN_PAUSE;
+	rm->pause.generic.x		= x + 32;
+	rm->pause.generic.y		= y + 32;
+	rm->pause.width  		    = 32;
+	rm->pause.height  		    = 32;
+	rm->pause.focuspic         = MODELSPIN_PAUSE1;
+
+	Menu_AddItem(mf, &rm->left);
+	Menu_AddItem(mf, &rm->right);
+	Menu_AddItem(mf, &rm->stop);
+	Menu_AddItem(mf, &rm->pause);
+
+	rm->useSpin = qtrue;
+}
+

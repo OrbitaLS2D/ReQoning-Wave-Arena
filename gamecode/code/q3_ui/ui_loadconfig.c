@@ -8,6 +8,38 @@ LOAD CONFIG MENU
 =============================================================================
 */
 
+/*
+The work contained within this file is software written by various
+copyright holders.  The initial contributor, Id Software holds all
+copyright over their software.  However, software used and written by
+and for UI Enhanced has copyrights held by the initial author of the
+software.
+
+The changes written by and for UI Enhanced are contained alongside the
+original work from Id Software for convenience and ease of interoperability.
+
+For the code contained herein that was written by Id Software, see
+the license agreement on their original archive for restrictions and
+limitations.
+
+The UI Enhanced copyright owner permit free reuse of his code contained
+herein, as long as the following terms are met:
+
+----------------------------------------------------------------------
+1) Credit is given in a place where users of the mod may read
+   it. (Title screen, credit screen or README will do).  The
+   recommended format is: "First, Last, alias, email"
+
+2) There are no attempts to misrepresent the public as to who made the
+   alterations.  The UI Enhanced copyright owner does not give permission
+   for others to release software under the UI Enhanced name.
+----------------------------------------------------------------------
+
+Ian Jefferies   - HypoThermia ( uie@planetquake.com )
+http://www.planetquake.com/uie
+*/
+
+
 #include "ui_local.h"
 
 
@@ -20,8 +52,11 @@ LOAD CONFIG MENU
 #define ART_ARROWS			"menu/art/arrows_horz_0"
 #define ART_ARROWLEFT		"menu/art/arrows_horz_left"
 #define ART_ARROWRIGHT		"menu/art/arrows_horz_right"
+#define ART_SAVE0			"menu/art/save_0"
+#define ART_SAVE1			"menu/art/save_1"
+#define ART_BACKGROUND		"menu/art/frame1_l"
 
-#define MAX_CONFIGS			128
+#define MAX_CONFIGS			256
 #define NAMEBUFSIZE			( MAX_CONFIGS * 16 )
 
 #define ID_BACK				10
@@ -29,10 +64,13 @@ LOAD CONFIG MENU
 #define ID_LIST				12
 #define ID_LEFT				13
 #define ID_RIGHT			14
+#define ID_SHOWID			15
+#define ID_EXECFORCED		16
 
 #define ARROWS_WIDTH		128
 #define ARROWS_HEIGHT		48
 
+#define FILENAME_Y			432
 
 typedef struct {
 	menuframework_s	menu;
@@ -43,17 +81,255 @@ typedef struct {
 
 	menulist_s		list;
 
+	menufield_s		savename;
+
 	menubitmap_s	arrows;
 	menubitmap_s	left;
 	menubitmap_s	right;
 	menubitmap_s	back;
 	menubitmap_s	go;
+	menuradiobutton_s showid;
+	menuradiobutton_s force_exec;
 
 	char			names[NAMEBUFSIZE];
 	char*			configlist[MAX_CONFIGS];
+	char			configname[MAX_QPATH];
+	qboolean 		load;
+	qboolean 		loaderror;
+	qboolean		noFilesFound;
+
+	configCallback	callbackAction;
+
+	int statusbar_time;
+	char status_text[MAX_STATUSBAR_TEXT];
 } configs_t;
 
 static configs_t	s_configs;
+
+
+
+// known config files that may cause saving problems
+static const char* configfiles[] = {
+	// pak0.pk3
+	"!slug", "ares", "atari", "bg_hunter", "bunchy", "capt", "cash", "cracky",
+	"danh", "default", "diehard", "djweaponx", "elusive", "eric", "fido",
+	"hammerhead", "hondopres", "jiggleypeff", "johnc", "keeper", "kornelia",
+	"lurker", "mikes", "milehi", "nabeo", "patOFnbk", "paulj", "phils",
+	"protofiend", "psteed", "q3atari", "q3atariteam", "redwood", "resdog", "scary",
+	"scroft", "sliderpimp", "stryder", "thumperx", "tim", "toddh", "xian",
+	"z", "zaphod", "zen", "zero_discipline", "zoid",
+
+	// twpak0.pk3
+	"carla", "casey", "CC-Red-CTF", "digi", "essobie", "headcrash",
+	"kauffee", "lfire", "mad-dog", "mansa", "mccow", "mertctf", "mutha",
+	"orange", "phantom", "redctf", "tac", "tiktok3", "toxy",
+
+	0
+};
+
+
+
+
+/*
+===============
+UI_LoadConfig_SaveEvent
+===============
+*/
+static qboolean LoadConfig_KnownIdConfig(const char* filename)
+{
+	int i;
+
+	for(i = 0; configfiles[i]; i++)
+	{
+		if (!Q_stricmp(filename, configfiles[i]))
+			return qtrue;
+	}
+
+	return qfalse;
+}
+
+
+
+/*
+=============
+SortRanks
+=============
+*/
+int QDECL SortName( const void *a, const void *b )
+{
+	char* first, *second;
+
+	first = *(char**)a;
+	second = *(char**)b;
+	return Q_stricmp(first,second);
+}
+
+
+/*
+=============
+LoadConfig_SetStatusText
+=============
+*/
+void LoadConfig_SetStatusText(const char* text)
+{
+	if (text) {
+		Q_strncpyz(s_configs.status_text, text, MAX_STATUSBAR_TEXT);
+		s_configs.statusbar_time = uis.realtime + STATUSBAR_FADETIME;
+	}
+	else {
+		s_configs.status_text[0] = '\0';
+		s_configs.statusbar_time = 0;
+	}
+}
+
+
+
+/*
+===============
+LoadConfig_LoadFileNames
+===============
+*/
+static void LoadConfig_LoadFileNames( void )
+{
+	int i;
+	int		len, filelen;
+	char	*configname, *next;
+	int 	numitems;
+	int 	count;
+	fileHandle_t	handle;
+	qboolean showid;
+
+	showid = s_configs.showid.curvalue;
+
+	count = trap_FS_GetFileList( "", ".cfg", s_configs.names, NAMEBUFSIZE );
+	next = s_configs.names;
+	numitems = 0;
+	s_configs.loaderror = qfalse;
+	for ( i = 0; i < count; i++ )
+	{
+		configname = next;
+
+		len = strlen( configname );
+		next = configname + len + 1;
+
+		filelen = trap_FS_FOpenFile(configname, &handle, FS_READ);
+		if (filelen <= 0) {
+			s_configs.loaderror = qtrue;
+			continue;
+		}
+
+		trap_FS_FCloseFile(handle);
+
+		// strip extension
+		if (!Q_stricmp(configname +  len - 4,".cfg"))
+			configname[len-4] = '\0';
+
+		Q_strupr(configname);
+
+		if (!showid && LoadConfig_KnownIdConfig(configname))
+		{
+			continue;
+		}
+
+		s_configs.list.itemnames[numitems] = configname;
+
+		numitems++;
+		if (numitems == MAX_CONFIGS)
+			break;
+	}
+
+
+	if (!numitems) {
+		strcpy(s_configs.names,"No Files Found.");
+		numitems = 1;
+
+        s_configs.noFilesFound = qtrue;
+
+		//degenerate case, not selectable
+		if (s_configs.load)
+			s_configs.go.generic.flags |= (QMF_INACTIVE|QMF_HIDDEN);
+	}
+
+	s_configs.list.numitems = numitems;
+
+	// sort the list
+	qsort(s_configs.configlist, numitems, sizeof(s_configs.configlist[0]), SortName);
+}
+
+
+
+/*
+===============
+LoadConfig_DoSave
+===============
+*/
+static void LoadConfig_DoSave( qboolean dosave )
+{
+	if (!dosave)
+		return;
+
+	if (s_configs.callbackAction) {
+		s_configs.callbackAction(s_configs.configname);
+		return;
+	}
+
+	// otherwise do default action, save system config
+	trap_Cmd_ExecuteText( EXEC_APPEND, va( "writeconfig %s\n", s_configs.configname ) );
+	LoadConfig_SetStatusText(va("%s saved!", s_configs.configname));
+}
+
+
+
+/*
+===============
+LoadConfig_SaveCheck
+===============
+*/
+static void LoadConfig_SaveCheck( const char* configname )
+{
+	fileHandle_t 	handle;
+	int 			len;
+
+	len = trap_FS_FOpenFile(s_configs.configname, &handle, FS_READ);
+
+	if (len < 0)
+		LoadConfig_DoSave(qtrue);
+	else {
+		trap_FS_FCloseFile(handle);
+		UI_ConfirmMenu("Overwrite?", NULL, LoadConfig_DoSave);
+	}
+}
+
+
+
+
+/*
+===============
+LoadConfig_Go
+===============
+*/
+static void LoadConfig_Go( void )
+{
+	if( !s_configs.configname[0] ) {
+		return;
+	}
+
+	if (s_configs.load) {
+		if (s_configs.callbackAction && !s_configs.force_exec.curvalue) {
+			s_configs.callbackAction(s_configs.configname);
+			return;
+		}
+
+		// otherwise do the default action
+		trap_Cmd_ExecuteText( EXEC_APPEND, va( "exec %s\n", s_configs.configname) );
+		LoadConfig_SetStatusText(va("%s executed", s_configs.configname));
+	}
+	else {
+		LoadConfig_SaveCheck(s_configs.configname);
+	}
+}
+
+
 
 
 /*
@@ -68,8 +344,18 @@ static void LoadConfig_MenuEvent( void *ptr, int event ) {
 
 	switch ( ((menucommon_s*)ptr)->id ) {
 	case ID_GO:
-		trap_Cmd_ExecuteText( EXEC_APPEND, va( "exec %s\n", s_configs.list.itemnames[s_configs.list.curvalue] ) );
-		UI_PopMenu();
+		// confirm overwrite if save
+		if (s_configs.load) {
+			COM_StripExtension(s_configs.configlist[s_configs.list.curvalue], s_configs.configname, sizeof(s_configs.configname));
+		}
+		else {
+			COM_StripExtension(s_configs.savename.field.buffer, s_configs.configname, sizeof(s_configs.configname));
+		}
+		if (s_configs.configname[0])
+			strcat(s_configs.configname, ".cfg");
+
+		Q_strlwr(s_configs.configname);	
+		LoadConfig_Go();
 		break;
 
 	case ID_BACK:
@@ -83,8 +369,101 @@ static void LoadConfig_MenuEvent( void *ptr, int event ) {
 	case ID_RIGHT:
 		ScrollList_Key( &s_configs.list, K_RIGHTARROW );
 		break;
+
+	case ID_SHOWID:
+		trap_Cvar_SetValue("uie_config_showid", s_configs.showid.curvalue);
+		LoadConfig_LoadFileNames();
+		ScrollList_Init(&s_configs.list);
+		break;
+
+	case ID_LIST:
+		if (s_configs.load) {
+			LoadConfig_Go();
+		}
+		else {
+			const char* str;
+
+			str = s_configs.list.itemnames[s_configs.list.curvalue];
+			strcpy(s_configs.savename.field.buffer, str);
+			s_configs.savename.field.scroll = 0;
+			s_configs.savename.field.cursor = strlen(str);
+		}
+		break;
 	}
 }
+
+
+
+
+/*
+===============
+UI_SaveConfigMenu_SavenameDraw
+===============
+*/
+static void UI_SaveConfigMenu_SavenameDraw( void *self ) {
+	menufield_s		*f;
+	int				style;
+	float			*color;
+	vec4_t			fade;
+
+	f = (menufield_s *)self;
+
+	if( f == Menu_ItemAtCursor( &s_configs.menu ) ) {
+		style = UI_LEFT|UI_PULSE|UI_SMALLFONT;
+		color = text_color_highlight;
+	}
+	else {
+		style = UI_LEFT|UI_SMALLFONT;
+		color = colorRed;
+	}
+
+	fade[0] = 1.0;
+	fade[1] = 1.0;
+	fade[2] = 1.0;
+	fade[3] = 0.8;
+
+	trap_R_SetColor(fade);
+	UI_DrawNamedPic(320 - 120, FILENAME_Y - 12, 80, SMALLCHAR_HEIGHT + 24, ART_FRAMEL);
+	UI_DrawNamedPic(320 + 40, FILENAME_Y - 12, 80, SMALLCHAR_HEIGHT + 24, ART_FRAMER);
+	trap_R_SetColor(NULL);
+
+	UI_DrawProportionalString( 320, FILENAME_Y - 36, "Enter filename:", UI_CENTER|UI_SMALLFONT, color_orange );
+	UI_FillRect( f->generic.x, f->generic.y, f->field.widthInChars*SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, colorBlack );
+	MField_Draw( &f->field, f->generic.x, f->generic.y, style, color );
+}
+
+
+
+
+/*
+=================
+LoadConfig_MenuDraw
+=================
+*/
+static void LoadConfig_MenuDraw(void)
+{
+	float f;
+	vec4_t fadecol;
+
+	if (uis.realtime < s_configs.statusbar_time)
+	{
+		f = (s_configs.statusbar_time - uis.realtime);
+		f /= STATUSBAR_FADETIME;
+
+		fadecol[0] = f;
+		fadecol[1] = f;
+		fadecol[2] = f;
+		fadecol[3] = 1.0;
+
+		UI_DrawString(320, 64, s_configs.status_text, UI_CENTER|UI_SMALLFONT, fadecol);
+	}
+
+	// draw the controls
+	Menu_Draw(&s_configs.menu);
+}
+
+
+
 
 
 /*
@@ -92,37 +471,52 @@ static void LoadConfig_MenuEvent( void *ptr, int event ) {
 LoadConfig_MenuInit
 ===============
 */
-static void LoadConfig_MenuInit( void ) {
+static void LoadConfig_MenuInit( qboolean load, const char* title,  configCallback callback) {
+	static char titlebuf[20];
 	int		i;
-	int		len;
-	char	*configname;
 
 	UI_LoadConfig_Cache();
 
 	memset( &s_configs, 0 ,sizeof(configs_t) );
 	s_configs.menu.wrapAround = qtrue;
 	s_configs.menu.fullscreen = qtrue;
+	s_configs.menu.draw = LoadConfig_MenuDraw;
+
+	s_configs.load = load;
+	s_configs.callbackAction = callback;
+
+	LoadConfig_SetStatusText(NULL);
+
+	if (!title) {
+		if (load) {
+			title = "LOAD CONFIG";
+		}
+		else {
+			title = "SAVE CONFIG";
+		}
+	}
+	Q_strncpyz(titlebuf, title, 20);
 
 	s_configs.banner.generic.type	= MTYPE_BTEXT;
 	s_configs.banner.generic.x		= 320;
 	s_configs.banner.generic.y		= 16;
-	s_configs.banner.string			= "LOAD CONFIG";
+	s_configs.banner.string 		= titlebuf;
 	s_configs.banner.color			= color_white;
 	s_configs.banner.style			= UI_CENTER;
 
 	s_configs.framel.generic.type	= MTYPE_BITMAP;
 	s_configs.framel.generic.name	= ART_FRAMEL;
 	s_configs.framel.generic.flags	= QMF_INACTIVE;
-	s_configs.framel.generic.x		= 0;  
-	s_configs.framel.generic.y		= 78;
+	s_configs.framel.generic.x		= 0;
+	s_configs.framel.generic.y		= 52;
 	s_configs.framel.width			= 256;
-	s_configs.framel.height			= 329;
+	s_configs.framel.height			= 334;
 
 	s_configs.framer.generic.type	= MTYPE_BITMAP;
 	s_configs.framer.generic.name	= ART_FRAMER;
 	s_configs.framer.generic.flags	= QMF_INACTIVE;
 	s_configs.framer.generic.x		= 376;
-	s_configs.framer.generic.y		= 76;
+	s_configs.framer.generic.y		= 52;
 	s_configs.framer.width			= 256;
 	s_configs.framer.height			= 334;
 
@@ -130,14 +524,14 @@ static void LoadConfig_MenuInit( void ) {
 	s_configs.arrows.generic.name	= ART_ARROWS;
 	s_configs.arrows.generic.flags	= QMF_INACTIVE;
 	s_configs.arrows.generic.x		= 320-ARROWS_WIDTH/2;
-	s_configs.arrows.generic.y		= 400;
+	s_configs.arrows.generic.y		= 400 - 48;
 	s_configs.arrows.width			= ARROWS_WIDTH;
 	s_configs.arrows.height			= ARROWS_HEIGHT;
 
 	s_configs.left.generic.type		= MTYPE_BITMAP;
 	s_configs.left.generic.flags	= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_MOUSEONLY;
 	s_configs.left.generic.x		= 320-ARROWS_WIDTH/2;
-	s_configs.left.generic.y		= 400;
+	s_configs.left.generic.y		= 400 - 48;
 	s_configs.left.generic.id		= ID_LEFT;
 	s_configs.left.generic.callback	= LoadConfig_MenuEvent;
 	s_configs.left.width			= ARROWS_WIDTH/2;
@@ -147,7 +541,7 @@ static void LoadConfig_MenuInit( void ) {
 	s_configs.right.generic.type	= MTYPE_BITMAP;
 	s_configs.right.generic.flags	= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_MOUSEONLY;
 	s_configs.right.generic.x		= 320;
-	s_configs.right.generic.y		= 400;
+	s_configs.right.generic.y		= 400 - 48;
 	s_configs.right.generic.id		= ID_RIGHT;
 	s_configs.right.generic.callback = LoadConfig_MenuEvent;
 	s_configs.right.width			= ARROWS_WIDTH/2;
@@ -166,7 +560,6 @@ static void LoadConfig_MenuInit( void ) {
 	s_configs.back.focuspic			= ART_BACK1;
 
 	s_configs.go.generic.type		= MTYPE_BITMAP;
-	s_configs.go.generic.name		= ART_FIGHT0;
 	s_configs.go.generic.flags		= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_configs.go.generic.id			= ID_GO;
 	s_configs.go.generic.callback	= LoadConfig_MenuEvent;
@@ -174,7 +567,45 @@ static void LoadConfig_MenuInit( void ) {
 	s_configs.go.generic.y			= 480-64;
 	s_configs.go.width				= 128;
 	s_configs.go.height				= 64;
-	s_configs.go.focuspic			= ART_FIGHT1;
+
+	if (load) {
+		s_configs.go.generic.name		= ART_FIGHT0;
+		s_configs.go.focuspic			= ART_FIGHT1;
+	}
+	else {
+		s_configs.go.generic.name		= ART_SAVE0;
+		s_configs.go.focuspic			= ART_SAVE1;
+	}
+
+	s_configs.savename.generic.type		= MTYPE_FIELD;
+	s_configs.savename.generic.flags		= QMF_NODEFAULTINIT|QMF_UPPERCASE;
+	s_configs.savename.generic.ownerdraw	= UI_SaveConfigMenu_SavenameDraw;
+	s_configs.savename.field.widthInChars	= 20;
+	s_configs.savename.field.maxchars		= 20;
+	s_configs.savename.generic.x			= 240;
+	s_configs.savename.generic.y			= FILENAME_Y;
+	s_configs.savename.generic.left		= 240;
+	s_configs.savename.generic.top			= FILENAME_Y;
+	s_configs.savename.generic.right		= 233 + 20*SMALLCHAR_WIDTH;
+	s_configs.savename.generic.bottom		= FILENAME_Y + SMALLCHAR_HEIGHT+2;
+
+	s_configs.showid.generic.type		= MTYPE_RADIOBUTTON;
+	s_configs.showid.generic.flags		= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_configs.showid.generic.id			= ID_SHOWID;
+	s_configs.showid.generic.name		= "Id configs:";
+	s_configs.showid.generic.callback	= LoadConfig_MenuEvent;
+	s_configs.showid.generic.x			= 640 - 8 * SMALLCHAR_WIDTH;
+	s_configs.showid.generic.y			= 480-64 - 32;
+	s_configs.showid.curvalue 			= trap_Cvar_VariableValue("uie_config_showid");
+
+	s_configs.force_exec.generic.type		= MTYPE_RADIOBUTTON;
+	s_configs.force_exec.generic.flags		= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_configs.force_exec.generic.id			= ID_EXECFORCED;
+	s_configs.force_exec.generic.name		= "Force exec:";
+	s_configs.force_exec.generic.callback	= LoadConfig_MenuEvent;
+	s_configs.force_exec.generic.x			= 640 - 8 * SMALLCHAR_WIDTH;
+	s_configs.force_exec.generic.y			= 480-64 - 32 + SMALLCHAR_HEIGHT + 2;
+	s_configs.force_exec.curvalue 			= qfalse;
 
 	// scan for configs
 	s_configs.list.generic.type		= MTYPE_SCROLLLIST;
@@ -182,46 +613,32 @@ static void LoadConfig_MenuInit( void ) {
 	s_configs.list.generic.callback	= LoadConfig_MenuEvent;
 	s_configs.list.generic.id		= ID_LIST;
 	s_configs.list.generic.x		= 118;
-	s_configs.list.generic.y		= 130;
+	s_configs.list.generic.y		= 106;
 	s_configs.list.width			= 16;
 	s_configs.list.height			= 14;
-	s_configs.list.numitems			= trap_FS_GetFileList( "", "cfg", s_configs.names, NAMEBUFSIZE );
 	s_configs.list.itemnames		= (const char **)s_configs.configlist;
 	s_configs.list.columns			= 3;
 
-	if (!s_configs.list.numitems) {
-		strcpy(s_configs.names,"No Files Found.");
-		s_configs.list.numitems = 1;
-
-		//degenerate case, not selectable
-		s_configs.go.generic.flags |= (QMF_INACTIVE|QMF_HIDDEN);
-	}
-	else if (s_configs.list.numitems > MAX_CONFIGS)
-		s_configs.list.numitems = MAX_CONFIGS;
-	
-	configname = s_configs.names;
-	for ( i = 0; i < s_configs.list.numitems; i++ ) {
-		s_configs.list.itemnames[i] = configname;
-		
-		// strip extension
-		len = strlen( configname );
-		if (!Q_stricmp(configname +  len - 4,".cfg"))
-			configname[len-4] = '\0';
-
-		Q_strupr(configname);
-
-		configname += len + 1;
-	}
+	LoadConfig_LoadFileNames();
+	if (s_configs.loaderror)
+		s_configs.showid.generic.flags |= (QMF_GRAYED|QMF_INACTIVE);
 
 	Menu_AddItem( &s_configs.menu, &s_configs.banner );
 	Menu_AddItem( &s_configs.menu, &s_configs.framel );
 	Menu_AddItem( &s_configs.menu, &s_configs.framer );
 	Menu_AddItem( &s_configs.menu, &s_configs.list );
+	Menu_AddItem( &s_configs.menu, &s_configs.showid );
 	Menu_AddItem( &s_configs.menu, &s_configs.arrows );
 	Menu_AddItem( &s_configs.menu, &s_configs.left );
 	Menu_AddItem( &s_configs.menu, &s_configs.right );
 	Menu_AddItem( &s_configs.menu, &s_configs.back );
 	Menu_AddItem( &s_configs.menu, &s_configs.go );
+
+	if (load && callback)
+		Menu_AddItem( &s_configs.menu, &s_configs.force_exec );
+
+	if (!load)
+		Menu_AddItem( &s_configs.menu, &s_configs.savename );
 }
 
 /*
@@ -239,6 +656,9 @@ void UI_LoadConfig_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_ARROWS );
 	trap_R_RegisterShaderNoMip( ART_ARROWLEFT );
 	trap_R_RegisterShaderNoMip( ART_ARROWRIGHT );
+	trap_R_RegisterShaderNoMip( ART_SAVE0 );
+	trap_R_RegisterShaderNoMip( ART_SAVE1 );
+	trap_R_RegisterShaderNoMip( ART_BACKGROUND );
 }
 
 
@@ -247,8 +667,36 @@ void UI_LoadConfig_Cache( void ) {
 UI_LoadConfigMenu
 ===============
 */
-void UI_LoadConfigMenu( void ) {
-	LoadConfig_MenuInit();
+void UI_LoadConfigMenu( void )
+{
+	LoadConfig_MenuInit(qtrue, NULL, NULL);
 	UI_PushMenu( &s_configs.menu );
 }
+
+
+/*
+===============
+UI_SaveConfigMenu
+===============
+*/
+void UI_SaveConfigMenu( void )
+{
+	LoadConfig_MenuInit(qfalse, NULL, NULL);
+	UI_PushMenu( &s_configs.menu );
+}
+
+
+
+/*
+===============
+UI_ConfigMenu
+===============
+*/
+void UI_ConfigMenu( const char* title, qboolean load, configCallback callback)
+{
+	LoadConfig_MenuInit(load, title, callback);
+	UI_PushMenu( &s_configs.menu );
+}
+
+
 

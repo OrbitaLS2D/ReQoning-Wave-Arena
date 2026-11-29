@@ -36,7 +36,7 @@
 
 // for the voice chats
 #ifdef MISSIONPACK
-#include "../../ui/menudef.h" // sos001205 - for q3_ui also
+#include "menudef.h" // sos001205 - for q3_ui also
 #endif
 
 // from aasfile.h

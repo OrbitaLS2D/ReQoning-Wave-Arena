@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased
+
+Menus, HUD, and CD key. Built on 0.3.1. Not a version bump; engine still reports **RWA 0.3.1**. Not yet tested in a running game (client still needs id `pak0.pk3` to boot).
+
+### Menus
+- Menus are id `q3_ui` plus **UI Enhanced 1.0** (Ian Jefferies / HypoThermia). Art is `assets/menu/uie_art/` and `assets/scripts/uie_icons.shader`, taken from the UIE 1.2 release. The 1.2 `ui.qvm`, `.arena` files, and levelshots are not used. RWA is not UI Enhanced.
+- Main menu: Single Player, Skirmish, Multiplayer, Setup, Demos, Cinematics, Exit. No Mods button, no Team Arena button. Menus never set `fs_game` to missionpack.
+- Credit is on the main menu, the credits screen, README, and INSTALL.
+- Skirmish has seven modes: FFA, Tournament, TDM, CTF, One Flag CTF, Overload, Harvester.
+- Default skirmish start still writes `sv_pure 1` and `pmove_fixed 1` (UIE defaults).
+- Network menu only sets `rate`. It does not set `cl_maxpackets` or `cl_packetdup`. Highest preset is 25000.
+
+### Team Arena UI removed
+- Deleted `gamecode/code/ui/` (scripted TA UI) and every `assets/ui/*.menu`, including `hud.menu` / `min_hud.menu`. Also removed `gamecode/assets` `newhud.cfg`, `oghud.cfg`, `oghud2.cfg`, and `ui/mpp*`.
+- `rwapak0.pk3` no longer contains `.menu` files. Menus live in `vm/ui.qvm`.
+- Moved `ui_public.h` to `gamecode/code/q3_ui/` (menu VM interface).
+- Moved `menudef.h` to `gamecode/code/game/` (voice-chat enums still used by game and cgame).
+- Deleted unused q3_ui files that the UIE build does not compile: `ui_cdkey.c`, `ui_mods.c`, old `ui_startserver.c`, `ui_saveconfig.c`, `ui_login.c`, `ui_rankings.c`, `ui_rankstatus.c`, `ui_signup.c`, `ui_specifyleague.c`.
+- qagame and cgame still build with `-DMISSIONPACK` (unlagged, TA weapons, GTs 5–7).
+
+### HUD
+- In-game HUD is the stock Quake 3 status bar and scoreboard. `cg_newdraw.c`, `cg_hudFiles`, and `loadhud` are gone.
+- Still drawn: Harvester skulls, One Flag CTF flag status, prox mine countdown, Missionpack gametype names, vote sounds, voice chat, scoreboard team-task icons, and the persistent powerup (rune) icon.
+- Removed with the TA HUD: talking-head voice popup, `nextTeamMember` / `prevTeamMember` / `nextOrder`, `scoresUp` / `scoresDown`, HUD chat ticker.
+- Scoreboard team-task icons still load `ui/assets/statusbar/*.tga` from the Team Arena pak if you have it.
+
+### CD key
+- CD key check is removed. No CD key menu, no Setup entry, no main-menu verify. `UIMENU_NEED_CD` / `UIMENU_BAD_CD_KEY` open the main menu. `UI_HASUNIQUECDKEY` returns false.
+- Engine `UI_VERIFY_CDKEY` always succeeds. Client does not send a key to id's authorize server.
+- Did not enable engine `STANDALONE` (that also changes server pmove/sync cvars). Syscall numbers are unchanged. `q3key` is still read and written; `cl_guid` is unchanged. id pak loading is unchanged.
+
+### Unlagged / net / memory (already in this tree)
+- First-person lightning always aims at the current view. `cg_trueLightning` is removed.
+- Client hitscan prediction always runs when the server has unlagged (`cgs.g_unlagged`). `cg_delag` is removed.
+- Dedicated `com_hunkMegs` default is 256, same as the client. `rate`, `snaps`, `com_maxfps`, `cl_maxpackets`, and zone cvars are not locked.
+- Gamecode `sv_fps` default is 40, matching 0.3.1 net defaults.
+
 ## 0.3.1
 - Modern video/audio/net defaults (desktop res, trilinear, 44 kHz, 125 fps, fov 100).
 - User settings saved as `rwaconfig.cfg` (not `q3config.cfg`) so Steam leftover configs cannot override RWA.
