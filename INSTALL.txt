@@ -141,9 +141,13 @@ Windows
 
 Same folder names as Linux.
 
-RWA 0.3.4 clients and servers speak network protocol 75, the same as
-0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and
-Quake3e will not connect.
+The 64-bit Windows client has SDL and zlib built in. It does not need
+SDL264.dll or zlib1.dll next to the exe. The OpenGL and Vulkan renderers
+stay separate DLLs.
+
+RWA 0.3.4a clients and servers speak network protocol 75, the same as
+0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3,
+ioquake3, and Quake3e will not connect.
 
 Maps
 ----

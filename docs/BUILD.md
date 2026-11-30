@@ -50,20 +50,24 @@ Cross-compile or build natively with the engine Makefile:
 
 `make -C engine PLATFORM=mingw32 ARCH=x86_64` (or `ARCH=x86`)
 
-Binaries land in `engine/build/release-mingw32-x86_64/` (`reqwa.x64.exe`, `reqwa.ded.x64.exe`, `reqwa_opengl_x86_64.dll`, `reqwa_vulkan_x86_64.dll`, plus the bundled SDL DLL). The root `Makefile` install step is Linux-only; copy these into the game folder by hand (layout in `INSTALL.txt`).
+Binaries land in `engine/build/release-mingw32-x86_64/` (`reqwa.x64.exe`, `reqwa.ded.x64.exe`, `reqwa_opengl_x86_64.dll`, `reqwa_vulkan_x86_64.dll`). The 64-bit client links SDL 2.0.10 and zlib into the exe from the vendored static `engine/code/libsdl/windows/mingw/lib64/libSDL264.a` and the MinGW `libz.a`, so it does not copy `SDL264.dll` or `zlib1.dll`. The renderer DLLs stay separate. The dedicated server does not use SDL, curl, or zlib.
+
+A 64-bit cross-compile on Linux needs a MinGW-w64 toolchain and a MinGW zlib (`gcc-mingw-w64-x86-64`, `binutils-mingw-w64-x86-64`, `libz-mingw-w64-dev` on Debian/Ubuntu). The 32-bit `ARCH=x86` path still links `SDL2.dll` and copies it next to the exe.
+
+The root `Makefile` install step is Linux-only; copy these into the game folder by hand (layout in `INSTALL.txt`).
 
 ## Windows / MSYS2
 
 Install the build dependencies from `MSYS2 MSYS`:
 
 * `pacman -Syu`
-* `pacman -S make mingw-w64-x86_64-gcc mingw-w64-i686-gcc`
+* `pacman -S make mingw-w64-x86_64-gcc mingw-w64-i686-gcc mingw-w64-x86_64-zlib mingw-w64-i686-zlib`
 
 Then, from `MSYS2 MINGW64` (or `MINGW32` for 32-bit), run `make -C engine` and copy the binaries from `engine/build/release-<platform>-<arch>/` into the game folder by hand.
 
 QVMs are platform-independent bytecode, so the `rwapak0.pk3` built on Linux (`make pak`) is the same one Windows uses.
 
-There is no Visual Studio / MSVC project. The Windows MinGW and MSYS2 Makefile paths were not tested in this pass.
+There is no Visual Studio / MSVC project. The 64-bit MinGW cross-compile (`PLATFORM=mingw32 ARCH=x86_64`) was run on Linux for 0.3.4a. MSYS2 and the 32-bit path were not tested. The Windows exe was not run as a game.
 
 ## Makefile options
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.4a — 2026-11-29
+
+Engine and gamecode both report **RWA 0.3.4a**. The 64-bit Windows client now has SDL and zlib built in, so it does not need `SDL264.dll` or `zlib1.dll`. Network protocol is still 75, so 0.3.4a connects to 0.3.4 and 0.3.3b. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot). The Windows exe was cross-compiled and not run as a game.
+
+### Windows
+- 64-bit MinGW client links a static SDL 2.0.10 (`engine/code/libsdl/windows/mingw/lib64/libSDL264.a`, built from the official SDL 2.0.10 source) and static zlib (`-l:libz.a`). `SDL264.dll` is no longer copied next to the exe. Controller, window, and sound still use SDL. The OpenGL and Vulkan renderers stay separate DLLs that the client loads at run time. The dedicated server does not use SDL, curl, or zlib.
+- The old `SDL264.dll` and `libSDL264.dll.a` stay in the tree. The 32-bit MinGW path still links and copies `SDL2.dll`. Linux still uses the system `libSDL2`.
+- A 64-bit MSYS2 or MinGW link needs the vendored `libSDL264.a` and a MinGW static zlib. `docs/BUILD.md` lists the packages.
+
 ## 0.3.4 — 2026-11-29
 
 Engine and gamecode both report **RWA 0.3.4**. Unused engine and gamecode removed. The team orders menu is now defined by game type. The Urban Terror server-browser filter is gone. Network protocol is still 75, so 0.3.4 connects to 0.3.3b. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot).

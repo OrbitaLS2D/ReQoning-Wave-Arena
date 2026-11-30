@@ -438,9 +438,10 @@ ifdef MINGW
       CLIENT_LDFLAGS += -lSDL2
       CLIENT_EXTRA_FILES += $(MOUNT_DIR)/libsdl/windows/mingw/lib32/SDL2.dll
     else
+      # RWA: static SDL 2.0.10 (libSDL264.a) linked into the exe, no SDL264.dll
       CLIENT_LDFLAGS += -L$(MOUNT_DIR)/libsdl/windows/mingw/lib64
-      CLIENT_LDFLAGS += -lSDL264
-      CLIENT_EXTRA_FILES += $(MOUNT_DIR)/libsdl/windows/mingw/lib64/SDL264.dll
+      CLIENT_LDFLAGS += -l:libSDL264.a
+      CLIENT_LDFLAGS += -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid
     endif
   endif
 
@@ -451,7 +452,7 @@ ifdef MINGW
     else
       CLIENT_LDFLAGS += -L$(MOUNT_DIR)/libcurl/windows/mingw/lib64
     endif
-    CLIENT_LDFLAGS += -lcurl -lz -lcrypt32
+    CLIENT_LDFLAGS += -lcurl -l:libz.a -lcrypt32
   endif
 
   ifeq ($(USE_OGG_VORBIS),1)
