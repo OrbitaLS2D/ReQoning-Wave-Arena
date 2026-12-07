@@ -36,9 +36,11 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 | **Insta Freeze (`ift`)**| Insta FFA rules on teams. **Minimum start 2v2.** |
 | **ReQoning Freeze (`rft`)** | Team freeze + insta rail + insta gaunt + **offhand grapple**. **Minimum start 2v2.** No ammo/armor/health. Powerups: invis, regen, quad, battlesuit. |
 
-### Voting
+### Voting and map rotation
 
-A simplified callvote system for gametype and team size / player cap. Details belong in the docs.
+Players call votes with `/callvote` (`/cv`): `mode <name> [map]`, `map <mapname> [mode]`, `nextmap [line]`, `map_restart`, `kick`, `clientkick`, `dowarmup 0|1`, `timelimit`, `fraglimit`, and `capturelimit`. `server_availableVotes` lets an admin limit which of those types players may call, and `g_allowVote 0` turns call votes off.
+
+The next map comes from `g_rotation`: 0 picks a random allowed mode and a fitting map; 1 plays the `map|mode` lines of `mappool.txt` (`server_mapPoolFile`) in order. With `g_mapVote 1`, players vote on up to three maps at the end of each match. Dedicated servers read `baserwa/server.cfg`. Cvar details: [`docs/cvars/server.txt`](docs/cvars/server.txt) and [`docs/server.cfg.example.txt`](docs/server.cfg.example.txt).
 
 ## Queueing
 

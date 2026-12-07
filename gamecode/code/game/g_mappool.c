@@ -1,11 +1,11 @@
-// RWA: the map pool (sv_mapPoolFile: QL-style "map|mode" lines), the
+// RWA: the map pool (server_mapPoolFile: QL-style "map|mode" lines), the
 // rotation (g_rotation 0 = random allowed mode + fitting map, 1 = the pool in
 // order), mode-vote apply, and the end-of-match map vote (g_mapVote).
 // Replaces the per-mode <mode>pool.txt files and sv_mapPoolDir.
 #include "g_local.h"
 #include "bg_mapfit.h"	// RWA: map-fits-gametype rule shared with the engine (sv_ccmds.c)
 
-#define RWA_POOL_MAX_LINES		256		// RWA: map lines read from sv_mapPoolFile
+#define RWA_POOL_MAX_LINES		256		// RWA: map lines read from server_mapPoolFile
 #define RWA_POOL_MAX_LINE		128
 #define RWA_POOL_FILE_MAX		( 32 * 1024 )
 #define RWA_MAPLIST_BUF			( 64 * 1024 )	// RWA: maps/*.bsp name list
@@ -28,8 +28,8 @@ static rwaPoolLine_t	rwaPool[RWA_POOL_MAX_LINES];
 static int				rwaPoolLines;
 static int				rwaPoolUsable;
 static qboolean			rwaPoolLoaded;
-static char				rwaPoolLoadedFile[MAX_QPATH];	// RWA: sv_mapPoolFile at load
-static char				rwaPoolLoadedModes[MAX_CVAR_VALUE_STRING];	// RWA: server_availmodes at load
+static char				rwaPoolLoadedFile[MAX_QPATH];	// RWA: server_mapPoolFile at load
+static char				rwaPoolLoadedModes[MAX_CVAR_VALUE_STRING];	// RWA: server_availableModes at load
 static char				rwaPoolFileBuf[RWA_POOL_FILE_MAX + 1];
 
 static char				rwaMapListBuf[RWA_MAPLIST_BUF];
@@ -161,7 +161,7 @@ qboolean G_MapFitsMode( const char *map, const bg_mode_t *m ) {
 	return G_ArenaSupportsMode( map, m );
 }
 
-// RWA: is this mode on the allowed list (available and in server_availmodes)?
+// RWA: is this mode on the allowed list (available and in server_availableModes)?
 static qboolean RWA_ModeAllowed( const bg_mode_t *m ) {
 	if ( !m || !m->available || m->gametype == GT_SINGLE_PLAYER ) {
 		return qfalse;
@@ -284,10 +284,10 @@ static const char *RWA_RandomFolderMap( const bg_mode_t *m, const char *except )
 ==================
 G_MappoolReload
 
-RWA: read sv_mapPoolFile. A line is "map|mode" (QL style), "#" or "//"
+RWA: read server_mapPoolFile. A line is "map|mode" (QL style), "#" or "//"
 starts a comment. A line is skipped (kept in the numbering) if it has no
 "|", the map name fails RWA_ValidMapName, the mode is unknown, unavailable
-or not in server_availmodes, the map is not installed, or it does not fit
+or not in server_availableModes, the map is not installed, or it does not fit
 the mode. Skipped lines are always printed; silent only drops the full list.
 ==================
 */
@@ -303,14 +303,14 @@ void G_MappoolReload( qboolean silent ) {
 	rwaPoolLines = 0;
 	rwaPoolUsable = 0;
 	rwaPoolLoaded = qtrue;
-	Q_strncpyz( rwaPoolLoadedFile, sv_mapPoolFile.string, sizeof( rwaPoolLoadedFile ) );	// RWA
+	Q_strncpyz( rwaPoolLoadedFile, server_mapPoolFile.string, sizeof( rwaPoolLoadedFile ) );	// RWA
 	Q_strncpyz( rwaPoolLoadedModes, g_serverAvailModes.string, sizeof( rwaPoolLoadedModes ) );	// RWA
 	rwaMapListLoaded = qfalse;	// RWA: re-list maps too (new paks after a restart)
 
-	Q_strncpyz( path, sv_mapPoolFile.string, sizeof( path ) );
+	Q_strncpyz( path, server_mapPoolFile.string, sizeof( path ) );
 	if ( !path[0] || strstr( path, ".." ) || path[0] == '/' || path[0] == '\\' ) {
 		if ( path[0] ) {
-			G_Printf( S_COLOR_YELLOW "sv_mapPoolFile \"%s\" is not a valid game path.\n", path );
+			G_Printf( S_COLOR_YELLOW "server_mapPoolFile \"%s\" is not a valid game path.\n", path );
 		}
 		return;
 	}
@@ -394,7 +394,7 @@ void G_MappoolReload( qboolean silent ) {
 		} else if ( !pl->mode->available ) {
 			pl->why = "mode not available yet";
 		} else if ( !RWA_ModeAllowed( pl->mode ) ) {
-			pl->why = "mode not in server_availmodes";
+			pl->why = "mode not in server_availableModes";
 		} else if ( !G_MapExist( line ) ) {
 			pl->why = "map not installed";
 		} else if ( !G_MapFitsMode( line, pl->mode ) ) {
@@ -424,11 +424,11 @@ void G_MappoolReload( qboolean silent ) {
 static void RWA_PoolEnsureLoaded( void ) {
 	// RWA: pick up cvars set in the same command batch (e.g. "g_rotation 1; rotate")
 	trap_Cvar_Update( &g_rotation );
-	trap_Cvar_Update( &sv_mapPoolFile );
+	trap_Cvar_Update( &server_mapPoolFile );
 	trap_Cvar_Update( &g_serverAvailModes );
 	trap_Cvar_Update( &g_mapVote );
-	// RWA: also reload when the admin changed sv_mapPoolFile or server_availmodes
-	if ( !rwaPoolLoaded || Q_stricmp( rwaPoolLoadedFile, sv_mapPoolFile.string )
+	// RWA: also reload when the admin changed server_mapPoolFile or server_availableModes
+	if ( !rwaPoolLoaded || Q_stricmp( rwaPoolLoadedFile, server_mapPoolFile.string )
 		|| Q_stricmp( rwaPoolLoadedModes, g_serverAvailModes.string ) ) {
 		G_MappoolReload( qtrue );
 	}
@@ -697,7 +697,7 @@ qboolean G_RotationAdvance( qboolean keepIfCurrent ) {
 			}
 		}
 		G_Printf( S_COLOR_YELLOW "g_rotation 1: map pool %s has no usable lines; acting as g_rotation 0.\n",
-			sv_mapPoolFile.string );
+			server_mapPoolFile.string );
 	}
 	{
 		char nm[MAX_CVAR_VALUE_STRING];
@@ -716,7 +716,7 @@ qboolean G_RotationAdvance( qboolean keepIfCurrent ) {
 ==================
 G_RotationPoolActive
 
-RWA: qtrue when g_rotation is 1 and sv_mapPoolFile has at least one usable
+RWA: qtrue when g_rotation is 1 and server_mapPoolFile has at least one usable
 line. callvote nextmap is offered only then.
 ==================
 */
@@ -1147,7 +1147,7 @@ qboolean G_CastMapVote( gentity_t *ent, int choice ) {
 }
 
 void Svcmd_MappoolReload_f( void ) {
-	G_MappoolReload( qfalse );	// RWA: reads sv_mapPoolFile and lists every line
+	G_MappoolReload( qfalse );	// RWA: reads server_mapPoolFile and lists every line
 }
 
 void Svcmd_ApplyMode_f( void ) {

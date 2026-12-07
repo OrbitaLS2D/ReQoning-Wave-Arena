@@ -71,12 +71,14 @@
 #define CS_MAPVOTE				26
 #define	CS_ITEMS				27		// string of 0's and 1's that tell which items are present
 #define CS_MAPVOTE_TALLY		28
-// RWA: 29 and 30 were unused (31 is still free). 13/15/17/19 are team-vote +1.
-// server_availmodes and the old serverinfo effect/timing keys live here so
-// they do not compete for MAX_INFO_STRING on CS_SERVERINFO. The server
-// browser (getinfo/getstatus) does not read these keys.
-#define CS_AVAILMODES			29	// RWA: raw server_availmodes list
+// RWA: 29-31 were unused (CS_MODELS starts at 32). 13/15/17/19 are team-vote +1.
+// server_availableModes, server_availableVotes and the old serverinfo
+// effect/timing keys live here so they do not compete for MAX_INFO_STRING
+// on CS_SERVERINFO. The server browser (getinfo/getstatus) does not read
+// these keys.
+#define CS_AVAILMODES			29	// RWA: raw server_availableModes list
 #define CS_GAMEFX				30	// RWA: info string: dust, breath, grappleDelay, grapplePull, obeliskRespawnDelay
+#define CS_AVAILVOTES			31	// RWA: raw server_availableVotes list
 
 #define	CS_MODELS				32
 #define	CS_SOUNDS				(CS_MODELS+MAX_MODELS)

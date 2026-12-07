@@ -1,5 +1,5 @@
 # 1v1 example map pool: duel maps
-# Copy to baserwa/ (or point sv_mapPoolFile at it) and set g_rotation 1.
+# Copy to baserwa/ (or point server_mapPoolFile at it) and set g_rotation 1.
 # baseq3 1.32 maps only; lines that do not fit are skipped at load.
 q3tourney2|1v1
 q3tourney4|1v1

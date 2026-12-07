@@ -348,7 +348,7 @@ const bg_mode_t *G_Mode( void ) {
 G_ModeList
 
 RWA: space separated mode names. votableOnly = available and in
-server_availmodes; otherwise every available mode.
+server_availableModes; otherwise every available mode.
 =================
 */
 void G_ModeList( char *buf, int bufSize, qboolean votableOnly ) {
@@ -548,10 +548,6 @@ void G_RegisterCvars( void ) {
 	}
 
 	level.warmupModificationCount = g_warmup.modificationCount;
-
-	// force g_doWarmup to 1
-	trap_Cvar_Register( NULL, "g_doWarmup", "1", CVAR_ROM );
-	trap_Cvar_Set( "g_doWarmup", "1" );
 }
 
 /*
@@ -701,14 +697,15 @@ void G_SetInfiniteAmmo ( gclient_t *client ) {
 =================
 G_UpdateRwaConfigstrings
 
-RWA: push server_availmodes and the former serverinfo effect/timing
-keys into their own configstrings (not CS_SERVERINFO).
+RWA: push server_availableModes, server_availableVotes and the former
+serverinfo effect/timing keys into their own configstrings (not CS_SERVERINFO).
 =================
 */
 void G_UpdateRwaConfigstrings( void ) {
 	char fx[MAX_INFO_STRING];
 
 	trap_SetConfigstring( CS_AVAILMODES, g_serverAvailModes.string );
+	trap_SetConfigstring( CS_AVAILVOTES, g_serverAvailableVotes.string );	// RWA
 
 	fx[0] = 0;
 	// RWA: dust/breath come from worldspawn keys; the rest are g_tuning.h constants (no cvars)
@@ -739,8 +736,11 @@ static void G_UpdateCvars( void ) {
 				if ( cv->vmCvar == &g_gametype ) {
 					G_NormalizeGametype();
 				}
-				if ( cv->vmCvar == &g_serverAvailModes ) {	// RWA: the CS_GAMEFX values are constants now
+				if ( cv->vmCvar == &g_serverAvailModes || cv->vmCvar == &g_serverAvailableVotes ) {	// RWA
 					rwaCs = qtrue;	// RWA: refresh CS after every cvar in this pass is updated
+					if ( cv->vmCvar == &g_serverAvailableVotes ) {
+						G_CheckAvailableVotes();	// RWA
+					}
 				}
 				// RWA: g_mode is owned by the game; undo hand edits
 				if ( cv->vmCvar == &g_mode && Q_stricmp( g_mode.string, g_modeCurrent ) ) {
@@ -982,19 +982,20 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// don't forget to reset times
 	trap_SetConfigstring( CS_INTERMISSION, "" );
 
-	// RWA: load sv_mapPoolFile (prints a summary and any skipped lines)
+	// RWA: load server_mapPoolFile (prints a summary and any skipped lines)
 	G_MappoolReload( qtrue );
 	G_FinishPendingMode();	// RWA: after arenas and pools (needs both)
 	trap_SetConfigstring( CS_MAPVOTE, "" );
 	trap_SetConfigstring( CS_MAPVOTE_TALLY, "" );
 	G_UpdateRwaConfigstrings();	// RWA: after worldspawn may have set dust/breath
+	G_CheckAvailableVotes();	// RWA: warn about unknown names in server_availableVotes
 
 	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
 		// RWA: a dedicated server started with no map loaded a bootstrap map
-		// (engine sets rwa_autostart only while that map loads): pick the real
+		// (engine sets sv_autoStart only while that map loads): pick the real
 		// first map with the rotation now. A +map / map command wins otherwise;
 		// it counts as a detour and the pool starts at line 1 afterwards.
-		if ( trap_Cvar_VariableIntegerValue( "rwa_autostart" ) ) {
+		if ( trap_Cvar_VariableIntegerValue( "sv_autoStart" ) ) {	// RWA: engine flag for this load only
 			level.denyMapRestart = qtrue;
 			if ( !G_RotationAdvance( qtrue ) ) {
 				G_QueueNextmap();

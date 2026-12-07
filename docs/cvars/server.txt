@@ -1,9 +1,10 @@
 NOTE (RWA): the g_gametype list below is the original Missionpack+ set (0-4).
 RWA adds more modes; see the root README.md for the RWA gametypes.
-RWA modes (mode, g_mode, server_availmodes, callvote mode) are documented
+RWA modes (mode, g_mode, server_availableModes, callvote mode) are documented
 in the "RWA modes" section at the end of this file. The map pool and
-rotation (g_rotation, sv_mapPoolFile, mappool_reload, callvote nextmap /
-mode / map, the end-of-match vote g_mapVote) are in that section too.
+rotation (g_rotation, server_mapPoolFile, mappool_reload, callvote nextmap /
+mode / map, the end-of-match vote g_mapVote, server_availableVotes) are in
+that section too.
 The dedicated server config (baserwa/server.cfg) is described in
 "Dedicated server config" below; every cvar it sets, with defaults, is in
 docs/server.cfg.example.txt. Tuning values that used to be cvars are listed
@@ -36,7 +37,8 @@ Unlagged (no cvar)
     lag(-ping) compensation for hitscan weapons (Machinegun, Shotgun,
     Railgun, ...) is always on. The g_unlagged cvar was removed; an old
     config that still sets it gets a "g_unlagged is ignored" note on map
-    load. Players can still turn their own compensation off with cg_delag.
+    load. The client cvar cg_delag is read-only 1 (it predicts every
+    hitscan weapon), so a player cannot turn it off either.
 
 
 ========================
@@ -66,10 +68,10 @@ g_rotation <0|1>
 
     what the server plays next when a match ends without a map vote
     deciding it (and for rotate / callvote nextmap):
-    0 = a random mode from server_availmodes and a random installed map
+    0 = a random mode from server_availableModes and a random installed map
         that fits it (never the map just played). If the admin set a
         classic nextmap chain (set nextmap "vstr ..."), that runs instead.
-    1 = the lines of sv_mapPoolFile in order, each in its own mode. A
+    1 = the lines of server_mapPoolFile in order, each in its own mode. A
         detour (callvote map / mode, a console or rcon map command,
         map <name> <mode>) lasts one map; afterwards the rotation resumes
         at the pool line after the last pool map played. If the pool file
@@ -103,12 +105,19 @@ g_rotation <0|1>
   lines; otherwise it is refused with "Next map is not available: no map
   pool on this server." This replaces the stock callvote nextmap (vstr
   nextmap).
-  \callvote nextmap <line> - play sv_mapPoolFile line <line> now (a skipped
+  \callvote nextmap <line> - play server_mapPoolFile line <line> now (a skipped
   line moves on to the next usable one); the rotation continues after that
   line. Line numbers count map lines only (comments and blank lines are not
   counted); mappool_reload lists them.
   The server console / rcon command rotate [line] still does the same for
   the admin, with or without g_rotation 1.
+
+  \callvote dowarmup 0 or \callvote dowarmup 1 - turn warmup off or on.
+  A passed vote sets g_doWarmup.
+
+  server_availableVotes (default every current type; "*" is also accepted)
+  limits which of these types players may call; see that cvar. g_allowVote 0
+  still disables all call votes.
 
 
 ========================
@@ -174,10 +183,17 @@ g_warmup <seconds>
 
 
 ========================
-g_doWarmup
+g_doWarmup <0|1>
 
-    obsolete, forced to 1 (registered read-only by the game; the
-    Start Server menu may still write it, but the value cannot change)
+    default: 1
+    values:  0 or 1
+    flags:   archived
+
+    1 = warmup is used (length is g_warmup); 0 = no warmup, the match
+    starts. This is the stock Quake III cvar. It used to be forced
+    read-only to 1; it is changeable again. Players vote it with
+    \callvote dowarmup 0 or \callvote dowarmup 1 (not g_doWarmup and
+    not g_warmup). The Start Server menu also writes this cvar.
 
 
 ****************************************************
@@ -285,7 +301,7 @@ mode [name]
     no argument: prints the running mode, the mode table and which modes
     are votable.
     with a name: picks that mode for the next map change or map_restart.
-    Admins may pick any available mode; server_availmodes only limits votes.
+    Admins may pick any available mode; server_availableModes only limits votes.
 
     \mode ctf
     \map_restart
@@ -295,7 +311,7 @@ mode [name]
 \callvote mode <name> [map]
 
     replaces \callvote g_gametype. Only modes that are available and listed
-    in server_availmodes can be voted. \callvote mode with no name prints
+    in server_availableModes can be voted. \callvote mode with no name prints
     the votable modes. The vote bar shows the mode title.
     The in-game menu (Call vote > Mode) lists the same modes.
 
@@ -317,7 +333,7 @@ mode [name]
 
     without a mode: same as before (the map must be installed).
     with a mode: load that map in that mode. The mode must be votable
-    (available and in server_availmodes), and the map must be installed
+    (available and in server_availableModes), and the map must be installed
     and fit the mode, same rules as callvote mode <name> <map>. A one-map
     detour from the rotation.
 
@@ -368,11 +384,11 @@ g_modePending <name>
     resolving it). Read and cleared when the next map or map_restart
     starts, which applies the mode's presets if g_gametype matches.
     Do not set it by hand. (A dedicated server with no +map no longer
-    reads it: see sv_mapPoolFile.)
+    reads it: see server_mapPoolFile.)
 
 
 ========================
-server_availmodes <list>
+server_availableModes <list>
 
     default: "1v1 ffa iffa tdm ctf 1fctf ictf"
     values:  mode names separated by spaces (or commas); "*" = every
@@ -384,8 +400,9 @@ server_availmodes <list>
     does not crowd MAX_INFO_STRING. The in-game Call Vote / Mode menu
     reads that configstring. It is not on getinfo/getstatus (the
     server browser does not use it). Modes that are not available yet
-    are ignored even when listed. The name follows OSP/CPMA, but RWA
-    takes a name list instead of their bitmask.
+    are ignored even when listed. The cvar was modelled on the allowed-
+    modes setting of OSP and CPMA; RWA takes a list of mode names instead
+    of their bitmask. (It was called server_availmodes before 1.0.0 beta.)
 
 
 ========================
@@ -400,7 +417,7 @@ CS_GAMEFX (configstring 30)
 
 
 ========================
-sv_mapPoolFile <file>
+server_mapPoolFile <file>
 
     default: "mappool.txt"
     values:  a file name under the game search path
@@ -417,13 +434,13 @@ sv_mapPoolFile <file>
     by the duel vote (the pool's 1v1 lines). A line is skipped (and the
     reason printed on every load) when it is not a map|mode line, the map
     name is invalid, the mode is unknown, not available yet or not in
-    server_availmodes, the map is not installed, or the map does not fit
+    server_availableModes, the map is not installed, or the map does not fit
     the mode. Skipped lines keep their number. A path with ".." is
     refused. The default mappool.txt ships in rwapak1-scripts.pk3
     (baseq3 maps only, FFA / TDM / CTF, no 1v1 lines); put your own
     mappool.txt in baserwa/ or point this cvar at another file. Examples
     for every mode are in docs/mappools/. A changed file name or
-    server_availmodes is picked up at the next rotation step or vote.
+    server_availableModes is picked up at the next rotation step or vote.
 
     A dedicated server started with no +map loads the first installed
     map named in this file (else the first installed map) as a short
@@ -448,7 +465,7 @@ g_mapVote <0|1>
 mappool_reload
 
     server console / rcon command.
-    re-reads sv_mapPoolFile and lists every map line with its number,
+    re-reads server_mapPoolFile and lists every map line with its number,
     mode and whether it is usable (or why it is skipped).
 
 
@@ -544,7 +561,33 @@ g_allowVote <0|1>
     default: 1
     flags:   archived
 
-    0 disables calling votes.
+    0 disables calling votes (the master switch). When it is 1,
+    server_availableVotes still limits which /callvote types may be
+    called. It does not turn off the end-of-match ballot (g_mapVote).
+
+
+========================
+server_availableVotes <list>
+
+    default: "map_restart map nextmap kick clientkick mode dowarmup
+             timelimit fraglimit capturelimit"
+    values:  vote type names separated by spaces (or commas); "*" = every
+             type the game accepts
+    flags:   none (not serverinfo)
+
+    the /callvote types players may call. The types are: map_restart, map,
+    nextmap, kick, clientkick, mode, dowarmup, timelimit, fraglimit,
+    capturelimit. "*" still means every type. Sent to connected clients
+    as configstring CS_AVAILVOTES (31), not in serverinfo, so the in-game
+    Call Vote menu can hide disallowed types. Case-insensitive. Unknown
+    names are ignored, with a one-time server print when the list is
+    applied or changed. An empty list allows no callvote types. An empty
+    CS_AVAILVOTES (an older server that does not set it) is treated as
+    every type allowed.
+
+    g_allowVote 0 still disables all call votes. This list does not affect
+    the end-of-match ballot (g_mapVote) or team votes (callteamvote
+    leader).
 
 
 ========================
@@ -636,7 +679,10 @@ map load. Values are the old defaults unless noted.
                 g_splashDamagePG 15, g_splashRadiusPG 20, g_damageBFG 100,
                 g_splashDamageBFG 100, g_splashRadiusBFG 120, g_damageNG 20,
                 g_damagePL 100, g_splashRadiusPL 150, g_damageCG 7
-  also removed  g_unlagged (always on), sv_mapPoolDir (see sv_mapPoolFile)
+  also removed  g_unlagged (always on), sv_mapPoolDir (see server_mapPoolFile)
+  also locked   sv_levelTimeReset is read-only 1 (level time always resets
+                when a new map loads, not on map_restart; it was an archived
+                cvar that defaulted to 0)
 
 ****************************************************
 ********* Dedicated server config ******************

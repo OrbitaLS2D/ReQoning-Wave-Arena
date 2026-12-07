@@ -2,48 +2,71 @@
 
 ## 1.0.0 beta — 2026-12-06
 
-Engine and gamecode both report **RWA 1.0.0 beta**. Network protocol is still 75, so 1.0.0 beta connects to 0.3.4a, 0.3.4, and 0.3.3b.
+Engine and gamecode both report **RWA 1.0.0 beta**. Network protocol is still 75, so 1.0.0 beta connects to 0.3.4a, 0.3.4, and 0.3.3b. This section lists everything since 0.3.4a.
+
+### Modes
+- A mode is a named, hard-coded rule set on top of a gametype (`bg_modeTable[]` in `bg_misc.c`, shared by game, cgame, and the menus). Fifteen rows exist. `1v1`, `ffa`, `iffa`, `tdm`, `ctf`, `1fctf`, and `ictf` are playable. `2v2`, `ca`, `ra3`, `rwa`, `ft`, `fa`, and `ift` are in the table but cannot be picked until their mechanics exist. `xpctf` is not planned (see `TODO.md` Ideas).
+- Each mode fixes falling damage, self and team damage, spawn health and armor, spawn weapons and ammo, the weapon in hand, item pickups, instagib, footsteps, rail jump, and grapple. These have no cvars any more and cannot be changed by config, rcon, or vote. `timelimit`, `fraglimit`, and `capturelimit` stay ordinary cvars; a mode sets them when it is applied. The full table is in `docs/cvars/server.txt`.
+- New cvars and commands: `g_mode` (serverinfo, set by the game), `g_modePending`, `server_availableModes` (modes players may vote for, sent as `CS_AVAILMODES`), the `mode [name]` console / rcon command, and `applymode`. `map <mapname> [mode|gametype]` takes a mode or gametype as a second argument.
+- `callvote mode <name> [map]` replaces the `g_gametype` vote and applies immediately. `callvote map <mapname> [mode]` can name a mode.
+- The Start Server menu, Call Vote menu, and connecting screen show modes (the mode title is on the scoreboard and connecting screen too). Overload and Harvester are hidden from menus and votes; the code still exists and the server console can still set them.
+- `g_friendlyFire` is read-only 0 and `g_noSelfDamage` is unchanged; team damage is a mode rule. `g_dmflags` is no longer archived or sent in serverinfo. `g_allowKill` (default 0, archived) controls `/kill` in every mode.
+- Auto join is split in two: `g_autoJoin` (0 or 1, default 0) for FFA and duel, and `g_teamAutoJoin` (0 or 1, default 0) for team modes. `g_teamForceBalance` now defaults to 1. The Start Server menu has an Auto join switch for FFA and duel as well, and no Friendly Fire control.
 
 ### Rotation and map pool
-- `g_rotation` is 0 or 1 (it used to name a rotation script file; that format is gone). 0 picks a random allowed mode and a fitting map (an admin-set `nextmap` / `vstr` chain still wins). 1 plays `sv_mapPoolFile` (default `mappool.txt`) in order, one `map|mode` line per map. A callvote map or mode, or a console `map` command, is a one-map detour; afterwards the rotation resumes after the last pool map played. `rotate [line]` (console / rcon) and `callvote nextmap [line]` step through the pool or jump to a line. `callvote nextmap` is allowed only when `g_rotation` is 1 and the pool has usable lines (it replaces the stock `vstr nextmap` vote); otherwise it is refused. An empty, missing, or unusable pool warns and acts as 0.
+- `g_rotation` is 0 or 1 (it used to name a rotation script file; that format is gone). 0 picks a random allowed mode and a fitting map (an admin-set `nextmap` / `vstr` chain still wins). 1 plays `server_mapPoolFile` (default `mappool.txt`) in order, one `map|mode` line per map. A callvote map or mode, or a console `map` command, is a one-map detour; afterwards the rotation resumes after the last pool map played. `rotate [line]` (console / rcon) and `mappool_reload` are new. An empty, missing, or unusable pool warns and acts as 0.
 - The per-mode `<mode>pool.txt` files and `sv_mapPoolDir` are gone. A default `mappool.txt` (baseq3 FFA / TDM / CTF maps, no 1v1 lines) ships in `rwapak1-scripts.pk3`. Example pools for every available mode are in `docs/mappools/`. The 1fctf example lists the Team Arena maps tagged `oneflag` and notes that the Team Arena paks are required; stock `q3ctf*` maps do not fit 1fctf.
-- A dedicated server started with no `+map` loads a short bootstrap map, then the game rotation picks the first real map. Every map change still goes through `G_QueueMapCommand`.
+- A dedicated server started with no `+map` loads a short bootstrap map, then the game rotation picks the first real map. The internal flag for this is `sv_autoStart` (`CVAR_ROM`).
+- Game-side map changes go through `G_QueueMapCommand` with a watchdog. If the engine refuses the change (arena not marked for the gametype, missing bsp), the game reports it and keeps running instead of freezing; after an end-of-match exit it reloads the current map once.
+- Cvar names changed: `sv_mapPoolFile` to `server_mapPoolFile`, `server_availmodes` to `server_availableModes`, `rwa_autostart` to `sv_autoStart`.
 
-### End-of-match vote
-- `g_mapVote` (default 1) offers up to three maps at intermission, never the map just played: with a usable pool, the next pool map in its pool mode plus two random installed maps that are not in the pool and fit the current mode; with no pool, three random fitting maps. Duel votes use only the pool's 1v1 lines; with none, the stock loser kick and `map_restart` run. A winning pool card advances the rotation; a winning random card is a one-map detour.
-- The vote is a q3_ui menu of clickable levelshots (`ui_eom_mapvote.c`).
+### Voting
+- `g_mapVote` (default 1) offers up to three maps at intermission, never the map just played: with a usable pool, the next pool map in its pool mode plus two random installed maps that are not in the pool and fit the current mode; with no pool, three random fitting maps. Duel votes use only the pool's 1v1 lines; with none, the stock loser kick and `map_restart` run. A winning pool card advances the rotation; a winning random card is a one-map detour. The vote is a q3_ui menu of clickable levelshots (`ui_eom_mapvote.c`).
+- `callvote nextmap [line]` replaces the stock `vstr nextmap` vote. It is allowed only when `g_rotation` is 1 and the pool has usable lines; otherwise it is refused with "Next map is not available: no map pool on this server."
+- `callvote dowarmup 0|1` sets the stock `g_doWarmup` cvar (`/cv dowarmup 0`). `g_doWarmup` is a changeable archived cvar again (default 1); it had been forced read-only to 1. The `g_warmup` and `warmup` vote types are gone; `g_warmup` remains the warmup length.
+- `server_availableVotes` (default `map_restart map nextmap kick clientkick mode dowarmup timelimit fraglimit capturelimit`) is a space-separated list of allowed `/callvote` types (`*` is also accepted). It is sent as `CS_AVAILVOTES`, and the in-game Call Vote menu shows only the allowed types. `g_allowVote 0` still disables all call votes. The end-of-match ballot and team votes (`callteamvote`) are not filtered by this list.
+- Vote types removed: `rotate`, `g_gametype` / `gt` / `gametype` (replaced by `mode`), `g_unlagged` (the cvar is gone), and `g_warmup` / `warmup` (replaced by `dowarmup`). `/cv` is an alias for `/callvote`. The Call Vote list no longer cuts mode titles short (menu string length 16 to 24).
 
 ### Dedicated server config
-- `baserwa/server.cfg` holds the admin-changeable settings, in sections. The dedicated server runs it after `rwaconfig_server.cfg` and before `autoexec.cfg`, so its values win. If the file is missing, the server writes the default again (the same text is embedded from `assets/server.cfg` via `engine/code/qcommon/rwa_servercfg.h`). It is never packed. A commented copy with every default is `docs/server.cfg.example.txt`. `make install` copies `assets/server.cfg` to `PREFIX/baserwa/` unless one is already there.
-- `make` now builds six `rwapak*.pk3` files (`rwapak1-scripts` through `rwapak6-vm`) with `pack-pk3.py`. Install layout, search order, and the map pool file are documented in `docs/folders.md`.
+- `baserwa/server.cfg` holds the admin-changeable settings, in sections. The dedicated server runs it after `rwaconfig_server.cfg` and before `autoexec.cfg`, so its values win. If the file is missing, the server writes the default again (the same text is embedded from `assets/server.cfg` via `engine/code/qcommon/rwa_servercfg.h`, checked with `make servercfg-check`). It is never packed. A commented copy with every default is `docs/server.cfg.example.txt`. `make install` copies `assets/server.cfg` to `PREFIX/baserwa/` unless one is already there.
 
 ### Cvar lockdown
-- Tuning cvars were removed (speed, gravity, knockback, quad, weapon damage and splash, item respawns, grapple numbers, obelisk and cube values, `removeammo` / `removeitem` / `removepowerup`, `g_1FRespawn`, `g_loadCustomEnts`, and the rest listed in `docs/cvars/server.txt`). Their values are constants in `gamecode/code/game/g_tuning.h`, or mode-table fields. An old config that still sets one gets an ignored-cvar note on map load.
-- `g_unlagged` was removed; Unlagged is always on. Players can still turn their own compensation off with `cg_delag`.
+- Tuning cvars were removed (speed, gravity, knockback, quad, weapon damage and splash, spawn health / armor / ammo, item respawns, grapple numbers, obelisk and cube values, `removeammo` / `removeitem` / `removepowerup` / `removeweapon`, `g_wpflags`, `g_startingWeapon`, `g_instagib`, `g_1FRespawn`, `g_loadCustomEnts`, `g_enableDust`, `g_enableBreath`, and the rest listed in `docs/cvars/server.txt`). Their values are constants in `gamecode/code/game/g_tuning.h`, mode-table fields, or the map's worldspawn keys (`enableDust`, `enableBreath`, sent as `CS_GAMEFX`). An old config that still sets one gets an ignored-cvar note on map load.
+- `g_unlagged` was removed; Unlagged is always on. The client cvars `cg_delag` (1) and `cg_trueLightning` (1.0) are read-only.
 - `g_predictPVS` defaults to 1. It uses the Quake3e `SVF_SELF_PORTAL2` engine extension, which this engine has.
 - `g_railJump` is a mode-table field: on for the instagib modes (`iffa`, `ictf`, `ift`) only. `g_grapple` is a mode-table field and is off in every mode for now.
 - `g_smoothClients` stays a changeable cvar (default 1, archived).
+- `sv_levelTimeReset` is read-only 1: level time resets when a new map loads. It had been an archived cvar defaulting to 0.
 - cgame shotgun pellets now use the shared pellet constants. They used to read values the server never sent, so the client drew zero pellets.
 
 ### Map fit
-- One fit rule is used everywhere (pool, rotation, ballot, votes): frag modes (ffa, iffa, tdm, 1v1) run on any installed map, including one with no arena file; flag modes (ctf, ictf, 1fctf) need the arena type tag (`ctf`, or `oneflag` / a Team Arena flag layout for 1fctf). Stock `q3ctf*` maps are two-flag only and do not fit 1fctf.
+- One fit rule is used everywhere (engine `map` command, pool, rotation, ballot, votes) from `bg_mapfit.h`: frag modes (ffa, iffa, tdm, 1v1) run on any installed map, including one with no arena file; flag modes (ctf, ictf, 1fctf) need the arena type tag (`ctf`, or `oneflag` / a Team Arena flag layout for 1fctf). The engine reads `.arena` / `arenas.txt` the same way the game does. Stock `q3ctf*` maps are two-flag only and do not fit 1fctf.
 
 ### Scoreboard and connecting screen
-- The in-match scoreboard was rewritten (`cg_scoreboard.c`) to a per-mode column layout in the 640×480 virtual screen, with compact rows when needed. Notify lines are hidden while the board is up (`con_hideNotify`).
-- The connecting-screen map title shrinks or wraps so a long worldspawn message fits on the levelshot. The screen also shows the running mode title.
+- The in-match scoreboard was rewritten (`cg_scoreboard.c`) to a per-mode column layout in the 640×480 virtual screen, with compact rows when needed. Notify lines are hidden while the board is up (`con_hideNotify`), and the warmup banner is not drawn over it.
+- The server sends scores with a new chunked `rwscores` command: kills, deaths, damage given and taken, and state flags per player. Duel matches also send each player's per-weapon shots, hits, and kills (`rwwstats`). An old server that only sends `scores` still works; the new columns stay empty.
+- The connecting-screen map title shrinks or wraps so a long worldspawn message fits on the levelshot, and the screen shows the running mode title. Download progress is drawn in the right column.
 - Deaths are kept across a team change on the same map.
+
+### Gameplay fixes
+- Movers and projectiles keep their precision on long-running servers: `BG_EvaluateTrajectory` applies whole seconds and the millisecond remainder separately (a 32-bit QVM float is no longer exact after about 4.66 hours), and `func_rotating` re-bases its angle into 0–360 so it no longer stutters.
+- The footsteps rule from the mode table is applied to client prediction as well as the server.
 
 ### Config and default binds
 - After `rwaconfig.cfg` is exec'd (it starts with `unbindall`), new binds added to a later `default.cfg` are applied only on keys that are still unbound (`Key_ApplyUnboundDefaults`, gated by `rwa_configVersion`). Custom binds are left alone.
 
+### Packs and install layout
+- `make` builds six `rwapak*.pk3` files with `pack-pk3.py`: `rwapak1-scripts` (default.cfg, scripts, `mappool.txt`, readme, credit and license texts), `rwapak2-media`, `rwapak3-models`, `rwapak4-maps` (placeholder), `rwapak5-ta` (placeholder), and `rwapak6-vm` (QVMs; sorts last so they win over any id `vm/`). This replaces the single `rwapak0.pk3`.
+- Install layout, search order, and why `maps/` is a separate folder are in `docs/folders.md`. `INSTALL.txt` and the README now cover the dedicated server, `server.cfg`, and the pak names.
+
+### Menu fixes
+- Spin controls and radio buttons in q3_ui now fire their change callback whenever the value changes, on every key path, even with menu sounds off.
+- Start Server: the game type spin is a mode picker on every tab, the pick is saved (`uie_mode`), and a saved Overload or Harvester pick falls back to FFA.
+
 ### Build and Windows
-- 32-bit Windows is rejected by the engine Makefile (`PLATFORM=mingw32 ARCH=x86` errors out). The 64-bit MinGW client now links vendored libcurl 8.23.0 (was 8.4.0) with schannel (`-lbcrypt -lsecur32 -ladvapi32`). The 32-bit MinGW and leftover Visual Studio libcurl binaries were removed.
-- Two libvorbis sources zero a local buffer first so gcc 14 `-Wmaybe-uninitialized` stays quiet (values are unchanged).
+- 32-bit Windows is rejected by the engine Makefile (`PLATFORM=mingw32 ARCH=x86` errors out). The 64-bit MinGW client now links vendored libcurl 8.23.0 (was 8.4.0) with schannel (`-lbcrypt -lsecur32 -ladvapi32`). The 32-bit MinGW and leftover Visual Studio libcurl binaries were removed. The version string is taken from the whole quoted text after `RWA `.
+- Compiler warnings fixed: `u` suffixes on the `QMF_*` flags in `ui_local.h`, direct function-pointer casts in `cg_main.c`, a stray semicolon in `g_spawn.c`, and two libvorbis sources that zero a local buffer first so gcc 14 `-Wmaybe-uninitialized` stays quiet (values are unchanged).
 - Unused missionpackplus grenade-explosion frames under `assets/models/weaphits/glboom/` were removed. The shader uses the stock id paths, which load from the player's own paks.
-
-### Modes
-- XPCTF is not in the current plan (see `TODO.md` Ideas). The unavailable `xpctf` row remains in the mode table.
-
 
 ## 0.3.4a — 2026-11-29
 

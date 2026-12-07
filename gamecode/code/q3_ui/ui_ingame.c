@@ -652,7 +652,7 @@ static void IG_DoWarmup_Event( int index )
 	id = DynamicMenu_IdAtIndex(index);
 	UI_ForceMenuOff();
 
-	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote g_doWarmup %i\n",id));
+	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote dowarmup %i\n",id));	// RWA: sets g_doWarmup
 }
 
 
@@ -995,6 +995,26 @@ static void IG_Map_SubMenu( void )
 
 /*
 =================
+IG_VoteTypeAllowed
+
+RWA: is this /callvote type in CS_AVAILVOTES? An empty string (an older
+server that does not set the configstring) means every type.
+=================
+*/
+static qboolean IG_VoteTypeAllowed( const char *type )
+{
+	char avail[MAX_INFO_STRING];
+
+	trap_GetConfigString( CS_AVAILVOTES, avail, sizeof(avail) );
+	if ( !avail[0] ) {
+		return qtrue;
+	}
+	return BG_ModeListHas( avail, type );
+}
+
+
+/*
+=================
 IG_CallVoteMisc_SubMenu
 =================
 */
@@ -1002,15 +1022,19 @@ static void IG_CallVoteMisc_SubMenu( void )
 {
 	DynamicMenu_SubMenuInit();
 
-	DynamicMenu_AddItem("Next map", CVM_NEXTMAP, NULL, IG_CallVoteMisc_Event);
-	DynamicMenu_AddItem("Map restart", CVM_MAPRESTART, NULL, IG_CallVoteMisc_Event);
-	DynamicMenu_AddItem("Warmup", 0, IG_DoWarmup_SubMenu, NULL);
-	DynamicMenu_AddItem("Timelimit", 0, IG_TimeLimit_SubMenu, NULL);
+	if (IG_VoteTypeAllowed("nextmap"))	// RWA
+		DynamicMenu_AddItem("Next map", CVM_NEXTMAP, NULL, IG_CallVoteMisc_Event);
+	if (IG_VoteTypeAllowed("map_restart"))	// RWA
+		DynamicMenu_AddItem("Map restart", CVM_MAPRESTART, NULL, IG_CallVoteMisc_Event);
+	if (IG_VoteTypeAllowed("dowarmup"))	// RWA
+		DynamicMenu_AddItem("Warmup", 0, IG_DoWarmup_SubMenu, NULL);
+	if (IG_VoteTypeAllowed("timelimit"))	// RWA
+		DynamicMenu_AddItem("Timelimit", 0, IG_TimeLimit_SubMenu, NULL);
 
 	if (RWA_GT_CAPTURELIMITED((int)trap_Cvar_VariableValue("g_gametype"))) {
 		// No CTF caplimit, callvote doesn't support it
 	}
-	else {
+	else if (IG_VoteTypeAllowed("fraglimit")) {	// RWA
 		DynamicMenu_AddItem("FragLimit", 0, IG_FragLimit_SubMenu, NULL);
 	}
 
@@ -1024,7 +1048,7 @@ static void IG_CallVoteMisc_SubMenu( void )
 IG_CallVoteMode_SubMenu
 
 RWA: one item per mode the server lets players vote for (available and in
-server_availmodes / CS_AVAILMODES). The running mode is greyed.
+server_availableModes / CS_AVAILMODES). The running mode is greyed.
 =================
 */
 static void IG_CallVoteMode_SubMenu( void )
@@ -1036,7 +1060,7 @@ static void IG_CallVoteMode_SubMenu( void )
 	int depth;
 	const char* icon;
 
-	// RWA: server_availmodes is no longer in serverinfo
+	// RWA: server_availableModes is no longer in serverinfo
 	trap_GetConfigString( CS_AVAILMODES, avail, sizeof(avail) );
 	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
 	Q_strncpyz( current, Info_ValueForKey( info, "g_mode" ), sizeof(current) );
@@ -1077,11 +1101,19 @@ static void IG_CallVote_SubMenu( void )
 	DynamicMenu_SubMenuInit();
 
 	depth = DynamicMenu_Depth();
-	DynamicMenu_AddItem("Kick", IGCV_KICK, NULL, IG_CallVote_Event);
-	DynamicMenu_AddItem("Map", IGCV_MAP, NULL, IG_CallVote_Event);
-	DynamicMenu_AddItem("Leader", IGCV_LEADER, NULL, IG_CallVote_Event);
-	DynamicMenu_AddItem("Mode", IGCV_GAMETYPE, IG_CallVoteMode_SubMenu, NULL);	// RWA: mode vote replaces gametype vote
-	DynamicMenu_AddItem("Misc", 0, IG_CallVoteMisc_SubMenu, NULL);
+	if (IG_VoteTypeAllowed("kick"))	// RWA
+		DynamicMenu_AddItem("Kick", IGCV_KICK, NULL, IG_CallVote_Event);
+	if (IG_VoteTypeAllowed("map"))	// RWA
+		DynamicMenu_AddItem("Map", IGCV_MAP, NULL, IG_CallVote_Event);
+	DynamicMenu_AddItem("Leader", IGCV_LEADER, NULL, IG_CallVote_Event);	// RWA: callteamvote, not this list
+	if (IG_VoteTypeAllowed("mode"))	// RWA
+		DynamicMenu_AddItem("Mode", IGCV_GAMETYPE, IG_CallVoteMode_SubMenu, NULL);	// RWA: mode vote replaces gametype vote
+	if (IG_VoteTypeAllowed("nextmap") || IG_VoteTypeAllowed("map_restart")
+		|| IG_VoteTypeAllowed("dowarmup") || IG_VoteTypeAllowed("timelimit")
+		|| (!RWA_GT_CAPTURELIMITED((int)trap_Cvar_VariableValue("g_gametype"))
+			&& IG_VoteTypeAllowed("fraglimit"))) {	// RWA: skip Misc if it would be empty
+		DynamicMenu_AddItem("Misc", 0, IG_CallVoteMisc_SubMenu, NULL);
+	}
 
 	if (team == TEAM_SPECTATOR || team == TEAM_FREE) {
 		DynamicMenu_SetFlags(depth, IGCV_LEADER, QMF_GRAYED);

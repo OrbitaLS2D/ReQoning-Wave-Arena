@@ -183,8 +183,9 @@ values win. Delete it to get the default back: the server writes it again
 on the next start. Map rotation: set g_rotation 1 and list map|mode lines
 (for example q3dm6|ffa) in baserwa/mappool.txt; the default pool is inside
 rwapak1-scripts.pk3. Start with no +map and the rotation picks the first
-map. Every cvar with comments: docs/server.cfg.example.txt in the source
-repository.
+map. At the end of a match players vote on the next map (g_mapVote), and
+server_availableVotes limits which /callvote types players may call. Every
+cvar with comments: docs/server.cfg.example.txt in the source repository.
 
 Do not copy q3config.cfg from Quake 3 into idassets. Paks only.
 default.cfg in rwapak1-scripts.pk3 is the factory file; leave that name alone.

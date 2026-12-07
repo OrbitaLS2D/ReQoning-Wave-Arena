@@ -2741,7 +2741,7 @@ int BG_ModeStartAmmo( const bg_mode_t *m, int weapon ) {
 =================
 BG_ModeListHas
 
-RWA: is name in a space/comma separated list (server_availmodes)?
+RWA: is name in a space/comma separated list (server_availableModes)?
 "*" in the list means every mode.
 =================
 */

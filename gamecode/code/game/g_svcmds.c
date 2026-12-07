@@ -423,7 +423,7 @@ void	Svcmd_ForceTeam_f( void ) {
 
 void Svcmd_Rotate_f( void ) {
 	char	str[MAX_TOKEN_CHARS];
-	int		line;	// RWA: rotate <line> jumps to that sv_mapPoolFile line
+	int		line;	// RWA: rotate <line> jumps to that server_mapPoolFile line
 
 	line = 0;
 	if ( trap_Argc() >= 2 ) {
@@ -448,7 +448,7 @@ RWA: mode [name]
 No argument: print the running mode and the mode list.
 With a name: pick that mode. g_gametype is set the normal latched way and
 the presets apply on the next map change or map_restart, like a Q3
-g_gametype change. Admins may pick any available mode; server_availmodes
+g_gametype change. Admins may pick any available mode; server_availableModes
 only limits votes.
 =================
 */
@@ -471,7 +471,7 @@ void Svcmd_Mode_f( void ) {
 				BG_ModeListHas( g_serverAvailModes.string, m->name ) ? "votable" : "admin only" );
 		}
 		G_ModeList( list, sizeof( list ), qtrue );
-		G_Printf( "server_availmodes: \"%s\" -> votable: %s\n", g_serverAvailModes.string,
+		G_Printf( "server_availableModes: \"%s\" -> votable: %s\n", g_serverAvailModes.string,
 			list[0] ? list : "none" );
 		return;
 	}
@@ -562,7 +562,7 @@ qboolean	ConsoleCommand( void ) {
 		return qtrue;
 	}
 
-	// RWA: reload and list sv_mapPoolFile
+	// RWA: reload and list server_mapPoolFile
 	if ( Q_stricmp( cmd, "mappool_reload" ) == 0 ) {
 		Svcmd_MappoolReload_f();
 		return qtrue;

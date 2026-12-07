@@ -41,7 +41,7 @@ SCRIPTS_SRC := assets/default.cfg INSTALL.txt docs/CREDITS.txt \
 	$(ENGINE)/code/libjpeg/README \
 	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) \
 	assets/mappool.txt
-# RWA: assets/mappool.txt above is the default sv_mapPoolFile (pak root)
+# RWA: assets/mappool.txt above is the default server_mapPoolFile (pak root)
 
 # RWA: dedicated server config, installed loose to baserwa/ (never packed);
 # the engine embeds the same text as the default it writes when missing
@@ -107,7 +107,7 @@ $(PK3_SCRIPTS): $(SCRIPTS_SRC)
 	@rm -f $(STAGE_SCRIPTS)/rwaconfig.cfg $(STAGE_SCRIPTS)/rwaconfig_server.cfg
 	@if [ -d assets/scripts ]; then cp -a assets/scripts $(STAGE_SCRIPTS)/scripts; fi
 	@if [ -d assets/botfiles ]; then cp -a assets/botfiles $(STAGE_SCRIPTS)/botfiles; fi
-	@cp -a assets/mappool.txt $(STAGE_SCRIPTS)/mappool.txt	# RWA: default sv_mapPoolFile
+	@cp -a assets/mappool.txt $(STAGE_SCRIPTS)/mappool.txt	# RWA: default server_mapPoolFile
 	@cp -a INSTALL.txt $(STAGE_SCRIPTS)/readme.txt
 	$(call STAGE_DOCS,$(STAGE_SCRIPTS))
 	@$(PACK_PK3) $(STAGE_SCRIPTS) "$(CURDIR)/$(PK3_SCRIPTS)"

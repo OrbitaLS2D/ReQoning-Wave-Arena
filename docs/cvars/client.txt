@@ -121,3 +121,31 @@ Miscellaneous
     Click on score line to follow selected player
 
 
+========================
+cg_delag
+
+    default: 1
+    flags:   read-only
+
+    Unlagged: the client predicts every hitscan weapon (machinegun,
+    shotgun, railgun). Unlagged is always on, so this cannot be changed.
+
+
+========================
+cg_trueLightning
+
+    default: 1.0
+    flags:   read-only
+
+    first-person lightning gun beam always aims at the current view.
+
+
+========================
+con_hideNotify <0|1>
+
+    default: 0
+    flags:   not saved
+
+    1 hides the notify lines (chat, kill messages, votes) at the top of the
+    screen. The cgame sets it to 1 while the in-match scoreboard is up and
+    clears it when the scoreboard goes away and when the cgame unloads.

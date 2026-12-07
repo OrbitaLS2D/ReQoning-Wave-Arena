@@ -1491,11 +1491,140 @@ static const char *voteCommands[] = {
 	"clientkick",
 	"mode", // RWA: replaces the g_gametype vote
 	/* RWA: g_unlagged is not votable (MP+ includes it here) */
-	"g_warmup",
+	"dowarmup",	// RWA: sets g_doWarmup; players type /cv dowarmup 0|1
 	"timelimit",
 	"fraglimit",
 	"capturelimit"
 };
+
+
+// RWA: is this /callvote type in server_availableVotes? "*" means every type.
+static qboolean G_VoteTypeAllowed( const char *type ) {
+	trap_Cvar_Update( &g_serverAvailableVotes );
+	return BG_ModeListHas( g_serverAvailableVotes.string, type );
+}
+
+// RWA: append a usage fragment for one allowed type; groups share a line
+static void G_VoteUsageAdd( char *buf, int size, qboolean *anyOnLine, const char *type, const char *usage ) {
+	if ( !G_VoteTypeAllowed( type ) ) {
+		return;
+	}
+	if ( *anyOnLine ) {
+		Q_strcat( buf, size, ", " );
+	} else if ( buf[0] ) {
+		Q_strcat( buf, size, "\n " );
+	} else {
+		Q_strcat( buf, size, " " );
+	}
+	Q_strcat( buf, size, usage );
+	*anyOnLine = qtrue;
+}
+
+// RWA: print the heading plus only the types server_availableVotes allows
+static void G_SendVoteCommandList( int clientNum, const char *heading ) {
+	char		head[MAX_STRING_CHARS];
+	char		body[MAX_STRING_CHARS];
+	qboolean	any;
+	qboolean	line;
+
+	// RWA: copy heading; the caller may have built it with va()
+	Q_strncpyz( head, heading, sizeof( head ) );
+	body[0] = '\0';
+	any = qfalse;
+
+	line = qfalse;
+	G_VoteUsageAdd( body, sizeof( body ), &line, "mode", "mode <name> [map]  (/callvote mode for the list)" );
+	if ( line ) {
+		any = qtrue;
+	}
+
+	line = qfalse;
+	G_VoteUsageAdd( body, sizeof( body ), &line, "map_restart", "map_restart" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "map", "map <mapname> [mode]" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "nextmap", "nextmap [poolline]" );
+	if ( line ) {
+		any = qtrue;
+	}
+
+	line = qfalse;
+	G_VoteUsageAdd( body, sizeof( body ), &line, "kick", "kick <player>" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "clientkick", "clientkick <clientnum>" );
+	if ( line ) {
+		any = qtrue;
+	}
+
+	line = qfalse;
+	G_VoteUsageAdd( body, sizeof( body ), &line, "dowarmup", "dowarmup <0|1>" );
+	if ( line ) {
+		any = qtrue;
+	}
+
+	line = qfalse;
+	G_VoteUsageAdd( body, sizeof( body ), &line, "timelimit", "timelimit <time>" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "fraglimit", "fraglimit <frags>" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "capturelimit", "capturelimit <captures>" );
+	if ( line ) {
+		any = qtrue;
+	}
+
+	if ( !any ) {
+		trap_SendServerCommand( clientNum, va( "print \"%snone.\n\"", head ) );
+		return;
+	}
+	trap_SendServerCommand( clientNum, va( "print \"%s%s.\n\"", head, body ) );
+}
+
+/*
+==================
+G_CheckAvailableVotes
+
+RWA: one-time (until the cvar string changes) warning for names in
+server_availableVotes that are not a real /callvote type. "*" is allowed.
+Unknown names are ignored.
+==================
+*/
+void G_CheckAvailableVotes( void ) {
+	static char	warned[MAX_CVAR_VALUE_STRING];
+	const char	*list;
+	char		tok[32];
+	int			n, i;
+	qboolean	known;
+
+	trap_Cvar_Update( &g_serverAvailableVotes );
+	list = g_serverAvailableVotes.string;
+	if ( !Q_stricmp( warned, list ) ) {
+		return;
+	}
+	Q_strncpyz( warned, list, sizeof( warned ) );
+
+	while ( *list ) {
+		while ( *list == ' ' || *list == ',' || *list == '\t' ) {
+			list++;
+		}
+		n = 0;
+		while ( *list && *list != ' ' && *list != ',' && *list != '\t' ) {
+			if ( n < (int)sizeof( tok ) - 1 ) {
+				tok[n++] = *list;
+			}
+			list++;
+		}
+		tok[n] = '\0';
+		if ( !n || !Q_stricmp( tok, "*" ) ) {
+			continue;
+		}
+		known = qfalse;
+		for ( i = 0; i < (int)ARRAY_LEN( voteCommands ); i++ ) {
+			if ( !Q_stricmp( tok, voteCommands[i] ) ) {
+				known = qtrue;
+				break;
+			}
+		}
+		if ( !known ) {
+			G_Printf( S_COLOR_YELLOW "server_availableVotes: unknown vote type \"%s\" ignored.\n", tok );
+		}
+	}
+}
+
 
 
 /*
@@ -1544,13 +1673,15 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 	}
 
 	if ( i == ARRAY_LEN( voteCommands ) ) {
-		trap_SendServerCommand( clientNum, "print \"Invalid vote command.\nVote commands are: \n"
-			" mode <name> [map]  (/callvote mode for the list)\n" // RWA: replaces g_gametype
-			" map_restart, map <mapname> [mode], nextmap [poolline]\n"	// RWA: nextmap is the pool vote
-			" kick <player>, clientkick <clientnum>\n"
-			/* RWA: g_unlagged omitted; it is not votable */
-			" g_warmup <-1|0|seconds>\n"
-			" timelimit <time>, fraglimit <frags>, capturelimit <captures>.\n\"" );
+		// RWA: help lists only types allowed by server_availableVotes
+		G_SendVoteCommandList( clientNum, "Invalid vote command.\nVote commands are: \n" );
+		return qfalse;
+	}
+
+	// RWA: a known type can still be turned off by server_availableVotes
+	if ( !G_VoteTypeAllowed( buf ) ) {
+		G_SendVoteCommandList( clientNum,
+			va( "Vote %s is not allowed on this server.\nVote commands are: \n", buf ) );
 		return qfalse;
 	}
 
@@ -1706,10 +1837,20 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 				trap_SendServerCommand( clientNum, "print \"Usage: callvote nextmap [poolline]\n\"" );
 				return qfalse;
 			}
-			BG_sprintf( base, "rotate %s", command );
+			BG_sprintf( base, "rotate %i", atoi( command ) );	// RWA: command points into base, so format from the number, not the string
 		} else {
 			BG_sprintf( base, "rotate" );
 		}
+		return qtrue;
+	}
+
+	// RWA: callvote dowarmup <0|1> sets the stock g_doWarmup cvar
+	if ( Q_stricmp( buf, "dowarmup" ) == 0 ) {
+		if ( Q_stricmp( command, "0" ) && Q_stricmp( command, "1" ) ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote dowarmup <0|1>\n\"" );
+			return qfalse;
+		}
+		BG_sprintf( base, "g_doWarmup %i", atoi( command ) );	// RWA: command points into base; formatting it as %s overwrote the digit ("g_doWarmup p p")
 		return qtrue;
 	}
 
@@ -1834,6 +1975,17 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		} else {
 			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
 				"nextmap" );
+		}
+	}
+	// RWA: passed dowarmup votes execute "g_doWarmup", but the vote bar shows dowarmup
+	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "g_doWarmup", 10 ) &&
+		( level.voteString[10] == '\0' || level.voteString[10] == ' ' ) ) {
+		if ( level.voteString[10] == ' ' && level.voteString[11] ) {
+			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+				"dowarmup %s", level.voteString + 11 );
+		} else {
+			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+				"dowarmup" );
 		}
 	}
 

@@ -28,7 +28,12 @@ G_CVAR( g_mode, "g_mode", "", CVAR_SERVERINFO, 0, qfalse, qfalse )
 G_CVAR( g_modePending, "g_modePending", "", 0, 0, qfalse, qfalse )
 // RWA: modes players may vote for; space separated names, "*" = every
 // available mode. Unavailable modes in the list are ignored.
-G_CVAR( g_serverAvailModes, "server_availmodes", "1v1 ffa iffa tdm ctf 1fctf ictf", 0, 0, qfalse, qfalse )	// RWA: CS_AVAILMODES, not serverinfo
+G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 ffa iffa tdm ctf 1fctf ictf", 0, 0, qfalse, qfalse )	// RWA: CS_AVAILMODES, not serverinfo
+// RWA: allowed /callvote types; space- or comma-separated names, "*" = every type.
+// Default is every current /callvote type; "*" still means every type.
+// Not serverinfo (sent as CS_AVAILVOTES).
+G_CVAR( g_serverAvailableVotes, "server_availableVotes",
+	"map_restart map nextmap kick clientkick mode dowarmup timelimit fraglimit capturelimit", 0, 0, qfalse, qfalse )	// RWA
 
 G_CVAR( g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many total, including spectators
 G_CVAR( g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many active
@@ -66,6 +71,9 @@ G_CVAR( g_teamAutoJoin, "g_teamAutoJoin", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 G_CVAR( g_teamForceBalance, "g_teamForceBalance", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
 G_CVAR( g_warmup, "g_warmup", "20", CVAR_ARCHIVE, 0, qtrue, qfalse )
+// RWA: stock on/off cvar (was forced CVAR_ROM 1). Default 1 keeps the previous
+// always-on warmup. callvote dowarmup 0|1 sets this.
+G_CVAR( g_doWarmup, "g_doWarmup", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
 G_CVAR( g_log, "g_log", "games.log", CVAR_ARCHIVE, 0, qfalse, qfalse )
 G_CVAR( g_logSync, "g_logSync", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
@@ -113,12 +121,12 @@ G_CVAR( g_noSelfDamage, "g_noSelfDamage", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 G_CVAR( g_tossWeapon, "g_tossWeapon", "1", CVAR_ARCHIVE, 0, qtrue, qtrue )
 
 // RWA: g_rotation is 0/1 now (it was a rotation file name). 0 = at match end
-// pick a random mode from server_availmodes and a map that fits it; 1 = play
-// sv_mapPoolFile in order. Read at match end, so a change applies to the next map.
+// pick a random mode from server_availableModes and a map that fits it; 1 = play
+// server_mapPoolFile in order. Read at match end, so a change applies to the next map.
 G_CVAR( g_rotation, "g_rotation", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 // RWA: the single map pool, QL-style "map|mode" lines (replaces the per-mode
 // <mode>pool.txt files and sv_mapPoolDir). The default ships in rwapak1-scripts.pk3.
-G_CVAR( sv_mapPoolFile, "sv_mapPoolFile", "mappool.txt", CVAR_ARCHIVE, 0, qfalse, qfalse )
+G_CVAR( server_mapPoolFile, "server_mapPoolFile", "mappool.txt", CVAR_ARCHIVE, 0, qfalse, qfalse )
 // RWA: end-of-match map vote on/off (0/1)
 G_CVAR( g_mapVote, "g_mapVote", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
 

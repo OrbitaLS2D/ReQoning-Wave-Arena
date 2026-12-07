@@ -710,7 +710,7 @@ const bg_mode_t *G_Mode( void );				// RWA: rules of the running mode, never NUL
 void G_GiveStartWeapons( gclient_t *client );	// RWA: step 2
 
 // RWA: map pool / rotation / mode-vote apply / end-of-match map vote (g_mappool.c)
-void G_MappoolReload( qboolean silent );	// RWA: reads sv_mapPoolFile
+void G_MappoolReload( qboolean silent );	// RWA: reads server_mapPoolFile
 void G_MappoolSeedRng( void );	// RWA: seed vote/pool PRNG once per game init
 qboolean G_RotationAdvance( qboolean keepIfCurrent );	// RWA: g_rotation 0/1 pick; qfalse = use nextmap
 qboolean G_RotationPoolActive( void );	// RWA: g_rotation 1 with a usable pool
@@ -727,6 +727,7 @@ void G_MapVoteSetCS( void );
 void G_MapVotePulse( void );
 void Svcmd_MappoolReload_f( void );
 void Svcmd_ApplyMode_f( void );
+void G_CheckAvailableVotes( void );	// RWA: warn once about unknown server_availableVotes names
 
 //
 // g_client.c
@@ -826,7 +827,7 @@ void BotTestAAS(vec3_t origin);
 
 
 // g_rotation.c
-#define SV_ROTATION "sessionMapIndex"	// RWA: next pool line (1-based) of sv_mapPoolFile
+#define SV_ROTATION "sessionMapIndex"	// RWA: next pool line (1-based) of server_mapPoolFile
 void G_LoadMap( const char *map );
 // RWA: queue a map change/restart and freeze only until the engine has begun it
 #define RWA_MAPCMD_TIMEOUT_MS	3000	// engine time to wait before treating the command as refused

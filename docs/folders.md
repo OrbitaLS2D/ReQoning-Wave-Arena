@@ -206,7 +206,7 @@ The client also writes a random `rwakey` file in the home folder itself
 ## Map pool (`mappool.txt`)
 
 One pool file, Quake Live style: one `map|mode` line per map (for example
-`q3dm6|ffa`, `q3ctf1|ctf`); `#` or `//` starts a comment. `sv_mapPoolFile`
+`q3dm6|ffa`, `q3ctf1|ctf`); `#` or `//` starts a comment. `server_mapPoolFile`
 names it (default `mappool.txt`). The default ships at the root of
 `rwapak1-scripts.pk3` (source `assets/mappool.txt`, baseq3 maps only); a
 loose `baserwa/mappool.txt` overrides it. A map in `maps/` can be listed the

@@ -26,6 +26,13 @@ source that are not covered by the GPL:
   - ADPCM code, Copyright Stichting Mathematisch Centrum (CWI), Amsterdam
 
 
+Unlagged
+--------
+Neil Toronto - Unlagged 2.01 (GPL v2 or later). RWA's lag compensation is
+based on it: game/g_unlagged.c and cgame/cg_unlagged.c (the file headers
+keep the notice). Unlagged is always on in RWA.
+
+
 Engine: Quake3e
 ---------------
 Eugene "ec-" - Quake3e
@@ -108,6 +115,11 @@ license / readme texts are in docs/third-party/ in the pak:
   third-party/libogg-COPYING      (source: engine/code/libogg/COPYING)
   third-party/libvorbis-COPYING   (source: engine/code/libvorbis/COPYING)
   third-party/libjpeg-README      (source: engine/code/libjpeg/README)
+
+The 64-bit Windows client also links static builds that are kept in the
+source tree: libcurl 8.23.0 (Daniel Stenberg and contributors, curl
+license), SDL 2.0.10 (Sam Lantinga and contributors, zlib license), and
+zlib from the MinGW toolchain (Jean-loup Gailly and Mark Adler).
 
 
 Threewave

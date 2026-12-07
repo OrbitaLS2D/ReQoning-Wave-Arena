@@ -3,7 +3,7 @@
 # only the ctf arena tag and have no white flag, so the server skips them
 # for 1fctf ("map does not fit the mode"). Every map below is tagged
 # oneflag in Team Arena's scripts/missionpack.arena.
-# Copy to baserwa/ (or point sv_mapPoolFile at it) and set g_rotation 1.
+# Copy to baserwa/ (or point server_mapPoolFile at it) and set g_rotation 1.
 mpteam1|1fctf
 mpteam2|1fctf
 mpteam3|1fctf

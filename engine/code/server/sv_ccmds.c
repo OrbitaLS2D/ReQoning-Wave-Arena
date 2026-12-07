@@ -1181,10 +1181,10 @@ void SV_RemoveDedicatedCommands( void )
 }
 
 // RWA: dedicated autostart (no +map). The engine only needs a bootable
-// map: the first installed map named in sv_mapPoolFile (text before the
+// map: the first installed map named in server_mapPoolFile (text before the
 // "|", mode words are not read here: the mode list stays mod-side), else
 // the first installed maps/*.bsp. It loads that map as gametype 0 (FFA
-// runs on any map) with rwa_autostart set; the game module then picks the
+// runs on any map) with sv_autoStart set; the game module then picks the
 // real first map and mode with its rotation (g_rotation 0/1).
 #define RWA_ENG_POOL_LINE	128
 
@@ -1219,7 +1219,7 @@ static void SV_AutostartPoolMap( char *out, int outSize ) {
 	int				len, pos, n, i;
 
 	out[0] = '\0';
-	Cvar_VariableStringBuffer( "sv_mapPoolFile", file, sizeof( file ) );
+	Cvar_VariableStringBuffer( "server_mapPoolFile", file, sizeof( file ) );
 	if ( !file[0] || strstr( file, ".." ) ) {
 		return;
 	}
@@ -1310,8 +1310,8 @@ qboolean SV_PoolAutostart( void ) {
 	Com_Printf( "RWA: autostart: loading %s, the game's rotation picks the first map.\n", map );
 	Cvar_Set( "g_gametype", "0" );
 	Cvar_Set( "g_modePending", "" );
-	Cvar_Set( "rwa_autostart", "1" );	// RWA: read by G_InitGame of this one load
+	Cvar_Set( "sv_autoStart", "1" );	// RWA: read by G_InitGame of this one load
 	Cbuf_ExecuteText( EXEC_NOW, va( "map %s\n", map ) );
-	Cvar_Set( "rwa_autostart", "0" );
+	Cvar_Set( "sv_autoStart", "0" );	// RWA: only set during the bootstrap map load
 	return qtrue;
 }

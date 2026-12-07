@@ -81,13 +81,13 @@ set sv_master5 ""
     // extra master server 5. default empty
 
 // ---- Modes ----
-set server_availmodes "1v1 ffa iffa tdm ctf 1fctf ictf"
+set server_availableModes "1v1 ffa iffa tdm ctf 1fctf ictf"
     // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 ffa iffa tdm ctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
 
 // ---- Rotation and map pool ----
 set g_rotation "0"
-    // 0 = random allowed mode and fitting map after each match (an admin-set nextmap chain wins); 1 = play sv_mapPoolFile line by line (empty, missing or unusable pool warns and acts as 0). default 0
-set sv_mapPoolFile "mappool.txt"
+    // 0 = random allowed mode and fitting map after each match (an admin-set nextmap chain wins); 1 = play server_mapPoolFile line by line (empty, missing or unusable pool warns and acts as 0). default 0
+set server_mapPoolFile "mappool.txt"
     // map pool file, one map|mode line per map (e.g. q3dm6|ffa). default "mappool.txt" (ships in rwapak1-scripts.pk3; a loose baserwa/mappool.txt overrides it). examples: docs/mappools/
 set nextmap ""
     // classic console chain run at match end when g_rotation is 0 and the admin set it (e.g. "vstr d1"). default empty; the engine sets "map_restart 0" on each map load, which counts as empty
@@ -97,6 +97,8 @@ set g_allowVote "1"
     // 1 = players may callvote; 0 = disabled. default 1
 set g_mapVote "1"
     // 1 = end-of-match map vote (next pool map + two random fitting maps, or three random fitting maps without a pool; duel: pool 1v1 lines only); 0 = no vote. default 1
+set server_availableVotes "map_restart map nextmap kick clientkick mode dowarmup timelimit fraglimit capturelimit"
+    // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type (map_restart map nextmap kick clientkick mode dowarmup timelimit fraglimit capturelimit). does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
 
 // ---- Teams and joining ----
 set g_autoJoin "0"
@@ -117,6 +119,8 @@ set fraglimit "20"
     // frag limit; 0 = none. default 20 (a mode preset may change this)
 set capturelimit "8"
     // flag-capture limit; 0 = none. default 8 (a mode preset may change this)
+set g_doWarmup "1"
+    // 1 = warmup on; 0 = no warmup. default 1. players may callvote dowarmup 0|1
 set g_warmup "20"
     // warmup length in seconds. 0 = instant start, < 0 = wait until everyone is ready, > 0 = timed warmup. default 20
 set g_allowKill "0"

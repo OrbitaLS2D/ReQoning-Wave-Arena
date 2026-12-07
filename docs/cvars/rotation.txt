@@ -4,10 +4,10 @@ The old rotation script format that g_rotation used to point at
 ($cvar = value; "mapname" { ... } blocks) is gone.
 
 g_rotation is now 0 or 1:
-  0  a random mode from server_availmodes and a random installed map that
+  0  a random mode from server_availableModes and a random installed map that
      fits it after every match (a classic nextmap chain wins if the admin
      set one).
-  1  the lines of sv_mapPoolFile (default mappool.txt) in order. Each line
+  1  the lines of server_mapPoolFile (default mappool.txt) in order. Each line
      is map|mode, Quake Live style:
 
        q3dm6|ffa
@@ -22,5 +22,5 @@ usable lines; otherwise it is refused.
 Per-map cvar blocks have no replacement: the mode presets set timelimit,
 fraglimit and capturelimit when a mode is applied.
 
-Details: server.txt (g_rotation, sv_mapPoolFile, g_mapVote). Example pools
+Details: server.txt (g_rotation, server_mapPoolFile, g_mapVote). Example pools
 for every mode: docs/mappools/.

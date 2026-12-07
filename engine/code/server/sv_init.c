@@ -744,10 +744,10 @@ void SV_Init( void )
 	Cvar_SetDescription( sv_mapname, "Display the name of the current map being used on a server." );
 	// RWA: the single map pool file (QL-style map|mode lines); the dedicated
 	// autostart reads its first installed map before the game module is up
-	Cvar_SetDescription( Cvar_Get( "sv_mapPoolFile", "mappool.txt", CVAR_ARCHIVE ),
+	Cvar_SetDescription( Cvar_Get( "server_mapPoolFile", "mappool.txt", CVAR_ARCHIVE ),	// RWA
 		"Map pool file: one map|mode line per map (QL style). Used by g_rotation 1, the end-of-match vote and the dedicated autostart." );
 	// RWA: internal, 1 only while the dedicated autostart's bootstrap map loads
-	Cvar_SetDescription( Cvar_Get( "rwa_autostart", "0", CVAR_ROM ),
+	Cvar_SetDescription( Cvar_Get( "sv_autoStart", "0", CVAR_ROM ),	// RWA: CVAR_ROM internal flag
 		"Internal: 1 while a dedicated server started without a map loads its bootstrap map." );
 	sv_privateClients = Cvar_Get( "sv_privateClients", "0", CVAR_SERVERINFO );
 	Cvar_CheckRange( sv_privateClients, "0", va( "%i", MAX_CLIENTS-1 ), CV_INTEGER );

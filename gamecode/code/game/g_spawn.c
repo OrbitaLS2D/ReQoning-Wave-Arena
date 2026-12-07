@@ -598,8 +598,7 @@ void SP_worldspawn( void ) {
 		//trap_Cvar_Set( "g_restarted", "0" );
 		level.warmupTime = 0;
 		trap_SetConfigstring( CS_WARMUP, "" );
-	} else {
-		// assume that g_doWarmup is always 1
+	} else if ( g_doWarmup.integer ) {	// RWA: stock on/off (was assumed always 1)
 		level.warmupTime = -1;
 		if ( g_warmup.integer > 0 ) {
 			trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupTime ) );
@@ -607,6 +606,9 @@ void SP_worldspawn( void ) {
 			trap_SetConfigstring( CS_WARMUP, "" );
 		}
 		G_LogPrintf( "Warmup:\n" );
+	} else {
+		level.warmupTime = 0;	// RWA
+		trap_SetConfigstring( CS_WARMUP, "" );
 	}
 }
 
