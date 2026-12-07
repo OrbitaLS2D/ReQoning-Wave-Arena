@@ -138,6 +138,9 @@ static const int botChange_frequency[BOTCHANGE_COUNT + 1] = {
 // so there's no benefit in increasing our script buffer
 #define SCRIPT_BUFFER (1024 * 16 - 1)
 
+// RWA: skirmish sv_maxclients floor, the engine's sv_maxclients default
+#define RWA_SKIRMISH_MIN_CLIENTS 8
+
 #define SERVER_ADDBOT "uie_ab"
 #define SERVER_KICKBOT "uie_kb"
 
@@ -341,7 +344,9 @@ static qboolean StartServer_WriteServerParams( void )
 		return qfalse;
 	}
 
-	AddScript(va("g_gameType %i\n", s_scriptdata.gametype));
+	// RWA: "set" for every cvar the game module registers: this script runs before qagame
+	// exists, and a bare cvar name is "Unknown command" until the cvar is registered
+	AddScript(va("set g_gameType %i\n", s_scriptdata.gametype));
 	// RWA: the picked mode applies on the first map load (presets and rules)
 	AddScript(va("set g_modePending \"%s\"\n", bg_modeTable[s_scriptdata.mode].name));
 
@@ -351,14 +356,14 @@ static qboolean StartServer_WriteServerParams( void )
 	AddScript(va("sv_pure %i\n", s_scriptdata.server.pure));
 	if (s_scriptdata.multiplayer) {
 		AddScript(va("dedicated %i\n", s_scriptdata.server.dedicatedServer));
-		AddScript(va("g_inactivity %i\n", s_scriptdata.server.inactivityTime));
+		AddScript(va("set g_inactivity %i\n", s_scriptdata.server.inactivityTime));
 	}
 
 	AddScript(va("set g_forcerespawn %i\n", s_scriptdata.server.forceRespawn));
 
 	// RWA: ready-up is always on; this writes the countdown length (g_warmup).
 	// 0 means the match starts as soon as enough humans are ready, with no countdown.
-	AddScript(va("g_warmup %i\n", s_scriptdata.server.warmupTime));
+	AddScript(va("set g_warmup %i\n", s_scriptdata.server.warmupTime));
 
 
 	// special server parameters
@@ -371,23 +376,19 @@ static qboolean StartServer_WriteServerParams( void )
 	password = "";
 	if (s_scriptdata.server.allowpass)
 		password = s_scriptdata.server.password;
-	if (!password[0]) {
-		AddScript("g_needpass 0\n");
-	}
-	else {
-		AddScript(va("g_needpass %i\n", s_scriptdata.server.allowpass));
-		AddScript(va("g_Password \"%s\"\n", password));
-	}
+	// RWA: g_needpass is read only (CVAR_ROM); the game derives it from g_password (CheckCvars),
+	// so only g_password is written ("" = no password, same as the old g_needpass 0)
+	AddScript(va("set g_password \"%s\"\n", password));
 
 	AddScript(va("sv_allowDownload %i\n", s_scriptdata.server.allowdownload));
-	AddScript(va("g_allowVote %i\n", s_scriptdata.server.allowvote));
+	AddScript(va("set g_allowVote %i\n", s_scriptdata.server.allowvote));
 
 	// RWA: separate auto-join cvars: g_autoJoin for non-team, g_teamAutoJoin for team.
 	if (s_scriptdata.gametype >= GT_TEAM) {
-		AddScript(va("g_teamAutoJoin %i\n", s_scriptdata.server.autoJoin));
-		AddScript(va("g_teamForceBalance %i\n", s_scriptdata.server.teamBalance));
+		AddScript(va("set g_teamAutoJoin %i\n", s_scriptdata.server.autoJoin));
+		AddScript(va("set g_teamForceBalance %i\n", s_scriptdata.server.teamBalance));
 	} else {
-		AddScript(va("g_autoJoin %i\n", s_scriptdata.server.autoJoin));
+		AddScript(va("set g_autoJoin %i\n", s_scriptdata.server.autoJoin));
 	}
 
 	// count the number of clients
@@ -419,6 +420,12 @@ static qboolean StartServer_WriteServerParams( void )
 	if (s_scriptdata.bot.joinAs == 1 || open == 0)
 		value++;	// spectator on, allow one more slot
 
+	// RWA: Skirmish keeps the stock sv_maxclients default (8) as a floor so bots can be
+	// added from the in-game menu or /addbot after the match has started. Start Server
+	// (multiplayer) still uses exactly the slots the menu asked for.
+	if (!s_scriptdata.multiplayer && value < RWA_SKIRMISH_MIN_CLIENTS)
+		value = RWA_SKIRMISH_MIN_CLIENTS;
+
 	if (value > MAX_CLIENTS)
 		value = MAX_CLIENTS;
 
@@ -428,16 +435,16 @@ static qboolean StartServer_WriteServerParams( void )
 
 	// pmove
 	value = s_scriptdata.server.pmove_fixed;
-	AddScript(va("pmove_fixed %i\n", value));
+	AddScript(va("set pmove_fixed %i\n", value));
 	if (value) {
-		AddScript(va("pmove_msec %i\n", s_scriptdata.server.pmove_msec));
+		AddScript(va("set pmove_msec %i\n", s_scriptdata.server.pmove_msec));
 	}
 
 	// smoothclients
-	AddScript(va("g_smoothClients %i\n", s_scriptdata.server.smoothclients));
+	AddScript(va("set g_smoothClients %i\n", s_scriptdata.server.smoothclients));
 
 	// syncclients
-	AddScript(va("g_synchronousClients %i\n", s_scriptdata.server.syncClients));
+	AddScript(va("set g_synchronousClients %i\n", s_scriptdata.server.syncClients));
 
 	// ping limits
 	useping = qtrue;
@@ -604,7 +611,8 @@ static void StartServer_WriteSelectedBotParams( void )
 				AddScript(va("addbot %s %i %s; ", s_scriptdata.bot.name[right], skill, bot_teamname[1 - team]));
 				right++;
 			}
-		} while (left < PLAYER_SLOTS_PERCOL && right < PLAYER_SLOTS);
+		// RWA: was "&&": as soon as one column ran out, the other column's remaining bots were never added
+		} while (left < PLAYER_SLOTS_PERCOL || right < PLAYER_SLOTS);
 	}
 	else {
 		// single player game
@@ -1311,7 +1319,7 @@ static qboolean StartServer_WriteMapParams( void )
 
 	// set for unlimited frags
 	if (UIE_IsCaptureLimited(s_scriptdata.gametype))
-		AddScript("fraglimit 0\n");
+		AddScript("set fraglimit 0\n");
 
 	source = s_scriptdata.map.listSource;
 	count = s_serverexec.cycle_count;
@@ -1376,12 +1384,12 @@ static qboolean StartServer_WriteMapParams( void )
 			timelimit = 30;
 
 		// write the map limits
-		AddScript(va("timelimit %i; ", timelimit));
+		AddScript(va("set timelimit %i; ", timelimit));
 
 		if (UIE_IsCaptureLimited(s_scriptdata.gametype))
-			AddScript(va("capturelimit %i; ", fraglimit));
+			AddScript(va("set capturelimit %i; ", fraglimit));
 		else
-			AddScript(va("fraglimit %i; ", fraglimit));
+			AddScript(va("set fraglimit %i; ", fraglimit));
 
 		// write map name
 		if (random_generate) {
@@ -1395,11 +1403,11 @@ static qboolean StartServer_WriteMapParams( void )
 
 		// RWA: a pending mode writes its preset limits while the map loads,
 		// so the menu's limits are written again once the map is running
-		AddScript(va("timelimit %i; ", timelimit));
+		AddScript(va("set timelimit %i; ", timelimit));
 		if (UIE_IsCaptureLimited(s_scriptdata.gametype))
-			AddScript(va("capturelimit %i; ", fraglimit));
+			AddScript(va("set capturelimit %i; ", fraglimit));
 		else
-			AddScript(va("fraglimit %i; ", fraglimit));
+			AddScript(va("set fraglimit %i; ", fraglimit));
 
 		// sort the bots out
 		AddScript("vstr "SERVER_KICKBOT"; vstr "SERVER_ADDBOT"; ");
@@ -1864,20 +1872,23 @@ qboolean StartServer_CreateServer(const char* scriptFile)
 
 		AddScript("set activeAction \"");
 
-		teamjoin = "forceteam %i free";
+		// RWA: the human moves himself with the "team" client command. The old
+		// "forceteam <botcount> <team>" assumed the human's client number was the number of
+		// bots and could move a bot (or nobody) when that guess was wrong.
+		teamjoin = "team free";
 		if (s_scriptdata.bot.joinAs) {
-			teamjoin = "forceteam %i spectator";
+			teamjoin = "team spectator";
 		}
 		else if (s_scriptdata.gametype >= GT_TEAM) {
-			// use %%i so a single %i is generated for player client
-			teamjoin = va("forceteam %%i %s", bot_teamname[StartServer_GetPlayerTeam()]);
+			teamjoin = va("team %s", bot_teamname[StartServer_GetPlayerTeam()]);
 		}
 		else if (s_scriptdata.gametype == GT_TOURNAMENT) {
+			// RWA: bots join first, so they take the first client numbers; they wait as spectators
 			for (i = 0; i < s_serverexec.player_client; i++)
 				AddScript(va("forceteam %i spectator;", i));
 		}
 
-		AddScript(va(teamjoin, s_serverexec.player_client));
+		AddScript(teamjoin);
 		AddScript("\"\n");
 	}
 
