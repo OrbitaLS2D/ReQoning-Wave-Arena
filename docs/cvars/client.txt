@@ -192,5 +192,6 @@ Default binds changed from the earlier RWA default.cfg:
     y           messagemode2 (team chat; was unbound)
     MWHEELUP    weapnext (was weapprev)
     MWHEELDOWN  weapprev (was weapnext)
-The Controls menu has no row for ready, and its "defaults" reset does not
-touch the mouse wheel binds.
+The Controls menu has a Ready row (default F3). Its "defaults" reset does
+not touch the mouse wheel binds (they stay weapnext / weapprev from
+default.cfg; the menu's own defaults for those commands are still [ and ]).

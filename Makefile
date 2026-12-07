@@ -181,6 +181,8 @@ dirs:
 	         $(PREFIX)/maps
 
 install: dirs engine pak install-bins install-pak play.sh install-cfg	# RWA: + install-cfg; no loose docs
+	# RWA: drop leftover loose docs from older installs (no longer shipped)
+	rm -f $(PREFIX)/README.txt $(PREFIX)/CREDITS.txt
 
 install-bins: dirs
 	@for f in $(BINS); do \

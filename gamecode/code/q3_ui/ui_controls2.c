@@ -124,17 +124,17 @@ typedef struct
 #define ID_CHAT3		32
 #define ID_CHAT4		33
 #define ID_BOTMENU		34
-
+#define ID_READY		35	// RWA: ready command (default F3)
 
 // all others
-#define ID_FREELOOK		35
-#define ID_INVERTMOUSE	36
-#define ID_ALWAYSRUN	37
-#define ID_AUTOSWITCH	38
-#define ID_MOUSESPEED	39
-#define ID_JOYENABLE	40
-#define ID_JOYTHRESHOLD	41
-#define ID_SMOOTHMOUSE	42
+#define ID_FREELOOK		36
+#define ID_INVERTMOUSE	37
+#define ID_ALWAYSRUN	38
+#define ID_AUTOSWITCH	39
+#define ID_MOUSESPEED	40
+#define ID_JOYENABLE	41
+#define ID_JOYTHRESHOLD	42
+#define ID_SMOOTHMOUSE	43
 
 
 typedef struct
@@ -194,6 +194,7 @@ typedef struct
 	menuaction_s		chat3;
 	menuaction_s		chat4;
 	menuaction_s		botmenu;
+	menuaction_s		ready;	// RWA
 	menuradiobutton_s	joyenable;
 	menuslider_s		joythreshold;
 	int					section;
@@ -252,6 +253,7 @@ static bind_t g_bindings[] =
 	{"messagemode3", 	"chat - target",	ID_CHAT3,		ANIM_CHAT,		-1,				-1,		-1, -1},
 	{"messagemode4", 	"chat - attacker",	ID_CHAT4,		ANIM_CHAT,		-1,				-1,		-1, -1},
 	{"ui_teamorders", 	"team orders",		ID_BOTMENU,		ANIM_CHAT,		-1,				-1,		-1, -1},
+	{"ready",			"ready",			ID_READY,		ANIM_IDLE,		K_F3,			-1,		-1, -1},	// RWA: matches default.cfg
 	{(char*)NULL,		(char*)NULL,		0,				0,				-1,				-1,		-1,	-1},
 };
 
@@ -325,6 +327,7 @@ static menucommon_s *g_misc_controls[] = {
 	(menucommon_s *)&s_controls.chat3,
 	(menucommon_s *)&s_controls.chat4,
 	(menucommon_s *)&s_controls.botmenu,
+	(menucommon_s *)&s_controls.ready,	// RWA
 	NULL,
 };
 
@@ -1460,6 +1463,13 @@ static void Controls_MenuInit( void )
 	s_controls.botmenu.generic.ownerdraw = Controls_DrawKeyBinding;
 	s_controls.botmenu.generic.id        = ID_BOTMENU;
 
+	// RWA: ready-up during warmup (default F3, same as default.cfg)
+	s_controls.ready.generic.type	   = MTYPE_ACTION;
+	s_controls.ready.generic.flags     = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_GRAYED|QMF_HIDDEN;
+	s_controls.ready.generic.callback  = Controls_ActionEvent;
+	s_controls.ready.generic.ownerdraw = Controls_DrawKeyBinding;
+	s_controls.ready.generic.id        = ID_READY;
+
 	s_controls.joyenable.generic.type      = MTYPE_RADIOBUTTON;
 	s_controls.joyenable.generic.flags	   = QMF_SMALLFONT;
 	s_controls.joyenable.generic.x	       = SCREEN_WIDTH/2;
@@ -1543,6 +1553,7 @@ static void Controls_MenuInit( void )
 	Menu_AddItem( &s_controls.menu, &s_controls.chat3 );
 	Menu_AddItem( &s_controls.menu, &s_controls.chat4 );
 	Menu_AddItem( &s_controls.menu, &s_controls.botmenu );
+	Menu_AddItem( &s_controls.menu, &s_controls.ready );	// RWA
 
 	Menu_AddItem( &s_controls.menu, &s_controls.back );
 
