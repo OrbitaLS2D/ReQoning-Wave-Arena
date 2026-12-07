@@ -848,7 +848,7 @@ static void CG_TeamBase( /*const*/ centity_t *cent ) {
 				cent->miscTime = cg.time;
 			}
 			t = cg.time - cent->miscTime;
-			h = (cg_obeliskRespawnDelay.integer - 5) * 1000;
+			h = (cgs.obeliskRespawnDelay - 5) * 1000;	// RWA: CS_GAMEFX value, no cvar
 			//
 			if (t > h) {
 				c = (float) (t - h) / h;

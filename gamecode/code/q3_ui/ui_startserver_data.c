@@ -96,8 +96,8 @@ const char *gametype_items[NUM_GAMETYPES + 1] = {
 	"Team Deathmatch",
 	"Capture the Flag",
 	"One Flag CTF",
-	"Overload",
-	"Harvester",
+	// RWA: Overload and Harvester are hidden from the menus (code and
+	// gametype numbers stay; gametype_remap[] still lists them)
 	0
 };
 
@@ -1990,6 +1990,8 @@ static void StartServer_LoadServerScriptData(void)
 	s_scriptdata.server.allowWarmup = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( va(s, "doWarmUp") ));
 	s_scriptdata.server.warmupTime = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( va(s, "WarmUp") ));
 
+	// RWA: AutoJoin is saved per gametype for both team and non-team modes.
+	s_scriptdata.server.autoJoin = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue(va(s, "AutoJoin")));
 	if (gametype >= GT_TEAM) {
 		t = 0;
 		if (gametype == GT_TEAM)
@@ -2006,11 +2008,9 @@ static void StartServer_LoadServerScriptData(void)
 		if (t)
 			s_scriptdata.server.friendlyFire = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( t ));
 
-		s_scriptdata.server.autoJoin = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue(va(s, "AutoJoin")));
 		s_scriptdata.server.teamBalance = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue(va(s, "TeamBalance")));
 	}
 	else {
-		s_scriptdata.server.autoJoin = 0;
 		s_scriptdata.server.teamBalance = 0;
 		s_scriptdata.server.friendlyFire = 0;
 	}
@@ -2074,6 +2074,8 @@ static void StartServer_SaveServerScriptData(void)
 	trap_Cvar_SetValue(va(s, "doWarmup"), s_scriptdata.server.allowWarmup);
 	trap_Cvar_SetValue(va(s, "WarmUp"), s_scriptdata.server.warmupTime);
 
+	// RWA: persist Auto join for FFA/tourney as well as team modes.
+	trap_Cvar_SetValue(va(s, "AutoJoin"), s_scriptdata.server.autoJoin);
 	if (gametype >= GT_TEAM) {
 		friendly = s_scriptdata.server.friendlyFire;
 		if (gametype == GT_TEAM)
@@ -2087,7 +2089,6 @@ static void StartServer_SaveServerScriptData(void)
 		else if (gametype == GT_HARVESTER)
 			trap_Cvar_SetValue( "ui_harv_friendly", friendly );
 
-		trap_Cvar_SetValue(va(s, "AutoJoin"), s_scriptdata.server.autoJoin);
 		trap_Cvar_SetValue(va(s, "TeamBalance"), s_scriptdata.server.teamBalance);
 	}
 }
@@ -2101,6 +2102,87 @@ INIT SCRIPT DATA
 
 ==========================================================================
 */
+
+
+
+/*
+=================
+Mode picker
+
+RWA: the Start Server menu picks a mode (bg_modeTable[]) instead of a raw
+gametype. The spin controls list every available mode by its full title.
+The mode's underlying gametype still drives everything gametype based: the
+saved uie_<gametype>_* cvars, the map list filter and the item pages.
+Overload and Harvester have no mode, so they stay hidden.
+=================
+*/
+#define MAX_MODE_ITEMS	32
+const char *mode_items[MAX_MODE_ITEMS + 1];
+static int mode_remap[MAX_MODE_ITEMS];	// spin index -> bg_modeTable[] index
+static int mode_count;
+
+static void StartServer_InitModeList(void)
+{
+	int i;
+
+	mode_count = 0;
+	for (i = 0; i < bg_numModes && mode_count < MAX_MODE_ITEMS; i++) {
+		if (!bg_modeTable[i].available)
+			continue;
+		mode_remap[mode_count] = i;
+		mode_items[mode_count] = bg_modeTable[i].title;
+		mode_count++;
+	}
+	mode_items[mode_count] = 0;
+}
+
+/*
+=================
+StartServer_ModeSpinIndex
+
+Spin control index of the current mode
+=================
+*/
+int StartServer_ModeSpinIndex(void)
+{
+	int i;
+
+	for (i = 0; i < mode_count; i++) {
+		if (mode_remap[i] == s_scriptdata.mode)
+			return i;
+	}
+	return 0;
+}
+
+/*
+=================
+StartServer_LoadScriptDataFromMode
+
+The player picked a mode. Loads the data of the mode's gametype, then sets
+the match limit sliders to the mode's preset (time and frag or capture
+limit), as picking a preset does. The player can still change them.
+=================
+*/
+void StartServer_LoadScriptDataFromMode(int spinIndex)
+{
+	const bg_mode_t *m;
+
+	if (spinIndex < 0 || spinIndex >= mode_count)
+		spinIndex = 0;
+
+	s_scriptdata.mode = mode_remap[spinIndex];
+	m = &bg_modeTable[s_scriptdata.mode];
+	StartServer_LoadScriptDataFromType(m->gametype);
+
+	s_scriptdata.map.timeLimit = (int)Com_Clamp(0, 999, m->timelimit);
+	s_scriptdata.map.timeLimitType = MAP_LT_DEFAULT;
+	if (RWA_GT_CAPTURELIMITED(m->gametype))
+		s_scriptdata.map.fragLimit = (int)Com_Clamp(0, 100, m->capturelimit);
+	else
+		s_scriptdata.map.fragLimit = (int)Com_Clamp(0, 999, m->fraglimit);
+	s_scriptdata.map.fragLimitType = MAP_LT_DEFAULT;
+}
+
 
 
 
@@ -2133,10 +2215,34 @@ Loads all script data
 */
 void StartServer_InitScriptData(qboolean multiplayer)
 {
+	int i;	// RWA
+
 	memset(&s_scriptdata, 0, sizeof(scriptdata_t));
 
 	s_scriptdata.multiplayer = multiplayer;
-	StartServer_LoadScriptDataFromType((int)Com_Clamp( 0, MAX_GAME_TYPE, trap_Cvar_VariableValue( "uie_gametype" ) ));
+	// RWA: a saved Overload/Harvester pick falls back to FFA (hidden from the menu)
+	i = (int)Com_Clamp( 0, MAX_GAME_TYPE, trap_Cvar_VariableValue( "uie_gametype" ) );
+	if (i == GT_OBELISK || i == GT_HARVESTER)
+		i = GT_FFA;
+	StartServer_LoadScriptDataFromType(i);
+
+	// RWA: restore the saved mode if it is still pickable and fits the gametype,
+	// otherwise the gametype's default mode
+	StartServer_InitModeList();
+	{
+		char name[MAX_QPATH];
+		const bg_mode_t *m;
+
+		trap_Cvar_VariableStringBuffer("uie_mode", name, sizeof(name));
+		m = BG_ModeForName(name);
+		if (!m || !m->available || m->gametype != s_scriptdata.gametype)
+			m = BG_DefaultModeForGametype(s_scriptdata.gametype);
+		if (!m || !m->available)
+			m = BG_DefaultModeForGametype(GT_FFA);
+		s_scriptdata.mode = m - bg_modeTable;
+		if (m->gametype != s_scriptdata.gametype)
+			StartServer_LoadScriptDataFromType(m->gametype);
+	}
 	StartServer_BuildMapDistribution();
 }
 
@@ -2154,6 +2260,7 @@ Saves all script data
 void StartServer_SaveScriptData(void)
 {
 	trap_Cvar_SetValue( "uie_gametype", s_scriptdata.gametype );
+	trap_Cvar_Set( "uie_mode", bg_modeTable[s_scriptdata.mode].name );	// RWA
 
 	StartServer_SaveMapScriptData();
 	StartServer_SaveBotScriptData();

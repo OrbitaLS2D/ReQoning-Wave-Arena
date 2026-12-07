@@ -5,6 +5,7 @@
 #include "q_shared.h"
 #include "bg_public.h"
 #include "g_public.h"
+#include "g_tuning.h"	// RWA: hard-coded gameplay numbers (former cvars)
 
 //==================================================================
 
@@ -240,7 +241,30 @@ typedef struct {
 	int			teamVoted;
 
 	qboolean	inGame;
+	int			scoreRequestTime;	// RWA: level.time of the last "score" answer (rate limit)
 } clientPersistant_t;
+
+// RWA: per-player match stats for the scoreboard ("rwscores" / "rwwstats").
+// Kept across respawns (ClientSpawn) and across team changes (ClientBegin
+// keeps them for a player who is already in the game; the score does not).
+// They start over with a new map (ClientConnect clears the client) and at the
+// start of the match (G_WarmupEnd). Deaths are ps.persistant[PERS_KILLED] and
+// follow the same rule.
+typedef struct {
+	int			kills;						// RWA: frags on enemies (no suicides, no team kills)
+	int			damageGiven;				// RWA: damage to enemies: the whole hit, overkill included (health + armor absorbed)
+	int			damageTaken;				// RWA: the same hits, received from enemies (mirrors damageGiven)
+	int			thaws;						// RWA: phase C hook: teammates thawed (freeze modes)
+	int			freezes;					// RWA: phase C hook: enemies frozen (freeze modes)
+	int			shots[WP_NUM_WEAPONS];		// RWA: shots per weapon, counted where accuracy_shots is
+	int			hits[WP_NUM_WEAPONS];		// RWA: hits per weapon, counted where accuracy_hits is
+	int			weaponKills[WP_NUM_WEAPONS];	// RWA: enemy kills per weapon (from the means of death)
+} rwaStats_t;
+
+// RWA: a single hit this big is an instant kill (telefrag, kamikaze: 100000),
+// not a real hit. The scoreboard damage counts only what the target had then
+// (G_Damage). Real weapon hits are at most a few hundred.
+#define RWA_HIT_MAX		1000
 
 // unlagged
 #define NUM_CLIENT_HISTORY 18
@@ -286,6 +310,8 @@ struct gclient_s {
 
 	int			accuracy_shots;		// total number of shots
 	int			accuracy_hits;		// total number of hits
+
+	rwaStats_t	rwaStats;			// RWA: scoreboard stats (see rwaStats_t)
 
 	//
 	int			lastkilled_client;	// last client that this client killed
@@ -376,6 +402,17 @@ typedef struct {
 
 	qboolean	restarted;				// waiting for a map_restart to fire
 
+	// RWA: a queued map change that the engine may refuse (see G_QueueMapCommand).
+	// restarted freezes the game only until the engine has begun the change; if it
+	// has not within RWA_MAPCMD_TIMEOUT_MS of engine time, G_MapCommandWatchdog gives up.
+	qboolean	rwaMapCmdPending;
+	int			rwaMapCmdTime;			// level.time when the command was queued
+	int			rwaMapCmdFlags;			// RWA_MAPCMD_*
+	char		rwaMapCmdWhat[MAX_QPATH];	// map (or action) named in the failure message
+	int			rwaDust;		// RWA: worldspawn enableDust (CS_GAMEFX)
+	int			rwaBreath;		// RWA: worldspawn enableBreath (CS_GAMEFX)
+	qboolean	rwaExitReload;			// ExitLevel moved clients to CON_CONNECTING; a refused change must reload
+
 	int			numConnectedClients;
 	int			numNonSpectatorClients;	// includes connecting clients
 	int			numPlayingClients;		// connected, non-spectators
@@ -422,6 +459,15 @@ typedef struct {
 	vec3_t		intermission_origin;	// also used for spectator spawns
 	vec3_t		intermission_angle;
 	qboolean	intermission_spot;
+
+	// RWA: end-of-match pool map vote (up to 3 maps, no mode change)
+	qboolean	mapVoteActive;
+	int			mapVoteCount;
+	char		mapVoteNames[3][MAX_QPATH];
+	int			mapVoteTally[3];
+	int			mapVoteModes[3];	// RWA: bg_modeTable index the slot plays in
+	int			mapVoteLines[3];	// RWA: pool line of the slot, 0 = not a pool line
+	int			mapVoteChoice[MAX_CLIENTS];	// 1-based slot, 0 = none
 
 	qboolean	locationLinked;			// target_locations get linked
 	gentity_t	*locationHead;			// head of the location list
@@ -529,6 +575,8 @@ const char *BuildShaderStateConfig( void );
 //
 qboolean CanDamage (gentity_t *targ, vec3_t origin);
 void G_Damage (gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, vec3_t dir, vec3_t point, int damage, int dflags, int mod);
+void G_RwaStatShot( gentity_t *ent, int weapon, int count );	// RWA: per-weapon shot counter (scoreboard)
+void G_RwaStatHit( gentity_t *ent, int weapon );				// RWA: per-weapon hit counter (scoreboard)
 qboolean G_RadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
 int G_InvulnerabilityEffect( gentity_t *targ, vec3_t dir, vec3_t point, vec3_t impactpoint, vec3_t bouncedir );
 void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath );
@@ -652,6 +700,33 @@ void QDECL G_Printf( const char *fmt, ... );
 void QDECL G_Error( const char *fmt, ... );
 void G_BroadcastServerCommand( int ignoreClient, const char *command );
 
+// RWA: mode system (g_main.c / g_svcmds.c)
+void G_InitMode( void );
+void G_UpdateRwaConfigstrings( void );	// RWA: CS_AVAILMODES + CS_GAMEFX
+const char *G_CurrentModeName( void );
+void G_ModeList( char *buf, int bufSize, qboolean votableOnly );
+void Svcmd_Mode_f( void );
+const bg_mode_t *G_Mode( void );				// RWA: rules of the running mode, never NULL
+void G_GiveStartWeapons( gclient_t *client );	// RWA: step 2
+
+// RWA: map pool / rotation / mode-vote apply / end-of-match map vote (g_mappool.c)
+void G_MappoolReload( qboolean silent );	// RWA: reads sv_mapPoolFile
+void G_MappoolSeedRng( void );	// RWA: seed vote/pool PRNG once per game init
+qboolean G_RotationAdvance( qboolean keepIfCurrent );	// RWA: g_rotation 0/1 pick; qfalse = use nextmap
+qboolean G_RotationRotate( int line );	// RWA: rotate [line]
+qboolean G_MapVoteFinish( void );	// RWA: ExitLevel: load the ballot winner
+qboolean G_ArenaSupportsMode( const char *map, const bg_mode_t *m );
+qboolean G_MapFitsMode( const char *map, const bg_mode_t *m );
+qboolean RWA_ValidMapName( const char *map );	// RWA: shared map-name filter
+void G_ApplyModeNow( const bg_mode_t *m, const char *map );
+void G_StartMapVote( void );
+int G_MapVoteMinTime( void );
+qboolean G_CastMapVote( gentity_t *ent, int choice );
+void G_MapVoteSetCS( void );
+void G_MapVotePulse( void );
+void Svcmd_MappoolReload_f( void );
+void Svcmd_ApplyMode_f( void );
+
 //
 // g_client.c
 //
@@ -717,6 +792,9 @@ void G_PredictPlayerMove( gentity_t *ent, float frametime );
 // g_bot.c
 //
 void G_InitBots( qboolean restart );
+const char *G_GetArenaInfoByMap( const char *map );
+int G_GetArenaCount( void );	// RWA: for end-of-match vote top-up
+const char *G_GetArenaInfoByNumber( int n );	// RWA
 char *G_GetBotInfoByNumber( int num );
 char *G_GetBotInfoByName( const char *name );
 void G_CheckBotSpawn( void );
@@ -747,21 +825,25 @@ void BotTestAAS(vec3_t origin);
 
 
 // g_rotation.c
-#define SV_ROTATION "sessionMapIndex"
-qboolean ParseMapRotation( void );
+#define SV_ROTATION "sessionMapIndex"	// RWA: next pool line (1-based) of sv_mapPoolFile
 void G_LoadMap( const char *map );
+// RWA: queue a map change/restart and freeze only until the engine has begun it
+#define RWA_MAPCMD_TIMEOUT_MS	3000	// engine time to wait before treating the command as refused
+#define RWA_MAPCMD_SETPENDING	1		// the game set g_modePending for this change: clear it on refusal
+#define RWA_MAPCMD_LATCHGT		2		// the game latched g_gametype for this change: reset it on refusal
+#define RWA_MAPCMD_NOFALLBACK	4		// this is already the fallback reload: do not try another
+void G_QueueMapCommand( const char *cmd, const char *what, int flags );
+void G_QueueNextmap( void );	// RWA: vstr nextmap through the map-command watchdog
+void G_MapCommandWatchdog( int engineTime );
 qboolean G_MapExist( const char *map );
 int G_GametypeForName( const char *s ); /* RWA-GT */
 const char *G_NameForGametype( int gt ); /* RWA-GT */
-qboolean G_ArenaAllowsGametype( const char *map, int gt ); /* RWA-GT */
 
 // custom weapons
 void G_RegisterWeapon( void );
-void G_SpawnWeapon( gclient_t *client );
 qboolean G_RemoveAmmo( gitem_t *item );
 qboolean G_RemoveItem( gitem_t *item );
 qboolean G_RemovePowerup( gitem_t *item );
-qboolean G_RemoveWeapon( gitem_t *item );
 void G_SetInfiniteAmmo ( gclient_t *client );
 void Hook_Fire( gentity_t *ent );
 

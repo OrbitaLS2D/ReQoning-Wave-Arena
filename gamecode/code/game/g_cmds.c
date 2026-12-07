@@ -8,31 +8,108 @@
 
 /*
 ==================
-DeathmatchScoreboardMessage
+RWA_ScoreFlags
 
+RWA: RWA_SBF_* bits for one player (see bg_public.h).
 ==================
 */
-void DeathmatchScoreboardMessage( gentity_t *ent ) {
-	char		entry[256]; // enough to hold 14 integers
-	char		string[MAX_STRING_CHARS-1];
-	int			stringlength;
-	int			i, j, ping, prefix;
-	gclient_t	*cl;
-	int			numSorted, scoreFlags, accuracy, perfect;
+static int RWA_ScoreFlags( gclient_t *cl ) {
+	int flags = 0;
 
-	// send the latest information on all clients
+	if ( cl->pers.connected == CON_CONNECTING ) {
+		flags |= RWA_SBF_CONNECTING;
+	}
+	if ( level.intermissiontime && cl->readyToExit ) {
+		flags |= RWA_SBF_READY;
+	}
+	// RWA: same rule AddTournamentPlayer uses to pick the next player
+	if ( g_gametype.integer == GT_TOURNAMENT && cl->sess.sessionTeam == TEAM_SPECTATOR
+		&& cl->pers.connected == CON_CONNECTED
+		&& cl->sess.spectatorState != SPECTATOR_SCOREBOARD && cl->sess.spectatorClient >= 0 ) {
+		flags |= RWA_SBF_QUEUED;
+	}
+	if ( cl->ps.powerups[ PW_REDFLAG ] ) {
+		flags |= RWA_SBF_REDFLAG;
+	}
+	if ( cl->ps.powerups[ PW_BLUEFLAG ] ) {
+		flags |= RWA_SBF_BLUEFLAG;
+	}
+	if ( cl->ps.powerups[ PW_NEUTRALFLAG ] ) {
+		flags |= RWA_SBF_NEUTRALFLAG;
+	}
+	// RWA: phase C hook: the round / freeze logic (step 4) sets
+	// RWA_SBF_DEAD and RWA_SBF_FROZEN here
+	return flags;
+}
+
+
+/*
+==================
+RWA_Accuracy
+
+RWA: overall accuracy from the per-weapon counters, so it shares the
+scoreboard stats' lifetime (the old accuracy_* totals survive team changes).
+==================
+*/
+static int RWA_Accuracy( const rwaStats_t *st ) {
+	int w, shots, hits;
+
+	shots = hits = 0;
+	for ( w = WP_NONE + 1; w < WP_NUM_WEAPONS; w++ ) {
+		shots += st->shots[ w ];
+		hits += st->hits[ w ];
+	}
+	if ( shots <= 0 ) {
+		return 0;
+	}
+	if ( hits > shots ) {	// RWA: splash can count a hit per shot at most, but be safe
+		hits = shots;
+	}
+	return hits * 100 / shots;
+}
+
+
+/*
+==================
+DeathmatchScoreboardMessage
+
+RWA: sends the scoreboard as one or more "rwscores" commands (chunks), so
+the 1022-character server command limit no longer cuts players off:
+
+  rwscores <first> <total> <redScore> <blueScore> <entry> <entry> ...
+
+  first   index of the first entry in this chunk (0 starts a new list)
+  total   entries in the whole list (all connected clients, score order,
+          spectators last in queue order)
+  entry   RWA_SCORE_FIELDS ints:
+          client score ping minutes flags kills deaths damageGiven
+          damageTaken accuracy captures assists defends thaws freezes
+
+Each command is kept under RWA_SCORE_CHUNK characters. The client keeps
+the previous list until the last chunk arrives. The old "scores" command
+is no longer sent; cgame still parses it for old demos.
+==================
+*/
+#define RWA_SCORE_CHUNK		1000	// RWA: max characters per command (engine drops > 1022)
+#define RWA_SCORE_FIELDS	15		// RWA: ints per entry (cg_servercmds.c must match)
+
+static void RWA_WeaponStatsMessage( gentity_t *ent );	// RWA: below
+
+void DeathmatchScoreboardMessage( gentity_t *ent ) {
+	char		entry[ 256 ];
+	char		string[ RWA_SCORE_CHUNK + 1 ];
+	char		prefix[ 64 ];
+	int			stringlength, prefixlength;
+	int			i, j, ping, first, total;
+	gclient_t	*cl;
+
+	total = level.numConnectedClients;
+	first = 0;
 	string[0] = '\0';
 	stringlength = 0;
-	scoreFlags = 0;
 
-	numSorted = level.numConnectedClients;
-
-	// estimate prefix length to avoid oversize of final string
-	prefix = BG_sprintf( entry, "scores %i %i %i", level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE], numSorted );
-	
-	for ( i = 0 ; i < numSorted ; i++ ) {
-
-		cl = &level.clients[level.sortedClients[i]];
+	for ( i = 0 ; i < total ; i++ ) {
+		cl = &level.clients[ level.sortedClients[i] ];
 
 		if ( cl->pers.connected == CON_CONNECTING ) {
 			ping = -1;
@@ -40,40 +117,83 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 			ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
 		}
 
-		if( cl->accuracy_shots ) {
-			accuracy = cl->accuracy_hits * 100 / cl->accuracy_shots;
-		} else {
-			accuracy = 0;
-		}
-
-		perfect = ( cl->ps.persistant[PERS_RANK] == 0 && cl->ps.persistant[PERS_KILLED] == 0 ) ? 1 : 0;
-
-		j = BG_sprintf( entry, " %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
+		j = BG_sprintf( entry, " %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
 			level.sortedClients[i],
 			cl->ps.persistant[PERS_SCORE],
 			ping,
 			(level.time - cl->pers.enterTime)/60000,
-			scoreFlags,
-			g_entities[level.sortedClients[i]].s.powerups,
-			accuracy, 
-			cl->ps.persistant[PERS_IMPRESSIVE_COUNT],
-			cl->ps.persistant[PERS_EXCELLENT_COUNT],
-			cl->ps.persistant[PERS_GAUNTLET_FRAG_COUNT], 
-			cl->ps.persistant[PERS_DEFEND_COUNT], 
-			cl->ps.persistant[PERS_ASSIST_COUNT], 
-			perfect,
-			cl->ps.persistant[PERS_CAPTURES]);
+			RWA_ScoreFlags( cl ),
+			cl->rwaStats.kills,
+			cl->ps.persistant[PERS_KILLED],
+			cl->rwaStats.damageGiven,
+			cl->rwaStats.damageTaken,
+			RWA_Accuracy( &cl->rwaStats ),
+			cl->ps.persistant[PERS_CAPTURES],
+			cl->ps.persistant[PERS_ASSIST_COUNT],
+			cl->ps.persistant[PERS_DEFEND_COUNT],
+			cl->rwaStats.thaws,
+			cl->rwaStats.freezes );
 
-		if ( stringlength + j + prefix >= sizeof( string ) )
-			break;
+		prefixlength = BG_sprintf( prefix, "rwscores %i %i %i %i", first, total,
+			level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE] );
+
+		// RWA: chunk full: send it and start the next one at this entry
+		if ( stringlength > 0 && prefixlength + stringlength + j > RWA_SCORE_CHUNK ) {
+			trap_SendServerCommand( ent-g_entities, va( "%s%s", prefix, string ) );
+			first = i;
+			string[0] = '\0';
+			stringlength = 0;
+		}
 
 		strcpy( string + stringlength, entry );
 		stringlength += j;
 	}
 
-	trap_SendServerCommand( ent-g_entities, va( "scores %i %i %i%s", i,
-		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE],
-		string ) );
+	// RWA: last (or only) chunk; an empty list is still sent so the client clears it
+	trap_SendServerCommand( ent-g_entities, va( "rwscores %i %i %i %i%s", first, total,
+		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE], string ) );
+
+	// RWA: duel: per-weapon stats of the players, right after the list
+	if ( g_gametype.integer == GT_TOURNAMENT ) {
+		RWA_WeaponStatsMessage( ent );
+	}
+}
+
+
+/*
+==================
+RWA_WeaponStatsMessage
+
+RWA: duel scoreboard weapon grid. One command per playing (non-spectator)
+client, sent after the "rwscores" list:
+
+  rwwstats <client> <numWeapons> then <shots> <hits> <kills> for each
+  weapon from 1 (gauntlet) to numWeapons - 1
+
+Same counters as the accuracy totals (g_weapon.c, g_missile.c) and the
+kill counts (player_die), so they share the score's lifetime. With 13
+weapons and 10-digit numbers a command is at most about 460 characters,
+well under the 1022-character limit, and only the (normally two) duel
+players get one.
+==================
+*/
+static void RWA_WeaponStatsMessage( gentity_t *ent ) {
+	char		string[ RWA_SCORE_CHUNK + 1 ];
+	int			i, w, len;
+	gclient_t	*cl;
+
+	for ( i = 0; i < level.numConnectedClients; i++ ) {
+		cl = &level.clients[ level.sortedClients[i] ];
+		if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		len = BG_sprintf( string, "rwwstats %i %i", level.sortedClients[i], WP_NUM_WEAPONS );
+		for ( w = WP_NONE + 1; w < WP_NUM_WEAPONS; w++ ) {
+			len += BG_sprintf( string + len, " %i %i %i", cl->rwaStats.shots[ w ],
+				cl->rwaStats.hits[ w ], cl->rwaStats.weaponKills[ w ] );
+		}
+		trap_SendServerCommand( ent-g_entities, string );
+	}
 }
 
 
@@ -85,6 +205,15 @@ Request current scoreboard information
 ==================
 */
 void Cmd_Score_f( gentity_t *ent ) {
+	gclient_t *cl = ent->client;
+
+	// RWA: answer a client at most once a second; one answer can be several
+	// commands now (cgame asks every 2 s while the scoreboard is up)
+	if ( cl->pers.scoreRequestTime && level.time >= cl->pers.scoreRequestTime
+		&& level.time - cl->pers.scoreRequestTime < 1000 ) {
+		return;
+	}
+	cl->pers.scoreRequestTime = level.time;
 	DeathmatchScoreboardMessage( ent );
 }
 
@@ -522,6 +651,11 @@ void Cmd_Kill_f( gentity_t *ent ) {
 	if (ent->health <= 0) {
 		return;
 	}
+	// RWA: /kill only when g_allowKill is 1 (default 0). Same in every mode.
+	if ( !g_allowKill.integer ) {
+		trap_SendServerCommand( ent - g_entities, "print \"Kill is not allowed on this server.\n\"" );
+		return;
+	}
 	ent->flags &= ~FL_GODMODE;
 	ent->client->ps.stats[STAT_HEALTH] = ent->health = -999;
 	player_die (ent, ent, ent, 100000, MOD_SUICIDE);
@@ -717,7 +851,14 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		// Kill him (makes sure he loses flags, etc)
 		ent->flags &= ~FL_GODMODE;
 		ent->client->ps.stats[STAT_HEALTH] = ent->health = 0;
-		player_die (ent, ent, ent, 100000, MOD_SUICIDE);
+		{
+			// RWA: the kill that makes him lose his flag is not a death on
+			// the scoreboard: deaths now carry over a team change
+			int deaths = client->ps.persistant[PERS_KILLED];
+
+			player_die (ent, ent, ent, 100000, MOD_SUICIDE);
+			client->ps.persistant[PERS_KILLED] = deaths;
+		}
 	}
 
 	// they go to the end of the line for tournements
@@ -1349,12 +1490,9 @@ static const char *voteCommands[] = {
 	"nextmap",
 	"kick",
 	"clientkick",
-	"g_gametype",
-	"gt", /* RWA-CV */
-	"gametype",
-	"g_unlagged",
+	"mode", // RWA: replaces the g_gametype vote
+	/* RWA: g_unlagged is not votable (MP+ includes it here) */
 	"g_warmup",
-	"warmup", /* RWA-CV */
 	"timelimit",
 	"fraglimit",
 	"capturelimit"
@@ -1368,154 +1506,13 @@ ValidVoteCommand
 Input string can be modified by overwriting gametype number instead of text value, for example
 ==================
 */
-
-static void G_PrintVoteUsage( int clientNum, const char *cmd ) { /* RWA-CV */
-	if ( !Q_stricmp( cmd, "timelimit" ) ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv timelimit <min>\nround time in minutes\n\"" );
-		return;
-	}
-	if ( !Q_stricmp( cmd, "fraglimit" ) ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv fraglimit <n>\nfrag win limit\n\"" );
-		return;
-	}
-	if ( !Q_stricmp( cmd, "capturelimit" ) ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv capturelimit <n>\nflag cap win limit\n\"" );
-		return;
-	}
-	if ( !Q_stricmp( cmd, "g_warmup" ) || !Q_stricmp( cmd, "warmup" ) ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv warmup <sec>\nwarmup length in seconds  (g_warmup)\n\"" );
-		return;
-	}
-	if ( !Q_stricmp( cmd, "kick" ) ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv kick <player>\nkick by name\n\"" );
-		return;
-	}
-	if ( !Q_stricmp( cmd, "clientkick" ) ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv clientkick <slot>\nkick by slot number\n\"" );
-		return;
-	}
-	trap_SendServerCommand( clientNum,
-		va( "print \"^3Usage:^7 /cv %s <params>\n\"", cmd ) );
-}
-
-static void G_PrintVoteGTHelp( int clientNum ) { /* RWA-CV */
-	trap_SendServerCommand( clientNum,
-		"print \""
-		"^3Usage:^7 /cv gametype <name>\n"
-		"change gametype on this map  (gt, g_gametype)\n"
-		"\n"
-		"  ^20^7  ffa      free for all\n"
-		"  ^21^7  duel     1v1  (1v1, tourney)\n"
-		"  ^23^7  tdm      team deathmatch\n"
-		"  ^24^7  ctf      capture the flag\n"
-		"  ^25^7  1fctf    one flag  (oneflag)\n"
-		"  ^26^7  ovld     destroy the obelisk  (overload)\n"
-		"  ^27^7  harv     harvest skulls  (harvester)\n"
-		"\"" );
-}
-
-static void G_PrintVoteHelp( int clientNum ) { /* RWA-CV */
-	trap_SendServerCommand( clientNum,
-		"print \""
-		"^3Available callvote commands are:^7\n"
-		"^3-------------------------------^7\n"
-		"^5map^7            change map  [gametype]\n"
-		"^5map_restart^7    restart this map\n"
-		"^5nextmap^7        next in rotation\n"
-		"^5gametype^7       change gametype  (gt, g_gametype)\n"
-		"^5kick^7           kick by name\n"
-		"^5clientkick^7     kick by slot\n"
-		"^5timelimit^7      round minutes\n"
-		"^5fraglimit^7      frag win limit\n"
-		"^5capturelimit^7   flag cap win limit\n"
-		"^5warmup^7        warmup seconds  (g_warmup)\n"
-		"\n"
-		"^3Usage:^7 /cv <command> <params>\n"
-		"\"" );
-}
-
-
-static qboolean G_MapIsObjective( const char *name ) { /* RWA-CV */
-	return G_ArenaAllowsGametype( name, GT_CTF )
-		|| G_ArenaAllowsGametype( name, GT_1FCTF )
-		|| G_ArenaAllowsGametype( name, GT_OBELISK )
-		|| G_ArenaAllowsGametype( name, GT_HARVESTER );
-}
-
-static qboolean G_MapVoteHidden( const char *name ) { /* RWA-CV */
-	if ( !Q_stricmp( name, "texturegrab" ) )
-		return qtrue;
-	if ( !Q_stricmp( name, "test_bigbox" ) )
-		return qtrue;
-	return qfalse;
-}
-
-static void G_PrintMapGroup( int clientNum, const char *list, int n,
-	const char *title, int wantgt ) { /* RWA-CV */
-	char name[MAX_QPATH];
-	char line[64];
-	char chunk[900];
-	const char *p;
-	int i, len, pos, keep;
-
-	trap_SendServerCommand( clientNum, va( "print \"%s\n\"", title ) );
-	p = list;
-	chunk[0] = '\0';
-	pos = 0;
-	for ( i = 0; i < n; i++, p += len + 1 ) {
-		len = (int)strlen( p );
-		Q_strncpyz( name, p, sizeof( name ) );
-		if ( len > 4 && !Q_stricmp( name + len - 4, ".bsp" ) )
-			name[len - 4] = '\0';
-		if ( G_MapVoteHidden( name ) )
-			continue; /* RWA-CV hide */
-		if ( wantgt < 0 )
-			keep = !G_MapIsObjective( name );
-		else
-			keep = G_ArenaAllowsGametype( name, wantgt );
-		if ( !keep )
-			continue;
-		Com_sprintf( line, sizeof( line ), "  ^5%-16s^7", name );
-		if ( (int)strlen( chunk ) + (int)strlen( line ) > 220 ) {
-			Q_strcat( chunk, sizeof( chunk ), "\n" );
-			trap_SendServerCommand( clientNum, va( "print \"%s\"", chunk ) );
-			chunk[0] = '\0';
-		}
-		Q_strcat( chunk, sizeof( chunk ), line );
-		pos++;
-		if ( ( pos % 4 ) == 0 )
-			Q_strcat( chunk, sizeof( chunk ), "\n" );
-	}
-	if ( chunk[0] ) {
-		Q_strcat( chunk, sizeof( chunk ), "\n" );
-		trap_SendServerCommand( clientNum, va( "print \"%s\"", chunk ) );
-	}
-}
-
-static void G_PrintVoteMaps( int clientNum ) { /* RWA-CV */
-	static char list[65536];
-	int n;
-
-	n = trap_FS_GetFileList( "maps", ".bsp", list, sizeof( list ) );
-	G_PrintMapGroup( clientNum, list, n, "^3FFA / DUEL / TDM^7", -1 );
-	G_PrintMapGroup( clientNum, list, n, "^3CTF^7", GT_CTF );
-	G_PrintMapGroup( clientNum, list, n, "^31FCTF^7", GT_1FCTF );
-	G_PrintMapGroup( clientNum, list, n, "^3OVLD^7", GT_OBELISK );
-	G_PrintMapGroup( clientNum, list, n, "^3HARV^7", GT_HARVESTER );
-}
-
 static qboolean ValidVoteCommand( int clientNum, char *command ) 
 {
 	char buf[ MAX_CVAR_VALUE_STRING ];
 	char *base;
 	char *s;
 	int	i;
+	qboolean tooLong; // RWA: first word did not fit buf
 
 	if ( strchr( command, ';' ) || strchr( command, '\n' ) || strchr( command, '\r' ) )
 	{
@@ -1526,7 +1523,14 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 	base = command;
 	
 	s = buf; // extract command name
+	tooLong = qfalse;
 	while ( *command != '\0' && *command != ' ' ) {
+		// RWA: bounded copy (was unbounded: a long first word overflowed buf on the QVM stack);
+		// RWA: a word that does not fit cannot be a vote command, so it takes the normal invalid path
+		if ( s - buf >= (int)sizeof( buf ) - 1 ) {
+			tooLong = qtrue;
+			break;
+		}
 		*s = *command; s++; command++;
 	}
 	*s = '\0';
@@ -1534,143 +1538,172 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 	while ( *command == ' ' || *command == '\t' )
 		command++;
 
-	
-	/* RWA-CV: gt / gametype == g_gametype */
-	if ( !Q_stricmp( buf, "gt" ) || !Q_stricmp( buf, "gametype" ) ) {
-		Q_strncpyz( buf, "g_gametype", sizeof( buf ) );
-	}
-	if ( !Q_stricmp( buf, "warmup" ) ) { /* RWA-CV */
-		Q_strncpyz( buf, "g_warmup", sizeof( buf ) );
-	}
-
-
-for ( i = 0; i < ARRAY_LEN( voteCommands ); i++ ) {
-		if ( !Q_stricmp( buf, voteCommands[i] ) ) {
+	for ( i = 0; i < ARRAY_LEN( voteCommands ); i++ ) {
+		if ( !tooLong && !Q_stricmp( buf, voteCommands[i] ) ) { // RWA: tooLong never matches
 			break;
 		}
 	}
 
 	if ( i == ARRAY_LEN( voteCommands ) ) {
 		trap_SendServerCommand( clientNum, "print \"Invalid vote command.\nVote commands are: \n"
-			" g_gametype <n|ffa|duel|tdm|ctf>\n"
-			" map_restart, map <mapname> [gt], rotate [round], nextmap\n"
+			" mode <name> [map]  (/callvote mode for the list)\n" // RWA: replaces g_gametype
+			" map_restart, map <mapname> [mode], rotate [poolline], nextmap\n"	// RWA: rotate steps through sv_mapPoolFile
 			" kick <player>, clientkick <clientnum>\n"
-			" <0|1>, g_warmup <-1|0|seconds>\n"
+			/* RWA: g_unlagged omitted; it is not votable */
+			" g_warmup <-1|0|seconds>\n"
 			" timelimit <time>, fraglimit <frags>, capturelimit <captures>.\n\"" );
 		return qfalse;
 	}
 
-	if ( Q_stricmp( buf, "g_unlagged" ) == 0 ) {
-		trap_SendServerCommand( clientNum,
-			"print \"^1g_unlagged is not votable.^7\n\"" ); /* RWA-CV */
-		return qfalse;
-	}
+	// RWA: callvote mode <name> [map]; passed votes apply immediately (applymode)
+	if ( Q_stricmp( buf, "mode" ) == 0 ) {
+		const bg_mode_t *m;
+		char list[MAX_STRING_CHARS];
+		char modeName[32];
+		char mapName[MAX_QPATH];
+		const char *p;
+		int n;
 
-	if ( Q_stricmp( buf, "g_gametype" ) == 0 && !command[0] ) {
-		G_PrintVoteGTHelp( clientNum ); /* RWA-CV: empty gt help */
-		return qfalse;
-	}
-
-	if ( Q_stricmp( buf, "g_gametype" ) == 0
-		|| Q_stricmp( buf, "gt" ) == 0
-		|| Q_stricmp( buf, "gametype" ) == 0 )
-	{
-		if ( !command[0] ) { /* RWA-CV */
-			G_PrintVoteGTHelp( clientNum );
+		p = command;
+		n = 0;
+		while ( *p && *p != ' ' && *p != '\t' && n < (int)sizeof( modeName ) - 1 ) {
+			modeName[n++] = *p++;
+		}
+		modeName[n] = 0;
+		while ( *p == ' ' || *p == '\t' ) {
+			p++;
+		}
+		n = 0;
+		while ( *p && *p != ' ' && *p != '\t' && n < (int)sizeof( mapName ) - 1 ) {
+			mapName[n++] = *p++;
+		}
+		mapName[n] = 0;
+		while ( *p == ' ' || *p == '\t' ) {
+			p++;
+		}
+		if ( *p ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote mode <name> [map]\n\"" );
 			return qfalse;
 		}
-		i = G_GametypeForName( command ); /* RWA-GT */
-		if ( i < 0 ) {
-			trap_SendServerCommand( clientNum,
-				va( "print \"Invalid gametype %s.\n\"", command ) );
+
+		m = BG_ModeForName( modeName );
+		if ( m && !m->available ) {
+			trap_SendServerCommand( clientNum, va( "print \"Mode %s is not available yet.\n\"", m->name ) );
 			return qfalse;
 		}
-				{
-			char curmap[MAX_QPATH];
-			/* RWA-CV: gt vs current map */
-			trap_Cvar_VariableStringBuffer( "mapname", curmap, sizeof( curmap ) );
-			if ( curmap[0] && !G_ArenaAllowsGametype( curmap, i ) ) {
-				trap_SendServerCommand( clientNum,
-					va( "print \"^1%s is not marked for %s^7\n\"",
-						curmap, G_NameForGametype( i ) ) );
+		if ( m && !BG_ModeListHas( g_serverAvailModes.string, m->name ) ) {
+			trap_SendServerCommand( clientNum, va( "print \"Mode %s is not allowed on this server.\n\"", m->name ) );
+			return qfalse;
+		}
+		if ( !m ) {
+			G_ModeList( list, sizeof( list ), qtrue );
+			if ( modeName[0] ) {
+				trap_SendServerCommand( clientNum, va( "print \"Unknown mode: %s\n\"", modeName ) );
+			}
+			trap_SendServerCommand( clientNum, va( "print \"Usage: callvote mode <name> [map]\nModes: %s\n\"",
+				list[0] ? list : "none" ) );
+			return qfalse;
+		}
+		if ( mapName[0] ) {
+			if ( !RWA_ValidMapName( mapName ) ) {
+				// RWA: reject ; / spaces / path chars before looking up the bsp
+				trap_SendServerCommand( clientNum, "print \"Invalid map name.\n\"" );
 				return qfalse;
 			}
+			if ( !G_MapExist( mapName ) ) {
+				trap_SendServerCommand( clientNum, va( "print \"No such map on server: %s.\n\"", mapName ) );
+				return qfalse;
+			}
+			if ( !G_MapFitsMode( mapName, m ) ) {
+				trap_SendServerCommand( clientNum, va( "print \"Map %s is not valid for mode %s.\n\"",
+					mapName, m->name ) );
+				return qfalse;
+			}
+			BG_sprintf( base, "applymode %s %s", m->name, mapName );
+		} else {
+			BG_sprintf( base, "applymode %s", m->name );
 		}
-		BG_sprintf( base, "g_gametype %i", i );
 		return qtrue;
 	}
 
+	// RWA: callvote map <name> [mode]
 	if ( Q_stricmp( buf, "map" ) == 0 ) {
-		char mapname[MAX_QPATH];
-		char gtarg[32];
-		const char *pp;
-		int gi, n;
-		/* RWA-CV: /cv map with no name lists maps */
-		if ( !command[0] ) {
-			trap_SendServerCommand( clientNum,
-			"print \"^3Usage:^7 /cv map <name> [gametype]\nchange map, optional gametype\n\n\"" ); /* RWA-CV */
-		G_PrintVoteMaps( clientNum );
-			return qfalse;
-		}
-		/* RWA-GT: cv map <map> [gt] */
-		pp = command;
+		const bg_mode_t *m;
+		char mapName[MAX_QPATH];
+		char modeName[32];
+		const char *p;
+		int n;
+
+		p = command;
 		n = 0;
-		while ( *pp && *pp != ' ' && n < MAX_QPATH - 1 ) {
-			mapname[n++] = *pp++;
+		while ( *p && *p != ' ' && *p != '\t' && n < (int)sizeof( mapName ) - 1 ) {
+			mapName[n++] = *p++;
 		}
-		mapname[n] = '\0';
-		while ( *pp == ' ' ) {
-			pp++;
+		mapName[n] = 0;
+		while ( *p == ' ' || *p == '\t' ) {
+			p++;
 		}
 		n = 0;
-		while ( *pp && *pp != ' ' && n < (int)sizeof( gtarg ) - 1 ) {
-			gtarg[n++] = *pp++;
+		while ( *p && *p != ' ' && *p != '\t' && n < (int)sizeof( modeName ) - 1 ) {
+			modeName[n++] = *p++;
 		}
-		gtarg[n] = '\0';
-		if ( G_MapVoteHidden( mapname ) ) { /* RWA-CV */
-			trap_SendServerCommand( clientNum,
-				va( "print \"^1%s is not votable.^7\n\"", mapname ) );
+		modeName[n] = 0;
+		while ( *p == ' ' || *p == '\t' ) {
+			p++;
+		}
+		if ( *p || !mapName[0] ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote map <mapname> [mode]\n\"" );
 			return qfalse;
 		}
-		if ( !G_MapExist( mapname ) ) {
-			trap_SendServerCommand( clientNum,
-				va( "print \"No such map on server: %s.\n\"", mapname ) );
+		if ( !RWA_ValidMapName( mapName ) ) {
+			// RWA: reject ; / spaces / path chars before looking up the bsp
+			trap_SendServerCommand( clientNum, "print \"Invalid map name.\n\"" );
 			return qfalse;
 		}
-		if ( gtarg[0] ) {
-			gi = G_GametypeForName( gtarg ); /* RWA-GT */
-			if ( gi < 0 ) {
-				trap_SendServerCommand( clientNum,
-					va( "print \"Invalid gametype %s.\n\"", gtarg ) );
+		if ( !G_MapExist( mapName ) ) {
+			trap_SendServerCommand( clientNum, va( "print \"No such map on server: %s.\n\"", mapName ) );
+			return qfalse;
+		}
+		if ( modeName[0] ) {
+			m = BG_ModeForName( modeName );
+			if ( !m || !m->available ) {
+				trap_SendServerCommand( clientNum, va( "print \"Unknown or unavailable mode: %s.\n\"", modeName ) );
 				return qfalse;
 			}
-		} else {
-			gi = g_gametype.integer; /* RWA-GT: keep current unless gt arg */
+			if ( !BG_ModeListHas( g_serverAvailModes.string, m->name ) ) {
+				trap_SendServerCommand( clientNum, va( "print \"Mode %s is not allowed on this server.\n\"", m->name ) );
+				return qfalse;
+			}
+			if ( !G_MapFitsMode( mapName, m ) ) {
+				trap_SendServerCommand( clientNum, va( "print \"Map %s is not valid for mode %s.\n\"",
+					mapName, m->name ) );
+				return qfalse;
+			}
+			BG_sprintf( base, "map %s %s", mapName, m->name );
+			return qtrue;
 		}
-		if ( !G_ArenaAllowsGametype( mapname, gi ) ) {
-			trap_SendServerCommand( clientNum,
-				va( "print \"^1%s is not marked for %s.^7\n\"",
-					mapname, G_NameForGametype( gi ) ) );
-			return qfalse;
-		}
-		/* RWA-GT: set gt only when named; map-only keeps current */
-		if ( gtarg[0] ) {
-			BG_sprintf( base, "g_gametype %i; map %s", gi, mapname );
-		} else {
-			BG_sprintf( base, "map %s", mapname ); /* RWA-CV map-only */
-		}
+		BG_sprintf( base, "map %s", mapName );
 		return qtrue;
-	}
-
-if ( !command[0]
-		&& Q_stricmp( buf, "map_restart" )
-		&& Q_stricmp( buf, "nextmap" ) ) {
-		G_PrintVoteUsage( clientNum, buf ); /* RWA-CV */
-		return qfalse;
 	}
 
 	if ( Q_stricmp( buf, "nextmap" ) == 0 ) {
 		strcpy( base, "rotate" );
+	}
+
+	// RWA: rotate [poolline]: optional positive pool line number only
+	if ( Q_stricmp( buf, "rotate" ) == 0 && *command ) {
+		const char *p;
+
+		for ( p = command; *p; p++ ) {
+			if ( *p < '0' || *p > '9' ) {
+				trap_SendServerCommand( clientNum, "print \"Usage: callvote rotate [poolline]\n\"" );
+				return qfalse;
+			}
+		}
+		if ( atoi( command ) <= 0 ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote rotate [poolline]\n\"" );
+			return qfalse;
+		}
 	}
 
 	return qtrue;
@@ -1694,6 +1727,12 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 	if ( level.voteTime ) {
 		trap_SendServerCommand( ent-g_entities, "print \"A vote is already in progress.\n\"" );
+		return;
+	}
+
+	// RWA: don't start a callvote over an end-of-match map vote
+	if ( level.mapVoteActive ) {
+		trap_SendServerCommand( ent-g_entities, "print \"A next-map vote is already in progress.\n\"" );
 		return;
 	}
 
@@ -1723,10 +1762,8 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 	// split by ';' seperators
 	n = Com_Split( arg, argn, ARRAY_LEN( argn ), ';' );
-	if ( n == 0 || *argn[0] == '\0' ) {
-		G_PrintVoteHelp( ent - g_entities ); /* RWA-CV */
-		return;
-	}
+	if ( n == 0 || *argn[0] == '\0' )
+		return; // empty callvote command?
 
 	// validate all split commands
 	for ( i = 0; i < n; i++ ) {
@@ -1743,10 +1780,46 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		s = Q_stradd( s, argn[ i ] );
 	}
 
-	Com_sprintf( level.voteString, sizeof( level.voteString ), cmd );
+	// RWA: cmd is client text, never a format string (%s%n in a kick argument crashed Com_sprintf)
+	Com_sprintf( level.voteString, sizeof( level.voteString ), "%s", cmd );
 	Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s", level.voteString );
+	// RWA: show the mode's display name on the vote bar (like Q3 1.32 did for g_gametype)
+	if ( !strchr( level.voteString, ';' ) &&
+		( !Q_strncmp( level.voteString, "mode ", 5 ) || !Q_strncmp( level.voteString, "applymode ", 10 ) ) ) {
+		const char *rest;
+		char modeName[32];
+		char mapName[MAX_QPATH];
+		const bg_mode_t *m;
+		int n;
 
-	trap_SendServerCommand( -1, va( "print \"%s^7 called a vote: ^2%s^7.\n\"", ent->client->pers.netname, cmd ) );
+		rest = level.voteString;
+		if ( !Q_strncmp( rest, "applymode ", 10 ) ) {
+			rest += 10;
+		} else {
+			rest += 5;
+		}
+		n = 0;
+		while ( *rest && *rest != ' ' && n < (int)sizeof( modeName ) - 1 ) {
+			modeName[n++] = *rest++;
+		}
+		modeName[n] = 0;
+		while ( *rest == ' ' ) {
+			rest++;
+		}
+		Q_strncpyz( mapName, rest, sizeof( mapName ) );
+		m = BG_ModeForName( modeName );
+		if ( m ) {
+			if ( mapName[0] ) {
+				Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+					"mode %s (%s)", m->title, mapName );
+			} else {
+				Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+					"mode %s", m->title );
+			}
+		}
+	}
+
+	trap_SendServerCommand( -1, va( "print \"%s called a vote(%s).\n\"", ent->client->pers.netname, level.voteDisplayString ) );	// RWA: show mode title, not applymode
 
 	// start the voting, the caller automatically votes yes
 	level.voteTime = level.time;
@@ -1775,8 +1848,31 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 Cmd_Vote_f
 ==================
 */
+static void Cmd_MapVote_f( gentity_t *ent ) {
+	char	msg[64];
+	int		choice;
+
+	if ( !level.mapVoteActive ) {
+		trap_SendServerCommand( ent-g_entities, "print \"No next-map vote in progress.\n\"" );
+		return;
+	}
+	trap_Argv( 1, msg, sizeof( msg ) );
+	choice = atoi( msg );
+	if ( !G_CastMapVote( ent, choice ) ) {
+		trap_SendServerCommand( ent-g_entities,
+			va( "print \"Usage: vote 1-%i  (or mapvote 1-%i)\n\"",
+				level.mapVoteCount, level.mapVoteCount ) );
+	}
+}
+
 static void Cmd_Vote_f( gentity_t *ent ) {
 	char		msg[64];
+
+	// RWA: during intermission, /vote 1-N picks a ballot map
+	if ( !level.voteTime && level.mapVoteActive ) {
+		Cmd_MapVote_f( ent );
+		return;
+	}
 
 	if ( !level.voteTime ) {
 		trap_SendServerCommand( ent-g_entities, "print \"No vote in progress.\n\"" );
@@ -1845,7 +1941,22 @@ void G_RevertVote( gclient_t *client ) {
 			client->ps.eFlags &= ~EF_TEAMVOTED;
 			trap_SetConfigstring( CS_TEAMVOTE_NO + cs_offset, va("%i", level.teamVoteNo[cs_offset] ) );
 		}
-	} 
+	}
+	// RWA: drop a departing player's end-of-match map vote
+	if ( level.mapVoteActive && client ) {
+		int num, choice;
+		num = client - level.clients;
+		if ( num >= 0 && num < MAX_CLIENTS ) {
+			choice = level.mapVoteChoice[num];
+			if ( choice >= 1 && choice <= level.mapVoteCount ) {
+				if ( level.mapVoteTally[choice - 1] > 0 ) {
+					level.mapVoteTally[choice - 1]--;
+				}
+				level.mapVoteChoice[num] = 0;
+				G_MapVoteSetCS();
+			}
+		}
+	}
 }
 
 
@@ -2164,6 +2275,19 @@ void ClientCommand( int clientNum ) {
 		return;
 	}
 
+	// RWA: end-of-match map votes are cast during intermission.
+	// Stock Q3 turns every later command into say while intermissiontime
+	// is set, which is why a click that sent "vote 1" appeared as chat
+	// and never reached Cmd_Vote_f.
+	if (Q_stricmp (cmd, "vote") == 0) {
+		Cmd_Vote_f (ent);
+		return;
+	}
+	if (Q_stricmp (cmd, "mapvote") == 0) {
+		Cmd_MapVote_f (ent);
+		return;
+	}
+
 	// ignore all other commands when at intermission
 	if (level.intermissiontime) {
 		Cmd_Say_f (ent, qfalse, qtrue);
@@ -2196,10 +2320,12 @@ void ClientCommand( int clientNum ) {
 		Cmd_Team_f (ent);
 	else if (Q_stricmp (cmd, "where") == 0)
 		Cmd_Where_f (ent);
-	else if (Q_stricmp (cmd, "callvote") == 0 || Q_stricmp (cmd, "cv") == 0) /* RWA-CV */
+	else if (Q_stricmp (cmd, "callvote") == 0 || Q_stricmp (cmd, "cv") == 0) /* RWA: cv is an alias for callvote */
 		Cmd_CallVote_f (ent);
 	else if (Q_stricmp (cmd, "vote") == 0)
 		Cmd_Vote_f (ent);
+	else if (Q_stricmp (cmd, "mapvote") == 0)	// RWA: alias for /vote 1-N at intermission
+		Cmd_MapVote_f (ent);
 	else if (Q_stricmp (cmd, "callteamvote") == 0)
 		Cmd_CallTeamVote_f (ent);
 	else if (Q_stricmp (cmd, "teamvote") == 0)

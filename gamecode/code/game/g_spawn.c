@@ -171,7 +171,7 @@ void SP_team_blueobelisk( gentity_t *ent );
 void SP_team_redobelisk( gentity_t *ent );
 void SP_team_neutralobelisk( gentity_t *ent );
 #endif
-void SP_item_botroam( gentity_t *ent ) {};
+void SP_item_botroam( gentity_t *ent ) {} // RWA: dropped stray ';' after function body (empty declaration warning)
 
 spawn_t	spawns[] = {
 	// info entities don't do anything at all, but provide positional
@@ -269,8 +269,12 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 	// check item spawn functions
 	for ( item=bg_itemlist+1 ; item->classname ; item++ ) {
 		if ( !strcmp(item->classname, ent->classname) ) {
-			if ( g_instagib.integer && item->giType != IT_TEAM ) {
+			if ( G_Mode()->instagib && item->giType != IT_TEAM ) {
 				// only spawn team play items in instagib mode
+				return qfalse;
+			}
+			// RWA: mode rule noPickups: no items or weapons, flags still spawn
+			if ( G_Mode()->noPickups && item->giType != IT_TEAM ) {
 				return qfalse;
 			}
 			G_SpawnItem( ent, item );
@@ -574,11 +578,12 @@ void SP_worldspawn( void ) {
 	/*G_SpawnString( "gravity", "800", &s );
 	trap_Cvar_Set( "g_gravity", s ); */
 
+	// RWA: worldspawn keys still work; they go to CS_GAMEFX (no g_enableDust / g_enableBreath cvars)
 	G_SpawnString( "enableDust", "0", &s );
-	trap_Cvar_Set( "g_enableDust", s );
+	level.rwaDust = atoi( s ) ? 1 : 0;
 
 	G_SpawnString( "enableBreath", "0", &s );
-	trap_Cvar_Set( "g_enableBreath", s );
+	level.rwaBreath = atoi( s ) ? 1 : 0;
 
 	g_entities[ENTITYNUM_WORLD].s.number = ENTITYNUM_WORLD;
 	g_entities[ENTITYNUM_WORLD].r.ownerNum = ENTITYNUM_NONE;
@@ -792,7 +797,7 @@ void G_SpawnEntitiesFromString( void ) {
 	}
 
 	// parse custom entities
-	if( g_loadCustomEnts.value > 0 ) {
+	if( RWA_LOAD_CUSTOM_ENTS > 0 ) {	// RWA: was g_loadCustomEnts
 		G_SpawnEntitiesFromFile();
 	}
 

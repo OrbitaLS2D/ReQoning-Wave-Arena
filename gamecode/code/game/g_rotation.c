@@ -21,7 +21,88 @@ qboolean G_MapExist( const char *map )
 }
 
 
-void G_LoadMap( const char *map ) 
+static void G_LoadMapEx( const char *map, int flags );
+
+/*
+==================
+G_QueueMapCommand
+
+RWA: every game-side map change goes through here instead of setting
+level.restarted right after trap_SendConsoleCommand. The engine may refuse
+the command (SV_Map_f: arena not marked for the gametype, missing bsp), and
+then no new game is ever started, so a bare restarted flag froze the server
+forever. level.restarted still freezes G_RunFrame (as stock), but
+G_MapCommandWatchdog ends it if the engine has not begun the change in time.
+cmd may hold several newline separated console lines. what names the target
+for the failure message.
+==================
+*/
+void G_QueueMapCommand( const char *cmd, const char *what, int flags ) {
+	char *p;
+
+	trap_SendConsoleCommand( EXEC_APPEND, cmd );
+	level.restarted = qtrue;
+	level.rwaMapCmdPending = qtrue;
+	level.rwaMapCmdTime = level.time;
+	level.rwaMapCmdFlags = flags;
+	Q_strncpyz( level.rwaMapCmdWhat, what ? what : "", sizeof( level.rwaMapCmdWhat ) );
+	// RWA: shown inside a quoted print command: keep it plain
+	for ( p = level.rwaMapCmdWhat; *p; p++ ) {
+		if ( *p == '"' || *p == '\\' || *p == '%' || (unsigned char)*p < 32 ) {
+			*p = '_';
+		}
+	}
+}
+
+/*
+==================
+G_MapCommandWatchdog
+
+RWA: called by G_RunFrame while level.restarted holds the game. A started map
+change or map_restart re-runs G_InitGame, which clears level, so a frame that
+still sees the pending command after RWA_MAPCMD_TIMEOUT_MS of engine time means
+the engine refused it (its reason is in the server console). Then: report, undo
+what the game set up for the change, and keep running. After an end-of-match exit
+the players are CON_CONNECTING, so there the current map is reloaded once instead.
+==================
+*/
+void G_MapCommandWatchdog( int engineTime ) {
+	int flags;
+	char what[MAX_QPATH];
+
+	if ( !level.rwaMapCmdPending || engineTime - level.rwaMapCmdTime < RWA_MAPCMD_TIMEOUT_MS ) {
+		return;
+	}
+	flags = level.rwaMapCmdFlags;
+	Q_strncpyz( what, level.rwaMapCmdWhat, sizeof( what ) );
+	level.rwaMapCmdPending = qfalse;
+	level.restarted = qfalse;
+	// RWA: the frozen time is not game time; do not let one frame see it as a giant step
+	level.time = engineTime - FRAMETIME;
+
+	G_Printf( "^1Map change \"%s\" was not started by the engine (refused); the server keeps running.\n", what );
+	G_BroadcastServerCommand( -1, va( "print \"^1Map change to %s failed (the server refused it).^7\n\"", what ) );
+
+	if ( flags & RWA_MAPCMD_SETPENDING ) {
+		trap_Cvar_Set( "g_modePending", "" );
+	}
+	if ( flags & RWA_MAPCMD_LATCHGT ) {
+		// RWA: setting a latched cvar to its running value drops the latched one
+		trap_Cvar_Set( "g_gametype", va( "%i", g_gametype.integer ) );
+	}
+	if ( level.rwaExitReload ) {
+		level.rwaExitReload = qfalse;
+		if ( !( flags & RWA_MAPCMD_NOFALLBACK ) ) {
+			G_Printf( "Reloading the current map instead.\n" );
+			G_BroadcastServerCommand( -1, "print \"Reloading the current map instead.\n\"" );
+			G_LoadMapEx( NULL, RWA_MAPCMD_NOFALLBACK );
+			level.rwaExitReload = qtrue;	// RWA: stays set so the fallback itself is watched too
+		}
+	}
+}
+
+
+static void G_LoadMapEx( const char *map, int flags ) // RWA: flags for G_QueueMapCommand
 {
 	char cmd[ MAX_CVAR_VALUE_STRING ];
 	char ver[ 16 ];
@@ -33,6 +114,12 @@ void G_LoadMap( const char *map )
 		version = 0; // buggy vanilla binaries
 	else
 		version = 1;
+
+	// RWA: never put a raw unfiltered name into a queued map command
+	if ( map && *map && !RWA_ValidMapName( map ) ) {
+		G_Printf( "Invalid map name.\n" );
+		map = NULL;
+	}
 
 	if ( !map || !*map || !G_MapExist( map ) || !Q_stricmp( map, g_mapname.string ) ) {
 		if ( level.time > 12*60*60*1000 || version == 0 || level.denyMapRestart )
@@ -46,152 +133,131 @@ void G_LoadMap( const char *map )
 			BG_sprintf( cmd, "map \"%s\"\n", map );
 	}
 
-	trap_SendConsoleCommand( EXEC_APPEND, cmd );
-	level.restarted = qtrue;
+	// RWA: not a bare restarted flag: the engine may refuse the map (see G_QueueMapCommand)
+	G_QueueMapCommand( cmd, ( map && *map ) ? map : g_mapname.string, flags );
 }
 
 
-qboolean ParseMapRotation( void ) 
+
+void G_LoadMap( const char *map ) 
 {
-	char buf[ 8192 ];
-	char cvar[ 256 ];
-	char map[ 256 ];
-	char *s;
-	fileHandle_t fh;
-	int	len;
-	char *tk;
-	int reqIndex; 
-	int curIndex = 0;
-	int scopeLevel = 0;
+	G_LoadMapEx( map, 0 ); // RWA
+}
 
-	if ( g_gametype.integer == GT_SINGLE_PLAYER || !g_rotation.string[0] )
-		return qfalse;
 
-	len = trap_FS_FOpenFile( g_rotation.string, &fh, FS_READ );
-	if ( fh == FS_INVALID_HANDLE ) 
-	{
-		Com_Printf( S_COLOR_YELLOW "%s: map rotation file doesn't exists.\n", g_rotation.string );
-		return qfalse;
+/*
+==================
+G_NextmapTarget
+
+RWA: walk classic nextmap / vstr d1/d2 aliases and return the map name
+for "Map change to X failed". Does not issue any commands.
+==================
+*/
+static void G_NextmapTarget( const char *val, char *out, int outSize ) {
+	char cur[MAX_CVAR_VALUE_STRING];
+	int depth;
+
+	out[0] = '\0';
+	if ( !val || !out || outSize < 1 ) {
+		return;
 	}
-	if ( len >= sizeof( buf ) ) 
-	{
-		Com_Printf( S_COLOR_YELLOW "%s: map rotation file is too big.\n", g_rotation.string );
-		len = sizeof( buf ) - 1;
-	}
-	trap_FS_Read( buf, len, fh );
-	buf[ len ] = '\0';
-	trap_FS_FCloseFile( fh );
-	
-	Com_InitSeparators(); // needed for COM_ParseSep()
+	Q_strncpyz( cur, val, sizeof( cur ) );
 
-	reqIndex = trap_Cvar_VariableIntegerValue( SV_ROTATION );
-	if ( reqIndex == 0 )
-		reqIndex = 1;
+	for ( depth = 0; depth < 32; depth++ ) {
+		const char *s;
+		char cmd[MAX_QPATH];
+		char arg[MAX_QPATH];
+		char vstr_cvar[MAX_QPATH];
+		int i;
+		qboolean found_vstr;
 
-__rescan:
-
-	COM_BeginParseSession( g_rotation.string );
-
-	s = buf; // initialize token parsing
-	map[0] = '\0';
-
-	while ( 1 ) 
-	{
-		tk = COM_ParseSep( &s, qtrue );
-		if ( tk[0] == '\0' ) 
-			break;
-
-		if ( tk[0] == '$' && tk[1] != '\0' ) // cvar name
-		{
-			 // save cvar name
-			strcpy( cvar, tk+1 );
-			tk = COM_ParseSep( &s, qfalse );
-			// expect '='
-			if ( tk[0] == '=' && tk[1] == '\0' ) 
-			{
-				tk = COM_ParseSep( &s, qtrue );
-				if ( !scopeLevel || curIndex == reqIndex ) 
-				{
-					trap_Cvar_Set( cvar, tk );
+		vstr_cvar[0] = '\0';
+		found_vstr = qfalse;
+		s = cur;
+		while ( *s ) {
+			while ( *s == ' ' || *s == '\t' || *s == ';' || *s == '\n' ) {
+				s++;
+			}
+			if ( !*s ) {
+				break;
+			}
+			i = 0;
+			while ( *s && *s != ' ' && *s != '\t' && *s != ';' && *s != '\n' && i < (int)sizeof( cmd ) - 1 ) {
+				cmd[i++] = *s++;
+			}
+			cmd[i] = '\0';
+			while ( *s == ' ' || *s == '\t' ) {
+				s++;
+			}
+			i = 0;
+			if ( *s == '"' ) {
+				s++;
+				while ( *s && *s != '"' && i < (int)sizeof( arg ) - 1 ) {
+					arg[i++] = *s++;
 				}
-				SkipTillSeparators( &s ); 
-				continue;
+				if ( *s == '"' ) {
+					s++;
+				}
+			} else {
+				while ( *s && *s != ' ' && *s != '\t' && *s != ';' && *s != '\n' && i < (int)sizeof( arg ) - 1 ) {
+					arg[i++] = *s++;
+				}
 			}
-			else 
-			{
-				COM_ParseWarning( S_COLOR_YELLOW "missing '=' after '%s'", cvar );
-				SkipRestOfLine( &s );
-				continue;
+			arg[i] = '\0';
+			while ( *s && *s != ';' && *s != '\n' ) {
+				s++;
 			}
 
-		}
-		else if ( tk[0] == '{' && tk[1] == '\0' ) 
-		{
-			if ( scopeLevel == 0 && curIndex ) 
-			{
-				scopeLevel++;
-				continue;
+			if ( !Q_stricmp( cmd, "map_restart" ) ) {
+				Q_strncpyz( out, g_mapname.string, outSize );
+				return;
 			}
-			else 
-			{
-				COM_ParseWarning( S_COLOR_YELLOW "unexpected '{'" );
-				continue;
+			if ( ( !Q_stricmp( cmd, "map" ) || !Q_stricmp( cmd, "devmap" ) ) && arg[0] ) {
+				Q_strncpyz( out, arg, outSize );
+				return;
 			}
-		}
-		else if ( tk[0] == '}' && tk[1] == '\0' ) 
-		{
-			if ( scopeLevel == 1 ) 
-			{
-				scopeLevel--;
-				continue;
-			}
-			else 
-			{
-				COM_ParseWarning( S_COLOR_YELLOW "unexpected '}'" );
+			if ( !Q_stricmp( cmd, "vstr" ) && arg[0] ) {
+				Q_strncpyz( vstr_cvar, arg, sizeof( vstr_cvar ) );
+				found_vstr = qtrue;
 			}
 		}
-		else if ( G_MapExist( tk ) )
-		{
-			curIndex++;
-			if ( curIndex == reqIndex ) 
-			{
-				Q_strncpyz( map, tk, sizeof( map ) );
-			}
+		if ( !found_vstr ) {
+			return;
 		}
-		else 
-		{
-			COM_ParseWarning( S_COLOR_YELLOW "map '%s' doesn't exists", tk );
-			SkipRestOfLine( &s );
-			continue;
-		}
+		trap_Cvar_VariableStringBuffer( vstr_cvar, cur, sizeof( cur ) );
 	}
+}
 
-	if ( curIndex == 0 ) // no maps in rotation file
-	{
-		Com_Printf( S_COLOR_YELLOW "%s: no maps in rotation file.\n", g_rotation.string );
-		trap_Cvar_Set( SV_ROTATION, "1" );
-		return qfalse;
+
+/*
+==================
+G_QueueNextmap
+
+RWA: leftover stock "vstr nextmap" path (ExitLevel, rotate). Exec the vstr
+itself so classic chains still work:
+
+  set d1 "map q3dm1; set nextmap vstr d2"
+  set nextmap "vstr d1"
+
+Expanding the vstr in the game and re-issuing only "map X" would drop the
+trailing "set nextmap vstr d2". Queuing the vstr through G_QueueMapCommand
+keeps that engine behavior and still freezes only until the map command is
+accepted; the watchdog reloads the current map if the engine refuses it
+(not installed, or not marked for the mode). The name is resolved only
+for the failure message.
+==================
+*/
+void G_QueueNextmap( void ) {
+	char val[MAX_CVAR_VALUE_STRING];
+	char what[MAX_QPATH];
+
+	trap_Cvar_VariableStringBuffer( "nextmap", val, sizeof( val ) );
+	if ( !val[0] || !Q_stricmpn( val, "map_restart ", 12 ) || !Q_stricmp( val, "map_restart" ) ) {
+		G_LoadMap( NULL );
+		return;
 	}
-
-	if ( !map[0] ) // map at required index not found?
-	{
-		if ( reqIndex > 1 ) // try to rescan with lower index
-		{
-			Com_Printf( S_COLOR_CYAN "%s: map at index %i not found, rescan\n", g_rotation.integer, reqIndex );
-			reqIndex = 1;
-			goto __rescan;
-		}
-		trap_Cvar_Set( SV_ROTATION, "1" );
-		return qfalse;
-	}
-
-	reqIndex++;
-	if ( reqIndex > curIndex )
-		reqIndex = 1;
-
-	trap_Cvar_Set( SV_ROTATION, va( "%i", reqIndex ) );
-	//trap_Cvar_Set( "g_restarted", "1" );
-	G_LoadMap( map );
-
-	return qtrue;
+	G_NextmapTarget( val, what, sizeof( what ) );
+	// RWA: clients may already be CON_CONNECTING (ExitLevel); reload current if refused
+	level.rwaExitReload = qtrue;
+	G_QueueMapCommand( "vstr nextmap\n", what[0] ? what : "nextmap", 0 );
 }

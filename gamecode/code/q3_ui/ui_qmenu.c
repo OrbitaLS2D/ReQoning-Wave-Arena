@@ -582,11 +582,13 @@ static sfxHandle_t Slider_Key( menuslider_s *s, int key )
 	int			x;
 	int			oldvalue;
 
+	// RWA: snapshot before the switch so every key path can fire the
+	// change callback below (not only mouse-1, which used to set oldvalue)
+	oldvalue = s->curvalue;
 	switch (key)
 	{
 		case K_MOUSE1:
 			x           = uis.cursorx - s->generic.x - 2*SMALLCHAR_WIDTH;
-			oldvalue    = s->curvalue;
 			s->curvalue = (x/(float)(SLIDER_RANGE*SMALLCHAR_WIDTH)) * (s->maxvalue-s->minvalue) + s->minvalue;
 
 			if (s->curvalue < s->minvalue)
@@ -627,7 +629,9 @@ static sfxHandle_t Slider_Key( menuslider_s *s, int key )
 			break;
 	}
 
-	if ( sound && s->generic.callback )
+	// RWA: fire the callback when the value changes, not when the sound
+	// handle is non-zero (the handle is 0 when s_initsound is 0)
+	if ( s->curvalue != oldvalue && s->generic.callback )
 		s->generic.callback( s, QM_ACTIVATED );
 
 	return (sound);
@@ -807,7 +811,11 @@ SpinControl_Key
 static sfxHandle_t SpinControl_Key( menulist_s *s, int key )
 {
 	sfxHandle_t	sound;
+	int			oldvalue;
 
+	// RWA: snapshot so the change callback below can run even when
+	// menu_move_sound is silent (s_initsound 0)
+	oldvalue = s->curvalue;
 	sound = 0;
 	switch (key)
 	{
@@ -841,7 +849,9 @@ static sfxHandle_t SpinControl_Key( menulist_s *s, int key )
 			break;
 	}
 
-	if ( sound && s->generic.callback )
+	// RWA: fire the callback when the value changes, not when the sound
+	// handle is non-zero (the handle is 0 when s_initsound is 0)
+	if ( s->curvalue != oldvalue && s->generic.callback )
 		s->generic.callback( s, QM_ACTIVATED );
 
 	return (sound);

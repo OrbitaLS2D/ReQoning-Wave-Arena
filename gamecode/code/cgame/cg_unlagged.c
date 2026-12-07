@@ -20,7 +20,8 @@ void CG_PredictWeaponEffects( centity_t *cent ) {
 	if ( ent->number != cg.predictedPlayerState.clientNum ) {
 		return;
 	}
-	if ( !cgs.g_unlagged ) {
+	/* RWA-UNLAGGED: cg_delag is CVAR_ROM 1, so this still always continues. */
+	if ( !cg_delag.integer ) {
 		return;
 	}
 
@@ -29,7 +30,7 @@ void CG_PredictWeaponEffects( centity_t *cent ) {
 	AngleVectors( cg.predictedPlayerState.viewangles, forward, right, up );
 	VectorMA( muzzlePoint, 14, forward, muzzlePoint );
 
-	if ( ent->weapon == WP_RAILGUN ) {
+	if ( ent->weapon == WP_RAILGUN && ( cg_delag.integer & 1 || cg_delag.integer & 16 ) ) { /* RWA-UNLAGGED: ROM 1 includes all */
 		VectorMA( muzzlePoint, 8192, forward, endPoint );
 		CG_Trace( &trace, muzzlePoint, vec3_origin, vec3_origin, endPoint,
 			cg.predictedPlayerState.clientNum, MASK_SHOT );
@@ -43,13 +44,14 @@ void CG_PredictWeaponEffects( centity_t *cent ) {
 		return;
 	}
 
-	if ( ent->weapon == WP_SHOTGUN ) {
+	if ( ent->weapon == WP_SHOTGUN && ( cg_delag.integer & 1 || cg_delag.integer & 2 ) ) { /* RWA-UNLAGGED: ROM 1 includes all */
 		CG_ShotgunPattern( muzzlePoint, forward, cg.predictedPlayerState.commandTime,
 			cg.predictedPlayerState.clientNum );
 		return;
 	}
 
-	if ( ent->weapon == WP_MACHINEGUN || ent->weapon == WP_CHAINGUN ) {
+	if ( ( ent->weapon == WP_MACHINEGUN || ent->weapon == WP_CHAINGUN ) &&
+		( cg_delag.integer & 1 || cg_delag.integer & 4 ) ) { /* RWA-UNLAGGED: ROM 1 includes all */
 		VectorMA( muzzlePoint, 8192, forward, endPoint );
 		CG_Trace( &trace, muzzlePoint, vec3_origin, vec3_origin, endPoint,
 			cg.predictedPlayerState.clientNum, MASK_SHOT );

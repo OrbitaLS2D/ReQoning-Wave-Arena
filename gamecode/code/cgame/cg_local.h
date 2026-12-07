@@ -3,6 +3,7 @@
 #include "../game/q_shared.h"
 #include "tr_types.h"
 #include "../game/bg_public.h"
+#include "../game/g_tuning.h"	// RWA: shared hard-coded numbers (shotgun pattern)
 #include "cg_public.h"
 
 
@@ -306,10 +307,26 @@ typedef struct {
 	qboolean		perfect;
 	team_t			team;
 
+	int				kills;			// RWA: frags on enemies (new score command only)
+	int				deaths;			// RWA: times killed (new score command only)
+	int				damage;			// RWA: damage given to enemies, health + armor (new score command only)
+	int				damageTaken;	// RWA: damage taken from enemies (new score command only)
+	int				thaws;			// RWA: teammates thawed (phase C hook, 0 until freeze logic exists)
+	int				freezes;		// RWA: enemies frozen (phase C hook, 0 until freeze logic exists)
+	int				sbFlags;		// RWA: SBF_* bits from the server (new score command only)
+
 	int				minx, maxx;
 	int				miny, maxy;
 
 } score_t;
+
+// RWA: one duel player's per-weapon stats from the "rwwstats" command
+typedef struct {
+	int				serial;					// RWA: cg.scoresSerial of the list it came with (0 = none)
+	int				shots[ WP_NUM_WEAPONS ];	// RWA: shots fired (gauntlet and grapple are not counted)
+	int				hits[ WP_NUM_WEAPONS ];		// RWA: shots that hit an enemy
+	int				kills[ WP_NUM_WEAPONS ];	// RWA: enemy kills
+} rwaWeaponStats_t;
 
 // each client has an associated clientInfo_t
 // that contains media references necessary to present the
@@ -551,11 +568,15 @@ typedef struct {
 	// scoreboard
 	int			scoresRequestTime;
 	int			numScores;
+	qboolean	scoresExtended;	// RWA: last scores came from the new "rwscores" command (kills, deaths, damage are valid)
+	int			scoresSerial;	// RWA: counts complete "rwscores" lists; matches rwaWeaponStats_t.serial
+	rwaWeaponStats_t	weaponStats[MAX_CLIENTS];	// RWA: duel weapon grid ("rwwstats")
 	int			selectedScore;
 	int			teamScores[2];
 	score_t		scores[MAX_CLIENTS];
 	qboolean	showScores;
 	qboolean	scoreBoardShowing;
+	qboolean	sbNotifyHidden;		// RWA: con_hideNotify as the scoreboard last set it
 	int			scoreFadeTime;
 	char		killerName[MAX_NAME_LENGTH+32];
 	int			killerTime;
@@ -1061,8 +1082,9 @@ typedef struct {
 
 	// parsed from serverinfo
 	gametype_t		gametype;
-	int				dmflags;
 	int				teamflags;
+	const bg_mode_t	*modeRules;		// RWA: running mode's hard-coded rules (from g_mode in serverinfo), never NULL after serverinfo
+	qboolean		noFootsteps;	// RWA: from modeRules (was dmflags DF_NO_FOOTSTEPS)
 	int				fraglimit;
 	int				capturelimit;
 	int				timelimit;
@@ -1135,9 +1157,9 @@ typedef struct {
 	//hook
 	unsigned int	g_grapplePull;
   	unsigned int	g_grappleDelayTime;
-	unsigned int	g_sgPelletSpread;
-	unsigned int	g_sgPellets;
-	int				g_unlagged;
+	int				enableDust;		// RWA: from CS_GAMEFX (worldspawn key; no g_enableDust cvar)
+	int				enableBreath;	// RWA: from CS_GAMEFX (worldspawn key; no g_enableBreath cvar)
+	int				obeliskRespawnDelay;	// RWA: from CS_GAMEFX
 	float			fov;		// clamped cg_fov value
 	float			zoomFov;	// clamped cg_zoomFov value
 
@@ -1239,6 +1261,7 @@ void CG_ColorForHealth( vec4_t hcolor );
 void CG_GetColorForHealth( int health, int armor, vec4_t hcolor );
 
 void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t color );
+void UI_DrawProportionalStringScale( int x, int y, const char* str, int style, vec4_t color, float sizeScale );	// RWA: explicit scale
 float UI_DrawRWAHostname( int x, int y, const char *str, float maxw, vec4_t color );	// RWA: colored, fitted, one line
 void CG_DrawRect( float x, float y, float width, float height, float size, const float *color );
 void CG_DrawSides(float x, float y, float w, float h, float size);
@@ -1421,6 +1444,7 @@ void CG_DrawInformation( void );
 //
 qboolean CG_DrawOldScoreboard( void );
 void CG_DrawOldTourneyScoreboard( void );
+void CG_SB_NotifyHidden( qboolean hide );	// RWA: hide the engine notify lines while the board is up
 void CG_ScoreboardClick( void );
 
 //
@@ -1434,6 +1458,10 @@ void CG_InitConsoleCommands( void );
 //
 void CG_ExecuteNewServerCommands( int latestSequence );
 void CG_ParseServerinfo( void );
+void CG_ParseGameFx( void );	// RWA: CS_GAMEFX
+const char *CG_GameTypeName( void );		// RWA: stock gametype title
+const char *CG_ModeDisplayName( void );		// RWA: mode title, or gametype if g_mode is empty
+
 void CG_ParseSysteminfo( void );
 void CG_SetConfigValues( void );
 void CG_ShaderStateChanged(void);

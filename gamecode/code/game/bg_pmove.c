@@ -983,7 +983,7 @@ static void PM_CrashLand( void ) {
 			}
 		} else if ( delta > 7 ) {
 			PM_AddEvent( EV_FALL_SHORT );
-		} else {
+		} else if ( !pm->noFootsteps ) {	// RWA: footsteps mode rule off
 			PM_AddEvent( PM_FootstepForSurface() );
 		}
 	}
@@ -1402,7 +1402,7 @@ static void PM_Footsteps( void ) {
 	if ( ( ( old + 64 ) ^ ( pm->ps->bobCycle + 64 ) ) & 128 ) {
 		if ( pm->waterlevel == 0 ) {
 			// on ground will only play sounds if running
-			if ( footstep ) {
+			if ( footstep && !pm->noFootsteps ) {	// RWA: footsteps mode rule off
 				PM_AddEvent( PM_FootstepForSurface() );
 			}
 		} else if ( pm->waterlevel == 1 ) {

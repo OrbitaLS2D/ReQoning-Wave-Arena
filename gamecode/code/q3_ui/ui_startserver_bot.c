@@ -845,7 +845,7 @@ static void StartServer_BotPage_Load(void)
 {
 	int i;
 
-	s_botcontrols.botGameType.curvalue = gametype_remap2[s_scriptdata.gametype];
+	s_botcontrols.botGameType.curvalue = StartServer_ModeSpinIndex();	// RWA: mode picker
 
 	Q_strncpyz( s_botcontrols.playername, UI_Cvar_VariableString("name"), MAX_NAME_LENGTH );
 
@@ -1435,7 +1435,7 @@ static void StartServer_BotPage_Event( void* ptr, int event )
 			StartServer_SaveScriptData();
 			StartServer_BotPage_SelectItem(-1);
 
-			StartServer_LoadScriptDataFromType(gametype_remap[s_botcontrols.botGameType.curvalue]);
+			StartServer_LoadScriptDataFromMode(s_botcontrols.botGameType.curvalue);	// RWA: mode picker
 
 			StartServer_BotPage_InitControlsFromScript();
 			StartServer_BotPage_UpdateInterface();
@@ -1637,8 +1637,8 @@ void StartServer_BotPage_MenuInit(void)
 	s_botcontrols.botGameType.generic.callback	= StartServer_BotPage_Event;
 	s_botcontrols.botGameType.generic.x			= GAMETYPECOLUMN_X;
 	s_botcontrols.botGameType.generic.y			= y;
-	s_botcontrols.botGameType.generic.name		= "Game Type:";
-	s_botcontrols.botGameType.itemnames			= gametype_items;
+	s_botcontrols.botGameType.generic.name		= "Mode:";	// RWA: mode picker
+	s_botcontrols.botGameType.itemnames			= mode_items;	// RWA: mode picker
 
 	s_botcontrols.botGameTypeIcon.generic.type  = MTYPE_BITMAP;
 	s_botcontrols.botGameTypeIcon.generic.flags = QMF_INACTIVE;

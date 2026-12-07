@@ -169,6 +169,7 @@ vmCvar_t	ui_server16;
 
 // HypoThermia: UI Enhanced cvars
 vmCvar_t	uie_gametype;	// g_gametype is latched in a different vm
+vmCvar_t	uie_mode;		// RWA: mode name picked in the Start Server menu
 vmCvar_t	uie_pure;
 vmCvar_t	uie_dedicated;
 vmCvar_t	uie_inactivity;
@@ -226,6 +227,7 @@ vmCvar_t	uie_ffa_itemGroups;
 vmCvar_t	uie_ffa_itemsHidden;
 vmCvar_t	uie_ffa_doWarmUp;
 vmCvar_t	uie_ffa_WarmUp;
+vmCvar_t	uie_ffa_AutoJoin;	// RWA: Start Server "Auto join" for FFA/SP
 
 vmCvar_t	uie_tourney_fragtype;
 vmCvar_t	uie_tourney_timetype;
@@ -255,6 +257,7 @@ vmCvar_t	uie_tourney_itemGroups;
 vmCvar_t	uie_tourney_itemsHidden;
 vmCvar_t	uie_tourney_doWarmUp;
 vmCvar_t	uie_tourney_WarmUp;
+vmCvar_t	uie_tourney_AutoJoin;	// RWA: Start Server "Auto join" for duel
 
 vmCvar_t	uie_team_fragtype;
 vmCvar_t	uie_team_timetype;
@@ -489,6 +492,7 @@ static cvarTable_t		cvarTable[] = {
 
 // Hypothermia: Enhanced UI cvars
 	{ &uie_gametype, "uie_gametype", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_mode, "uie_mode", "", CVAR_ARCHIVE | CVAR_ROM },	// RWA
 	{ &uie_pure, "uie_pure", "1", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_dedicated, "uie_dedicated", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_inactivity, "uie_inactivity", "90", CVAR_ARCHIVE | CVAR_ROM },
@@ -545,6 +549,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ffa_itemsHidden, "uie_ffa_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_WarmUp, "uie_ffa_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_doWarmUp, "uie_ffa_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_ffa_AutoJoin, "uie_ffa_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default off
 
 	{ &uie_tourney_fragtype, "uie_tourney_fragtype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_timetype, "uie_tourney_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -574,6 +579,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_tourney_itemsHidden, "uie_tourney_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_WarmUp, "uie_tourney_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_doWarmUp, "uie_tourney_doWarmUp", "1", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_tourney_AutoJoin, "uie_tourney_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default off
 
 	{ &uie_team_fragtype, "uie_team_fragtype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_timetype, "uie_team_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -602,7 +608,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_team_hostname, "uie_team_hostname", "RWA Team Deathmatch server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_ForceRespawn, "uie_team_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_AutoJoin, "uie_team_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_team_TeamBalance, "uie_team_TeamBalance", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_team_TeamBalance, "uie_team_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_team_itemGroups, "uie_team_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_itemsHidden, "uie_team_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_WarmUp, "uie_team_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
@@ -633,7 +639,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ctf_hostname, "uie_ctf_hostname", "RWA CTF server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_ForceRespawn, "uie_ctf_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_AutoJoin, "uie_ctf_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ctf_TeamBalance, "uie_ctf_TeamBalance", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_ctf_TeamBalance, "uie_ctf_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_ctf_itemGroups, "uie_ctf_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_itemsHidden, "uie_ctf_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_WarmUp, "uie_ctf_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
@@ -664,7 +670,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_1fctf_hostname, "uie_1fctf_hostname", "RWA One Flag CTF server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_ForceRespawn, "uie_1fctf_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_AutoJoin, "uie_1fctf_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_1fctf_TeamBalance, "uie_1fctf_TeamBalance", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_1fctf_TeamBalance, "uie_1fctf_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_1fctf_itemGroups, "uie_1fctf_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_itemsHidden, "uie_1fctf_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_WarmUp, "uie_1fctf_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
@@ -694,7 +700,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ovld_hostname, "uie_ovld_hostname", "RWA Overload server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_ForceRespawn, "uie_ovld_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_AutoJoin, "uie_ovld_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ovld_TeamBalance, "uie_ovld_TeamBalance", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_ovld_TeamBalance, "uie_ovld_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_ovld_itemGroups, "uie_ovld_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_itemsHidden, "uie_ovld_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_WarmUp, "uie_ovld_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
@@ -724,7 +730,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_harv_hostname, "uie_harv_hostname", "RWA Harvester server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_ForceRespawn, "uie_harv_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_AutoJoin, "uie_harv_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_harv_TeamBalance, "uie_harv_TeamBalance", "0", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_harv_TeamBalance, "uie_harv_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_harv_itemGroups, "uie_harv_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_itemsHidden, "uie_harv_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_WarmUp, "uie_harv_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },

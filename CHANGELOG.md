@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.0.0 beta — 2026-12-06
+
+Engine and gamecode both report **RWA 1.0.0 beta**. Network protocol is still 75, so 1.0.0 beta connects to 0.3.4a, 0.3.4, and 0.3.3b.
+
+### Rotation and map pool
+- `g_rotation` is 0 or 1 (it used to name a rotation script file; that format is gone). 0 picks a random allowed mode and a fitting map (an admin-set `nextmap` / `vstr` chain still wins). 1 plays `sv_mapPoolFile` (default `mappool.txt`) in order, one `map|mode` line per map. A callvote map or mode, or a console `map` command, is a one-map detour; afterwards the rotation resumes after the last pool map played. `rotate [line]` and `callvote rotate [line]` step through the pool or jump to a line. An empty, missing, or unusable pool warns and acts as 0.
+- The per-mode `<mode>pool.txt` files and `sv_mapPoolDir` are gone. A default `mappool.txt` (baseq3 FFA / TDM / CTF maps, no 1v1 lines) ships in `rwapak1-scripts.pk3`. Example pools for every available mode are in `docs/mappools/`. The 1fctf example lists the Team Arena maps tagged `oneflag` and notes that the Team Arena paks are required; stock `q3ctf*` maps do not fit 1fctf.
+- A dedicated server started with no `+map` loads a short bootstrap map, then the game rotation picks the first real map. Every map change still goes through `G_QueueMapCommand`.
+
+### End-of-match vote
+- `g_mapVote` (default 1) offers up to three maps at intermission, never the map just played: with a usable pool, the next pool map in its pool mode plus two random installed maps that are not in the pool and fit the current mode; with no pool, three random fitting maps. Duel votes use only the pool's 1v1 lines; with none, the stock loser kick and `map_restart` run. A winning pool card advances the rotation; a winning random card is a one-map detour.
+- The vote is a q3_ui menu of clickable levelshots (`ui_eom_mapvote.c`).
+
+### Dedicated server config
+- `baserwa/server.cfg` holds the admin-changeable settings, in sections. The dedicated server runs it after `rwaconfig_server.cfg` and before `autoexec.cfg`, so its values win. If the file is missing, the server writes the default again (the same text is embedded from `assets/server.cfg` via `engine/code/qcommon/rwa_servercfg.h`). It is never packed. A commented copy with every default is `docs/server.cfg.example.txt`. `make install` copies `assets/server.cfg` to `PREFIX/baserwa/` unless one is already there.
+- `make` now builds six `rwapak*.pk3` files (`rwapak1-scripts` through `rwapak6-vm`) with `pack-pk3.py`. Install layout, search order, and the map pool file are documented in `docs/folders.md`.
+
+### Cvar lockdown
+- Tuning cvars were removed (speed, gravity, knockback, quad, weapon damage and splash, item respawns, grapple numbers, obelisk and cube values, `removeammo` / `removeitem` / `removepowerup`, `g_1FRespawn`, `g_loadCustomEnts`, and the rest listed in `docs/cvars/server.txt`). Their values are constants in `gamecode/code/game/g_tuning.h`, or mode-table fields. An old config that still sets one gets an ignored-cvar note on map load.
+- `g_unlagged` was removed; Unlagged is always on. Players can still turn their own compensation off with `cg_delag`.
+- `g_predictPVS` defaults to 1. It uses the Quake3e `SVF_SELF_PORTAL2` engine extension, which this engine has.
+- `g_railJump` is a mode-table field: on for the instagib modes (`iffa`, `ictf`, `ift`) only. `g_grapple` is a mode-table field and is off in every mode for now.
+- `g_smoothClients` stays a changeable cvar (default 1, archived).
+- cgame shotgun pellets now use the shared pellet constants. They used to read values the server never sent, so the client drew zero pellets.
+
+### Map fit
+- One fit rule is used everywhere (pool, rotation, ballot, votes): frag modes (ffa, iffa, tdm, 1v1) run on any installed map, including one with no arena file; flag modes (ctf, ictf, 1fctf) need the arena type tag (`ctf`, or `oneflag` / a Team Arena flag layout for 1fctf). Stock `q3ctf*` maps are two-flag only and do not fit 1fctf.
+
+### Scoreboard and connecting screen
+- The in-match scoreboard was rewritten (`cg_scoreboard.c`) to a per-mode column layout in the 640×480 virtual screen, with compact rows when needed. Notify lines are hidden while the board is up (`con_hideNotify`).
+- The connecting-screen map title shrinks or wraps so a long worldspawn message fits on the levelshot. The screen also shows the running mode title.
+- Deaths are kept across a team change on the same map.
+
+### Config and default binds
+- After `rwaconfig.cfg` is exec'd (it starts with `unbindall`), new binds added to a later `default.cfg` are applied only on keys that are still unbound (`Key_ApplyUnboundDefaults`, gated by `rwa_configVersion`). Custom binds are left alone.
+
+### Build and Windows
+- 32-bit Windows is rejected by the engine Makefile (`PLATFORM=mingw32 ARCH=x86` errors out). The 64-bit MinGW client now links vendored libcurl 8.23.0 (was 8.4.0) with schannel (`-lbcrypt -lsecur32 -ladvapi32`). The 32-bit MinGW and leftover Visual Studio libcurl binaries were removed.
+- Two libvorbis sources zero a local buffer first so gcc 14 `-Wmaybe-uninitialized` stays quiet (values are unchanged).
+- Unused missionpackplus grenade-explosion frames under `assets/models/weaphits/glboom/` were removed. The shader uses the stock id paths, which load from the player's own paks.
+
+### Modes
+- XPCTF is not in the current plan (see `TODO.md` Ideas). The unavailable `xpctf` row remains in the mode table.
+
+
 ## 0.3.4a — 2026-11-29
 
 Engine and gamecode both report **RWA 0.3.4a**. The 64-bit Windows client now has SDL and zlib built in, so it does not need `SDL264.dll` or `zlib1.dll`. Network protocol is still 75, so 0.3.4a connects to 0.3.4 and 0.3.3b. Not yet tested in a running game (client still needs id `pak0`–`pak8` to boot). The Windows exe was cross-compiled and not run as a game.

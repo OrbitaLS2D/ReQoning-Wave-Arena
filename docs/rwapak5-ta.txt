@@ -1,0 +1,9 @@
+ReQoning Wave Arena — rwapak5-ta.pk3
+====================================
+
+This pak is a placeholder for our own or freely licensed Team Arena-style
+content (the same idea as OpenArena's pak5-TA). It will be filled in later.
+
+It will never contain id Software Team Arena files. If you own Team Arena,
+copy your own pak0.pk3 through pak3.pk3 into idassets/missionpack/ — those
+paks are not shipped, served, or autodownloaded by this game.

@@ -47,7 +47,6 @@ http://www.planetquake.com/uie
 #define ID_SERVER_HOSTNAME 301
 #define ID_SERVER_RESPAWN 302
 #define ID_SERVER_WARMUP 303
-#define ID_SERVER_FRIENDLY 304
 #define ID_SERVER_AUTOJOIN 305
 #define ID_SERVER_TEAMBALANCE 306
 #define ID_SERVER_PURE 307
@@ -58,7 +57,6 @@ http://www.planetquake.com/uie
 #define ID_SERVER_PMOVEFIXED 313
 #define ID_SERVER_PMOVEMSEC 314
 #define ID_SERVER_SMOOTHCLIENTS 315
-
 #define ID_SERVER_MAXRATE 316
 #define ID_SERVER_ALLOWDOWNLOAD 317
 #define ID_SERVER_PASSWORD 318
@@ -322,9 +320,10 @@ static controlinit_t InitControls[] = {
 	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
 		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
 
-	{ SRVCTRL_RADIO, ID_SERVER_FRIENDLY, SCRPOS_RIGHT,
-		"Friendly fire:", &s_scriptdata.server.friendlyFire, 0, 0, NULL, 0, 0, NULL },
-
+	// RWA: Friendly Fire was removed (team damage is a mode rule). The
+	// auto-join switch and Team balance sit in its place so the right
+	// column has no gap. The label is "Team auto join:" in team modes
+	// and "Auto join:" in non-team modes (set in UpdateInterface).
 	{ SRVCTRL_RADIO, ID_SERVER_AUTOJOIN, SCRPOS_RIGHT,
 		"Team auto join:", &s_scriptdata.server.autoJoin, 0, 0, NULL, 0, 0, NULL },
 
@@ -427,20 +426,44 @@ static void StartServer_ServerPage_SetControlFromId(int id, int type)
 
 /*
 =================
+StartServer_ServerPage_SetRadioName
+
+RWA: retitle a radio without moving it (layout HOLD: no change to
+uis.scale/biasX/UI_AdjustFrom640 or SB_*).
+=================
+*/
+static void StartServer_ServerPage_SetRadioName(int id, const char *name)
+{
+	int i;
+
+	for (i = 0; i < s_servercontrols.num_radio; i++) {
+		if (s_servercontrols.radio[i].init->id == id) {
+			s_servercontrols.radio[i].control.generic.name = name;
+			return;
+		}
+	}
+}
+
+
+/*
+=================
 StartServer_ServerPage_UpdateInterface
 =================
 */
 static void StartServer_ServerPage_UpdateInterface(void)
 {
-	int flag;
-
-	flag = 0;
+	// RWA: same slot for both auto-join switches. Non-team modes show
+	// "Auto join:"; team modes show "Team auto join:" and Team balance.
+	// Team balance stays hidden in non-team modes. No layout change.
 	if (s_scriptdata.gametype < GT_TEAM) {
-		flag = QMF_HIDDEN;
+		StartServer_ServerPage_SetRadioName(ID_SERVER_AUTOJOIN, "Auto join:");
+		StartServer_ServerPage_SetControlFromId(ID_SERVER_AUTOJOIN, 0);
+		StartServer_ServerPage_SetControlFromId(ID_SERVER_TEAMBALANCE, QMF_HIDDEN);
+	} else {
+		StartServer_ServerPage_SetRadioName(ID_SERVER_AUTOJOIN, "Team auto join:");
+		StartServer_ServerPage_SetControlFromId(ID_SERVER_AUTOJOIN, 0);
+		StartServer_ServerPage_SetControlFromId(ID_SERVER_TEAMBALANCE, 0);
 	}
-	StartServer_ServerPage_SetControlFromId(ID_SERVER_FRIENDLY, flag);
-	StartServer_ServerPage_SetControlFromId(ID_SERVER_AUTOJOIN, flag);
-	StartServer_ServerPage_SetControlFromId(ID_SERVER_TEAMBALANCE, flag);
 
 	StartServer_SetIconFromGameType(&s_servercontrols.gameTypeIcon, s_scriptdata.gametype, qfalse);
 
@@ -552,7 +575,7 @@ StartServer_ServerPage_Load
 */
 static void StartServer_ServerPage_Load( void )
 {
-	s_servercontrols.gameType.curvalue = gametype_remap2[s_scriptdata.gametype];
+	s_servercontrols.gameType.curvalue = StartServer_ModeSpinIndex();	// RWA: mode picker
 
 	StartServer_ServerPage_InitControlsFromScript();
 }
@@ -731,7 +754,7 @@ static void StartServer_ServerPage_Event( void* ptr, int event )
 			}
 
 			StartServer_SaveScriptData();
-			StartServer_LoadScriptDataFromType(gametype_remap[s_servercontrols.gameType.curvalue]);
+			StartServer_LoadScriptDataFromMode(s_servercontrols.gameType.curvalue);	// RWA: mode picker
 			StartServer_ServerPage_InitControlsFromScript();
 
 			StartServer_ServerPage_UpdateInterface();
@@ -1288,8 +1311,8 @@ void StartServer_ServerPage_MenuInit(void)
 	s_servercontrols.gameType.generic.callback	= StartServer_ServerPage_Event;
 	s_servercontrols.gameType.generic.x			= GAMETYPECOLUMN_X;
 	s_servercontrols.gameType.generic.y			= y;
-	s_servercontrols.gameType.generic.name		= "Game Type:";
-	s_servercontrols.gameType.itemnames			= gametype_items;
+	s_servercontrols.gameType.generic.name		= "Mode:";	// RWA: mode picker
+	s_servercontrols.gameType.itemnames			= mode_items;	// RWA: mode picker
 
 	s_servercontrols.gameTypeIcon.generic.type  = MTYPE_BITMAP;
 	s_servercontrols.gameTypeIcon.generic.flags = QMF_INACTIVE;

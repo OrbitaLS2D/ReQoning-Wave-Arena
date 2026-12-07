@@ -184,14 +184,8 @@ void G_DoTimeShiftFor( gentity_t *ent ) {
 		return;
 	}
 
-	// if it's enabled server-side and the client wants it or wants it for this weapon
-	if ( g_unlagged.integer ) {
-		// full lag compensation
-		time = ent->client->lastCmdTime;
-	} else {
-		// server frame lag compensation
-		time = level.previousTime + ent->client->frameOffset;
-	}
+	// RWA: unlagged is always on (the g_unlagged cvar is gone): full lag compensation
+	time = ent->client->lastCmdTime;
 
 	G_TimeShiftAllClients( time, ent );
 }

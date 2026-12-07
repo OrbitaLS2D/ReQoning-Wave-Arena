@@ -101,7 +101,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/s_health.wav",
         { "models/powerups/health/small_cross.md3", 
 		"models/powerups/health/small_sphere.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/iconh_green",
 /* pickup */	"5 Health",
 		5,
@@ -118,7 +118,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/n_health.wav",
         { "models/powerups/health/medium_cross.md3", 
 		"models/powerups/health/medium_sphere.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/iconh_yellow",
 /* pickup */	"25 Health",
 		25,
@@ -135,7 +135,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/l_health.wav",
         { "models/powerups/health/large_cross.md3", 
 		"models/powerups/health/large_sphere.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/iconh_red",
 /* pickup */	"50 Health",
 		50,
@@ -152,7 +152,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/m_health.wav",
         { "models/powerups/health/mega_cross.md3", 
 		"models/powerups/health/mega_sphere.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/iconh_mega",
 /* pickup */	"Mega Health",
 		100,
@@ -505,7 +505,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/quaddamage.wav",
         { "models/powerups/instant/quad.md3", 
         "models/powerups/instant/quad_ring.md3",
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/quad",
 /* pickup */	"Quad Damage",
 		30,
@@ -522,7 +522,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/protect.wav",
         { "models/powerups/instant/enviro.md3", 
 		"models/powerups/instant/enviro_ring.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/envirosuit",
 /* pickup */	"Battle Suit",
 		30,
@@ -539,7 +539,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/haste.wav",
         { "models/powerups/instant/haste.md3", 
 		"models/powerups/instant/haste_ring.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/haste",
 /* pickup */	"Speed",
 		30,
@@ -556,7 +556,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/invisibility.wav",
         { "models/powerups/instant/invis.md3", 
 		"models/powerups/instant/invis_ring.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/invis",
 /* pickup */	"Invisibility",
 		30,
@@ -573,7 +573,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/regeneration.wav",
         { "models/powerups/instant/regen.md3", 
 		"models/powerups/instant/regen_ring.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/regen",
 /* pickup */	"Regeneration",
 		30,
@@ -590,7 +590,7 @@ gitem_t	bg_itemlist[] =
 		"sound/items/flight.wav",
         { "models/powerups/instant/flight.md3", 
 		"models/powerups/instant/flight_ring.md3", 
-		0, 0 },
+		0, 0 },	// RWA: railJump, grapple
 /* icon */		"icons/flight",
 /* pickup */	"Flight",
 		60,
@@ -1171,6 +1171,34 @@ qboolean BG_CanItemBeGrabbed( int gametype, const entityState_t *ent, const play
 
 /*
 ================
+BG_TrajectoryMA
+
+RWA: result = base + delta * seconds(msec). QVM has only 32-bit float, and
+after about 4.66 hours a millisecond timestamp is no longer exact as a
+float (24-bit mantissa). Even "seconds = (msec/1000) + (msec%1000)*0.001"
+fails once packed into one float near 18000 (ULP is already ~2 ms). Apply
+whole seconds and the 0-999 ms remainder as two VectorMA steps instead.
+Long-lived TR_LINEAR movers (func_rotating apos.trTime stays 0) used to
+stutter. msec may be negative (prediction / unlagged).
+================
+*/
+static void BG_TrajectoryMA( const vec3_t base, const vec3_t delta, int msec, vec3_t result ) {
+	VectorMA( base, (float)( msec / 1000 ), delta, result );
+	VectorMA( result, (float)( msec % 1000 ) * 0.001f, delta, result );
+}
+
+// RWA: 0.5 * gravity * t^2 with the same second/remainder split as BG_TrajectoryMA.
+static float BG_GravityDrop( int msec ) {
+	int		sec;
+	float	frac;
+
+	sec = msec / 1000;
+	frac = (float)( msec % 1000 ) * 0.001f;
+	return 0.5f * DEFAULT_GRAVITY * ( (float)sec * (float)sec + 2.0f * (float)sec * frac + frac * frac );
+}
+
+/*
+================
 BG_EvaluateTrajectory
 
 ================
@@ -1185,10 +1213,15 @@ void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result ) 
 		VectorCopy( tr->trBase, result );
 		break;
 	case TR_LINEAR:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		BG_TrajectoryMA( tr->trBase, tr->trDelta, atTime - tr->trTime, result );	// RWA: was (atTime - trTime) * 0.001
 		break;
 	case TR_SINE:
+		// RWA: integer modulo before the float phase (baseq3a/ec-). Keeps
+		// sin() accurate after a long uptime. Duration <= 0 would be % 0.
+		if ( tr->trDuration <= 0 ) {
+			VectorCopy( tr->trBase, result );
+			break;
+		}
 		deltaTime = ( ( atTime - tr->trTime ) % tr->trDuration ) / (float) tr->trDuration;
 		phase = sin( deltaTime * M_PI * 2 );
 		VectorMA( tr->trBase, phase, tr->trDelta, result );
@@ -1197,16 +1230,15 @@ void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result ) 
 		if ( atTime > tr->trTime + tr->trDuration ) {
 			atTime = tr->trTime + tr->trDuration;
 		}
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		if ( deltaTime < 0 ) {
-			deltaTime = 0;
+		if ( atTime < tr->trTime ) {
+			VectorCopy( tr->trBase, result );
+			break;
 		}
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		BG_TrajectoryMA( tr->trBase, tr->trDelta, atTime - tr->trTime, result );	// RWA: was (atTime - trTime) * 0.001
 		break;
 	case TR_GRAVITY:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
-		result[2] -= 0.5 * DEFAULT_GRAVITY * deltaTime * deltaTime;		// FIXME: local gravity...
+		BG_TrajectoryMA( tr->trBase, tr->trDelta, atTime - tr->trTime, result );	// RWA: was (atTime - trTime) * 0.001
+		result[2] -= BG_GravityDrop( atTime - tr->trTime );		// FIXME: local gravity...
 		break;
 	default:
 		Com_Error( ERR_DROP, "BG_EvaluateTrajectory: unknown trType: %i", tr->trType );
@@ -1234,7 +1266,14 @@ void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t resu
 		VectorCopy( tr->trDelta, result );
 		break;
 	case TR_SINE:
-		deltaTime = ( atTime - tr->trTime ) / (float) tr->trDuration;
+		// RWA: same integer-modulo phase as BG_EvaluateTrajectory; baseq3a
+		// only applied the modulo to the position function, so cosine of a
+		// huge unwrapped phase still lost precision after a long uptime.
+		if ( tr->trDuration <= 0 ) {
+			VectorClear( result );
+			break;
+		}
+		deltaTime = ( ( atTime - tr->trTime ) % tr->trDuration ) / (float) tr->trDuration;
 		phase = cos( deltaTime * M_PI * 2 );	// derivative of sin = cos
 		phase *= 0.5;
 		VectorScale( tr->trDelta, phase, result );
@@ -1247,9 +1286,10 @@ void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t resu
 		VectorCopy( tr->trDelta, result );
 		break;
 	case TR_GRAVITY:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
+		// RWA: same second/remainder split as BG_TrajectoryMA
 		VectorCopy( tr->trDelta, result );
-		result[2] -= DEFAULT_GRAVITY * deltaTime;		// FIXME: local gravity...
+		result[2] -= DEFAULT_GRAVITY * (float)( ( atTime - tr->trTime ) / 1000 );
+		result[2] -= DEFAULT_GRAVITY * (float)( ( atTime - tr->trTime ) % 1000 ) * 0.001f;		// FIXME: local gravity...
 		break;
 	default:
 		Com_Error( ERR_DROP, "BG_EvaluateTrajectoryDelta: unknown trType: %i", tr->trType );
@@ -2362,6 +2402,373 @@ reswitch:
 
 	*buf_p = '\0';
 	return buf_p - buffer;
+}
+
+
+/*
+==============================================================================
+
+RWA: MODE TABLE (plan step 1)
+
+One hard-coded row per mode; no mode files. Values are the most popular
+settings from the RWA research notes (rwa-mode-defaults.md, ql-factories.md).
+Rows marked available qfalse need rounds, freeze, instagib rules or other
+mechanics from a later step; they are listed so the defaults live in one
+place, but votes, the mode command and map <name> <mode> refuse them.
+Everything in a row except the three match limits is a hard-coded rule of
+the mode: no cvar can change it (step 2 follow-up). Quake Live stock factory
+values are used for every mode QL has (ffa, 1v1 = duel, tdm, ca, ctf,
+1fctf, iffa, ictf, and the unavailable ft, ift); modes QL lacks keep the
+researched values marked TODO verify. Later-step values are noted in
+comments next to each row.
+Design note for per-mode weapon stats (not implemented, values pending
+approval): bg_mode_t gets a pointer to a weapon-stats table in this file,
+and game and cgame both read it through BG_RulesForMode().
+Server vote filter idea (a name list, "*" = all) follows OpenArena's
+g_voteGametypes (GPLv2); no OpenArena code is copied.
+The mode name list lives in the game module only; the engine must not
+keep a copy, so it can still run other mods.
+
+==============================================================================
+*/
+
+// RWA: gametype number of One Flag CTF in every module. bg_public.h only
+// declares GT_1FCTF under MISSIONPACK, but the q3_ui QVM is built without it
+// (ui_local.h mirrors the same number as GT_CTF + 1), so the table uses the
+// number itself where the name is not declared.
+#ifdef MISSIONPACK
+#define RWA_GT_1FCTF	GT_1FCTF
+#else
+#define RWA_GT_1FCTF	( GT_CTF + 1 )
+#endif
+
+const bg_mode_t bg_modeTable[] = {	// RWA
+	// RWA: row layout:
+	//   name, title, group, gametype, available,
+	//   timelimit, fraglimit, capturelimit,
+	//   fallingDamage, selfDamage, teamDamage,
+	//   startHealth, startArmor, startWeapons, startAmmo,
+	//   noPickups, instagib, footsteps, spawnWeapon,
+	//   railJump, grapple
+	// RWA: railJump is on for the instagib modes only (was the global g_railJump
+	// cvar, default 0). grapple is off everywhere for now (was g_grapple 0);
+	// ift gets its fast hook in a later step.
+	// RWA: startAmmo NULL = RWA_AMMO_QL (QL g_startingAmmo_*, MG 100).
+	// RWA: spawnWeapon 0 = highest weapon the player holds (stock Q3 / QL).
+	// CA, FA and RWA spawn holding the shotgun (user recollection of QL CA).
+	// RWA: QL dmflags 28 = no self damage (health and armor) + no falling
+	// damage; here that is fallingDamage 0, selfDamage RWA_DMG_NONE.
+
+	// RWA: Tourney
+	// RWA: 1v1: QL duel + QuakeCon 2026 rules: 10 min, frag 0.
+	// RWA: later step: overtime 2 min, powerups off, ready-up.
+	{ "1v1", "Duel", "Tourney", GT_TOURNAMENT, qtrue,
+		10, 0, 8,
+		1, RWA_DMG_FULL, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: 2v2: CPMA-style 2v2 = TDM with 2 players per team; the team size
+	// limit comes later. Values are placeholders until the step 6 research;
+	// team damage full follows CPMA's base settings.
+	{ "2v2", "2v2", "Tourney", GT_TEAM, qfalse,
+		10, 0, 8,	// RWA: TODO verify (CPMA 2v2)
+		1, RWA_DMG_FULL, RWA_DMG_FULL,	// RWA: TODO verify (CPMA 2v2)
+		0, 0, RWA_WEAPONS_STOCK, RWA_AMMO_MG50,	// RWA: CPMA spawns with 50 MG bullets, TODO verify
+		0, 0, 1, 0,	// RWA: TODO verify (CPMA allows /kill)
+		0, 0 },	// RWA: railJump, grapple
+
+	// RWA: Clan Arena. All three need the round system and their own
+	// gametype (later step); GT_TEAM is a placeholder until then.
+	// RWA: ca: QL stock ca: 200/100, gauntlet..PG + HMG (our chaingun),
+	// QL CA ammo, no pickups, dmflags 28, no team damage, no match timelimit.
+	// RWA: later step: first to 10 rounds, round time 180 s, HMG stats for
+	// the chaingun, no /kill.
+	{ "ca", "Clan Arena", "Clan Arena", GT_TEAM, qfalse,
+		0, 0, 8,
+		0, RWA_DMG_NONE, RWA_DMG_NONE,
+		200, 100, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
+		1, 0, 1, WP_SHOTGUN,	// RWA: hold SG at spawn (user recollection of QL CA)
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: ra3: values from CPMA's documented RA3 imitation mode (armor 100,
+	// no BFG, falling damage on, self damage armor only, no team damage, RA3
+	// ammo); health 100 is CPMA's base. TODO verify against RA3 itself.
+	{ "ra3", "Rocket Arena 3", "Clan Arena", GT_TEAM, qfalse,
+		0, 0, 8,
+		1, RWA_DMG_ARMOR, RWA_DMG_NONE,	// RWA: TODO verify
+		100, 100, RWA_WEAPONS_RA3, "200,100,20,50,150,50,100,0,20,10,100",	// RWA: TODO verify
+		1, 0, 1, 0,	// RWA: TODO verify
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: rwa: our own arena mode (TODO mode). 200/200 is the user spec;
+	// the rest copies CA until it is designed.
+	{ "rwa", "ReQoning Arena", "Clan Arena", GT_TEAM, qfalse,
+		0, 0, 8,
+		0, RWA_DMG_NONE, RWA_DMG_NONE,	// RWA: TODO verify
+		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",	// RWA: TODO verify
+		1, 0, 1, WP_SHOTGUN,	// RWA: TODO verify; hold SG at spawn, as CA
+		0, 0 },	// RWA: railJump, grapple
+
+	// RWA: CTF
+	// RWA: ctf: QL stock ctf: 15 min, cap 8, no team damage.
+	{ "ctf", "Capture the Flag", "CTF", GT_CTF, qtrue,
+		15, 0, 8,
+		1, RWA_DMG_FULL, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: 1fctf: QL stock oneflag (user pick): 15 min, cap 8, no team damage.
+	// RWA: this row is NOT under #ifdef MISSIONPACK: the q3_ui QVM is built
+	// without it, and a row that exists in game and cgame only gives q3_ui a
+	// shorter table whose indexes do not match (One Flag CTF was missing from
+	// the Start Server and Call Vote mode lists). Every module compiles the
+	// same 15 rows in the same order; RWA_MODE_TABLE_ROWS below enforces that.
+	{ "1fctf", "One Flag CTF", "CTF", RWA_GT_1FCTF, qtrue,
+		15, 0, 8,
+		1, RWA_DMG_FULL, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: ictf: QL stock ictf rules on the instagib rule: rail +
+	// gauntlet, no pickups, dmflags 28 (no fall, no self damage), 15 min,
+	// capturelimit 5 (QL stock ictf factory).
+	{ "ictf", "Instagib CTF", "CTF", GT_CTF, qtrue,
+		15, 0, 5,
+		0, RWA_DMG_NONE, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_INSTA, NULL,
+		1, 1, 1, 0,
+		1, 0 },	// RWA: railJump, grapple
+	// RWA: xpctf: Excessive Plus CTF. TODO verify all (E+ CTF not researched yet).
+	{ "xpctf", "Excessive Plus CTF", "CTF", GT_CTF, qfalse,
+		15, 0, 8,	// RWA: TODO verify
+		1, RWA_DMG_FULL, RWA_DMG_NONE,	// RWA: TODO verify
+		0, 0, RWA_WEAPONS_STOCK, NULL,	// RWA: TODO verify
+		0, 0, 1, 0,	// RWA: TODO verify
+		0, 0 },	// RWA: railJump, grapple
+
+	// RWA: FFA
+	// RWA: ffa: QL stock ffa: 15 min, frag 50.
+	{ "ffa", "Free For All", "FFA", GT_FFA, qtrue,
+		15, 50, 8,
+		1, RWA_DMG_FULL, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: iffa: QL stock iffa rules on the instagib rule: rail +
+	// gauntlet, no pickups, dmflags 28, 15 min, frag 50.
+	// RWA: later step: no /kill.
+	{ "iffa", "Instagib FFA", "FFA", GT_FFA, qtrue,
+		15, 50, 8,
+		0, RWA_DMG_NONE, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_INSTA, NULL,
+		1, 1, 1, 0,
+		1, 0 },	// RWA: railJump, grapple
+
+	// RWA: TDM
+	// RWA: tdm: QL stock tdm factory: 15 min, frag 150, no team damage,
+	// self and fall damage on (QL tdm sets no dmflags). QL tdm also turns
+	// on loadouts (pick one extra weapon); RWA has no loadouts yet, so TDM
+	// spawns with gauntlet + MG. OSP/CPMA TDM spawn with 50 MG bullets; QL's 100 is used.
+	{ "tdm", "Team Deathmatch", "TDM", GT_TEAM, qtrue,
+		15, 150, 8,
+		1, RWA_DMG_FULL, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0 },	// RWA: railJump, grapple
+
+	// RWA: Freeze. All three need the freeze system and their own gametype
+	// (later step); GT_TEAM is a placeholder until then.
+	// RWA: ft: QL stock ft: 15 min, frag 0, no team damage, map items
+	// (QL ft does not set dmflags).
+	// RWA: later step: thaw 2 s, autothaw 120 s.
+	{ "ft", "Freeze Tag", "Freeze", GT_TEAM, qfalse,
+		15, 0, 8,
+		1, RWA_DMG_FULL, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: fa: Freeze Arena (user spec): CA weapons and ammo, 200/200, no
+	// pickups, no fall/self/team damage.
+	// RWA: later step: CA rounds + freeze, thaw 2 s, round limits (TODO verify then).
+	{ "fa", "Freeze Arena", "Freeze", GT_TEAM, qfalse,
+		0, 0, 8,
+		0, RWA_DMG_NONE, RWA_DMG_NONE,
+		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
+		1, 0, 1, WP_SHOTGUN,	// RWA: TODO verify; hold SG at spawn, as CA
+		0, 0 },	// RWA: railJump, grapple
+	// RWA: ift: QL stock ift with the instagib rule: rail + gauntlet, no pickups,
+	// dmflags 28, 15 min, frag 0.
+	// RWA: later step: freeze, thaw 1 s, fast hook with a thin LG-style beam.
+	{ "ift", "Instagib Freeze Tag", "Freeze", GT_TEAM, qfalse,
+		15, 0, 8,
+		0, RWA_DMG_NONE, RWA_DMG_NONE,
+		0, 0, RWA_WEAPONS_INSTA, NULL,
+		1, 1, 1, 0,
+		1, 0 },	// RWA: railJump, grapple
+};
+
+const int bg_numModes = ARRAY_LEN( bg_modeTable );	// RWA
+
+// RWA: compile-time guard: game, cgame and q3_ui must all see the same table
+// (q3_ui sends mode names, but menus and votes also use table indexes). A new
+// row or an #ifdef that changes the row count breaks the build in every
+// module until RWA_MODE_TABLE_ROWS (bg_public.h) is updated with it.
+typedef char rwa_modeTableCountCheck[ ( ARRAY_LEN( bg_modeTable ) == RWA_MODE_TABLE_ROWS ) ? 1 : -1 ];
+
+
+/*
+=================
+BG_ModeForName
+
+RWA: case-insensitive lookup, NULL if unknown
+=================
+*/
+const bg_mode_t *BG_ModeForName( const char *name ) {
+	int i;
+
+	if ( !name || !name[0] ) {
+		return NULL;
+	}
+	for ( i = 0; i < bg_numModes; i++ ) {
+		if ( !Q_stricmp( name, bg_modeTable[i].name ) ) {
+			return &bg_modeTable[i];
+		}
+	}
+	return NULL;
+}
+
+
+/*
+=================
+BG_DefaultModeForGametype
+
+RWA: the mode a plain g_gametype maps to (no presets applied).
+NULL for single player, Overload and Harvester.
+=================
+*/
+const bg_mode_t *BG_DefaultModeForGametype( int gametype ) {
+	switch ( gametype ) {
+	case GT_FFA:        return BG_ModeForName( "ffa" );
+	case GT_TOURNAMENT: return BG_ModeForName( "1v1" );
+	case GT_TEAM:       return BG_ModeForName( "tdm" );
+	case GT_CTF:        return BG_ModeForName( "ctf" );
+#ifdef MISSIONPACK
+	case GT_1FCTF:      return BG_ModeForName( "1fctf" );
+#endif
+	default:            return NULL;
+	}
+}
+
+
+/*
+=================
+bg_modeStock
+
+RWA: rules for a gametype that has no mode (single player, Overload,
+Harvester): stock Q3 rules, gauntlet + MG, no limits touched.
+=================
+*/
+const bg_mode_t bg_modeStock = {	// RWA
+	"", "", "", GT_FFA, qfalse,
+	0, 0, 0,
+	1, RWA_DMG_FULL, RWA_DMG_NONE,
+	0, 0, RWA_WEAPONS_STOCK, NULL,
+	0, 0, 1, 0,
+	0, 0	// RWA: no rail jump, no grapple (same as the old cvar defaults)
+};
+
+
+/*
+=================
+BG_RulesForMode
+
+RWA: the rule set to use for mode `name` running on `gametype`. Falls back to
+the gametype's default mode, then to bg_modeStock, so it is never NULL.
+Game passes its running mode, cgame passes g_mode from serverinfo.
+=================
+*/
+const bg_mode_t *BG_RulesForMode( const char *name, int gametype ) {
+	const bg_mode_t *m;
+
+	m = BG_ModeForName( name );
+	if ( !m || m->gametype != gametype ) {
+		m = BG_DefaultModeForGametype( gametype );
+	}
+	return m ? m : &bg_modeStock;
+}
+
+
+/*
+=================
+BG_ModeStartAmmo
+
+RWA: spawn ammo of `weapon` for mode m, from bg_mode_t.startAmmo (or
+RWA_AMMO_QL). -1 for weapons with no ammo value (gauntlet, grapple).
+=================
+*/
+int BG_ModeStartAmmo( const bg_mode_t *m, int weapon ) {
+	const char *s;
+	int idx, i;
+
+	switch ( weapon ) {
+	case WP_MACHINEGUN:			idx = 0; break;
+	case WP_SHOTGUN:			idx = 1; break;
+	case WP_GRENADE_LAUNCHER:	idx = 2; break;
+	case WP_ROCKET_LAUNCHER:	idx = 3; break;
+	case WP_LIGHTNING:			idx = 4; break;
+	case WP_RAILGUN:			idx = 5; break;
+	case WP_PLASMAGUN:			idx = 6; break;
+	case WP_BFG:				idx = 7; break;
+#ifdef MISSIONPACK
+	case WP_NAILGUN:			idx = 8; break;
+	case WP_PROX_LAUNCHER:		idx = 9; break;
+	case WP_CHAINGUN:			idx = 10; break;
+#endif
+	default:					return -1;
+	}
+	s = ( m && m->startAmmo ) ? m->startAmmo : RWA_AMMO_QL;
+	for ( i = 0; i < idx; i++ ) {
+		s = strchr( s, ',' );
+		if ( !s ) {
+			return 0;
+		}
+		s++;
+	}
+	return atoi( s );
+}
+
+
+/*
+=================
+BG_ModeListHas
+
+RWA: is name in a space/comma separated list (server_availmodes)?
+"*" in the list means every mode.
+=================
+*/
+qboolean BG_ModeListHas( const char *list, const char *name ) {
+	char tok[32];
+	int n;
+
+	if ( !list || !name || !name[0] ) {
+		return qfalse;
+	}
+	while ( *list ) {
+		while ( *list == ' ' || *list == ',' || *list == '\t' ) {
+			list++;
+		}
+		n = 0;
+		while ( *list && *list != ' ' && *list != ',' && *list != '\t' ) {
+			if ( n < (int)sizeof( tok ) - 1 ) {
+				tok[n++] = *list;
+			}
+			list++;
+		}
+		tok[n] = '\0';
+		if ( n && ( !strcmp( tok, "*" ) || !Q_stricmp( tok, name ) ) ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
 }
 
 

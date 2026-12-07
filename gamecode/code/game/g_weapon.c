@@ -101,7 +101,7 @@ qboolean CheckGauntletAttack( gentity_t *ent ) {
 
 	if (ent->client->ps.powerups[PW_QUAD] ) {
 		G_AddEvent( ent, EV_POWERUP_QUAD, 0 );
-		s_quadFactor = g_quadfactor.value;
+		s_quadFactor = RWA_QUAD_FACTOR;	// RWA: was g_quadfactor
 	} else {
 		s_quadFactor = 1.0;
 	}
@@ -111,7 +111,7 @@ qboolean CheckGauntletAttack( gentity_t *ent ) {
 	}
 #endif
 
-	damage = g_damageG.integer * s_quadFactor;
+	damage = RWA_DAMAGE_G * s_quadFactor;	// RWA: was g_damageG
 	G_Damage( traceEnt, ent, ent, forward, tr.endpos, damage, 0, MOD_GAUNTLET );
 
 	return qtrue;
@@ -212,6 +212,7 @@ static void Bullet_Fire( gentity_t *ent, float spread, int damage, int mod ) {
 
 			if( LogAccuracyHit( traceEnt, ent ) ) {
 				ent->client->accuracy_hits++;
+				G_RwaStatHit( ent, ent->s.weapon );	// RWA: MG or chaingun
 			}
 		} else {
 			tent = G_TempEntity( tr.endpos, EV_BULLET_HIT_WALL );
@@ -301,7 +302,7 @@ static qboolean ShotgunPellet( const vec3_t start, const vec3_t end, gentity_t *
 		}
 
 		if ( traceEnt->takedamage ) {
-			damage = g_damageSG.integer * s_quadFactor;
+			damage = RWA_DAMAGE_SG * s_quadFactor;	// RWA: was g_damageSG
 #ifdef MISSIONPACK
 			if ( traceEnt->client && traceEnt->client->invulnerabilityTime > level.time ) {
 				if (G_InvulnerabilityEffect( traceEnt, forward, tr.endpos, impactpoint, bouncedir )) {
@@ -347,15 +348,16 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed,
 	G_DoTimeShiftFor( ent ); /* RWA-UNLAGGED */
 
 	// generate the "random" spread pattern
-	for ( i = 0 ; i < g_sgPellets.integer ; i++ ) {
-		r = Q_crandom( &seed ) * g_sgPelletSpread.integer * 16;
-		u = Q_crandom( &seed ) * g_sgPelletSpread.integer * 16;
+	for ( i = 0 ; i < RWA_SG_PELLETS ; i++ ) {	// RWA: was g_sgPellets
+		r = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;	// RWA: was g_sgPelletSpread
+		u = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;	// RWA: was g_sgPelletSpread
 		VectorMA( origin, ( 8192.0 * 16.0 ), forward, end );
 		VectorMA( end, r, right, end );
 		VectorMA( end, u, up, end );
 		if ( ShotgunPellet( origin, end, ent ) && !hitClient ) {
 			hitClient = qtrue;
 			ent->client->accuracy_hits++;
+			G_RwaStatHit( ent, WP_SHOTGUN );	// RWA
 		}
 	}
 
@@ -468,7 +470,7 @@ void weapon_railgun_fire( gentity_t *ent ) {
 	int			passent;
 	gentity_t	*unlinkedEntities[MAX_RAIL_HITS];
 
-	damage = g_damageRG.integer * s_quadFactor;
+	damage = RWA_DAMAGE_RG * s_quadFactor;	// RWA: was g_damageRG
 
 	VectorMA( muzzle_origin, 8192.0, forward, end );
 
@@ -533,7 +535,7 @@ void weapon_railgun_fire( gentity_t *ent ) {
 	G_UndoTimeShiftFor( ent );
 
 	//qlone - rail jumping
-	if (g_railJump.integer) {
+	if ( G_Mode()->railJump ) {	// RWA: mode rule (was g_railJump)
 		G_RailgunRadiusDamage(trace.endpos, ent);
 	}
 	//qlone - rail jumping
@@ -586,6 +588,7 @@ void weapon_railgun_fire( gentity_t *ent ) {
 			ent->client->rewardTime = level.time + REWARD_SPRITE_TIME;
 		}
 		ent->client->accuracy_hits++;
+		G_RwaStatHit( ent, WP_RAILGUN );	// RWA
 	}
 
 }
@@ -604,7 +607,7 @@ void G_RailgunRadiusDamage (vec3_t origin, gentity_t *ent) {
 	float damage, radius, distMax, dist, points;
 
 	// use the same values as the Rocket Launcher
-	damage = g_railJumpDamage.integer;
+	damage = RWA_RAILJUMP_DAMAGE;	// RWA: was g_railJumpDamage
 	radius = 120;
 
 	// max distance to trigger the damage
@@ -657,8 +660,8 @@ void Weapon_GrapplingHook_Fire (gentity_t *ent)
 
 	ent->client->fireHeld = qtrue;
   
-  	if (g_grappleHoldTime.integer > 0) {
-    	ent->client->grapple_release_time = ( g_grappleHoldTime.integer * 1000 ) + level.time;
+  	if ( RWA_GRAPPLE_HOLD_SEC > 0 ) {	// RWA: was g_grappleHoldTime
+    	ent->client->grapple_release_time = ( RWA_GRAPPLE_HOLD_SEC * 1000 ) + level.time;	// RWA: was g_grappleHoldTime
   	} else {
     	ent->client->grapple_release_time = 0;
   	}
@@ -670,7 +673,7 @@ void Hook_Fire( gentity_t *ent ) {
 	gclient_t	*client;
 	usercmd_t	*ucmd;
 
-	if (g_grapple.integer == 0) {
+	if ( !G_Mode()->grapple ) {	// RWA: mode rule (was g_grapple)
 		return;
 	}
 
@@ -701,7 +704,7 @@ void Weapon_HookFree (gentity_t *ent)
 //qlone - grapple hook
 	//ent->parent->timestamp = level.time;
 
-	ent->parent->timestamp = level.time + g_grappleDelayTime.integer;
+	ent->parent->timestamp = level.time + RWA_GRAPPLE_DELAY_MS;	// RWA: was g_grappleDelayTime
 //qlone - grapple hook
 	ent->parent->client->hook = NULL;
 	ent->parent->client->ps.pm_flags &= ~PMF_GRAPPLE_PULL;
@@ -750,7 +753,7 @@ void Weapon_LightningFire( gentity_t *ent ) {
 	gentity_t	*traceEnt, *tent;
 	int			damage, i, passent;
 
-	damage = g_damageLG.integer * s_quadFactor;
+	damage = RWA_DAMAGE_LG * s_quadFactor;	// RWA: was g_damageLG
 
 	passent = ent->s.number;
 
@@ -803,6 +806,7 @@ void Weapon_LightningFire( gentity_t *ent ) {
 #endif
 			if ( LogAccuracyHit( traceEnt, ent ) ) {
 				ent->client->accuracy_hits++;
+				G_RwaStatHit( ent, WP_LIGHTNING );	// RWA
 			}
 			G_Damage( traceEnt, ent, ent, forward, tr.endpos, damage, 0, MOD_LIGHTNING );
 		}
@@ -912,7 +916,7 @@ FireWeapon
 */
 void FireWeapon( gentity_t *ent ) {
 	if ( ent->client->ps.powerups[PW_QUAD] ) {
-		s_quadFactor = g_quadfactor.value;
+		s_quadFactor = RWA_QUAD_FACTOR;	// RWA: was g_quadfactor
 	} else {
 		s_quadFactor = 1.0;
 	}
@@ -927,11 +931,14 @@ void FireWeapon( gentity_t *ent ) {
 #ifdef MISSIONPACK
 		if( ent->s.weapon == WP_NAILGUN ) {
 			ent->client->accuracy_shots += NUM_NAILSHOTS;
+			G_RwaStatShot( ent, WP_NAILGUN, NUM_NAILSHOTS );	// RWA
 		} else {
 			ent->client->accuracy_shots++;
+			G_RwaStatShot( ent, ent->s.weapon, 1 );	// RWA
 		}
 #else
 		ent->client->accuracy_shots++;
+		G_RwaStatShot( ent, ent->s.weapon, 1 );	// RWA
 #endif
 	}
 
@@ -954,10 +961,10 @@ void FireWeapon( gentity_t *ent ) {
 	case WP_MACHINEGUN:
 		if ( g_gametype.integer != GT_TEAM ) {
 			//Bullet_Fire( ent, MACHINEGUN_SPREAD, MACHINEGUN_DAMAGE, MOD_MACHINEGUN );
-			Bullet_Fire( ent, MACHINEGUN_SPREAD, g_damageMG.integer, MOD_MACHINEGUN );
+			Bullet_Fire( ent, MACHINEGUN_SPREAD, RWA_DAMAGE_MG, MOD_MACHINEGUN );	// RWA: was g_damageMG
 		} else {
 			//Bullet_Fire( ent, MACHINEGUN_SPREAD, MACHINEGUN_TEAM_DAMAGE, MOD_MACHINEGUN );
-			Bullet_Fire( ent, MACHINEGUN_SPREAD, g_damageTeamMG.integer, MOD_MACHINEGUN );
+			Bullet_Fire( ent, MACHINEGUN_SPREAD, RWA_DAMAGE_TEAM_MG, MOD_MACHINEGUN );	// RWA: was g_damageTeamMG
 		}
 		break;
 	case WP_GRENADE_LAUNCHER:
@@ -987,7 +994,7 @@ void FireWeapon( gentity_t *ent ) {
 		break;
 	case WP_CHAINGUN:
 		//Bullet_Fire( ent, CHAINGUN_SPREAD, MACHINEGUN_DAMAGE, MOD_CHAINGUN );
-		Bullet_Fire( ent, CHAINGUN_SPREAD, g_damageCG.integer, MOD_CHAINGUN );
+		Bullet_Fire( ent, CHAINGUN_SPREAD, RWA_DAMAGE_CG, MOD_CHAINGUN );	// RWA: was g_damageCG
 		break;
 #endif
 	default:

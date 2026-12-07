@@ -98,12 +98,9 @@ CG_CVAR( cg_blueTeamName, "g_blueteam", "", CVAR_SERVERINFO | CVAR_USERINFO )
 CG_CVAR( cg_currentSelectedPlayer, "cg_currentSelectedPlayer", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_currentSelectedPlayerName, "cg_currentSelectedPlayerName", "", CVAR_ARCHIVE )
 CG_CVAR( cg_singlePlayer, "ui_singlePlayerActive", "0", CVAR_USERINFO )
-CG_CVAR( cg_enableDust, "g_enableDust", "0", CVAR_SERVERINFO )
-CG_CVAR( cg_enableBreath, "g_enableBreath", "0", CVAR_SERVERINFO )
 CG_CVAR( cg_singlePlayerActive, "ui_singlePlayerActive", "0", CVAR_USERINFO )
 CG_CVAR( cg_recordSPDemo, "ui_recordSPDemo", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_recordSPDemoName, "ui_recordSPDemoName", "", CVAR_ARCHIVE )
-CG_CVAR( cg_obeliskRespawnDelay, "g_obeliskRespawnDelay", "10", CVAR_SERVERINFO )
 /* RWA: cg_hudFiles / TA HUD removed; cgame uses the stock Quake 3 HUD */
 #endif
 CG_CVAR( cg_cameraOrbit, "cg_cameraOrbit", "0", CVAR_CHEAT )
@@ -121,7 +118,9 @@ CG_CVAR( cg_bigFont, "ui_bigFont", "0.4", CVAR_ARCHIVE )
 CG_CVAR( cg_oldRail, "cg_oldRail", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_oldRocket, "cg_oldRocket", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_oldPlasma, "cg_oldPlasma", "1", CVAR_ARCHIVE )
-/* RWA: cg_trueLightning removed; first-person lightning always uses the current view */
+/* RWA: CVAR_ROM 1.0 — first-person lightning always aims at the current view.
+   Stock / Missionpack / MP+ / baseq3a default was 0.0 CVAR_ARCHIVE. */
+CG_CVAR( cg_trueLightning, "cg_trueLightning", "1.0", CVAR_ROM )
 CG_CVAR( cg_kickScale, "cg_kickScale", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_hitSounds, "cg_hitSounds", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_enemyModel, "cg_enemyModel", "", CVAR_ARCHIVE )
@@ -131,7 +130,9 @@ CG_CVAR( cg_teamColors, "cg_teamColors", "", CVAR_ARCHIVE )
 CG_CVAR( cg_deadBodyDarken, "cg_deadBodyDarken", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_fovAdjust, "cg_fovAdjust", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_followKiller, "cg_followKiller", "0", CVAR_ARCHIVE )
-/* RWA-UNLAGGED: cg_delag removed; client hitscan predict always runs when cgs.g_unlagged */
+/* RWA-UNLAGGED: CVAR_ROM 1 — predict all hitscan (unlagged is always on, no g_unlagged)
+   (Unlagged 2.01 / RWA 0.3.1 default was 1 ARCHIVE: 1=all 2=sg 4=mg 16=rail). */
+CG_CVAR( cg_delag, "cg_delag", "1", CVAR_ROM )
 /* RWA-UNLAGGED: rewind AABB debug — cheats only */
 CG_CVAR( cg_drawBBox, "cg_drawBBox", "0", CVAR_CHEAT )
 /* RWA-UNLAGGED: rocket/plasma visual nudge */

@@ -1,0 +1,9 @@
+# ffa example map pool: free for all
+# Copy to baserwa/ (or point sv_mapPoolFile at it) and set g_rotation 1.
+# baseq3 1.32 maps only; lines that do not fit are skipped at load.
+q3dm6|ffa
+q3dm7|ffa
+q3dm8|ffa
+q3dm12|ffa
+q3dm15|ffa
+q3dm17|ffa

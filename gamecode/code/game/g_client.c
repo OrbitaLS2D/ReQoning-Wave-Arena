@@ -876,6 +876,8 @@ void ClientBegin( int clientNum ) {
 	gentity_t	*tent;
 	int			flags;
 	int			spawns;
+	int			deaths;			// RWA: deaths survive a team change
+	qboolean	keepStats;		// RWA: see below
 
 	ent = g_entities + clientNum;
 
@@ -897,6 +899,15 @@ void ClientBegin( int clientNum ) {
 	client->pers.enterTime = level.time;
 	client->pers.teamState.state = TEAM_BEGIN;
 	spawns = client->ps.persistant[PERS_SPAWN_COUNT];
+	// RWA: a player who is already in the game and goes through ClientBegin
+	// again (team change, spectator <-> player) keeps kills, deaths, damage,
+	// accuracy and the per-weapon counters for the rest of the map; only the
+	// score and the other ps.persistant counters start over, as in stock. A
+	// new map or map_restart reconnects every client (ClientConnect clears
+	// the whole gclient_t first), and G_WarmupEnd clears the stats at the
+	// start of the match, so those still start from zero.
+	keepStats = client->pers.inGame;
+	deaths = client->ps.persistant[PERS_KILLED];
 
 	// save eflags around this, because changing teams will
 	// cause this to happen with a valid entity, and we
@@ -907,6 +918,11 @@ void ClientBegin( int clientNum ) {
 	memset( &client->ps, 0, sizeof( client->ps ) );
 	client->ps.eFlags = flags;
 	client->ps.persistant[PERS_SPAWN_COUNT] = spawns;
+	if ( keepStats ) {
+		client->ps.persistant[PERS_KILLED] = deaths;	// RWA: deaths carry over (rwaStats is left alone)
+	} else {
+		memset( &client->rwaStats, 0, sizeof( client->rwaStats ) );	// RWA: first join of this map
+	}
 
 	/* RWA-GT: FFA leftover TEAM_FREE is invalid once the map is a team mode */
 	if ( g_gametype.integer >= GT_TEAM
@@ -1033,6 +1049,7 @@ void ClientSpawn(gentity_t *ent) {
 	int		savedPing;
 //	char	*savedAreaBits;
 	int		accuracy_hits, accuracy_shots;
+	rwaStats_t	rwaStats;	// RWA: scoreboard stats survive the respawn
 	int		eventSequence;
 	char	userinfo[MAX_INFO_STRING];
 	qboolean isSpectator;
@@ -1100,6 +1117,7 @@ void ClientSpawn(gentity_t *ent) {
 //	savedAreaBits = client->areabits;
 	accuracy_hits = client->accuracy_hits;
 	accuracy_shots = client->accuracy_shots;
+	rwaStats = client->rwaStats;	// RWA
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
 		persistant[i] = client->ps.persistant[i];
 	}
@@ -1113,6 +1131,7 @@ void ClientSpawn(gentity_t *ent) {
 //	client->areabits = savedAreaBits;
 	client->accuracy_hits = accuracy_hits;
 	client->accuracy_shots = accuracy_shots;
+	client->rwaStats = rwaStats;	// RWA
 	client->lastkilled_client = -1;
 
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
@@ -1159,35 +1178,21 @@ void ClientSpawn(gentity_t *ent) {
 
 	client->ps.clientNum = index;
 
-	if ( g_instagib.integer ) {
-		client->ps.stats[STAT_WEAPONS] = ( 1 << WP_RAILGUN );
+	// RWA: spawn loadout comes from the running mode's table row; the
+	// gauntlet is always given. Instagib modes spawn rail + gauntlet.
+	G_GiveStartWeapons( client );
+	if ( G_Mode()->instagib ) {
 		client->ps.ammo[WP_RAILGUN] = 999;
-	} else {
-		client->ps.stats[STAT_WEAPONS] = ( 1 << WP_MACHINEGUN );
-		if ( g_gametype.integer == GT_TEAM ) {
-			if ( g_startAmmoMG.integer ) {
-				client->ps.ammo[WP_MACHINEGUN] = g_startAmmoMG.integer;
-			} else {
-				client->ps.ammo[WP_MACHINEGUN] = 50;
-			}			
-		} else {
-			if ( g_startAmmoMG.integer ) {
-				client->ps.ammo[WP_MACHINEGUN] = g_startAmmoMG.integer;
-			} else {
-				client->ps.ammo[WP_MACHINEGUN] = 100;
-			}			
-		}
 	}
 
-	client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
 	client->ps.ammo[WP_GAUNTLET] = -1;
 	client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
 
 	// health will count down towards max_health
 	ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH] + 25;
 
-	if (g_startHealth.integer > 0) {
-		client->ps.stats[STAT_HEALTH] = g_startHealth.integer;
+	if ( G_Mode()->startHealth > 0 ) {	// RWA: mode rule (was g_startHealth)
+		client->ps.stats[STAT_HEALTH] = G_Mode()->startHealth;
 		if (client->ps.stats[STAT_HEALTH] > client->ps.stats[STAT_MAX_HEALTH] * 2)
 			client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH] * 2;
 		ent->health = client->ps.stats[STAT_HEALTH];
@@ -1195,8 +1200,8 @@ void ClientSpawn(gentity_t *ent) {
 
 
 
-	if (g_startArmor.integer > 0) {
-		client->ps.stats[STAT_ARMOR] = g_startArmor.integer;
+	if ( G_Mode()->startArmor > 0 ) {	// RWA: mode rule (was g_startArmor)
+		client->ps.stats[STAT_ARMOR] = G_Mode()->startArmor;
 		if (client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] * 2) {
 			client->ps.stats[STAT_ARMOR] = client->ps.stats[STAT_MAX_HEALTH] * 2;
 		}
@@ -1214,7 +1219,6 @@ void ClientSpawn(gentity_t *ent) {
 	// entity should be unlinked before calling G_KillBox()	
 	if (!isSpectator)
 		G_KillBox(ent);
-	G_SpawnWeapon(client);
 
 	// force the base weapon up
 	client->ps.weapon = WP_MACHINEGUN;
@@ -1240,21 +1244,26 @@ void ClientSpawn(gentity_t *ent) {
 		// fire the targets of the spawn point
 		G_UseTargets( spawnPoint, ent );
 
-		// select the highest weapon number available, after any
-		// spawn given items have fired
-		client->ps.weapon = 1;
-		if (!g_startingWeapon.integer || g_instagib.integer > 0) {
-			for ( i = WP_NUM_WEAPONS - 1 ; i > 0 ; i-- ) {
-				if ( client->ps.stats[STAT_WEAPONS] & ( 1 << i ) ) {
-					client->ps.weapon = i;
-					break;
+		// select the weapon in hand after any spawn given items have fired
+		// RWA: the mode may name a spawn weapon (CA/FA/RWA: shotgun);
+		// 0, or a weapon the player does not have, means highest held
+		client->ps.weapon = WP_GAUNTLET;
+		{
+			int w = G_Mode()->spawnWeapon;
+			if ( w > WP_NONE && w < WP_NUM_WEAPONS
+				&& ( client->ps.stats[STAT_WEAPONS] & ( 1 << w ) ) ) {
+				client->ps.weapon = w;
+			} else {
+				for ( i = WP_NUM_WEAPONS - 1 ; i > 0 ; i-- ) {
+					if ( client->ps.stats[STAT_WEAPONS] & ( 1 << i ) ) {
+						client->ps.weapon = i;
+						break;
+					}
 				}
 			}
-		} else {
-			client->ps.weapon = g_startingWeapon.integer;
 		}
-		if (g_startArmor.integer > 0) {
-			client->ps.stats[STAT_ARMOR] = g_startArmor.integer;
+		if ( G_Mode()->startArmor > 0 ) {	// RWA: mode rule
+			client->ps.stats[STAT_ARMOR] = G_Mode()->startArmor;
 			if (client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] * 2) {
 				client->ps.stats[STAT_ARMOR] = client->ps.stats[STAT_MAX_HEALTH] * 2;
 			}

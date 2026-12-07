@@ -21,6 +21,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
 #include "server.h"
+#include "../../../gamecode/code/game/bg_mapfit.h" // RWA: map-fits-gametype rule shared with the game module
 
 /*
 ===============================================================================
@@ -195,91 +196,75 @@ static int SV_GametypeForName( const char *s ) { /* RWA-GT */
 	return -1;
 }
 
-static const char *SV_ArenaTokenForGT( int gt ) {
-	static const char *tok[] = { "ffa","tourney","single","team","ctf","oneflag","overload","harvester" }; /* RWA-GT */
-	if ( gt < 0 || gt > 7 ) {
-		return "ffa";
-	}
-	return tok[gt];
-}
+// RWA: the arena token table and the feasibility rule live in bg_mapfit.h (shared with the game)
 
-static qboolean SV_TypeListHas( const char *list, const char *tok ) {
-	char w[32];
-	int i;
-	if ( !list || !tok ) {
-		return qfalse;
-	}
-	while ( *list ) {
-		while ( *list == ' ' || *list == '\t' ) list++;
-		i = 0;
-		while ( *list && *list != ' ' && *list != '\t' && i < (int)sizeof(w)-1 ) {
-			w[i++] = *list++;
-		}
-		w[i] = 0;
-		if ( w[0] && !Q_stricmp( w, tok ) ) {
-			return qtrue;
-		}
-	}
-	return qfalse;
-}
+// RWA: read .arena / arenas.txt the same way the game does (G_ParseInfos):
+// { key value ... } blocks via COM_Parse / COM_ParseExt, comments, quotes,
+// and case-insensitive keys (Info_ValueForKey). A local pointer is passed
+// to COM_ParseExt so this cannot fight another parser's data pointer.
+// Tokens are copied immediately (com_token is shared). We do not call
+// COM_BeginParseSession, which would reset a caller's line state.
+// Loops are bounded so a malformed file cannot spin. No mode names here.
+#define RWA_ARENA_MAX_BLOCKS	4096
+#define RWA_ARENA_MAX_PAIRS		256
+#define RWA_ARENA_MAX_SKIP		1024
 
 static qboolean SV_ScanArenaBuf( char *buf, const char *map, char *typeOut, int typeSize ) {
-	char *p, *blk, *end, *m, *t, *q1, *q2;
-	int in, n;
+	const char *p;
+	const char *token;
+	char key[MAX_TOKEN_CHARS];
+	char info[MAX_INFO_STRING];
+	int blocks, pairs, skip;
+
+	if ( !buf || !map || !typeOut || typeSize < 1 ) {
+		return qfalse;
+	}
+	typeOut[0] = '\0';
 	p = buf;
-	while ( ( blk = strchr( p, '{' ) ) != NULL ) {
-		end = strchr( blk, '}' );
-		if ( !end ) break;
-		*end = 0;
-		in = 0;
-		m = strstr( blk, "map" );
-		if ( m ) {
-			q1 = strchr( m, '"' );
-			if ( q1 ) {
-				q2 = strchr( q1 + 1, '"' );
-				if ( q2 ) {
-					*q2 = 0;
-					if ( !Q_stricmp( q1 + 1, map ) ) in = 1;
-					*q2 = '"';
+
+	for ( blocks = 0; blocks < RWA_ARENA_MAX_BLOCKS && p; blocks++ ) {
+		token = COM_Parse( &p );
+		if ( !token[0] ) {
+			break;
+		}
+		if ( strcmp( token, "{" ) ) {
+			// RWA: G_ParseInfos stops the file on a missing '{'; no print
+			// (this runs on every map command, not at load)
+			break;
+		}
+
+		info[0] = '\0';
+		for ( pairs = 0; pairs < RWA_ARENA_MAX_PAIRS; pairs++ ) {
+			token = COM_ParseExt( &p, qtrue );
+			if ( !token[0] ) {
+				// RWA: unexpected end of a block, same as G_ParseInfos
+				break;
+			}
+			if ( !strcmp( token, "}" ) ) {
+				break;
+			}
+			Q_strncpyz( key, token, sizeof( key ) );
+
+			token = COM_ParseExt( &p, qfalse );
+			if ( !token[0] ) {
+				token = "<NULL>";	// RWA: G_ParseInfos uses this stand-in
+			}
+			Info_SetValueForKey( info, key, token );
+		}
+		if ( pairs >= RWA_ARENA_MAX_PAIRS ) {
+			// RWA: skip to the closing '}' so the next block stays aligned
+			for ( skip = 0; skip < RWA_ARENA_MAX_SKIP && p; skip++ ) {
+				token = COM_ParseExt( &p, qtrue );
+				if ( !token[0] || !strcmp( token, "}" ) ) {
+					break;
 				}
 			}
 		}
-		if ( in ) {
-			typeOut[0] = 0;
-			t = strstr( blk, "type" );
-			if ( t ) {
-				q1 = strchr( t, '"' );
-				if ( q1 ) {
-					q2 = strchr( q1 + 1, '"' );
-					if ( q2 ) {
-						n = (int)( q2 - ( q1 + 1 ) );
-						if ( n >= typeSize ) n = typeSize - 1;
-						Q_strncpyz( typeOut, q1 + 1, n + 1 );
-					}
-				}
-			}
-			*end = '}';
+
+		if ( !Q_stricmp( Info_ValueForKey( info, "map" ), map ) ) {
+			Q_strncpyz( typeOut, Info_ValueForKey( info, "type" ), typeSize );
 			return qtrue;
 		}
-		*end = '}';
-		p = end + 1;
-	}
-	return qfalse;
-}
-
-/* RWA-GT: white flag lives on TA maps; stock q3ctf* is two-flag only */
-static qboolean SV_MapSupports1FCTF( const char *map, const char *type ) {
-	if ( SV_TypeListHas( type, "oneflag" ) ) {
-		return qtrue;
-	}
-	if ( !Q_stricmpn( map, "mpteam", 6 ) ) {
-		return qtrue;
-	}
-	if ( !Q_stricmpn( map, "mpterra", 7 ) ) {
-		return qtrue;
-	}
-	if ( !Q_stricmpn( map, "mpq3ctf", 7 ) ) {
-		return qtrue;
 	}
 	return qfalse;
 }
@@ -319,25 +304,11 @@ static qboolean SV_ArenaAllowsGametype( const char *map, int gt ) { /* RWA-GT */
 			goto have;
 		}
 	}
-	return qtrue;
+	// RWA: no arena record names this map
+	return BG_MapAllowsGametype( map, gt, qfalse, "" );
 have:
-	/* RWA-GT: ffa/duel/sp/tdm may run on any map (incl. ctf).
-	   ctf/1fctf/overload/harvester require the arena type token. */
-	if ( gt <= 3 ) {
-		return qtrue;
-	}
-	if ( !Q_stricmp( map, "test_bigbox" ) ) {
-		return qfalse; /* RWA-GT: debug map, ffa-family only */
-	}
-	if ( !type[0] ) {
-		return qfalse; /* RWA-GT: no type = not objective */
-	}
-	if ( SV_TypeListHas( type, SV_ArenaTokenForGT( gt ) ) ) return qtrue;
-	/* RWA-GT: 1fctf is a ctf layout; arenas often only say ctf */
-	if ( gt == 5 ) {
-		return SV_MapSupports1FCTF( map, type ); /* RWA-GT */
-	}
-	return qfalse;
+	// RWA: the rule itself is shared with the game module (bg_mapfit.h)
+	return BG_MapAllowsGametype( map, gt, qtrue, type );
 }
 
 static void SV_Map_f( void ) {
@@ -350,28 +321,53 @@ static void SV_Map_f( void ) {
 
 	map = Cmd_Argv(1);
 	if ( !map || !*map ) {
-		Com_Printf( "Usage: map <mapname> [gt]\\n" );
+		Com_Printf( "Usage: map <mapname> [mode|gametype]\n" ); // RWA: modes too
 		return;
 	}
 
-	/* RWA-GT: arena check first. argv2 sets gt; otherwise keep current. */
+	/* RWA: optional 2nd arg. Generic gametype names/numbers are handled here
+	   (arena check, latch g_gametype). A mode name is not resolved in the
+	   engine (the mode list lives in the game, so other mods can run). If
+	   the game is running the word is passed to applymode, which checks
+	   the map and uses G_QueueMapCommand. On first load the word is stored
+	   in g_modePending and the map loads; the game applies it at init. */
 	{
 		int gtnow;
+		const char *word;
+
 		if ( Cmd_Argc() >= 3 ) {
-			gtnow = SV_GametypeForName( Cmd_Argv( 2 ) );
-			if ( gtnow < 0 ) {
-				Com_Printf( "Unknown gametype '%s'\n", Cmd_Argv( 2 ) );
+			word = Cmd_Argv( 2 );
+			gtnow = SV_GametypeForName( word );
+			if ( gtnow >= 0 ) {
+				if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
+					Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
+					return;
+				}
+				Cvar_Set( "g_gametype", va( "%d", gtnow ) );
+				// RWA: a bare gametype, not a mode name
+				Cvar_Set( "g_modePending", "" );
+			} else {
+				// RWA: pass the mode word through; do not resolve it here
+				Cvar_Set( "g_modePending", word );
+				if ( com_sv_running && com_sv_running->integer && sv.state == SS_GAME ) {
+					Cbuf_ExecuteText( EXEC_NOW, va( "applymode %s %s\n", word, map ) );
+					return;
+				}
+				// first load: no game yet; load the map, game applies at init
+			}
+		} else if ( sv_gametype->latchedString ) {
+			// RWA: a voted mode/gametype is latched; check the map against that
+			gtnow = atoi( sv_gametype->latchedString );
+			if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
+				Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
 				return;
 			}
 		} else {
 			gtnow = Cvar_VariableIntegerValue( "g_gametype" );
-		}
-		if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
-			Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
-			return;
-		}
-		if ( Cmd_Argc() >= 3 ) {
-			Cvar_Set( "g_gametype", va( "%d", gtnow ) );
+			if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
+				Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
+				return;
+			}
 		}
 	}
 
@@ -1182,4 +1178,140 @@ void SV_RemoveDedicatedCommands( void )
 	Cmd_RemoveCommand( "tell" );
 	Cmd_RemoveCommand( "say" );
 	Cmd_RemoveCommand( "locations" );
+}
+
+// RWA: dedicated autostart (no +map). The engine only needs a bootable
+// map: the first installed map named in sv_mapPoolFile (text before the
+// "|", mode words are not read here: the mode list stays mod-side), else
+// the first installed maps/*.bsp. It loads that map as gametype 0 (FFA
+// runs on any map) with rwa_autostart set; the game module then picks the
+// real first map and mode with its rotation (g_rotation 0/1).
+#define RWA_ENG_POOL_LINE	128
+
+static qboolean SV_AutostartMapOk( const char *map ) {
+	fileHandle_t	f;
+	int				len;
+	char			path[MAX_QPATH];
+	const char		*p;
+
+	if ( !map || !map[0] || strlen( map ) >= MAX_QPATH - 9 ) {
+		return qfalse;
+	}
+	// RWA: same character rules as the game's RWA_ValidMapName
+	for ( p = map; *p; p++ ) {
+		if ( *p <= ' ' || *p == '/' || *p == '\\' || *p == '.' || *p == ';' || *p == '%' || *p == '"' ) {
+			return qfalse;
+		}
+	}
+	Com_sprintf( path, sizeof( path ), "maps/%s.bsp", map );
+	len = FS_FOpenFileRead( path, &f, qfalse );
+	if ( f ) {
+		FS_FCloseFile( f );
+	}
+	return ( len >= 144 ) ? qtrue : qfalse;
+}
+
+// RWA: first installed map named in the pool file; out empty if none
+static void SV_AutostartPoolMap( char *out, int outSize ) {
+	char			file[MAX_QPATH];
+	char			line[RWA_ENG_POOL_LINE];
+	char			*buf;
+	int				len, pos, n, i;
+
+	out[0] = '\0';
+	Cvar_VariableStringBuffer( "sv_mapPoolFile", file, sizeof( file ) );
+	if ( !file[0] || strstr( file, ".." ) ) {
+		return;
+	}
+	len = FS_ReadFile( file, (void **)&buf );
+	if ( len <= 0 || !buf ) {
+		return;
+	}
+	pos = 0;
+	while ( pos < len && !out[0] ) {
+		n = 0;
+		while ( pos < len && buf[pos] != '\n' && buf[pos] != '\r' ) {
+			if ( n < (int)sizeof( line ) - 1 ) {
+				line[n++] = buf[pos];
+			}
+			pos++;
+		}
+		line[n] = '\0';
+		while ( pos < len && ( buf[pos] == '\n' || buf[pos] == '\r' ) ) {
+			pos++;
+		}
+		for ( i = 0; line[i]; i++ ) {
+			if ( line[i] == '|' || line[i] == '#' || ( line[i] == '/' && line[i + 1] == '/' ) ) {
+				line[i] = '\0';
+				break;
+			}
+		}
+		i = 0;
+		while ( line[i] == ' ' || line[i] == '\t' ) {
+			i++;
+		}
+		n = (int)strlen( line + i );
+		while ( n > 0 && ( line[i + n - 1] == ' ' || line[i + n - 1] == '\t' ) ) {
+			line[i + --n] = '\0';
+		}
+		if ( SV_AutostartMapOk( line + i ) ) {
+			Q_strncpyz( out, line + i, outSize );
+		}
+	}
+	FS_FreeFile( buf );
+}
+
+/*
+==================
+SV_PoolAutostart
+
+RWA: one-shot. After startup +commands have been executed, a dedicated
+server that still has no map loads a bootstrap map (see above) and lets the
+game's rotation pick the first real map. +map / +devmap win because they
+run first. Listen servers are left to the UI. Returns qtrue if a map
+command was issued (do not block on stdin).
+==================
+*/
+qboolean SV_PoolAutostart( void ) {
+	static qboolean	tried;
+	char			map[MAX_QPATH];
+	char			**list;
+	int				i, n;
+
+	if ( tried || com_sv_running->integer ) {
+		return qfalse;
+	}
+	tried = qtrue;
+
+	SV_AutostartPoolMap( map, sizeof( map ) );
+	if ( !map[0] ) {
+		list = FS_ListFiles( "maps", ".bsp", &n );
+		for ( i = 0; list && i < n && !map[0]; i++ ) {
+			char name[MAX_QPATH];
+			int l;
+
+			Q_strncpyz( name, list[i], sizeof( name ) );
+			l = (int)strlen( name );
+			if ( l > 4 && !Q_stricmp( name + l - 4, ".bsp" ) ) {
+				name[l - 4] = '\0';
+			}
+			if ( SV_AutostartMapOk( name ) ) {
+				Q_strncpyz( map, name, sizeof( map ) );
+			}
+		}
+		if ( list ) {
+			FS_FreeFileList( list );
+		}
+	}
+	if ( !map[0] ) {
+		Com_Printf( "RWA: no installed maps; not autostarting.\n" );
+		return qfalse;
+	}
+	Com_Printf( "RWA: autostart: loading %s, the game's rotation picks the first map.\n", map );
+	Cvar_Set( "g_gametype", "0" );
+	Cvar_Set( "g_modePending", "" );
+	Cvar_Set( "rwa_autostart", "1" );	// RWA: read by G_InitGame of this one load
+	Cbuf_ExecuteText( EXEC_NOW, va( "map %s\n", map ) );
+	Cvar_Set( "rwa_autostart", "0" );
+	return qtrue;
 }

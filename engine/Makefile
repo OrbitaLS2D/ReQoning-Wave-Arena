@@ -107,6 +107,13 @@ ARCH=$(COMPILE_ARCH)
 endif
 export ARCH
 
+# RWA: 32-bit Windows is not supported
+ifdef MINGW
+  ifneq ($(filter x86 i386 i686,$(ARCH)),)
+    $(error RWA: 32-bit Windows is not supported)
+  endif
+endif
+
 ifneq ($(PLATFORM),$(COMPILE_PLATFORM))
   CROSS_COMPILING=1
 else
@@ -262,8 +269,9 @@ ifeq ($(USE_SYSTEM_VORBIS),1)
 endif
 
 # extract version info
+# RWA: take the whole quoted text after "RWA " (e.g. 1.0.0 beta, not just the last word)
 VERSION=$(shell grep ".\+define[ \t]\+Q3_VERSION[ \t]\+\+" $(CMDIR)/q_shared.h | \
-  sed -e 's/.*".* \([^ ]*\)"/\1/')
+  sed -e 's/.*"RWA \([^"]*\)".*/\1/')
 
 # common qvm definition
 ifeq ($(ARCH),x86_64)
@@ -452,7 +460,8 @@ ifdef MINGW
     else
       CLIENT_LDFLAGS += -L$(MOUNT_DIR)/libcurl/windows/mingw/lib64
     endif
-    CLIENT_LDFLAGS += -lcurl -l:libz.a -lcrypt32
+    # RWA: curl 8.23.0 schannel also needs bcrypt, secur32, advapi32
+    CLIENT_LDFLAGS += -lcurl -l:libz.a -lcrypt32 -lbcrypt -lsecur32 -ladvapi32
   endif
 
   ifeq ($(USE_OGG_VORBIS),1)

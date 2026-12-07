@@ -1019,12 +1019,36 @@ static void CG_LightningBolt( centity_t *cent, vec3_t origin ) {
 		}
 	}
 
-	/* RWA: first-person lightning always aims at the current view
-	   (old cg_trueLightning 1). The cvar is gone. Other players and
-	   third person still use the lagging entity angles. */
-	if ( directView ) {
-		AngleVectors( cg.refdefViewAngles, forward, NULL, NULL );
+	// CPMA  "true" lightning
+	/* RWA: cg_trueLightning is CVAR_ROM 1.0, so first-person still aims at
+	   the current view (same as the hard-coded path after b82b32a). */
+	if ( directView && cg_trueLightning.value ) {
+		//vec3_t	viewangles;
+		vec3_t angle;
+		int i;
+
+		for (i = 0; i < 3; i++) {
+			float a = cent->lerpAngles[i] - cg.refdefViewAngles[i];
+			if (a > 180) {
+				a -= 360;
+			}
+			if (a < -180) {
+				a += 360;
+			}
+
+			angle[i] = cg.refdefViewAngles[i] + a * (1.0 - cg_trueLightning.value);
+			if (angle[i] < 0) {
+				angle[i] += 360;
+			}
+			if (angle[i] > 360) {
+				angle[i] -= 360;
+			}
+		}
+
+		AngleVectors(angle, forward, NULL, NULL );
+
 	} else {
+		// !CPMA
 		AngleVectors( cent->lerpAngles, forward, NULL, NULL );
 	}
 
@@ -2178,9 +2202,10 @@ void CG_ShotgunPattern( vec3_t origin, vec3_t origin2, int seed, int otherEntNum
 	CrossProduct( forward, right, up );
 
 	// generate the "random" spread pattern
-	for ( i = 0 ; i < cgs.g_sgPellets ; i++ ) {
-		r = Q_crandom( &seed ) * cgs.g_sgPelletSpread * 16;
-		u = Q_crandom( &seed ) * cgs.g_sgPelletSpread * 16;
+	// RWA: same g_tuning.h numbers as the game (they were read from serverinfo keys that were never sent)
+	for ( i = 0 ; i < RWA_SG_PELLETS ; i++ ) {
+		r = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;
+		u = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;
 		VectorMA( origin, 8192 * 16, forward, end);
 		VectorMA (end, r, right, end);
 		VectorMA (end, u, up, end);

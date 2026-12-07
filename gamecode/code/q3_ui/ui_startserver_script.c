@@ -57,7 +57,8 @@ http://www.planetquake.com/uie
 // script loading in both Skirmish and Multiplayer
 // versions of the browser
 static const char* saveparam_list[] = {
-	"uie_gametype", "uie_pure", "uie_inactivity", "uie_allowmaxrate",
+	// RWA: uie_mode persists the Start Server mode pick (alongside uie_gametype)
+	"uie_gametype", "uie_mode", "uie_pure", "uie_inactivity", "uie_allowmaxrate",
 	"uie_maxrate", "uie_allowpass","uie_password", "uie_allowvote",
 	"uie_allowdownload", "uie_smoothclients", "uie_pmove_fixed",
 	"uie_pmove_msec", "uie_syncclients", "uie_minPing", "uie_maxPing",
@@ -341,6 +342,8 @@ static qboolean StartServer_WriteServerParams( void )
 	}
 
 	AddScript(va("g_gameType %i\n", s_scriptdata.gametype));
+	// RWA: the picked mode applies on the first map load (presets and rules)
+	AddScript(va("set g_modePending \"%s\"\n", bg_modeTable[s_scriptdata.mode].name));
 
 	if (s_scriptdata.server.hostname[0])
 		AddScript(va("sv_hostname \"%s\"\n", s_scriptdata.server.hostname));
@@ -389,11 +392,12 @@ static qboolean StartServer_WriteServerParams( void )
 	AddScript(va("sv_allowDownload %i\n", s_scriptdata.server.allowdownload));
 	AddScript(va("g_allowVote %i\n", s_scriptdata.server.allowvote));
 
-	// team game options
+	// RWA: separate auto-join cvars: g_autoJoin for non-team, g_teamAutoJoin for team.
 	if (s_scriptdata.gametype >= GT_TEAM) {
-		AddScript(va("g_friendlyFire %i\n", s_scriptdata.server.friendlyFire));
 		AddScript(va("g_teamAutoJoin %i\n", s_scriptdata.server.autoJoin));
 		AddScript(va("g_teamForceBalance %i\n", s_scriptdata.server.teamBalance));
+	} else {
+		AddScript(va("g_autoJoin %i\n", s_scriptdata.server.autoJoin));
 	}
 
 	// count the number of clients
@@ -1401,6 +1405,14 @@ static qboolean StartServer_WriteMapParams( void )
 			mapname = s_scriptdata.map.data[index].shortName;
 		}
 		AddScript(va("map %s; ", mapname));
+
+		// RWA: a pending mode writes its preset limits while the map loads,
+		// so the menu's limits are written again once the map is running
+		AddScript(va("timelimit %i; ", timelimit));
+		if (UIE_IsCaptureLimited(s_scriptdata.gametype))
+			AddScript(va("capturelimit %i; ", fraglimit));
+		else
+			AddScript(va("fraglimit %i; ", fraglimit));
 
 		// sort the bots out
 		AddScript("vstr "SERVER_KICKBOT"; vstr "SERVER_ADDBOT"; ");

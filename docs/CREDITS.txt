@@ -1,7 +1,7 @@
 ReQoning Wave Arena - Credits
 =============================
 
-This file also ships inside baserwa/rwapak0.pk3 as docs/CREDITS.txt.
+This file also ships inside baserwa/rwapak1-scripts.pk3 as docs/CREDITS.txt.
 
 
 License
@@ -54,6 +54,13 @@ Kr3m - missionpackplus
 Gamecode assets from missionpackplus (icons, fullbright / pm player skins,
 extra models, shaders, hitsounds, and the rest of the missionpackplus asset
 set, now under assets/ in the source): "Created and optimized by Kr3m".
+
+Unused missionpackplus grenade-explosion frames that had lived under
+assets/models/weaphits/glboom/ were removed (including two that were
+byte-identical to Team Arena pak0 rocket frames). The grenadeExplosion
+shader uses the stock id paths (models/weaphits/glboom/glboom_1.tga and
+the same for _2 and _3), which load from the player's own missionpack
+or baseq3 paks.
 
 missionpackplus was based on foundation, a mod to build mods on:
   https://github.com/RemyTek/foundation

@@ -742,6 +742,13 @@ void SV_Init( void )
 	//Cvar_Get ("protocol", va("%i", PROTOCOL_VERSION), CVAR_SERVERINFO | CVAR_ROM);
 	sv_mapname = Cvar_Get ("mapname", "nomap", CVAR_SERVERINFO | CVAR_ROM);
 	Cvar_SetDescription( sv_mapname, "Display the name of the current map being used on a server." );
+	// RWA: the single map pool file (QL-style map|mode lines); the dedicated
+	// autostart reads its first installed map before the game module is up
+	Cvar_SetDescription( Cvar_Get( "sv_mapPoolFile", "mappool.txt", CVAR_ARCHIVE ),
+		"Map pool file: one map|mode line per map (QL style). Used by g_rotation 1, the end-of-match vote and the dedicated autostart." );
+	// RWA: internal, 1 only while the dedicated autostart's bootstrap map loads
+	Cvar_SetDescription( Cvar_Get( "rwa_autostart", "0", CVAR_ROM ),
+		"Internal: 1 while a dedicated server started without a map loads its bootstrap map." );
 	sv_privateClients = Cvar_Get( "sv_privateClients", "0", CVAR_SERVERINFO );
 	Cvar_CheckRange( sv_privateClients, "0", va( "%i", MAX_CLIENTS-1 ), CV_INTEGER );
 	Cvar_SetDescription( sv_privateClients, "The number of spots, out of sv_maxclients, reserved for players with the server password (sv_privatePassword)." );
@@ -821,8 +828,14 @@ void SV_Init( void )
 	sv_lanForceRate = Cvar_Get( "sv_lanForceRate", "1", CVAR_ARCHIVE_ND );
 	Cvar_SetDescription( sv_lanForceRate, "Forces LAN clients to the maximum rate instead of accepting client setting." );
 
-	sv_levelTimeReset = Cvar_Get( "sv_levelTimeReset", "0", CVAR_ARCHIVE_ND );
-	Cvar_SetDescription( sv_levelTimeReset, "Whether or not to reset leveltime after new map loads." );
+	// RWA: always reset sv.time when a new map loads (not on map_restart).
+	// Was default 0 and archived; locked on so a saved sv_levelTimeReset 0
+	// cannot turn it off. Prevents shader "frameloss" / stuck waves after a
+	// long uptime across map changes. A single map that runs for many hours
+	// still needs the BG_EvaluateTrajectory precision fix.
+	sv_levelTimeReset = Cvar_Get( "sv_levelTimeReset", "1", CVAR_ROM );
+	Cvar_Set2( "sv_levelTimeReset", "1", qtrue );
+	Cvar_SetDescription( sv_levelTimeReset, "RWA: always enabled. Resets level time when a new map loads (not map_restart)." );
 
 	sv_filter = Cvar_Get( "sv_filter", "filter.txt", CVAR_ARCHIVE );
 	Cvar_SetDescription( sv_filter, "Cvar that point on filter file, if it is "" then filtering will be disabled." );

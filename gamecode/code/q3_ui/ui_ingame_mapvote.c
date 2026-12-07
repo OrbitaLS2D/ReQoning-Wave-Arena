@@ -96,7 +96,7 @@ static ingame_mapvote_t s_mapvote;
 
 
 static int filter_gametype[] = {
-	-1, GT_FFA, GT_TOURNAMENT, GT_TEAM, GT_CTF, GT_1FCTF, GT_OBELISK, GT_HARVESTER
+	-1, GT_FFA, GT_TOURNAMENT, GT_TEAM, GT_CTF, GT_1FCTF	// RWA: Overload/Harvester hidden
 };
 
 
@@ -107,8 +107,7 @@ static const char* filter_gametype_list[] = {
 	"Team DM",
 	"Capture the Flag",
 	"One Flag CTF",
-	"Overload",
-	"Harvester",
+	// RWA: Overload/Harvester hidden from the menus
 	0
 };
 

@@ -1087,19 +1087,22 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 
 	cg.clientNum = clientNum;
 
+	// RWA: a previous cgame may have left the notify lines hidden
+	trap_Cvar_Set( "con_hideNotify", "0" );
+
 	cgs.processedSnapshotNum = serverMessageNum;
 	cgs.serverCommandSequence = serverCommandSequence;
 
 	trap_Cvar_VariableStringBuffer( "//trap_GetValue", value, sizeof( value ) );
 	if ( value[0] ) {
 #ifdef Q3_VM
-		trap_GetValue = (void*)~atoi( value );
+		trap_GetValue = (qboolean (*)( char *, int, const char * ))~atoi( value ); // RWA: cast straight to the function pointer type (same value, no void* conversion warning)
 		if ( trap_GetValue( value, sizeof( value ), "trap_R_AddRefEntityToScene2" ) ) {
-			trap_R_AddRefEntityToScene2 = (void*)~atoi( value );
+			trap_R_AddRefEntityToScene2 = (void (*)( const refEntity_t * ))~atoi( value ); // RWA: cast straight to the function pointer type (same value)
 			intShaderTime = qtrue;
 		}
 		if ( trap_GetValue( value, sizeof( value ), "trap_R_AddLinearLightToScene_Q3E" ) ) {
-			trap_R_AddLinearLightToScene = (void*)~atoi( value );
+			trap_R_AddLinearLightToScene = (void (*)( const vec3_t, const vec3_t, float, float, float, float ))~atoi( value ); // RWA: cast straight to the function pointer type (same value)
 			linearLight = qtrue;
 		}
 #else
@@ -1187,6 +1190,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	cgs.levelStartTime = atoi( s );
 
 	CG_ParseServerinfo();
+	CG_ParseGameFx();	// RWA: CS_GAMEFX (grapple / dust / breath / obelisk)
 	CG_ParseSysteminfo();
 
 	// load the new map
@@ -1243,6 +1247,9 @@ Called before every level change or subsystem restart
 void CG_Shutdown( void ) {
 	// some mods may need to do cleanup work here,
 	// like closing files or archiving session data
+
+	// RWA: never leave the notify lines hidden after the cgame is gone
+	trap_Cvar_Set( "con_hideNotify", "0" );
 }
 
 

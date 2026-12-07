@@ -1275,15 +1275,18 @@ float UI_ProportionalSizeScale( int style ) {
 
 /*
 =================
-UI_DrawProportionalString
+UI_DrawProportionalStringScale
+
+RWA: like UI_DrawProportionalString, but uses an explicit size scale instead
+of the SMALLFONT / default scale from the style. The loading-screen map title
+uses this to shrink (or wrap at a smaller scale) so long names fit the
+levelshot without an ellipsis. Style still honours UI_LEFT / UI_CENTER /
+UI_RIGHT, UI_DROPSHADOW, UI_INVERSE and UI_PULSE.
 =================
 */
-void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t color ) {
+void UI_DrawProportionalStringScale( int x, int y, const char* str, int style, vec4_t color, float sizeScale ) {
 	vec4_t	drawcolor;
 	int		width;
-	float	sizeScale;
-
-	sizeScale = UI_ProportionalSizeScale( style );
 
 	switch( style & UI_FORMATMASK ) {
 		case UI_CENTER:
@@ -1332,6 +1335,11 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 	}
 
 	UI_DrawProportionalString2( x, y, str, color, sizeScale, cgs.media.charsetProp );
+}
+
+void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t color ) {
+	// RWA: shared implementation lives in UI_DrawProportionalStringScale
+	UI_DrawProportionalStringScale( x, y, str, style, color, UI_ProportionalSizeScale( style ) );
 }
 
 #define RWA_XSCALE	cgs.screenXScale

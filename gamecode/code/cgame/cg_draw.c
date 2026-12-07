@@ -2162,6 +2162,14 @@ static void CG_DrawWarmup( void ) {
 		return;
 	}
 
+	// RWA: not while the scoreboard is up (Tab, or fading out): the banner
+	// overlapped the board's header. The board shows the countdown itself
+	// ("Starts in N" in the time slot, CG_SB_TimeString). scoreBoardShowing is
+	// last frame's result, which also covers the fade-out.
+	if ( cg.scoreBoardShowing ) {
+		return;
+	}
+
 	if ( cg.warmup < 0 ) {
 		CG_DrawString( 320,24, "Waiting for players", colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0,
 			DS_PROPORTIONAL | DS_CENTER | DS_SHADOW );
@@ -2193,23 +2201,8 @@ static void CG_DrawWarmup( void ) {
 			CG_DrawString( 320, 20, s, colorWhite, cw, cw*1.5, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
 		}
 	} else {
-		if ( cgs.gametype == GT_FFA ) {
-			s = "Free For All";
-		} else if ( cgs.gametype == GT_TEAM ) {
-			s = "Team Deathmatch";
-		} else if ( cgs.gametype == GT_CTF ) {
-			s = "Capture the Flag";
-#ifdef MISSIONPACK
-		} else if ( cgs.gametype == GT_1FCTF ) {
-			s = "One Flag CTF";
-		} else if ( cgs.gametype == GT_OBELISK ) {
-			s = "Overload";
-		} else if ( cgs.gametype == GT_HARVESTER ) {
-			s = "Harvester";
-#endif
-		} else {
-			s = "";
-		}
+		// RWA: mode title (or the gametype name if g_mode is empty)
+		s = CG_ModeDisplayName();
 		w = CG_DrawStrlen( s );
 		if ( w > 640 / GIANT_WIDTH ) {
 			cw = 640 / w;
@@ -2259,6 +2252,7 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 	}
 
 	if ( cg_draw2D.integer == 0 ) {
+		CG_SB_NotifyHidden( qfalse );	// RWA: no board is drawn
 		return;
 	}
 

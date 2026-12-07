@@ -186,6 +186,19 @@ const char *G_GetArenaInfoByMap( const char *map ) {
 	return NULL;
 }
 
+// RWA: count / index accessors so map-vote top-up can walk every loaded
+// arena record (g_arenaInfos is file-local). Bounded by MAX_ARENAS.
+int G_GetArenaCount( void ) {
+	return g_numArenas;
+}
+
+const char *G_GetArenaInfoByNumber( int n ) {
+	if ( n < 0 || n >= g_numArenas ) {
+		return NULL;
+	}
+	return g_arenaInfos[n];
+}
+
 
 /*
 =================

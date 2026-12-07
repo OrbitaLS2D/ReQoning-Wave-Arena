@@ -181,27 +181,27 @@ qboolean UI_IsValidCvar(const char* cvar);
 #define MTYPE_PTEXT				9
 #define MTYPE_BTEXT				10
 
-#define QMF_BLINK				0x00000001
-#define QMF_SMALLFONT			0x00000002
-#define QMF_LEFT_JUSTIFY		0x00000004
-#define QMF_CENTER_JUSTIFY		0x00000008
-#define QMF_RIGHT_JUSTIFY		0x00000010
-#define QMF_NUMBERSONLY			0x00000020	// edit field is only numbers
-#define QMF_HIGHLIGHT			0x00000040
-#define QMF_HIGHLIGHT_IF_FOCUS	0x00000080	// steady focus
-#define QMF_PULSEIFFOCUS		0x00000100	// pulse if focus
-#define QMF_HASMOUSEFOCUS		0x00000200
-#define QMF_NOONOFFTEXT			0x00000400
-#define QMF_MOUSEONLY			0x00000800	// only mouse input allowed
-#define QMF_HIDDEN				0x00001000	// skips drawing
-#define QMF_GRAYED				0x00002000	// grays and disables
-#define QMF_INACTIVE			0x00004000	// disables any input
-#define QMF_NODEFAULTINIT		0x00008000	// skip default initialization
-#define QMF_OWNERDRAW			0x00010000
-#define QMF_PULSE				0x00020000
-#define QMF_LOWERCASE			0x00040000	// edit field is all lower case
-#define QMF_UPPERCASE			0x00080000	// edit field is all upper case
-#define QMF_SILENT				0x00100000
+#define QMF_BLINK				0x00000001u // RWA: u suffix
+#define QMF_SMALLFONT			0x00000002u // RWA: u suffix
+#define QMF_LEFT_JUSTIFY		0x00000004u // RWA: u suffix
+#define QMF_CENTER_JUSTIFY		0x00000008u // RWA: u suffix
+#define QMF_RIGHT_JUSTIFY		0x00000010u // RWA: u suffix
+#define QMF_NUMBERSONLY			0x00000020u	// edit field is only numbers // RWA: u suffix
+#define QMF_HIGHLIGHT			0x00000040u // RWA: u suffix
+#define QMF_HIGHLIGHT_IF_FOCUS	0x00000080u	// steady focus // RWA: u suffix
+#define QMF_PULSEIFFOCUS		0x00000100u	// pulse if focus // RWA: u suffix
+#define QMF_HASMOUSEFOCUS		0x00000200u // RWA: u suffix
+#define QMF_NOONOFFTEXT			0x00000400u // RWA: u suffix
+#define QMF_MOUSEONLY			0x00000800u	// only mouse input allowed // RWA: u suffix
+#define QMF_HIDDEN				0x00001000u	// skips drawing // RWA: u suffix
+#define QMF_GRAYED				0x00002000u	// grays and disables // RWA: u suffix
+#define QMF_INACTIVE			0x00004000u	// disables any input // RWA: u suffix
+#define QMF_NODEFAULTINIT		0x00008000u	// skip default initialization // RWA: u suffix
+#define QMF_OWNERDRAW			0x00010000u // RWA: u suffix
+#define QMF_PULSE				0x00020000u // RWA: u suffix
+#define QMF_LOWERCASE			0x00040000u	// edit field is all lower case // RWA: u suffix
+#define QMF_UPPERCASE			0x00080000u	// edit field is all upper case // RWA: u suffix
+#define QMF_SILENT				0x00100000u // RWA: u suffix
 
 // callback notifications
 #define QM_GOTFOCUS				1
@@ -1022,6 +1022,9 @@ typedef qboolean (*callbackMapList)(const char*);
 void UI_MapCallVote( void );
 int GametypeBits( char *string );
 int UI_BuildMapListByType(int* list, int listmax, int gametype, callbackMapList);
+
+// RWA: end-of-match pool map vote (ui_eom_mapvote.c)
+void UI_EomMapVote_f( void );
 
 
 #endif

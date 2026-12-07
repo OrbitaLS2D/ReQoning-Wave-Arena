@@ -451,11 +451,52 @@ void G_MoverTeam( gentity_t *ent ) {
 
 /*
 ================
+G_RebaseLinearApos
+
+RWA: func_rotating uses TR_LINEAR on apos with trTime left at 0, so the
+evaluated angle grows without bound (100 deg/s * 5 hours = 1.8e6 deg,
+float ULP 0.125 deg and rising). AnglesToAxis / AngleVectors do not wrap
+before sin/cos, so that precision is lost in the argument itself. After
+the current move has been applied, fold the current angles into trBase
+in [0,360) and set trTime = level.time. The visual angle is unchanged
+mod 360. cgame movers evaluate currentState.apos at cg.time each frame
+(they do not interpolate apos between snapshots), so a rebase does not
+LerpAngle across a 360 wrap. r.currentAngles is updated so the next
+G_MoverTeam delta is a small step, not "wrapped - huge".
+================
+*/
+#define RWA_APOS_REBASE_MSEC  60000
+
+static void G_RebaseLinearApos( gentity_t *ent ) {
+	vec3_t	angles;
+	int		i;
+
+	if ( ent->s.apos.trType != TR_LINEAR ) {
+		return;
+	}
+	if ( level.time - ent->s.apos.trTime < RWA_APOS_REBASE_MSEC ) {
+		return;
+	}
+
+	BG_EvaluateTrajectory( &ent->s.apos, level.time, angles );
+	for ( i = 0; i < 3; i++ ) {
+		angles[i] = AngleMod( angles[i] );
+	}
+	VectorCopy( angles, ent->s.apos.trBase );
+	ent->s.apos.trTime = level.time;
+	VectorCopy( angles, ent->r.currentAngles );
+	trap_LinkEntity( ent );
+}
+
+/*
+================
 G_RunMover
 
 ================
 */
 void G_RunMover( gentity_t *ent ) {
+	gentity_t	*part;
+
 	// if not a team captain, don't do anything, because
 	// the captain will handle everything
 	if ( ent->flags & FL_TEAMSLAVE ) {
@@ -465,6 +506,14 @@ void G_RunMover( gentity_t *ent ) {
 	// if stationary at one of the positions, don't move anything
 	if ( ent->s.pos.trType != TR_STATIONARY || ent->s.apos.trType != TR_STATIONARY ) {
 		G_MoverTeam( ent );
+	}
+
+	// RWA: rebase long-running TR_LINEAR angular movers after the move so
+	// this frame's push uses the old trajectory, and the next frame's
+	// delta starts from the wrapped currentAngles. Walk the team so a
+	// teamed rotator is not skipped (slaves do not run G_RunMover).
+	for ( part = ent; part; part = part->teamchain ) {
+		G_RebaseLinearApos( part );
 	}
 
 	// check think function
@@ -1584,7 +1633,7 @@ void SP_func_pendulum(gentity_t *ent) {
 		length = 8;
 	}
 
-	freq = 1 / ( M_PI * 2 ) * sqrt( g_gravity.value / ( 3 * length ) );
+	freq = 1 / ( M_PI * 2 ) * sqrt( RWA_GRAVITY / ( 3 * length ) ) /* RWA: was g_gravity */;
 
 	ent->s.pos.trDuration = ( 1000 / freq );
 

@@ -363,6 +363,7 @@ void SV_PrintLocations_f( client_t *client );
 //
 void SV_Heartbeat_f( void );
 client_t *SV_GetPlayerByHandle( void );
+qboolean SV_PoolAutostart( void );	// RWA: dedicated, no +map: bootstrap map, then the game rotation
 
 //
 // sv_snapshot.c

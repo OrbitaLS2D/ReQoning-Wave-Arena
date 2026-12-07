@@ -20,11 +20,9 @@ gclient_t		g_clients[MAX_CLIENTS];
 
 void G_ItemReplaced( gentity_t *ent );
 void G_RegisterWeapon( void );
-void G_SpawnWeapon( gclient_t *client );
 qboolean G_RemoveAmmo( gitem_t *item );
 qboolean G_RemoveItem( gitem_t *item );
 qboolean G_RemovePowerup( gitem_t *item );
-qboolean G_RemoveWeapon( gitem_t *item );
 void G_SetInfiniteAmmo ( gclient_t *client );
 void Hook_Fire( gentity_t *ent );
 
@@ -306,182 +304,6 @@ const char *G_NameForGametype( int gt ) {
 	}
 }
 
-static const char *G_ArenaTokenForGT( int gt ) {
-	switch ( gt ) {
-	case GT_FFA:           return "ffa";
-	case GT_TOURNAMENT:    return "tourney";
-	case GT_SINGLE_PLAYER: return "single";
-	case GT_TEAM:          return "team";
-	case GT_CTF:           return "ctf";
-#ifdef MISSIONPACK
-	case GT_1FCTF:         return "oneflag"; /* RWA-GT: id token, not ctf1 */
-	case GT_OBELISK:       return "overload";
-	case GT_HARVESTER:     return "harvester";
-#endif
-	default:               return "ffa";
-	}
-}
-
-qboolean G_TypeListHas( const char *list, const char *tok ) {
-	char w[32];
-	int i;
-	if ( !list || !tok ) {
-		return qfalse;
-	}
-	while ( *list ) {
-		while ( *list == ' ' || *list == '\t' ) {
-			list++;
-		}
-		i = 0;
-		while ( *list && *list != ' ' && *list != '\t' && i < (int)sizeof(w) - 1 ) {
-			w[i++] = *list++;
-		}
-		w[i] = '\0';
-		if ( w[0] && !Q_stricmp( w, tok ) ) {
-			return qtrue;
-		}
-	}
-	return qfalse;
-}
-
-static qboolean G_ScanArenaBuf( char *buf, const char *map, char *typeOut, int typeSize ) {
-	char *p, *blk, *end, *m, *t, *q1, *q2;
-	int in, n;
-	p = buf;
-	while ( ( blk = strchr( p, '{' ) ) != NULL ) {
-		end = strchr( blk, '}' );
-		if ( !end ) {
-			break;
-		}
-		*end = '\0';
-		m = strstr( blk, "map" );
-		in = 0;
-		if ( m ) {
-			q1 = strchr( m, '"' );
-			if ( q1 ) {
-				q2 = strchr( q1 + 1, '"' );
-				if ( q2 ) {
-					*q2 = '\0';
-					if ( !Q_stricmp( q1 + 1, map ) ) {
-						in = 1;
-					}
-					*q2 = '"';
-				}
-			}
-		}
-		if ( in ) {
-			typeOut[0] = '\0';
-			t = strstr( blk, "type" );
-			if ( t ) {
-				q1 = strchr( t, '"' );
-				if ( q1 ) {
-					q2 = strchr( q1 + 1, '"' );
-					if ( q2 ) {
-						n = q2 - ( q1 + 1 );
-						if ( n >= typeSize ) {
-							n = typeSize - 1;
-						}
-						Q_strncpyz( typeOut, q1 + 1, n + 1 );
-					}
-				}
-			}
-			*end = '}';
-			return qtrue;
-		}
-		*end = '}';
-		p = end + 1;
-	}
-	return qfalse;
-}
-
-/* RWA-GT: 1fctf needs team_CTF_neutralflag. q3ctf* do not have it.
-   id TA maps have it; their arenas often only say "ctf". */
-static qboolean G_MapSupports1FCTF( const char *map, const char *type ) {
-	if ( G_TypeListHas( type, "oneflag" ) ) {
-		return qtrue;
-	}
-	if ( !Q_stricmpn( map, "mpteam", 6 ) ) {
-		return qtrue;
-	}
-	if ( !Q_stricmpn( map, "mpterra", 7 ) ) {
-		return qtrue;
-	}
-	if ( !Q_stricmpn( map, "mpq3ctf", 7 ) ) {
-		return qtrue;
-	}
-	return qfalse;
-}
-
-qboolean G_ArenaAllowsGametype( const char *map, int gt ) { /* RWA-GT: no arena = allow */
-	static char buf[65536]; /* RWA-GT: QVM 32k local limit */
-	static char list[4096];
-	char type[128];
-	char fname[MAX_QPATH];
-	fileHandle_t f;
-	int len, nfiles, i;
-	char *p;
-
-	if ( !map || !map[0] ) {
-		return qtrue;
-	}
-	type[0] = '\0';
-
-	len = trap_FS_FOpenFile( "scripts/arenas.txt", &f, FS_READ );
-	if ( len > 0 && f ) {
-		if ( len >= (int)sizeof( buf ) ) {
-			len = (int)sizeof( buf ) - 1;
-		}
-		trap_FS_Read( buf, len, f );
-		trap_FS_FCloseFile( f );
-		buf[len] = '\0';
-		if ( G_ScanArenaBuf( buf, map, type, sizeof( type ) ) ) {
-			goto have;
-		}
-	}
-
-	nfiles = trap_FS_GetFileList( "scripts", ".arena", list, sizeof( list ) );
-	p = list;
-	for ( i = 0; i < nfiles && *p; i++ ) {
-		Com_sprintf( fname, sizeof( fname ), "scripts/%s", p );
-		p += strlen( p ) + 1;
-		len = trap_FS_FOpenFile( fname, &f, FS_READ );
-		if ( len <= 0 || !f ) {
-			continue;
-		}
-		if ( len >= (int)sizeof( buf ) ) {
-			len = (int)sizeof( buf ) - 1;
-		}
-		trap_FS_Read( buf, len, f );
-		trap_FS_FCloseFile( f );
-		buf[len] = '\0';
-		if ( G_ScanArenaBuf( buf, map, type, sizeof( type ) ) ) {
-			goto have;
-		}
-	}
-	return qtrue; /* no arena → allow */
-
-have:
-	/* RWA-GT: ffa/duel/sp/tdm on any map; objective modes need arena type */
-	if ( gt == GT_FFA || gt == GT_TOURNAMENT || gt == GT_SINGLE_PLAYER || gt == GT_TEAM ) {
-		return qtrue;
-	}
-	if ( !Q_stricmp( map, "test_bigbox" ) ) {
-		return qfalse; /* RWA-GT: debug map, ffa-family only */
-	}
-	if ( !type[0] ) {
-		return qfalse; /* RWA-GT: no type = not objective */
-	}
-	if ( G_TypeListHas( type, G_ArenaTokenForGT( gt ) ) ) {
-		return qtrue;
-	}
-	/* RWA-GT: 1fctf is a ctf layout; arenas often only say ctf */
-	if ( gt == GT_1FCTF ) {
-		return G_MapSupports1FCTF( map, type ); /* RWA-GT */
-	}
-	return qfalse;
-}
-
-
 void G_NormalizeGametype( void ) { /* RWA-GT */
 	int gt;
 	char num[16];
@@ -491,12 +313,157 @@ void G_NormalizeGametype( void ) { /* RWA-GT */
 		gt = GT_FFA;
 	}
 	Com_sprintf( num, sizeof( num ), "%d", gt );
+	/* RWA: already a matching number — do not Cvar_Set, or a pending
+	   CVAR_LATCH from a passed g_gametype vote would be overwritten. */
 	if ( g_gametype.integer == gt && !Q_stricmp( g_gametype.string, num ) ) {
 		return;
 	}
 	trap_Cvar_Set( "g_gametype", num );
 	trap_Cvar_Update( &g_gametype );
 	G_Printf( "gametype: %s (%d)\n", G_NameForGametype( gt ), gt );
+}
+
+/* RWA: name of the mode running on this map ("" = none, e.g. Overload) */
+static char g_modeCurrent[32];
+
+const char *G_CurrentModeName( void ) { // RWA
+	return g_modeCurrent;
+}
+
+/*
+=================
+G_Mode
+
+RWA: the rules of the running mode. Never NULL: gametypes without a mode
+(Overload, Harvester) get bg_modeStock. Every per-mode rule (damage, spawn
+loadout, pickups, instagib) is read from here, not from a cvar.
+=================
+*/
+const bg_mode_t *G_Mode( void ) {
+	return BG_RulesForMode( g_modeCurrent, g_gametype.integer );
+}
+
+/*
+=================
+G_ModeList
+
+RWA: space separated mode names. votableOnly = available and in
+server_availmodes; otherwise every available mode.
+=================
+*/
+void G_ModeList( char *buf, int bufSize, qboolean votableOnly ) {
+	int i;
+
+	buf[0] = '\0';
+	for ( i = 0; i < bg_numModes; i++ ) {
+		if ( !bg_modeTable[i].available ) {
+			continue;
+		}
+		if ( votableOnly && !BG_ModeListHas( g_serverAvailModes.string, bg_modeTable[i].name ) ) {
+			continue;
+		}
+		if ( buf[0] ) {
+			Q_strcat( buf, bufSize, " " );
+		}
+		Q_strcat( buf, bufSize, bg_modeTable[i].name );
+	}
+}
+
+/*
+=================
+G_ApplyModePresets
+
+RWA: set the mode's preset cvars. Called from G_InitMode only, before the
+level starts, so nothing changes in the middle of a match.
+=================
+*/
+static void G_ApplyModePresets( const bg_mode_t *m ) {
+	// RWA: only the match limits are cvars; every other rule of the mode is
+	// read straight from the mode table (G_Mode()).
+	trap_Cvar_Set( "timelimit", va( "%i", m->timelimit ) );
+	trap_Cvar_Set( "fraglimit", va( "%i", m->fraglimit ) );
+	trap_Cvar_Set( "capturelimit", va( "%i", m->capturelimit ) );
+	G_Printf( "mode %s: timelimit %i, fraglimit %i, capturelimit %i\n",
+		m->name, m->timelimit, m->fraglimit, m->capturelimit );
+}
+
+/*
+=================
+G_InitMode
+
+RWA: work out the running mode on every map load / map_restart.
+A pending mode (mode <name>, callvote mode, map <name> <mode>) applies its
+presets here if g_gametype matches. Otherwise the previous mode stays if it
+still fits g_gametype, else the gametype's default mode is used (no presets).
+=================
+*/
+void G_InitMode( void ) {
+	const bg_mode_t *m;
+	char pending[MAX_CVAR_VALUE_STRING];
+
+	m = NULL;
+	Q_strncpyz( pending, g_modePending.string, sizeof( pending ) );
+	if ( pending[0] ) {
+		m = BG_ModeForName( pending );
+		if ( !m || !m->available ) {
+			G_Printf( "mode \"%s\" is not available, ignored\n", pending );
+			trap_Cvar_Set( "g_modePending", "" );
+			m = NULL;
+		} else if ( m->gametype != g_gametype.integer ) {
+			// RWA: leave g_modePending. After arenas and pools load,
+			// G_FinishPendingMode latches g_gametype and restarts if the
+			// map fits (the engine no longer resolves mode names).
+			m = NULL;
+		} else {
+			trap_Cvar_Set( "g_modePending", "" );
+			G_ApplyModePresets( m );
+		}
+	}
+
+	if ( !m ) {
+		m = BG_ModeForName( g_mode.string );
+		if ( !m || !m->available || m->gametype != g_gametype.integer ) {
+			m = BG_DefaultModeForGametype( g_gametype.integer );
+		}
+	}
+
+	Q_strncpyz( g_modeCurrent, m ? m->name : "", sizeof( g_modeCurrent ) );
+	trap_Cvar_Set( "g_mode", g_modeCurrent );
+	// RWA: g_friendlyFire is read-only, it just reports the mode's team damage rule
+	trap_Cvar_Set( "g_friendlyFire", G_Mode()->teamDamage ? "1" : "0" );
+	G_Printf( "mode: %s\n", m ? m->title : "none" );
+}
+
+// RWA: called at the end of G_InitGame, after arenas and pools are loaded.
+// If g_modePending still needs a different g_gametype (a first-load
+// "map <name> <mode>" the engine only stored in the cvar), latch and
+// map_restart when the map fits; otherwise drop the pending mode.
+static void G_FinishPendingMode( void ) {
+	const bg_mode_t *m;
+	char pending[MAX_CVAR_VALUE_STRING];
+
+	Q_strncpyz( pending, g_modePending.string, sizeof( pending ) );
+	if ( !pending[0] ) {
+		return;
+	}
+	m = BG_ModeForName( pending );
+	if ( !m || !m->available ) {
+		trap_Cvar_Set( "g_modePending", "" );
+		return;
+	}
+	if ( m->gametype == g_gametype.integer ) {
+		return;
+	}
+	if ( !G_MapFitsMode( g_mapname.string, m ) ) {
+		G_Printf( "Map %s does not fit mode %s; ignored\n", g_mapname.string, m->name );
+		trap_Cvar_Set( "g_modePending", "" );
+		return;
+	}
+	trap_Cvar_Set( "g_gametype", va( "%i", m->gametype ) );
+	// RWA: current-map restart — only freeze once the command is queued (H1 / L1)
+	G_QueueMapCommand( "map_restart 0\n", g_mapname.string,
+		RWA_MAPCMD_SETPENDING | RWA_MAPCMD_LATCHGT );
+	G_Printf( "mode %s: g_gametype %i, restarting\n", m->name, m->gametype );
 }
 
 void G_RegisterCvars( void ) {
@@ -522,6 +489,64 @@ void G_RegisterCvars( void ) {
 	// check some things
 	G_NormalizeGametype();
 
+	// RWA: mode presets go in before anything reads the limits
+	G_InitMode();
+
+	// RWA: retired settings (step 2 and its follow-up). Rules are hard-coded
+	// per mode now. dmflags and g_noSelfDamage stay registered (the engine
+	// lists dmflags anyway). The other old rule cvars are no longer registered at
+	// all, so a stale config line can't do anything; this only tells the
+	// admin once per map load that the line is ignored.
+	if ( g_dmflags.integer ) {
+		G_Printf( S_COLOR_YELLOW "dmflags %i is ignored in RWA. Rules are set by the mode.\n", g_dmflags.integer );
+	}
+	if ( g_noSelfDamage.integer ) {
+		G_Printf( S_COLOR_YELLOW "g_noSelfDamage is ignored in RWA. Rules are set by the mode.\n" );
+	}
+	{
+		static const char *retired[] = {
+			"g_fallingDamage", "g_selfDamage", "g_teamDamage", "g_fixedFov", "g_footsteps",
+			"g_startWeapons", "g_noPickups", "g_startHealth", "g_startArmor", "g_instagib",
+			"g_startAmmoMG", "g_startAmmoSG", "g_startAmmoGL", "g_startAmmoRL",
+			"g_startAmmoLG", "g_startAmmoRG", "g_startAmmoPG", "g_startAmmoBFG",
+			"g_startAmmoNG", "g_startAmmoPL", "g_startAmmoCG",
+			"wpflags", "g_wpflags", "removeweapon", "g_removeweapon",
+			"g_startingWeapon", "startingWeapon",
+			// RWA: removed in the cvar lockdown (values are g_tuning.h constants or mode rules now)
+			"g_speed", "g_gravity", "g_knockback", "g_quadfactor",
+			"g_weaponrespawn", "g_weaponTeamRespawn", "g_ammoRespawn", "g_ammoTeamRespawn",
+			"g_armorRespawn", "g_armorTeamRespawn", "g_healthRespawn", "g_healthTeamRespawn",
+			"g_megahealthRespawn", "g_megahealthTeamRespawn", "g_powerupRespawn", "g_powerupTeamRespawn",
+			"g_holdableRespawn", "g_holdableTeamRespawn",
+			"g_grapple", "g_grappleDelayTime", "g_grappleHoldTime", "g_grappleSpeed", "g_grapplePull", "g_grappleDamage",
+			"g_railJump", "g_railJumpDamage", "g_1FRespawn", "g_loadCustomEnts",
+			"g_enableDust", "g_enableBreath", "g_obeliskHealth", "g_obeliskRegenPeriod",
+			"g_obeliskRegenAmount", "g_obeliskRespawnDelay", "g_cubeTimeout", "g_proxMineTimeout",
+			"removeammo", "removeitem", "removepowerup",
+			"g_damageG", "g_damageMG", "g_damageTeamMG", "g_damageSG", "g_sgPellets", "g_sgPelletSpread",
+			"g_damageGL", "g_splashDamageGL", "g_splashRadiusGL", "g_damageRL", "g_splashDamageRL",
+			"g_splashRadiusRL", "g_velocityRL", "g_damageLG", "g_damageRG", "g_damagePG",
+			"g_splashDamagePG", "g_splashRadiusPG", "g_damageBFG", "g_splashDamageBFG",
+			"g_splashRadiusBFG", "g_damageNG", "g_damagePL", "g_splashRadiusPL", "g_damageCG",
+			"g_unlagged", "sv_mapPoolDir"
+		};
+		char val[MAX_CVAR_VALUE_STRING];
+		int r;
+
+		for ( r = 0; r < (int)ARRAY_LEN( retired ); r++ ) {
+			trap_Cvar_VariableStringBuffer( retired[r], val, sizeof( val ) );
+			if ( val[0] ) {
+				G_Printf( S_COLOR_YELLOW "%s is ignored in RWA. Rules are set by the mode.\n", retired[r] );
+			}
+		}
+	}
+	for ( i = 0, cv = gameCvarTable ; i < ARRAY_LEN( gameCvarTable ) ; i++, cv++ ) {
+		if ( cv->vmCvar ) {
+			trap_Cvar_Update( cv->vmCvar );
+			cv->modificationCount = cv->vmCvar->modificationCount;
+		}
+	}
+
 	level.warmupModificationCount = g_warmup.modificationCount;
 
 	// force g_doWarmup to 1
@@ -535,131 +560,54 @@ G_RegisterWeapon
 =================
 */
 void G_RegisterWeapon(void) {
-	
-	if ( g_wpflags.integer & 2 ) {
-		// the machinegun might already be registered
-		gitem_t *item;
-		item = BG_FindItemForWeapon( WP_SHOTGUN );
-		if ( !Registered( item ) ) RegisterItem( item );
-	}
-	if ( g_wpflags.integer & 4 )
-		RegisterItem( BG_FindItemForWeapon( WP_GRENADE_LAUNCHER ) );
-	if ( g_wpflags.integer & 8 )
-		RegisterItem( BG_FindItemForWeapon( WP_ROCKET_LAUNCHER ) );
-	if ( g_wpflags.integer & 16 )
-		RegisterItem( BG_FindItemForWeapon( WP_LIGHTNING ) );
-	if ( g_wpflags.integer & 32 )
-		RegisterItem( BG_FindItemForWeapon( WP_RAILGUN ) );
-	if ( g_wpflags.integer & 64 )
-		RegisterItem( BG_FindItemForWeapon( WP_PLASMAGUN ) );
-	if ( g_wpflags.integer & 128 )
-		RegisterItem( BG_FindItemForWeapon( WP_BFG ) );
-#ifdef MISSIONPACK
-	if ( g_wpflags.integer & 256 )
-		RegisterItem( BG_FindItemForWeapon( WP_NAILGUN ) );
-	if ( g_wpflags.integer & 512 )
-		RegisterItem( BG_FindItemForWeapon( WP_PROX_LAUNCHER ) );
-	if ( g_wpflags.integer & 1024 )
-		RegisterItem( BG_FindItemForWeapon( WP_CHAINGUN ) );
-#endif
-	if ( g_grapple.integer > 0 )
+	if ( G_Mode()->grapple )	// RWA: mode rule (was g_grapple)
 		RegisterItem( BG_FindItemForWeapon( WP_GRAPPLING_HOOK ) );
-}
 
-static int getAmmoValue( const char *ammocvar ) {
-	int ammo = 0;
-	ammo = trap_Cvar_VariableIntegerValue(ammocvar);
-	if (ammo < 0)
-		return 0;
-	if (ammo > 999)
-		return 200;
-	return ammo;
-}
+	// RWA: precache the running mode's spawn weapons (hard-coded in the mode table)
+	{
+		int w, bits;
+		gitem_t *it;
 
-/*
-=================
-G_SpawnWeapon
-=================
-*/
-void G_SpawnWeapon ( gclient_t *client ) {
-	client->ps.ammo[ WP_MACHINEGUN ] = getAmmoValue ( "g_startAmmoMG" );
-
-	if( g_instagib.integer ) {
-		g_wpflags.integer = 32;
-	}
-
-	else {
-		if ( g_removeweapon.integer & 1 && !( g_wpflags.integer & 1 ) ) {
-			client->ps.stats[ STAT_WEAPONS ] &= ~( 1 << WP_MACHINEGUN );
-			client->ps.ammo[ WP_MACHINEGUN ] = 0;
+		bits = G_Mode()->startWeapons | RWA_WPBIT( WP_GAUNTLET );
+		for ( w = WP_GAUNTLET; w < WP_NUM_WEAPONS; w++ ) {
+			if ( bits & RWA_WPBIT( w ) ) {
+				it = BG_FindItemForWeapon( w );
+				if ( it ) {
+					RegisterItem( it );
+				}
+			}
 		}
-		if ( g_wpflags.integer & 2 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_SHOTGUN;
-			client->ps.ammo[ WP_SHOTGUN ] = getAmmoValue ( "g_startAmmoSG" );
-		}
-		if ( g_wpflags.integer & 4 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_GRENADE_LAUNCHER;
-			client->ps.ammo[ WP_GRENADE_LAUNCHER ] = getAmmoValue ( "g_startAmmoGL" );
-		}
-		if ( g_wpflags.integer & 8 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_ROCKET_LAUNCHER;
-			client->ps.ammo[ WP_ROCKET_LAUNCHER ] = getAmmoValue ( "g_startAmmoRL" );
-		}
-		if ( g_wpflags.integer & 16 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_LIGHTNING;
-			client->ps.ammo[ WP_LIGHTNING ] = getAmmoValue ( "g_startAmmoLG" );
-		}
-		if ( g_wpflags.integer & 32 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_RAILGUN;
-			client->ps.ammo[ WP_RAILGUN ] = getAmmoValue ( "g_startAmmoRG" );
-		}
-		if ( g_wpflags.integer & 64 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_PLASMAGUN;
-			client->ps.ammo[ WP_PLASMAGUN ] = getAmmoValue ( "g_startAmmoPG" );
-		}
-		if ( g_wpflags.integer & 128 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_BFG;
-			client->ps.ammo[ WP_BFG ] = getAmmoValue ( "g_startAmmoBFG" );
-		}
-#ifdef MISSIONPACK
-		if ( g_wpflags.integer & 256 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_NAILGUN;
-			client->ps.ammo[ WP_NAILGUN ] = getAmmoValue ( "g_startAmmoNG" );
-		}
-		if ( g_wpflags.integer & 512 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_PROX_LAUNCHER;
-			client->ps.ammo[ WP_PROX_LAUNCHER ] = getAmmoValue ( "g_startAmmoPL" );
-		}
-		if ( g_wpflags.integer & 1024 ) {
-			client->ps.stats[ STAT_WEAPONS ] |= 1 << WP_CHAINGUN;
-			client->ps.ammo[ WP_CHAINGUN ] = getAmmoValue ( "g_startAmmoCG" );
-		}
-#endif
 	}
 }
 
 /*
 =================
-G_RemoveWeapon
+G_GiveStartWeapons
+
+RWA: spawn weapons and ammo of the running mode, straight from the mode
+table. The gauntlet is always given, whatever the mode lists. Instagib
+modes list rail + gauntlet in their table row.
 =================
 */
-qboolean G_RemoveWeapon ( gitem_t *item ) {
-	if ( ( ( g_removeweapon.integer & 1 ) && ( !Q_stricmp( item->classname, "weapon_machinegun" ) ) )
-		|| ( ( g_removeweapon.integer & 2 ) && ( !Q_stricmp( item->classname, "weapon_shotgun" ) ) )
-		|| ( ( g_removeweapon.integer & 4 ) && ( !Q_stricmp( item->classname, "weapon_grenadelauncher" ) ) )
-		|| ( ( g_removeweapon.integer & 8 ) && ( !Q_stricmp( item->classname, "weapon_rocketlauncher" ) ) )
-		|| ( ( g_removeweapon.integer & 16 ) && ( !Q_stricmp( item->classname, "weapon_lightning" ) ) )
-		|| ( ( g_removeweapon.integer & 32 ) && ( !Q_stricmp( item->classname, "weapon_railgun" ) ) )
-		|| ( ( g_removeweapon.integer & 64 ) && ( !Q_stricmp( item->classname, "weapon_plasmagun" ) ) )
-		|| ( ( g_removeweapon.integer & 128 ) && ( !Q_stricmp( item->classname, "weapon_bfg" ) ) ) )
-			return qtrue;
-#ifdef MISSIONPACK
-	if ( ( ( g_removeweapon.integer & 256 ) && ( !Q_stricmp( item->classname, "weapon_nailgun" ) ) )
-		|| ( ( g_removeweapon.integer & 512 ) && ( !Q_stricmp( item->classname, "weapon_prox_launcher" ) ) )
-		|| ( ( g_removeweapon.integer & 1024 ) && ( !Q_stricmp( item->classname, "weapon_chaingun" ) ) ) )
-			return qtrue;
-#endif
-	return qfalse;
+void G_GiveStartWeapons( gclient_t *client ) {
+	const bg_mode_t *m;
+	int w, bits, ammo;
+
+	m = G_Mode();
+	bits = m->startWeapons | RWA_WPBIT( WP_GAUNTLET );
+	client->ps.stats[STAT_WEAPONS] = 0;
+	for ( w = WP_GAUNTLET; w < WP_NUM_WEAPONS; w++ ) {
+		if ( !( bits & RWA_WPBIT( w ) ) ) {
+			continue;
+		}
+		client->ps.stats[STAT_WEAPONS] |= 1 << w;
+		ammo = BG_ModeStartAmmo( m, w );
+		if ( ammo < 0 ) {
+			client->ps.ammo[w] = -1;	// gauntlet, grapple
+		} else {
+			client->ps.ammo[w] = ammo;
+		}
+	}
 }
 
 /*
@@ -668,19 +616,20 @@ G_RemoveAmmo
 =================
 */
 qboolean G_RemoveAmmo ( gitem_t *item ) {
-	if ( ( ( g_removeammo.integer & 1 ) && ( !Q_stricmp( item->classname, "ammo_bullets" ) ) )
-		|| ( ( g_removeammo.integer & 2 ) && ( !Q_stricmp( item->classname, "ammo_shells" ) ) )
-		|| ( ( g_removeammo.integer & 4 ) && ( !Q_stricmp( item->classname, "ammo_grenades" ) ) )
-		|| ( ( g_removeammo.integer & 8 ) && ( !Q_stricmp( item->classname, "ammo_rockets" ) ) )
-		|| ( ( g_removeammo.integer & 16 ) && ( !Q_stricmp( item->classname, "ammo_lightning" ) ) )
-		|| ( ( g_removeammo.integer & 32 ) && ( !Q_stricmp( item->classname, "ammo_slugs" ) ) )
-		|| ( ( g_removeammo.integer & 64 ) && ( !Q_stricmp( item->classname, "ammo_cells" ) ) )
-		|| ( ( g_removeammo.integer & 128 ) && ( !Q_stricmp( item->classname, "ammo_bfg" ) ) ) )
+	// RWA: bitmask is the RWA_REMOVE_AMMO constant in g_tuning.h (was a cvar)
+	if ( ( ( RWA_REMOVE_AMMO & 1 ) && ( !Q_stricmp( item->classname, "ammo_bullets" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 2 ) && ( !Q_stricmp( item->classname, "ammo_shells" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 4 ) && ( !Q_stricmp( item->classname, "ammo_grenades" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 8 ) && ( !Q_stricmp( item->classname, "ammo_rockets" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 16 ) && ( !Q_stricmp( item->classname, "ammo_lightning" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 32 ) && ( !Q_stricmp( item->classname, "ammo_slugs" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 64 ) && ( !Q_stricmp( item->classname, "ammo_cells" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 128 ) && ( !Q_stricmp( item->classname, "ammo_bfg" ) ) ) )
 			return qtrue;
 #ifdef MISSIONPACK
-	if ( ( ( g_removeammo.integer & 256 ) && ( !Q_stricmp( item->classname, "ammo_nails" ) ) )
-		|| ( ( g_removeammo.integer & 512 ) && ( !Q_stricmp( item->classname, "ammo_mines" ) ) )
-		|| ( ( g_removeammo.integer & 1024 ) && ( !Q_stricmp( item->classname, "ammo_belt" ) ) ) )
+	if ( ( ( RWA_REMOVE_AMMO & 256 ) && ( !Q_stricmp( item->classname, "ammo_nails" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 512 ) && ( !Q_stricmp( item->classname, "ammo_mines" ) ) )
+		|| ( ( RWA_REMOVE_AMMO & 1024 ) && ( !Q_stricmp( item->classname, "ammo_belt" ) ) ) )
 			return qtrue;
 #endif
 	return qfalse;
@@ -692,20 +641,21 @@ G_RemoveItem
 =================
 */
 qboolean G_RemoveItem ( gitem_t *item ) {
-	if ( ( ( g_removeitem.integer & 1 ) && ( !Q_stricmp( item->classname, "item_armor_shard" ) ) )
-		|| ( ( g_removeitem.integer & 2 ) && ( !Q_stricmp( item->classname, "item_armor_combat" ) ) )
-		|| ( ( g_removeitem.integer & 4 ) && ( !Q_stricmp( item->classname, "item_armor_body" ) ) )
-		|| ( ( g_removeitem.integer & 8 ) && ( !Q_stricmp( item->classname, "item_health_small" ) ) )
-		|| ( ( g_removeitem.integer & 16 ) && ( !Q_stricmp( item->classname, "item_health" ) ) )
-		|| ( ( g_removeitem.integer & 32 ) && ( !Q_stricmp( item->classname, "item_health_large" ) ) )
-		|| ( ( g_removeitem.integer & 64 ) && ( !Q_stricmp( item->classname, "item_health_mega" ) ) )
-		|| ( ( g_removeitem.integer & 128 ) && ( !Q_stricmp( item->classname, "holdable_teleporter" ) ) )
-		|| ( ( g_removeitem.integer & 256 ) && ( !Q_stricmp( item->classname, "holdable_medkit" ) ) ) )
+	// RWA: bitmask is the RWA_REMOVE_ITEM constant in g_tuning.h (was a cvar)
+	if ( ( ( RWA_REMOVE_ITEM & 1 ) && ( !Q_stricmp( item->classname, "item_armor_shard" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 2 ) && ( !Q_stricmp( item->classname, "item_armor_combat" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 4 ) && ( !Q_stricmp( item->classname, "item_armor_body" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 8 ) && ( !Q_stricmp( item->classname, "item_health_small" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 16 ) && ( !Q_stricmp( item->classname, "item_health" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 32 ) && ( !Q_stricmp( item->classname, "item_health_large" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 64 ) && ( !Q_stricmp( item->classname, "item_health_mega" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 128 ) && ( !Q_stricmp( item->classname, "holdable_teleporter" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 256 ) && ( !Q_stricmp( item->classname, "holdable_medkit" ) ) ) )
 			return qtrue;
 #ifdef MISSIONPACK
-	if ( ( ( g_removeitem.integer & 512 ) && ( !Q_stricmp( item->classname, "holdable_kamikaze" ) ) )
-		|| ( ( g_removeitem.integer & 1024 ) && ( !Q_stricmp( item->classname, "holdable_portal" ) ) )
-		|| ( ( g_removeitem.integer & 2048 ) && ( !Q_stricmp( item->classname, "holdable_invulnerability" ) ) ) )
+	if ( ( ( RWA_REMOVE_ITEM & 512 ) && ( !Q_stricmp( item->classname, "holdable_kamikaze" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 1024 ) && ( !Q_stricmp( item->classname, "holdable_portal" ) ) )
+		|| ( ( RWA_REMOVE_ITEM & 2048 ) && ( !Q_stricmp( item->classname, "holdable_invulnerability" ) ) ) )
 			return qtrue;
 #endif
 	return qfalse;
@@ -717,18 +667,19 @@ G_RemovePowerup
 =================
 */
 qboolean G_RemovePowerup ( gitem_t *item ) {
-	if ( ( ( g_removepowerup.integer & 1 ) && ( !Q_stricmp( item->classname, "item_quad" ) ) )
-		|| ( ( g_removepowerup.integer & 2 ) && ( !Q_stricmp( item->classname, "item_enviro" ) ) )
-		|| ( ( g_removepowerup.integer & 4 ) && ( !Q_stricmp( item->classname, "item_haste" ) ) )
-		|| ( ( g_removepowerup.integer & 8 ) && ( !Q_stricmp( item->classname, "item_invis" ) ) )
-		|| ( ( g_removepowerup.integer & 16 ) && ( !Q_stricmp( item->classname, "item_regen" ) ) )
-		|| ( ( g_removepowerup.integer & 32 ) && ( !Q_stricmp( item->classname, "item_flight" ) ) ) )
+	// RWA: bitmask is the RWA_REMOVE_POWERUP constant in g_tuning.h (was a cvar)
+	if ( ( ( RWA_REMOVE_POWERUP & 1 ) && ( !Q_stricmp( item->classname, "item_quad" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 2 ) && ( !Q_stricmp( item->classname, "item_enviro" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 4 ) && ( !Q_stricmp( item->classname, "item_haste" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 8 ) && ( !Q_stricmp( item->classname, "item_invis" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 16 ) && ( !Q_stricmp( item->classname, "item_regen" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 32 ) && ( !Q_stricmp( item->classname, "item_flight" ) ) ) )
 			return qtrue;
 #ifdef MISSIONPACK
-	if ( ( ( g_removepowerup.integer & 64 ) && ( !Q_stricmp( item->classname, "item_scout" ) ) )
-		|| ( ( g_removepowerup.integer & 128 ) && ( !Q_stricmp( item->classname, "item_guard" ) ) )
-		|| ( ( g_removepowerup.integer & 256 ) && ( !Q_stricmp( item->classname, "item_doubler" ) ) )
-		|| ( ( g_removepowerup.integer & 512 ) && ( !Q_stricmp( item->classname, "item_ammoregen" ) ) ) )
+	if ( ( ( RWA_REMOVE_POWERUP & 64 ) && ( !Q_stricmp( item->classname, "item_scout" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 128 ) && ( !Q_stricmp( item->classname, "item_guard" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 256 ) && ( !Q_stricmp( item->classname, "item_doubler" ) ) )
+		|| ( ( RWA_REMOVE_POWERUP & 512 ) && ( !Q_stricmp( item->classname, "item_ammoregen" ) ) ) )
 			return qtrue;
 #endif
 	return qfalse;
@@ -748,6 +699,29 @@ void G_SetInfiniteAmmo ( gclient_t *client ) {
 
 /*
 =================
+G_UpdateRwaConfigstrings
+
+RWA: push server_availmodes and the former serverinfo effect/timing
+keys into their own configstrings (not CS_SERVERINFO).
+=================
+*/
+void G_UpdateRwaConfigstrings( void ) {
+	char fx[MAX_INFO_STRING];
+
+	trap_SetConfigstring( CS_AVAILMODES, g_serverAvailModes.string );
+
+	fx[0] = 0;
+	// RWA: dust/breath come from worldspawn keys; the rest are g_tuning.h constants (no cvars)
+	Info_SetValueForKey( fx, "dust", va( "%i", level.rwaDust ) );
+	Info_SetValueForKey( fx, "breath", va( "%i", level.rwaBreath ) );
+	Info_SetValueForKey( fx, "grappleDelay", va( "%i", RWA_GRAPPLE_DELAY_MS ) );
+	Info_SetValueForKey( fx, "grapplePull", va( "%i", RWA_GRAPPLE_PULL ) );
+	Info_SetValueForKey( fx, "obeliskRespawnDelay", va( "%i", RWA_OBELISK_RESPAWN_DELAY ) );
+	trap_SetConfigstring( CS_GAMEFX, fx );
+}
+
+/*
+=================
 G_UpdateCvars
 =================
 */
@@ -755,6 +729,7 @@ static void G_UpdateCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
 	qboolean remapped = qfalse;
+	qboolean rwaCs = qfalse;
 
 	for ( i = 0, cv = gameCvarTable ; i < ARRAY_LEN( gameCvarTable ) ; i++, cv++ ) {
 		if ( cv->vmCvar ) {
@@ -763,6 +738,15 @@ static void G_UpdateCvars( void ) {
 			if ( cv->modificationCount != cv->vmCvar->modificationCount ) {
 				if ( cv->vmCvar == &g_gametype ) {
 					G_NormalizeGametype();
+				}
+				if ( cv->vmCvar == &g_serverAvailModes ) {	// RWA: the CS_GAMEFX values are constants now
+					rwaCs = qtrue;	// RWA: refresh CS after every cvar in this pass is updated
+				}
+				// RWA: g_mode is owned by the game; undo hand edits
+				if ( cv->vmCvar == &g_mode && Q_stricmp( g_mode.string, g_modeCurrent ) ) {
+					G_Printf( "g_mode is set by the game. Use: mode <name>\n" );
+					trap_Cvar_Set( "g_mode", g_modeCurrent );
+					trap_Cvar_Update( &g_mode );
 				}
 				cv->modificationCount = cv->vmCvar->modificationCount;
 
@@ -780,6 +764,9 @@ static void G_UpdateCvars( void ) {
 
 	if (remapped) {
 		G_RemapTeamShaders();
+	}
+	if ( rwaCs ) {
+		G_UpdateRwaConfigstrings();
 	}
 }
 
@@ -874,7 +861,7 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	trap_Cvar_VariableStringBuffer( "//trap_GetValue", value, sizeof( value ) );
 	if ( value[0] ) {
 #ifdef Q3_VM
-		trap_GetValue = (void*)~atoi( value );
+		trap_GetValue = (qboolean (*)( char *, int, const char * ))~atoi( value ); // RWA: cast straight to the function pointer type (same value, no void* conversion warning)
 #else
 		dll_com_trapGetValue = atoi( value );
 #endif
@@ -889,6 +876,9 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	G_RegisterCvars();
 
+	// RWA: show whether PVS prediction can work (0 = engine lacks SVF_SELF_PORTAL2)
+	G_Printf( "RWA: g_predictPVS %i, engine SVF_SELF_PORTAL2 flag %i\n", g_predictPVS.integer, svf_self_portal2 );
+
 	G_ProcessIPBans();
 
 	G_InitMemory();
@@ -898,6 +888,8 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	level.time = levelTime;
 
 	level.startTime = levelTime;
+
+	G_MappoolSeedRng();	// RWA: vote/pool PRNG (not gameplay rand)
 
 	level.previousTime = levelTime;
 	level.msec = FRAMETIME;
@@ -990,12 +982,25 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// don't forget to reset times
 	trap_SetConfigstring( CS_INTERMISSION, "" );
 
+	// RWA: load sv_mapPoolFile (prints a summary and any skipped lines)
+	G_MappoolReload( qtrue );
+	G_FinishPendingMode();	// RWA: after arenas and pools (needs both)
+	trap_SetConfigstring( CS_MAPVOTE, "" );
+	trap_SetConfigstring( CS_MAPVOTE_TALLY, "" );
+	G_UpdateRwaConfigstrings();	// RWA: after worldspawn may have set dust/breath
+
 	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		// launch rotation system on first map load
-		if ( trap_Cvar_VariableIntegerValue( SV_ROTATION ) == 0 ) {
-			trap_Cvar_Set( SV_ROTATION, "1" );
+		// RWA: a dedicated server started with no map loaded a bootstrap map
+		// (engine sets rwa_autostart only while that map loads): pick the real
+		// first map with the rotation now. A +map / map command wins otherwise;
+		// it counts as a detour and the pool starts at line 1 afterwards.
+		if ( trap_Cvar_VariableIntegerValue( "rwa_autostart" ) ) {
 			level.denyMapRestart = qtrue;
-			ParseMapRotation();
+			if ( !G_RotationAdvance( qtrue ) ) {
+				G_QueueNextmap();
+			}
+		} else if ( trap_Cvar_VariableIntegerValue( SV_ROTATION ) == 0 ) {
+			trap_Cvar_Set( SV_ROTATION, "1" );
 		}
 	}
 }
@@ -1523,6 +1528,9 @@ void BeginIntermission( void ) {
 
 	// send the current scoring to all clients
 	SendScoreboardMessageToAllClients();
+
+	// RWA: end-of-match ballot (g_mapVote): pool map + random fitting maps
+	G_StartMapVote();
 }
 
 
@@ -1543,11 +1551,12 @@ void ExitLevel( void ) {
 
 	// if we are running a tournement map, kick the loser to spectator status,
 	// which will automatically grab the next spectator and restart
-	if ( g_gametype.integer == GT_TOURNAMENT  ) {
+	// RWA: unless a duel map vote (pool 1v1 lines) ran: then change map below
+	if ( g_gametype.integer == GT_TOURNAMENT && !level.mapVoteActive ) {
 		if ( !level.restarted ) {
 			RemoveTournamentLoser();
-			trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
-			level.restarted = qtrue;
+			// RWA: re-issue current map — only freeze once the command is queued (H1 / L1)
+			G_QueueMapCommand( "map_restart 0\n", g_mapname.string, 0 );
 			level.intermissiontime = 0;
 		}
 		return;	
@@ -1576,17 +1585,20 @@ void ExitLevel( void ) {
 			level.clients[i].pers.connected = CON_CONNECTING;
 		}
 	}
+	// RWA: a map change that the engine refuses must reload this map (G_MapCommandWatchdog),
+	// because the clients above are now waiting to reconnect
+	level.rwaExitReload = qtrue;
 
-	if ( !ParseMapRotation() ) {
-		char val[ MAX_CVAR_VALUE_STRING ];
-
-		trap_Cvar_VariableStringBuffer( "nextmap", val, sizeof( val ) );
-
-		if ( !val[0] || !Q_stricmpn( val, "map_restart ", 12 ) )
-			G_LoadMap( NULL );
-		else
-			trap_SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
-	} 
+	// RWA: a finished end-of-match vote always loads the winning ballot map in
+	// its slot's mode (a pool slot may switch the mode). Otherwise the rotation
+	// (g_rotation 0/1) picks; a classic nextmap chain runs only when it did not.
+	if ( level.mapVoteActive && G_MapVoteFinish() ) {
+		return;
+	}
+	if ( !G_RotationAdvance( qfalse ) ) {
+		// RWA: classic vstr nextmap goes through the queue/watchdog (G_QueueNextmap)
+		G_QueueNextmap();
+	}
 }
 
 
@@ -1758,8 +1770,21 @@ void CheckIntermissionExit( void ) {
 	}
 
 	// never exit in less than five seconds
-	if ( level.time < level.intermissiontime + 5000 ) {
-		return;
+	// RWA: keep intermission open at least 15s when a pool map vote is running
+	{
+		int minMs;
+		minMs = 5000;
+		if ( level.mapVoteActive ) {
+			int voteMs;
+			G_MapVotePulse();
+			voteMs = G_MapVoteMinTime();
+			if ( voteMs > minMs ) {
+				minMs = voteMs;
+			}
+		}
+		if ( level.time < level.intermissiontime + minMs ) {
+			return;
+		}
 	}
 
 	// if nobody wants to go, clear timer
@@ -1966,6 +1991,13 @@ static void G_WarmupEnd( void )
 
 		client->ps.persistant[PERS_SCORE] = 0;
 		client->ps.persistant[PERS_CAPTURES] = 0;
+
+		// RWA: the match starts here, so the scoreboard stats start over with
+		// the score (they now outlive team changes, so ClientBegin no longer
+		// clears them, and this restart does not reconnect the clients)
+		client->ps.persistant[PERS_KILLED] = 0;
+		client->accuracy_shots = client->accuracy_hits = 0;
+		memset( &client->rwaStats, 0, sizeof( client->rwaStats ) );
 
 		client->ps.persistant[PERS_ATTACKER] = ENTITYNUM_NONE;
 		client->ps.persistant[PERS_ATTACKEE_ARMOR] = 0;
@@ -2177,11 +2209,6 @@ static void CheckVote( void ) {
 		 if ( level.voteExecuteTime < level.time ) {
 			level.voteExecuteTime = 0;
 			trap_SendConsoleCommand( EXEC_APPEND, va( "%s\n", level.voteString ) );
-			/* RWA-CV: gt-only vote applies now */
-			if ( !Q_strncmp( level.voteString, "g_gametype ", 11 )
-				&& !strstr( level.voteString, "map " ) ) {
-				trap_SendConsoleCommand( EXEC_APPEND, "map_restart\n" );
-			}
 		 }
 		 return;
 	}
@@ -2423,7 +2450,11 @@ static void G_RunFrame( int levelTime ) {
 	
 	// if we are waiting for the level to restart, do nothing
 	if ( level.restarted ) {
-		return;
+		// RWA: ...but not forever: if the engine refused the queued map change, resume (G_QueueMapCommand)
+		G_MapCommandWatchdog( levelTime );
+		if ( level.restarted ) {
+			return;
+		}
 	}
 
 	level.framenum++;

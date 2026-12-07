@@ -42,7 +42,13 @@ Do not flatten this. Names matter.
     |-- play.sh                        Linux launcher
     |-- README.txt
     |-- baserwa/
-    |   `-- rwapak0.pk3                ships with the game
+    |   |-- server.cfg                 dedicated server settings (edit this)
+    |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, docs
+    |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound
+    |   |-- rwapak3-models.pk3         models
+    |   |-- rwapak4-maps.pk3           official maps (placeholder until added)
+    |   |-- rwapak5-ta.pk3             our/free TA-style content (placeholder)
+    |   `-- rwapak6-vm.pk3             QVMs
     |-- idassets/
     |   |-- baseq3/                    YOU copy Q3 paks here
     |   |   |-- pak0.pk3
@@ -111,7 +117,7 @@ Steam is usually:
 
 TA maps then work. The game still runs without the missionpack folder.
 
-Do not copy id vm/ files. This game uses baserwa/rwapak0.pk3.
+Do not copy id vm/ files. This game uses the QVMs in baserwa/rwapak6-vm.pk3.
 OSP, CPMA, and other mods are not loaded.
 
 Linux
@@ -141,17 +147,21 @@ Windows
 
 Same folder names as Linux.
 
-The 64-bit Windows client has SDL and zlib built in. It does not need
+Windows is 64-bit (`x86_64`) only; there is no 32-bit Windows build.
+The Windows client has SDL and zlib built in. It does not need
 SDL264.dll or zlib1.dll next to the exe. The OpenGL and Vulkan renderers
 stay separate DLLs.
 
-RWA 0.3.4a clients and servers speak network protocol 75, the same as
-0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3,
+RWA 1.0.0 beta clients and servers speak network protocol 75, the same as
+0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3,
 ioquake3, and Quake3e will not connect.
 
 Maps
 ----
 Drop extra map pk3s in maps/. Servers can autodownload there too.
+Official maps will ship in baserwa/rwapak4-maps.pk3 when they are added.
+Folder layout, search order, and why maps/ is a separate folder: docs/folders.md
+in the source repository.
 
 Credits
 -------
@@ -160,9 +170,21 @@ Gamecode: missionpackplus
 Menus: id Software q3_ui + UI Enhanced 1.0 - Ian Jefferies, HypoThermia, uie@planetquake.com
       (RWA is not UI Enhanced; unused UIE 1.2 .tga art was removed)
 Original games: id Software — Quake III Arena / Team Arena
-Full list: CREDITS.txt next to the game, and inside baserwa/rwapak0.pk3 as
-docs/CREDITS.txt.
+Full list: CREDITS.txt next to the game, and inside baserwa/rwapak1-scripts.pk3
+as docs/CREDITS.txt.
 
 Settings are saved to baserwa/rwaconfig.cfg (server: rwaconfig_server.cfg).
+
+Dedicated server
+----------------
+Edit baserwa/server.cfg (host name, rates, modes, rotation, votes, bots,
+rcon). The dedicated server runs it after rwaconfig_server.cfg, so its
+values win. Delete it to get the default back: the server writes it again
+on the next start. Map rotation: set g_rotation 1 and list map|mode lines
+(for example q3dm6|ffa) in baserwa/mappool.txt; the default pool is inside
+rwapak1-scripts.pk3. Start with no +map and the rotation picks the first
+map. Every cvar with comments: docs/server.cfg.example.txt in the source
+repository.
+
 Do not copy q3config.cfg from Quake 3 into idassets. Paks only.
-default.cfg in rwapak0.pk3 is the factory file; leave that name alone.
+default.cfg in rwapak1-scripts.pk3 is the factory file; leave that name alone.

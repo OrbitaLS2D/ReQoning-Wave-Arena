@@ -72,6 +72,7 @@ console_t	con;
 cvar_t		*con_conspeed;
 cvar_t		*con_autoclear;
 cvar_t		*con_notifytime;
+cvar_t		*con_hideNotify;	// RWA: cgame sets it while its scoreboard is up
 cvar_t		*con_scale;
 
 int			g_console_field_width;
@@ -395,6 +396,11 @@ void Con_Init( void )
 {
 	con_notifytime = Cvar_Get( "con_notifytime", "3", 0 );
 	Cvar_SetDescription( con_notifytime, "Defines how long messages (from players or the system) are on the screen (in seconds)." );
+	// RWA: the cgame sets this to 1 while its scoreboard is on screen, so the
+	// notify lines (chat, kill messages, votes) do not print over the board's
+	// header. Not saved; the cgame clears it when it loads and unloads.
+	con_hideNotify = Cvar_Get( "con_hideNotify", "0", CVAR_TEMP );
+	Cvar_SetDescription( con_hideNotify, "1 hides the notify lines at the top of the screen (the cgame sets it while the in-match scoreboard is up)." );
 	con_conspeed = Cvar_Get( "scr_conspeed", "3", 0 );
 	Cvar_SetDescription( con_conspeed, "Console opening/closing scroll speed." );
 	con_autoclear = Cvar_Get("con_autoclear", "1", CVAR_ARCHIVE_ND);
@@ -679,6 +685,8 @@ static void Con_DrawNotify( void )
 			continue;
 		time = cls.realtime - time;
 		if ( time >= con_notifytime->value*1000 )
+			continue;
+		if ( con_hideNotify->integer )	// RWA: scoreboard is up
 			continue;
 		text = con.text + (i % con.totallines)*con.linewidth;
 

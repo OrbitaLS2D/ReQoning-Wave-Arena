@@ -558,6 +558,7 @@ ALL SCRIPT DATA *****
 typedef struct scriptdata_s {
 	// general date, used by all pages
 	int gametype;	// stored as GT_*
+	int mode;		// RWA: index into bg_modeTable[], always a mode with this gametype
 
 	// controls the setting up some params in a server script 
 	qboolean multiplayer;
@@ -586,6 +587,8 @@ qboolean StartServer_CanFight(void);
 // ui_startserver_script.c
 void StartServer_InitScriptData(qboolean multi);
 void StartServer_LoadScriptDataFromType(int gametype);
+void StartServer_LoadScriptDataFromMode(int spinIndex);	// RWA: mode picker
+int StartServer_ModeSpinIndex(void);	// RWA: mode picker
 void StartServer_SaveScriptData(void);
 
 typedef char* (*String_Callback)(int index);
@@ -641,6 +644,7 @@ extern const char* idmap_list[];
 extern int gametype_remap[NUM_GAMETYPES];
 extern int gametype_remap2[MAX_GAME_TYPE];
 extern const char *gametype_items[NUM_GAMETYPES + 1];
+extern const char *mode_items[];	// RWA: titles of the pickable modes, 0 terminated
 extern const char* randommaptype_items[MAP_RND_MAX + MAX_MAPTYPES + 1];
 extern char* gametype_cvar_base[NUM_GAMETYPES];
 extern const char* mapfilter_items[MAPFILTER_MAX + MAX_MAPTYPES + 1];

@@ -4,7 +4,7 @@ QA_SRC = \
  q_math q_shared \
  ai_dmnet ai_dmq3 ai_team ai_main ai_chat ai_cmd ai_vcmd \
  g_active g_arenas g_bot g_client g_cmds g_combat g_items g_mem g_misc \
- g_missile g_mover g_rotation g_session g_spawn g_svcmds g_target g_team \
+ g_mappool g_missile g_mover g_rotation g_session g_spawn g_svcmds g_target g_team \
  g_trigger g_unlagged g_utils g_weapon \
 
 CG_SRC = \
@@ -19,7 +19,7 @@ UI_SRC = \
  ui_main $(UIDIR)/ui_syscalls.asm \
  ui_addbots ui_atoms ui_cinematics ui_confirm ui_connect \
  ui_controls2 ui_credits ui_demo2 ui_display ui_dynamicmenu ui_gameinfo \
- ui_ingame ui_ingame_mapvote ui_loadconfig ui_menu ui_mfield ui_network \
+ ui_ingame ui_ingame_mapvote ui_eom_mapvote ui_loadconfig ui_menu ui_mfield ui_network \
  ui_playermodel ui_players ui_playersettings ui_preferences \
  ui_qmenu ui_removebots ui_serverinfo ui_servers2 ui_setup \
  ui_sound ui_sparena ui_specifyserver ui_splevel ui_sppostgame ui_spskill \

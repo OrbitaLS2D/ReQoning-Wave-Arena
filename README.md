@@ -52,16 +52,17 @@ Layout — this is the only supported path:
 
 ```
 ~/RWA/
-  baserwa/                  # this game (qvms + our pk3)
+  baserwa/                  # this game (rwapak1-scripts .. rwapak6-vm)
   idassets/
     baseq3/                 # copy YOUR Quake III pak0.pk3 – pak8.pk3 here
     missionpack/            # copy YOUR Team Arena pak0.pk3 here
-  maps/                     # maps autodownloaded from servers
+  maps/                     # auto-downloaded and user-added map pk3s
 ```
 
 - Id assets go in `idassets/` only. Do not put them in `baserwa/` or a root `baseq3/`.
-- Server maps download into `maps/`.
-- `vm/` inside `idassets` is never loaded.
+- Server maps download into `maps/`. User-added map pk3s go there too.
+- `vm/` files inside `idassets` are overridden by `baserwa/rwapak6-vm.pk3`.
+- Folder layout, search order, and why `maps/` is separate: [`docs/folders.md`](docs/folders.md).
 - **No other mods.** OSP, CPMA, baseq3, missionpack, and anything else as `fs_game` will not load.
 
 Quake III and Team Arena are sold separately. You provide those paks; they are not in this repo.
@@ -76,15 +77,15 @@ Skill is recorded and logged. A balance system is included when teams are filled
 
 ## Status
 
-Pre-alpha. Engine and gamecode compile first; gametypes, queue, and our own maps follow.
+1.0.0 beta. Modes, queue, and our own maps are still filling in; see `TODO.md`.
 
 Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
 
-The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux (and Windows via the Makefile's MinGW path). The dedicated server `reqwa.ded` has no renderer.
+The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux, and for 64-bit Windows (`x86_64`) via the Makefile's MinGW path. 32-bit Windows is not supported. The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **0.3.4a** (not yet tested in a running game). See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **1.0.0 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 0.3.4a clients and servers speak network protocol 75, the same as 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 1.0.0 beta clients and servers speak network protocol 75, the same as 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt).
 
@@ -92,13 +93,13 @@ Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BU
 
 Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e. The GPL text is `engine/COPYING.txt`; id Software's extra notices (zlib, University of California libc replacements, ADPCM) are in `engine/id-readme.txt`.
 
-`CREDITS.txt`, `COPYING.txt`, `id-readme.txt`, and the bundled library licenses (libogg, libvorbis, libjpeg) also ship inside `baserwa/rwapak0.pk3` under `docs/`.
+`CREDITS.txt`, `COPYING.txt`, `id-readme.txt`, and the bundled library licenses (libogg, libvorbis, libjpeg) also ship inside `baserwa/rwapak1-scripts.pk3` under `docs/`.
 
 Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in `assets/menu/` (buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The themed controls in `assets/menu/uie_art/` are part of that original art. Other original assets will be listed here with their licenses when added. Community maps keep whatever license their authors set — we do not claim them.
 
 ## Credits
 
-Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak0.pk3` as `docs/CREDITS.txt`).
+Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak1-scripts.pk3` as `docs/CREDITS.txt`).
 
 - id Software — Quake III Arena / Team Arena *source*
 - Eugene **ec-** — [Quake3e](https://github.com/ec-/Quake3e), based on [ioquake3](https://github.com/ioquake/ioq3). Vulkan renderer based on [Quake-III-Arena-Kenny-Edition](https://github.com/kennyalive/Quake-III-Arena-Kenny-Edition); classic OpenGL renderer based on idq3 / ioquake3 / cnq3 / openarena.

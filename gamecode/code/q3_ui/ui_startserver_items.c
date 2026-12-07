@@ -795,7 +795,7 @@ static void StartServer_ItemPage_Load( void )
 	s_itemcontrols.enabled = s_scriptdata.item.enabled;
 	s_itemcontrols.grouptype = s_scriptdata.item.groupstate;
 
-	s_itemcontrols.gameType.curvalue = gametype_remap2[s_scriptdata.gametype];
+	s_itemcontrols.gameType.curvalue = StartServer_ModeSpinIndex();	// RWA: mode picker
 
 	StartServer_BothItemPage_InitControls();
 }
@@ -1051,7 +1051,7 @@ static void StartServer_ItemPage_Event( void* ptr, int event )
 	case ID_ITEM_GAMETYPE:
 		StartServer_SaveScriptData();
 
-		StartServer_LoadScriptDataFromType(gametype_remap[s_itemcontrols.gameType.curvalue]);
+		StartServer_LoadScriptDataFromMode(s_itemcontrols.gameType.curvalue);	// RWA: mode picker
 
 		StartServer_BothItemPage_InitControls();
 		StartServer_ItemPage_UpdateInterface();
@@ -1346,8 +1346,8 @@ void StartServer_ItemPage_MenuInit(qboolean ingame)
 		s_itemcontrols.gameType.generic.callback	= StartServer_ItemPage_Event;
 		s_itemcontrols.gameType.generic.x			= GAMETYPECOLUMN_X;
 		s_itemcontrols.gameType.generic.y			= y;
-		s_itemcontrols.gameType.generic.name		= "Game Type:";
-		s_itemcontrols.gameType.itemnames			= gametype_items;
+		s_itemcontrols.gameType.generic.name		= "Mode:";	// RWA: mode picker
+		s_itemcontrols.gameType.itemnames			= mode_items;	// RWA: mode picker
 
 		s_itemcontrols.gameTypeIcon.generic.type  = MTYPE_BITMAP;
 		s_itemcontrols.gameTypeIcon.generic.flags = QMF_INACTIVE;

@@ -1,0 +1,169 @@
+// docs/server.cfg.example.txt: every cvar in baserwa/server.cfg with its
+// meaning and current default. The shipped server.cfg has the same lines
+// without these comments. Edit baserwa/server.cfg, not this file.
+// The dedicated server runs server.cfg after rwaconfig_server.cfg (so these
+// win) and writes the default again if the file is missing.
+// Not settable here: sv_master1-3 and com_zoneMegs (use +set on the command
+// line), dedicated, and the game-owned g_mode / g_modePending / g_gametype.
+// Removed cvars (fixed values now) are listed in docs/cvars/server.txt,
+// "Locked tuning".
+
+// ---- Server info ----
+set sv_hostname "noname"
+    // name shown in the server browser. any string. default "noname"
+set sv_maxclients "8"
+    // total slots, including spectators and private slots. 1-64, latched. default 8
+set sv_privateClients "0"
+    // slots reserved for sv_privatePassword. 0-63. default 0
+set sv_privatePassword ""
+    // password for private slots. leave blank. default empty
+set g_password ""
+    // public join password. leave blank for an open server. default empty
+set g_motd ""
+    // message of the day, sent to connecting players. any string. default empty
+set sv_keywords ""
+    // optional serverinfo keywords string. default empty
+set sv_pure "1"
+    // 1 = clients may only use pk3s the server loaded; 0 = allow extras. latched. default 1
+set sv_maxclientsPerIP "3"
+    // max simultaneous connections from one IP. integer >= 1. default 3
+set sv_clientTLD "0"
+    // client country detection. 0 off, non-zero on. default 0
+set sv_reconnectlimit "3"
+    // seconds a dropped client must wait before reconnecting. 0-12. default 3
+set sv_floodProtect "1"
+    // 1 = flood-protect client commands; 0 = off. default 1
+set g_maxGameClients "0"
+    // max active (non-spectator) players; 0 = no extra limit. latched. default 0
+set g_inactivity "0"
+    // seconds of no input before a player is dropped; 0 = disabled. default 0
+set g_filterBan "1"
+    // 1 = honor g_banIPs; 0 = ignore the ban list. default 1
+set g_banIPs ""
+    // space-separated banned IP list. default empty
+set sv_filter "filter.txt"
+    // userinfo filter file (see docs/filter.txt). empty string disables filtering. default "filter.txt"
+
+// ---- Network / rates ----
+set net_ip "0.0.0.0"
+    // IPv4 bind address. "0.0.0.0" = all interfaces. latched. default "0.0.0.0"
+set net_port "27960"
+    // IPv4 listen port. 0-65535, latched. default 27960
+set net_ip6 "::"
+    // IPv6 bind address. "::" = all interfaces. latched. default "::"
+set net_port6 "27960"
+    // IPv6 listen port. 0-65535, latched. default 27960
+set net_enabled "1"
+    // bitmask: 1 = IPv4, 2 = IPv6, 4 = prefer IPv6, 8 = no IPv6 multicast. A dedicated build defaults to 1 (IPv4 only). Client builds default to 3.
+set sv_minRate "0"
+    // minimum client rate; 0 = no minimum. default 0
+set sv_maxRate "0"
+    // maximum client rate; 0 = no maximum. default 0
+set sv_lanForceRate "1"
+    // 1 = force LAN clients to the maximum rate; 0 = honor the client's rate. default 1
+set sv_fps "40"
+    // server snapshot rate, frames per second. 10-125. RWA default 40 (stock Q3 was 30)
+set sv_timeout "200"
+    // seconds without a client message before disconnect. integer >= 4. default 200
+set sv_zombietime "2"
+    // seconds to keep a slot after disconnect. integer >= 1. default 2
+set sv_allowDownload "1"
+    // 1 = allow UDP/pk3 downloads from this server; 0 = off. default 1
+set sv_dlRate "100"
+    // UDP download bandwidth in kbyte/s. 0-500. default 100
+set sv_dlURL ""
+    // optional HTTP/redirect base URL for downloads. default empty
+set com_hunkMegs "256"
+    // hunk memory in MB. default 256 (dedicated minimum 48). server.cfg runs before the hunk is allocated, so it takes effect here
+set sv_master4 ""
+    // extra master server 4. default empty. sv_master1-3 are fixed at startup (set them with +set on the command line, not here)
+set sv_master5 ""
+    // extra master server 5. default empty
+
+// ---- Modes ----
+set server_availmodes "1v1 ffa iffa tdm ctf 1fctf ictf"
+    // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 ffa iffa tdm ctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
+
+// ---- Rotation and map pool ----
+set g_rotation "0"
+    // 0 = random allowed mode and fitting map after each match (an admin-set nextmap chain wins); 1 = play sv_mapPoolFile line by line (empty, missing or unusable pool warns and acts as 0). default 0
+set sv_mapPoolFile "mappool.txt"
+    // map pool file, one map|mode line per map (e.g. q3dm6|ffa). default "mappool.txt" (ships in rwapak1-scripts.pk3; a loose baserwa/mappool.txt overrides it). examples: docs/mappools/
+set nextmap ""
+    // classic console chain run at match end when g_rotation is 0 and the admin set it (e.g. "vstr d1"). default empty; the engine sets "map_restart 0" on each map load, which counts as empty
+
+// ---- Voting ----
+set g_allowVote "1"
+    // 1 = players may callvote; 0 = disabled. default 1
+set g_mapVote "1"
+    // 1 = end-of-match map vote (next pool map + two random fitting maps, or three random fitting maps without a pool; duel: pool 1v1 lines only); 0 = no vote. default 1
+
+// ---- Teams and joining ----
+set g_autoJoin "0"
+    // 0/1, FFA and tourney only. 0 = humans start as spectators; 1 = auto-join. Bots always join. Single player always auto-joins a human. default 0
+set g_teamAutoJoin "0"
+    // 0/1, team modes. 1 = humans join the smaller team; 0 = start as spectators. default 0
+set g_teamForceBalance "1"
+    // 0/1. 1 = block joining a team that is already 2 or more players ahead. default 1
+set g_redteam "Stroggs"
+    // red team name in serverinfo (Team Arena). default "Stroggs"
+set g_blueteam "Pagans"
+    // blue team name in serverinfo (Team Arena). default "Pagans"
+
+// ---- Gameplay / limits ----
+set timelimit "0"
+    // match time limit in minutes; 0 = no time limit. default 0 (a mode preset may change this)
+set fraglimit "20"
+    // frag limit; 0 = none. default 20 (a mode preset may change this)
+set capturelimit "8"
+    // flag-capture limit; 0 = none. default 8 (a mode preset may change this)
+set g_warmup "20"
+    // warmup length in seconds. 0 = instant start, < 0 = wait until everyone is ready, > 0 = timed warmup. default 20
+set g_allowKill "0"
+    // 1 = /kill is allowed; 0 = blocked ("Kill is not allowed on this server."). not a mode rule, not latched, archived. default 0
+set g_forcerespawn "20"
+    // seconds until a dead player is respawned automatically; 0 = never. default 20
+
+// ---- Bots ----
+set bot_enable "1"
+    // 1 = botlib enabled; 0 = no bots. latched when the game module reads it. default 1
+set bot_minplayers "0"
+    // add bots to keep at least this many players in the game or on a team; 0 = do not pad. default 0
+set bot_thinktime "100"
+    // milliseconds between bot thinks. default 100
+set bot_nochat "0"
+    // 1 = disable bot chat; 0 = allow. default 0
+set bot_fastchat "0"
+    // 1 = bots chat more often. default 0
+set bot_rocketjump "1"
+    // 1 = bots may rocket-jump; 0 = off. default 1
+set bot_grapple "0"
+    // 1 = bots may use the hook; 0 = off. default 0 (the hook is off in every mode for now)
+set bot_challenge "0"
+    // 1 = challenging bot behavior; 0 = off. default 0
+set bot_reloadcharacters "0"
+    // 1 = reload bot characters each time; 0 = cache. default 0
+
+// ---- Logging ----
+set g_log "games.log"
+    // game log file name; empty to disable game logging. default "games.log"
+set g_logSync "0"
+    // 1 = flush the game log on every write; 0 = buffered. default 0
+set logfile "0"
+    // engine console log: 0 off, 1 overwrite buffered, 2 overwrite synced, 3 append buffered, 4 append synced. default 0
+
+// ---- Anti-lag (Unlagged is always on) ----
+set g_predictPVS "1"
+    // 1 = also send entities visible from where a moving player will be shortly (fewer sudden spawns; needs the engine SVF_SELF_PORTAL2 extension, which RWA has); 0 = off. archived. default 1
+set g_smoothClients "1"
+    // 1 = extrapolate lagged other players; 0 = off. archived. default 1
+set pmove_fixed "0"
+    // 1 = fixed physics timestep (systeminfo); 0 = off. default 0
+set pmove_msec "8"
+    // fixed-physics step in milliseconds when pmove_fixed is on (systeminfo). default 8
+set g_synchronousClients "0"
+    // 1 = lockstep clients (systeminfo, typically for demos / special setups); 0 = off. default 0
+
+// ---- Admin / rcon ----
+set rconPassword ""
+    // remote console password. leave blank to disable rcon. the real cvar name is rconPassword (capital P). default empty

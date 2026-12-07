@@ -302,7 +302,7 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 
 	if ( client->sess.spectatorState != SPECTATOR_FOLLOW ) {
 		client->ps.pm_type = PM_SPECTATOR;
-		client->ps.speed = g_speed.value * 1.25f; // faster than normal
+		client->ps.speed = RWA_SPEED * 1.25f; // faster than normal // RWA: was g_speed
 
 		// set up for pmove
 		memset( &pm, 0, sizeof( pm ) );
@@ -539,7 +539,7 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 			if ( ent->s.eType != ET_PLAYER ) {
 				break;		// not in the player model
 			}
-			if ( g_dmflags.integer & DF_NO_FALLING ) {
+			if ( !G_Mode()->fallingDamage ) {	// RWA: mode rule (was dmflags DF_NO_FALLING)
 				break;
 			}
 			if ( event == EV_FALL_FAR ) {
@@ -824,10 +824,10 @@ void ClientThink_real( gentity_t *ent ) {
 		client->ps.pm_type = PM_NORMAL;
 	}
 
-	client->ps.gravity = g_gravity.value;
+	client->ps.gravity = RWA_GRAVITY;	// RWA: was g_gravity
 
 	// set speed
-	client->ps.speed = g_speed.value;
+	client->ps.speed = RWA_SPEED;	// RWA: was g_speed
 
 #ifdef MISSIONPACK
 	if( bg_itemlist[client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_SCOUT ) {
@@ -908,7 +908,8 @@ void ClientThink_real( gentity_t *ent ) {
 
 	pm.pmove_fixed = pmove_fixed.integer;
 	pm.pmove_msec = pmove_msec.integer;
-	pm.grapplePull = g_grapplePull.integer;
+	pm.grapplePull = RWA_GRAPPLE_PULL;	// RWA: was g_grapplePull
+	pm.noFootsteps = !G_Mode()->footsteps;	// RWA: mode rule
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
 
@@ -1203,7 +1204,7 @@ void ClientEndFrame( gentity_t *ent ) {
 		}
 	}
 
-	if ( frames > 0 && g_smoothClients.integer ) {
+	if ( frames > 0 && g_smoothClients.integer ) {	// RWA: was RWA_SMOOTH_CLIENTS
 		G_PredictPlayerMove( ent, (float)frames / sv_fps.value );
 		SnapVector( ent->s.pos.trBase );
 	}

@@ -1,6 +1,6 @@
 # ReQoning Wave Arena — run inside distrobox q3dev:
 #   make          # engine + gamecode + pak + install
-#   make menus    # only repack assets + already-built QVMs into rwapak0.pk3 (no compile)
+#   make menus    # repack already-built QVMs into rwapak6-vm.pk3 (no compile)
 
 PREFIX      ?= $(HOME)/RWA
 ARCH        ?= x86_64
@@ -9,64 +9,165 @@ JOBS        ?= $(shell nproc)
 ENGINE      := engine
 ENGINE_OUT  := $(ENGINE)/build/release-linux-$(ARCH)
 QVMDIR      := gamecode/build/linux-qvm
-STAGE       := build/rwapak0
-PK3         := build/rwapak0.pk3
+
+# RWA: game data is split across six paks (OpenArena-style numbers). Later
+# names override earlier ones; rwapak6-vm must sort last so QVMs win.
+# Never name a pak pak0.pk3..pak8.pk3 (FS_CheckIdPaks / no-download rules).
+PK3_SCRIPTS := build/rwapak1-scripts.pk3
+PK3_MEDIA   := build/rwapak2-media.pk3
+PK3_MODELS  := build/rwapak3-models.pk3
+PK3_MAPS    := build/rwapak4-maps.pk3
+PK3_TA      := build/rwapak5-ta.pk3
+PK3_VM      := build/rwapak6-vm.pk3
+PK3S        := $(PK3_SCRIPTS) $(PK3_MEDIA) $(PK3_MODELS) $(PK3_MAPS) $(PK3_TA) $(PK3_VM)
+
+STAGE_SCRIPTS := build/stage-rwapak1-scripts
+STAGE_MEDIA   := build/stage-rwapak2-media
+STAGE_MODELS  := build/stage-rwapak3-models
+STAGE_MAPS    := build/stage-rwapak4-maps
+STAGE_TA      := build/stage-rwapak5-ta
+STAGE_VM      := build/stage-rwapak6-vm
+
+# RWA: packer writes a deflate-9 pk3. Same compression level as the old
+# `zip -r -9` single-pak rule; does not require Info-ZIP.
+PACK_PK3    := python3 pack-pk3.py
 
 BINS := reqwa.x64 reqwa.ded.x64 reqwa_opengl_$(ARCH).so reqwa_vulkan_$(ARCH).so
 
-# credit / license texts packed into rwapak0.pk3 under docs/ (copied from their
-# single source files at pak time, not duplicated in assets/)
+# RWA: sources that go into rwapak1-scripts.pk3 (for `make menus` rebuilds)
+SCRIPTS_SRC := assets/default.cfg INSTALL.txt docs/CREDITS.txt \
+	$(ENGINE)/COPYING.txt $(ENGINE)/id-readme.txt \
+	$(ENGINE)/code/libogg/COPYING $(ENGINE)/code/libvorbis/COPYING \
+	$(ENGINE)/code/libjpeg/README \
+	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) \
+	assets/mappool.txt
+# RWA: assets/mappool.txt above is the default sv_mapPoolFile (pak root)
+
+# RWA: dedicated server config, installed loose to baserwa/ (never packed);
+# the engine embeds the same text as the default it writes when missing
+SERVERCFG   := assets/server.cfg
+SERVERCFG_H := $(ENGINE)/code/qcommon/rwa_servercfg.h
+
+# RWA: credit / license texts packed into rwapak1-scripts.pk3 under docs/
+# (copied from their single source files at pak time, not duplicated in assets/)
+# $1 = stage directory
 define STAGE_DOCS
-	@mkdir -p $(STAGE)/docs/third-party
-	@cp -a docs/CREDITS.txt $(STAGE)/docs/CREDITS.txt
-	@cp -a $(ENGINE)/COPYING.txt $(STAGE)/docs/COPYING.txt
-	@cp -a $(ENGINE)/id-readme.txt $(STAGE)/docs/id-readme.txt
-	@cp -a $(ENGINE)/code/libogg/COPYING $(STAGE)/docs/third-party/libogg-COPYING
-	@cp -a $(ENGINE)/code/libvorbis/COPYING $(STAGE)/docs/third-party/libvorbis-COPYING
-	@cp -a $(ENGINE)/code/libjpeg/README $(STAGE)/docs/third-party/libjpeg-README
+	@mkdir -p $(1)/docs/third-party
+	@cp -a docs/CREDITS.txt $(1)/docs/CREDITS.txt
+	@cp -a $(ENGINE)/COPYING.txt $(1)/docs/COPYING.txt
+	@cp -a $(ENGINE)/id-readme.txt $(1)/docs/id-readme.txt
+	@cp -a $(ENGINE)/code/libogg/COPYING $(1)/docs/third-party/libogg-COPYING
+	@cp -a $(ENGINE)/code/libvorbis/COPYING $(1)/docs/third-party/libvorbis-COPYING
+	@cp -a $(ENGINE)/code/libjpeg/README $(1)/docs/third-party/libjpeg-README
 endef
 
-.PHONY: all engine gamecode pak menus dirs install clean help
+.PHONY: all engine gamecode pak menus dirs install clean help \
+	install-bins install-pak install-docs install-cfg servercfg-header servercfg-check
+# RWA: install-cfg / servercfg-header / servercfg-check added above
 
 all: engine gamecode pak install
 
 help:
 	@echo "make          - build everything and install to $(PREFIX)"
-	@echo "make menus    - repack assets + built QVMs (q3_ui menus live in ui.qvm) into rwapak0.pk3"
-	@echo "make install  - copy bins + rwapak0.pk3 to $(PREFIX)"
+	@echo "make pak      - build all six baserwa paks into build/"
+	@echo "make menus    - repack already-built QVMs into rwapak6-vm.pk3"
+	@echo "                 (also rebuilds rwapak1-scripts.pk3 if default.cfg,"
+	@echo "                 assets/scripts/, mappool.txt, or packed license/readme texts changed)"	# RWA: single pool file
+	@echo "make servercfg-header - regenerate the engine's default server.cfg from assets/server.cfg"	# RWA
+	@echo "make install  - copy bins + the six paks to $(PREFIX)"
 
-engine:
+# RWA: regenerate the embedded default server.cfg first
+engine: $(SERVERCFG_H)
 	$(MAKE) -C $(ENGINE) -j$(JOBS)
+
+# RWA: engine header with the default server.cfg text (committed; regenerated
+# whenever assets/server.cfg changes). servercfg-check only verifies it.
+$(SERVERCFG_H): $(SERVERCFG) gen-servercfg-h.py
+	python3 gen-servercfg-h.py $(SERVERCFG) $(SERVERCFG_H)
+
+servercfg-header:
+	python3 gen-servercfg-h.py $(SERVERCFG) $(SERVERCFG_H)
+
+servercfg-check:
+	python3 gen-servercfg-h.py --check $(SERVERCFG) $(SERVERCFG_H)
 
 gamecode:
 	$(MAKE) -C $(QVMDIR) dirs vm/qagame.qvm vm/cgame.qvm vm/ui.qvm
 
-pak: $(PK3)
+# RWA: always rebuild all six so `make pak` is authoritative
+pak: gamecode
+	@rm -f $(PK3S)
+	$(MAKE) $(PK3S)
 
-$(PK3): gamecode
-	@rm -rf $(STAGE)
-	@mkdir -p $(STAGE)/vm
-	@cp -a assets/. $(STAGE)/
-	$(STAGE_DOCS)
-	@cp -a $(QVMDIR)/vm/*.qvm $(STAGE)/vm/
-	@cp -a $(QVMDIR)/vm/*.jts $(STAGE)/vm/ 2>/dev/null || true
-	@rm -f $(PK3)
-	@cd $(STAGE) && zip -r -9 "$(CURDIR)/$(PK3)" .
-	@echo "created $(PK3)"
+$(PK3_SCRIPTS): $(SCRIPTS_SRC)
+	@rm -rf $(STAGE_SCRIPTS)
+	@mkdir -p $(STAGE_SCRIPTS)
+	@cp -a assets/default.cfg $(STAGE_SCRIPTS)/default.cfg
+	@# RWA: never pack the writable config
+	@rm -f $(STAGE_SCRIPTS)/rwaconfig.cfg $(STAGE_SCRIPTS)/rwaconfig_server.cfg
+	@if [ -d assets/scripts ]; then cp -a assets/scripts $(STAGE_SCRIPTS)/scripts; fi
+	@if [ -d assets/botfiles ]; then cp -a assets/botfiles $(STAGE_SCRIPTS)/botfiles; fi
+	@cp -a assets/mappool.txt $(STAGE_SCRIPTS)/mappool.txt	# RWA: default sv_mapPoolFile
+	@cp -a INSTALL.txt $(STAGE_SCRIPTS)/readme.txt
+	$(call STAGE_DOCS,$(STAGE_SCRIPTS))
+	@$(PACK_PK3) $(STAGE_SCRIPTS) "$(CURDIR)/$(PK3_SCRIPTS)"
+	@echo "created $(PK3_SCRIPTS)"
 
-# repack only — uses QVMs already built (menus are q3_ui code in ui.qvm; no .menu scripts)
+$(PK3_MEDIA):
+	@rm -rf $(STAGE_MEDIA)
+	@mkdir -p $(STAGE_MEDIA)
+	@# RWA: art and sound; font metric .cfg files under gfx/ stay with the art
+	@for d in textures team_icon menu gfx icons ui sound; do \
+		if [ -e assets/$$d ]; then cp -a assets/$$d $(STAGE_MEDIA)/$$d; fi; \
+	done
+	@$(PACK_PK3) $(STAGE_MEDIA) "$(CURDIR)/$(PK3_MEDIA)"
+	@echo "created $(PK3_MEDIA)"
+
+$(PK3_MODELS):
+	@rm -rf $(STAGE_MODELS)
+	@mkdir -p $(STAGE_MODELS)
+	@if [ -d assets/models ]; then cp -a assets/models $(STAGE_MODELS)/models; fi
+	@$(PACK_PK3) $(STAGE_MODELS) "$(CURDIR)/$(PK3_MODELS)"
+	@echo "created $(PK3_MODELS)"
+
+$(PK3_MAPS): docs/rwapak4-maps.txt
+	@rm -rf $(STAGE_MAPS)
+	@mkdir -p $(STAGE_MAPS)/docs
+	@cp -a docs/rwapak4-maps.txt $(STAGE_MAPS)/docs/rwapak4-maps.txt
+	@$(PACK_PK3) $(STAGE_MAPS) "$(CURDIR)/$(PK3_MAPS)"
+	@echo "created $(PK3_MAPS)"
+
+$(PK3_TA): docs/rwapak5-ta.txt
+	@rm -rf $(STAGE_TA)
+	@mkdir -p $(STAGE_TA)/docs
+	@cp -a docs/rwapak5-ta.txt $(STAGE_TA)/docs/rwapak5-ta.txt
+	@$(PACK_PK3) $(STAGE_TA) "$(CURDIR)/$(PK3_TA)"
+	@echo "created $(PK3_TA)"
+
+$(PK3_VM): $(QVMDIR)/vm/qagame.qvm $(QVMDIR)/vm/cgame.qvm $(QVMDIR)/vm/ui.qvm
+	@rm -rf $(STAGE_VM)
+	@mkdir -p $(STAGE_VM)/vm
+	@cp -a $(QVMDIR)/vm/*.qvm $(STAGE_VM)/vm/
+	@# RWA: pack .jts jump tables when the QVM build produced them
+	@cp -a $(QVMDIR)/vm/*.jts $(STAGE_VM)/vm/ 2>/dev/null || true
+	@$(PACK_PK3) $(STAGE_VM) "$(CURDIR)/$(PK3_VM)"
+	@echo "created $(PK3_VM)"
+
+# RWA: repack only. Menus live in ui.qvm, so this always rebuilds rwapak6-vm.pk3.
+# rwapak1-scripts.pk3 is rebuilt only when default.cfg, assets/scripts/,
+# botfiles/, assets/mappool.txt, or the packed credit/license/readme
+# texts are newer than the pak
+# (Make dependency on SCRIPTS_SRC). Media, models, and the maps/TA
+# placeholders are left alone — run `make pak` to refresh those.
 menus:
 	@test -f $(QVMDIR)/vm/ui.qvm || { echo "run: make gamecode   first"; exit 1; }
-	@rm -rf $(STAGE)
-	@mkdir -p $(STAGE)/vm
-	@cp -a assets/. $(STAGE)/
-	$(STAGE_DOCS)
-	@cp -a $(QVMDIR)/vm/*.qvm $(STAGE)/vm/
-	@cp -a $(QVMDIR)/vm/*.jts $(STAGE)/vm/ 2>/dev/null || true
-	@rm -f $(PK3)
-	@cd $(STAGE) && zip -r -9 "$(CURDIR)/$(PK3)" .
+	@rm -f $(PK3_VM)
+	$(MAKE) $(PK3_VM)
+	$(MAKE) $(PK3_SCRIPTS)
+	@test -f $(PK3_MEDIA) && test -f $(PK3_MODELS) && test -f $(PK3_MAPS) && test -f $(PK3_TA) || { \
+		echo "run: make pak   first (media/models/maps/ta paks are missing)"; exit 1; }
 	@$(MAKE) install-pak
-	@echo "rwapak0.pk3 updated"
+	@echo "rwapak6-vm.pk3 updated"
 
 dirs:
 	mkdir -p $(PREFIX)/baserwa \
@@ -74,14 +175,15 @@ dirs:
 	         $(PREFIX)/idassets/missionpack \
 	         $(PREFIX)/maps
 
-install: dirs engine pak install-bins install-pak play.sh install-docs
+install: dirs engine pak install-bins install-pak play.sh install-docs install-cfg	# RWA: + install-cfg
 
 install-bins: dirs
 	@for f in $(BINS); do \
 		if [ -f "$(ENGINE_OUT)/$$f" ]; then cp -v "$(ENGINE_OUT)/$$f" "$(PREFIX)/"; fi; \
 	done
 
-install-pak: dirs $(PK3)
+# RWA: install all six paks; drop the old single rwapak0.pk3 and earlier leftovers
+install-pak: dirs $(PK3S)
 	rm -f $(PREFIX)/idassets/baseq3/q3config.cfg \
 	     $(PREFIX)/idassets/baseq3/q3configx.cfg \
 	     $(PREFIX)/idassets/missionpack/q3config.cfg \
@@ -91,8 +193,15 @@ install-pak: dirs $(PK3)
 	      $(PREFIX)/baserwa/zz_rwa.pk3 \
 	      $(PREFIX)/baserwa/pak3a.pk3 \
 	      $(PREFIX)/baserwa/z_ta.pk3 \
-	      $(PREFIX)/baserwa/rwapak1.pk3
-	cp -v $(PK3) $(PREFIX)/baserwa/rwapak0.pk3
+	      $(PREFIX)/baserwa/rwapak1.pk3 \
+	      $(PREFIX)/baserwa/rwapak0.pk3
+	cp -v $(PK3S) $(PREFIX)/baserwa/
+
+# RWA: server.cfg goes loose into baserwa/; an admin's edited copy is kept
+install-cfg: dirs
+	@if [ -f $(PREFIX)/baserwa/server.cfg ]; then \
+		echo "kept existing $(PREFIX)/baserwa/server.cfg"; \
+	else cp -v $(SERVERCFG) $(PREFIX)/baserwa/server.cfg; fi
 
 install-docs: dirs
 	@if [ -f INSTALL.txt ]; then cp -v INSTALL.txt $(PREFIX)/README.txt; else echo "NOTE: no INSTALL.txt"; fi

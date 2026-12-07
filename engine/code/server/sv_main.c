@@ -1286,13 +1286,23 @@ void SV_Frame( int msec ) {
 
 	if ( !com_sv_running->integer )
 	{
+		qboolean	queued;
+		queued = qfalse;
+		// RWA: dedicated with no +map loads a bootstrap map; the game rotation picks the first map
 		if ( com_dedicated->integer )
 		{
-			// Block indefinitely until something interesting happens
-			// on STDIN.
-			Sys_Sleep( -1 );
+			queued = SV_PoolAutostart();
 		}
-		return;
+		if ( !com_sv_running->integer )
+		{
+			if ( com_dedicated->integer && !queued )
+			{
+				// Block indefinitely until something interesting happens
+				// on STDIN.
+				Sys_Sleep( -1 );
+			}
+			return;
+		}
 	}
 
 	// allow pause if only the local client is connected

@@ -508,25 +508,7 @@ INGAME ESCAPE MENU, USING DYNAMIC MENU SYSTEM
 */
 
 
-typedef struct {
-	int 	gametype;
-	char* 	menu;
-} gametypeMenu;
 
-
-
-static gametypeMenu gametypeMenu_data[] = {
-	{ GT_FFA, "DeathMatch"},
-	{ GT_TOURNAMENT, "Tournament"},
-	{ GT_TEAM, "Team DM"},
-	{ GT_CTF, "CTF"},
-	{ GT_1FCTF, "One Flag CTF"},
-	{ GT_OBELISK, "Overload"},
-	{ GT_HARVESTER, "Harvester"}
-};
-
-
-static int gametypeMenu_size = sizeof(gametypeMenu_data)/sizeof(gametypeMenu_data[0]);
 
 
 
@@ -757,32 +739,24 @@ static void IG_Setup_Event( int index )
 
 /*
 =================
-IG_CallVoteGameType_Event
+IG_CallVoteMode_Event
+
+RWA: id is an index into bg_modeTable[]
 =================
 */
-static void IG_CallVoteGameType_Event( int index )
+static void IG_CallVoteMode_Event( int index )
 {
 	int id;
 
 	id = DynamicMenu_IdAtIndex(index);
 	UI_ForceMenuOff();
 
-	switch (id) {
-	case GT_FFA:
-	case GT_TOURNAMENT:
-	case GT_TEAM:
-	case GT_CTF:
-	case GT_1FCTF:
-	case GT_OBELISK:
-	case GT_HARVESTER:
-		break;
-
-	default:
-		Com_Printf("IG_CallVoteGameType_Event: unknown game-id (%i)", id);
+	if (id < 0 || id >= bg_numModes) {
+		Com_Printf("IG_CallVoteMode_Event: unknown mode-id (%i)", id);
 		return;
 	}
 
-	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote g_gametype %i\n",id));
+	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote mode %s\n", bg_modeTable[id].name));
 }
 
 
@@ -1047,29 +1021,40 @@ static void IG_CallVoteMisc_SubMenu( void )
 
 /*
 =================
-IG_CallVoteMisc_SubMenu
+IG_CallVoteMode_SubMenu
+
+RWA: one item per mode the server lets players vote for (available and in
+server_availmodes / CS_AVAILMODES). The running mode is greyed.
 =================
 */
-static void IG_CallVoteGameType_SubMenu( void )
+static void IG_CallVoteMode_SubMenu( void )
 {
-	int gametype;
+	char info[MAX_INFO_STRING];
+	char avail[MAX_INFO_STRING];
+	char current[32];
 	int i;
 	int depth;
 	const char* icon;
 
-	gametype = trap_Cvar_VariableValue("g_gametype");
+	// RWA: server_availmodes is no longer in serverinfo
+	trap_GetConfigString( CS_AVAILMODES, avail, sizeof(avail) );
+	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
+	Q_strncpyz( current, Info_ValueForKey( info, "g_mode" ), sizeof(current) );
 
 	DynamicMenu_SubMenuInit();
 
 	depth = DynamicMenu_Depth();
-	for (i = 0; i < gametypeMenu_size; i++) {
-		icon = UIE_DefaultIconFromGameType(gametypeMenu_data[i].gametype);
+	for (i = 0; i < bg_numModes; i++) {
+		if (!bg_modeTable[i].available || !BG_ModeListHas(avail, bg_modeTable[i].name))
+			continue;
 
-		DynamicMenu_AddIconItem(gametypeMenu_data[i].menu, gametypeMenu_data[i].gametype,
-			icon, NULL, IG_CallVoteGameType_Event);
+		icon = UIE_DefaultIconFromGameType(bg_modeTable[i].gametype);
 
-		if (gametypeMenu_data[i].gametype == gametype)
-			DynamicMenu_SetFlags(depth, gametype, QMF_GRAYED);
+		DynamicMenu_AddIconItem(bg_modeTable[i].title, i,
+			icon, NULL, IG_CallVoteMode_Event);
+
+		if (!Q_stricmp(bg_modeTable[i].name, current))
+			DynamicMenu_SetFlags(depth, i, QMF_GRAYED);
 	}
 
 	DynamicMenu_FinishSubMenuInit();
@@ -1095,7 +1080,7 @@ static void IG_CallVote_SubMenu( void )
 	DynamicMenu_AddItem("Kick", IGCV_KICK, NULL, IG_CallVote_Event);
 	DynamicMenu_AddItem("Map", IGCV_MAP, NULL, IG_CallVote_Event);
 	DynamicMenu_AddItem("Leader", IGCV_LEADER, NULL, IG_CallVote_Event);
-	DynamicMenu_AddItem("Gametype", IGCV_GAMETYPE, IG_CallVoteGameType_SubMenu, NULL);
+	DynamicMenu_AddItem("Mode", IGCV_GAMETYPE, IG_CallVoteMode_SubMenu, NULL);	// RWA: mode vote replaces gametype vote
 	DynamicMenu_AddItem("Misc", 0, IG_CallVoteMisc_SubMenu, NULL);
 
 	if (team == TEAM_SPECTATOR || team == TEAM_FREE) {

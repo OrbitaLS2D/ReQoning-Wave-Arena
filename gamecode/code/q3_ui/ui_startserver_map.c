@@ -746,7 +746,7 @@ StartServer_MapPage_Load
 */
 static void StartServer_MapPage_Load(void)
 {
-	s_mapcontrols.gameType.curvalue = gametype_remap2[ s_scriptdata.gametype ];
+	s_mapcontrols.gameType.curvalue = StartServer_ModeSpinIndex();	// RWA: mode picker
 
 	StartServer_MapPage_InitControlsFromScript();
 	StartServer_MapPage_CheckLimitType();
@@ -954,7 +954,7 @@ static void StartServer_MapPage_MenuEvent( void* ptr, int event )
 			// make all changes before updating control page
 			StartServer_SaveScriptData();
 
-			StartServer_LoadScriptDataFromType(gametype_remap[ s_mapcontrols.gameType.curvalue ]);
+			StartServer_LoadScriptDataFromMode(s_mapcontrols.gameType.curvalue);	// RWA: mode picker
 			StartServer_MapPage_InitControlsFromScript();
 
 			StartServer_MapPage_UpdateInterface();
@@ -1408,13 +1408,13 @@ void StartServer_MapPage_MenuInit(void)
 	//
 	y = GAMETYPEROW_Y;
 	s_mapcontrols.gameType.generic.type  = MTYPE_SPINCONTROL;
-	s_mapcontrols.gameType.generic.name = "Game Type:";
+	s_mapcontrols.gameType.generic.name = "Mode:";	// RWA: mode picker
 	s_mapcontrols.gameType.generic.flags = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_mapcontrols.gameType.generic.id	   = ID_MAP_GAMETYPE;
 	s_mapcontrols.gameType.generic.callback = StartServer_MapPage_MenuEvent;
 	s_mapcontrols.gameType.generic.x	   = GAMETYPECOLUMN_X;
 	s_mapcontrols.gameType.generic.y	   = y;
-	s_mapcontrols.gameType.itemnames	   = gametype_items;
+	s_mapcontrols.gameType.itemnames	   = mode_items;	// RWA: mode picker
 
 	s_mapcontrols.gameTypeIcon.generic.type  = MTYPE_BITMAP;
 	s_mapcontrols.gameTypeIcon.generic.flags = QMF_INACTIVE;

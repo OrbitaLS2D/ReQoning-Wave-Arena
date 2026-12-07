@@ -122,7 +122,8 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 			// a willing spectator, not a waiting-in-line
 			sess->sessionTeam = TEAM_SPECTATOR;
 		} else {
-			if ( g_autoJoin.integer & 2 ) {
+			// RWA: g_teamAutoJoin 1 puts humans on the smaller team.
+			if ( g_teamAutoJoin.integer ) {
 				sess->sessionTeam = PickTeam( -1 );
 			} else {
 				// always spawn as spectator in team games
@@ -153,7 +154,9 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				if ( g_maxGameClients.integer > 0 && level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
 				} else {
-					if ( g_autoJoin.integer & 1 || isBot || g_gametype.integer == GT_SINGLE_PLAYER )
+					// RWA: g_autoJoin is 0/1 for FFA and tourney only.
+					// Single player always auto-joins a human.
+					if ( g_autoJoin.integer || isBot || g_gametype.integer == GT_SINGLE_PLAYER )
 						sess->sessionTeam = TEAM_FREE;
 					else
 						sess->sessionTeam = TEAM_SPECTATOR;
@@ -164,7 +167,8 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				if ( level.numNonSpectatorClients >= 2 ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
 				} else {
-					if ( g_autoJoin.integer & 1 || isBot )
+					// RWA: g_autoJoin is 0/1 for FFA and tourney only.
+					if ( g_autoJoin.integer || isBot )
 						sess->sessionTeam = TEAM_FREE;
 					else
 						sess->sessionTeam = TEAM_SPECTATOR;

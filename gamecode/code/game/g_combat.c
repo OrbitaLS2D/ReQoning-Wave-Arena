@@ -4,6 +4,8 @@
 
 #include "g_local.h"
 
+static int RWA_WeaponForMOD( int mod );	// RWA: defined above G_Damage
+
 
 /*
 ============
@@ -78,7 +80,8 @@ void TossClientItems( gentity_t *self ) {
 	}
 
 	if ( weapon > WP_MACHINEGUN && weapon != WP_GRAPPLING_HOOK && 
-		self->client->ps.ammo[ weapon ] && !g_instagib.integer ) {
+		self->client->ps.ammo[ weapon ] && !G_Mode()->instagib
+		&& !G_Mode()->noPickups ) {	// RWA: no weapon drops with the noPickups mode rule
 		// find the item type for this weapon
 		item = BG_FindItemForWeapon( weapon );
 
@@ -160,7 +163,7 @@ void TossClientCubes( gentity_t *self ) {
 
 	drop = LaunchItem( item, origin, velocity );
 
-	drop->nextthink = level.time + g_cubeTimeout.integer * 1000;
+	drop->nextthink = level.time + RWA_CUBE_TIMEOUT * 1000 /* RWA: was g_cubeTimeout */;
 	drop->think = G_FreeEntity;
 	drop->spawnflags = self->client->sess.sessionTeam;
 }
@@ -440,6 +443,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	int			contents;
 	int			killer;
 	int			i;
+	int			rwaWeapon;	// RWA: weapon of the kill (scoreboard)
 	char		*killerName, *obit;
 
 	if ( self->client->ps.pm_type == PM_DEAD ) {
@@ -517,6 +521,13 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			AddScore( attacker, self->r.currentOrigin, -1 );
 		} else {
 			AddScore( attacker, self->r.currentOrigin, 1 );
+
+			// RWA: scoreboard kill counts (enemy kills only)
+			attacker->client->rwaStats.kills++;
+			rwaWeapon = RWA_WeaponForMOD( meansOfDeath );
+			if ( rwaWeapon != WP_NONE ) {
+				attacker->client->rwaStats.weaponKills[ rwaWeapon ]++;
+			}
 
 			if( meansOfDeath == MOD_GAUNTLET ) {
 				
@@ -801,6 +812,64 @@ int G_InvulnerabilityEffect( gentity_t *targ, vec3_t dir, vec3_t point, vec3_t i
 #endif
 /*
 ============
+RWA_WeaponForMOD
+
+RWA: the weapon behind a means of death, WP_NONE if none (world, telefrag,
+suicide, kamikaze ...). Used for the per-weapon kill counts.
+============
+*/
+static int RWA_WeaponForMOD( int mod ) {
+	switch ( mod ) {
+	case MOD_GAUNTLET:			return WP_GAUNTLET;
+	case MOD_MACHINEGUN:		return WP_MACHINEGUN;
+	case MOD_SHOTGUN:			return WP_SHOTGUN;
+	case MOD_GRENADE:
+	case MOD_GRENADE_SPLASH:	return WP_GRENADE_LAUNCHER;
+	case MOD_ROCKET:
+	case MOD_ROCKET_SPLASH:		return WP_ROCKET_LAUNCHER;
+	case MOD_LIGHTNING:			return WP_LIGHTNING;
+	case MOD_RAILGUN:			return WP_RAILGUN;
+	case MOD_PLASMA:
+	case MOD_PLASMA_SPLASH:		return WP_PLASMAGUN;
+	case MOD_BFG:
+	case MOD_BFG_SPLASH:		return WP_BFG;
+	case MOD_GRAPPLE:			return WP_GRAPPLING_HOOK;
+#ifdef MISSIONPACK
+	case MOD_NAIL:				return WP_NAILGUN;
+	case MOD_PROXIMITY_MINE:	return WP_PROX_LAUNCHER;
+	case MOD_CHAINGUN:			return WP_CHAINGUN;
+#endif
+	default:					return WP_NONE;
+	}
+}
+
+
+/*
+============
+G_RwaStatShot / G_RwaStatHit
+
+RWA: per-weapon shot and hit counters for the scoreboard. Called right next
+to every accuracy_shots / accuracy_hits increment, so the per-weapon numbers
+add up to the same totals.
+============
+*/
+void G_RwaStatShot( gentity_t *ent, int weapon, int count ) {
+	if ( !ent || !ent->client || weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ) {
+		return;
+	}
+	ent->client->rwaStats.shots[ weapon ] += count;
+}
+
+void G_RwaStatHit( gentity_t *ent, int weapon ) {
+	if ( !ent || !ent->client || weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ) {
+		return;
+	}
+	ent->client->rwaStats.hits[ weapon ]++;
+}
+
+
+/*
+============
 G_Damage
 
 targ		entity that is being damaged
@@ -830,6 +899,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	int			asave;
 	int			knockback;
 	int			max;
+	int			rule;	// RWA: selfDamage / teamDamage mode rule for this hit
 #ifdef MISSIONPACK
 	vec3_t		bouncedir, impactpoint;
 #endif
@@ -917,7 +987,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		mass = 200;
 
 		if (targ != attacker) {
-			if (g_instagib.integer) {
+			if (G_Mode()->instagib) {	// RWA: mode rule
 				switch (mod) {
 					case MOD_GAUNTLET:
 					case MOD_RAILGUN:
@@ -926,7 +996,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			}
 		}
 
-		VectorScale (dir, g_knockback.value * (float)knockback / mass, kvel);
+		VectorScale (dir, RWA_KNOCKBACK * (float)knockback / mass, kvel);	// RWA: was g_knockback
 		VectorAdd (targ->client->ps.velocity, kvel, targ->client->ps.velocity);
 
 		// set the timer so that the other client can't cancel
@@ -956,7 +1026,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 #else	
 		if ( targ != attacker && OnSameTeam (targ, attacker)  ) {
 #endif
-			if ( !g_friendlyFire.integer ) {
+			if ( G_Mode()->teamDamage <= RWA_DMG_NONE ) {	// RWA: mode rule (was g_friendlyFire)
 				return;
 			}
 		}
@@ -977,10 +1047,10 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		}
 
 #ifdef MISSIONPACK
-        if ( targ == attacker && g_noSelfDamage.integer && mod != MOD_KAMIKAZE )
+        if ( targ == attacker && G_Mode()->selfDamage <= RWA_DMG_NONE && mod != MOD_KAMIKAZE )	// RWA: mode rule (was g_noSelfDamage)
             return;
 #else
-        if ( targ == attacker && g_noSelfDamage.integer )
+        if ( targ == attacker && G_Mode()->selfDamage <= RWA_DMG_NONE )	// RWA: mode rule (was g_noSelfDamage)
             return;
 #endif
 	}
@@ -1006,13 +1076,68 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	}
 	take = damage;
 
+	// RWA: selfDamage / teamDamage mode rules: health only, armor only or both
+	rule = RWA_DMG_FULL;
+	if ( client && !( dflags & DAMAGE_NO_PROTECTION )
+#ifdef MISSIONPACK
+		&& mod != MOD_KAMIKAZE	// RWA: kamikaze ignores the rules, as before
+#endif
+		) {
+		if ( targ == attacker ) {
+			rule = G_Mode()->selfDamage;
+		} else if ( OnSameTeam( targ, attacker ) ) {
+			rule = G_Mode()->teamDamage;
+		}
+	}
+
+	if ( rule == RWA_DMG_HEALTH ) {
+		asave = 0;	// RWA: armor is not touched
+	} else if ( rule == RWA_DMG_ARMOR ) {
+		// RWA: the armor takes all of it (up to what is left), health none
+		asave = client->ps.stats[STAT_ARMOR];
+		if ( dflags & DAMAGE_NO_ARMOR ) {
+			asave = 0;
+		}
+		if ( asave > take ) {
+			asave = take;
+		}
+		if ( asave < 0 ) {
+			asave = 0;
+		}
+		client->ps.stats[STAT_ARMOR] -= asave;
+		take = 0;
+	} else {
     // save some from armor
     asave = CheckArmor( targ, take, dflags );
     take -= asave;
+	}
 
 	if ( g_debugDamage.integer ) {
 		G_Printf( "%i: client:%i health:%i damage:%i armor:%i\n", level.time, targ->s.number,
 			targ->health, take, asave );
+	}
+
+	// RWA: scoreboard damage: enemies only (no self, no team, no world). The
+	// whole hit counts, overkill included: health taken (not capped at the
+	// health the target had) plus armor absorbed. "Taken" is the same number
+	// for the victim, so the damage dealt and taken always add up over a match.
+	// A hit of RWA_HIT_MAX or more is not a real hit but an instant kill
+	// (telefrag, kamikaze: 100000), so only what the target actually had
+	// (health + armor absorbed) counts for those.
+	if ( client && attacker->client && targ != attacker && targ->health > 0
+		&& !OnSameTeam( targ, attacker ) ) {
+		int dealt;
+
+		if ( damage >= RWA_HIT_MAX ) {
+			dealt = ( targ->health > 0 ? targ->health : 0 ) + asave;
+		} else {
+			dealt = take + asave;
+		}
+		if ( dealt < 0 ) {
+			dealt = 0;
+		}
+		attacker->client->rwaStats.damageGiven += dealt;
+		client->rwaStats.damageTaken += dealt;
 	}
 
 	// add to the attacker's hit counter (if the target isn't a general entity like a prox mine)

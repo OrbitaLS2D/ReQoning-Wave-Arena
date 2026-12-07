@@ -1,5 +1,13 @@
 NOTE (RWA): the g_gametype list below is the original Missionpack+ set (0-4).
 RWA adds more modes; see the root README.md for the RWA gametypes.
+RWA modes (mode, g_mode, server_availmodes, callvote mode) are documented
+in the "RWA modes" section at the end of this file. The map pool and
+rotation (g_rotation, sv_mapPoolFile, mappool_reload, callvote rotate /
+mode / map, the end-of-match vote g_mapVote) are in that section too.
+The dedicated server config (baserwa/server.cfg) is described in
+"Dedicated server config" below; every cvar it sets, with defaults, is in
+docs/server.cfg.example.txt. Tuning values that used to be cvars are listed
+under "Locked tuning" near the end.
 
 ****************************************************
 *********** server variables and commands **********
@@ -16,28 +24,59 @@ g_gametype <number>
 
     \map_restart required to apply change
 
-
-========================
-g_unlagged <0|1>
-
-    enables lag(-ping) compensation technique for hitscan weapons
-    such as Machinegun, Shotgun or Railgun
+    RWA: Missionpack gametypes 5 - One Flag CTF, 6 - Overload, 7 - Harvester
+    also exist. 6 and 7 are hidden from votes and menus; they can still be
+    set from the server console. Players vote for a mode instead
+    (callvote mode <name>, see "RWA modes" below).
 
 
 ========================
-g_predictPVS
+Unlagged (no cvar)
+
+    lag(-ping) compensation for hitscan weapons (Machinegun, Shotgun,
+    Railgun, ...) is always on. The g_unlagged cvar was removed; an old
+    config that still sets it gets a "g_unlagged is ignored" note on map
+    load. Players can still turn their own compensation off with cg_delag.
+
+
+========================
+g_predictPVS <0|1>
+
+    default: 1 (was 0)
+    flags:   archived
 
 	try to predict visible entities in order to compensate 'sudden spawn' effect on client-side
 
 	this works only if client is moving towards entities, i.e. it doesn't enhance static visibility for wallhackers
 
-	requires quake3e engine with SVF_SELFPORTAL2 functionality
+	needs the Quake3e SVF_SELF_PORTAL2 engine extension, which the RWA
+	engine has (the game prints "RWA: g_predictPVS 1, engine
+	SVF_SELF_PORTAL2 flag <n>" at init; 0 means the engine lacks it and
+	the cvar does nothing). The server then also sends each player the
+	entities visible from where he will be about 50 ms + his lag later
+	(capped at 500 ms), not only from where he is.
 
 
 ========================
-g_rotation
+g_rotation <0|1>
 
-    points to filename with rotation information, see rotation.txt for details
+    default: 0
+    values:  0 or 1
+    flags:   none
+
+    what the server plays next when a match ends without a map vote
+    deciding it (and for rotate / callvote rotate / callvote nextmap):
+    0 = a random mode from server_availmodes and a random installed map
+        that fits it (never the map just played). If the admin set a
+        classic nextmap chain (set nextmap "vstr ..."), that runs instead.
+    1 = the lines of sv_mapPoolFile in order, each in its own mode. A
+        detour (callvote map / mode, a console or rcon map command,
+        map <name> <mode>) lasts one map; afterwards the rotation resumes
+        at the pool line after the last pool map played. If the pool file
+        is empty, missing or has no usable line, the server warns and
+        acts as 0.
+    It used to name a rotation script file (rotation.txt syntax); that
+    format is gone. Any value other than 0 or 1 warns and acts as 0.
 
 
 ========================
@@ -47,36 +86,82 @@ g_rotation
   so you can issue up to 4 commands in single vote
   just don't forget to quote such strings, for example:
 
-  \callvote "g_gametype 1; map_restart"
-  
-  string aliases (ffa,duel,tdm,ctf) now acceptable for g_gametype, for example:
-  
-  \callvote "g_gametype tdm; fraglimit 100; timelimit 0; map_restart"
+  \callvote "mode 1v1"
 
-  \callvote rotate - will switch to next map just like \callvote nextmap
-  \callvote rotate <index> - will switch to <index> map in rotation and rotation will continue from that index
+  RWA: the g_gametype vote is replaced by the mode vote. A passed
+  callvote mode applies immediately (see "RWA modes"); you do not
+  need to add map_restart. Examples:
+
+  \callvote mode tdm
+  \callvote mode ctf q3ctf1
+  \callvote map q3dm6 tdm
+
+  \cv is an alias for \callvote.
+
+  \callvote rotate - switch to the next map now, the same pick as at match
+  end (g_rotation 1: next pool line; 0: random mode and map). \callvote
+  nextmap does the same.
+  \callvote rotate <line> - play sv_mapPoolFile line <line> now (whatever
+  g_rotation is; a skipped line moves on to the next usable one); the
+  rotation continues after that line. Line numbers count map lines only
+  (comments and blank lines are not counted); mappool_reload lists them.
+  The server console / rcon command rotate [line] does the same.
 
 
 ========================
-g_autoJoin <bitmask>
+g_autoJoin <0|1>
 
-    replaces old g_teamAutoJoin:
+    default: 0
+    values:  0 or 1
+    flags:   archived, not latched
 
-    1 - auto join in non-team games
-    2 - auto join in team games
-    3 - 1+2
+    FFA and duel/tournament only. When 1, a connecting human is put into
+    the game (TEAM_FREE). When 0 they start as a spectator until they
+    join. Bots always join. Single player always auto-joins a human,
+    regardless of this setting. In duel, the waiting line is unchanged:
+    once two players are already in, later arrivals wait as spectators
+    regardless of this setting.
 
-    default is 1
+    This used to be a bitmask (1 = non-team, 2 = team, default 1). Team
+    auto-join is now the separate g_teamAutoJoin cvar.
+
+    The Start Server menu's "Auto join:" switch (shown for FFA and duel)
+    writes this cvar. It is saved per gametype.
 
 
 ========================
-g_teamAutoJoin
+g_teamAutoJoin <0|1>
 
-    removed
+    default: 0
+    values:  0 or 1
+    flags:   archived, not latched
+
+    Team modes only. When 1, a connecting human is put on the smaller
+    team (PickTeam(-1)). When 0 they start as a spectator until they
+    pick a team. Bots still join a named team if one was given, or the
+    smaller team otherwise. A connect that asked to spectate stays a
+    spectator.
+
+    The Start Server menu's "Team auto join:" switch writes this cvar.
+    It is saved per gametype.
 
 
+========================
+g_teamForceBalance <0|1>
+
+    default: 1
+    values:  0 or 1
+    flags:   archived, not latched
+
+    When 1, a player may not switch to a team that is already 2 or more
+    players ahead of the other team ("Red/Blue team has too many
+    players."). Default is on. The Start Server menu's "Team balance:"
+    switch writes this cvar; it is shown only for team modes and saved
+    per gametype.
+
+
+========================
 g_warmup <seconds>
-========================
 
     warmup time in seconds
 
@@ -85,7 +170,528 @@ g_warmup <seconds>
     > 0 - usual timed warmup
 
 
-g_doWarmup <seconds>
 ========================
+g_doWarmup
 
-    obsolete, forced to 1
+    obsolete, forced to 1 (registered read-only by the game; the
+    Start Server menu may still write it, but the value cannot change)
+
+
+****************************************************
+******************** RWA modes *********************
+****************************************************
+
+A mode is a named, hard-coded rule set on top of a g_gametype (no mode
+files). Picking a mode sets g_gametype the normal latched way; the mode
+applies on the next map change or map_restart, the same way a Q3 g_gametype
+change does.
+
+The rules of a mode are NOT configurable. Damage rules, spawn loadout
+(including the weapon in hand at spawn), pickups, instagib and footsteps
+are fixed per mode in the mode table (game, cgame and the menus share it),
+so they have no cvars and cannot be changed by config, rcon or vote. Only
+the three match limits are ordinary cvars: when a mode is applied it sets
+timelimit, fraglimit and capturelimit, and they can be changed afterwards
+like in stock Q3. /kill is not a mode rule: it is the g_allowKill cvar
+(default 0, same in every mode).
+Values follow the Quake Live stock factories (factories.txt) for every mode
+QL has; modes QL lacks keep researched values marked TODO.
+
+Modes marked "later" are in the table but need mechanics from a later step
+(rounds, freeze, team size); they cannot be picked yet.
+
+  name   title                 gametype   time frag cap  status
+  1v1    Duel                  1 tourney   10    0   8   yes
+  2v2    2v2                   3 (later)   10    0   8   later (CPMA-style TDM, 2 per team), TODO verify
+  ca     Clan Arena            3 (later)    0    0   8   later
+  ra3    Rocket Arena 3        3 (later)    0    0   8   later, TODO verify
+  rwa    ReQoning Arena        3 (later)    0    0   8   later, TODO mode
+  ctf    Capture the Flag      4 ctf       15    0   8   yes
+  1fctf  One Flag CTF          5 1fctf     15    0   8   yes
+  ictf   Instagib CTF          4 ctf       15    0   5   yes (QL stock ictf cap 5)
+  xpctf  Excessive Plus CTF    4 ctf       15    0   8   not planned (see TODO Ideas)
+  ffa    Free For All          0 ffa       15   50   8   yes
+  iffa   Instagib FFA          0 ffa       15   50   8   yes
+  tdm    Team Deathmatch       3 tdm       15  150   8   yes (QL stock tdm)
+  ft     Freeze Tag            3 (later)   15    0   8   later
+  fa     Freeze Arena          3 (later)    0    0   8   later
+  ift    Instagib Freeze Tag   3 (later)   15    0   8   later
+
+Fixed rules per mode:
+
+  name   fall self team  hp/armor  weapons  ammo   pickups instagib held
+  1v1     1    3    0    stock      3       QL      yes     0       high
+  2v2     1    3    3    stock      3       MG50    yes     0       high  TODO verify
+  ca      0    0    0    200/100  4351      CA      no      0       SG
+  ra3     1    2    0    100/100   255      RA3     no      0       high  TODO verify
+  rwa     0    0    0    200/200  4351      CA      no      0       SG    TODO mode
+  ctf     1    3    0    stock      3       QL      yes     0       high
+  1fctf   1    3    0    stock      3       QL      yes     0       high
+  ictf    0    0    0    stock     65       QL      no      1       high
+  xpctf   1    3    0    stock      3       QL      yes     0       high  not planned (see TODO Ideas)
+  ffa     1    3    0    stock      3       QL      yes     0       high
+  iffa    0    0    0    stock     65       QL      no      1       high
+  tdm     1    3    0    stock      3       QL      yes     0       high
+  ft      1    3    0    stock      3       QL      yes     0       high
+  fa      0    0    0    200/200  4351      CA      no      0       SG    TODO verify
+  ift     0    0    0    stock     65       QL      no      1       high
+
+  Two more rule fields (were cvars): railJump (a rail hit does radius
+  damage so the shooter can rail-jump) is on in iffa, ictf and ift only;
+  grapple (off-hand hook) is off in every mode for now.
+
+  fall   falling damage (1 on, 0 off).
+  self   damage you do to yourself: 0 none (rocket jumps still push you),
+         1 health only (armor untouched), 2 armor only (health untouched),
+         3 health and armor (stock Q3; self hits still do half damage).
+  team   same values, for hits on teammates.
+  hp/armor  spawn health / armor. "stock" = the normal 125 health that
+         counts down to 100, no armor.
+  weapons   spawn weapons, Quake Live g_startingWeapons bits: 1 gauntlet,
+         2 machinegun, 4 shotgun, 8 grenade launcher, 16 rocket launcher,
+         32 lightning gun, 64 railgun, 128 plasmagun, 256 BFG, 4096
+         chaingun. 3 = gauntlet + MG, 65 = gauntlet + railgun, 255 =
+         gauntlet..plasmagun, 4351 = gauntlet..plasmagun + chaingun (QL CA's
+         8447 with our chaingun in place of the HMG; HMG stats come later).
+         The gauntlet is ALWAYS given in every mode, whatever the table says.
+  held   weapon in hand at spawn. "high" = the highest weapon number the
+         player holds (stock Q3 / QL). "SG" = shotgun; used by ca, fa and
+         rwa (the user's recollection of QL Clan Arena). If that weapon is
+         missing, it falls back to highest held.
+  ammo   spawn ammo (mg,sg,gl,rl,lg,rg,pg,bfg,ng,pl,cg):
+    QL   = 100,10,10,5,100,5,50,10,20,10,100  (QL g_startingAmmo_*, MG 100)
+    MG50 = QL with MG 50  (CPMA and OSP TDM spawn with 50 MG bullets)
+    CA   = 100,50,25,50,150,25,100,15,20,10,150  (QL stock ca)
+    RA3  = 200,100,20,50,150,50,100,0,20,10,100  (CPMA's RA3 mode)
+  pickups  yes = items and weapons spawn. no = none spawn and dead players
+         drop no weapons; CTF flags still spawn and drop.
+  instagib  1 = railgun (999 ammo) + gauntlet; a rail or gauntlet hit on
+         another player kills; only team items (flags) spawn; no weapon drops.
+  footsteps are on in every mode right now; the column exists in the table
+  so a mode can change them (cgame reads them from g_mode in serverinfo).
+  fall/self/team "0 0 0" is QL's dmflags 28 plus no team damage.
+  (later) gametype = placeholder; CA and Freeze modes get their own
+  gametype in a later step.
+
+
+
+========================
+mode [name]
+
+    server console / rcon command.
+    no argument: prints the running mode, the mode table and which modes
+    are votable.
+    with a name: picks that mode for the next map change or map_restart.
+    Admins may pick any available mode; server_availmodes only limits votes.
+
+    \mode ctf
+    \map_restart
+
+
+========================
+\callvote mode <name> [map]
+
+    replaces \callvote g_gametype. Only modes that are available and listed
+    in server_availmodes can be voted. \callvote mode with no name prints
+    the votable modes. The vote bar shows the mode title.
+    The in-game menu (Call vote > Mode) lists the same modes.
+
+    A passed vote applies immediately (it does not wait for the next map):
+    if the current map fits the new mode the server runs map_restart in
+    that mode, otherwise it loads a random installed map that fits it.
+
+    An optional map name loads that map in the new mode. The map must be
+    installed and fit the mode. Fit rule (the same everywhere: pool,
+    rotation, ballot, votes): frag modes (ffa, iffa, tdm, 1v1) run on any
+    installed map, also one with no arena file; the flag modes (ctf, ictf,
+    1fctf) need the arena type tag (ctf, or oneflag / a Team Arena flag
+    layout for 1fctf). The map counts as a one-map detour from the
+    rotation.
+
+
+========================
+\callvote map <mapname> [mode]
+
+    without a mode: same as before (the map must be installed).
+    with a mode: load that map in that mode. The mode must be votable
+    (available and in server_availmodes), and the map must be installed
+    and fit the mode, same rules as callvote mode <name> <map>. A one-map
+    detour from the rotation.
+
+
+========================
+map <mapname> [mode|gametype]
+
+    RWA: the second argument may be a mode name (map q3ctf1 1fctf) or a
+    generic gametype name/number (ffa, tdm, ctf, 1fctf, 1v1, or 0-7).
+    The engine does not keep a mode name list: a generic gametype is
+    latched and arena-checked here; a mode name is stored in
+    g_modePending and handed to the game (applymode when the server is
+    already running, or at init on first load). The game resolves the
+    mode, checks that the map fits, and on a refusal prints a message
+    and keeps the current map (G_QueueMapCommand / watchdog if the
+    engine refuses the change). Words that are both a mode and a
+    gametype (ctf, ffa, tdm, 1fctf, 1v1) are treated as a gametype by
+    the engine; the game then uses that gametype's default mode.
+    A bare number (map q3dm17 0) sets only g_gametype. Without a second
+    argument, a voted (latched) gametype is used for the arena check.
+    Plain map <mapname> is stock Quake3e aside from that generic
+    arena check (no mode names involved).
+
+
+========================
+g_mode <name>
+
+    default: "" (set by the game)
+    values:  a mode name, or "" when the gametype has no mode
+             (single player, Overload, Harvester)
+    flags:   serverinfo
+
+    the mode running on this map. Set by the game on every map load and
+    map_restart; hand edits are undone. Use the mode command to change it.
+    After a map change the mode stays if it still fits g_gametype;
+    otherwise it becomes the gametype's plain mode (0 ffa, 1 1v1, 3 tdm,
+    4 ctf, 5 1fctf) with no presets.
+
+
+========================
+g_modePending <name>
+
+    default: ""
+    values:  a mode name, or ""
+
+    internal. Set by mode, a passed callvote mode (applymode), and
+    map <name> <mode> (the engine stores the mode word here without
+    resolving it). Read and cleared when the next map or map_restart
+    starts, which applies the mode's presets if g_gametype matches.
+    Do not set it by hand. (A dedicated server with no +map no longer
+    reads it: see sv_mapPoolFile.)
+
+
+========================
+server_availmodes <list>
+
+    default: "1v1 ffa iffa tdm ctf 1fctf ictf"
+    values:  mode names separated by spaces (or commas); "*" = every
+             available mode
+    flags:   none (not serverinfo)
+
+    the modes players may vote for. Sent to connected clients as
+    configstring CS_AVAILMODES (29), not in serverinfo, so a long list
+    does not crowd MAX_INFO_STRING. The in-game Call Vote / Mode menu
+    reads that configstring. It is not on getinfo/getstatus (the
+    server browser does not use it). Modes that are not available yet
+    are ignored even when listed. The name follows OSP/CPMA, but RWA
+    takes a name list instead of their bitmask.
+
+
+========================
+CS_GAMEFX (configstring 30)
+
+    connected clients get the cgame effect values in this configstring
+    (not serverinfo): dust and breath (from the map's worldspawn keys
+    enableDust / enableBreath, 0 when absent), grappleDelay, grapplePull
+    and obeliskRespawnDelay (fixed constants). The cvars g_enableDust,
+    g_enableBreath, g_grappleDelayTime, g_grapplePull and
+    g_obeliskRespawnDelay were removed (see "Locked tuning").
+
+
+========================
+sv_mapPoolFile <file>
+
+    default: "mappool.txt"
+    values:  a file name under the game search path
+    flags:   archived
+
+    the map pool (Quake Live style): one map|mode line per map, e.g.
+
+        q3dm6|ffa
+        q3ctf1|ctf
+        q3tourney2|1v1
+
+    Lines starting with # or // are comments; blank lines are ignored.
+    Used by g_rotation 1, by the end-of-match ballot (next pool map) and
+    by the duel vote (the pool's 1v1 lines). A line is skipped (and the
+    reason printed on every load) when it is not a map|mode line, the map
+    name is invalid, the mode is unknown, not available yet or not in
+    server_availmodes, the map is not installed, or the map does not fit
+    the mode. Skipped lines keep their number. A path with ".." is
+    refused. The default mappool.txt ships in rwapak1-scripts.pk3
+    (baseq3 maps only, FFA / TDM / CTF, no 1v1 lines); put your own
+    mappool.txt in baserwa/ or point this cvar at another file. Examples
+    for every mode are in docs/mappools/. A changed file name or
+    server_availmodes is picked up at the next rotation step or vote.
+
+    A dedicated server started with no +map loads the first installed
+    map named in this file (else the first installed map) as a short
+    bootstrap, and the game rotation then picks the real first map
+    (g_rotation 1: pool line 1; 0: random). This replaces the old
+    per-mode <mode>pool.txt files and sv_mapPoolDir.
+
+
+========================
+g_mapVote <0|1>
+
+    default: 1
+    values:  0 or 1
+    flags:   archived
+
+    1 = end-of-match map vote (see \vote below). 0 = no vote; the rotation
+    (g_rotation) picks the next map. In duel, 0 keeps the stock loser kick
+    + map_restart.
+
+
+========================
+mappool_reload
+
+    server console / rcon command.
+    re-reads sv_mapPoolFile and lists every map line with its number,
+    mode and whether it is usable (or why it is skipped).
+
+
+========================
+applymode <name> [map]
+
+    server console / rcon command (also what a passed callvote mode runs).
+    applies the mode immediately: map_restart on the current map if it
+    fits the mode, otherwise a random installed map that fits it, or the
+    named map if one is given. Not a player vote command;
+    players use callvote mode.
+
+
+========================
+\vote 1-N  /  \mapvote 1-N
+
+    with g_mapVote 1, during the end-of-match intermission the server
+    offers up to three maps. The map just completed is never on the
+    ballot.
+    - g_rotation 1 (usable pool): the next pool map in its pool mode (the
+      card says the mode when it differs from the running one), plus two
+      random installed maps that are not in the pool and fit the current
+      mode.
+    - no pool (g_rotation 0, or no usable line): three random installed
+      maps that fit the current mode.
+    - duel (1v1): only the pool's 1v1 lines, never random maps, whatever
+      g_rotation is. With no usable 1v1 line there is no vote and the
+      stock loser kick + map_restart runs.
+    Fit as in callvote mode. A map is offered only in a mode on the
+    allowed list. A pool card that wins moves the rotation on to that
+    line; a random card is a one-map detour. If nothing fits, the vote
+    is skipped and the rotation picks.
+    Type /vote 1
+    through /vote N (or /mapvote) to pick one, where N is the number of
+    cards. Spectators cannot vote. Ties and a vote with no human ballots
+    are broken at random among the tied maps.
+    Intermission lasts at least 15 seconds while a map vote is running
+    (stock is 5 seconds, or 10 after the first ready). Selecting a map
+    also marks you ready.
+
+    The vote is a q3_ui menu (ui_eom_mapvote.c), not the in-game Call
+    Vote Map menu (ui_ingame_mapvote.c). At intermission the menu opens
+    automatically with the levelshots as the clickable buttons, the map
+    title and "Votes: N" under each, and a countdown. Clicking a
+    levelshot (or pressing 1-N in the menu) sends /vote N. Esc closes
+    the menu; type /mapvotemenu or bare /mapvote to reopen it. /vote 1-N
+    and /mapvote 1-N still work from the console. Spectators see the
+    shots greyed and cannot vote. Levelshots are loaded at runtime from
+    levelshots/<map> in installed paks; missing shots use
+    menu/art/unknownmap. The scoreboard may also show a short hint to
+    reopen the menu if you closed it.
+
+    /mapvotemenu
+        client UI command: open or reopen the end-of-match map vote
+        menu while a vote is running.
+
+
+========================
+g_allowKill <0|1>
+
+    default: 0
+    values:  0 or 1
+    flags:   archived, not latched
+
+    /kill is allowed only when this is 1, in every mode. When it is 0 the
+    player sees "Kill is not allowed on this server." This is a server
+    setting, not a mode rule. An admin can change it mid-match; the value
+    is archived so it survives a restart.
+
+
+****************************************************
+********* Other gameplay cvars *********************
+****************************************************
+
+These are registered in g_cvar.h and were missing from this file.
+Stock Quake III knobs this file never listed (g_log, g_motd, and so
+on) are left out on purpose; server.cfg.example.txt lists them.
+
+
+========================
+g_tossWeapon
+
+    default: 1
+    flags:   archived
+
+    still registered (Missionpack+ heritage). The game module does not
+    currently read it.
+
+
+========================
+g_allowVote <0|1>
+
+    default: 1
+    flags:   archived
+
+    0 disables calling votes.
+
+
+========================
+sv_fps
+
+    default: 40 (RWA; stock Quake III was 30)
+    flags:   archived
+
+    server frame rate.
+
+
+========================
+pmove_fixed <0|1>
+pmove_msec <milliseconds>
+
+    default: 0, 8
+    flags:   systeminfo
+
+    fixed physics timestep. Unlagged is always on (see "Unlagged" above).
+
+
+========================
+g_smoothClients <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = the server extrapolates lagged other players; 0 = off. This is the
+    stock cvar (kept changeable). The Start Server menu's "Smooth clients"
+    control sets it. The Preferences "Smooth Clients" switch is separate
+    and sets the client's cg_smoothClients.
+
+
+****************************************************
+********* Retired rule cvars (step 2 follow-up) ****
+****************************************************
+
+Rules are hard-coded per mode now (see "RWA modes"). These cvars do not
+exist any more. If an old config still sets one, the server prints
+"<name> is ignored in RWA. Rules are set by the mode." on map load; nothing
+else happens:
+
+  g_fallingDamage  g_selfDamage  g_teamDamage  g_fixedFov  g_footsteps
+  g_startWeapons   g_noPickups   g_instagib    g_startHealth  g_startArmor
+  g_startAmmoMG  g_startAmmoSG  g_startAmmoGL  g_startAmmoRL  g_startAmmoLG
+  g_startAmmoRG  g_startAmmoPG  g_startAmmoBFG g_startAmmoNG  g_startAmmoPL
+  g_startAmmoCG
+  wpflags  g_wpflags  removeweapon  g_removeweapon
+  g_startingWeapon  startingWeapon
+
+Not registering them (instead of keeping them registered and ignored) keeps
+old configs harmless and leaves no dead cvars in cvarlist or serverinfo.
+
+****************************************************
+********* Locked tuning (cvar lockdown) ************
+****************************************************
+
+These were cvars and are fixed now: the values are constants in
+gamecode/code/game/g_tuning.h (shared by game and cgame) or rules in the
+mode table. An old config that sets one gets the same "is ignored" note on
+map load. Values are the old defaults unless noted.
+
+  movement      g_speed 320, g_gravity 800, g_knockback 1000,
+                g_quadfactor 3
+  respawn (s)   g_weaponrespawn / g_weaponTeamRespawn 5, g_ammoRespawn /
+                g_ammoTeamRespawn 5, g_armorRespawn / g_armorTeamRespawn 25,
+                g_healthRespawn / g_healthTeamRespawn 35,
+                g_megahealthRespawn / g_megahealthTeamRespawn 35,
+                g_powerupRespawn / g_powerupTeamRespawn 120,
+                g_holdableRespawn / g_holdableTeamRespawn 60
+  grapple       g_grappleDelayTime 400 ms, g_grappleHoldTime 0,
+                g_grappleSpeed 800, g_grapplePull 800, g_grappleDamage 0
+  mode rules    g_grapple -> mode field grapple (off in every mode for
+                now); g_railJump -> mode field railJump (on in iffa, ictf
+                and ift, off elsewhere; the old default was off
+                everywhere); g_railJumpDamage 100
+  misc          g_1FRespawn 0, g_loadCustomEnts 0, g_proxMineTimeout
+                20000 ms, g_cubeTimeout 30,
+                g_obeliskHealth 2500, g_obeliskRegenPeriod 1,
+                g_obeliskRegenAmount 15, g_obeliskRespawnDelay 10,
+                removeammo / removeitem / removepowerup 0
+  effects       g_enableDust, g_enableBreath -> the map's worldspawn keys
+                enableDust / enableBreath (CS_GAMEFX)
+  weapons       g_damageG 50, g_damageMG 7, g_damageTeamMG 5, g_damageSG 10,
+                g_sgPellets 11, g_sgPelletSpread 700, g_damageGL 100,
+                g_splashDamageGL 100, g_splashRadiusGL 150, g_damageRL 100,
+                g_splashDamageRL 100, g_splashRadiusRL 120, g_velocityRL 900,
+                g_damageLG 8, g_damageRG 100, g_damagePG 20,
+                g_splashDamagePG 15, g_splashRadiusPG 20, g_damageBFG 100,
+                g_splashDamageBFG 100, g_splashRadiusBFG 120, g_damageNG 20,
+                g_damagePL 100, g_splashRadiusPL 150, g_damageCG 7
+  also removed  g_unlagged (always on), sv_mapPoolDir (see sv_mapPoolFile)
+
+****************************************************
+********* Dedicated server config ******************
+****************************************************
+
+baserwa/server.cfg holds the settings an admin may change, in sections
+(Server info, Network / rates, Modes, Rotation and map pool, Voting, Teams
+and joining, Gameplay / limits, Bots, Logging, Anti-lag, Admin / rcon).
+The dedicated server (reqwa.ded) runs it after rwaconfig_server.cfg and
+before autoexec.cfg, so its values win over the stored config. If the file
+is missing, the dedicated server writes the default again (into its home
+game directory) and runs it. It is never inside a pak. make install copies
+assets/server.cfg to $(PREFIX)/baserwa/ unless one is already there.
+Commented copy with every default: docs/server.cfg.example.txt.
+Not in it: sv_master1-3 and com_zoneMegs (registered before the file runs;
+set them on the command line), dedicated, and game-owned cvars (g_mode,
+g_modePending, g_gametype). The match limits in it are overwritten by a
+mode's presets whenever a mode is applied.
+
+
+========================
+g_friendlyFire   (read-only)
+
+    flags:   read-only, serverinfo
+    1 when the running mode lets teammates hurt each other (team rule not
+    0), else 0. Only a reflection of the mode for server browsers; setting
+    it does nothing. The Start Server menu no longer writes it, and the
+    Friendly Fire control was removed so the team controls sit with even
+    spacing under Fix config bug.
+
+
+========================
+dmflags   (retired)
+
+    still registered so old configs load, but the game no longer reads it.
+    A non-zero value prints a warning on map load. The engine still lists
+    it in serverinfo, as stock Q3 does. Falling damage and footsteps are
+    mode rules now.
+
+
+========================
+g_noSelfDamage   (retired, Missionpack+)
+
+    still registered so old configs load, but no longer read; a non-zero
+    value prints a warning. Self damage is a mode rule.
+
+
+========================
+Start Server menu
+
+    The Start Server menu picks a mode (Mode: spin control) instead of a
+    gametype. It lists the available modes by full title, filters maps by
+    the mode's gametype, and sets g_gametype plus g_modePending when the
+    server starts. Picking a mode sets the time and frag/capture limit
+    sliders to the mode's preset; the sliders can still be changed and their
+    values win. Overload and Harvester are not listed. The Friendly Fire
+    control was removed (team damage is a mode rule). In team modes, Team
+    auto join and Team balance sit directly under the blank after Fix
+    config bug (Team auto join default off, Team balance default on). In
+    FFA and duel the same Team auto join slot is shown as Auto join
+    (default off) and writes g_autoJoin; Team balance is hidden.

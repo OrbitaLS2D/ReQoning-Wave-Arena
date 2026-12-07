@@ -705,6 +705,7 @@ void _vp_noisemask(vorbis_look_psy *p,
 
   int i,n=p->n;
   float *work=alloca(n*sizeof(*work));
+  memset(work,0,n*sizeof(*work)); /* RWA: work[] is fully written before it is read; zero first so gcc 14 -Wmaybe-uninitialized has nothing to flag (values unchanged) */
 
   bark_noise_hybridmp(n,p->bark,logmdct,logmask,
                       140.,-1);

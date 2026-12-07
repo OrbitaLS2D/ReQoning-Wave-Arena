@@ -423,28 +423,77 @@ void	Svcmd_ForceTeam_f( void ) {
 
 void Svcmd_Rotate_f( void ) {
 	char	str[MAX_TOKEN_CHARS];
+	int		line;	// RWA: rotate <line> jumps to that sv_mapPoolFile line
 
+	line = 0;
 	if ( trap_Argc() >= 2 ) {
 		trap_Argv( 1, str, sizeof( str ) );
-		if ( atoi( str ) > 0 ) {
-			trap_Cvar_Set( SV_ROTATION, str );
-		}
+		line = atoi( str );
 	}
 
-	if ( !ParseMapRotation() ) {
-		char val[ MAX_CVAR_VALUE_STRING ];
-
-		trap_Cvar_VariableStringBuffer( "nextmap", val, sizeof( val ) );
-
-		if ( !val[0] || !Q_stricmpn( val, "map_restart ", 12 ) )
-			G_LoadMap( NULL );
-		else
-			trap_SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
+	if ( !G_RotationRotate( line ) ) {	// RWA: pool / random rotation (was ParseMapRotation)
+		// RWA: same vstr nextmap path as ExitLevel (queue + watchdog)
+		G_QueueNextmap();
 	}
 }
 
 
 char	*ConcatArgs( int start );
+
+/*
+=================
+Svcmd_Mode_f
+
+RWA: mode [name]
+No argument: print the running mode and the mode list.
+With a name: pick that mode. g_gametype is set the normal latched way and
+the presets apply on the next map change or map_restart, like a Q3
+g_gametype change. Admins may pick any available mode; server_availmodes
+only limits votes.
+=================
+*/
+void Svcmd_Mode_f( void ) {
+	char name[MAX_TOKEN_CHARS];
+	char list[MAX_STRING_CHARS];
+	const bg_mode_t *m;
+	int i;
+
+	if ( trap_Argc() < 2 ) {
+		G_Printf( "mode: %s", G_CurrentModeName()[0] ? G_CurrentModeName() : "none" );
+		if ( g_modePending.string[0] ) {
+			G_Printf( "  (next: %s)", g_modePending.string );
+		}
+		G_Printf( "\nusage: mode <name>\n" );
+		for ( i = 0; i < bg_numModes; i++ ) {
+			m = &bg_modeTable[i];
+			G_Printf( "  %-6s %-22s %-11s %s\n", m->name, m->title, m->group,
+				!m->available ? "not available yet" :
+				BG_ModeListHas( g_serverAvailModes.string, m->name ) ? "votable" : "admin only" );
+		}
+		G_ModeList( list, sizeof( list ), qtrue );
+		G_Printf( "server_availmodes: \"%s\" -> votable: %s\n", g_serverAvailModes.string,
+			list[0] ? list : "none" );
+		return;
+	}
+
+	trap_Argv( 1, name, sizeof( name ) );
+	m = BG_ModeForName( name );
+	if ( !m ) {
+		G_Printf( "Unknown mode \"%s\". Type mode for the list.\n", name );
+		return;
+	}
+	if ( !m->available ) {
+		G_Printf( "Mode %s is not available yet.\n", m->name );
+		return;
+	}
+
+	trap_Cvar_Set( "g_modePending", m->name );
+	// RWA: console set keeps the CVAR_LATCH behaviour of g_gametype
+	trap_SendConsoleCommand( EXEC_INSERT, va( "g_gametype %i\n", m->gametype ) );
+	G_BroadcastServerCommand( -1, va( "print \"Mode %s (%s) applies on the next map change or map_restart.\n\"",
+		m->title, m->name ) );
+}
+
 
 /*
 =================
@@ -504,6 +553,24 @@ qboolean	ConsoleCommand( void ) {
 
 	if (Q_stricmp (cmd, "rotate") == 0) {
 		Svcmd_Rotate_f();
+		return qtrue;
+	}
+
+	// RWA: mode system
+	if ( Q_stricmp( cmd, "mode" ) == 0 ) {
+		Svcmd_Mode_f();
+		return qtrue;
+	}
+
+	// RWA: reload and list sv_mapPoolFile
+	if ( Q_stricmp( cmd, "mappool_reload" ) == 0 ) {
+		Svcmd_MappoolReload_f();
+		return qtrue;
+	}
+
+	// RWA: passed callvote mode runs this (applies immediately, not on next map)
+	if ( Q_stricmp( cmd, "applymode" ) == 0 ) {
+		Svcmd_ApplyMode_f();
 		return qtrue;
 	}
 

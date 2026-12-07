@@ -82,6 +82,131 @@ static void CG_ParseScores( void ) {
 
 		cg.scores[i].team = cgs.clientinfo[cg.scores[i].client].team;
 	}
+	cg.scoresExtended = qfalse;	// RWA: old command: no kills / deaths / damage
+}
+
+
+/*
+=================
+CG_ParseRwaScores
+
+RWA: one chunk of the "rwscores" command (g_cmds.c DeathmatchScoreboardMessage):
+  rwscores <first> <total> <red> <blue> then RWA_SCORE_FIELDS ints per entry:
+  client score ping minutes flags kills deaths damageGiven damageTaken
+  accuracy captures assists defends thaws freezes
+Chunks are collected in a staging list; cg.scores is replaced only when the
+last chunk is in, so the scoreboard never shows a half list.
+=================
+*/
+#define RWA_SCORE_FIELDS	15	// RWA: must match g_cmds.c
+
+static score_t	rwaStage[ MAX_CLIENTS ];	// RWA: chunks collected so far
+static int		rwaStageCount;				// RWA: entries in rwaStage
+static int		rwaStageTotal = -1;			// RWA: entries expected, -1 = no list in progress
+
+static void CG_ParseRwaScores( void ) {
+	int		i, n, first, total, base, idx;
+	score_t	*sc;
+
+	first = atoi( CG_Argv( 1 ) );
+	total = atoi( CG_Argv( 2 ) );
+	if ( total < 0 || total > MAX_CLIENTS || first < 0 || first > total ) {
+		rwaStageTotal = -1;
+		return;
+	}
+
+	// RWA: a new list starts at entry 0; a chunk that does not continue the
+	// list in progress is dropped (the next request starts over)
+	if ( first == 0 ) {
+		memset( rwaStage, 0, sizeof( rwaStage ) );
+		rwaStageCount = 0;
+		rwaStageTotal = total;
+	} else if ( rwaStageTotal != total || first != rwaStageCount ) {
+		rwaStageTotal = -1;
+		return;
+	}
+
+	n = ( trap_Argc() - 5 ) / RWA_SCORE_FIELDS;
+	for ( i = 0; i < n && first + i < total; i++ ) {
+		base = 5 + i * RWA_SCORE_FIELDS;
+		idx = first + i;
+		sc = &rwaStage[ idx ];
+		sc->client = atoi( CG_Argv( base + 0 ) );
+		sc->score = atoi( CG_Argv( base + 1 ) );
+		sc->ping = atoi( CG_Argv( base + 2 ) );
+		sc->time = atoi( CG_Argv( base + 3 ) );
+		sc->sbFlags = atoi( CG_Argv( base + 4 ) );
+		sc->kills = atoi( CG_Argv( base + 5 ) );
+		sc->deaths = atoi( CG_Argv( base + 6 ) );
+		sc->damage = atoi( CG_Argv( base + 7 ) );
+		sc->damageTaken = atoi( CG_Argv( base + 8 ) );
+		sc->accuracy = atoi( CG_Argv( base + 9 ) );
+		sc->captures = atoi( CG_Argv( base + 10 ) );
+		sc->assistCount = atoi( CG_Argv( base + 11 ) );
+		sc->defendCount = atoi( CG_Argv( base + 12 ) );
+		sc->thaws = atoi( CG_Argv( base + 13 ) );
+		sc->freezes = atoi( CG_Argv( base + 14 ) );
+		if ( sc->client < 0 || sc->client >= MAX_CLIENTS ) {
+			sc->client = 0;
+		}
+	}
+	rwaStageCount = first + i;
+
+	if ( rwaStageCount < rwaStageTotal ) {
+		return;	// RWA: more chunks to come
+	}
+
+	// RWA: complete: publish
+	cg.teamScores[0] = atoi( CG_Argv( 3 ) );
+	cg.teamScores[1] = atoi( CG_Argv( 4 ) );
+	memset( cg.scores, 0, sizeof( cg.scores ) );
+	cg.numScores = rwaStageTotal;
+	for ( i = 0; i < cg.numScores; i++ ) {
+		cg.scores[i] = rwaStage[i];
+		cgs.clientinfo[ cg.scores[i].client ].score = cg.scores[i].score;
+		cg.scores[i].team = cgs.clientinfo[ cg.scores[i].client ].team;
+	}
+	cg.scoresExtended = qtrue;
+	cg.scoresSerial++;	// RWA: weapon stats of older lists no longer count
+	rwaStageTotal = -1;
+}
+
+
+/*
+=================
+CG_ParseRwaWeaponStats
+
+RWA: one duel player's weapon grid (g_cmds.c RWA_WeaponStatsMessage):
+  rwwstats <client> <numWeapons> then <shots> <hits> <kills> for weapons
+  1 .. numWeapons - 1
+The server sends it right after a complete "rwscores" list, so it is tagged
+with that list's serial.
+=================
+*/
+static void CG_ParseRwaWeaponStats( void ) {
+	rwaWeaponStats_t	*ws;
+	int					client, num, w, base;
+
+	client = atoi( CG_Argv( 1 ) );
+	num = atoi( CG_Argv( 2 ) );
+	if ( client < 0 || client >= MAX_CLIENTS || num < 1 ) {
+		return;
+	}
+	if ( num > WP_NUM_WEAPONS ) {
+		num = WP_NUM_WEAPONS;	// RWA: ignore weapons this cgame does not know
+	}
+	if ( trap_Argc() < 3 + ( num - 1 ) * 3 ) {
+		return;	// RWA: short command
+	}
+	ws = &cg.weaponStats[ client ];
+	memset( ws, 0, sizeof( *ws ) );
+	for ( w = WP_NONE + 1; w < num; w++ ) {
+		base = 3 + ( w - 1 ) * 3;
+		ws->shots[ w ] = atoi( CG_Argv( base + 0 ) );
+		ws->hits[ w ] = atoi( CG_Argv( base + 1 ) );
+		ws->kills[ w ] = atoi( CG_Argv( base + 2 ) );
+	}
+	ws->serial = cg.scoresSerial;
 }
 
 
@@ -114,6 +239,82 @@ static void CG_ParseTeamInfo( void ) {
 }
 
 
+
+/*
+================
+CG_GameTypeName
+
+RWA: stock display name for the running gametype. Fallback when g_mode
+is empty or unknown.
+================
+*/
+const char *CG_GameTypeName( void ) {
+	switch ( cgs.gametype ) {
+	case GT_FFA:
+		return "Free For All";
+	case GT_SINGLE_PLAYER:
+		return "Single Player";
+	case GT_TOURNAMENT:
+		return "Tournament";
+	case GT_TEAM:
+		return "Team Deathmatch";
+	case GT_CTF:
+		return "Capture The Flag";
+#ifdef MISSIONPACK
+	case GT_1FCTF:
+		return "One Flag CTF";
+	case GT_OBELISK:
+		return "Overload";
+	case GT_HARVESTER:
+		return "Harvester";
+#endif
+	default:
+		return "Unknown";
+	}
+}
+
+
+/*
+================
+CG_ModeDisplayName
+
+RWA: the running mode's full title when g_mode is set and known; otherwise
+the gametype name. Used only where the gametype name already appears
+(loading screen, warmup banner).
+================
+*/
+const char *CG_ModeDisplayName( void ) {
+	const char *mode;
+	const bg_mode_t *m;
+
+	mode = Info_ValueForKey( CG_ConfigString( CS_SERVERINFO ), "g_mode" );
+	m = BG_ModeForName( mode );
+	if ( m && m->title && m->title[0] ) {
+		return m->title;
+	}
+	return CG_GameTypeName();
+}
+
+
+/*
+================
+CG_ParseGameFx
+
+RWA: dust/breath/grapple/obelisk used to ride CS_SERVERINFO.
+================
+*/
+void CG_ParseGameFx( void ) {
+	const char *info;
+
+	info = CG_ConfigString( CS_GAMEFX );
+	// RWA: keys renamed with the cvar lockdown; stored in cgs, not client cvars
+	cgs.g_grappleDelayTime = atoi( Info_ValueForKey( info, "grappleDelay" ) );
+	cgs.g_grapplePull = atoi( Info_ValueForKey( info, "grapplePull" ) );
+	cgs.enableDust = atoi( Info_ValueForKey( info, "dust" ) );
+	cgs.enableBreath = atoi( Info_ValueForKey( info, "breath" ) );
+	cgs.obeliskRespawnDelay = atoi( Info_ValueForKey( info, "obeliskRespawnDelay" ) );
+}
+
 /*
 ================
 CG_ParseServerinfo
@@ -129,19 +330,18 @@ void CG_ParseServerinfo( void ) {
 	info = CG_ConfigString( CS_SERVERINFO );
 	cgs.gametype = atoi( Info_ValueForKey( info, "g_gametype" ) );
 	trap_Cvar_Set( "ui_gametype", va( "%i", cgs.gametype ) );
-	cgs.dmflags = atoi( Info_ValueForKey( info, "dmflags" ) );
+	// RWA: per-mode rules are hard-coded in the shared mode table, so cgame
+	// derives them from the running mode (g_mode in serverinfo) instead of
+	// separate cvars. A missing or unknown mode = the gametype's default rules.
+	cgs.modeRules = BG_RulesForMode( Info_ValueForKey( info, "g_mode" ), cgs.gametype );
+	cgs.noFootsteps = cgs.modeRules->footsteps ? qfalse : qtrue;
 	cgs.teamflags = atoi( Info_ValueForKey( info, "teamflags" ) );
 	cgs.fraglimit = atoi( Info_ValueForKey( info, "fraglimit" ) );
 	cgs.capturelimit = atoi( Info_ValueForKey( info, "capturelimit" ) );
 	cgs.timelimit = atoi( Info_ValueForKey( info, "timelimit" ) );
 	cgs.maxclients = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
-	cgs.g_grappleDelayTime = atoi(Info_ValueForKey(info, "g_grappleDelayTime"));
-	cgs.g_grapplePull = atoi(Info_ValueForKey(info, "g_grapplePull"));
-	cgs.g_sgPelletSpread = atoi(Info_ValueForKey(info, "g_sgPelletSpread"));
-	cgs.g_sgPellets = atoi(Info_ValueForKey(info, "g_sgPellets"));
 	mapname = Info_ValueForKey( info, "mapname" );
 	Com_sprintf( cgs.mapname, sizeof( cgs.mapname ), "maps/%s.bsp", mapname );
-	cgs.g_unlagged = atoi( Info_ValueForKey( info, "g_unlagged" ) ); /* RWA-UNLAGGED */
     Q_strncpyz( cgs.redTeam, Info_ValueForKey( info, "g_redteam" ), sizeof(cgs.redTeam) );
 
     if( cgs.redTeam[0] == '\0' ) {
@@ -319,6 +519,8 @@ static void CG_ConfigStringModified( void ) {
 		CG_ParseSysteminfo();
 	} else if ( num == CS_SERVERINFO ) {
 		CG_ParseServerinfo();
+	} else if ( num == CS_GAMEFX ) {
+		CG_ParseGameFx();	// RWA
 	} else if ( num == CS_WARMUP ) {
 		CG_ParseWarmup();
 	} else if ( num == CS_SCORES1 ) {
@@ -1104,6 +1306,16 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	if ( !strcmp( cmd, "rwscores" ) ) {	// RWA: chunked scoreboard
+		CG_ParseRwaScores();
+		return;
+	}
+
+	if ( !strcmp( cmd, "rwwstats" ) ) {	// RWA: duel weapon grid
+		CG_ParseRwaWeaponStats();
+		return;
+	}
+
 	if ( !strcmp( cmd, "tinfo" ) ) {
 		CG_ParseTeamInfo();
 		return;
@@ -1142,6 +1354,12 @@ static void CG_ServerCommand( void ) {
 	// the menu system during development
 	if ( !strcmp( cmd, "clientLevelShot" ) ) {
 		cg.levelShot = qtrue;
+		return;
+	}
+
+	// RWA: private ack of an end-of-match map vote so the UI can highlight the pick
+	if ( !strcmp( cmd, "mvp" ) ) {
+		trap_Cvar_Set( "ui_mapVotePick", CG_Argv( 1 ) );
 		return;
 	}
 

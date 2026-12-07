@@ -207,6 +207,97 @@ void CG_LoadingClient( int clientNum ) {
 
 /*
 ====================
+CG_DrawLevelshotTitle
+
+RWA: map title on the levelshot used to be SMALLFONT + ellipsis at
+(levelshot width - 16). Long worldspawn messages were cut off. Shrink
+from SMALLFONT (0.75) down to 0.50 so the name fits on one line; if it
+is still too wide, wrap to two lines at 0.50 and only then ellipsize
+the second line. The dark caption bar grows when a second line is used.
+====================
+*/
+#define RWACS_MAPTITLE_MINSCALE  0.50f
+
+// RWA: same end-ellipsis as CG_RWAFit, but at an explicit scale.
+static void CG_RWAEllipsisAtScale( char *buf, float maxw, float scale ) {
+	int len = (int)strlen( buf );
+
+	while ( len > 4 && (float)UI_ProportionalStringWidth( buf ) * scale > maxw ) {
+		buf[len - 4] = '.';
+		buf[len - 3] = '.';
+		buf[len - 2] = '.';
+		buf[len - 1] = '\0';
+		len = (int)strlen( buf );
+	}
+}
+
+static void CG_DrawLevelshotTitle( const rwaConnLayout_t *l, const char *title ) {
+	char	buf[1024];
+	char	line1[1024];
+	char	line2[1024];
+	char	tmp[1024];
+	float	maxw = l->pw - 16;
+	float	scale;
+	float	w;
+	float	lineh;
+	int		barh;
+	int		i, best, len;
+
+	Q_strncpyz( buf, title, sizeof( buf ) );
+	w = (float)UI_ProportionalStringWidth( buf );
+	scale = PROP_SMALL_SIZE_SCALE;
+	if ( w * scale > maxw ) {
+		scale = maxw / w;
+		if ( scale < RWACS_MAPTITLE_MINSCALE )
+			scale = RWACS_MAPTITLE_MINSCALE;
+	}
+
+	if ( w * scale <= maxw ) {
+		CG_FillRect( l->px, l->py, l->pw, 28, rwacs_shade );
+		UI_DrawProportionalStringScale( l->px + 8, l->py + 4, buf, UI_LEFT|UI_DROPSHADOW, rwacs_menu, scale );
+		return;
+	}
+
+	// still too wide at the minimum scale: wrap at a space if possible
+	scale = RWACS_MAPTITLE_MINSCALE;
+	best = -1;
+	len = (int)strlen( buf );
+	for ( i = 0; i < len; i++ ) {
+		if ( buf[i] != ' ' )
+			continue;
+		if ( i >= (int)sizeof( tmp ) )
+			break;
+		Q_strncpyz( tmp, buf, i + 1 );	// first i characters (the word before this space)
+		if ( (float)UI_ProportionalStringWidth( tmp ) * scale <= maxw )
+			best = i;
+	}
+
+	line1[0] = line2[0] = '\0';
+	if ( best > 0 ) {
+		Q_strncpyz( line1, buf, best + 1 );
+		i = best + 1;
+		while ( buf[i] == ' ' )
+			i++;
+		Q_strncpyz( line2, buf + i, sizeof( line2 ) );
+	} else {
+		// no space that fits: hard-split at the last character that fits
+		Q_strncpyz( tmp, buf, sizeof( tmp ) );
+		while ( (int)strlen( tmp ) > 1 && (float)UI_ProportionalStringWidth( tmp ) * scale > maxw )
+			tmp[strlen( tmp ) - 1] = '\0';
+		Q_strncpyz( line1, tmp, sizeof( line1 ) );
+		Q_strncpyz( line2, buf + strlen( tmp ), sizeof( line2 ) );
+	}
+	CG_RWAEllipsisAtScale( line2, maxw, scale );
+
+	lineh = (float)PROP_HEIGHT * scale;
+	barh = (int)( 4.0f + lineh + 2.0f + lineh + 4.0f + 0.5f );
+	CG_FillRect( l->px, l->py, l->pw, barh, rwacs_shade );
+	UI_DrawProportionalStringScale( l->px + 8, l->py + 4, line1, UI_LEFT|UI_DROPSHADOW, rwacs_menu, scale );
+	UI_DrawProportionalStringScale( l->px + 8, l->py + 4 + lineh + 2, line2, UI_LEFT|UI_DROPSHADOW, rwacs_menu, scale );
+}
+
+/*
+====================
 CG_DrawInformation
 
 Draw all the status / pacifier stuff during level loading
@@ -216,18 +307,15 @@ RWA: QL-style themed layout (see ui_connect.c)
 void CG_DrawInformation( void ) {
 	const char	*s;
 	const char	*info;
-	const char	*sysInfo;
 	float		y;
 	int			value;
 	qhandle_t	levelshot;
 	qhandle_t	back;
 	char		buf[1024];
-	char		*ptr;
 	rwaConnLayout_t l;
 	float		aspect, f, s0 = 0, s1 = 1, t0 = 0, t1 = 1;
 
 	info = CG_ConfigString( CS_SERVERINFO );
-	sysInfo = CG_ConfigString( CS_SYSTEMINFO );
 
 	CG_RWAConnLayout( &l );
 
@@ -282,9 +370,8 @@ void CG_DrawInformation( void ) {
 	Q_CleanStr( buf );
 	if ( !buf[0] )
 		Q_strncpyz( buf, s, sizeof( buf ) );
-	CG_RWAFit( buf, l.pw - 16, UI_SMALLFONT );
-	CG_FillRect( l.px, l.py, l.pw, 28, rwacs_shade );
-	UI_DrawProportionalString( l.px + 8, l.py + 4, buf, UI_LEFT|UI_SMALLFONT|UI_DROPSHADOW, rwacs_menu );
+	// RWA: shrink or wrap to fit the shot; see CG_DrawLevelshotTitle
+	CG_DrawLevelshotTitle( &l, buf );
 
 	// status under the preview
 	if ( cg.infoScreenText[0] ) {
@@ -309,39 +396,9 @@ void CG_DrawInformation( void ) {
 	CG_FillRect( l.cx, l.py + 22, l.cw, 1, rwacs_cyan );
 	y = l.py + 32;
 
-	// game type
-	switch ( cgs.gametype ) {
-	case GT_FFA:
-		s = "Free For All";
-		break;
-	case GT_SINGLE_PLAYER:
-		s = "Single Player";
-		break;
-	case GT_TOURNAMENT:
-		s = "Tournament";
-		break;
-	case GT_TEAM:
-		s = "Team Deathmatch";
-		break;
-	case GT_CTF:
-		s = "Capture The Flag";
-		break;
-#ifdef MISSIONPACK
-	case GT_1FCTF:
-		s = "One Flag CTF";
-		break;
-	case GT_OBELISK:
-		s = "Overload";
-		break;
-	case GT_HARVESTER:
-		s = "Harvester";
-		break;
-#endif
-	default:
-		BG_sprintf( buf, "Gametype #%i", cgs.gametype );
-		s = buf;
-		break;
-	}
+	// RWA: show the mode title when the server is running a mode; otherwise
+	// the stock gametype name (g_mode empty or unknown)
+	s = CG_ModeDisplayName();
 	UI_DrawProportionalString( l.cx, y, "GAMETYPE", UI_LEFT|UI_SMALLFONT, rwacs_dim );
 	UI_DrawProportionalString( l.cx, y + 20, s, UI_LEFT|UI_SMALLFONT, rwacs_menu );
 	y += 46;
@@ -367,33 +424,6 @@ void CG_DrawInformation( void ) {
 			UI_DrawProportionalString( l.cx, y + 20, va( "%i", value ), UI_LEFT|UI_SMALLFONT, rwacs_menu );
 			y += 46;
 		}
-	}
-
-	// server flags (real values only)
-	buf[0] = '\0';
-	ptr = buf;
-	s = Info_ValueForKey( sysInfo, "sv_pure" );
-	if ( s[0] == '1' ) {
-		ptr = Q_stradd( ptr, "Pure" );
-	}
-	s = Info_ValueForKey( info, "g_unlagged" );
-	if ( s[0] == '1' ) {
-		if ( buf[0] ) {
-			ptr = Q_stradd( ptr, ", " );
-		}
-		ptr = Q_stradd( ptr, "Unlagged" );
-	}
-	if ( buf[0] ) {
-		UI_DrawProportionalString( l.cx, y, "SERVER", UI_LEFT|UI_SMALLFONT, rwacs_dim );
-		CG_RWAFit( buf, l.cw, UI_SMALLFONT );
-		UI_DrawProportionalString( l.cx, y + 20, buf, UI_LEFT|UI_SMALLFONT, rwacs_menu );
-		y += 46;
-	}
-
-	// cheats warning
-	s = Info_ValueForKey( sysInfo, "sv_cheats" );
-	if ( s[0] == '1' ) {
-		UI_DrawProportionalString( l.cx, y, "CHEATS ARE ENABLED", UI_LEFT|UI_SMALLFONT, rwacs_focus );
 	}
 
 	// bottom bar with the loading icons

@@ -711,6 +711,9 @@ typedef enum {
 #else
 #define Q3CONFIG_CFG "rwaconfig.cfg"  /* RWA-CFG */
 #define CONSOLE_HISTORY_FILE "q3history"
+// RWA: bump when default.cfg gains binds that existing rwaconfig.cfg files
+// (which start with unbindall) would otherwise drop. See Key_ApplyUnboundDefaults.
+#define RWA_CONFIG_VERSION 1
 #endif
 
 typedef	time_t fileTime_t;
@@ -1220,6 +1223,9 @@ void Key_KeynameCompletion( void(*callback)(const char *s) );
 
 void Key_WriteBindings( fileHandle_t f );
 // for writing the config files
+#ifndef DEDICATED
+void Key_ApplyUnboundDefaults( void );	// RWA: one-time new default binds
+#endif
 
 void S_ClearSoundBuffer( void );
 // call before filesystem access

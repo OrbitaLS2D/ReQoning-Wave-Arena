@@ -78,6 +78,16 @@ static void CG_GT_f( void ) { /* RWA-GT: client can always see mode */
 		return;
 	}
 	CG_Printf( "gametype is: ^2\"%d\"^7 (^5%s^7) - %s\n", gt, n[gt], d[gt] );
+	// RWA: and the mode the server runs on top of it
+	{
+		const char *mode = Info_ValueForKey( CG_ConfigString( CS_SERVERINFO ), "g_mode" );
+		const bg_mode_t *m = BG_ModeForName( mode );
+		if ( m ) {
+			CG_Printf( "mode is: ^5%s^7 - %s\n", m->name, m->title );
+		} else {
+			CG_Printf( "mode is: none\n" );
+		}
+	}
 }
 
 static void CG_Viewpos_f (void) {

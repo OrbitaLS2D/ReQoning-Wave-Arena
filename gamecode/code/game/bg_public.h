@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"0.3.4a" /* RWA-VER */
+#define	RWA_GAMECODE_VERSION	"1.0.0 beta" /* RWA-VER */
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -67,8 +67,16 @@
 #define CS_FLAGSTATUS			23		// string indicating flag status in CTF
 #define CS_SHADERSTATE			24
 #define CS_BOTINFO				25
-
+// RWA: end-of-match pool map vote (up to 3 maps + tallies). 26 and 28 were unused.
+#define CS_MAPVOTE				26
 #define	CS_ITEMS				27		// string of 0's and 1's that tell which items are present
+#define CS_MAPVOTE_TALLY		28
+// RWA: 29 and 30 were unused (31 is still free). 13/15/17/19 are team-vote +1.
+// server_availmodes and the old serverinfo effect/timing keys live here so
+// they do not compete for MAX_INFO_STRING on CS_SERVERINFO. The server
+// browser (getinfo/getstatus) does not read these keys.
+#define CS_AVAILMODES			29	// RWA: raw server_availmodes list
+#define CS_GAMEFX				30	// RWA: info string: dust, breath, grappleDelay, grapplePull, obeliskRespawnDelay
 
 #define	CS_MODELS				32
 #define	CS_SOUNDS				(CS_MODELS+MAX_MODELS)
@@ -98,6 +106,84 @@ typedef enum {
 #endif
 	GT_MAX_GAME_TYPE
 } gametype_t;
+
+// RWA: modes (plan step 1). A mode is a named rule set on top of a g_gametype.
+// The table is hard-coded in bg_misc.c (no mode files) and is shared by game,
+// cgame and q3_ui. Per-mode rules (damage rules, spawn loadout, pickups,
+// instagib, footsteps, spawn weapon) are NOT cvars: the running mode
+// decides them. /kill is the g_allowKill cvar (default 0), not a mode rule.
+// Only the match limits (timelimit, fraglimit, capturelimit) are written
+// to their normal cvars when a mode is applied.
+// Overload and Harvester have no mode, so they never show up in votes or
+// menus; they use the stock rules (bg_modeStock).
+// The mode name list lives in this table only (game / cgame / ui). The
+// engine must not keep a copy.
+typedef struct {
+	const char	*name;			// RWA: vote / console name, lower case
+	const char	*title;			// RWA: display name
+	const char	*group;			// RWA: family: Tourney, Clan Arena, CTF, FFA, TDM, Freeze
+	int			gametype;		// RWA: underlying g_gametype
+	qboolean	available;		// RWA: qfalse = needs mechanics from a later step
+	int			timelimit;		// RWA: applied to timelimit (minutes)
+	int			fraglimit;		// RWA: applied to fraglimit
+	int			capturelimit;	// RWA: applied to capturelimit
+	int			fallingDamage;	// RWA: rule: falling damage (0/1)
+	int			selfDamage;		// RWA: rule: damage you do to yourself (RWA_DMG_*)
+	int			teamDamage;		// RWA: rule: damage you do to teammates (RWA_DMG_*)
+	int			startHealth;	// RWA: rule: spawn health (0 = stock 125 spawn)
+	int			startArmor;		// RWA: rule: spawn armor
+	int			startWeapons;	// RWA: rule: spawn weapons (RWA_WPBIT bitmask); the gauntlet is always given
+	const char	*startAmmo;		// RWA: rule: spawn ammo "mg,sg,gl,rl,lg,rg,pg,bfg,ng,pl,cg"; NULL = RWA_AMMO_QL
+	int			noPickups;		// RWA: rule: no item or weapon pickups (flags still spawn, no weapon drops)
+	int			instagib;		// RWA: rule: instagib (rail + gauntlet, rail and gauntlet kill in one hit)
+	int			footsteps;		// RWA: rule: footstep sounds (0 = silent)
+	int			spawnWeapon;	// RWA: weapon in hand at spawn; 0 = highest held
+	int			railJump;		// RWA: rule: rail hit does radius damage so you can rail-jump (was g_railJump)
+	int			grapple;		// RWA: rule: off-hand grapple enabled (was g_grapple)
+} bg_mode_t;
+
+// RWA: damage rule values (CPMA selfdamage/teamdamage scale)
+#define RWA_DMG_NONE		0	// RWA: no damage
+#define RWA_DMG_HEALTH		1	// RWA: health only, armor is not touched
+#define RWA_DMG_ARMOR		2	// RWA: armor only, health is not touched
+#define RWA_DMG_FULL		3	// RWA: health and armor (stock Q3)
+
+// RWA: start weapon bit for a weapon. Same layout as Quake Live's
+// g_startingWeapons (1 gauntlet, 2 MG, 4 SG ... 4096 CG), so QL values
+// carry over. QL's 8192 (HMG) has no RWA weapon; CA uses the chaingun.
+#define RWA_WPBIT( w )		( 1 << ( (w) - 1 ) )
+#define RWA_WEAPONS_STOCK	3		// RWA: gauntlet + MG
+#define RWA_WEAPONS_INSTA	65		// RWA: gauntlet + railgun
+#define RWA_WEAPONS_CA		4351	// RWA: gauntlet..PG + CG (QL CA 8447 with CG for HMG)
+#define RWA_WEAPONS_RA3		255		// RWA: gauntlet..PG, no BFG
+
+// RWA: Quake Live default spawn ammo (g_startingAmmo_*): MG 100, SG 10, GL 10,
+// RL 5, LG 100, RG 5, PG 50, BFG 10. NG/PL/CG: QL has no NG/PL value, CG 100.
+#define RWA_AMMO_QL			"100,10,10,5,100,5,50,10,20,10,100"
+// RWA: same, MG 50 (CPMA / OSP TDM spawn ammo)
+#define RWA_AMMO_MG50		"50,10,10,5,100,5,50,10,20,10,100"
+
+extern const bg_mode_t	bg_modeTable[];	// RWA
+extern const int		bg_numModes;	// RWA
+#define RWA_MODE_TABLE_ROWS	15	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
+extern const bg_mode_t	bg_modeStock;	// RWA: rules for gametypes without a mode
+
+const bg_mode_t	*BG_ModeForName( const char *name );			// RWA
+const bg_mode_t	*BG_DefaultModeForGametype( int gametype );	// RWA
+qboolean		BG_ModeListHas( const char *list, const char *name );	// RWA
+const bg_mode_t	*BG_RulesForMode( const char *name, int gametype );	// RWA: never NULL
+int				BG_ModeStartAmmo( const bg_mode_t *m, int weapon );	// RWA: -1 = no start ammo value
+
+// RWA: scoreboard player flags, sent per player in the "rwscores" command
+// (g_cmds.c RWA_ScoreboardMessage, parsed in cg_servercmds.c)
+#define RWA_SBF_CONNECTING	0x0001	// RWA: still connecting (no ping yet)
+#define RWA_SBF_READY		0x0002	// RWA: ready to leave the intermission
+#define RWA_SBF_QUEUED		0x0004	// RWA: spectator waiting in line to play (duel queue)
+#define RWA_SBF_REDFLAG		0x0008	// RWA: carrying the red flag
+#define RWA_SBF_BLUEFLAG	0x0010	// RWA: carrying the blue flag
+#define RWA_SBF_NEUTRALFLAG	0x0020	// RWA: carrying the neutral flag (1FCTF)
+#define RWA_SBF_DEAD		0x0040	// RWA: phase C hook: out until the next round (round modes)
+#define RWA_SBF_FROZEN		0x0080	// RWA: phase C hook: frozen (freeze modes)
 
 typedef enum { GENDER_MALE, GENDER_FEMALE, GENDER_NEUTER } gender_t;
 
@@ -175,6 +261,8 @@ typedef struct {
 	int			pmove_msec;
 
 	int			grapplePull;
+
+	qboolean	noFootsteps;	// RWA: mode rule footsteps 0, no footstep events (game and cgame)
 
 	// callbacks to test the world
 	// these will be different functions during game and cgame
@@ -658,11 +746,6 @@ gitem_t	*BG_FindItemForHoldable( holdable_t pw );
 
 qboolean	BG_CanItemBeGrabbed( int gametype, const entityState_t *ent, const playerState_t *ps );
 
-
-// g_dmflags->integer flags
-#define	DF_NO_FALLING			8
-#define DF_FIXED_FOV			16
-#define	DF_NO_FOOTSTEPS			32
 
 // content masks
 #define	MASK_ALL				(-1)

@@ -44,7 +44,10 @@ http://www.planetquake.com/uie
 
 
 #define MAX_DYNAMICDEPTH 6
-#define MAX_MENUSTRING 16
+// RWA: was 16 (15 characters), which cut "Capture the Flag" to "Capture the Fla"
+// in the Call Vote > Mode list. Mode titles go up to 19 characters ("Instagib
+// Freeze Tag"); 24 leaves room, and player names in the lists get the same room.
+#define MAX_MENUSTRING 24
 
 #define MAX_BOT_ICON 64
 

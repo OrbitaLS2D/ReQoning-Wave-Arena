@@ -1834,7 +1834,7 @@ static void CG_BreathPuffs( centity_t *cent, refEntity_t *head) {
 
 	ci = &cgs.clientinfo[ cent->currentState.number ];
 
-	if (!cg_enableBreath.integer) {
+	if ( !cgs.enableBreath ) {	// RWA: CS_GAMEFX value, no cvar
 		return;
 	}
 	if ( cent->currentState.number == cg.snap->ps.clientNum && !cg.renderingThirdPerson) {
@@ -1868,7 +1868,7 @@ static void CG_DustTrail( centity_t *cent ) {
 	vec3_t end, vel;
 	trace_t tr;
 
-	if (!cg_enableDust.integer)
+	if ( !cgs.enableDust )	// RWA: CS_GAMEFX value, no cvar
 		return;
 
 	if ( cent->dustTrailTime > cg.time ) {

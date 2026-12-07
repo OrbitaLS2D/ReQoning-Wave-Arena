@@ -1,0 +1,22 @@
+# 1fctf example map pool: one flag CTF.
+# Needs the Team Arena paks (idassets/missionpack). Stock q3ctf maps carry
+# only the ctf arena tag and have no white flag, so the server skips them
+# for 1fctf ("map does not fit the mode"). Every map below is tagged
+# oneflag in Team Arena's scripts/missionpack.arena.
+# Copy to baserwa/ (or point sv_mapPoolFile at it) and set g_rotation 1.
+mpteam1|1fctf
+mpteam2|1fctf
+mpteam3|1fctf
+mpteam4|1fctf
+mpteam5|1fctf
+mpteam6|1fctf
+mpteam7|1fctf
+mpteam8|1fctf
+mpterra1|1fctf
+mpterra2|1fctf
+mpterra3|1fctf
+mpq3ctf1|1fctf
+mpq3ctf2|1fctf
+mpq3ctf3|1fctf
+mpq3ctf4|1fctf
+mpq3tourney6|1fctf

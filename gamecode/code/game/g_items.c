@@ -48,26 +48,26 @@ int SpawnTime( gentity_t *ent, qboolean firstSpawn )
 		if ( firstSpawn )
 			return SPAWN_WEAPONS;
 		if ( g_gametype.integer == GT_TEAM )
-			return g_weaponTeamRespawn.value * 1000;
+			return RWA_RESPAWN_WEAPON_TEAM * 1000;	// RWA: was g_weaponTeamRespawn
 		else
-			return g_weaponRespawn.value * 1000 ;
+			return RWA_RESPAWN_WEAPON * 1000;	// RWA: was g_weaponRespawn
 
 	case IT_AMMO:
 		if ( firstSpawn )
 			return SPAWN_AMMO;
 		if ( g_gametype.integer == GT_TEAM )
-			return g_ammoTeamRespawn.value * 1000;
+			return RWA_RESPAWN_AMMO_TEAM * 1000;	// RWA: was g_ammoTeamRespawn
 		else
-			return g_ammoRespawn.value * 1000;
+			return RWA_RESPAWN_AMMO * 1000;	// RWA: was g_ammoRespawn
 		//return firstSpawn ? SPAWN_AMMO : RESPAWN_AMMO;
 
 	case IT_ARMOR:
 		if ( firstSpawn )
 			return SPAWN_ARMOR;
 		if ( g_gametype.integer == GT_TEAM )
-			return g_armorTeamRespawn.value * 1000;
+			return RWA_RESPAWN_ARMOR_TEAM * 1000;	// RWA: was g_armorTeamRespawn
 		else
-			return g_armorRespawn.value * 1000;
+			return RWA_RESPAWN_ARMOR * 1000;	// RWA: was g_armorRespawn
 		//return firstSpawn ? SPAWN_ARMOR : RESPAWN_ARMOR;
 
 	case IT_HEALTH:
@@ -75,9 +75,9 @@ int SpawnTime( gentity_t *ent, qboolean firstSpawn )
 			if ( firstSpawn )
 				return SPAWN_MEGAHEALTH;
 			if ( g_gametype.integer == GT_TEAM )
-				return g_megahealthTeamRespawn.value * 1000;
+				return RWA_RESPAWN_MEGA_TEAM * 1000;	// RWA: was g_megahealthTeamRespawn
 			else
-				return g_megahealthRespawn.value * 1000;
+				return RWA_RESPAWN_MEGA * 1000;	// RWA: was g_megahealthRespawn
 			//return firstSpawn ? SPAWN_MEGAHEALTH : RESPAWN_MEGAHEALTH;
 		}
 
@@ -85,18 +85,18 @@ int SpawnTime( gentity_t *ent, qboolean firstSpawn )
 			if ( firstSpawn )
 				return SPAWN_HEALTH;
 			if ( g_gametype.integer == GT_TEAM )
-				return g_healthTeamRespawn.value * 1000;
+				return RWA_RESPAWN_HEALTH_TEAM * 1000;	// RWA: was g_healthTeamRespawn
 			else
-				return g_healthRespawn.value * 1000;
+				return RWA_RESPAWN_HEALTH * 1000;	// RWA: was g_healthRespawn
 			//return firstSpawn ? SPAWN_HEALTH : RESPAWN_HEALTH;
 
 	case IT_POWERUP:
 		if ( firstSpawn )
 			return SPAWN_POWERUP;
 		if ( g_gametype.integer == GT_TEAM )
-			return g_powerupTeamRespawn.value * 1000;
+			return RWA_RESPAWN_POWERUP_TEAM * 1000;	// RWA: was g_powerupTeamRespawn
 		else
-			return g_powerupRespawn.value * 1000;
+			return RWA_RESPAWN_POWERUP * 1000;	// RWA: was g_powerupRespawn
 		//return firstSpawn ? SPAWN_POWERUP : RESPAWN_POWERUP;
 
 #ifdef MISSIONPACK
@@ -109,9 +109,9 @@ int SpawnTime( gentity_t *ent, qboolean firstSpawn )
 		if ( firstSpawn )
 			return SPAWN_HOLDABLE;
 		if ( g_gametype.integer == GT_TEAM )
-			return g_holdableTeamRespawn.value * 1000;
+			return RWA_RESPAWN_HOLDABLE_TEAM * 1000;	// RWA: was g_holdableTeamRespawn
 		else
-			return g_holdableRespawn.value * 1000;
+			return RWA_RESPAWN_HOLDABLE * 1000;	// RWA: was g_holdableRespawn
 		//return firstSpawn ? SPAWN_HOLDABLE : RESPAWN_HOLDABLE;
 
 	default: // IT_BAD and others
@@ -908,7 +908,7 @@ void ClearRegisteredItems( void ) {
 	memset( itemRegistered, 0, sizeof( itemRegistered ) );
 
 	// players always start with the base weapon	
-	if (g_instagib.integer) {
+	if (G_Mode()->instagib) {	// RWA: mode rule
 		RegisterItem( BG_FindItemForWeapon( WP_RAILGUN ));
 	} else {
 		RegisterItem( BG_FindItemForWeapon( WP_MACHINEGUN ) );

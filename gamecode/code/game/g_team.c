@@ -757,7 +757,7 @@ static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team ) {
 	teamgame.last_capture_team = team;
 
 #ifdef MISSIONPACK
-	if( g_gametype.integer == GT_1FCTF && g_1FRespawn.integer ) {
+	if( g_gametype.integer == GT_1FCTF && RWA_1F_RESPAWN ) {	// RWA: was g_1FRespawn
 		qboolean backup_god = qfalse;
 		int backup_weapon = WP_NONE, backup_persist = 0, backup_portal = 0;
 		int backup_stats[MAX_STATS], backup_ammo[MAX_WEAPONS], backup_powerups[MAX_POWERUPS];
@@ -1232,28 +1232,28 @@ Obelisks
 */
 
 static void ObeliskRegen( gentity_t *self ) {
-	self->nextthink = level.time + g_obeliskRegenPeriod.integer * 1000;
-	if( self->health >= g_obeliskHealth.integer ) {
+	self->nextthink = level.time + RWA_OBELISK_REGEN_PERIOD * 1000;	// RWA: obelisk cvars are constants (g_tuning.h)
+	if( self->health >= RWA_OBELISK_HEALTH ) {	// RWA: obelisk cvars are constants (g_tuning.h)
 		return;
 	}
 
 	G_AddEvent( self, EV_POWERUP_REGEN, 0 );
-	self->health += g_obeliskRegenAmount.integer;
-	if ( self->health > g_obeliskHealth.integer ) {
-		self->health = g_obeliskHealth.integer;
+	self->health += RWA_OBELISK_REGEN_AMOUNT;	// RWA: obelisk cvars are constants (g_tuning.h)
+	if ( self->health > RWA_OBELISK_HEALTH ) {	// RWA: obelisk cvars are constants (g_tuning.h)
+		self->health = RWA_OBELISK_HEALTH;	// RWA: obelisk cvars are constants (g_tuning.h)
 	}
 
-	self->activator->s.modelindex2 = self->health * 0xff / g_obeliskHealth.integer;
+	self->activator->s.modelindex2 = self->health * 0xff / RWA_OBELISK_HEALTH;	// RWA: obelisk cvars are constants (g_tuning.h)
 	self->activator->s.frame = 0;
 }
 
 
 static void ObeliskRespawn( gentity_t *self ) {
 	self->takedamage = qtrue;
-	self->health = g_obeliskHealth.integer;
+	self->health = RWA_OBELISK_HEALTH;	// RWA: obelisk cvars are constants (g_tuning.h)
 
 	self->think = ObeliskRegen;
-	self->nextthink = level.time + g_obeliskRegenPeriod.integer * 1000;
+	self->nextthink = level.time + RWA_OBELISK_REGEN_PERIOD * 1000;	// RWA: obelisk cvars are constants (g_tuning.h)
 
 	self->activator->s.frame = 0;
 }
@@ -1270,7 +1270,7 @@ static void ObeliskDie( gentity_t *self, gentity_t *inflictor, gentity_t *attack
 
 	self->takedamage = qfalse;
 	self->think = ObeliskRespawn;
-	self->nextthink = level.time + g_obeliskRespawnDelay.integer * 1000;
+	self->nextthink = level.time + RWA_OBELISK_RESPAWN_DELAY * 1000;	// RWA: obelisk cvars are constants (g_tuning.h)
 
 	self->activator->s.modelindex2 = 0xff;
 	self->activator->s.frame = 2;
@@ -1331,7 +1331,7 @@ static void ObeliskPain( gentity_t *self, gentity_t *attacker, int damage ) {
 	if (actualDamage <= 0) {
 		actualDamage = 1;
 	}
-	self->activator->s.modelindex2 = self->health * 0xff / g_obeliskHealth.integer;
+	self->activator->s.modelindex2 = self->health * 0xff / RWA_OBELISK_HEALTH;	// RWA: obelisk cvars are constants (g_tuning.h)
 	if (!self->activator->s.frame) {
 		G_AddEvent(self, EV_OBELISKPAIN, 0);
 	}
@@ -1359,11 +1359,11 @@ gentity_t *SpawnObelisk( vec3_t origin, int team, int spawnflags) {
 	if( g_gametype.integer == GT_OBELISK ) {
 		ent->r.contents = CONTENTS_SOLID;
 		ent->takedamage = qtrue;
-		ent->health = g_obeliskHealth.integer;
+		ent->health = RWA_OBELISK_HEALTH;	// RWA: obelisk cvars are constants (g_tuning.h)
 		ent->die = ObeliskDie;
 		ent->pain = ObeliskPain;
 		ent->think = ObeliskRegen;
-		ent->nextthink = level.time + g_obeliskRegenPeriod.integer * 1000;
+		ent->nextthink = level.time + RWA_OBELISK_REGEN_PERIOD * 1000;	// RWA: obelisk cvars are constants (g_tuning.h)
 	}
 	if( g_gametype.integer == GT_HARVESTER ) {
 		ent->r.contents = CONTENTS_TRIGGER;

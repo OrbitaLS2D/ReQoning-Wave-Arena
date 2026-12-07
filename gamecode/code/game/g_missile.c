@@ -66,6 +66,7 @@ void G_ExplodeMissile( gentity_t *ent ) {
 		if( G_RadiusDamage( ent->r.currentOrigin, ent->parent, ent->splashDamage, ent->splashRadius, ent
 			, ent->splashMethodOfDeath ) ) {
 			g_entities[ent->r.ownerNum].client->accuracy_hits++;
+			G_RwaStatHit( &g_entities[ent->r.ownerNum], ent->s.weapon );	// RWA
 		}
 	}
 
@@ -149,7 +150,7 @@ static void ProximityMine_Activate( gentity_t *ent ) {
 	float		r;
 
 	ent->think = ProximityMine_Explode;
-	ent->nextthink = level.time + g_proxMineTimeout.integer;
+	ent->nextthink = level.time + RWA_PROXMINE_TIMEOUT_MS;	// RWA: was g_proxMineTimeout
 
 	ent->takedamage = qtrue;
 	ent->health = 1;
@@ -292,6 +293,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 
 			if( LogAccuracyHit( other, &g_entities[ent->r.ownerNum] ) ) {
 				g_entities[ent->r.ownerNum].client->accuracy_hits++;
+				G_RwaStatHit( &g_entities[ent->r.ownerNum], ent->s.weapon );	// RWA
 				hitClient = qtrue;
 			}
 			BG_EvaluateTrajectoryDelta( &ent->s.pos, level.time, velocity );
@@ -413,6 +415,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 			other, ent->splashMethodOfDeath ) ) {
 			if( !hitClient ) {
 				g_entities[ent->r.ownerNum].client->accuracy_hits++;
+				G_RwaStatHit( &g_entities[ent->r.ownerNum], ent->s.weapon );	// RWA
 			}
 		}
 	}
@@ -514,9 +517,9 @@ gentity_t *fire_plasma (gentity_t *self, vec3_t start, vec3_t dir) {
 	bolt->s.weapon = WP_PLASMAGUN;
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
-	bolt->damage = g_damagePG.integer;
-	bolt->splashDamage = g_splashDamagePG.integer;
-	bolt->splashRadius = g_splashRadiusPG.integer;
+	bolt->damage = RWA_DAMAGE_PG;	// RWA: was g_damagePG
+	bolt->splashDamage = RWA_SPLASH_DAMAGE_PG;	// RWA: was g_splashDamagePG
+	bolt->splashRadius = RWA_SPLASH_RADIUS_PG;	// RWA: was g_splashRadiusPG
 	bolt->methodOfDeath = MOD_PLASMA;
 	bolt->splashMethodOfDeath = MOD_PLASMA_SPLASH;
 	bolt->clipmask = MASK_SHOT;
@@ -562,9 +565,9 @@ gentity_t *fire_grenade (gentity_t *self, vec3_t start, vec3_t dir) {
 	bolt->s.eFlags = EF_BOUNCE_HALF;
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
-	bolt->damage = g_damageGL.integer;
-	bolt->splashDamage = g_splashDamageGL.integer;
-	bolt->splashRadius = g_splashRadiusGL.integer;
+	bolt->damage = RWA_DAMAGE_GL;	// RWA: was g_damageGL
+	bolt->splashDamage = RWA_SPLASH_DAMAGE_GL;	// RWA: was g_splashDamageGL
+	bolt->splashRadius = RWA_SPLASH_RADIUS_GL;	// RWA: was g_splashRadiusGL
 	bolt->methodOfDeath = MOD_GRENADE;
 	bolt->splashMethodOfDeath = MOD_GRENADE_SPLASH;
 	bolt->clipmask = MASK_SHOT;
@@ -611,9 +614,9 @@ gentity_t *fire_bfg (gentity_t *self, vec3_t start, vec3_t dir) {
 	bolt->s.weapon = WP_BFG;
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
-	bolt->damage = g_damageBFG.integer;
-	bolt->splashDamage = g_splashDamageBFG.integer;
-	bolt->splashRadius = g_splashRadiusBFG.integer;
+	bolt->damage = RWA_DAMAGE_BFG;	// RWA: was g_damageBFG
+	bolt->splashDamage = RWA_SPLASH_DAMAGE_BFG;	// RWA: was g_splashDamageBFG
+	bolt->splashRadius = RWA_SPLASH_RADIUS_BFG;	// RWA: was g_splashRadiusBFG
 	bolt->methodOfDeath = MOD_BFG;
 	bolt->splashMethodOfDeath = MOD_BFG_SPLASH;
 	bolt->clipmask = MASK_SHOT;
@@ -660,9 +663,9 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 	bolt->s.weapon = WP_ROCKET_LAUNCHER;
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
-	bolt->damage = g_damageRL.integer;
-	bolt->splashDamage = g_splashDamageRL.integer;
-	bolt->splashRadius = g_splashRadiusRL.integer;
+	bolt->damage = RWA_DAMAGE_RL;	// RWA: was g_damageRL
+	bolt->splashDamage = RWA_SPLASH_DAMAGE_RL;	// RWA: was g_splashDamageRL
+	bolt->splashRadius = RWA_SPLASH_RADIUS_RL;	// RWA: was g_splashRadiusRL
 	bolt->methodOfDeath = MOD_ROCKET;
 	bolt->splashMethodOfDeath = MOD_ROCKET_SPLASH;
 	bolt->clipmask = MASK_SHOT;
@@ -680,7 +683,7 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
 	VectorCopy( start, bolt->s.pos.trBase );
 	SnapVector( bolt->s.pos.trBase );			// save net bandwidth
-	VectorScale( dir, g_velocityRL.integer, bolt->s.pos.trDelta );
+	VectorScale( dir, RWA_VELOCITY_RL, bolt->s.pos.trDelta );	// RWA: was g_velocityRL
 	SnapVector( bolt->s.pos.trDelta );			// save net bandwidth
 	VectorCopy (start, bolt->r.currentOrigin);
 
@@ -712,7 +715,7 @@ gentity_t *fire_grapple (gentity_t *self, vec3_t start, vec3_t dir) {
 	hook->clipmask = MASK_SHOT;
 	hook->parent = self;
 	hook->target_ent = NULL;
-	hook->damage = g_grappleDamage.integer;
+	hook->damage = RWA_GRAPPLE_DAMAGE;	// RWA: was g_grappleDamage
 
 	// missile owner
 	hook->s.clientNum = self->s.clientNum;
@@ -730,7 +733,7 @@ gentity_t *fire_grapple (gentity_t *self, vec3_t start, vec3_t dir) {
 	VectorCopy( start, hook->s.pos.trBase );
 	SnapVector( hook->s.pos.trBase );			// save net bandwidth
 	//VectorScale( dir, 800, hook->s.pos.trDelta );
-	VectorScale( dir, g_grappleSpeed.integer, hook->s.pos.trDelta );
+	VectorScale( dir, RWA_GRAPPLE_SPEED, hook->s.pos.trDelta );	// RWA: was g_grappleSpeed
 	SnapVector( hook->s.pos.trDelta );			// save net bandwidth
 	VectorCopy (start, hook->r.currentOrigin);
 
@@ -763,7 +766,7 @@ gentity_t *fire_nail( gentity_t *self, vec3_t start, vec3_t forward, vec3_t righ
 	bolt->s.weapon = WP_NAILGUN;
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
-	bolt->damage = g_damageNG.integer;
+	bolt->damage = RWA_DAMAGE_NG;	// RWA: was g_damageNG
 	bolt->methodOfDeath = MOD_NAIL;
 	bolt->clipmask = MASK_SHOT;
 	bolt->target_ent = NULL;
@@ -817,8 +820,8 @@ gentity_t *fire_prox( gentity_t *self, vec3_t start, vec3_t dir ) {
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
 	bolt->damage = 0;
-	bolt->splashDamage = g_damagePL.integer;
-	bolt->splashRadius = g_splashRadiusPL.integer;
+	bolt->splashDamage = RWA_DAMAGE_PL;	// RWA: was g_damagePL
+	bolt->splashRadius = RWA_SPLASH_RADIUS_PL;	// RWA: was g_splashRadiusPL
 	bolt->methodOfDeath = MOD_PROXIMITY_MINE;
 	bolt->splashMethodOfDeath = MOD_PROXIMITY_MINE;
 	bolt->clipmask = MASK_SHOT;

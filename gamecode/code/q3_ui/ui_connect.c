@@ -77,7 +77,6 @@ static vec4_t rwacs_dim		= { 0.62f, 0.72f, 0.82f, 1.00f };
 static vec4_t rwacs_panel	= { 0.02f, 0.05f, 0.09f, 0.72f };
 static vec4_t rwacs_steel	= { 0.45f, 0.58f, 0.72f, 0.90f };
 static vec4_t rwacs_cyan	= { 0.00f, 0.69f, 0.86f, 1.00f };
-static vec4_t rwacs_shade	= { 0.00f, 0.00f, 0.00f, 0.55f };
 
 static void UI_RWAConnLayout( rwaConnLayout_t *l ) {
 	float W;
@@ -156,7 +155,9 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 	char dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64], buf[MAX_INFO_VALUE];
 	int xferRate, div;
 	int style = UI_LEFT|UI_SMALLFONT|UI_DROPSHADOW;
-	float x = l->px + 12, y = l->py + 30, w = l->pw - 24;
+	// RWA: draw progress in the right column (same slot as GAME DETAILS on
+	// the loading screen) so it no longer covers the connect shot.
+	float x = l->cx, y = l->py, w = l->cw;
 	vec4_t barCol;
 
 	trap_Cvar_VariableStringBuffer( "cl_downloadSize", buf, sizeof( buf ) );
@@ -178,13 +179,12 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 			percentage = 100;
 	}
 
-	// darken the preview so the text reads
-	UI_FillRect( l->px, l->py, l->pw, l->ph, rwacs_shade );
+	UI_DrawProportionalString( x, y, "DOWNLOADING", UI_LEFT|UI_SMALLFONT, color_menu_focus );
+	UI_FillRect( x, y + 22, w, 1, rwacs_cyan );
 
-	UI_DrawProportionalString( x, y, "DOWNLOADING", style, color_menu_focus );
 	Q_strncpyz( buf, downloadName, sizeof( buf ) );
 	UI_RWAFit( buf, w, style, qtrue );
-	UI_DrawProportionalString( x, y + 26, buf, style, color_menu );
+	UI_DrawProportionalString( x, y + 32, buf, style, color_menu );
 
 	UI_ReadableSize( dlSizeBuf,		sizeof dlSizeBuf,		downloadCount );
 	UI_ReadableSize( totalSizeBuf,	sizeof totalSizeBuf,	downloadSize );
@@ -236,8 +236,11 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	char			*s;
 	uiClientState_t	cstate;
 	char			buf[MAX_INFO_VALUE];
+	char			pendingDownload[MAX_INFO_VALUE];
 	rwaConnLayout_t	l;
-	float			fx;		// frame center
+	float			fx;		// header / status center
+	float			hx, hw;	// header rule x/width
+	qboolean		pendingDownloading;
 
 	UI_VideoCheck( trap_Milliseconds() );
 
@@ -259,21 +262,38 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	UI_RWABackground();
 	UI_RWAConnLayout( &l );
 
-	// RWA: the UI only ever draws the centered connecting screen, also while
-	// downloading (CA_CONNECTED + cl_downloadName). The two-column layout with
-	// SERVER HOST, levelshot and GAME DETAILS is cgame CG_DrawInformation at
-	// CA_LOADING, so there is no serverinfo / levelshot lookup here.
-	l.px = l.L + ( l.R - l.L - l.pw ) * 0.5f;
-	l.py = RWACS_TOP;
-	fx = l.px + l.pw * 0.5f;
+	// RWA: the two-column layout (SERVER HOST, levelshot, GAME DETAILS) is
+	// drawn by cgame CG_DrawInformation at CA_LOADING. While connecting we
+	// only have the address, not serverinfo, so there is no levelshot lookup
+	// here. The shot stays centered until a download starts; then we keep
+	// the two-column layout so progress can sit in the right column.
+	pendingDownload[0] = '\0';
+	pendingDownloading = qfalse;
+	if ( cstate.connState == CA_CONNECTED ) {
+		trap_Cvar_VariableStringBuffer( "cl_downloadName", pendingDownload, sizeof( pendingDownload ) );
+		if ( pendingDownload[0] )
+			pendingDownloading = qtrue;
+	}
 
-	// header: CONNECTING TO <address>, centered on the frame
+	if ( !pendingDownloading ) {
+		l.px = l.L + ( l.R - l.L - l.pw ) * 0.5f;
+		l.py = RWACS_TOP;
+		fx = l.px + l.pw * 0.5f;
+		hx = l.px;
+		hw = l.pw;
+	} else {
+		fx = l.sx + l.total * 0.5f;
+		hx = l.sx;
+		hw = l.total;
+	}
+
+	// header: CONNECTING TO <address>
 	UI_DrawProportionalString( fx, 24, "CONNECTING TO", UI_CENTER|UI_SMALLFONT, color_menu_focus );
 	Q_strncpyz( buf, cstate.servername, sizeof( buf ) );
-	UI_RWAFit( buf, l.pw, 0, qfalse );
+	UI_RWAFit( buf, hw, 0, qfalse );
 	UI_DrawProportionalString( fx, 46, buf, UI_CENTER|UI_DROPSHADOW, color_menu );
-	UI_FillRect( l.px, 80, l.pw, 1, rwacs_cyan );
-	UI_FillRect( l.px, 81, l.pw, 1, rwacs_steel );
+	UI_FillRect( hx, 80, hw, 1, rwacs_cyan );
+	UI_FillRect( hx, 81, hw, 1, rwacs_steel );
 
 	// frame: always the RWA arena render
 	UI_RWAFrame( l.px, l.py, l.pw, l.ph );
@@ -305,15 +325,12 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	case CA_CHALLENGING:
 		s = va("Awaiting connection...%i", cstate.connectPacketCount);
 		break;
-	case CA_CONNECTED: {
-		char downloadName[MAX_INFO_VALUE];
-
-			trap_Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof(downloadName) );
-			if (*downloadName) {
-				UI_DisplayDownloadInfo( downloadName, &l );
-				s = "Downloading...";
-				break;
-			}
+	case CA_CONNECTED:
+		// RWA: pendingDownload was already read for the layout choice above
+		if ( pendingDownloading ) {
+			UI_DisplayDownloadInfo( pendingDownload, &l );
+			s = "Downloading...";
+			break;
 		}
 		s = "Awaiting gamestate...";
 		break;

@@ -1050,6 +1050,20 @@ qboolean UI_ConsoleCommand( int realTime ) {
 		return qtrue;
 	}
 
+	// RWA: open the end-of-match levelshot vote menu. Bare "mapvote"
+	// opens the menu; "mapvote N" is left for the game vote alias.
+	if ( Q_stricmp( cmd, "mapvotemenu" ) == 0 ) {
+		UI_EomMapVote_f();
+		return qtrue;
+	}
+	if ( Q_stricmp( cmd, "mapvote" ) == 0 ) {
+		if ( trap_Argc() >= 2 ) {
+			return qfalse;
+		}
+		UI_EomMapVote_f();
+		return qtrue;
+	}
+
 	return qfalse;
 }
 

@@ -82,7 +82,7 @@ void TeleportPlayer( gentity_t *player, vec3_t origin, vec3_t angles ) {
 	if ( player->client->sess.sessionTeam == TEAM_SPECTATOR ) {
 		VectorScale( player->client->ps.velocity, 1.25f, player->client->ps.velocity );
 	} else {
-		VectorScale( player->client->ps.velocity, g_speed.value * 1.25f, player->client->ps.velocity );
+		VectorScale( player->client->ps.velocity, RWA_SPEED * 1.25f /* RWA: was g_speed */, player->client->ps.velocity );
 	}
 
 	player->client->ps.pm_time = 160; // hold time
