@@ -16,7 +16,9 @@ g_rotation is now 0 or 1:
 
 A callvote map / mode or a map command is a one-map detour; the rotation
 then resumes after the last pool map played. rotate [line] (console, rcon)
-and callvote rotate [line] step through the pool or jump to a line.
+and callvote nextmap [line] step through the pool or jump to a line.
+callvote nextmap is offered only when g_rotation is 1 and the pool has
+usable lines; otherwise it is refused.
 Per-map cvar blocks have no replacement: the mode presets set timelimit,
 fraglimit and capturelimit when a mode is applied.
 

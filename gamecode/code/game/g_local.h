@@ -713,7 +713,8 @@ void G_GiveStartWeapons( gclient_t *client );	// RWA: step 2
 void G_MappoolReload( qboolean silent );	// RWA: reads sv_mapPoolFile
 void G_MappoolSeedRng( void );	// RWA: seed vote/pool PRNG once per game init
 qboolean G_RotationAdvance( qboolean keepIfCurrent );	// RWA: g_rotation 0/1 pick; qfalse = use nextmap
-qboolean G_RotationRotate( int line );	// RWA: rotate [line]
+qboolean G_RotationPoolActive( void );	// RWA: g_rotation 1 with a usable pool
+qboolean G_RotationRotate( int line );	// RWA: rotate [line] (admin / passed nextmap vote)
 qboolean G_MapVoteFinish( void );	// RWA: ExitLevel: load the ballot winner
 qboolean G_ArenaSupportsMode( const char *map, const bg_mode_t *m );
 qboolean G_MapFitsMode( const char *map, const bg_mode_t *m );

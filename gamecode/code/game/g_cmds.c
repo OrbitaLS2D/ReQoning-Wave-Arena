@@ -1486,8 +1486,7 @@ void Cmd_Where_f( gentity_t *ent ) {
 static const char *voteCommands[] = {
 	"map_restart",
 	"map",
-	"rotate",
-	"nextmap",
+	"nextmap",	// RWA: callvote nextmap [poolline]; "rotate" is admin/rcon only
 	"kick",
 	"clientkick",
 	"mode", // RWA: replaces the g_gametype vote
@@ -1547,7 +1546,7 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 	if ( i == ARRAY_LEN( voteCommands ) ) {
 		trap_SendServerCommand( clientNum, "print \"Invalid vote command.\nVote commands are: \n"
 			" mode <name> [map]  (/callvote mode for the list)\n" // RWA: replaces g_gametype
-			" map_restart, map <mapname> [mode], rotate [poolline], nextmap\n"	// RWA: rotate steps through sv_mapPoolFile
+			" map_restart, map <mapname> [mode], nextmap [poolline]\n"	// RWA: nextmap is the pool vote
 			" kick <player>, clientkick <clientnum>\n"
 			/* RWA: g_unlagged omitted; it is not votable */
 			" g_warmup <-1|0|seconds>\n"
@@ -1686,24 +1685,32 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		return qtrue;
 	}
 
+	// RWA: callvote nextmap [poolline] replaces both the stock vstr-nextmap
+	// vote and callvote rotate. Allowed only when g_rotation 1 has a usable
+	// pool. The passed vote runs the admin "rotate" command (nextmap is a cvar).
 	if ( Q_stricmp( buf, "nextmap" ) == 0 ) {
-		strcpy( base, "rotate" );
-	}
-
-	// RWA: rotate [poolline]: optional positive pool line number only
-	if ( Q_stricmp( buf, "rotate" ) == 0 && *command ) {
-		const char *p;
-
-		for ( p = command; *p; p++ ) {
-			if ( *p < '0' || *p > '9' ) {
-				trap_SendServerCommand( clientNum, "print \"Usage: callvote rotate [poolline]\n\"" );
-				return qfalse;
-			}
-		}
-		if ( atoi( command ) <= 0 ) {
-			trap_SendServerCommand( clientNum, "print \"Usage: callvote rotate [poolline]\n\"" );
+		if ( !G_RotationPoolActive() ) {
+			trap_SendServerCommand( clientNum, "print \"Next map is not available: no map pool on this server.\n\"" );
 			return qfalse;
 		}
+		if ( *command ) {
+			const char *p;
+
+			for ( p = command; *p; p++ ) {
+				if ( *p < '0' || *p > '9' ) {
+					trap_SendServerCommand( clientNum, "print \"Usage: callvote nextmap [poolline]\n\"" );
+					return qfalse;
+				}
+			}
+			if ( atoi( command ) <= 0 ) {
+				trap_SendServerCommand( clientNum, "print \"Usage: callvote nextmap [poolline]\n\"" );
+				return qfalse;
+			}
+			BG_sprintf( base, "rotate %s", command );
+		} else {
+			BG_sprintf( base, "rotate" );
+		}
+		return qtrue;
 	}
 
 	return qtrue;
@@ -1816,6 +1823,17 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 				Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
 					"mode %s", m->title );
 			}
+		}
+	}
+	// RWA: passed nextmap votes execute "rotate", but the vote bar shows nextmap
+	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "rotate", 6 ) &&
+		( level.voteString[6] == '\0' || level.voteString[6] == ' ' ) ) {
+		if ( level.voteString[6] == ' ' && level.voteString[7] ) {
+			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+				"nextmap %s", level.voteString + 7 );
+		} else {
+			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+				"nextmap" );
 		}
 	}
 

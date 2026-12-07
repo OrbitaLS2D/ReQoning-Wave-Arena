@@ -18,7 +18,7 @@ Open items. Short on purpose.
     - `g_doWarmup` (0/1, default 1): warmup on or off. When it is 0, QL skips the ready-up phase and the match starts.
     - `sv_warmupReadyPercentage` (default 0.51): the share of playing players that must be ready before the match starts (`1` means everyone). This is the QL name; it is not `g_warmupReadyPercentage`.
     - `g_teamSizeMin` (default 1): minimum players on each team before warmup can advance (QL uses this with `g_teamForcePresent`).
-    - `teamsize` (default 0 = no limit): maximum team size, also a QL callvote. Extra players wait as spectators.
+    - `g_teamSizeMaximum` (default 0 = no limit): maximum team size. Extra players wait as spectators. QL's name for this is `teamsize` (also a QL callvote); RWA uses the Q3-style name.
     There is no `g_warmupMinPlayers` in those QL sources. These settings should also be Start Server menu items (later; see the menu note below).
 14. Allowed call votes list: add `server_availablevotes`, a space-separated string of allowed `/callvote` types (for example `map mode kick`), like `server_availmodes`, instead of the all-or-nothing `g_allowVote`. This is separate from the end-of-match vote (`g_mapVote`).
 

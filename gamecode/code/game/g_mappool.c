@@ -714,11 +714,26 @@ qboolean G_RotationAdvance( qboolean keepIfCurrent ) {
 
 /*
 ==================
+G_RotationPoolActive
+
+RWA: qtrue when g_rotation is 1 and sv_mapPoolFile has at least one usable
+line. callvote nextmap is offered only then.
+==================
+*/
+qboolean G_RotationPoolActive( void ) {
+	RWA_PoolEnsureLoaded();
+	return ( RWA_RotationMode() == 1 && rwaPoolUsable > 0 ) ? qtrue : qfalse;
+}
+
+
+/*
+==================
 G_RotationRotate
 
-RWA: "rotate [line]" (also callvote rotate / nextmap). With a line number,
-play that pool line (or the next usable one after it) whatever g_rotation
-is; without one, the same pick as at match end.
+RWA: the server / rcon command "rotate [line]". With a line number, play
+that pool line (or the next usable one after it) whatever g_rotation is;
+without one, the same pick as at match end. A passed callvote nextmap
+runs this (nextmap itself is a cvar, not a command).
 ==================
 */
 qboolean G_RotationRotate( int line ) {

@@ -2,7 +2,7 @@ NOTE (RWA): the g_gametype list below is the original Missionpack+ set (0-4).
 RWA adds more modes; see the root README.md for the RWA gametypes.
 RWA modes (mode, g_mode, server_availmodes, callvote mode) are documented
 in the "RWA modes" section at the end of this file. The map pool and
-rotation (g_rotation, sv_mapPoolFile, mappool_reload, callvote rotate /
+rotation (g_rotation, sv_mapPoolFile, mappool_reload, callvote nextmap /
 mode / map, the end-of-match vote g_mapVote) are in that section too.
 The dedicated server config (baserwa/server.cfg) is described in
 "Dedicated server config" below; every cvar it sets, with defaults, is in
@@ -65,7 +65,7 @@ g_rotation <0|1>
     flags:   none
 
     what the server plays next when a match ends without a map vote
-    deciding it (and for rotate / callvote rotate / callvote nextmap):
+    deciding it (and for rotate / callvote nextmap):
     0 = a random mode from server_availmodes and a random installed map
         that fits it (never the map just played). If the admin set a
         classic nextmap chain (set nextmap "vstr ..."), that runs instead.
@@ -98,14 +98,17 @@ g_rotation <0|1>
 
   \cv is an alias for \callvote.
 
-  \callvote rotate - switch to the next map now, the same pick as at match
-  end (g_rotation 1: next pool line; 0: random mode and map). \callvote
-  nextmap does the same.
-  \callvote rotate <line> - play sv_mapPoolFile line <line> now (whatever
-  g_rotation is; a skipped line moves on to the next usable one); the
-  rotation continues after that line. Line numbers count map lines only
-  (comments and blank lines are not counted); mappool_reload lists them.
-  The server console / rcon command rotate [line] does the same.
+  \callvote nextmap - switch to the next pool map now (the same pick as at
+  match end). Offered only when g_rotation is 1 and the pool has usable
+  lines; otherwise it is refused with "Next map is not available: no map
+  pool on this server." This replaces the stock callvote nextmap (vstr
+  nextmap).
+  \callvote nextmap <line> - play sv_mapPoolFile line <line> now (a skipped
+  line moves on to the next usable one); the rotation continues after that
+  line. Line numbers count map lines only (comments and blank lines are not
+  counted); mappool_reload lists them.
+  The server console / rcon command rotate [line] still does the same for
+  the admin, with or without g_rotation 1.
 
 
 ========================
