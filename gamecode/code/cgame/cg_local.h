@@ -646,6 +646,8 @@ typedef struct {
 	// warmup countdown
 	int			warmup;
 	int			warmupCount;
+	int			warmupReady;		// RWA: players ready (CS_WARMUP "-1 <ready> <needed>")
+	int			warmupReadyNeeded;	// RWA: ready players needed, 0 = no ready-up shown
 	int			warmupFightSound;	// last time "Fight!" sound was played
 
 	//==========================

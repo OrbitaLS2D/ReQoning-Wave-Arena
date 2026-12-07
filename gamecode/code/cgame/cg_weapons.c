@@ -2201,11 +2201,21 @@ void CG_ShotgunPattern( vec3_t origin, vec3_t origin2, int seed, int otherEntNum
 	PerpendicularVector( right, forward );
 	CrossProduct( forward, right, up );
 
-	// generate the "random" spread pattern
 	// RWA: same g_tuning.h numbers as the game (they were read from serverinfo keys that were never sent)
 	for ( i = 0 ; i < RWA_SG_PELLETS ; i++ ) {
-		r = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;
-		u = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;
+		if ( cg_trueShotgun.integer ) {
+			// RWA: cg_trueShotgun 1: the server's fixed pattern, exactly where the hits are
+			BG_ShotgunPelletOffset( i, &r, &u );
+		} else {
+			// RWA: cg_trueShotgun 0 (QL default): visual only, a random point
+			// spread evenly over the same round area; hits are unchanged
+			float	a, d;
+
+			a = Q_random( &seed ) * 2.0f * M_PI;
+			d = sqrt( Q_random( &seed ) ) * RWA_SG_PELLET_SPREAD * 16.0f;
+			r = d * cos( a );
+			u = d * sin( a );
+		}
 		VectorMA( origin, 8192 * 16, forward, end);
 		VectorMA (end, r, right, end);
 		VectorMA (end, u, up, end);

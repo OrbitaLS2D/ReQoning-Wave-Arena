@@ -31,8 +31,8 @@ From the repository root:
 | `make gamecode` | QVMs only (`gamecode/build/linux-qvm`, builds its own `q3lcc` / `q3asm`) |
 | `make pak` | all six `build/rwapak*.pk3` from `assets/`, the built QVMs, and the credit/license texts |
 | `make menus` | repack `rwapak6-vm.pk3` with the already-built QVMs (and `rwapak1-scripts.pk3` if `default.cfg` / scripts / `mappool.txt` / packed texts changed) and install the paks |
-| `make install` | copy binaries, the six paks, `play.sh`, `README.txt`, and `CREDITS.txt` to `PREFIX`, and `assets/server.cfg` to `PREFIX/baserwa/server.cfg` unless one is already there |
-| `make servercfg-header` | regenerate `engine/code/qcommon/rwa_servercfg.h` (the default `server.cfg` the dedicated server writes when it is missing) from `assets/server.cfg`; `make engine` does this when `assets/server.cfg` is newer, `make servercfg-check` only verifies it |
+| `make install` | copy binaries, the six paks, `play.sh`, `README.txt`, and `CREDITS.txt` to `PREFIX`, and `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` unless one is already there |
+| `make servercfg-header` | regenerate `engine/code/qcommon/rwa_servercfg.h` (the default `rwaserver.cfg` the dedicated server writes when it is missing) from `assets/rwaserver.cfg`; `make engine` does this when `assets/rwaserver.cfg` is newer, `make servercfg-check` only verifies it |
 
 Engine binaries land in `engine/build/release-linux-x86_64/`:
 
@@ -55,7 +55,7 @@ Windows is 64-bit (`x86_64`) only; `PLATFORM=mingw32 ARCH=x86` stops with an err
 
 A cross-compile on Linux needs a 64-bit MinGW-w64 toolchain and a MinGW zlib (`gcc-mingw-w64-x86-64`, `binutils-mingw-w64-x86-64`, `libz-mingw-w64-dev` on Debian/Ubuntu).
 
-The root `Makefile` install step is Linux-only; copy these into the game folder by hand (layout in `INSTALL.txt`). `assets/server.cfg` goes loose into `baserwa/`; if you skip it, the dedicated server writes the same default there on its first start.
+The root `Makefile` install step is Linux-only; copy these into the game folder by hand (layout in `INSTALL.txt`). `assets/rwaserver.cfg` goes loose into `baserwa/`; if you skip it, the dedicated server writes the same default there on its first start (it never overwrites an existing file).
 
 ## Windows / MSYS2
 

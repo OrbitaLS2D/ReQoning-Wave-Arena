@@ -1,5 +1,5 @@
 # ctf example map pool: capture the flag
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set g_rotation 1.
+# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
 # baseq3 1.32 maps only; lines that do not fit are skipped at load.
 q3ctf1|ctf
 q3ctf2|ctf

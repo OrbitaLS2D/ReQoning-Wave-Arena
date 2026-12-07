@@ -4,6 +4,7 @@
 
 #include "q_shared.h"
 #include "bg_public.h"
+#include "g_tuning.h"	// RWA: shotgun pattern numbers (BG_ShotgunPelletOffset)
 
 /*QUAKED item_***** ( 0 0 0 ) (-16 -16 -16) (16 16 16) suspended
 DO NOT USE THIS CLASS, IT JUST HOLDS GENERAL INFORMATION.
@@ -3017,4 +3018,42 @@ int Q_sscanf( const char *buffer, const char *fmt, ... )
 	va_end( ap );
 
 	return count;
+}
+
+
+/*
+==================
+BG_ShotgunPelletOffset
+
+RWA: offset of one shotgun pellet in the fixed pattern, in the same units the
+stock spread used (end = start + 8192 * 16 * forward + right * r + up * u),
+so a pellet lands dist * RWA_SG_PELLET_SPREAD / 8192 * fraction from the
+center at distance dist. Pellet 0 is the center; the rest fill the rings in
+order. The pattern is the same every shot. Game (hits) and cgame
+(cg_trueShotgun 1 marks) both call this, so they always match.
+==================
+*/
+void BG_ShotgunPelletOffset( int pellet, float *right, float *up ) {	// RWA
+	static const int	counts[3] = { RWA_SG_RING1_COUNT, RWA_SG_RING2_COUNT, RWA_SG_RING3_COUNT };
+	static const float	fractions[3] = { RWA_SG_RING1_FRACTION, RWA_SG_RING2_FRACTION, RWA_SG_RING3_FRACTION };
+	static const float	starts[3] = { RWA_SG_RING1_START, RWA_SG_RING2_START, RWA_SG_RING3_START };
+	int		ring, n;
+	float	angle, radius;
+
+	*right = 0.0f;
+	*up = 0.0f;
+	n = pellet - 1;
+	if ( n < 0 ) {
+		return;		// RWA: center pellet
+	}
+	for ( ring = 0; ring < 3; ring++ ) {
+		if ( n < counts[ring] ) {
+			angle = DEG2RAD( starts[ring] + n * ( 360.0f / counts[ring] ) );
+			radius = RWA_SG_PELLET_SPREAD * 16.0f * fractions[ring];
+			*right = radius * cos( angle );
+			*up = radius * sin( angle );
+			return;
+		}
+		n -= counts[ring];
+	}
 }

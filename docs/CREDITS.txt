@@ -8,10 +8,14 @@ License
 -------
 Engine and gamecode: GNU General Public License v2.
 
-  COPYING.txt     the GPL v2 text           (source: engine/COPYING.txt)
+  COPYING.txt     the GPL v2 text           (source: engine/COPYING.txt;
+                                            also at the repository root as
+                                            COPYING.txt, identical)
   id-readme.txt   id Software source notes  (source: engine/id-readme.txt)
 
-Both are in this folder in the pak (docs/), and in engine/ in the source.
+Both are in this folder in the pak (docs/). In the source tree the GPL text
+is COPYING.txt at the repository root and the same file is engine/COPYING.txt.
+The pak copy is taken from engine/COPYING.txt.
 
 
 id Software
@@ -52,6 +56,11 @@ idq3 / ioquake3 / cnq3 / openarena
   https://bitbucket.org/CPMADevs/cnq3
   https://github.com/OpenArena/engine
 
+The alternative Huffman tables in engine/code/qcommon/huffman_static.c were
+backported in Quake3e from Uber Demo Tools (UDT), which is GPL:
+  Gian "myT" Schellenbaum - Uber Demo Tools
+  https://github.com/mightycow/uberdemotools
+
 
 Gamecode: missionpackplus
 -------------------------
@@ -88,6 +97,9 @@ UI Enhanced terms, from the source header (in short):
      copyright owner does not permit releasing software under the
      UI Enhanced name.
 
+Those terms are not the GNU GPL. The UI Enhanced files keep that notice;
+a GPL header was not added to them.
+
 assets/scripts/uie_icons.shader is HypoThermia's, from the UI Enhanced
 1.2 release. The unused UIE 1.2 .tga art was removed. assets/menu/uie_art/
 now holds RWA redraws of those controls (see RWA original art).
@@ -109,17 +121,28 @@ License 1.1). No font file (.ttf) is shipped.
 
 Bundled libraries
 -----------------
-libogg, libvorbis, and libjpeg are bundled with the engine source. Their
-license / readme texts are in docs/third-party/ in the pak:
+libogg, libvorbis, and libjpeg are bundled with the engine source. The
+64-bit Windows client also links static builds that are kept in the source
+tree: libcurl 8.23.0 (Daniel Stenberg and contributors, curl license) and
+SDL 2.0.10 (Sam Lantinga and contributors, zlib license). zlib itself comes
+from the MinGW toolchain at link time (Jean-loup Gailly and Mark Adler) and
+is not a binary kept in this tree.
+
+License / readme texts are in docs/third-party/ in the pak:
 
   third-party/libogg-COPYING      (source: engine/code/libogg/COPYING)
   third-party/libvorbis-COPYING   (source: engine/code/libvorbis/COPYING)
   third-party/libjpeg-README      (source: engine/code/libjpeg/README)
+  third-party/libsdl-COPYING      (SDL 2.0.10 zlib license; official
+                                  COPYING.txt from the SDL 2.0.10 release.
+                                  Source in this tree: docs/third-party/libsdl-COPYING)
+  third-party/libcurl-COPYING     (libcurl 8.23.0 curl license; official
+                                  COPYING from the curl-8_23_0 tag.
+                                  Source in this tree: docs/third-party/libcurl-COPYING)
 
-The 64-bit Windows client also links static builds that are kept in the
-source tree: libcurl 8.23.0 (Daniel Stenberg and contributors, curl
-license), SDL 2.0.10 (Sam Lantinga and contributors, zlib license), and
-zlib from the MinGW toolchain (Jean-loup Gailly and Mark Adler).
+The source tree also has 32-bit Windows SDL 2 import libraries and SDL2.dll
+under engine/code/libsdl/windows/mingw/lib32/; RWA's Windows build is 64-bit
+only and links libSDL264.a. The same SDL 2.0.10 zlib license covers them.
 
 
 Threewave

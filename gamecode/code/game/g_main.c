@@ -1592,7 +1592,7 @@ void ExitLevel( void ) {
 
 	// RWA: a finished end-of-match vote always loads the winning ballot map in
 	// its slot's mode (a pool slot may switch the mode). Otherwise the rotation
-	// (g_rotation 0/1) picks; a classic nextmap chain runs only when it did not.
+	// (server_rotation 0/1) picks; a classic nextmap chain runs only when it did not.
 	if ( level.mapVoteActive && G_MapVoteFinish() ) {
 		return;
 	}
@@ -2006,6 +2006,7 @@ static void G_WarmupEnd( void )
 
 		client->ps.stats[STAT_CLIENTS_READY] = 0;
 		client->ps.stats[STAT_HOLDABLE_ITEM] = 0;
+		client->pers.ready = qfalse;	// RWA: ready-up is over once the match starts
 
 		memset( &client->ps.powerups, 0, sizeof( client->ps.powerups ) );
 
@@ -2085,6 +2086,88 @@ FUNCTIONS CALLED EVERY FRAME
 
 /*
 =============
+RWA_ReadyPhase
+
+RWA: Quake Live style ready-up. While a warmup is running (g_doWarmup 1,
+level.warmupTime != 0) players type /ready (or /readyup) and the countdown
+only starts once sv_warmupReadyPercentage of the playing players are ready.
+=============
+*/
+qboolean RWA_ReadyPhase( void ) {	// RWA
+	return ( g_doWarmup.integer && level.warmupTime != 0 && !level.intermissiontime
+		&& g_gametype.integer != GT_SINGLE_PLAYER ) ? qtrue : qfalse;
+}
+
+
+/*
+=============
+RWA_ClientReady
+
+RWA: bots are always ready, so a human plus bots only waits for the human.
+=============
+*/
+qboolean RWA_ClientReady( const gclient_t *cl ) {	// RWA
+	if ( g_entities[ cl - level.clients ].r.svFlags & SVF_BOT ) {
+		return qtrue;
+	}
+	return cl->pers.ready;
+}
+
+
+/*
+=============
+RWA_ReadyCheck
+
+RWA: qtrue when enough playing players are ready (or ready-up is off).
+Otherwise holds the warmup at "waiting" (aborting a running countdown, like
+stock does when a player leaves) and puts "-1 <ready> <needed>" in
+CS_WARMUP so cgame can show the count; atoi() of it is still -1.
+=============
+*/
+static qboolean RWA_ReadyCheck( void ) {	// RWA
+	int			i, playing, ready, needed;
+	float		pct;
+	gclient_t	*cl;
+
+	if ( !g_doWarmup.integer ) {
+		return qtrue;
+	}
+
+	playing = ready = 0;
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[i];
+		if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		playing++;
+		if ( RWA_ClientReady( cl ) ) {
+			ready++;
+		}
+	}
+
+	pct = sv_warmupReadyPercentage.value;
+	if ( pct > 1.0f ) {
+		pct = 1.0f;
+	}
+	needed = (int)( pct * playing + 0.9999f );	// RWA: round up
+	if ( needed < 1 ) {
+		needed = 1;
+	}
+	if ( ready >= needed ) {
+		return qtrue;
+	}
+
+	if ( level.warmupTime != -1 ) {
+		level.warmupTime = -1;
+		G_LogPrintf( "Warmup:\n" );
+	}
+	trap_SetConfigstring( CS_WARMUP, va( "-1 %i %i", ready, needed ) );
+	return qfalse;
+}
+
+
+/*
+=============
 CheckTournament
 
 Once a frame, check for changes in tournement player state
@@ -2125,6 +2208,11 @@ static void CheckTournament( void ) {
 			level.warmupTime = -1;
 		}
 
+		// RWA: QL ready-up: hold the warmup until enough players are ready
+		if ( !RWA_ReadyCheck() ) {
+			return;
+		}
+
 		// if all players have arrived, start the countdown
 		if ( level.warmupTime < 0 ) {
 			if ( level.numPlayingClients == 2 ) {
@@ -2152,7 +2240,9 @@ static void CheckTournament( void ) {
 			counts[TEAM_BLUE] = TeamConnectedCount( -1, TEAM_BLUE );
 			counts[TEAM_RED] = TeamConnectedCount( -1, TEAM_RED );
 
-			if (counts[TEAM_RED] < 1 || counts[TEAM_BLUE] < 1) {
+			// RWA: g_teamSizeMinimum per team (was a fixed 1)
+			if ( counts[TEAM_RED] < g_teamSizeMinimum.integer || counts[TEAM_BLUE] < g_teamSizeMinimum.integer
+				|| counts[TEAM_RED] < 1 || counts[TEAM_BLUE] < 1 ) {
 				notEnough = qtrue;
 			}
 		} else if ( level.numPlayingClients < 2 ) {
@@ -2176,6 +2266,11 @@ static void CheckTournament( void ) {
 		if ( g_warmup.modificationCount != level.warmupModificationCount ) {
 			level.warmupModificationCount = g_warmup.modificationCount;
 			level.warmupTime = -1;
+		}
+
+		// RWA: QL ready-up: hold the warmup until enough players are ready
+		if ( !RWA_ReadyCheck() ) {
+			return;
 		}
 
 		// if all players have arrived, start the countdown

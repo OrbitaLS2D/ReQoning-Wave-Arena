@@ -539,65 +539,6 @@ void Key_WriteBindings( fileHandle_t f ) {
 }
 
 
-#ifndef DEDICATED
-/*
-====================
-Key_ApplyUnboundDefaults
-
-RWA: Key_WriteBindings starts rwaconfig.cfg with unbindall, so any bind that
-was added to default.cfg after a user's config was last written is cleared
-on the next launch and never restored. After the usual exec order
-(default.cfg -> rwaconfig.cfg -> autoexec.cfg), walk default.cfg and apply
-each bind only if that key is currently unbound. Already-bound keys (user
-custom binds, or old defaults the user kept) are left alone.
-====================
-*/
-void Key_ApplyUnboundDefaults( void ) {
-	char	*file;
-	char	*p, *next;
-	int		len;
-	int		key;
-	const char *have;
-
-	len = FS_ReadFile( "default.cfg", (void **)&file );
-	if ( len <= 0 || !file ) {
-		return;
-	}
-
-	p = file;
-	while ( *p ) {
-		next = strchr( p, '\n' );
-		if ( next ) {
-			*next = '\0';
-			if ( next > p && next[-1] == '\r' ) {
-				next[-1] = '\0';
-			}
-		}
-		while ( *p == ' ' || *p == '\t' ) {
-			p++;
-		}
-		if ( *p && *p != '/' ) {
-			Cmd_TokenizeString( p );
-			if ( Cmd_Argc() >= 3 && !Q_stricmp( Cmd_Argv( 0 ), "bind" ) ) {
-				key = Key_StringToKeynum( Cmd_Argv( 1 ) );
-				if ( key >= 0 && key < MAX_KEYS ) {
-					have = Key_GetBinding( key );
-					if ( !have || !have[0] ) {
-						Key_SetBinding( key, Cmd_ArgsFrom( 2 ) );
-					}
-				}
-			}
-		}
-		if ( !next ) {
-			break;
-		}
-		p = next + 1;
-	}
-
-	FS_FreeFile( file );
-}
-#endif
-
 
 /*
 ============

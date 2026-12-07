@@ -1,3 +1,26 @@
+/*
+===========================================================================
+Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
+Copyright (C) 1999-2005 Id Software, Inc.
+
+This file is part of ReQoning Wave Arena source code.
+
+ReQoning Wave Arena source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+ReQoning Wave Arena source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with ReQoning Wave Arena source code; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+
 // RWA: end-of-match pool map vote as a q3_ui menu. The levelshot is the
 // button (QL-style). No QL or CPMA art is used; shots come from
 // levelshots/<map> in whatever paks are installed, with menu/art/unknownmap

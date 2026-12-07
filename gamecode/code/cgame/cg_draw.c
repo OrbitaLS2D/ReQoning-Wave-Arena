@@ -2171,6 +2171,14 @@ static void CG_DrawWarmup( void ) {
 	}
 
 	if ( cg.warmup < 0 ) {
+		// RWA: QL ready-up: say how many are ready and how to ready up
+		if ( cg.warmupReadyNeeded > 0 ) {
+			CG_DrawString( 320,24, "Waiting for players to ready up", colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0,
+				DS_PROPORTIONAL | DS_CENTER | DS_SHADOW );
+			CG_DrawString( 320, 24 + BIGCHAR_HEIGHT + 4, va( "%i of %i ready - type /ready", cg.warmupReady, cg.warmupReadyNeeded ),
+				colorWhite, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_PROPORTIONAL | DS_CENTER | DS_SHADOW );
+			return;
+		}
 		CG_DrawString( 320,24, "Waiting for players", colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0,
 			DS_PROPORTIONAL | DS_CENTER | DS_SHADOW );
 		return;

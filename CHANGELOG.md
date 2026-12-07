@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Shotgun
+- The shotgun now fires one fixed pattern, the same every shot, like Quake Live: 20 pellets of 5 damage (100 total), spread 800. It was stock Q3: 11 pellets of 10 damage at random spots in a 700 square, different every shot. The pattern is 1 center pellet plus rings of 4, 6 and 9 at 0.33, 0.66 and 1.0 of the spread, with staggered start angles (5, 10 and 0 degrees) so the rings do not line up. At 300 units the outer ring is about 29 units from the center. The numbers are in `g_tuning.h`, and game and cgame share `BG_ShotgunPelletOffset`.
+- New client cvar `cg_trueShotgun` (archived, default 0, visual only). 1 draws the impacts exactly where the fixed pattern hits. 0 draws 20 marks at random spots over the same round area, so each shot looks different; hits are the same either way. Game Options has a "True Shotgun" on/off button for it.
+
+### Ready-up
+- Quake Live style ready-up during warmup (`g_doWarmup 1`): `/ready` or `/readyup` toggles your ready state and `/notready` clears it. The warmup countdown only starts once `sv_warmupReadyPercentage` (default 0.51, rounded up) of the playing players are ready; unreadying during the countdown stops it. Bots always count as ready. With `g_doWarmup 0` there is no ready phase.
+- The warmup banner shows "Waiting for players to ready up" and how many are ready, and the scoreboard shows READY next to ready players.
+- New cvars `g_teamSizeMinimum` (default 1, players each team needs before warmup can advance; it was a fixed 1) and `g_teamSizeMaximum` (default 0 = no limit; a player or bot who would join a full team stays a spectator, "Red team is full.").
+
+### Cvar rename
+- `g_rotation` was renamed to `server_rotation` (still 0/1, archived). The game-side vmCvar is `g_serverRotation`. An old `set g_rotation` in a leftover config is no longer read.
+
+### Voting
+- `callvote nextmap` no longer takes a pool line argument. `/cv nextmap` always advances to the next pool map, and is still refused with "Next map is not available: no map pool on this server." when `server_rotation` is 0 or the pool has no usable lines. Extra arguments are ignored (stock `callvote nextmap` only read the type). Admin / rcon `rotate [line]` is unchanged.
+
+### Config and binds
+- The one-time `Key_ApplyUnboundDefaults` pass (and the `rwa_configVersion` cvar that gated it) was removed. Factory binds come from `default.cfg` only when `rwaconfig.cfg` does not exist (a fresh install, or the file was deleted). If the user has a `rwaconfig.cfg` (it starts with `unbindall` and then their binds), those choices are not overwritten on the next launch.
+- The dedicated server now has a single config: `rwaserver.cfg` (source `assets/rwaserver.cfg`). It replaces both `server.cfg` and `rwaconfig_server.cfg`. Admins edit it as they like. If the file is missing, the server writes the shipped default once and runs it; it never overwrites an existing file and never dumps archived cvars into it. Anything not set in the file stays at its default. Leftover `server.cfg` / `rwaconfig_server.cfg` files are not exec'd. The client still uses `rwaconfig.cfg`. `writeconfig <file>` on a dedicated server still writes a generated archived-cvar dump to a name you choose, but it refuses to write `rwaserver.cfg`.
+
+### Menu
+- The `menuback` and `menubackRagePro` shaders pointed at `textures/sfx/logo2048.tga` and `logo1024.tga`, which are not in RWA or the id paks (the shader file came from a high-res gfx.shader; id only ships `logo512`). Both now use the shipped `ui/assets/rwa_menuback.jpg`, the same art as `rwa_menuback`.
+
+### License
+- Added a top-level `COPYING.txt`, identical to `engine/COPYING.txt` (GNU GPL v2), so the repository is detected as GPL-2.0.
+- Added GPL v2 source headers to RWA-original files that had none, and to Quake3e / missionpackplus files that were already GPL-derived but shipped without a header. Existing notices were left as they were. UI Enhanced files keep Ian Jefferies / HypoThermia's own terms; those are not a GPL license, so no GPL header was added there.
+- Added the official license texts for the bundled Windows libraries (SDL 2.0.10, zlib license; libcurl 8.23.0, curl license) under `docs/third-party/`, and pack them into `rwapak1-scripts.pk3` with the other third-party licenses.
+
 ## 1.0.0 beta — 2026-12-06
 
 Engine and gamecode both report **RWA 1.0.0 beta**. Network protocol is still 75, so 1.0.0 beta connects to 0.3.4a, 0.3.4, and 0.3.3b. This section lists everything since 0.3.4a.

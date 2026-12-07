@@ -1,5 +1,5 @@
 # mappool.txt: RWA default map pool (server_mapPoolFile), baseq3 1.32 maps only.
-# One map|mode line per map. g_rotation 1 plays the lines in order; the
+# One map|mode line per map. server_rotation 1 plays the lines in order; the
 # end-of-match vote offers the next line. Lines whose mode is not in
 # server_availableModes, or whose map is missing or does not fit the mode, are
 # skipped. No 1v1 lines here: once a 1v1 line is played, duel votes only use

@@ -85,6 +85,7 @@ http://www.planetquake.com/uie
 #define ID_AMMOWARNING		154
 #define ID_OVERBRIGHT		155
 #define ID_DRAWGUN			156	
+#define ID_TRUESHOTGUN		157	// RWA
 
 #define	NUM_CROSSHAIRS			10
 
@@ -116,6 +117,7 @@ typedef struct {
 	menuradiobutton_s	drawtimer;
 	menuradiobutton_s	drawlagometer;
 	menuradiobutton_s	drawgun;
+	menuradiobutton_s	trueshotgun;	// RWA: cg_trueShotgun
 	menuradiobutton_s	predictitems;
 	menuradiobutton_s	smoothclient;
 	menulist_s			shadows;
@@ -186,6 +188,7 @@ static void Preferences_SetMenuItems( void ) {
 	s_preferences.drawtimer.curvalue		= trap_Cvar_VariableValue( "cg_drawTimer" ) != 0;
 	s_preferences.drawlagometer.curvalue	= trap_Cvar_VariableValue( "cg_lagometer" ) != 0;
 	s_preferences.drawgun.curvalue			= trap_Cvar_VariableValue( "cg_drawgun" ) != 0;
+	s_preferences.trueshotgun.curvalue		= trap_Cvar_VariableValue( "cg_trueShotgun" ) != 0;	// RWA
 	s_preferences.predictitems.curvalue		= trap_Cvar_VariableValue( "cg_predictItems" ) != 0;
 	s_preferences.smoothclient.curvalue		= trap_Cvar_VariableValue( "cg_smoothClients" ) != 0;
 	s_preferences.shadows.curvalue			= Com_Clamp( 0, 3, trap_Cvar_VariableValue( "cg_shadows" ) );
@@ -331,6 +334,10 @@ static void Preferences_Event( void* ptr, int notification ) {
 		trap_Cvar_SetValue( "cg_lagometer", s_preferences.drawlagometer.curvalue );
 		break;
 
+	case ID_TRUESHOTGUN:	// RWA
+		trap_Cvar_SetValue( "cg_trueShotgun", s_preferences.trueshotgun.curvalue );
+		break;
+
 	case ID_DRAWGUN:
 		trap_Cvar_SetValue( "cg_drawgun", s_preferences.drawgun.curvalue );
 		break;
@@ -455,6 +462,9 @@ static void Preferences_Statusbar(void* self)
 			break;
 		case ID_PREDICTITEMS:
 			s = "Item pickup predicted";
+			break;
+		case ID_TRUESHOTGUN:	// RWA
+			s = "on = draw the real shotgun pellet pattern";
 			break;
 	}
 
@@ -656,6 +666,17 @@ static void Preferences_MenuInit( void ) {
 	s_preferences.drawgun.generic.x	       = PREFERENCES_X_LEFT;
 	s_preferences.drawgun.generic.y	       = y;
 
+	// RWA: cg_trueShotgun on/off, next row of the left column
+	y += LINE_GAP;
+	s_preferences.trueshotgun.generic.type     = MTYPE_RADIOBUTTON;
+	s_preferences.trueshotgun.generic.name	   = "True Shotgun:";
+	s_preferences.trueshotgun.generic.flags	   = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_preferences.trueshotgun.generic.callback = Preferences_Event;
+	s_preferences.trueshotgun.generic.statusbar = Preferences_Statusbar;
+	s_preferences.trueshotgun.generic.id       = ID_TRUESHOTGUN;
+	s_preferences.trueshotgun.generic.x	       = PREFERENCES_X_LEFT;
+	s_preferences.trueshotgun.generic.y	       = y;
+
 
 	// right column controls
 	y = ytop;
@@ -843,6 +864,7 @@ static void Preferences_MenuInit( void ) {
 	Menu_AddItem( &s_preferences.menu, &s_preferences.newESCmenu);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.drawAmmoWarning);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.drawgun);
+	Menu_AddItem( &s_preferences.menu, &s_preferences.trueshotgun );	// RWA
 	Menu_AddItem( &s_preferences.menu, &s_preferences.teamchattime);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.teamchatheight);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.fov);

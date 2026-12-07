@@ -132,6 +132,22 @@ cg_delag
 
 
 ========================
+cg_trueShotgun <0|1>
+
+    default: 0
+    flags:   archived
+
+    Quake Live style and purely visual: hits never change. The server
+    always fires the same fixed shotgun pattern: 20 pellets of 5 damage,
+    1 in the center and rings of 4, 6 and 9 (spread 800, so the outer
+    ring is about 29 units from the center at 300 units).
+    1 - draw the impacts exactly where that pattern hits
+    0 - draw 20 marks at random spots over the same round area, so each
+        shot looks different
+    Game Options menu: "True Shotgun".
+
+
+========================
 cg_trueLightning
 
     default: 1.0

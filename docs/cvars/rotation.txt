@@ -1,9 +1,9 @@
 Map rotation (RWA)
 
-The old rotation script format that g_rotation used to point at
-($cvar = value; "mapname" { ... } blocks) is gone.
+The old rotation script format that this cvar used to point at when it was
+still a file name ($cvar = value; "mapname" { ... } blocks) is gone.
 
-g_rotation is now 0 or 1:
+server_rotation is now 0 or 1:
   0  a random mode from server_availableModes and a random installed map that
      fits it after every match (a classic nextmap chain wins if the admin
      set one).
@@ -15,12 +15,13 @@ g_rotation is now 0 or 1:
        q3dm7|tdm
 
 A callvote map / mode or a map command is a one-map detour; the rotation
-then resumes after the last pool map played. rotate [line] (console, rcon)
-and callvote nextmap [line] step through the pool or jump to a line.
-callvote nextmap is offered only when g_rotation is 1 and the pool has
-usable lines; otherwise it is refused.
+then resumes after the last pool map played. callvote nextmap advances to
+the next pool map (no line argument; extra arguments are ignored). It is
+offered only when server_rotation is 1 and the pool has usable lines;
+otherwise it is refused. rotate [line] (console, rcon) still steps through
+the pool or jumps to a line, with or without server_rotation 1.
 Per-map cvar blocks have no replacement: the mode presets set timelimit,
 fraglimit and capturelimit when a mode is applied.
 
-Details: server.txt (g_rotation, server_mapPoolFile, g_mapVote). Example pools
+Details: server.txt (server_rotation, server_mapPoolFile, g_mapVote). Example pools
 for every mode: docs/mappools/.

@@ -1,9 +1,9 @@
 // RWA_MENUBACK.SHADER
 //
 // RWA: 16:9 main menu / error menu background (title painted in).
-// Drawn full window by UI_Refresh for showlogo menus; the id "menuback"
-// shader is left alone and is still used by the connect screen and as
-// the fallback if this one fails to load.
+// Drawn full window by UI_Refresh for showlogo menus. The "menuback"
+// shader in gfx.shader uses the same art as a fallback if this one fails
+// to load.
 
 rwa_menuback
 {

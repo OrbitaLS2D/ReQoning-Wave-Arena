@@ -2,12 +2,12 @@ NOTE (RWA): the g_gametype list below is the original Missionpack+ set (0-4).
 RWA adds more modes; see the root README.md for the RWA gametypes.
 RWA modes (mode, g_mode, server_availableModes, callvote mode) are documented
 in the "RWA modes" section at the end of this file. The map pool and
-rotation (g_rotation, server_mapPoolFile, mappool_reload, callvote nextmap /
+rotation (server_rotation, server_mapPoolFile, mappool_reload, callvote nextmap /
 mode / map, the end-of-match vote g_mapVote, server_availableVotes) are in
 that section too.
-The dedicated server config (baserwa/server.cfg) is described in
+The dedicated server config (baserwa/rwaserver.cfg) is described in
 "Dedicated server config" below; every cvar it sets, with defaults, is in
-docs/server.cfg.example.txt. Tuning values that used to be cvars are listed
+docs/rwaserver.cfg.example.txt. Tuning values that used to be cvars are listed
 under "Locked tuning" near the end.
 
 ****************************************************
@@ -60,7 +60,7 @@ g_predictPVS <0|1>
 
 
 ========================
-g_rotation <0|1>
+server_rotation <0|1>
 
     default: 0
     values:  0 or 1
@@ -101,16 +101,12 @@ g_rotation <0|1>
   \cv is an alias for \callvote.
 
   \callvote nextmap - switch to the next pool map now (the same pick as at
-  match end). Offered only when g_rotation is 1 and the pool has usable
-  lines; otherwise it is refused with "Next map is not available: no map
-  pool on this server." This replaces the stock callvote nextmap (vstr
-  nextmap).
-  \callvote nextmap <line> - play server_mapPoolFile line <line> now (a skipped
-  line moves on to the next usable one); the rotation continues after that
-  line. Line numbers count map lines only (comments and blank lines are not
-  counted); mappool_reload lists them.
-  The server console / rcon command rotate [line] still does the same for
-  the admin, with or without g_rotation 1.
+  match end). No line argument; extra arguments are ignored. Offered only
+  when server_rotation is 1 and the pool has usable lines; otherwise it is
+  refused with "Next map is not available: no map pool on this server."
+  This replaces the stock callvote nextmap (vstr nextmap).
+  The server console / rcon command rotate [line] still steps through the
+  pool or jumps to a line for the admin, with or without server_rotation 1.
 
   \callvote dowarmup 0 or \callvote dowarmup 1 - turn warmup off or on.
   A passed vote sets g_doWarmup.
@@ -194,6 +190,60 @@ g_doWarmup <0|1>
     read-only to 1; it is changeable again. Players vote it with
     \callvote dowarmup 0 or \callvote dowarmup 1 (not g_doWarmup and
     not g_warmup). The Start Server menu also writes this cvar.
+    With 1, the warmup also has a Quake Live style ready-up phase (see
+    sv_warmupReadyPercentage and the ready command).
+
+
+========================
+sv_warmupReadyPercentage <0.0-1.0>
+
+    default: 0.51
+    flags:   archived
+
+    Quake Live ready-up. While a warmup is running (g_doWarmup 1), the
+    warmup countdown (g_warmup seconds) only starts once this share of
+    the playing players (not spectators) are ready, rounded up; at least
+    one player must be ready. 1 means everyone. Bots always count as
+    ready. If a player unreadies during the countdown, it stops and the
+    warmup waits again. Not used when g_doWarmup is 0. The name is the
+    Quake Live one (a game cvar despite the sv_ prefix).
+
+
+========================
+g_teamSizeMinimum <number>
+
+    default: 1
+    flags:   archived
+
+    Team modes: players each team needs before the warmup can advance
+    (values below 1 count as 1). Quake Live calls this g_teamSizeMin.
+    Only checked during a warmup.
+
+
+========================
+g_teamSizeMaximum <number>
+
+    default: 0 (no limit)
+    flags:   archived
+
+    Team modes: most players a team may have. A player (or bot) who
+    would join a full team stays a spectator; asking for a full team
+    with \team red / \team blue prints "Red team is full." / "Blue team
+    is full.". Players already on a team are not moved when it is
+    lowered. Quake Live calls this teamsize.
+
+
+========================
+ready / readyup / notready  (client commands)
+
+    \ready and \readyup (the Quake Live command) toggle your ready state
+    during a warmup; \notready clears it. Only players in the game can
+    ready up. Everyone sees "<name> is ready." / "<name> is not ready.",
+    the warmup banner shows "Waiting for players to ready up" with the
+    ready count, and the scoreboard shows READY next to ready players.
+    Joining another team clears your ready state, and so does the start
+    of the match. Outside a warmup the command prints "Ready-up is only
+    used during warmup.".
 
 
 ****************************************************
@@ -430,7 +480,7 @@ server_mapPoolFile <file>
         q3tourney2|1v1
 
     Lines starting with # or // are comments; blank lines are ignored.
-    Used by g_rotation 1, by the end-of-match ballot (next pool map) and
+    Used by server_rotation 1, by the end-of-match ballot (next pool map) and
     by the duel vote (the pool's 1v1 lines). A line is skipped (and the
     reason printed on every load) when it is not a map|mode line, the map
     name is invalid, the mode is unknown, not available yet or not in
@@ -445,7 +495,7 @@ server_mapPoolFile <file>
     A dedicated server started with no +map loads the first installed
     map named in this file (else the first installed map) as a short
     bootstrap, and the game rotation then picks the real first map
-    (g_rotation 1: pool line 1; 0: random). This replaces the old
+    (server_rotation 1: pool line 1; 0: random). This replaces the old
     per-mode <mode>pool.txt files and sv_mapPoolDir.
 
 
@@ -457,7 +507,7 @@ g_mapVote <0|1>
     flags:   archived
 
     1 = end-of-match map vote (see \vote below). 0 = no vote; the rotation
-    (g_rotation) picks the next map. In duel, 0 keeps the stock loser kick
+    (server_rotation) picks the next map. In duel, 0 keeps the stock loser kick
     + map_restart.
 
 
@@ -485,14 +535,14 @@ applymode <name> [map]
     with g_mapVote 1, during the end-of-match intermission the server
     offers up to three maps. The map just completed is never on the
     ballot.
-    - g_rotation 1 (usable pool): the next pool map in its pool mode (the
+    - server_rotation 1 (usable pool): the next pool map in its pool mode (the
       card says the mode when it differs from the running one), plus two
       random installed maps that are not in the pool and fit the current
       mode.
-    - no pool (g_rotation 0, or no usable line): three random installed
+    - no pool (server_rotation 0, or no usable line): three random installed
       maps that fit the current mode.
     - duel (1v1): only the pool's 1v1 lines, never random maps, whatever
-      g_rotation is. With no usable 1v1 line there is no vote and the
+      server_rotation is. With no usable 1v1 line there is no vote and the
       stock loser kick + map_restart runs.
     Fit as in callvote mode. A map is offered only in a mode on the
     allowed list. A pool card that wins moves the rotation on to that
@@ -542,7 +592,7 @@ g_allowKill <0|1>
 
 These are registered in g_cvar.h and were missing from this file.
 Stock Quake III knobs this file never listed (g_log, g_motd, and so
-on) are left out on purpose; server.cfg.example.txt lists them.
+on) are left out on purpose; rwaserver.cfg.example.txt lists them.
 
 
 ========================
@@ -672,7 +722,9 @@ map load. Values are the old defaults unless noted.
   effects       g_enableDust, g_enableBreath -> the map's worldspawn keys
                 enableDust / enableBreath (CS_GAMEFX)
   weapons       g_damageG 50, g_damageMG 7, g_damageTeamMG 5, g_damageSG 10,
-                g_sgPellets 11, g_sgPelletSpread 700, g_damageGL 100,
+                g_sgPellets 11, g_sgPelletSpread 700 (now 5, 20 and 800:
+                the fixed QL-style pattern, see cg_trueShotgun in
+                client.txt), g_damageGL 100,
                 g_splashDamageGL 100, g_splashRadiusGL 150, g_damageRL 100,
                 g_splashDamageRL 100, g_splashRadiusRL 120, g_velocityRL 900,
                 g_damageLG 8, g_damageRG 100, g_damagePG 20,
@@ -688,15 +740,16 @@ map load. Values are the old defaults unless noted.
 ********* Dedicated server config ******************
 ****************************************************
 
-baserwa/server.cfg holds the settings an admin may change, in sections
+baserwa/rwaserver.cfg is the only dedicated server config, in sections
 (Server info, Network / rates, Modes, Rotation and map pool, Voting, Teams
 and joining, Gameplay / limits, Bots, Logging, Anti-lag, Admin / rcon).
-The dedicated server (reqwa.ded) runs it after rwaconfig_server.cfg and
-before autoexec.cfg, so its values win over the stored config. If the file
-is missing, the dedicated server writes the default again (into its home
-game directory) and runs it. It is never inside a pak. make install copies
-assets/server.cfg to $(PREFIX)/baserwa/ unless one is already there.
-Commented copy with every default: docs/server.cfg.example.txt.
+Admins edit it as they like. The dedicated server (reqwa.ded) runs it after
+default.cfg and before autoexec.cfg. If the file is missing, the server
+writes the shipped default once and runs it; it never overwrites an existing
+file and never dumps archived cvars into it. Anything not set in the file
+stays at its default. It is never inside a pak. make install copies
+assets/rwaserver.cfg to $(PREFIX)/baserwa/ unless one is already there.
+Commented copy with every default: docs/rwaserver.cfg.example.txt.
 Not in it: sv_master1-3 and com_zoneMegs (registered before the file runs;
 set them on the command line), dedicated, and game-owned cvars (g_mode,
 g_modePending, g_gametype). The match limits in it are overwritten by a

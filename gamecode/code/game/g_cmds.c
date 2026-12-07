@@ -22,6 +22,10 @@ static int RWA_ScoreFlags( gclient_t *cl ) {
 	if ( level.intermissiontime && cl->readyToExit ) {
 		flags |= RWA_SBF_READY;
 	}
+	// RWA: warmup ready-up marker (/ready)
+	if ( RWA_ReadyPhase() && cl->sess.sessionTeam != TEAM_SPECTATOR && RWA_ClientReady( cl ) ) {
+		flags |= RWA_SBF_READY;
+	}
 	// RWA: same rule AddTournamentPlayer uses to pick the next player
 	if ( g_gametype.integer == GT_TOURNAMENT && cl->sess.sessionTeam == TEAM_SPECTATOR
 		&& cl->pers.connected == CON_CONNECTED
@@ -691,6 +695,15 @@ void BroadcastTeamChange( gclient_t *client, team_t oldTeam )
 
 static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 
+	// RWA: g_teamSizeMaximum (QL teamsize); full teams keep you where you are
+	if ( g_teamSizeMaximum.integer > 0 && ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
+		&& level.clients[clientNum].sess.sessionTeam != newTeam
+		&& TeamCount( clientNum, newTeam ) >= g_teamSizeMaximum.integer ) {
+		trap_SendServerCommand( clientNum, va( "cp \"%s team is full.\n\"",
+			newTeam == TEAM_RED ? "Red" : "Blue" ) );
+		return qfalse;
+	}
+
 	if ( g_teamForceBalance.integer  ) {
 		int		counts[TEAM_NUM_TEAMS];
 
@@ -867,6 +880,7 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 	}
 
 	client->sess.sessionTeam = team;
+	client->pers.ready = qfalse;	// RWA: a team change clears ready-up
 	client->sess.spectatorState = specState;
 	client->sess.spectatorClient = specClient;
 
@@ -1486,7 +1500,7 @@ void Cmd_Where_f( gentity_t *ent ) {
 static const char *voteCommands[] = {
 	"map_restart",
 	"map",
-	"nextmap",	// RWA: callvote nextmap [poolline]; "rotate" is admin/rcon only
+	"nextmap",	// RWA: callvote nextmap (no line); "rotate [line]" is admin/rcon only
 	"kick",
 	"clientkick",
 	"mode", // RWA: replaces the g_gametype vote
@@ -1541,7 +1555,7 @@ static void G_SendVoteCommandList( int clientNum, const char *heading ) {
 	line = qfalse;
 	G_VoteUsageAdd( body, sizeof( body ), &line, "map_restart", "map_restart" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "map", "map <mapname> [mode]" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "nextmap", "nextmap [poolline]" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "nextmap", "nextmap" );
 	if ( line ) {
 		any = qtrue;
 	}
@@ -1816,31 +1830,18 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		return qtrue;
 	}
 
-	// RWA: callvote nextmap [poolline] replaces both the stock vstr-nextmap
-	// vote and callvote rotate. Allowed only when g_rotation 1 has a usable
-	// pool. The passed vote runs the admin "rotate" command (nextmap is a cvar).
+	// RWA: callvote nextmap replaces the stock vstr-nextmap vote (and the
+	// old callvote rotate). No line argument: it always advances to the next
+	// pool map. Allowed only when server_rotation is 1 and the pool has a
+	// usable line. Extra arguments are ignored (stock callvote nextmap only
+	// read the type). The passed vote runs the admin "rotate" command
+	// (nextmap is a cvar). rotate [line] stays admin/rcon only.
 	if ( Q_stricmp( buf, "nextmap" ) == 0 ) {
 		if ( !G_RotationPoolActive() ) {
 			trap_SendServerCommand( clientNum, "print \"Next map is not available: no map pool on this server.\n\"" );
 			return qfalse;
 		}
-		if ( *command ) {
-			const char *p;
-
-			for ( p = command; *p; p++ ) {
-				if ( *p < '0' || *p > '9' ) {
-					trap_SendServerCommand( clientNum, "print \"Usage: callvote nextmap [poolline]\n\"" );
-					return qfalse;
-				}
-			}
-			if ( atoi( command ) <= 0 ) {
-				trap_SendServerCommand( clientNum, "print \"Usage: callvote nextmap [poolline]\n\"" );
-				return qfalse;
-			}
-			BG_sprintf( base, "rotate %i", atoi( command ) );	// RWA: command points into base, so format from the number, not the string
-		} else {
-			BG_sprintf( base, "rotate" );
-		}
+		BG_sprintf( base, "rotate" );
 		return qtrue;
 	}
 
@@ -1969,13 +1970,8 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	// RWA: passed nextmap votes execute "rotate", but the vote bar shows nextmap
 	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "rotate", 6 ) &&
 		( level.voteString[6] == '\0' || level.voteString[6] == ' ' ) ) {
-		if ( level.voteString[6] == ' ' && level.voteString[7] ) {
-			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
-				"nextmap %s", level.voteString + 7 );
-		} else {
-			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
-				"nextmap" );
-		}
+		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+			"nextmap" );
 	}
 	// RWA: passed dowarmup votes execute "g_doWarmup", but the vote bar shows dowarmup
 	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "g_doWarmup", 10 ) &&
@@ -2353,6 +2349,40 @@ static void Cmd_SetViewpos_f( gentity_t *ent ) {
 
 /*
 =================
+Cmd_Ready_f
+
+RWA: Quake Live ready-up. /ready and /readyup toggle, /notready clears.
+Only during a warmup, and only for players in the game.
+=================
+*/
+static void Cmd_Ready_f( gentity_t *ent, qboolean toggle ) {	// RWA
+	gclient_t	*client = ent->client;
+	qboolean	ready;
+
+	if ( !RWA_ReadyPhase() ) {
+		trap_SendServerCommand( ent - g_entities, "print \"Ready-up is only used during warmup.\n\"" );
+		return;
+	}
+	if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		trap_SendServerCommand( ent - g_entities, "print \"Join the game to ready up.\n\"" );
+		return;
+	}
+
+	ready = toggle ? !client->pers.ready : qfalse;
+	if ( ready == client->pers.ready ) {
+		trap_SendServerCommand( ent - g_entities, "print \"You are not ready.\n\"" );
+		return;
+	}
+	client->pers.ready = ready;
+	trap_SendServerCommand( ent - g_entities, va( "cp \"You are %s.\n\"", ready ? "ready" : "not ready" ) );
+	trap_SendServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " is %s.\n\"",
+		client->pers.netname, ready ? "ready" : "not ready" ) );
+	G_LogPrintf( "Ready: %i %i: %s\n", (int)( ent - g_entities ), ready, client->pers.netname );
+}
+
+
+/*
+=================
 Cmd_Stats_f
 =================
 */
@@ -2506,6 +2536,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_SetViewpos_f( ent );
 	else if (Q_stricmp (cmd, "stats") == 0)
 		Cmd_Stats_f( ent );
+	else if (Q_stricmp (cmd, "ready") == 0 || Q_stricmp (cmd, "readyup") == 0)	// RWA: QL readyup, /ready alias
+		Cmd_Ready_f( ent, qtrue );
+	else if (Q_stricmp (cmd, "notready") == 0)	// RWA
+		Cmd_Ready_f( ent, qfalse );
 	else
 		trap_SendServerCommand( clientNum, va( "print \"unknown cmd %s\n\"", cmd ) );
 }

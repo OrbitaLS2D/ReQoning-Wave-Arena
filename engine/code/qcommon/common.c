@@ -3095,14 +3095,15 @@ For controlling environment variables
 ==================
 */
 #ifdef DEDICATED
-#include "rwa_servercfg.h"	// RWA: rwa_defaultServerCfg (from assets/server.cfg)
+#include "rwa_servercfg.h"	// RWA: rwa_defaultServerCfg (from assets/rwaserver.cfg)
 
 /*
 ==================
 Com_WriteDefaultServerCfg
 
-RWA: a dedicated server with no server.cfg in its game directory writes the
-shipped default there (fs_homepath/<game>/server.cfg).
+RWA: a dedicated server with no rwaserver.cfg in its game directory writes the
+shipped default there once (fs_homepath/<game>/rwaserver.cfg). An existing
+file is never overwritten. This is the only write of rwaserver.cfg.
 ==================
 */
 static void Com_WriteDefaultServerCfg( void )
@@ -3110,63 +3111,45 @@ static void Com_WriteDefaultServerCfg( void )
 	fileHandle_t	f;
 	int				len;
 
-	len = FS_FOpenFileRead( "server.cfg", &f, qfalse );
+	len = FS_FOpenFileRead( Q3CONFIG_CFG, &f, qfalse );
 	if ( f ) {
 		FS_FCloseFile( f );
 	}
 	if ( len >= 0 ) {
 		return;
 	}
-	f = FS_FOpenFileWrite( "server.cfg" );
+	f = FS_FOpenFileWrite( Q3CONFIG_CFG );
 	if ( !f ) {
-		Com_Printf( S_COLOR_YELLOW "WARNING: could not write default server.cfg\n" );
+		Com_Printf( S_COLOR_YELLOW "WARNING: could not write default " Q3CONFIG_CFG "\n" );
 		return;
 	}
 	FS_Write( rwa_defaultServerCfg, (int)strlen( rwa_defaultServerCfg ), f );
 	FS_FCloseFile( f );
-	Com_Printf( "RWA: wrote default server.cfg\n" );
+	Com_Printf( "RWA: wrote default " Q3CONFIG_CFG "\n" );
 }
 #endif
 
 static void Com_ExecuteCfg( void )
 {
-#ifndef DEDICATED
-	cvar_t	*cfgVersion;
-
-	// RWA: register before exec so a stored rwa_configVersion in rwaconfig.cfg
-	// is applied rather than creating a leftover user cvar.
-	cfgVersion = Cvar_Get( "rwa_configVersion", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription( cfgVersion, "RWA config bind generation. Bumped when default.cfg gains new binds so existing rwaconfig.cfg files, which start with unbindall, pick them up once without overwriting custom binds." );
-#endif
-
 	Cbuf_ExecuteText(EXEC_NOW, "exec default.cfg\n");
 	Cbuf_Execute(); // Always execute after exec to prevent text buffer overflowing
 
 	if (!Com_SafeMode())
 	{
-		// skip the rwaconfig.cfg and autoexec.cfg if "safe" is on the command line
+		// skip the saved config and autoexec.cfg if "safe" is on the command line
+#ifdef DEDICATED
+		// RWA: rwaserver.cfg is the only dedicated config. Write the shipped
+		// default only when the file is missing; never overwrite an existing
+		// file, and do not exec leftover dedicated configs from earlier versions.
+		Com_WriteDefaultServerCfg();
+#endif
 		Cbuf_ExecuteText(EXEC_NOW, "exec " Q3CONFIG_CFG "\n");
 		Cbuf_Execute();
-#ifdef DEDICATED
-		// RWA: the admin's server.cfg wins over rwaconfig_server.cfg; write the
-		// shipped default first if it is missing
-		Com_WriteDefaultServerCfg();
-		Cbuf_ExecuteText(EXEC_NOW, "exec server.cfg\n");
-		Cbuf_Execute();
-#endif
 		Cbuf_ExecuteText(EXEC_NOW, "exec autoexec.cfg\n");
 		Cbuf_Execute();
-#ifndef DEDICATED
-		// RWA: after unbindall in rwaconfig.cfg, restore any default.cfg binds
-		// that are still unbound (new keys from a later default.cfg). Custom
-		// binds and intentional unbinds after this one-time pass are kept.
-		if ( cfgVersion->integer < RWA_CONFIG_VERSION ) {
-			Key_ApplyUnboundDefaults();
-			Cvar_Set( "rwa_configVersion", va( "%i", RWA_CONFIG_VERSION ) );
-		}
-#endif
 	}
 }
+
 
 
 /*
@@ -4108,8 +4091,16 @@ void Com_WriteConfiguration( void ) {
 	}
 	cvar_modifiedFlags &= ~CVAR_ARCHIVE;
 
+#ifdef DEDICATED
+	// RWA: rwaserver.cfg is admin-edited. Never dump archived cvars over it
+	// (on exit, on exec, or when a cvar is set). writeconfig <otherfile> still
+	// writes a generated copy on demand.
+	return;
+#else
 	Com_WriteConfigToFile( Q3CONFIG_CFG );
+#endif
 }
+
 
 
 /*
@@ -4136,9 +4127,18 @@ static void Com_WriteConfig_f( void ) {
 		return;
 	}
 
+#ifdef DEDICATED
+	// RWA: never overwrite the admin file, even if writeconfig names it
+	if ( !Q_stricmp( COM_SkipPath( filename ), Q3CONFIG_CFG ) ) {
+		Com_Printf( "RWA: " Q3CONFIG_CFG " is admin-edited and is not overwritten. Use writeconfig <otherfile> to dump archived cvars.\n" );
+		return;
+	}
+#endif
+
 	Com_Printf( "Writing %s.\n", filename );
 	Com_WriteConfigToFile( filename );
 }
+
 
 
 /*

@@ -563,7 +563,7 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 		CG_DrawString( nameX, ty, ci->name, c, st->fontW, st->fontH, nameW / st->fontW, nameFlags );
 	}
 
-	// RWA: ready marker on the end screen
+	// RWA: ready marker on the end screen and during warmup ready-up
 	if ( ( cg.scoresExtended && ( score->sbFlags & RWA_SBF_READY ) )
 		|| ( !cg.scoresExtended && score->client < 16
 			&& ( cg.snap->ps.stats[ STAT_CLIENTS_READY ] & ( 1 << score->client ) ) ) ) {

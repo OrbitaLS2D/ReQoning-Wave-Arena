@@ -1185,7 +1185,7 @@ void SV_RemoveDedicatedCommands( void )
 // "|", mode words are not read here: the mode list stays mod-side), else
 // the first installed maps/*.bsp. It loads that map as gametype 0 (FFA
 // runs on any map) with sv_autoStart set; the game module then picks the
-// real first map and mode with its rotation (g_rotation 0/1).
+// real first map and mode with its rotation (server_rotation 0/1).
 #define RWA_ENG_POOL_LINE	128
 
 static qboolean SV_AutostartMapOk( const char *map ) {

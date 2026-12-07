@@ -242,6 +242,7 @@ typedef struct {
 
 	qboolean	inGame;
 	int			scoreRequestTime;	// RWA: level.time of the last "score" answer (rate limit)
+	qboolean	ready;				// RWA: ready-up during warmup (/ready)
 } clientPersistant_t;
 
 // RWA: per-player match stats for the scoreboard ("rwscores" / "rwwstats").
@@ -712,13 +713,15 @@ void G_GiveStartWeapons( gclient_t *client );	// RWA: step 2
 // RWA: map pool / rotation / mode-vote apply / end-of-match map vote (g_mappool.c)
 void G_MappoolReload( qboolean silent );	// RWA: reads server_mapPoolFile
 void G_MappoolSeedRng( void );	// RWA: seed vote/pool PRNG once per game init
-qboolean G_RotationAdvance( qboolean keepIfCurrent );	// RWA: g_rotation 0/1 pick; qfalse = use nextmap
-qboolean G_RotationPoolActive( void );	// RWA: g_rotation 1 with a usable pool
+qboolean G_RotationAdvance( qboolean keepIfCurrent );	// RWA: server_rotation 0/1 pick; qfalse = use nextmap
+qboolean G_RotationPoolActive( void );	// RWA: server_rotation 1 with a usable pool
 qboolean G_RotationRotate( int line );	// RWA: rotate [line] (admin / passed nextmap vote)
 qboolean G_MapVoteFinish( void );	// RWA: ExitLevel: load the ballot winner
 qboolean G_ArenaSupportsMode( const char *map, const bg_mode_t *m );
 qboolean G_MapFitsMode( const char *map, const bg_mode_t *m );
 qboolean RWA_ValidMapName( const char *map );	// RWA: shared map-name filter
+qboolean RWA_ReadyPhase( void );	// RWA: warmup ready-up is running (g_main.c)
+qboolean RWA_ClientReady( const gclient_t *cl );	// RWA: counts as ready (bots always do)
 void G_ApplyModeNow( const bg_mode_t *m, const char *map );
 void G_StartMapVote( void );
 int G_MapVoteMinTime( void );
@@ -826,7 +829,7 @@ int BotAIStartFrame( int time );
 void BotTestAAS(vec3_t origin);
 
 
-// g_rotation.c
+// g_mappool.c
 #define SV_ROTATION "sessionMapIndex"	// RWA: next pool line (1-based) of server_mapPoolFile
 void G_LoadMap( const char *map );
 // RWA: queue a map change/restart and freeze only until the engine has begun it

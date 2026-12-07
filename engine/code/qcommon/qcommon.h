@@ -706,14 +706,11 @@ typedef enum {
 #define	MAX_FOUND_FILES		0x5000
 
 #ifdef DEDICATED
-#define Q3CONFIG_CFG "rwaconfig_server.cfg"  /* RWA-CFG */
+#define Q3CONFIG_CFG "rwaserver.cfg"  /* RWA: the only dedicated config; admin-edited, never auto-written except when missing */
 #define CONSOLE_HISTORY_FILE "q3history_server"
 #else
 #define Q3CONFIG_CFG "rwaconfig.cfg"  /* RWA-CFG */
 #define CONSOLE_HISTORY_FILE "q3history"
-// RWA: bump when default.cfg gains binds that existing rwaconfig.cfg files
-// (which start with unbindall) would otherwise drop. See Key_ApplyUnboundDefaults.
-#define RWA_CONFIG_VERSION 1
 #endif
 
 typedef	time_t fileTime_t;
@@ -1223,9 +1220,6 @@ void Key_KeynameCompletion( void(*callback)(const char *s) );
 
 void Key_WriteBindings( fileHandle_t f );
 // for writing the config files
-#ifndef DEDICATED
-void Key_ApplyUnboundDefaults( void );	// RWA: one-time new default binds
-#endif
 
 void S_ClearSoundBuffer( void );
 // call before filesystem access

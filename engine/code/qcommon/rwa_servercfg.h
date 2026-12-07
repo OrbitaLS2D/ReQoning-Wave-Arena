@@ -1,12 +1,35 @@
-/* RWA: generated from assets/server.cfg by gen-servercfg-h.py; do not edit. */
+/*
+===========================================================================
+Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
+
+This file is part of ReQoning Wave Arena source code.
+
+ReQoning Wave Arena source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+ReQoning Wave Arena source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with ReQoning Wave Arena source code; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+/* RWA: generated from assets/rwaserver.cfg by gen-servercfg-h.py; do not edit. */
 #ifndef RWA_SERVERCFG_H
 #define RWA_SERVERCFG_H
 
 static const char rwa_defaultServerCfg[] =
-	"// ReQoning Wave Arena dedicated server config (baserwa/server.cfg)\n"
-	"// The dedicated server runs this after rwaconfig_server.cfg, so these values\n"
-	"// win. If this file is missing, the server writes this default again.\n"
-	"// Every cvar is explained in docs/server.cfg.example.txt.\n"
+	"// ReQoning Wave Arena dedicated server config (baserwa/rwaserver.cfg)\n"
+	"// This is the only dedicated config. Edit it as you like. The server writes\n"
+	"// this default only if the file is missing; it never overwrites an existing\n"
+	"// file and never dumps archived cvars into it. Anything not set here stays\n"
+	"// at its default. The client still uses rwaconfig.cfg.\n"
+	"// Every cvar is explained in docs/rwaserver.cfg.example.txt.\n"
 	"\n"
 	"// ---- Server info ----\n"
 	"set sv_hostname \"noname\"\n"
@@ -50,7 +73,7 @@ static const char rwa_defaultServerCfg[] =
 	"set server_availableModes \"1v1 ffa iffa tdm ctf 1fctf ictf\"\n"
 	"\n"
 	"// ---- Rotation and map pool ----\n"
-	"set g_rotation \"0\"\n"
+	"set server_rotation \"0\"\n"
 	"set server_mapPoolFile \"mappool.txt\"\n"
 	"set nextmap \"\"\n"
 	"\n"

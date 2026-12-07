@@ -142,6 +142,11 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				}
 			}
 		}
+		// RWA: g_teamSizeMaximum (QL teamsize): a full team sends the newcomer to spectators
+		if ( g_teamSizeMaximum.integer > 0 && ( sess->sessionTeam == TEAM_RED || sess->sessionTeam == TEAM_BLUE )
+			&& TeamCount( client - level.clients, sess->sessionTeam ) >= g_teamSizeMaximum.integer ) {
+			sess->sessionTeam = TEAM_SPECTATOR;
+		}
 	} else {
 		if ( team[0] == 's' || team[0] == 'S' ) {
 			// a willing spectator, not a waiting-in-line

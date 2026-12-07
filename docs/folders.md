@@ -63,9 +63,9 @@ The six paks, in alphabetical order (later names win; see
 | `rwapak5-ta.pk3` | Our own or freely licensed Team Arena-style content **planned**. Today it is a placeholder note only. It will never contain id Software Team Arena files. |
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
 
-Do not put a `rwaconfig.cfg` (or `rwaconfig_server.cfg`) inside any pak. If
-one is packed, the writable file on disk is never used (`files.c` still
-carries that warning).
+Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
+packed, the writable file on disk is never used (`files.c` still carries
+that warning).
 
 Id paks may also contain a `vm/` directory. Those copies stay on the search
 path but are not used, because `rwapak6-vm.pk3` is found first. Do not copy
@@ -175,29 +175,38 @@ RWA does not load other mods as `fs_game`. OSP, CPMA, a raw `baseq3`, and
 similar folders are not part of this layout.
 
 
-## Config (`rwaconfig.cfg`)
+## Config (`rwaconfig.cfg` / `rwaserver.cfg`)
 
 Writes go under `fs_homepath` plus the current game directory (`fs_gamedir`,
-which is `baserwa` in the supported layout). The client saves
-`baserwa/rwaconfig.cfg`. The dedicated server saves
-`baserwa/rwaconfig_server.cfg`. Those names are `Q3CONFIG_CFG` in
-`engine/code/qcommon/qcommon.h`. `Com_WriteConfiguration` writes the file;
-`FS_FOpenFileWrite` builds the path.
+which is `baserwa` in the supported layout).
+
+The client saves `baserwa/rwaconfig.cfg` (`Q3CONFIG_CFG` in
+`engine/code/qcommon/qcommon.h`). `Com_WriteConfiguration` writes that file;
+`FS_FOpenFileWrite` builds the path. `default.cfg` is exec'd first (it starts
+with `unbindall` and the factory binds). If `rwaconfig.cfg` is missing
+(a fresh install, or you deleted it), those factory binds are what you get.
+If the file exists, it starts with `unbindall` and then your binds, and those
+are not overwritten on the next launch.
+
+The dedicated server does not save a config. Its only file is
+`baserwa/rwaserver.cfg`, which admins edit as they like. If it is missing,
+the server writes the shipped default once and runs it; it never overwrites
+an existing file and never dumps archived cvars into it. Anything not set
+in the file stays at its default. Commented version:
+`docs/rwaserver.cfg.example.txt`. It is never inside a pak. Leftover
+dedicated config files from earlier versions are not exec'd.
 
 On startup the engine execs, in order (`Com_ExecuteCfg` in
 `engine/code/qcommon/common.c`):
 
 1. `default.cfg` — the factory file from `rwapak1-scripts.pk3`
-2. `rwaconfig.cfg` or `rwaconfig_server.cfg` — your saved settings, if present
-3. dedicated server only: `server.cfg` — the admin's server settings, loose
-   in `baserwa/` (never in a pak). If it is missing, the dedicated server
-   writes the default there first. It runs after `rwaconfig_server.cfg`, so
-   its values win. Commented version: `docs/server.cfg.example.txt`.
-4. `autoexec.cfg` — optional, if you place one where the filesystem can see it
+2. `rwaconfig.cfg` (client) or `rwaserver.cfg` (dedicated), if present
+   (the dedicated server writes the default first when the file is missing)
+3. `autoexec.cfg` — optional, if you place one where the filesystem can see it
    (usually loose in `baserwa/`)
 
 `+set safe` (safe mode) skips all but the first. The factory file is not a
-replacement for your saved config; do not pack a `rwaconfig.cfg`.
+replacement for your saved client config; do not pack a `rwaconfig.cfg`.
 
 The client also writes a random `rwakey` file in the home folder itself
 (not inside `baserwa/`) on first launch; it is hashed into `cl_guid`.
@@ -215,8 +224,8 @@ whose mode is not allowed, or whose map is missing or does not fit the mode,
 are skipped with a printed reason. `mappool_reload` re-reads and lists it.
 Example pools for every mode: `docs/mappools/`.
 
-`g_rotation 1` plays the lines in order (a map or mode vote is a one-map
-detour); `g_rotation 0` picks a random allowed mode and fitting map. A
+`server_rotation 1` plays the lines in order (a map or mode vote is a one-map
+detour); `server_rotation 0` picks a random allowed mode and fitting map. A
 dedicated server started with no map loads a bootstrap map and lets that
 rotation pick the first real map. At the end of a match (`g_mapVote 1`)
 the ballot is the next pool map plus two random fitting maps that are not
@@ -226,7 +235,7 @@ of clickable levelshots (`ui_eom_mapvote.c`; reopen with `/mapvotemenu`).
 See [`cvars/server.txt`](cvars/server.txt).
 
 The per-mode `<mode>pool.txt` files, `sv_mapPoolDir` and the old
-`g_rotation` script file format are gone ([`cvars/rotation.txt`](cvars/rotation.txt)).
+`server_rotation` script file format are gone ([`cvars/rotation.txt`](cvars/rotation.txt)).
 
 
 ## When the two paths differ
@@ -244,7 +253,7 @@ that.
 | Page | What it is |
 |---|---|
 | [`BUILD.md`](BUILD.md) | How the six paks are built |
-| [`cvars/rotation.txt`](cvars/rotation.txt) | `g_rotation` 0/1 and the map pool format |
-| [`server.cfg.example.txt`](server.cfg.example.txt) | Every `server.cfg` cvar with comments and defaults |
+| [`cvars/rotation.txt`](cvars/rotation.txt) | `server_rotation` 0/1 and the map pool format |
+| [`rwaserver.cfg.example.txt`](rwaserver.cfg.example.txt) | Every `rwaserver.cfg` cvar with comments and defaults |
 | [`mappools/`](mappools/) | Example map pools, one per mode |
 | [`CREDITS.txt`](CREDITS.txt) | Credits and licenses (also in `rwapak1-scripts.pk3` as `docs/CREDITS.txt`) |

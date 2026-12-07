@@ -39,13 +39,14 @@ SCRIPTS_SRC := assets/default.cfg INSTALL.txt docs/CREDITS.txt \
 	$(ENGINE)/COPYING.txt $(ENGINE)/id-readme.txt \
 	$(ENGINE)/code/libogg/COPYING $(ENGINE)/code/libvorbis/COPYING \
 	$(ENGINE)/code/libjpeg/README \
+	docs/third-party/libsdl-COPYING docs/third-party/libcurl-COPYING \
 	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) \
 	assets/mappool.txt
 # RWA: assets/mappool.txt above is the default server_mapPoolFile (pak root)
 
 # RWA: dedicated server config, installed loose to baserwa/ (never packed);
 # the engine embeds the same text as the default it writes when missing
-SERVERCFG   := assets/server.cfg
+SERVERCFG   := assets/rwaserver.cfg
 SERVERCFG_H := $(ENGINE)/code/qcommon/rwa_servercfg.h
 
 # RWA: credit / license texts packed into rwapak1-scripts.pk3 under docs/
@@ -59,6 +60,8 @@ define STAGE_DOCS
 	@cp -a $(ENGINE)/code/libogg/COPYING $(1)/docs/third-party/libogg-COPYING
 	@cp -a $(ENGINE)/code/libvorbis/COPYING $(1)/docs/third-party/libvorbis-COPYING
 	@cp -a $(ENGINE)/code/libjpeg/README $(1)/docs/third-party/libjpeg-README
+	@cp -a docs/third-party/libsdl-COPYING $(1)/docs/third-party/libsdl-COPYING
+	@cp -a docs/third-party/libcurl-COPYING $(1)/docs/third-party/libcurl-COPYING
 endef
 
 .PHONY: all engine gamecode pak menus dirs install clean help \
@@ -73,15 +76,15 @@ help:
 	@echo "make menus    - repack already-built QVMs into rwapak6-vm.pk3"
 	@echo "                 (also rebuilds rwapak1-scripts.pk3 if default.cfg,"
 	@echo "                 assets/scripts/, mappool.txt, or packed license/readme texts changed)"	# RWA: single pool file
-	@echo "make servercfg-header - regenerate the engine's default server.cfg from assets/server.cfg"	# RWA
+	@echo "make servercfg-header - regenerate the engine's default rwaserver.cfg from assets/rwaserver.cfg"	# RWA
 	@echo "make install  - copy bins + the six paks to $(PREFIX)"
 
-# RWA: regenerate the embedded default server.cfg first
+# RWA: regenerate the embedded default rwaserver.cfg first
 engine: $(SERVERCFG_H)
 	$(MAKE) -C $(ENGINE) -j$(JOBS)
 
-# RWA: engine header with the default server.cfg text (committed; regenerated
-# whenever assets/server.cfg changes). servercfg-check only verifies it.
+# RWA: engine header with the default rwaserver.cfg text (committed; regenerated
+# whenever assets/rwaserver.cfg changes). servercfg-check only verifies it.
 $(SERVERCFG_H): $(SERVERCFG) gen-servercfg-h.py
 	python3 gen-servercfg-h.py $(SERVERCFG) $(SERVERCFG_H)
 
@@ -104,7 +107,7 @@ $(PK3_SCRIPTS): $(SCRIPTS_SRC)
 	@mkdir -p $(STAGE_SCRIPTS)
 	@cp -a assets/default.cfg $(STAGE_SCRIPTS)/default.cfg
 	@# RWA: never pack the writable config
-	@rm -f $(STAGE_SCRIPTS)/rwaconfig.cfg $(STAGE_SCRIPTS)/rwaconfig_server.cfg
+	@rm -f $(STAGE_SCRIPTS)/rwaconfig.cfg $(STAGE_SCRIPTS)/rwaserver.cfg $(STAGE_SCRIPTS)/rwaconfig_server.cfg $(STAGE_SCRIPTS)/server.cfg
 	@if [ -d assets/scripts ]; then cp -a assets/scripts $(STAGE_SCRIPTS)/scripts; fi
 	@if [ -d assets/botfiles ]; then cp -a assets/botfiles $(STAGE_SCRIPTS)/botfiles; fi
 	@cp -a assets/mappool.txt $(STAGE_SCRIPTS)/mappool.txt	# RWA: default server_mapPoolFile
@@ -197,11 +200,11 @@ install-pak: dirs $(PK3S)
 	      $(PREFIX)/baserwa/rwapak0.pk3
 	cp -v $(PK3S) $(PREFIX)/baserwa/
 
-# RWA: server.cfg goes loose into baserwa/; an admin's edited copy is kept
+# RWA: rwaserver.cfg goes loose into baserwa/; an admin's edited copy is kept
 install-cfg: dirs
-	@if [ -f $(PREFIX)/baserwa/server.cfg ]; then \
-		echo "kept existing $(PREFIX)/baserwa/server.cfg"; \
-	else cp -v $(SERVERCFG) $(PREFIX)/baserwa/server.cfg; fi
+	@if [ -f $(PREFIX)/baserwa/rwaserver.cfg ]; then \
+		echo "kept existing $(PREFIX)/baserwa/rwaserver.cfg"; \
+	else cp -v $(SERVERCFG) $(PREFIX)/baserwa/rwaserver.cfg; fi
 
 install-docs: dirs
 	@if [ -f INSTALL.txt ]; then cp -v INSTALL.txt $(PREFIX)/README.txt; else echo "NOTE: no INSTALL.txt"; fi

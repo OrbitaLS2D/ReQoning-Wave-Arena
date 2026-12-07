@@ -1,3 +1,25 @@
+/*
+===========================================================================
+Copyright (C) 1999-2005 Id Software, Inc.
+
+This file is part of Quake III Arena source code.
+
+Quake III Arena source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+Quake III Arena source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Quake III Arena source code; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+
 #ifdef EXTERN_G_CVAR
 	#define G_CVAR( vmCvar, cvarName, defaultString, cvarFlags, modificationCount, trackChange, teamShader ) extern vmCvar_t vmCvar;
 #endif
@@ -74,6 +96,16 @@ G_CVAR( g_warmup, "g_warmup", "20", CVAR_ARCHIVE, 0, qtrue, qfalse )
 // RWA: stock on/off cvar (was forced CVAR_ROM 1). Default 1 keeps the previous
 // always-on warmup. callvote dowarmup 0|1 sets this.
 G_CVAR( g_doWarmup, "g_doWarmup", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// RWA: QL ready-up (/ready, /readyup). Only used while g_doWarmup is 1: the
+// share of playing players that must be ready before the warmup countdown
+// starts (1 = everyone). QL name, kept as is.
+G_CVAR( sv_warmupReadyPercentage, "sv_warmupReadyPercentage", "0.51", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// RWA: team modes: players needed on each team before warmup can advance
+// (QL g_teamSizeMin). Values below 1 count as 1.
+G_CVAR( g_teamSizeMinimum, "g_teamSizeMinimum", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// RWA: team modes: most players a team may have, 0 = no limit (QL teamsize).
+// Players who cannot join stay spectators.
+G_CVAR( g_teamSizeMaximum, "g_teamSizeMaximum", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
 G_CVAR( g_log, "g_log", "games.log", CVAR_ARCHIVE, 0, qfalse, qfalse )
 G_CVAR( g_logSync, "g_logSync", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
@@ -120,10 +152,11 @@ G_CVAR( g_noSelfDamage, "g_noSelfDamage", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
 G_CVAR( g_tossWeapon, "g_tossWeapon", "1", CVAR_ARCHIVE, 0, qtrue, qtrue )
 
-// RWA: g_rotation is 0/1 now (it was a rotation file name). 0 = at match end
-// pick a random mode from server_availableModes and a map that fits it; 1 = play
-// server_mapPoolFile in order. Read at match end, so a change applies to the next map.
-G_CVAR( g_rotation, "g_rotation", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
+// RWA: server_rotation is 0/1 (was g_rotation, which used to name a rotation
+// file). 0 = at match end pick a random mode from server_availableModes and a
+// map that fits it; 1 = play server_mapPoolFile in order. Read at match end, so
+// a change applies to the next map.
+G_CVAR( g_serverRotation, "server_rotation", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 // RWA: the single map pool, QL-style "map|mode" lines (replaces the per-mode
 // <mode>pool.txt files and sv_mapPoolDir). The default ships in rwapak1-scripts.pk3.
 G_CVAR( server_mapPoolFile, "server_mapPoolFile", "mappool.txt", CVAR_ARCHIVE, 0, qfalse, qfalse )

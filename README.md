@@ -38,9 +38,9 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ### Voting and map rotation
 
-Players call votes with `/callvote` (`/cv`): `mode <name> [map]`, `map <mapname> [mode]`, `nextmap [line]`, `map_restart`, `kick`, `clientkick`, `dowarmup 0|1`, `timelimit`, `fraglimit`, and `capturelimit`. `server_availableVotes` lets an admin limit which of those types players may call, and `g_allowVote 0` turns call votes off.
+Players call votes with `/callvote` (`/cv`): `mode <name> [map]`, `map <mapname> [mode]`, `nextmap`, `map_restart`, `kick`, `clientkick`, `dowarmup 0|1`, `timelimit`, `fraglimit`, and `capturelimit`. `server_availableVotes` lets an admin limit which of those types players may call, and `g_allowVote 0` turns call votes off.
 
-The next map comes from `g_rotation`: 0 picks a random allowed mode and a fitting map; 1 plays the `map|mode` lines of `mappool.txt` (`server_mapPoolFile`) in order. With `g_mapVote 1`, players vote on up to three maps at the end of each match. Dedicated servers read `baserwa/server.cfg`. Cvar details: [`docs/cvars/server.txt`](docs/cvars/server.txt) and [`docs/server.cfg.example.txt`](docs/server.cfg.example.txt).
+The next map comes from `server_rotation`: 0 picks a random allowed mode and a fitting map; 1 plays the `map|mode` lines of `mappool.txt` (`server_mapPoolFile`) in order. With `g_mapVote 1`, players vote on up to three maps at the end of each match. Dedicated servers read `baserwa/rwaserver.cfg` (the only dedicated config; admins edit it, and the server never overwrites an existing copy). Cvar details: [`docs/cvars/server.txt`](docs/cvars/server.txt) and [`docs/rwaserver.cfg.example.txt`](docs/rwaserver.cfg.example.txt).
 
 ## Queueing
 
@@ -93,9 +93,9 @@ Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BU
 
 ## License
 
-Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e. The GPL text is `engine/COPYING.txt`; id Software's extra notices (zlib, University of California libc replacements, ADPCM) are in `engine/id-readme.txt`.
+Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e. The GPL text is `COPYING.txt` at the repository root, identical to `engine/COPYING.txt`; id Software's extra notices (zlib, University of California libc replacements, ADPCM) are in `engine/id-readme.txt`.
 
-`CREDITS.txt`, `COPYING.txt`, `id-readme.txt`, and the bundled library licenses (libogg, libvorbis, libjpeg) also ship inside `baserwa/rwapak1-scripts.pk3` under `docs/`.
+`CREDITS.txt`, `COPYING.txt`, `id-readme.txt`, and the bundled library licenses (libogg, libvorbis, libjpeg, SDL, libcurl) also ship inside `baserwa/rwapak1-scripts.pk3` under `docs/`.
 
 Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in `assets/menu/` (buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The themed controls in `assets/menu/uie_art/` are part of that original art. Other original assets will be listed here with their licenses when added. Community maps keep whatever license their authors set — we do not claim them.
 
@@ -107,7 +107,7 @@ Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak1-scri
 - Eugene **ec-** — [Quake3e](https://github.com/ec-/Quake3e), based on [ioquake3](https://github.com/ioquake/ioq3). Vulkan renderer based on [Quake-III-Arena-Kenny-Edition](https://github.com/kennyalive/Quake-III-Arena-Kenny-Edition); classic OpenGL renderer based on idq3 / ioquake3 / cnq3 / openarena.
 - **Kr3m** — [missionpackplus](https://github.com/Kr3m/missionpackplus) gamecode, and its assets ("Created and optimized by Kr3m"). missionpackplus was based on [foundation](https://github.com/RemyTek/foundation); special thanks there to Ensiform and wiz @q3retro.
 - Menus (`gamecode/code/q3_ui`) derived from id Software's q3_ui and **UI Enhanced 1.0** — Ian Jefferies, HypoThermia, uie@planetquake.com. `assets/scripts/uie_icons.shader` is HypoThermia's, from the UIE 1.2 release. The unused UIE 1.2 `.tga` art was removed; `assets/menu/uie_art/` now holds RWA redraws of those controls. RWA is not UI Enhanced and is not endorsed by its author.
-- Bundled libraries: libogg, libvorbis, libjpeg (license texts in `engine/code/` and in the pak under `docs/third-party/`).
+- Bundled libraries: libogg, libvorbis, libjpeg, plus the Windows static SDL 2.0.10 and libcurl 8.23.0 libraries (license texts in `engine/code/` or `docs/third-party/`, and in the pak under `docs/third-party/`).
 - Threewave — "ThreeWave level requirements" v1.2 (Casey, threewave 2001), kept in `docs/` for reference.
 - Map authors who released pk3s for Q3 / QL
 

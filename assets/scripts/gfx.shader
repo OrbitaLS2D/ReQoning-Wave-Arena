@@ -63,7 +63,10 @@ menuback
 	nopicmip
 	nomipmaps
 	{
-		map textures/sfx/logo2048.tga
+		// RWA: textures/sfx/logo2048.tga is not in RWA or the id paks
+		// (this file came from a high-res gfx.shader; id only ships logo512).
+		// Same art as rwa_menuback, used if that shader fails to load.
+		map ui/assets/rwa_menuback.jpg
 		rgbGen identity
 	}
 }
@@ -81,7 +84,8 @@ menubackRagePro	// blends turn to shit on rage pro, so skip it
 	nopicmip
 	nomipmaps
 	{
-		map textures/sfx/logo1024.tga
+		// RWA: textures/sfx/logo1024.tga is also missing; same fallback art
+		map ui/assets/rwa_menuback.jpg
 	}
 }
 levelShotDetail

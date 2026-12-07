@@ -1,3 +1,26 @@
+/*
+===========================================================================
+Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
+Copyright (C) 1999-2005 Id Software, Inc.
+
+This file is part of ReQoning Wave Arena source code.
+
+ReQoning Wave Arena source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+ReQoning Wave Arena source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with ReQoning Wave Arena source code; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+
 // RWA: tunable gameplay numbers. These used to be server cvars (g_speed,
 // g_gravity, the respawn times, the weapon damage cvars, ...). They are
 // hard-coded now so every RWA server plays the same; change them here and
@@ -64,9 +87,22 @@
 #define RWA_DAMAGE_G				50		// RWA: gauntlet
 #define RWA_DAMAGE_MG				7		// RWA: machinegun
 #define RWA_DAMAGE_TEAM_MG			5		// RWA: machinegun in team modes
-#define RWA_DAMAGE_SG				10		// RWA: shotgun, per pellet
-#define RWA_SG_PELLETS				11		// RWA: shotgun pellet count (cgame draws the same pattern)
-#define RWA_SG_PELLET_SPREAD		700		// RWA: shotgun spread (cgame draws the same pattern)
+#define RWA_DAMAGE_SG				5		// RWA: shotgun, per pellet (QL value; was 10)
+#define RWA_SG_PELLETS				20		// RWA: shotgun pellet count, 1 center + the three rings below (QL count; was 11)
+#define RWA_SG_PELLET_SPREAD		800		// RWA: shotgun spread, outer ring radius in DEFAULT_SHOTGUN_SPREAD units (was 700, random square)
+// RWA: fixed shotgun pattern, the same every shot (BG_ShotgunPelletOffset).
+// Ring radius is a fraction of RWA_SG_PELLET_SPREAD; pellets in a ring are
+// evenly spaced from the start angle, and the start angles are staggered so
+// the rings do not line up. Counts must add up to RWA_SG_PELLETS - 1.
+#define RWA_SG_RING1_COUNT			4		// RWA: inner ring pellets
+#define RWA_SG_RING1_FRACTION		0.33f	// RWA: inner ring radius / spread
+#define RWA_SG_RING1_START			5.0f	// RWA: inner ring first pellet angle, degrees
+#define RWA_SG_RING2_COUNT			6		// RWA: middle ring pellets
+#define RWA_SG_RING2_FRACTION		0.66f	// RWA: middle ring radius / spread
+#define RWA_SG_RING2_START			10.0f	// RWA: middle ring first pellet angle, degrees
+#define RWA_SG_RING3_COUNT			9		// RWA: outer ring pellets
+#define RWA_SG_RING3_FRACTION		1.0f	// RWA: outer ring radius / spread
+#define RWA_SG_RING3_START			0.0f	// RWA: outer ring first pellet angle, degrees
 #define RWA_DAMAGE_GL				100		// RWA: grenade direct
 #define RWA_SPLASH_DAMAGE_GL		100		// RWA: grenade splash
 #define RWA_SPLASH_RADIUS_GL		150		// RWA: grenade splash radius

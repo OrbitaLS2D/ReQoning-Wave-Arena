@@ -175,11 +175,12 @@ const bg_mode_t	*BG_DefaultModeForGametype( int gametype );	// RWA
 qboolean		BG_ModeListHas( const char *list, const char *name );	// RWA
 const bg_mode_t	*BG_RulesForMode( const char *name, int gametype );	// RWA: never NULL
 int				BG_ModeStartAmmo( const bg_mode_t *m, int weapon );	// RWA: -1 = no start ammo value
+void			BG_ShotgunPelletOffset( int pellet, float *right, float *up );	// RWA: fixed shotgun pattern (g_tuning.h), shared by game and cgame
 
 // RWA: scoreboard player flags, sent per player in the "rwscores" command
 // (g_cmds.c RWA_ScoreboardMessage, parsed in cg_servercmds.c)
 #define RWA_SBF_CONNECTING	0x0001	// RWA: still connecting (no ping yet)
-#define RWA_SBF_READY		0x0002	// RWA: ready to leave the intermission
+#define RWA_SBF_READY		0x0002	// RWA: ready to leave the intermission, or ready-up in warmup (/ready)
 #define RWA_SBF_QUEUED		0x0004	// RWA: spectator waiting in line to play (duel queue)
 #define RWA_SBF_REDFLAG		0x0008	// RWA: carrying the red flag
 #define RWA_SBF_BLUEFLAG	0x0010	// RWA: carrying the blue flag

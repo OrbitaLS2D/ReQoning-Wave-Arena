@@ -1,5 +1,28 @@
+/*
+===========================================================================
+Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
+Copyright (C) 1999-2005 Id Software, Inc.
+
+This file is part of ReQoning Wave Arena source code.
+
+ReQoning Wave Arena source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+ReQoning Wave Arena source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with ReQoning Wave Arena source code; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+
 // RWA: the map pool (server_mapPoolFile: QL-style "map|mode" lines), the
-// rotation (g_rotation 0 = random allowed mode + fitting map, 1 = the pool in
+// rotation (server_rotation 0 = random allowed mode + fitting map, 1 = the pool in
 // order), mode-vote apply, and the end-of-match map vote (g_mapVote).
 // Replaces the per-mode <mode>pool.txt files and sv_mapPoolDir.
 #include "g_local.h"
@@ -173,7 +196,7 @@ static qboolean RWA_ModeAllowed( const bg_mode_t *m ) {
 ==================
 RWA_LoadMapList
 
-RWA: every installed maps/*.bsp, for the random picks (g_rotation 0, the
+RWA: every installed maps/*.bsp, for the random picks (server_rotation 0, the
 ballot, a mode vote without a map). Loaded once per map load.
 ==================
 */
@@ -422,8 +445,8 @@ void G_MappoolReload( qboolean silent ) {
 }
 
 static void RWA_PoolEnsureLoaded( void ) {
-	// RWA: pick up cvars set in the same command batch (e.g. "g_rotation 1; rotate")
-	trap_Cvar_Update( &g_rotation );
+	// RWA: pick up cvars set in the same command batch (e.g. "server_rotation 1; rotate")
+	trap_Cvar_Update( &g_serverRotation );
 	trap_Cvar_Update( &server_mapPoolFile );
 	trap_Cvar_Update( &g_serverAvailModes );
 	trap_Cvar_Update( &g_mapVote );
@@ -572,18 +595,18 @@ static void RWA_StripArenaTitle( char *s ) {
 	}
 }
 
-// RWA: g_rotation is 0/1. Anything else (an old rotation file name) is
+// RWA: server_rotation is 0/1. Anything else (an old rotation file name) is
 // treated as 0 with a warning once per map load.
 static int RWA_RotationMode( void ) {
 	static int warned = -1;
 
-	if ( !Q_stricmp( g_rotation.string, "1" ) ) {
+	if ( !Q_stricmp( g_serverRotation.string, "1" ) ) {
 		return 1;
 	}
-	if ( g_rotation.string[0] && Q_stricmp( g_rotation.string, "0" ) && warned != level.startTime ) {
+	if ( g_serverRotation.string[0] && Q_stricmp( g_serverRotation.string, "0" ) && warned != level.startTime ) {
 		warned = level.startTime;
-		G_Printf( S_COLOR_YELLOW "g_rotation is 0 or 1 now (it was a rotation file name); \"%s\" acts as 0.\n",
-			g_rotation.string );
+		G_Printf( S_COLOR_YELLOW "server_rotation is 0 or 1 now (it was a rotation file name); \"%s\" acts as 0.\n",
+			g_serverRotation.string );
 	}
 	return 0;
 }
@@ -628,7 +651,7 @@ static void RWA_PlayPoolLine( int line, qboolean keepIfCurrent ) {
 ==================
 RWA_RandomModeAndMap
 
-RWA: g_rotation 0: a random mode from the allowed list and a random
+RWA: server_rotation 0: a random mode from the allowed list and a random
 installed map that fits it (not the map just played). Modes with no
 fitting map are skipped. qfalse if nothing fits.
 ==================
@@ -669,9 +692,9 @@ static qboolean RWA_RandomModeAndMap( qboolean keepIfCurrent ) {
 G_RotationAdvance
 
 RWA: the next map when no end-of-match vote decided it (ExitLevel, rotate,
-the first map after a dedicated autostart). g_rotation 1: the next usable
+the first map after a dedicated autostart). server_rotation 1: the next usable
 pool line after the last pool map played (detours do not move it). An
-empty, missing or unusable pool warns and acts as 0. g_rotation 0: a
+empty, missing or unusable pool warns and acts as 0. server_rotation 0: a
 classic nextmap chain wins if the admin set one, else a random allowed
 mode and fitting map. qfalse = nothing was queued (the caller falls back
 to G_QueueNextmap).
@@ -696,7 +719,7 @@ qboolean G_RotationAdvance( qboolean keepIfCurrent ) {
 				return qtrue;
 			}
 		}
-		G_Printf( S_COLOR_YELLOW "g_rotation 1: map pool %s has no usable lines; acting as g_rotation 0.\n",
+		G_Printf( S_COLOR_YELLOW "server_rotation 1: map pool %s has no usable lines; acting as server_rotation 0.\n",
 			server_mapPoolFile.string );
 	}
 	{
@@ -716,7 +739,7 @@ qboolean G_RotationAdvance( qboolean keepIfCurrent ) {
 ==================
 G_RotationPoolActive
 
-RWA: qtrue when g_rotation is 1 and server_mapPoolFile has at least one usable
+RWA: qtrue when server_rotation is 1 and server_mapPoolFile has at least one usable
 line. callvote nextmap is offered only then.
 ==================
 */
@@ -731,7 +754,7 @@ qboolean G_RotationPoolActive( void ) {
 G_RotationRotate
 
 RWA: the server / rcon command "rotate [line]". With a line number, play
-that pool line (or the next usable one after it) whatever g_rotation is;
+that pool line (or the next usable one after it) whatever server_rotation is;
 without one, the same pick as at match end. A passed callvote nextmap
 runs this (nextmap itself is a cvar, not a command).
 ==================
@@ -914,7 +937,7 @@ static void RWA_ShuffleNames( char names[][MAX_QPATH], int n ) {
 RWA_TourneyBallot
 
 RWA: duel votes only from the pool's 1v1 lines, never random folder maps
-(with any g_rotation): the next 1v1 line after the pool pointer first, then
+(with any server_rotation): the next 1v1 line after the pool pointer first, then
 up to two other 1v1 lines at random. No 1v1 lines = no vote (the stock
 loser kick + map_restart stays).
 ==================
@@ -954,10 +977,10 @@ static void RWA_TourneyBallot( const char *cur ) {
 G_StartMapVote
 
 RWA: end-of-match ballot (g_mapVote 1), never the map just played:
-- g_rotation 1 with a usable pool: the next pool map (in its pool mode),
+- server_rotation 1 with a usable pool: the next pool map (in its pool mode),
   plus two random installed maps that are not in the pool and fit the
   current mode;
-- no pool (g_rotation 0, or a pool with no usable lines): three random
+- no pool (server_rotation 0, or a pool with no usable lines): three random
   installed maps that fit the current mode;
 - duel: only the pool's 1v1 lines (RWA_TourneyBallot).
 Fewer candidates give a shorter ballot; none skips the vote.

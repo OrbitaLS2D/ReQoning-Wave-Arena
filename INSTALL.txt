@@ -42,7 +42,7 @@ Do not flatten this. Names matter.
     |-- play.sh                        Linux launcher
     |-- README.txt
     |-- baserwa/
-    |   |-- server.cfg                 dedicated server settings (edit this)
+    |   |-- rwaserver.cfg              dedicated server settings (edit this)
     |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, docs
     |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound
     |   |-- rwapak3-models.pk3         models
@@ -173,19 +173,22 @@ Original games: id Software — Quake III Arena / Team Arena
 Full list: CREDITS.txt next to the game, and inside baserwa/rwapak1-scripts.pk3
 as docs/CREDITS.txt.
 
-Settings are saved to baserwa/rwaconfig.cfg (server: rwaconfig_server.cfg).
+Settings are saved to baserwa/rwaconfig.cfg. The dedicated server does not
+save a config; edit baserwa/rwaserver.cfg.
 
 Dedicated server
 ----------------
-Edit baserwa/server.cfg (host name, rates, modes, rotation, votes, bots,
-rcon). The dedicated server runs it after rwaconfig_server.cfg, so its
-values win. Delete it to get the default back: the server writes it again
-on the next start. Map rotation: set g_rotation 1 and list map|mode lines
+Edit baserwa/rwaserver.cfg (host name, rates, modes, rotation, votes, bots,
+rcon). This is the only dedicated config; the server does not write archived
+cvars over it. Delete it to get the default back: the server writes it once
+on the next start if it is missing. Anything not set in the file stays at
+its default. Map rotation: set server_rotation 1 and list map|mode lines
 (for example q3dm6|ffa) in baserwa/mappool.txt; the default pool is inside
 rwapak1-scripts.pk3. Start with no +map and the rotation picks the first
 map. At the end of a match players vote on the next map (g_mapVote), and
-server_availableVotes limits which /callvote types players may call. Every
-cvar with comments: docs/server.cfg.example.txt in the source repository.
+server_availableVotes limits which /callvote types players may call.
+callvote nextmap advances to the next pool map (no line argument). Every
+cvar with comments: docs/rwaserver.cfg.example.txt in the source repository.
 
 Do not copy q3config.cfg from Quake 3 into idassets. Paks only.
 default.cfg in rwapak1-scripts.pk3 is the factory file; leave that name alone.

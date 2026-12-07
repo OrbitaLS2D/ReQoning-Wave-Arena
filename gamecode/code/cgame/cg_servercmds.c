@@ -387,6 +387,20 @@ static void CG_ParseWarmup( void ) {
 	warmup = atoi( info );
 	cg.warmupCount = -1;
 
+	// RWA: ready-up counts after the -1 (see RWA_ReadyCheck in g_main.c)
+	cg.warmupReady = cg.warmupReadyNeeded = 0;
+	if ( warmup < 0 ) {
+		const char *p = strchr( info, ' ' );
+
+		if ( p ) {
+			cg.warmupReady = atoi( p + 1 );
+			p = strchr( p + 1, ' ' );
+			if ( p ) {
+				cg.warmupReadyNeeded = atoi( p + 1 );
+			}
+		}
+	}
+
 	if ( warmup ) {
 		cg.timelimitWarnings |= 1 | 2 | 4;
 		cg.fraglimitWarnings |= 1 | 2 | 4;

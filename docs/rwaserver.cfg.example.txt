@@ -1,8 +1,9 @@
-// docs/server.cfg.example.txt: every cvar in baserwa/server.cfg with its
-// meaning and current default. The shipped server.cfg has the same lines
-// without these comments. Edit baserwa/server.cfg, not this file.
-// The dedicated server runs server.cfg after rwaconfig_server.cfg (so these
-// win) and writes the default again if the file is missing.
+// docs/rwaserver.cfg.example.txt: every cvar in baserwa/rwaserver.cfg with its
+// meaning and current default. The shipped rwaserver.cfg has the same lines
+// without these comments. Edit baserwa/rwaserver.cfg, not this file.
+// This is the only dedicated config. The server writes the default only if
+// the file is missing; it never overwrites an existing file and never dumps
+// archived cvars into it. Anything not set here stays at its default.
 // Not settable here: sv_master1-3 and com_zoneMegs (use +set on the command
 // line), dedicated, and the game-owned g_mode / g_modePending / g_gametype.
 // Removed cvars (fixed values now) are listed in docs/cvars/server.txt,
@@ -74,7 +75,7 @@ set sv_dlRate "100"
 set sv_dlURL ""
     // optional HTTP/redirect base URL for downloads. default empty
 set com_hunkMegs "256"
-    // hunk memory in MB. default 256 (dedicated minimum 48). server.cfg runs before the hunk is allocated, so it takes effect here
+    // hunk memory in MB. default 256 (dedicated minimum 48). rwaserver.cfg runs before the hunk is allocated, so it takes effect here
 set sv_master4 ""
     // extra master server 4. default empty. sv_master1-3 are fixed at startup (set them with +set on the command line, not here)
 set sv_master5 ""
@@ -85,12 +86,12 @@ set server_availableModes "1v1 ffa iffa tdm ctf 1fctf ictf"
     // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 ffa iffa tdm ctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
 
 // ---- Rotation and map pool ----
-set g_rotation "0"
+set server_rotation "0"
     // 0 = random allowed mode and fitting map after each match (an admin-set nextmap chain wins); 1 = play server_mapPoolFile line by line (empty, missing or unusable pool warns and acts as 0). default 0
 set server_mapPoolFile "mappool.txt"
     // map pool file, one map|mode line per map (e.g. q3dm6|ffa). default "mappool.txt" (ships in rwapak1-scripts.pk3; a loose baserwa/mappool.txt overrides it). examples: docs/mappools/
 set nextmap ""
-    // classic console chain run at match end when g_rotation is 0 and the admin set it (e.g. "vstr d1"). default empty; the engine sets "map_restart 0" on each map load, which counts as empty
+    // classic console chain run at match end when server_rotation is 0 and the admin set it (e.g. "vstr d1"). default empty; the engine sets "map_restart 0" on each map load, which counts as empty
 
 // ---- Voting ----
 set g_allowVote "1"

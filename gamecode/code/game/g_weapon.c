@@ -331,7 +331,7 @@ static qboolean ShotgunPellet( const vec3_t start, const vec3_t end, gentity_t *
 
 
 // this should match CG_ShotgunPattern
-static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed, gentity_t *ent ) {
+static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, gentity_t *ent ) {	// RWA: no seed, the pattern is fixed
 	int			i;
 	float		r, u;
 	vec3_t		end;
@@ -347,10 +347,9 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed,
 	// unlagged
 	G_DoTimeShiftFor( ent ); /* RWA-UNLAGGED */
 
-	// generate the "random" spread pattern
+	// RWA: fixed pattern, identical every shot (QL style), from g_tuning.h
 	for ( i = 0 ; i < RWA_SG_PELLETS ; i++ ) {	// RWA: was g_sgPellets
-		r = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;	// RWA: was g_sgPelletSpread
-		u = Q_crandom( &seed ) * RWA_SG_PELLET_SPREAD * 16;	// RWA: was g_sgPelletSpread
+		BG_ShotgunPelletOffset( i, &r, &u );	// RWA: was a random square of g_sgPelletSpread
 		VectorMA( origin, ( 8192.0 * 16.0 ), forward, end );
 		VectorMA( end, r, right, end );
 		VectorMA( end, u, up, end );
@@ -374,10 +373,10 @@ static void weapon_supershotgun_fire( gentity_t *ent ) {
 	VectorScale( forward, 4096.0, tent->s.origin2 );
 
 	SnapVector( tent->s.origin2 );
-	tent->s.eventParm = rand() & 255;		// seed for spread pattern
+	tent->s.eventParm = rand() & 255;		// RWA: seed for the cg_trueShotgun 0 scatter only (hits use the fixed pattern)
 	tent->s.otherEntityNum = ent->s.number;
 
-	ShotgunPattern( muzzle_origin, tent->s.origin2, tent->s.eventParm, ent );
+	ShotgunPattern( muzzle_origin, tent->s.origin2, ent );	// RWA: no seed
 }
 
 
