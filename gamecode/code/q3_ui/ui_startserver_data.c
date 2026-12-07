@@ -1987,7 +1987,7 @@ static void StartServer_LoadServerScriptData(void)
 	Q_strncpyz( s_scriptdata.server.hostname, UI_Cvar_VariableString(va(s, "hostname")), MAX_HOSTNAME_LENGTH );
 
 	s_scriptdata.server.forceRespawn = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue(va(s, "ForceRespawn")));
-	s_scriptdata.server.allowWarmup = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( va(s, "doWarmUp") ));
+	// RWA: Start Server Warmup time field; default 20 matches stock g_warmup. 0 is allowed.
 	s_scriptdata.server.warmupTime = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( va(s, "WarmUp") ));
 
 	// RWA: AutoJoin is saved per gametype for both team and non-team modes.
@@ -2071,7 +2071,6 @@ static void StartServer_SaveServerScriptData(void)
 	trap_Cvar_Set(va(s, "hostname"), s_scriptdata.server.hostname);
 	trap_Cvar_SetValue(va(s, "ForceRespawn"), s_scriptdata.server.forceRespawn);
 
-	trap_Cvar_SetValue(va(s, "doWarmup"), s_scriptdata.server.allowWarmup);
 	trap_Cvar_SetValue(va(s, "WarmUp"), s_scriptdata.server.warmupTime);
 
 	// RWA: persist Auto join for FFA/tourney as well as team modes.

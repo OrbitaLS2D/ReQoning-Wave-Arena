@@ -108,9 +108,6 @@ server_rotation <0|1>
   The server console / rcon command rotate [line] still steps through the
   pool or jumps to a line for the admin, with or without server_rotation 1.
 
-  \callvote dowarmup 0 or \callvote dowarmup 1 - turn warmup off or on.
-  A passed vote sets g_doWarmup.
-
   server_availableVotes (default every current type; "*" is also accepted)
   limits which of these types players may call; see that cvar. g_allowVote 0
   still disables all call votes.
@@ -171,27 +168,15 @@ g_teamForceBalance <0|1>
 ========================
 g_warmup <seconds>
 
-    warmup time in seconds
-
-    = 0 - means instant match start
-    < 0 - wait until everyone get ready
-    > 0 - usual timed warmup
-
-
-========================
-g_doWarmup <0|1>
-
-    default: 1
-    values:  0 or 1
+    default: 20
     flags:   archived
 
-    1 = warmup is used (length is g_warmup); 0 = no warmup, the match
-    starts. This is the stock Quake III cvar. It used to be forced
-    read-only to 1; it is changeable again. Players vote it with
-    \callvote dowarmup 0 or \callvote dowarmup 1 (not g_doWarmup and
-    not g_warmup). The Start Server menu also writes this cvar.
-    With 1, the warmup also has a Quake Live style ready-up phase (see
-    sv_warmupReadyPercentage and the ready command).
+    The countdown length in seconds after enough playing humans are
+    ready (see sv_warmupReadyPercentage). 0 (or less) means the match
+    starts as soon as the ready requirement is met, with no countdown.
+    Ready-up itself is always on; g_doWarmup and the dowarmup vote are
+    gone. The Start Server menu's "Warmup time:" field (seconds, default
+    20, 0 allowed) writes this cvar.
 
 
 ========================
@@ -200,13 +185,14 @@ sv_warmupReadyPercentage <0.0-1.0>
     default: 0.51
     flags:   archived
 
-    Quake Live ready-up. While a warmup is running (g_doWarmup 1), the
-    warmup countdown (g_warmup seconds) only starts once this share of
-    the playing players (not spectators) are ready, rounded up; at least
-    one player must be ready. 1 means everyone. Bots always count as
-    ready. If a player unreadies during the countdown, it stops and the
-    warmup waits again. Not used when g_doWarmup is 0. The name is the
-    Quake Live one (a game cvar despite the sv_ prefix).
+    Quake Live ready-up (always on, including single player). The warmup
+    countdown (g_warmup seconds) only starts once this share of the
+    playing HUMAN players (not spectators, not bots) are ready, rounded
+    up; at least one human must be ready. 1 means everyone. Bots neither
+    count nor block, so bots can never start a match: a server with only
+    bots stays in warmup. If a player unreadies during the countdown, it
+    stops and the warmup waits again. The name is the Quake Live one (a
+    game cvar despite the sv_ prefix). See "Bots and ready-up" below.
 
 
 ========================
@@ -230,8 +216,9 @@ g_maxTeamPlayers <number>
     would join a full team stays a spectator; asking for a full team
     with \team red / \team blue prints "Red team is full." / "Blue team
     is full.". Players already on a team are not moved when it is
-    lowered. Was g_teamSizeMaximum (no alias). Quake Live calls this
-    teamsize.
+    lowered. A joining human always gets a slot: if the team has a bot,
+    that bot is kicked instead (see "Bots and ready-up"). Was
+    g_teamSizeMaximum (no alias). Quake Live calls this teamsize.
 
 
 ========================
@@ -242,9 +229,9 @@ g_minPlayers <number>
 
     FFA-type modes (g_gametype 0, including iffa): playing players needed
     before the warmup can advance. Default 2 is the stock Quake III
-    requirement (and matches g_doWarmup defaulting to 1). Values below 1
-    count as 1. Not used in team modes (see g_minTeamPlayers), in
-    tournament / 1v1 (always waits for exactly 2), or in single player.
+    requirement. Values below 1 count as 1. Also used in single player
+    (same as FFA). Not used in team modes (see g_minTeamPlayers) or in
+    tournament / 1v1 (always waits for exactly 2).
 
 
 ========================
@@ -256,11 +243,12 @@ g_maxPlayers <number>
     FFA-type modes: most playing players allowed. A player (or bot) who
     would join a full game stays a spectator; asking to join with \team
     free prints "The game is full.". Players already in the game are not
-    moved when it is lowered. Not used in team modes (see
-    g_maxTeamPlayers), in tournament / 1v1 (still exactly 2 playing, with
-    the stock spectator queue), or in single player. sv_maxclients is the
-    engine connection cap and is unchanged; stock g_maxGameClients still
-    exists as a separate latched cap.
+    moved when it is lowered. A joining human always gets a slot: if a
+    bot is playing, it is kicked instead (see "Bots and ready-up"). Not
+    used in team modes (see g_maxTeamPlayers) or in tournament / 1v1
+    (still exactly 2 playing, with the stock spectator queue).
+    sv_maxclients is the engine connection cap and is unchanged; stock
+    g_maxGameClients still exists as a separate latched cap.
 
 
 ========================
@@ -268,12 +256,50 @@ ready / readyup / notready  (client commands)
 
     \ready and \readyup (the Quake Live command) toggle your ready state
     during a warmup; \notready clears it. Only players in the game can
-    ready up. Everyone sees "<name> is ready." / "<name> is not ready.",
+    ready up (bots cannot). Everyone sees "<name> is ready." / "<name> is not ready.",
     the warmup banner shows "Waiting for players to ready up" with the
     ready count, and the scoreboard shows Rdy next to ready players.
     Joining another team clears your ready state, and so does the start
     of the match. Outside a warmup the command prints "Ready-up is only
     used during warmup.".
+
+
+========================
+Bots and ready-up
+
+    Quake Live style, always on (including single player). Bots never
+    start a match, so the server does not run matches with only bots.
+
+    - Warmup: only playing humans count for sv_warmupReadyPercentage,
+      and at least one human must be ready (see that cvar). Bots show no
+      Rdy tag.
+    - bot_minplayers is unchanged (stock, per team in team modes: bots
+      are added to keep each team at that size, and removed when humans
+      fill it). A human who connects goes to the team that needs
+      players: the one with fewer humans, so he takes the place of a bot
+      there (equal counts: fewer players, then lower score, as stock).
+      Balance between teams (g_teamForceBalance) counts humans only for
+      a human, since bots are rebalanced by bot_minplayers.
+    - A joining human always gets a slot. If joining would go over
+      g_maxTeamPlayers (team modes) or g_maxPlayers (FFA) and a bot is
+      on that team / in that game, one bot is kicked to make room;
+      "Red team is full." / "The game is full." only appears when no
+      bot can be removed.
+    - A human leaves in the middle of a match while other humans are
+      still playing: nothing special happens, no forfeit; bot_minplayers
+      fills the empty spot as stock.
+    - All humans stop playing in the middle of a match (they left, or
+      went to spectator; only bots are playing): the match is forfeit.
+      The same map restarts (map_restart: no map change, no rotation
+      advance, no end-of-match vote), scores reset, bots fill spots per
+      bot_minplayers, and the game waits in warmup for a human to
+      \ready. Only humans who are playing count: a human who is only
+      spectating does not keep the match going. Not applied at the end
+      screen. Also applies in single player.
+    - Tournament / 1v1: the same ready and forfeit rules apply (a
+      waiting human is also pulled into the duel ahead of a waiting
+      bot). The slot-making kick above is not used there: bot_minplayers
+      already removes a bot when a human is waiting.
 
 
 ****************************************************
@@ -649,15 +675,15 @@ g_allowVote <0|1>
 ========================
 server_availableVotes <list>
 
-    default: "map_restart map nextmap kick clientkick mode dowarmup
+    default: "map_restart map nextmap kick clientkick mode
              timelimit fraglimit capturelimit"
     values:  vote type names separated by spaces (or commas); "*" = every
              type the game accepts
     flags:   none (not serverinfo)
 
     the /callvote types players may call. The types are: map_restart, map,
-    nextmap, kick, clientkick, mode, dowarmup, timelimit, fraglimit,
-    capturelimit. "*" still means every type. Sent to connected clients
+    nextmap, kick, clientkick, mode, timelimit, fraglimit, capturelimit.
+    "*" still means every type. Sent to connected clients
     as configstring CS_AVAILVOTES (31), not in serverinfo, so the in-game
     Call Vote menu can hide disallowed types. Case-insensitive. Unknown
     names are ignored, with a one-time server print when the list is
@@ -826,4 +852,7 @@ Start Server menu
     auto join and Team balance sit directly under the blank after Fix
     config bug (Team auto join default off, Team balance default on). In
     FFA and duel the same Team auto join slot is shown as Auto join
-    (default off) and writes g_autoJoin; Team balance is hidden.
+    (default off) and writes g_autoJoin; Team balance is hidden. Warmup
+    time is a seconds field in the old Allow warmup radio's place (default
+    20, the stock g_warmup value); 0 starts the match as soon as enough
+    humans are ready. It writes g_warmup.

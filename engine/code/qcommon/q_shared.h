@@ -27,7 +27,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // A user mod should never modify this file
 
 /* RWA-VER */
-#define Q3_VERSION            "RWA 1.0.0 beta"	// RWA
+#define Q3_VERSION            "RWA 1.0.1 beta"	// RWA
 #ifndef SVN_VERSION
   #define SVN_VERSION Q3_VERSION
 #endif

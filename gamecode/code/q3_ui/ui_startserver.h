@@ -522,7 +522,6 @@ typedef struct serverparameters_s {
 	char password[MAX_PASSWORD_LENGTH];
 
 	int forceRespawn;
-	int allowWarmup;
 	int warmupTime;
 
 	int friendlyFire;

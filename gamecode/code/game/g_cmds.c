@@ -695,10 +695,16 @@ void BroadcastTeamChange( gclient_t *client, team_t oldTeam )
 
 static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 
-	// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize); full teams keep you where you are
+	// RWA: a human is always let in: bots are removed to make room
+	// (RWA_MakeRoomForHuman when the change is made), so a human only counts humans below
+	qboolean	humanJoin = ( g_entities[clientNum].r.svFlags & SVF_BOT ) ? qfalse : qtrue;
+
+	// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize); full teams keep you where you are,
+	// unless a bot on that team can make room for a human
 	if ( g_maxTeamPlayers.integer > 0 && ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
 		&& level.clients[clientNum].sess.sessionTeam != newTeam
-		&& TeamCount( clientNum, newTeam ) >= g_maxTeamPlayers.integer ) {
+		&& TeamCount( clientNum, newTeam ) >= g_maxTeamPlayers.integer
+		&& !( humanJoin && RWA_TeamHasBot( newTeam ) ) ) {
 		trap_SendServerCommand( clientNum, va( "cp \"%s team is full.\n\"",
 			newTeam == TEAM_RED ? "Red" : "Blue" ) );
 		return qfalse;
@@ -707,8 +713,14 @@ static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 	if ( g_teamForceBalance.integer  ) {
 		int		counts[TEAM_NUM_TEAMS];
 
-		counts[TEAM_BLUE] = TeamCount( clientNum, TEAM_BLUE );
-		counts[TEAM_RED] = TeamCount( clientNum, TEAM_RED );
+		// RWA: a human is balanced against humans only (bots are rebalanced by bot_minplayers); bots use stock counts
+		if ( humanJoin ) {
+			counts[TEAM_BLUE] = RWA_TeamHumanCount( clientNum, TEAM_BLUE );
+			counts[TEAM_RED] = RWA_TeamHumanCount( clientNum, TEAM_RED );
+		} else {
+			counts[TEAM_BLUE] = TeamCount( clientNum, TEAM_BLUE );
+			counts[TEAM_RED] = TeamCount( clientNum, TEAM_RED );
+		}
 
 		// We allow a spread of two
 		if ( newTeam == TEAM_RED && counts[TEAM_RED] - counts[TEAM_BLUE] > 1 ) {
@@ -764,6 +776,9 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 			team = -1;
 		}
 		if ( team != -1 && AllowTeamSwitch( clientNum, team ) ) {
+			if ( !( ent->r.svFlags & SVF_BOT ) ) {
+				RWA_MakeRoomForHuman( clientNum, team );	// RWA: a bot makes room for a human
+			}
 			client->sess.sessionTeam = team;
 			client->pers.teamState.state = TEAM_BEGIN;
 			G_WriteClientSessionData( client );
@@ -798,7 +813,7 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 			team = TEAM_BLUE;
 		} else {
 			// pick the team with the least number of players
-			team = PickTeam( clientNum );
+			team = RWA_PickTeam( clientNum, ( ent->r.svFlags & SVF_BOT ) ? qtrue : qfalse );	// RWA: was PickTeam( clientNum )
 		}
 
 		if ( !AllowTeamSwitch( clientNum, team ) ) {
@@ -810,11 +825,12 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		team = TEAM_FREE;
 	}
 
-	// RWA: g_maxPlayers (FFA-type only). A full game keeps you where you are.
-	// Tourney keeps its own 2-player cap and spectator queue, below.
+	// RWA: g_maxPlayers (FFA-type only). A full game keeps you where you are, unless a bot can make room
+	// for a human (ready-up on). Tourney keeps its own 2-player cap and spectator queue, below.
 	if ( g_maxPlayers.integer > 0 && team == TEAM_FREE && g_gametype.integer == GT_FFA
 		&& client->sess.sessionTeam != TEAM_FREE
-		&& TeamCount( clientNum, TEAM_FREE ) >= g_maxPlayers.integer ) {
+		&& TeamCount( clientNum, TEAM_FREE ) >= g_maxPlayers.integer
+		&& !( !( ent->r.svFlags & SVF_BOT ) && RWA_TeamHasBot( TEAM_FREE ) ) ) {
 		trap_SendServerCommand( clientNum, "cp \"The game is full.\n\"" );
 		return qtrue;
 	}
@@ -886,6 +902,11 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 	// they go to the end of the line for tournements
 	if ( team == TEAM_SPECTATOR ) {
 		client->sess.spectatorTime = 0;
+	}
+
+	// RWA: a joining human over g_maxTeamPlayers / g_maxPlayers: kick a bot to make room
+	if ( team != oldTeam && !( ent->r.svFlags & SVF_BOT ) ) {
+		RWA_MakeRoomForHuman( clientNum, team );
 	}
 
 	client->sess.sessionTeam = team;
@@ -1514,7 +1535,6 @@ static const char *voteCommands[] = {
 	"clientkick",
 	"mode", // RWA: replaces the g_gametype vote
 	/* RWA: g_unlagged is not votable (MP+ includes it here) */
-	"dowarmup",	// RWA: sets g_doWarmup; players type /cv dowarmup 0|1
 	"timelimit",
 	"fraglimit",
 	"capturelimit"
@@ -1572,12 +1592,6 @@ static void G_SendVoteCommandList( int clientNum, const char *heading ) {
 	line = qfalse;
 	G_VoteUsageAdd( body, sizeof( body ), &line, "kick", "kick <player>" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "clientkick", "clientkick <clientnum>" );
-	if ( line ) {
-		any = qtrue;
-	}
-
-	line = qfalse;
-	G_VoteUsageAdd( body, sizeof( body ), &line, "dowarmup", "dowarmup <0|1>" );
 	if ( line ) {
 		any = qtrue;
 	}
@@ -1854,16 +1868,6 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		return qtrue;
 	}
 
-	// RWA: callvote dowarmup <0|1> sets the stock g_doWarmup cvar
-	if ( Q_stricmp( buf, "dowarmup" ) == 0 ) {
-		if ( Q_stricmp( command, "0" ) && Q_stricmp( command, "1" ) ) {
-			trap_SendServerCommand( clientNum, "print \"Usage: callvote dowarmup <0|1>\n\"" );
-			return qfalse;
-		}
-		BG_sprintf( base, "g_doWarmup %i", atoi( command ) );	// RWA: command points into base; formatting it as %s overwrote the digit ("g_doWarmup p p")
-		return qtrue;
-	}
-
 	return qtrue;
 }
 
@@ -1982,18 +1986,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
 			"nextmap" );
 	}
-	// RWA: passed dowarmup votes execute "g_doWarmup", but the vote bar shows dowarmup
-	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "g_doWarmup", 10 ) &&
-		( level.voteString[10] == '\0' || level.voteString[10] == ' ' ) ) {
-		if ( level.voteString[10] == ' ' && level.voteString[11] ) {
-			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
-				"dowarmup %s", level.voteString + 11 );
-		} else {
-			Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
-				"dowarmup" );
-		}
-	}
-
 	trap_SendServerCommand( -1, va( "print \"%s called a vote(%s).\n\"", ent->client->pers.netname, level.voteDisplayString ) );	// RWA: show mode title, not applymode
 
 	// start the voting, the caller automatically votes yes

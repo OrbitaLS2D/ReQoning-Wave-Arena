@@ -334,6 +334,75 @@ int G_RemoveRandomBot( int team ) {
 
 /*
 ===============
+RWA_TeamHasBot
+
+RWA: qtrue when a bot is on this team (TEAM_FREE: the FFA game). Same
+counting as TeamCount: connecting bots count too.
+===============
+*/
+qboolean RWA_TeamHasBot( team_t team ) {	// RWA
+	int i;
+
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		if ( level.clients[i].pers.connected == CON_DISCONNECTED ) {
+			continue;
+		}
+		if ( !( g_entities[i].r.svFlags & SVF_BOT ) ) {
+			continue;
+		}
+		if ( level.clients[i].sess.sessionTeam == team ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+
+/*
+===============
+RWA_MakeRoomForHuman
+
+RWA: a joining human always gets a slot (QL): when joining team (or the FFA
+game, TEAM_FREE) would go over g_maxTeamPlayers / g_maxPlayers, one bot there
+is kicked instead of refusing the human. The caller has checked the client is
+a human. The kick runs next console
+frame, so the count is one over for a moment. clientkick (by number) is used
+so a human with the same name cannot be hit.
+===============
+*/
+void RWA_MakeRoomForHuman( int clientNum, team_t team ) {	// RWA
+	int i;
+
+	if ( team == TEAM_RED || team == TEAM_BLUE ) {
+		if ( g_maxTeamPlayers.integer <= 0 || TeamCount( clientNum, team ) < g_maxTeamPlayers.integer ) {
+			return;
+		}
+	} else if ( team == TEAM_FREE && g_gametype.integer == GT_FFA ) {
+		if ( g_maxPlayers.integer <= 0 || TeamCount( clientNum, TEAM_FREE ) < g_maxPlayers.integer ) {
+			return;
+		}
+	} else {
+		return;
+	}
+
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		if ( level.clients[i].pers.connected == CON_DISCONNECTED ) {
+			continue;
+		}
+		if ( !( g_entities[i].r.svFlags & SVF_BOT ) ) {
+			continue;
+		}
+		if ( level.clients[i].sess.sessionTeam != team ) {
+			continue;
+		}
+		trap_SendConsoleCommand( EXEC_INSERT, va( "clientkick %i\n", i ) );
+		return;
+	}
+}
+
+
+/*
+===============
 G_CountHumanPlayers
 ===============
 */

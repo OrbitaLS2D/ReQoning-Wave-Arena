@@ -642,23 +642,6 @@ static void IG_TimeLimit_Event( int index )
 
 /*
 =================
-IG_DoWarmup_Event
-=================
-*/
-static void IG_DoWarmup_Event( int index )
-{
-	int id;
-
-	id = DynamicMenu_IdAtIndex(index);
-	UI_ForceMenuOff();
-
-	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote dowarmup %i\n",id));	// RWA: sets g_doWarmup
-}
-
-
-
-/*
-=================
 IG_UseOldInGame_Event
 =================
 */
@@ -950,25 +933,6 @@ static void IG_FragLimit_SubMenu( void )
 
 /*
 =================
-IG_DoWarmup_SubMenu
-=================
-*/
-static void IG_DoWarmup_SubMenu( void )
-{
-	int depth;
-
-	DynamicMenu_SubMenuInit();
-
-	DynamicMenu_AddItem("Enable", 1, NULL, IG_DoWarmup_Event);
-	DynamicMenu_AddItem("Disable", 0, NULL, IG_DoWarmup_Event);
-
-	DynamicMenu_FinishSubMenuInit();
-}
-
-
-
-/*
-=================
 IG_Map_SubMenu
 =================
 */
@@ -1026,8 +990,6 @@ static void IG_CallVoteMisc_SubMenu( void )
 		DynamicMenu_AddItem("Next map", CVM_NEXTMAP, NULL, IG_CallVoteMisc_Event);
 	if (IG_VoteTypeAllowed("map_restart"))	// RWA
 		DynamicMenu_AddItem("Map restart", CVM_MAPRESTART, NULL, IG_CallVoteMisc_Event);
-	if (IG_VoteTypeAllowed("dowarmup"))	// RWA
-		DynamicMenu_AddItem("Warmup", 0, IG_DoWarmup_SubMenu, NULL);
 	if (IG_VoteTypeAllowed("timelimit"))	// RWA
 		DynamicMenu_AddItem("Timelimit", 0, IG_TimeLimit_SubMenu, NULL);
 
@@ -1109,7 +1071,7 @@ static void IG_CallVote_SubMenu( void )
 	if (IG_VoteTypeAllowed("mode"))	// RWA
 		DynamicMenu_AddItem("Mode", IGCV_GAMETYPE, IG_CallVoteMode_SubMenu, NULL);	// RWA: mode vote replaces gametype vote
 	if (IG_VoteTypeAllowed("nextmap") || IG_VoteTypeAllowed("map_restart")
-		|| IG_VoteTypeAllowed("dowarmup") || IG_VoteTypeAllowed("timelimit")
+		|| IG_VoteTypeAllowed("timelimit")
 		|| (!RWA_GT_CAPTURELIMITED((int)trap_Cvar_VariableValue("g_gametype"))
 			&& IG_VoteTypeAllowed("fraglimit"))) {	// RWA: skip Misc if it would be empty
 		DynamicMenu_AddItem("Misc", 0, IG_CallVoteMisc_SubMenu, NULL);

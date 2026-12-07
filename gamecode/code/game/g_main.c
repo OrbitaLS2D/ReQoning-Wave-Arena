@@ -1109,6 +1109,19 @@ void AddTournamentPlayer( void ) {
 			continue;
 		}
 
+		// RWA: a waiting human goes ahead of a waiting bot (bots never take a duel slot from a human)
+		if ( nextInLine ) {
+			qboolean candBot = ( g_entities[ client - level.clients ].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
+			qboolean nextBot = ( g_entities[ nextInLine - level.clients ].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
+
+			if ( candBot != nextBot ) {
+				if ( nextBot ) {
+					nextInLine = client;
+				}
+				continue;
+			}
+		}
+
 		if ( !nextInLine || client->sess.spectatorTime > nextInLine->sess.spectatorTime ) {
 			nextInLine = client;
 		}
@@ -2088,14 +2101,14 @@ FUNCTIONS CALLED EVERY FRAME
 =============
 RWA_ReadyPhase
 
-RWA: Quake Live style ready-up. While a warmup is running (g_doWarmup 1,
-level.warmupTime != 0) players type /ready (or /readyup) and the countdown
-only starts once sv_warmupReadyPercentage of the playing players are ready.
+RWA: Quake Live style ready-up. While a warmup is running
+(level.warmupTime != 0) players type /ready (or /readyup) and the countdown
+only starts once sv_warmupReadyPercentage of the playing humans are ready.
+Ready-up is always on, including single player.
 =============
 */
 qboolean RWA_ReadyPhase( void ) {	// RWA
-	return ( g_doWarmup.integer && level.warmupTime != 0 && !level.intermissiontime
-		&& g_gametype.integer != GT_SINGLE_PLAYER ) ? qtrue : qfalse;
+	return ( level.warmupTime != 0 && !level.intermissiontime ) ? qtrue : qfalse;	// RWA: ready-up is always on, including single player
 }
 
 
@@ -2103,12 +2116,13 @@ qboolean RWA_ReadyPhase( void ) {	// RWA
 =============
 RWA_ClientReady
 
-RWA: bots are always ready, so a human plus bots only waits for the human.
+RWA: bots are never ready and are not counted (QL): only humans can start a
+match, so a server with only bots stays in warmup.
 =============
 */
 qboolean RWA_ClientReady( const gclient_t *cl ) {	// RWA
 	if ( g_entities[ cl - level.clients ].r.svFlags & SVF_BOT ) {
-		return qtrue;
+		return qfalse;
 	}
 	return cl->pers.ready;
 }
@@ -2118,10 +2132,12 @@ qboolean RWA_ClientReady( const gclient_t *cl ) {	// RWA
 =============
 RWA_ReadyCheck
 
-RWA: qtrue when enough playing players are ready (or ready-up is off).
-Otherwise holds the warmup at "waiting" (aborting a running countdown, like
-stock does when a player leaves) and puts "-1 <ready> <needed>" in
-CS_WARMUP so cgame can show the count; atoi() of it is still -1.
+RWA: qtrue when enough playing HUMANS are ready. Bots
+neither count nor block, and at least one human must be ready, so bots can
+never start a match. Otherwise holds the warmup at "waiting" (aborting a
+running countdown, like stock does when a player leaves) and puts
+"-1 <ready> <needed>" in CS_WARMUP so cgame can show the count; atoi() of it
+is still -1.
 =============
 */
 static qboolean RWA_ReadyCheck( void ) {	// RWA
@@ -2129,15 +2145,14 @@ static qboolean RWA_ReadyCheck( void ) {	// RWA
 	float		pct;
 	gclient_t	*cl;
 
-	if ( !g_doWarmup.integer ) {
-		return qtrue;
-	}
-
 	playing = ready = 0;
 	for ( i = 0; i < level.maxclients; i++ ) {
 		cl = &level.clients[i];
 		if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam == TEAM_SPECTATOR ) {
 			continue;
+		}
+		if ( g_entities[i].r.svFlags & SVF_BOT ) {
+			continue;	// RWA: bots are not counted
 		}
 		playing++;
 		if ( RWA_ClientReady( cl ) ) {
@@ -2163,6 +2178,51 @@ static qboolean RWA_ReadyCheck( void ) {	// RWA
 	}
 	trap_SetConfigstring( CS_WARMUP, va( "-1 %i %i", ready, needed ) );
 	return qfalse;
+}
+
+
+/*
+=============
+RWA_CheckForfeit
+
+RWA: QL style forfeit. When a match is running and no human is playing any
+more (only bots), the match is forfeited: the SAME map restarts (map_restart,
+no map change, no rotation advance, no end-of-match vote) and the game goes
+back to warmup, where bots fill spots per bot_minplayers and wait for a
+human to /ready. Only humans who are playing count; a human who is just
+spectating does not keep the match going. If other humans are still playing
+nothing happens (bot_minplayers backfills as stock). Also applies in single
+player (the human leaving mid-match restarts the same map).
+=============
+*/
+static void RWA_CheckForfeit( void ) {	// RWA
+	int			i;
+	char		cmd[ MAX_CVAR_VALUE_STRING ];
+
+	// match must be running (warmupTime 0), not at the end screen, not restarting
+	if ( level.warmupTime != 0 || level.intermissiontime || level.restarted ) {
+		return;
+	}
+	if ( level.numPlayingClients == 0 ) {
+		return;
+	}
+	for ( i = 0; i < level.maxclients; i++ ) {
+		if ( level.clients[i].pers.connected == CON_CONNECTED
+			&& level.clients[i].sess.sessionTeam != TEAM_SPECTATOR
+			&& !( g_entities[i].r.svFlags & SVF_BOT ) ) {
+			return;		// a human is still playing
+		}
+	}
+
+	G_LogPrintf( "Forfeit: no human players left\n" );
+	G_BroadcastServerCommand( -1, "print \"All human players left. The match is forfeit; restarting the map.\n\"" );
+	// RWA: same choice G_LoadMapEx makes for the current map
+	if ( level.time > 12*60*60*1000 || level.denyMapRestart ) {
+		BG_sprintf( cmd, "map \"%s\"\n", g_mapname.string );
+	} else {
+		Q_strcpy( cmd, "map_restart 0\n" );
+	}
+	G_QueueMapCommand( cmd, g_mapname.string, 0 );
 }
 
 
@@ -2232,7 +2292,8 @@ static void CheckTournament( void ) {
 			G_WarmupEnd();
 			return;
 		}
-	} else if ( g_gametype.integer != GT_SINGLE_PLAYER && level.warmupTime != 0 ) {
+	} else if ( level.warmupTime != 0 ) {	// RWA: including single player (same ready-up as FFA)
+
 		int		counts[TEAM_NUM_TEAMS];
 		qboolean	notEnough = qfalse;
 
@@ -2656,6 +2717,9 @@ static void G_RunFrame( int levelTime ) {
 			ClientEndFrame( ent );
 		}
 	}
+
+	// RWA: bots-only match: forfeit and restart the map (ready-up on)
+	RWA_CheckForfeit();
 
 	// see if it is time to do a tournement restart
 	CheckTournament();

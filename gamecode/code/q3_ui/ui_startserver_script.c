@@ -71,7 +71,7 @@ static const char* saveparam_list[] = {
 	"*botname", "*botexclude", "*botskill", "*BotSelection", "*BotCount",
 	"*BotChange", "*OpenSlotCount", "*BotSkillType", "*BotSkillValue",
 	"*BotSkillBias", "*PlayerJoinAs", "*hostname", "*ForceRespawn",
-	"*itemGroups", "*itemsHidden", "*Warmup", "*doWarmup",
+	"*itemGroups", "*itemsHidden", "*Warmup",
 
 	// many of these are specific to a gametype, but since we
 	// check for the existance of the Cvar they won't appear in
@@ -356,19 +356,9 @@ static qboolean StartServer_WriteServerParams( void )
 
 	AddScript(va("set g_forcerespawn %i\n", s_scriptdata.server.forceRespawn));
 
-	if (s_scriptdata.server.allowWarmup) {
-		value = s_scriptdata.server.warmupTime;
-		if (value == 0) {
-			AddScript(va("g_doWarmup 0\n"));
-		}
-		else {
-			AddScript(va("g_doWarmup 1\n"));
-			AddScript(va("g_warmup %i\n", value));
-		}
-	}
-	else {
-		AddScript(va("g_doWarmup 0\n"));
-	}
+	// RWA: ready-up is always on; this writes the countdown length (g_warmup).
+	// 0 means the match starts as soon as enough humans are ready, with no countdown.
+	AddScript(va("g_warmup %i\n", s_scriptdata.server.warmupTime));
 
 
 	// special server parameters

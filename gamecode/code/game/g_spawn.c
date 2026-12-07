@@ -593,23 +593,14 @@ void SP_worldspawn( void ) {
 	g_entities[ENTITYNUM_NONE].r.ownerNum = ENTITYNUM_NONE;
 	g_entities[ENTITYNUM_NONE].classname = "nothing";
 
-	// see if we want a warmup time
-	if ( /*g_restarted.integer ||*/ g_gametype.integer == GT_SINGLE_PLAYER ) {
-		//trap_Cvar_Set( "g_restarted", "0" );
-		level.warmupTime = 0;
-		trap_SetConfigstring( CS_WARMUP, "" );
-	} else if ( g_doWarmup.integer ) {	// RWA: stock on/off (was assumed always 1)
-		level.warmupTime = -1;
-		if ( g_warmup.integer > 0 ) {
-			trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupTime ) );
-		} else {
-			trap_SetConfigstring( CS_WARMUP, "" );
-		}
-		G_LogPrintf( "Warmup:\n" );
+	// RWA: ready-up is always on (including single player); wait in warmup for /ready
+	level.warmupTime = -1;
+	if ( g_warmup.integer > 0 ) {
+		trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupTime ) );
 	} else {
-		level.warmupTime = 0;	// RWA
 		trap_SetConfigstring( CS_WARMUP, "" );
 	}
+	G_LogPrintf( "Warmup:\n" );
 }
 
 

@@ -225,7 +225,6 @@ vmCvar_t	uie_ffa_hostname;
 vmCvar_t	uie_ffa_ForceRespawn;
 vmCvar_t	uie_ffa_itemGroups;
 vmCvar_t	uie_ffa_itemsHidden;
-vmCvar_t	uie_ffa_doWarmUp;
 vmCvar_t	uie_ffa_WarmUp;
 vmCvar_t	uie_ffa_AutoJoin;	// RWA: Start Server "Auto join" for FFA/SP
 
@@ -255,7 +254,6 @@ vmCvar_t	uie_tourney_hostname;
 vmCvar_t	uie_tourney_ForceRespawn;
 vmCvar_t	uie_tourney_itemGroups;
 vmCvar_t	uie_tourney_itemsHidden;
-vmCvar_t	uie_tourney_doWarmUp;
 vmCvar_t	uie_tourney_WarmUp;
 vmCvar_t	uie_tourney_AutoJoin;	// RWA: Start Server "Auto join" for duel
 
@@ -288,7 +286,6 @@ vmCvar_t	uie_team_AutoJoin;
 vmCvar_t	uie_team_TeamBalance;
 vmCvar_t	uie_team_itemGroups;
 vmCvar_t	uie_team_itemsHidden;
-vmCvar_t	uie_team_doWarmUp;
 vmCvar_t	uie_team_WarmUp;
 
 vmCvar_t	uie_ctf_capturetype;
@@ -320,7 +317,6 @@ vmCvar_t	uie_ctf_AutoJoin;
 vmCvar_t	uie_ctf_TeamBalance;
 vmCvar_t	uie_ctf_itemGroups;
 vmCvar_t	uie_ctf_itemsHidden;
-vmCvar_t	uie_ctf_doWarmUp;
 vmCvar_t	uie_ctf_WarmUp;
 // RWA: Missionpack+ team modes for the skirmish menu (developer.txt section 8)
 vmCvar_t	uie_1fctf_capturetype;
@@ -352,7 +348,6 @@ vmCvar_t	uie_1fctf_AutoJoin;
 vmCvar_t	uie_1fctf_TeamBalance;
 vmCvar_t	uie_1fctf_itemGroups;
 vmCvar_t	uie_1fctf_itemsHidden;
-vmCvar_t	uie_1fctf_doWarmUp;
 vmCvar_t	uie_1fctf_WarmUp;
 vmCvar_t	uie_ovld_capturetype;
 vmCvar_t	uie_ovld_timetype;
@@ -383,7 +378,6 @@ vmCvar_t	uie_ovld_AutoJoin;
 vmCvar_t	uie_ovld_TeamBalance;
 vmCvar_t	uie_ovld_itemGroups;
 vmCvar_t	uie_ovld_itemsHidden;
-vmCvar_t	uie_ovld_doWarmUp;
 vmCvar_t	uie_ovld_WarmUp;
 vmCvar_t	uie_harv_capturetype;
 vmCvar_t	uie_harv_timetype;
@@ -414,7 +408,6 @@ vmCvar_t	uie_harv_AutoJoin;
 vmCvar_t	uie_harv_TeamBalance;
 vmCvar_t	uie_harv_itemGroups;
 vmCvar_t	uie_harv_itemsHidden;
-vmCvar_t	uie_harv_doWarmUp;
 vmCvar_t	uie_harv_WarmUp;
 vmCvar_t	ui_1fctf_capturelimit;
 vmCvar_t	ui_1fctf_timelimit;
@@ -548,7 +541,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ffa_itemGroups, "uie_ffa_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_itemsHidden, "uie_ffa_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_WarmUp, "uie_ffa_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ffa_doWarmUp, "uie_ffa_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_AutoJoin, "uie_ffa_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default off
 
 	{ &uie_tourney_fragtype, "uie_tourney_fragtype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -578,7 +570,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_tourney_itemGroups, "uie_tourney_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_itemsHidden, "uie_tourney_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_WarmUp, "uie_tourney_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_tourney_doWarmUp, "uie_tourney_doWarmUp", "1", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_AutoJoin, "uie_tourney_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default off
 
 	{ &uie_team_fragtype, "uie_team_fragtype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -612,7 +603,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_team_itemGroups, "uie_team_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_itemsHidden, "uie_team_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_WarmUp, "uie_team_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_team_doWarmUp, "uie_team_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
 
 	{ &uie_ctf_capturetype, "uie_ctf_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_timetype, "uie_ctf_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -643,7 +633,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ctf_itemGroups, "uie_ctf_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_itemsHidden, "uie_ctf_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_WarmUp, "uie_ctf_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ctf_doWarmUp, "uie_ctf_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
 // RWA: Missionpack+ team modes
 	{ &uie_1fctf_capturetype, "uie_1fctf_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_timetype, "uie_1fctf_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -674,7 +663,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_1fctf_itemGroups, "uie_1fctf_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_itemsHidden, "uie_1fctf_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_WarmUp, "uie_1fctf_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_1fctf_doWarmUp, "uie_1fctf_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_capturetype, "uie_ovld_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_timetype, "uie_ovld_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_customcapturelimits, "uie_ovld_customcapturelimits", "", CVAR_ARCHIVE | CVAR_ROM },
@@ -704,7 +692,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ovld_itemGroups, "uie_ovld_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_itemsHidden, "uie_ovld_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_WarmUp, "uie_ovld_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ovld_doWarmUp, "uie_ovld_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_capturetype, "uie_harv_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_timetype, "uie_harv_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_customcapturelimits, "uie_harv_customcapturelimits", "", CVAR_ARCHIVE | CVAR_ROM },
@@ -734,7 +721,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_harv_itemGroups, "uie_harv_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_itemsHidden, "uie_harv_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_WarmUp, "uie_harv_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_harv_doWarmUp, "uie_harv_doWarmUp", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &ui_1fctf_capturelimit, "ui_1fctf_capturelimit", "5", CVAR_ARCHIVE },
 	{ &ui_1fctf_timelimit, "ui_1fctf_timelimit", "20", CVAR_ARCHIVE },
 	{ &ui_1fctf_friendly, "ui_1fctf_friendly", "0", CVAR_ARCHIVE },

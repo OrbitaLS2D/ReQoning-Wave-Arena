@@ -68,7 +68,7 @@ Then, from `MSYS2 MINGW64`, run `make -C engine` and copy the binaries from `eng
 
 QVMs are platform-independent bytecode, so the six paks built on Linux (`make pak`) are the same ones Windows uses. `pack-pk3.py` writes those pk3s (deflate level 9) so the pack step does not need Info-ZIP.
 
-There is no Visual Studio / MSVC project. The 64-bit MinGW cross-compile (`PLATFORM=mingw32 ARCH=x86_64`) was run on Linux for 1.0.0 beta. MSYS2 was not tested. The Windows exe was not run as a game.
+There is no Visual Studio / MSVC project. The 64-bit MinGW cross-compile (`PLATFORM=mingw32 ARCH=x86_64`) was run on Linux for 1.0.1 beta. MSYS2 was not tested. The Windows exe was not run as a game.
 
 
 

@@ -124,7 +124,7 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 		} else {
 			// RWA: g_teamAutoJoin 1 puts humans on the smaller team.
 			if ( g_teamAutoJoin.integer ) {
-				sess->sessionTeam = PickTeam( -1 );
+				sess->sessionTeam = RWA_PickTeam( -1, isBot );	// RWA: was PickTeam( -1 )
 			} else {
 				// always spawn as spectator in team games
 				if ( isBot == qfalse ) {
@@ -142,10 +142,15 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				}
 			}
 		}
-		// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize): a full team sends the newcomer to spectators
+		// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize): a full team sends the newcomer to spectators,
+		// except a human with ready-up on: a bot on that team is kicked to make room
 		if ( g_maxTeamPlayers.integer > 0 && ( sess->sessionTeam == TEAM_RED || sess->sessionTeam == TEAM_BLUE )
 			&& TeamCount( client - level.clients, sess->sessionTeam ) >= g_maxTeamPlayers.integer ) {
-			sess->sessionTeam = TEAM_SPECTATOR;
+			if ( !isBot && RWA_TeamHasBot( sess->sessionTeam ) ) {
+				RWA_MakeRoomForHuman( client - level.clients, sess->sessionTeam );
+			} else {
+				sess->sessionTeam = TEAM_SPECTATOR;
+			}
 		}
 	} else {
 		if ( team[0] == 's' || team[0] == 'S' ) {
@@ -159,10 +164,19 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				if ( g_maxGameClients.integer > 0 && level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
 				} else if ( g_gametype.integer == GT_FFA && g_maxPlayers.integer > 0
+					&& ( g_autoJoin.integer || isBot )	// RWA: only someone who would play
 					&& TeamCount( client - level.clients, TEAM_FREE ) >= g_maxPlayers.integer ) {
-					// RWA: g_maxPlayers; the newcomer stays a spectator, people already in are not moved
-					sess->sessionTeam = TEAM_SPECTATOR;
-					trap_SendServerCommand( client - level.clients, "cp \"The game is full.\n\"" );
+					if ( !isBot && RWA_TeamHasBot( TEAM_FREE ) ) {
+						// RWA: a joining human always gets a slot: a bot is kicked
+						RWA_MakeRoomForHuman( client - level.clients, TEAM_FREE );
+						sess->sessionTeam = TEAM_FREE;
+					} else {
+						// RWA: g_maxPlayers; the newcomer stays a spectator, people already in are not moved
+						sess->sessionTeam = TEAM_SPECTATOR;
+						if ( !isBot ) {
+							trap_SendServerCommand( client - level.clients, "cp \"The game is full.\n\"" );
+						}
+					}
 				} else {
 					// RWA: g_autoJoin is 0/1 for FFA and tourney only.
 					// Single player always auto-joins a human.

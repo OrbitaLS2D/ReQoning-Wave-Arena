@@ -63,7 +63,6 @@ http://www.planetquake.com/uie
 #define ID_SERVER_ALLOWPASS 319
 #define ID_SERVER_ALLOWVOTE 320
 #define ID_SERVER_ALLOWMAXRATE 321
-#define ID_SERVER_ALLOWWARMUP 322
 #define ID_SERVER_SYNCCLIENTS 323
 #define ID_SERVER_MINPING 324
 #define ID_SERVER_MAXPING 325
@@ -243,11 +242,9 @@ static controlinit_t InitControls[] = {
 	{ SRVCTRL_BLANK, 0, SCRPOS_LEFT,
 		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
 
-	{ SRVCTRL_RADIO, ID_SERVER_ALLOWWARMUP, SCRPOS_LEFT,
-		"Allow warmup:", &s_scriptdata.server.allowWarmup, 0, 0, NULL, 0, 0, NULL },
-
-	{ SRVCTRL_NUMFIELD, ID_SERVER_WARMUP, SCRPOS_LEFTOFFSET,
-		"seconds:", &s_scriptdata.server.warmupTime, 0, 0, NULL, 4, 4, NULL },
+	// RWA: countdown seconds after ready-up (g_warmup); 0 = start immediately once ready. Default 20 matches the stock cvar. The old Allow warmup on/off radio is gone.
+	{ SRVCTRL_NUMFIELD, ID_SERVER_WARMUP, SCRPOS_LEFT,
+		"Warmup time:", &s_scriptdata.server.warmupTime, 0, 999, NULL, 4, 4, NULL },
 
 	{ SRVCTRL_NUMFIELD, ID_SERVER_RESPAWN, SCRPOS_LEFT,
 		"Respawn time:", &s_scriptdata.server.forceRespawn, 0, 999, NULL, 4, 4, NULL },
@@ -481,11 +478,6 @@ static void StartServer_ServerPage_UpdateInterface(void)
 		StartServer_ServerPage_SetControlFromId(ID_SERVER_PASSWORD, 0);
 	else
 		StartServer_ServerPage_SetControlFromId(ID_SERVER_PASSWORD, QMF_HIDDEN);
-
-	if (s_scriptdata.server.allowWarmup)
-		StartServer_ServerPage_SetControlFromId(ID_SERVER_WARMUP, 0);
-	else
-		StartServer_ServerPage_SetControlFromId(ID_SERVER_WARMUP, QMF_HIDDEN);
 
 	if (s_scriptdata.server.allowMinPing)
 		StartServer_ServerPage_SetControlFromId(ID_SERVER_MINPING, 0);

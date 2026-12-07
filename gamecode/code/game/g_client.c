@@ -565,6 +565,63 @@ team_t PickTeam( int ignoreClientNum ) {
 
 
 /*
+================
+RWA_TeamHumanCount
+
+RWA: TeamCount for humans only (bots are not counted).
+================
+*/
+int RWA_TeamHumanCount( int ignoreClientNum, team_t team ) {	// RWA
+	int		i;
+	int		count = 0;
+
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		if ( i == ignoreClientNum ) {
+			continue;
+		}
+		if ( level.clients[i].pers.connected == CON_DISCONNECTED ) {
+			continue;
+		}
+		if ( g_entities[i].r.svFlags & SVF_BOT ) {
+			continue;
+		}
+		if ( level.clients[i].sess.sessionTeam == team ) {
+			count++;
+		}
+	}
+
+	return count;
+}
+
+
+/*
+================
+RWA_PickTeam
+
+RWA: QL style auto-join. A human goes to the team with fewer humans, because
+a bot on the other team is removed to make room (bot_minplayers keeps the
+teams even). Equal human counts, and bots, use stock PickTeam.
+================
+*/
+team_t RWA_PickTeam( int ignoreClientNum, qboolean isBot ) {	// RWA
+	int		humanRed, humanBlue;
+
+	if ( isBot ) {
+		return PickTeam( ignoreClientNum );
+	}
+	humanRed = RWA_TeamHumanCount( ignoreClientNum, TEAM_RED );
+	humanBlue = RWA_TeamHumanCount( ignoreClientNum, TEAM_BLUE );
+	if ( humanBlue > humanRed ) {
+		return TEAM_RED;
+	}
+	if ( humanRed > humanBlue ) {
+		return TEAM_BLUE;
+	}
+	return PickTeam( ignoreClientNum );
+}
+
+
+/*
 ===========
 ClientUserInfoChanged
 

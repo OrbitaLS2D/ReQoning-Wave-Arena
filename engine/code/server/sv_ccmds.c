@@ -388,7 +388,6 @@ static void SV_Map_f( void ) {
 	cmd = Cmd_Argv(0);
 	if( Q_stricmpn( cmd, "sp", 2 ) == 0 ) {
 		Cvar_SetIntegerValue( "g_gametype", GT_SINGLE_PLAYER );
-		Cvar_Set( "g_doWarmup", "0" );
 		// may not set sv_maxclients directly, always set latched
 		Cvar_SetLatched( "sv_maxclients", "8" );
 		cmd += 2;
@@ -468,14 +467,9 @@ static void SV_MapRestart_f( void ) {
 		delay = 5;
 	}
 
-	if ( delay != 0 && Cvar_VariableIntegerValue( "g_doWarmup" ) == 0 ) {
-		sv.restartTime = sv.time + delay * 1000;
-		if ( sv.restartTime == 0 ) {
-			sv.restartTime = 1;
-		}
-		SV_SetConfigstring( CS_WARMUP, va( "%i", sv.restartTime ) );
-		return;
-	}
+	// RWA: stock delayed map_restart when g_doWarmup was 0 is gone; ready-up
+	// is always on, so map_restart behaves as it did with g_doWarmup 1
+	// (immediate, or a full SV_SpawnServer if latched cvars changed).
 
 	// check for changes in variables that can't just be restarted
 	// check for maxclients change

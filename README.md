@@ -38,7 +38,7 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ### Voting and map rotation
 
-Players call votes with `/callvote` (`/cv`): `mode <name> [map]`, `map <mapname> [mode]`, `nextmap`, `map_restart`, `kick`, `clientkick`, `dowarmup 0|1`, `timelimit`, `fraglimit`, and `capturelimit`. `server_availableVotes` lets an admin limit which of those types players may call, and `g_allowVote 0` turns call votes off.
+Players call votes with `/callvote` (`/cv`): `mode <name> [map]`, `map <mapname> [mode]`, `nextmap`, `map_restart`, `kick`, `clientkick`, `timelimit`, `fraglimit`, and `capturelimit`. `server_availableVotes` lets an admin limit which of those types players may call, and `g_allowVote 0` turns call votes off.
 
 The next map comes from `server_rotation`: 0 picks a random allowed mode and a fitting map; 1 plays the `map|mode` lines of `mappool.txt` (`server_mapPoolFile`) in order. With `g_mapVote 1`, players vote on up to three maps at the end of each match. Dedicated servers read `baserwa/rwaserver.cfg` (the only dedicated config; admins edit it, and the server never overwrites an existing copy). Cvar details: [`docs/cvars/server.txt`](docs/cvars/server.txt) and [`docs/rwaserver.cfg.example.txt`](docs/rwaserver.cfg.example.txt).
 
@@ -79,15 +79,15 @@ Skill is recorded and logged. A balance system is included when teams are filled
 
 ## Status
 
-1.0.0 beta. Modes, queue, and our own maps are still filling in; see `TODO.md`.
+1.0.1 beta. Modes, queue, and our own maps are still filling in; see `TODO.md`.
 
 Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux, and for 64-bit Windows (`x86_64`) via the Makefile's MinGW path. 32-bit Windows is not supported. The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **1.0.0 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **1.0.1 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 1.0.0 beta clients and servers speak network protocol 75, the same as 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 1.0.1 beta clients and servers speak network protocol 75, the same as 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt).
 

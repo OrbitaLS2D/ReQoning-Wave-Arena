@@ -653,6 +653,8 @@ int TeamCount( int ignoreClientNum, team_t team );
 int TeamConnectedCount( int ignoreClientNum, team_t team );
 int TeamLeader( team_t team );
 team_t PickTeam( int ignoreClientNum );
+team_t RWA_PickTeam( int ignoreClientNum, qboolean isBot );	// RWA: PickTeam, but a human counts humans first
+int RWA_TeamHumanCount( int ignoreClientNum, team_t team );	// RWA: like TeamCount, humans only
 void SetClientViewAngle( gentity_t *ent, vec3_t angle );
 gentity_t *SelectSpawnPoint( gentity_t *ent, vec3_t avoidPoint, vec3_t origin, vec3_t angles );
 void CopyToBodyQue( gentity_t *ent );
@@ -803,6 +805,8 @@ const char *G_GetArenaInfoByNumber( int n );	// RWA
 char *G_GetBotInfoByNumber( int num );
 char *G_GetBotInfoByName( const char *name );
 void G_CheckBotSpawn( void );
+qboolean RWA_TeamHasBot( team_t team );	// RWA: g_bot.c, a bot is on this team (or in the FFA game)
+void RWA_MakeRoomForHuman( int clientNum, team_t team );	// RWA: g_bot.c, over g_maxTeamPlayers / g_maxPlayers: kick a bot
 void G_RemoveQueuedBotBegin( int clientNum );
 qboolean G_BotConnect( int clientNum, qboolean restart );
 void Svcmd_AddBot_f( void );

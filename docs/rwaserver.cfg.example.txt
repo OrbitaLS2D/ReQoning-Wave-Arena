@@ -98,8 +98,8 @@ set g_allowVote "1"
     // 1 = players may callvote; 0 = disabled. default 1
 set g_mapVote "1"
     // 1 = end-of-match map vote (next pool map + two random fitting maps, or three random fitting maps without a pool; duel: pool 1v1 lines only); 0 = no vote. default 1
-set server_availableVotes "map_restart map nextmap kick clientkick mode dowarmup timelimit fraglimit capturelimit"
-    // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type (map_restart map nextmap kick clientkick mode dowarmup timelimit fraglimit capturelimit). does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
+set server_availableVotes "map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit"
+    // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type (map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit). does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
 
 // ---- Teams and joining ----
 set g_autoJoin "0"
@@ -120,10 +120,8 @@ set fraglimit "20"
     // frag limit; 0 = none. default 20 (a mode preset may change this)
 set capturelimit "8"
     // flag-capture limit; 0 = none. default 8 (a mode preset may change this)
-set g_doWarmup "1"
-    // 1 = warmup on; 0 = no warmup. default 1. players may callvote dowarmup 0|1
 set g_warmup "20"
-    // warmup length in seconds. 0 = instant start, < 0 = wait until everyone is ready, > 0 = timed warmup. default 20
+    // countdown length in seconds after enough humans are ready. 0 = start immediately once they are ready. ready-up is always on. default 20
 set g_allowKill "0"
     // 1 = /kill is allowed; 0 = blocked ("Kill is not allowed on this server."). not a mode rule, not latched, archived. default 0
 set g_forcerespawn "20"
