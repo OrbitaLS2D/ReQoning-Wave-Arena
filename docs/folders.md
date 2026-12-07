@@ -31,7 +31,7 @@ Do not flatten these names. They matter.
   reqwa.ded.x64                 dedicated server
   reqwa_opengl_* / reqwa_vulkan_*
   play.sh                       Linux launcher (sets both paths to this folder)
-  baserwa/                      this game's paks and your config
+  baserwa/                      this game's paks, rwaserver.cfg, and your config
   idassets/
     baseq3/                     YOUR Quake III Arena pak0.pk3 – pak8.pk3
     missionpack/                optional: YOUR Team Arena pak0.pk3 – pak3.pk3
@@ -43,6 +43,10 @@ the engine writes config, the `rwakey` file, and incoming downloads. With
 `play.sh` the two paths are the same directory, which is what the rest of
 this page assumes. If you point them at different places, see
 [When the two paths differ](#when-the-two-paths-differ).
+
+An install has no loose README or other docs. The only texts that ship are
+the license and credit files inside `rwapak1-scripts.pk3` (under `docs/`);
+everything else stays in the source repository.
 
 
 ## baserwa/
@@ -56,11 +60,11 @@ The six paks, in alphabetical order (later names win; see
 
 | Pak | What it holds |
 |---|---|
-| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `scripts/` (shaders and, later, arenas), `botfiles/` when present, `readme.txt`, and the credit and license texts under `docs/` |
+| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders and, later, arenas), `botfiles/` when present, and the credit and license texts under `docs/` |
 | `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/` |
 | `rwapak3-models.pk3` | `models/` |
-| `rwapak4-maps.pk3` | Official maps **planned** (`maps/*.bsp` with their `maps/*.aas`). Today it is a placeholder note only. |
-| `rwapak5-ta.pk3` | Our own or freely licensed Team Arena-style content **planned**. Today it is a placeholder note only. It will never contain id Software Team Arena files. |
+| `rwapak4-maps.pk3` | Official maps **planned** (`maps/*.bsp` with their `maps/*.aas`). Today it is an empty placeholder. |
+| `rwapak5-ta.pk3` | Our own or freely licensed Team Arena-style content **planned**. Today it is an empty placeholder. It will never contain id Software Team Arena files. |
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
 
 Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
@@ -192,8 +196,9 @@ The dedicated server does not save a config. Its only file is
 `baserwa/rwaserver.cfg`, which admins edit as they like. If it is missing,
 the server writes the shipped default once and runs it; it never overwrites
 an existing file and never dumps archived cvars into it. Anything not set
-in the file stays at its default. Commented version:
-`docs/rwaserver.cfg.example.txt`. It is never inside a pak. Leftover
+in the file stays at its default. Commented version (source repository only):
+`docs/rwaserver.cfg.example.txt`. It is never inside a pak; `make install`
+copies `assets/rwaserver.cfg` there unless one already exists. Leftover
 dedicated config files from earlier versions are not exec'd.
 
 On startup the engine execs, in order (`Com_ExecuteCfg` in
@@ -235,7 +240,7 @@ of clickable levelshots (`ui_eom_mapvote.c`; reopen with `/mapvotemenu`).
 See [`cvars/server.txt`](cvars/server.txt).
 
 The per-mode `<mode>pool.txt` files, `sv_mapPoolDir` and the old
-`server_rotation` script file format are gone ([`cvars/rotation.txt`](cvars/rotation.txt)).
+`server_rotation` script file format are gone (see `server_rotation` in [`cvars/server.txt`](cvars/server.txt)).
 
 
 ## When the two paths differ
@@ -253,7 +258,7 @@ that.
 | Page | What it is |
 |---|---|
 | [`BUILD.md`](BUILD.md) | How the six paks are built |
-| [`cvars/rotation.txt`](cvars/rotation.txt) | `server_rotation` 0/1 and the map pool format |
+| [`cvars/server.txt`](cvars/server.txt) | Server cvars, `server_rotation` 0/1 and the map pool format |
 | [`rwaserver.cfg.example.txt`](rwaserver.cfg.example.txt) | Every `rwaserver.cfg` cvar with comments and defaults |
 | [`mappools/`](mappools/) | Example map pools, one per mode |
 | [`CREDITS.txt`](CREDITS.txt) | Credits and licenses (also in `rwapak1-scripts.pk3` as `docs/CREDITS.txt`) |

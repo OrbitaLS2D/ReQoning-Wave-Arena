@@ -19,7 +19,8 @@ g_gametype <number>
     
     0 - Free For All
     1 - 1-vs-1 Duel/Tournament
-    2 - Single Player, selectable only from UI
+    2 - Single Player (started with spmap from the Single Player menu;
+        a dedicated server runs it as Free For All)
     3 - Team Deathmatch
     4 - Capture The Flag
 
@@ -77,8 +78,13 @@ server_rotation <0|1>
         at the pool line after the last pool map played. If the pool file
         is empty, missing or has no usable line, the server warns and
         acts as 0.
-    It used to name a rotation script file (rotation.txt syntax); that
-    format is gone. Any value other than 0 or 1 warns and acts as 0.
+    It used to name a rotation script file ($cvar = value;
+    "mapname" { ... } blocks); that format is gone, and per-map cvar
+    blocks have no replacement: the mode presets set timelimit,
+    fraglimit and capturelimit when a mode is applied. Any value other
+    than 0 or 1 warns and acts as 0. The pool file format is under
+    server_mapPoolFile; example pools for every mode are in
+    docs/mappools/.
 
 
 ========================
@@ -174,8 +180,8 @@ g_warmup <seconds>
     The countdown length in seconds after enough playing humans are
     ready (see sv_warmupReadyPercentage). 0 (or less) means the match
     starts as soon as the ready requirement is met, with no countdown.
-    Ready-up itself is always on; g_doWarmup and the dowarmup vote are
-    gone. The Start Server menu's "Warmup time:" field (seconds, default
+    Ready-up is on in every mode except single player (see "Single
+    player start"); g_doWarmup and the dowarmup vote are gone. The Start Server menu's "Warmup time:" field (seconds, default
     20, 0 allowed) writes this cvar.
 
 
@@ -185,7 +191,7 @@ sv_warmupReadyPercentage <0.0-1.0>
     default: 0.51
     flags:   archived
 
-    Quake Live ready-up (always on, including single player). The warmup
+    Quake Live ready-up (every mode except single player). The warmup
     countdown (g_warmup seconds) only starts once this share of the
     playing HUMAN players (not spectators, not bots) are ready, rounded
     up; at least one human must be ready. 1 means everyone. Bots neither
@@ -229,9 +235,9 @@ g_minPlayers <number>
 
     FFA-type modes (g_gametype 0, including iffa): playing players needed
     before the warmup can advance. Default 2 is the stock Quake III
-    requirement. Values below 1 count as 1. Also used in single player
-    (same as FFA). Not used in team modes (see g_minTeamPlayers) or in
-    tournament / 1v1 (always waits for exactly 2).
+    requirement. Values below 1 count as 1. Not used in single player
+    (see "Single player start"), in team modes (see g_minTeamPlayers) or
+    in tournament / 1v1 (always waits for exactly 2).
 
 
 ========================
@@ -261,13 +267,14 @@ ready / readyup / notready  (client commands)
     ready count, and the scoreboard shows Rdy next to ready players.
     Joining another team clears your ready state, and so does the start
     of the match. Outside a warmup the command prints "Ready-up is only
-    used during warmup.".
+    used during warmup."; in single player it prints "This game does not
+    use ready-up.".
 
 
 ========================
 Bots and ready-up
 
-    Quake Live style, always on (including single player). Bots never
+    Quake Live style, in every mode except single player. Bots never
     start a match, so the server does not run matches with only bots.
 
     - Warmup: only playing humans count for sv_warmupReadyPercentage,
@@ -295,11 +302,28 @@ Bots and ready-up
       bot_minplayers, and the game waits in warmup for a human to
       \ready. Only humans who are playing count: a human who is only
       spectating does not keep the match going. Not applied at the end
-      screen. Also applies in single player.
+      screen. Also applies in single player, where the arena reloads
+      as single player (spmap), not as FFA.
     - Tournament / 1v1: the same ready and forfeit rules apply (a
       waiting human is also pulled into the duel ahead of a waiting
       bot). The slot-making kick above is not used there: bot_minplayers
       already removes a bot when a human is waiting.
+
+
+========================
+Single player start
+
+    Single player (g_gametype 2, started with spmap from the Single
+    Player menu) has no ready-up. The game waits until every arena bot
+    has joined, then counts down a fixed 5 seconds and starts the match.
+    If a bot never joins, the countdown starts 15 seconds after the map
+    loaded anyway. This countdown is a rule of single player, separate
+    from g_warmup, and g_minPlayers does not gate it. These values are
+    fixed in the code (bg_modeSinglePlayer), not cvars. At the end of the
+    match the normal single player end screen runs (podium, awards, best
+    score saved in g_spScores).
+    A dedicated server cannot run single player: g_gametype 2 there is
+    changed to Free For All with a console message.
 
 
 ****************************************************
@@ -797,8 +821,9 @@ map load. Values are the old defaults unless noted.
 ****************************************************
 
 baserwa/rwaserver.cfg is the only dedicated server config, in sections
-(Server info, Network / rates, Modes, Rotation and map pool, Voting, Teams
-and joining, Gameplay / limits, Bots, Logging, Anti-lag, Admin / rcon).
+(Server info, Network, Memory, Modes, Rotation and map pool, Voting, Teams
+and joining, Ready-up, Gameplay / limits, Bots, Logging, Anti-lag,
+Admin / rcon).
 Admins edit it as they like. The dedicated server (reqwa.ded) runs it after
 default.cfg and before autoexec.cfg. If the file is missing, the server
 writes the shipped default once and runs it; it never overwrites an existing
@@ -806,6 +831,11 @@ file and never dumps archived cvars into it. Anything not set in the file
 stays at its default. It is never inside a pak. make install copies
 assets/rwaserver.cfg to $(PREFIX)/baserwa/ unless one is already there.
 Commented copy with every default: docs/rwaserver.cfg.example.txt.
+Memory: it sets com_hunkMegs 128, which is also the dedicated server's
+built-in default (the client default is 256; a server loads no renderer,
+sound or cgame). com_hunkMegs is latched; rwaserver.cfg runs before the
+hunk is allocated, so the value in the file applies at startup, and a
+change made while the server runs takes effect on the next start.
 Not in it: sv_master1-3 and com_zoneMegs (registered before the file runs;
 set them on the command line), dedicated, and game-owned cvars (g_mode,
 g_modePending, g_gametype). The match limits in it are overwritten by a
@@ -818,9 +848,8 @@ g_friendlyFire   (read-only)
     flags:   read-only, serverinfo
     1 when the running mode lets teammates hurt each other (team rule not
     0), else 0. Only a reflection of the mode for server browsers; setting
-    it does nothing. The Start Server menu no longer writes it, and the
-    Friendly Fire control was removed so the team controls sit with even
-    spacing under Fix config bug.
+    it does nothing. The Start Server menu no longer writes it; its
+    Friendly Fire control was removed (team damage is a mode rule).
 
 
 ========================
@@ -848,9 +877,11 @@ Start Server menu
     server starts. Picking a mode sets the time and frag/capture limit
     sliders to the mode's preset; the sliders can still be changed and their
     values win. Overload and Harvester are not listed. The Friendly Fire
-    control was removed (team damage is a mode rule). In team modes, Team
-    auto join and Team balance sit directly under the blank after Fix
-    config bug (Team auto join default off, Team balance default on). In
+    control was removed (team damage is a mode rule), and so was the
+    Fix config bug switch (it ran writeconfig q3config; the client saves
+    rwaconfig.cfg itself). Its row is left blank. In team modes, Team
+    auto join and Team balance sit under the blank rows (Team auto join
+    default off, Team balance default on). In
     FFA and duel the same Team auto join slot is shown as Auto join
     (default off) and writes g_autoJoin; Team balance is hidden. Warmup
     time is a seconds field in the old Allow warmup radio's place (default

@@ -45,7 +45,7 @@ set g_banIPs ""
 set sv_filter "filter.txt"
     // userinfo filter file (see docs/filter.txt). empty string disables filtering. default "filter.txt"
 
-// ---- Network / rates ----
+// ---- Network ----
 set net_ip "0.0.0.0"
     // IPv4 bind address. "0.0.0.0" = all interfaces. latched. default "0.0.0.0"
 set net_port "27960"
@@ -74,12 +74,14 @@ set sv_dlRate "100"
     // UDP download bandwidth in kbyte/s. 0-500. default 100
 set sv_dlURL ""
     // optional HTTP/redirect base URL for downloads. default empty
-set com_hunkMegs "256"
-    // hunk memory in MB. default 256 (dedicated minimum 48). rwaserver.cfg runs before the hunk is allocated, so it takes effect here
 set sv_master4 ""
     // extra master server 4. default empty. sv_master1-3 are fixed at startup (set them with +set on the command line, not here)
 set sv_master5 ""
     // extra master server 5. default empty
+
+// ---- Memory ----
+set com_hunkMegs "128"
+    // hunk memory in MB. dedicated default 128 (the client's is 256; a server loads no renderer, sound or cgame), minimum 48. latched; rwaserver.cfg runs before the hunk is allocated, so it takes effect here at startup
 
 // ---- Modes ----
 set server_availableModes "1v1 ffa iffa tdm ctf 1fctf ictf"
@@ -112,6 +114,18 @@ set g_redteam "Stroggs"
     // red team name in serverinfo (Team Arena). default "Stroggs"
 set g_blueteam "Pagans"
     // blue team name in serverinfo (Team Arena). default "Pagans"
+set g_minPlayers "2"
+    // FFA-type modes (incl. iffa): playing players needed before the warmup can advance. below 1 counts as 1. not used in team modes, 1v1 or single player. default 2
+set g_maxPlayers "0"
+    // FFA-type modes: most playing players; 0 = no limit (sv_maxclients still caps connections). a joining human kicks a bot instead of being refused. default 0
+set g_minTeamPlayers "1"
+    // team modes: players each team needs before the warmup can advance. below 1 counts as 1. default 1
+set g_maxTeamPlayers "0"
+    // team modes: most players per team; 0 = no limit. a joining human kicks a bot instead of being refused. default 0
+
+// ---- Ready-up ----
+set sv_warmupReadyPercentage "0.51"
+    // share of playing humans (not bots, not spectators) that must /ready before the g_warmup countdown starts, rounded up; at least one human. 1 = everyone. not used in single player. default 0.51
 
 // ---- Gameplay / limits ----
 set timelimit "0"
@@ -121,7 +135,7 @@ set fraglimit "20"
 set capturelimit "8"
     // flag-capture limit; 0 = none. default 8 (a mode preset may change this)
 set g_warmup "20"
-    // countdown length in seconds after enough humans are ready. 0 = start immediately once they are ready. ready-up is always on. default 20
+    // countdown length in seconds after enough humans are ready. 0 = start immediately once they are ready. ready-up is on in every mode except single player (fixed 5 s start there). default 20
 set g_allowKill "0"
     // 1 = /kill is allowed; 0 = blocked ("Kill is not allowed on this server."). not a mode rule, not latched, archived. default 0
 set g_forcerespawn "20"

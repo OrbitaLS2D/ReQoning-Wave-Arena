@@ -6,11 +6,17 @@ Homage to Quake III Arena, Team Arena, Rocket Arena, OSP, and Threewave.
 
 Not affiliated with id Software, Bethesda, Quake Live, or those mods.
 
+This file is in the source repository only. An install has no loose docs;
+the license and credit texts ship inside baserwa/rwapak1-scripts.pk3.
+
 Gametypes are the popular Q3 / Quake Live rules. No runes. Fullbright skins.
 Queue on every mode. Q3 / QL / TA maps load if you have the files.
 
 Gametypes
 ---------
+Playable in 1.0.1 beta: Duel, FFA, IFFA, TDM, CTF, One Flag CTF and
+Instagib CTF. CA, RA, FT, IFT and RFT are planned.
+
 Duel   1v1, stock Q3/QL, queue
 FFA    free for all, stock Q3/QL
 CTF    capture the flag, stock Q3/QL; map decides extra guns (HMG/nail/chaingun);
@@ -24,7 +30,7 @@ RFT    ReQoning freeze: insta rail + gaunt, offhand grapple;
        no items except invis, regen, quad, battlesuit
 
 Warmup uses that mode's weapons (and the map's extra guns in CTF).
-Scoreboard: [S] spectating, [AFK] away.
+Planned scoreboard tags: [S] spectating, [AFK] away.
 
 Folder layout (required)
 ------------------------
@@ -40,10 +46,9 @@ Do not flatten this. Names matter.
     |-- reqwa_opengl_x86_64.dll
     |-- reqwa_vulkan_x86_64.dll
     |-- play.sh                        Linux launcher
-    |-- README.txt
     |-- baserwa/
     |   |-- rwaserver.cfg              dedicated server settings (edit this)
-    |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, docs
+    |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, licenses
     |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound
     |   |-- rwapak3-models.pk3         models
     |   |-- rwapak4-maps.pk3           official maps (placeholder until added)
@@ -170,8 +175,8 @@ Gamecode: missionpackplus
 Menus: id Software q3_ui + UI Enhanced 1.0 - Ian Jefferies, HypoThermia, uie@planetquake.com
       (RWA is not UI Enhanced; unused UIE 1.2 .tga art was removed)
 Original games: id Software — Quake III Arena / Team Arena
-Full list: CREDITS.txt next to the game, and inside baserwa/rwapak1-scripts.pk3
-as docs/CREDITS.txt.
+Full list: docs/CREDITS.txt in the source repository, and inside
+baserwa/rwapak1-scripts.pk3 as docs/CREDITS.txt.
 
 Settings are saved to baserwa/rwaconfig.cfg. The dedicated server does not
 save a config; edit baserwa/rwaserver.cfg.
