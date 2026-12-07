@@ -67,7 +67,7 @@ From the 1.0.1 beta binaries and source. "Recommended" values are judgment, not 
 | **CPU** | x86_64 (SSE2 is part of the 64-bit ABI; no other SIMD requirement). |
 | **Memory** | Client: 256 MiB hunk (`com_hunkMegs`), 32 MiB sound (`com_soundMegs`), 12 MiB zone. Recommended 1 GiB of RAM or more. Dedicated server: 128 MiB hunk, 12 MiB zone, no sound buffer. Recommended 512 MiB of RAM or more. |
 | **Graphics** | OpenGL (default, `cl_renderer opengl`) starts on a core OpenGL 1.1 path; extensions such as vertex buffer objects (`r_vbo`, needs `GL_ARB_vertex_buffer_object` and `GL_ARB_multitexture`) are used when present. Vulkan (optional, `cl_renderer vulkan`) needs Vulkan 1.0 and `VK_KHR_swapchain`; if Vulkan cannot start, the client falls back to OpenGL. The dedicated server has no renderer. |
-| **Disk** | RWA itself: about 18 MiB on Linux or 22 MiB on Windows (six paks, about 14.3 MiB, plus binaries). Quake III 1.32 `pak0`–`pak8`: about 482 MiB. Team Arena: about 336 MiB more. |
+| **Disk** | RWA itself: about 18 MiB on Linux or 22 MiB on Windows (four paks, about 14.3 MiB, plus binaries). Quake III 1.32 `pak0`–`pak8`: about 482 MiB. Team Arena: about 336 MiB more. |
 | **Network** | UDP 27960 by default (IPv4 and IPv6; `net_port` / `net_port6`). Open it inbound on a dedicated server. |
 | **Controller** | SDL game controller (Xbox-style button names in the default binds). Off by default; turn it on with `in_joystick 1`. |
 
@@ -79,7 +79,7 @@ Layout — this is the only supported path:
 
 ```
 ~/RWA/
-  baserwa/                  # this game (rwapak1-scripts .. rwapak6-vm)
+  baserwa/                  # this game (rwapak1-scripts, rwapak2-media, rwapak3-models, rwapak6-vm)
   idassets/
     baseq3/                 # copy YOUR Quake III pak0.pk3 – pak8.pk3 here
     missionpack/            # copy YOUR Team Arena pak0.pk3 here

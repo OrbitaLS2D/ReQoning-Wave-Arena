@@ -51,8 +51,6 @@ Do not flatten this. Names matter.
     |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, licenses
     |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound
     |   |-- rwapak3-models.pk3         models
-    |   |-- rwapak4-maps.pk3           official maps (placeholder until added)
-    |   |-- rwapak5-ta.pk3             our/free TA-style content (placeholder)
     |   `-- rwapak6-vm.pk3             QVMs
     |-- idassets/
     |   |-- baseq3/                    YOU copy Q3 paks here
@@ -164,7 +162,7 @@ ioquake3, and Quake3e will not connect.
 Maps
 ----
 Drop extra map pk3s in maps/. Servers can autodownload there too.
-Official maps will ship in baserwa/rwapak4-maps.pk3 when they are added.
+Official maps will ship in baserwa/rwapak4-maps.pk3 when they are added (that pak is planned and is not built yet).
 Folder layout, search order, and why maps/ is a separate folder: docs/folders.md
 in the source repository.
 

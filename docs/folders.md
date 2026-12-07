@@ -55,7 +55,7 @@ This is the base game directory (`BASEGAME` is `"baserwa"` in
 `engine/code/qcommon/q_shared.h`). It holds RWA's own pk3s and, on disk next
 to them, the writable config.
 
-The six paks, in alphabetical order (later names win; see
+The four paks that ship, in alphabetical order (later names win; see
 [Search order](#search-order)):
 
 | Pak | What it holds |
@@ -63,9 +63,9 @@ The six paks, in alphabetical order (later names win; see
 | `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders and, later, arenas), `botfiles/` when present, and the credit and license texts under `docs/` |
 | `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/` |
 | `rwapak3-models.pk3` | `models/` |
-| `rwapak4-maps.pk3` | Official maps **planned** (`maps/*.bsp` with their `maps/*.aas`). Today it is an empty placeholder. |
-| `rwapak5-ta.pk3` | Our own or freely licensed Team Arena-style content **planned**. Today it is an empty placeholder. It will never contain id Software Team Arena files. |
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
+
+`rwapak4-maps.pk3` (official maps) and `rwapak5-ta.pk3` (our own or freely licensed Team Arena-style content; never id Team Arena files) are planned and are not built or installed yet. Their notes stay in the source repository (`docs/rwapak4-maps.txt`, `docs/rwapak5-ta.txt`).
 
 Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
 packed, the writable file on disk is never used (`files.c` still carries
@@ -123,7 +123,7 @@ which writes into the current game directory or into `baserwa/` depending
 on `cl_dlDirectory`. Server autodownload of `maps/` paks is the path this
 folder is for.
 
-Official maps, once added, will ship in `baserwa/rwapak4-maps.pk3`, not in
+Official maps, once added, will ship in `baserwa/rwapak4-maps.pk3` (not built yet), not in
 this folder.
 
 
@@ -257,7 +257,7 @@ that.
 
 | Page | What it is |
 |---|---|
-| [`BUILD.md`](BUILD.md) | How the six paks are built |
+| [`BUILD.md`](BUILD.md) | How the four paks are built |
 | [`cvars/server.txt`](cvars/server.txt) | Server cvars, `server_rotation` 0/1 and the map pool format |
 | [`rwaserver.cfg.example.txt`](rwaserver.cfg.example.txt) | Every `rwaserver.cfg` cvar with comments and defaults |
 | [`mappools/`](mappools/) | Example map pools, one per mode |

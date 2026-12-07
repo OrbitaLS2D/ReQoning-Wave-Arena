@@ -8,7 +8,7 @@ All paths are relative to the repository root.
   - `reqwa_opengl_*` (`.so` / `.dll`): classic OpenGL 1.1 renderer. **This is the default** (`cl_renderer opengl`).
   - `reqwa_vulkan_*`: Vulkan renderer, chosen in Setup → Graphics. If Vulkan fails to start, the client falls back to OpenGL 1.1 and saves `cl_renderer opengl`.
 - `reqwa.ded` dedicated server. Separate binary, no renderer.
-- QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and six `rwapak*.pk3` files (`rwapak1-scripts` through `rwapak6-vm`: assets, the default map pool, credit/license texts, empty placeholders for maps and TA-style content, and the QVMs). The license and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
+- QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and four `rwapak*.pk3` files (`rwapak1-scripts`, `rwapak2-media`, `rwapak3-models`, and `rwapak6-vm`: assets, the default map pool, credit/license texts, and the QVMs). `rwapak4-maps` and `rwapak5-ta` are planned and are not built yet. The license and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
 
 There is no macOS build. The ioquake3 OpenGL2 renderer was removed in 0.3.3.
 
@@ -26,12 +26,12 @@ From the repository root:
 
 | Command | What it does |
 |---|---|
-| `make` | engine + QVMs + the six paks, then installs to `~/RWA` (`PREFIX=~/RWA`) |
+| `make` | engine + QVMs + the four paks, then installs to `~/RWA` (`PREFIX=~/RWA`) |
 | `make engine` | client, dedicated server, and both renderer libraries |
 | `make gamecode` | QVMs only (`gamecode/build/linux-qvm`, builds its own `q3lcc` / `q3asm`) |
 | `make pak` | all six `build/rwapak*.pk3` from `assets/`, the built QVMs, and the credit/license texts |
 | `make menus` | repack `rwapak6-vm.pk3` with the already-built QVMs (and `rwapak1-scripts.pk3` if `default.cfg` / scripts / `mappool.txt` / packed texts changed) and install the paks |
-| `make install` | copy binaries, the six paks, and `play.sh` to `PREFIX`, and `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` unless one is already there (no loose docs are installed) |
+| `make install` | copy binaries, the four paks, and `play.sh` to `PREFIX`, and `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` unless one is already there (no loose docs are installed) |
 | `make servercfg-header` | regenerate `engine/code/qcommon/rwa_servercfg.h` (the default `rwaserver.cfg` the dedicated server writes when it is missing) from `assets/rwaserver.cfg`; `make engine` does this when `assets/rwaserver.cfg` is newer, `make servercfg-check` only verifies it |
 
 Engine binaries land in `engine/build/release-linux-x86_64/`:
@@ -66,7 +66,7 @@ Install the build dependencies from `MSYS2 MSYS`:
 
 Then, from `MSYS2 MINGW64`, run `make -C engine` and copy the binaries from `engine/build/release-mingw32-x86_64/` into the game folder by hand.
 
-QVMs are platform-independent bytecode, so the six paks built on Linux (`make pak`) are the same ones Windows uses. `pack-pk3.py` writes those pk3s (deflate level 9) so the pack step does not need Info-ZIP.
+QVMs are platform-independent bytecode, so the four paks built on Linux (`make pak`) are the same ones Windows uses. `pack-pk3.py` writes those pk3s (deflate level 9) so the pack step does not need Info-ZIP.
 
 There is no Visual Studio / MSVC project. The 64-bit MinGW cross-compile (`PLATFORM=mingw32 ARCH=x86_64`) was run on Linux for 1.0.1 beta. MSYS2 was not tested. The Windows exe was not run as a game.
 

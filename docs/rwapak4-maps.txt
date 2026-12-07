@@ -1,12 +1,11 @@
 ReQoning Wave Arena — rwapak4-maps.pk3
 ======================================
 
-This pak is an empty placeholder (this note stays in the source
-repository; it is not packed). Official maps will be added here later as
-maps/*.bsp with their maps/*.aas files (and any levelshots / .arena
-scripts that belong with them).
+Planned. This pak is not built or installed yet. Official maps will be
+added here later as maps/*.bsp with their maps/*.aas files (and any
+levelshots / .arena scripts that belong with them).
 
 Extra community map pk3s still go in the maps/ folder next to the game,
 as described in docs/folders.md.
 
-This pak does not contain id Software maps or other id assets.
+This pak will not contain id Software maps or other id assets.
