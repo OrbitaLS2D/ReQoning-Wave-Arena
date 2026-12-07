@@ -2240,13 +2240,21 @@ static void CheckTournament( void ) {
 			counts[TEAM_BLUE] = TeamConnectedCount( -1, TEAM_BLUE );
 			counts[TEAM_RED] = TeamConnectedCount( -1, TEAM_RED );
 
-			// RWA: g_teamSizeMinimum per team (was a fixed 1)
-			if ( counts[TEAM_RED] < g_teamSizeMinimum.integer || counts[TEAM_BLUE] < g_teamSizeMinimum.integer
+			// RWA: g_minTeamPlayers per team (was g_teamSizeMinimum, a fixed 1)
+			if ( counts[TEAM_RED] < g_minTeamPlayers.integer || counts[TEAM_BLUE] < g_minTeamPlayers.integer
 				|| counts[TEAM_RED] < 1 || counts[TEAM_BLUE] < 1 ) {
 				notEnough = qtrue;
 			}
-		} else if ( level.numPlayingClients < 2 ) {
-			notEnough = qtrue;
+		} else {
+			// RWA: g_minPlayers (FFA-type); was a fixed 2. Values below 1 count as 1.
+			// Tourney is handled above and still waits for exactly 2.
+			int minPlayers = g_minPlayers.integer;
+			if ( minPlayers < 1 ) {
+				minPlayers = 1;
+			}
+			if ( level.numPlayingClients < minPlayers ) {
+				notEnough = qtrue;
+			}
 		}
 
 		if ( notEnough ) {

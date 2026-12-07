@@ -210,18 +210,18 @@ sv_warmupReadyPercentage <0.0-1.0>
 
 
 ========================
-g_teamSizeMinimum <number>
+g_minTeamPlayers <number>
 
     default: 1
     flags:   archived
 
     Team modes: players each team needs before the warmup can advance
-    (values below 1 count as 1). Quake Live calls this g_teamSizeMin.
-    Only checked during a warmup.
+    (values below 1 count as 1). Was g_teamSizeMinimum (no alias). Quake
+    Live calls this g_teamSizeMin. Only checked during a warmup.
 
 
 ========================
-g_teamSizeMaximum <number>
+g_maxTeamPlayers <number>
 
     default: 0 (no limit)
     flags:   archived
@@ -230,7 +230,37 @@ g_teamSizeMaximum <number>
     would join a full team stays a spectator; asking for a full team
     with \team red / \team blue prints "Red team is full." / "Blue team
     is full.". Players already on a team are not moved when it is
-    lowered. Quake Live calls this teamsize.
+    lowered. Was g_teamSizeMaximum (no alias). Quake Live calls this
+    teamsize.
+
+
+========================
+g_minPlayers <number>
+
+    default: 2
+    flags:   archived
+
+    FFA-type modes (g_gametype 0, including iffa): playing players needed
+    before the warmup can advance. Default 2 is the stock Quake III
+    requirement (and matches g_doWarmup defaulting to 1). Values below 1
+    count as 1. Not used in team modes (see g_minTeamPlayers), in
+    tournament / 1v1 (always waits for exactly 2), or in single player.
+
+
+========================
+g_maxPlayers <number>
+
+    default: 0 (no limit)
+    flags:   archived
+
+    FFA-type modes: most playing players allowed. A player (or bot) who
+    would join a full game stays a spectator; asking to join with \team
+    free prints "The game is full.". Players already in the game are not
+    moved when it is lowered. Not used in team modes (see
+    g_maxTeamPlayers), in tournament / 1v1 (still exactly 2 playing, with
+    the stock spectator queue), or in single player. sv_maxclients is the
+    engine connection cap and is unchanged; stock g_maxGameClients still
+    exists as a separate latched cap.
 
 
 ========================
@@ -240,7 +270,7 @@ ready / readyup / notready  (client commands)
     during a warmup; \notready clears it. Only players in the game can
     ready up. Everyone sees "<name> is ready." / "<name> is not ready.",
     the warmup banner shows "Waiting for players to ready up" with the
-    ready count, and the scoreboard shows READY next to ready players.
+    ready count, and the scoreboard shows Rdy next to ready players.
     Joining another team clears your ready state, and so does the start
     of the match. Outside a warmup the command prints "Ready-up is only
     used during warmup.".

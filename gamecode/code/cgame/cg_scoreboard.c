@@ -569,7 +569,7 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 			&& ( cg.snap->ps.stats[ STAT_CLIENTS_READY ] & ( 1 << score->client ) ) ) ) {
 		vec4_t g;
 		SB_SetColor( g, 0.4f, 1.0f, 0.4f, fade );
-		CG_DrawString( x + w - cols->width - 6, y + ( st->h - TINYCHAR_HEIGHT ) / 2, "READY", g,
+		CG_DrawString( x + w - cols->width - 6, y + ( st->h - TINYCHAR_HEIGHT ) / 2, "Rdy", g,	// RWA: was READY
 			TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_RIGHT );
 	}
 
@@ -1090,7 +1090,7 @@ static void CG_SB_DuelCard( int x, score_t *score, float fade ) {
 	CG_DrawString( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 28, s, grey, 8, 12, 0, 0 );
 	if ( cg.scoresExtended && ( score->sbFlags & RWA_SBF_READY ) ) {
 		SB_SetColor( cc, 0.4f, 1.0f, 0.4f, fade );
-		CG_DrawString( x + SB_DUEL_CARD_H + 2 + 12 * 8, SB_DUEL_CARD_Y + 30, "READY", cc, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, 0 );
+		CG_DrawString( x + SB_DUEL_CARD_H + 2 + 12 * 8, SB_DUEL_CARD_Y + 30, "Rdy", cc, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, 0 );	// RWA: was READY
 	}
 
 	// RWA: big score and ping on the right

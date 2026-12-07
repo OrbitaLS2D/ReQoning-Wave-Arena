@@ -101,11 +101,20 @@ G_CVAR( g_doWarmup, "g_doWarmup", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
 // starts (1 = everyone). QL name, kept as is.
 G_CVAR( sv_warmupReadyPercentage, "sv_warmupReadyPercentage", "0.51", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
 // RWA: team modes: players needed on each team before warmup can advance
-// (QL g_teamSizeMin). Values below 1 count as 1.
-G_CVAR( g_teamSizeMinimum, "g_teamSizeMinimum", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
-// RWA: team modes: most players a team may have, 0 = no limit (QL teamsize).
-// Players who cannot join stay spectators.
-G_CVAR( g_teamSizeMaximum, "g_teamSizeMaximum", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// (was g_teamSizeMinimum; QL g_teamSizeMin). Values below 1 count as 1.
+G_CVAR( g_minTeamPlayers, "g_minTeamPlayers", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// RWA: team modes: most players a team may have, 0 = no limit
+// (was g_teamSizeMaximum; QL teamsize). Players who cannot join stay spectators.
+G_CVAR( g_maxTeamPlayers, "g_maxTeamPlayers", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// RWA: FFA-type modes (g_gametype GT_FFA, including iffa): playing players
+// needed before warmup can advance. Default 2 matches stock Q3 (and g_doWarmup
+// default 1). Values below 1 count as 1. Not used in tourney (always 2) or teams.
+G_CVAR( g_minPlayers, "g_minPlayers", "2", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
+// RWA: FFA-type modes: most playing players, 0 = no limit. A player or bot who
+// cannot join stays a spectator ("The game is full."). People already playing
+// are not moved. Not used in tourney (always 2 + queue) or teams.
+// sv_maxclients is still the engine connection cap; stock g_maxGameClients is unchanged.
+G_CVAR( g_maxPlayers, "g_maxPlayers", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
 G_CVAR( g_log, "g_log", "games.log", CVAR_ARCHIVE, 0, qfalse, qfalse )
 G_CVAR( g_logSync, "g_logSync", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 

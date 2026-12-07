@@ -8,8 +8,9 @@
 
 ### Ready-up
 - Quake Live style ready-up during warmup (`g_doWarmup 1`): `/ready` or `/readyup` toggles your ready state and `/notready` clears it. The warmup countdown only starts once `sv_warmupReadyPercentage` (default 0.51, rounded up) of the playing players are ready; unreadying during the countdown stops it. Bots always count as ready. With `g_doWarmup 0` there is no ready phase.
-- The warmup banner shows "Waiting for players to ready up" and how many are ready, and the scoreboard shows READY next to ready players.
-- New cvars `g_teamSizeMinimum` (default 1, players each team needs before warmup can advance; it was a fixed 1) and `g_teamSizeMaximum` (default 0 = no limit; a player or bot who would join a full team stays a spectator, "Red team is full.").
+- The warmup banner shows "Waiting for players to ready up" and how many are ready, and the scoreboard shows Rdy next to ready players.
+- Team-mode cvars `g_minTeamPlayers` (default 1, players each team needs before warmup can advance; it was a fixed 1) and `g_maxTeamPlayers` (default 0 = no limit; a player or bot who would join a full team stays a spectator, "Red team is full."). These were briefly named `g_teamSizeMinimum` / `g_teamSizeMaximum`; there is no alias for the old names.
+- FFA-type cvars `g_minPlayers` (default 2, playing players needed before warmup can advance; this is the stock Quake III requirement) and `g_maxPlayers` (default 0 = no limit; a player or bot who would join a full game stays a spectator, "The game is full."). These apply to FFA-type modes only (including iffa), not to team modes, tournament / 1v1 (still exactly 2 playing, with the stock spectator queue), or single player. `sv_maxclients` is still the engine connection cap; stock `g_maxGameClients` is unchanged.
 
 ### Cvar rename
 - `g_rotation` was renamed to `server_rotation` (still 0/1, archived). The game-side vmCvar is `g_serverRotation`. An old `set g_rotation` in a leftover config is no longer read.

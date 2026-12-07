@@ -695,10 +695,10 @@ void BroadcastTeamChange( gclient_t *client, team_t oldTeam )
 
 static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 
-	// RWA: g_teamSizeMaximum (QL teamsize); full teams keep you where you are
-	if ( g_teamSizeMaximum.integer > 0 && ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
+	// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize); full teams keep you where you are
+	if ( g_maxTeamPlayers.integer > 0 && ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
 		&& level.clients[clientNum].sess.sessionTeam != newTeam
-		&& TeamCount( clientNum, newTeam ) >= g_teamSizeMaximum.integer ) {
+		&& TeamCount( clientNum, newTeam ) >= g_maxTeamPlayers.integer ) {
 		trap_SendServerCommand( clientNum, va( "cp \"%s team is full.\n\"",
 			newTeam == TEAM_RED ? "Red" : "Blue" ) );
 		return qfalse;
@@ -808,6 +808,15 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 	} else {
 		// force them to spectators if there aren't any spots free
 		team = TEAM_FREE;
+	}
+
+	// RWA: g_maxPlayers (FFA-type only). A full game keeps you where you are.
+	// Tourney keeps its own 2-player cap and spectator queue, below.
+	if ( g_maxPlayers.integer > 0 && team == TEAM_FREE && g_gametype.integer == GT_FFA
+		&& client->sess.sessionTeam != TEAM_FREE
+		&& TeamCount( clientNum, TEAM_FREE ) >= g_maxPlayers.integer ) {
+		trap_SendServerCommand( clientNum, "cp \"The game is full.\n\"" );
+		return qtrue;
 	}
 
 	// override decision if limiting the players

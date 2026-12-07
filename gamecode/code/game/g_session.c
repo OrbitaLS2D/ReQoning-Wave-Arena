@@ -142,9 +142,9 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				}
 			}
 		}
-		// RWA: g_teamSizeMaximum (QL teamsize): a full team sends the newcomer to spectators
-		if ( g_teamSizeMaximum.integer > 0 && ( sess->sessionTeam == TEAM_RED || sess->sessionTeam == TEAM_BLUE )
-			&& TeamCount( client - level.clients, sess->sessionTeam ) >= g_teamSizeMaximum.integer ) {
+		// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize): a full team sends the newcomer to spectators
+		if ( g_maxTeamPlayers.integer > 0 && ( sess->sessionTeam == TEAM_RED || sess->sessionTeam == TEAM_BLUE )
+			&& TeamCount( client - level.clients, sess->sessionTeam ) >= g_maxTeamPlayers.integer ) {
 			sess->sessionTeam = TEAM_SPECTATOR;
 		}
 	} else {
@@ -158,6 +158,11 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 			case GT_SINGLE_PLAYER:
 				if ( g_maxGameClients.integer > 0 && level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
+				} else if ( g_gametype.integer == GT_FFA && g_maxPlayers.integer > 0
+					&& TeamCount( client - level.clients, TEAM_FREE ) >= g_maxPlayers.integer ) {
+					// RWA: g_maxPlayers; the newcomer stays a spectator, people already in are not moved
+					sess->sessionTeam = TEAM_SPECTATOR;
+					trap_SendServerCommand( client - level.clients, "cp \"The game is full.\n\"" );
 				} else {
 					// RWA: g_autoJoin is 0/1 for FFA and tourney only.
 					// Single player always auto-joins a human.
