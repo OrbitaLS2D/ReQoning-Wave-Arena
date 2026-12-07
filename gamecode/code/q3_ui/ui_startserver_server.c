@@ -68,7 +68,6 @@ http://www.planetquake.com/uie
 #define ID_SERVER_MAXPING 325
 #define ID_SERVER_ALLOWMINPING 326
 #define ID_SERVER_ALLOWMAXPING 327
-#define ID_SERVER_CONFIGBUG 328
 
 
 #define SERVER_SAVE0 "menu/art/save_0"
@@ -311,8 +310,9 @@ static controlinit_t InitControls[] = {
 	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
 		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
 
-	{ SRVCTRL_RADIO, ID_SERVER_CONFIGBUG, SCRPOS_RIGHT,
-		"Fix config bug:", &s_scriptdata.server.preventConfigBug, 0, 0, NULL, 0, 0, NULL },
+	// RWA: "Fix config bug" (writeconfig q3config) removed; blank keeps the column spacing
+	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
+		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
 
 	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
 		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
@@ -965,10 +965,6 @@ static void StartServer_ServerPage_ControlListStatusBar(void* ptr)
 
 
 	switch (c->id) {
-	case ID_SERVER_CONFIGBUG:
-		StartServer_ServerPage_SetStatusBar("prevents unexpected change of time and frag limits");
-		return;
-
 	case ID_SERVER_PMOVEMSEC:
 		StartServer_ServerPage_SetStatusBar("pmove step time, minimum 8 (recommended)");
 		return;

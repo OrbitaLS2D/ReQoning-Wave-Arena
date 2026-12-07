@@ -1383,9 +1383,6 @@ static qboolean StartServer_WriteMapParams( void )
 		else
 			AddScript(va("fraglimit %i; ", fraglimit));
 
-		if (s_scriptdata.server.preventConfigBug)
-			AddScript("writeconfig q3config; ");
-
 		// write map name
 		if (random_generate) {
 			info = UI_GetArenaInfoByNumber(s_serverexec.map_rnd_index[index]);

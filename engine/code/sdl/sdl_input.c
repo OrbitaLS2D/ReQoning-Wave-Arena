@@ -1485,8 +1485,8 @@ void IN_Init( void )
 		" -1 - win32 mouse" );
 
 #ifdef USE_JOYSTICK
-	// RWA: on by default and applied live (was 0 + CVAR_LATCH); see IN_Frame
-	in_joystick = Cvar_Get( "in_joystick", "1", CVAR_ARCHIVE );
+	// RWA: off by default (matches default.cfg) and applied live (was CVAR_LATCH); see IN_Frame
+	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE );
 	Cvar_SetDescription( in_joystick, "Controller support on/off. Applies immediately." );
 	in_joystickThreshold = Cvar_Get( "joy_threshold", "0.15", CVAR_ARCHIVE );
 	Cvar_SetDescription( in_joystickThreshold, "Stick deadzone (0..1)." );

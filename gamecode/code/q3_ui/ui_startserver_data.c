@@ -1965,8 +1965,6 @@ static void StartServer_LoadServerScriptData(void)
 
 	trap_Cvar_VariableStringBuffer("uie_password",s_scriptdata.server.password, MAX_PASSWORD_LENGTH);
 
-	s_scriptdata.server.preventConfigBug = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue("uie_preventConfigBug"));
-
 	if (s_scriptdata.multiplayer) {
 		s_scriptdata.server.dedicatedServer = (int)Com_Clamp(0, SRVDED_INTERNET, trap_Cvar_VariableValue( "uie_dedicated" ));
 		s_scriptdata.server.inactivityTime = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( "uie_inactivity" ));
@@ -2049,8 +2047,6 @@ static void StartServer_SaveServerScriptData(void)
 	trap_Cvar_SetValue( "uie_allowvote", s_scriptdata.server.allowvote);
 	trap_Cvar_SetValue( "uie_allowpass", s_scriptdata.server.allowpass);
 	trap_Cvar_Set( "uie_password", s_scriptdata.server.password);
-
-	trap_Cvar_SetValue( "uie_preventConfigBug", s_scriptdata.server.preventConfigBug);
 
 	if (s_scriptdata.multiplayer) {
 		trap_Cvar_SetValue( "uie_dedicated", s_scriptdata.server.dedicatedServer);

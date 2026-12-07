@@ -537,8 +537,6 @@ typedef struct serverparameters_s {
 
 	int pure;
 
-	int preventConfigBug;
-
 	int dedicatedServer;
 	int inactivityTime;
 } serverparameters_t;

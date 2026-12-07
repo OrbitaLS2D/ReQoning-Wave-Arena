@@ -191,7 +191,6 @@ vmCvar_t	uie_minPing;
 vmCvar_t	uie_maxPing;
 vmCvar_t	uie_allowMinPing;
 vmCvar_t	uie_allowMaxPing;
-vmCvar_t	uie_preventConfigBug;
 vmCvar_t	uie_map_multisel;
 vmCvar_t	uie_map_list;
 vmCvar_t	uie_bot_multisel;
@@ -507,7 +506,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_maxPing, "uie_maxPing", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_allowMinPing, "uie_allowMinPing", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_allowMaxPing, "uie_allowMaxPing", "0", CVAR_ARCHIVE|CVAR_ROM },
-	{ &uie_preventConfigBug, "uie_preventConfigBug", "1", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_map_multisel, "uie_map_multisel", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_map_list, "uie_map_list", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_bot_multisel, "uie_bot_multisel", "0", CVAR_ARCHIVE|CVAR_ROM },

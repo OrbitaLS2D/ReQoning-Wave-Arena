@@ -65,7 +65,8 @@ void UI_SPArena_Start( const char *arenaInfo ) {
 	txt = Info_ValueForKey( arenaInfo, "fraglimit" );
 	fraglimit = atoi(txt);
 
-	trap_Cmd_ExecuteText( EXEC_APPEND, va( "timelimit %i\nfraglimit %i\nwriteconfig q3config\n", timelimit, fraglimit ) );
+	// RWA: no writeconfig q3config (the client saves rwaconfig.cfg itself)
+	trap_Cmd_ExecuteText( EXEC_APPEND, va( "timelimit %i\nfraglimit %i\n", timelimit, fraglimit ) );
 
 	map = Info_ValueForKey( arenaInfo, "map" );
 	trap_Cmd_ExecuteText( EXEC_APPEND, va( "spmap %s\n", map ) );
