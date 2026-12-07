@@ -69,5 +69,6 @@ void UI_SPArena_Start( const char *arenaInfo ) {
 	trap_Cmd_ExecuteText( EXEC_APPEND, va( "timelimit %i\nfraglimit %i\n", timelimit, fraglimit ) );
 
 	map = Info_ValueForKey( arenaInfo, "map" );
+	trap_Cvar_Set( "ui_singlePlayerActive", "1" );	// RWA: q3_ui never set it; game clears it at the SP intermission
 	trap_Cmd_ExecuteText( EXEC_APPEND, va( "spmap %s\n", map ) );
 }

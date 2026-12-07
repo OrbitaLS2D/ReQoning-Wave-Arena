@@ -2450,7 +2450,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	//   fallingDamage, selfDamage, teamDamage,
 	//   startHealth, startArmor, startWeapons, startAmmo,
 	//   noPickups, instagib, footsteps, spawnWeapon,
-	//   railJump, grapple
+	//   railJump, grapple,
+	//   readyUp, startCountdown, startTimeout
+	// RWA: every mode uses the QL ready-up warmup (readyUp 1); startCountdown
+	// and startTimeout only apply when readyUp is 0 (single player).
 	// RWA: railJump is on for the instagib modes only (was the global g_railJump
 	// cvar, default 0). grapple is off everywhere for now (was g_grapple 0);
 	// ift gets its fast hook in a later step.
@@ -2468,7 +2471,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: 2v2: CPMA-style 2v2 = TDM with 2 players per team; the team size
 	// limit comes later. Values are placeholders until the step 6 research;
 	// team damage full follows CPMA's base settings.
@@ -2477,7 +2481,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_FULL,	// RWA: TODO verify (CPMA 2v2)
 		0, 0, RWA_WEAPONS_STOCK, RWA_AMMO_MG50,	// RWA: CPMA spawns with 50 MG bullets, TODO verify
 		0, 0, 1, 0,	// RWA: TODO verify (CPMA allows /kill)
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 
 	// RWA: Clan Arena. All three need the round system and their own
 	// gametype (later step); GT_TEAM is a placeholder until then.
@@ -2490,7 +2495,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, RWA_DMG_NONE, RWA_DMG_NONE,
 		200, 100, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
 		1, 0, 1, WP_SHOTGUN,	// RWA: hold SG at spawn (user recollection of QL CA)
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: ra3: values from CPMA's documented RA3 imitation mode (armor 100,
 	// no BFG, falling damage on, self damage armor only, no team damage, RA3
 	// ammo); health 100 is CPMA's base. TODO verify against RA3 itself.
@@ -2499,7 +2505,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_ARMOR, RWA_DMG_NONE,	// RWA: TODO verify
 		100, 100, RWA_WEAPONS_RA3, "200,100,20,50,150,50,100,0,20,10,100",	// RWA: TODO verify
 		1, 0, 1, 0,	// RWA: TODO verify
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: rwa: our own arena mode (TODO mode). 200/200 is the user spec;
 	// the rest copies CA until it is designed.
 	{ "rwa", "ReQoning Arena", "Clan Arena", GT_TEAM, qfalse,
@@ -2507,7 +2514,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, RWA_DMG_NONE, RWA_DMG_NONE,	// RWA: TODO verify
 		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",	// RWA: TODO verify
 		1, 0, 1, WP_SHOTGUN,	// RWA: TODO verify; hold SG at spawn, as CA
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 
 	// RWA: CTF
 	// RWA: ctf: QL stock ctf: 15 min, cap 8, no team damage.
@@ -2516,7 +2524,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: 1fctf: QL stock oneflag (user pick): 15 min, cap 8, no team damage.
 	// RWA: this row is NOT under #ifdef MISSIONPACK: the q3_ui QVM is built
 	// without it, and a row that exists in game and cgame only gives q3_ui a
@@ -2528,7 +2537,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: ictf: QL stock ictf rules on the instagib rule: rail +
 	// gauntlet, no pickups, dmflags 28 (no fall, no self damage), 15 min,
 	// capturelimit 5 (QL stock ictf factory).
@@ -2537,14 +2547,16 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, RWA_DMG_NONE, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_INSTA, NULL,
 		1, 1, 1, 0,
-		1, 0 },	// RWA: railJump, grapple
+		1, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: xpctf: Excessive Plus CTF. TODO verify all (E+ CTF not researched yet).
 	{ "xpctf", "Excessive Plus CTF", "CTF", GT_CTF, qfalse,
 		15, 0, 8,	// RWA: TODO verify
 		1, RWA_DMG_FULL, RWA_DMG_NONE,	// RWA: TODO verify
 		0, 0, RWA_WEAPONS_STOCK, NULL,	// RWA: TODO verify
 		0, 0, 1, 0,	// RWA: TODO verify
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 
 	// RWA: FFA
 	// RWA: ffa: QL stock ffa: 15 min, frag 50.
@@ -2553,7 +2565,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: iffa: QL stock iffa rules on the instagib rule: rail +
 	// gauntlet, no pickups, dmflags 28, 15 min, frag 50.
 	// RWA: later step: no /kill.
@@ -2562,7 +2575,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, RWA_DMG_NONE, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_INSTA, NULL,
 		1, 1, 1, 0,
-		1, 0 },	// RWA: railJump, grapple
+		1, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 
 	// RWA: TDM
 	// RWA: tdm: QL stock tdm factory: 15 min, frag 150, no team damage,
@@ -2574,7 +2588,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 
 	// RWA: Freeze. All three need the freeze system and their own gametype
 	// (later step); GT_TEAM is a placeholder until then.
@@ -2586,7 +2601,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, RWA_DMG_FULL, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: fa: Freeze Arena (user spec): CA weapons and ammo, 200/200, no
 	// pickups, no fall/self/team damage.
 	// RWA: later step: CA rounds + freeze, thaw 2 s, round limits (TODO verify then).
@@ -2595,7 +2611,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, RWA_DMG_NONE, RWA_DMG_NONE,
 		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
 		1, 0, 1, WP_SHOTGUN,	// RWA: TODO verify; hold SG at spawn, as CA
-		0, 0 },	// RWA: railJump, grapple
+		0, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 	// RWA: ift: QL stock ift with the instagib rule: rail + gauntlet, no pickups,
 	// dmflags 28, 15 min, frag 0.
 	// RWA: later step: freeze, thaw 1 s, fast hook with a thin LG-style beam.
@@ -2604,7 +2621,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, RWA_DMG_NONE, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_INSTA, NULL,
 		1, 1, 1, 0,
-		1, 0 },	// RWA: railJump, grapple
+		1, 0,	// RWA: railJump, grapple
+		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
 };
 
 const int bg_numModes = ARRAY_LEN( bg_modeTable );	// RWA
@@ -2664,8 +2682,9 @@ const bg_mode_t *BG_DefaultModeForGametype( int gametype ) {
 =================
 bg_modeStock
 
-RWA: rules for a gametype that has no mode (single player, Overload,
-Harvester): stock Q3 rules, gauntlet + MG, no limits touched.
+RWA: rules for a gametype that has no mode (Overload, Harvester): stock
+Q3 rules, gauntlet + MG, no limits touched. Single player has its own
+bg_modeSinglePlayer below.
 =================
 */
 const bg_mode_t bg_modeStock = {	// RWA
@@ -2674,7 +2693,28 @@ const bg_mode_t bg_modeStock = {	// RWA
 	1, RWA_DMG_FULL, RWA_DMG_NONE,
 	0, 0, RWA_WEAPONS_STOCK, NULL,
 	0, 0, 1, 0,
-	0, 0	// RWA: no rail jump, no grapple (same as the old cvar defaults)
+	0, 0,	// RWA: no rail jump, no grapple (same as the old cvar defaults)
+	1, 0, 0	// RWA: ready-up on (Overload, Harvester)
+};
+
+
+/*
+=================
+bg_modeSinglePlayer
+
+RWA: single player rules: stock Q3 rules like bg_modeStock, but no ready-up.
+The match starts on a fixed startCountdown once every arena bot has joined;
+startTimeout starts it anyway if a bot never arrives. Not a votable mode.
+=================
+*/
+const bg_mode_t bg_modeSinglePlayer = {	// RWA
+	"", "", "", GT_SINGLE_PLAYER, qfalse,
+	0, 0, 0,
+	1, RWA_DMG_FULL, RWA_DMG_NONE,
+	0, 0, RWA_WEAPONS_STOCK, NULL,
+	0, 0, 1, 0,
+	0, 0,
+	0, 5, 15	// RWA: no ready-up; 5 s countdown after the last bot joins; 15 s safety net
 };
 
 
@@ -2690,6 +2730,10 @@ Game passes its running mode, cgame passes g_mode from serverinfo.
 const bg_mode_t *BG_RulesForMode( const char *name, int gametype ) {
 	const bg_mode_t *m;
 
+	// RWA: single player always uses its own rules (no ready-up)
+	if ( gametype == GT_SINGLE_PLAYER ) {
+		return &bg_modeSinglePlayer;
+	}
 	m = BG_ModeForName( name );
 	if ( !m || m->gametype != gametype ) {
 		m = BG_DefaultModeForGametype( gametype );

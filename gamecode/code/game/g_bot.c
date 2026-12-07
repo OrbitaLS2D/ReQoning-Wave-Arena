@@ -24,6 +24,7 @@ typedef struct {
 } botSpawnQueue_t;
 
 static botSpawnQueue_t	botSpawnQueue[BOT_SPAWN_QUEUE_DEPTH];
+static int				botsExpected;	// RWA: arena bots G_SpawnBots asked for on this map
 
 vmCvar_t bot_minplayers;
 
@@ -576,6 +577,33 @@ void G_CheckBotSpawn( void ) {
 
 /*
 ===============
+G_BotsAllJoined
+
+RWA: qtrue once no bot is waiting in the spawn queue and at least the
+number of arena bots G_SpawnBots requested are in the game (single player
+start countdown).
+===============
+*/
+qboolean G_BotsAllJoined( void ) {	// RWA
+	int		n, joined;
+
+	for ( n = 0; n < BOT_SPAWN_QUEUE_DEPTH; n++ ) {
+		if ( botSpawnQueue[n].spawnTime ) {
+			return qfalse;
+		}
+	}
+	joined = 0;
+	for ( n = 0; n < level.maxclients; n++ ) {
+		if ( level.clients[n].pers.connected == CON_CONNECTED && ( g_entities[n].r.svFlags & SVF_BOT ) ) {
+			joined++;
+		}
+	}
+	return ( joined >= botsExpected ) ? qtrue : qfalse;
+}
+
+
+/*
+===============
 AddBotToSpawnQueue
 ===============
 */
@@ -927,6 +955,7 @@ static void G_SpawnBots( const char *botList, int baseDelay ) {
 		// we must add the bot this way, calling G_AddBot directly at this stage
 		// does "Bad Things"
 		trap_SendConsoleCommand( EXEC_INSERT, va("addbot %s %f free %i\n", bot, skill, delay) );
+		botsExpected++;	// RWA: G_BotsAllJoined waits for this many
 
 		delay += BOT_BEGIN_DELAY_INCREMENT;
 	}
@@ -1052,6 +1081,7 @@ void G_InitBots( qboolean restart ) {
 
 	G_LoadBots();
 	G_LoadArenas();
+	botsExpected = 0;	// RWA: a restart keeps the bots already in the game
 
 	trap_Cvar_Register( &bot_minplayers, "bot_minplayers", "0", CVAR_SERVERINFO );
 

@@ -805,6 +805,7 @@ const char *G_GetArenaInfoByNumber( int n );	// RWA
 char *G_GetBotInfoByNumber( int num );
 char *G_GetBotInfoByName( const char *name );
 void G_CheckBotSpawn( void );
+qboolean G_BotsAllJoined( void );	// RWA: single player start countdown
 qboolean RWA_TeamHasBot( team_t team );	// RWA: g_bot.c, a bot is on this team (or in the FFA game)
 void RWA_MakeRoomForHuman( int clientNum, team_t team );	// RWA: g_bot.c, over g_maxTeamPlayers / g_maxPlayers: kick a bot
 void G_RemoveQueuedBotBegin( int clientNum );

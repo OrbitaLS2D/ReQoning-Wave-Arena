@@ -187,7 +187,7 @@ static int SV_GametypeForName( const char *s ) { /* RWA-GT */
 		}
 		if ( digits ) {
 			n = atoi( buf );
-			if ( n < 0 || n > 7 || n == 2 ) {
+			if ( n < 0 || n > 7 ) {	// RWA: 2 (single player) is accepted; the game turns it into FFA on a dedicated server
 				return -1;
 			}
 			return n;

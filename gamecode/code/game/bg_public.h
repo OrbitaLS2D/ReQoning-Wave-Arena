@@ -142,6 +142,9 @@ typedef struct {
 	int			spawnWeapon;	// RWA: weapon in hand at spawn; 0 = highest held
 	int			railJump;		// RWA: rule: rail hit does radius damage so you can rail-jump (was g_railJump)
 	int			grapple;		// RWA: rule: off-hand grapple enabled (was g_grapple)
+	int			readyUp;		// RWA: rule: QL ready-up warmup (g_warmup countdown once enough humans are /ready)
+	int			startCountdown;	// RWA: rule: readyUp 0 only: fixed countdown (s) once every bot has joined (not g_warmup)
+	int			startTimeout;	// RWA: rule: readyUp 0 only: start the countdown anyway after this many seconds
 } bg_mode_t;
 
 // RWA: damage rule values (CPMA selfdamage/teamdamage scale)
@@ -169,6 +172,7 @@ extern const bg_mode_t	bg_modeTable[];	// RWA
 extern const int		bg_numModes;	// RWA
 #define RWA_MODE_TABLE_ROWS	15	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
 extern const bg_mode_t	bg_modeStock;	// RWA: rules for gametypes without a mode
+extern const bg_mode_t	bg_modeSinglePlayer;	// RWA: rules for single player (no ready-up)
 
 const bg_mode_t	*BG_ModeForName( const char *name );			// RWA
 const bg_mode_t	*BG_DefaultModeForGametype( int gametype );	// RWA

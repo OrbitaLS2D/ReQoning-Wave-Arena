@@ -280,7 +280,7 @@ int G_GametypeForName( const char *s ) { /* RWA-GT: acronym -> GT_ number */
 	}
 	if ( n ) {
 		n = atoi( buf );
-		if ( n == GT_SINGLE_PLAYER || n < 0 || n >= GT_MAX_GAME_TYPE ) {
+		if ( n < 0 || n >= GT_MAX_GAME_TYPE ) {	// RWA: 2 (single player) is accepted too
 			return -1;
 		}
 		return n;
@@ -310,6 +310,11 @@ void G_NormalizeGametype( void ) { /* RWA-GT */
 	gt = G_GametypeForName( g_gametype.string );
 	if ( gt < 0 ) {
 		G_Printf( "unknown g_gametype \"%s\", defaulting to FFA\n", g_gametype.string );
+		gt = GT_FFA;
+	}
+	// RWA: single player needs the local client and its UI; a dedicated server runs FFA instead
+	if ( gt == GT_SINGLE_PLAYER && g_dedicated.integer ) {
+		G_Printf( "single player is not available on a dedicated server, using FFA\n" );
 		gt = GT_FFA;
 	}
 	Com_sprintf( num, sizeof( num ), "%d", gt );
@@ -1527,18 +1532,12 @@ void BeginIntermission( void ) {
 		MoveClientToIntermission( client );
 	}
 
-#ifdef MISSIONPACK
-	if (g_singlePlayer.integer) {
-		trap_Cvar_Set("ui_singlePlayerActive", "0");
-		UpdateTournamentInfo();
-	}
-#else
-	// if single player game
+	// RWA: single player (both builds): q3_ui postgame + podium; was #else only
 	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
+		trap_Cvar_Set( "ui_singlePlayerActive", "0" );
 		UpdateTournamentInfo();
 		SpawnModelsOnVictoryPads();
 	}
-#endif
 
 	// send the current scoring to all clients
 	SendScoreboardMessageToAllClients();
@@ -1664,9 +1663,6 @@ Append information about this game to the log file
 void LogExit( const char *string ) {
 	int				i, numSorted;
 	gclient_t		*cl;
-#ifdef MISSIONPACK
-	qboolean won = qtrue;
-#endif
 	G_LogPrintf( "Exit: %s\n", string );
 
 	level.intermissionQueued = level.time;
@@ -1701,24 +1697,9 @@ void LogExit( const char *string ) {
 		ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
 
 		G_LogPrintf( "score: %i  ping: %i  client: %i %s\n", cl->ps.persistant[PERS_SCORE], ping, level.sortedClients[i],	cl->pers.netname );
-#ifdef MISSIONPACK
-		if (g_singlePlayer.integer && g_gametype.integer == GT_TOURNAMENT) {
-			if (g_entities[cl - level.clients].r.svFlags & SVF_BOT && cl->ps.persistant[PERS_RANK] == 0) {
-				won = qfalse;
-			}
-		}
-#endif
 
 	}
 
-#ifdef MISSIONPACK
-	if (g_singlePlayer.integer) {
-		if (g_gametype.integer >= GT_CTF) {
-			won = level.teamScores[TEAM_RED] > level.teamScores[TEAM_BLUE];
-		}
-		trap_SendConsoleCommand( EXEC_APPEND, (won) ? "spWin\n" : "spLose\n" );
-	}
-#endif
 
 
 }
@@ -1873,18 +1854,12 @@ static void CheckExitRules( void ) {
 	}
 
 	if ( level.intermissionQueued ) {
-#ifdef MISSIONPACK
-		int time = (g_singlePlayer.integer) ? SP_INTERMISSION_DELAY_TIME : INTERMISSION_DELAY_TIME;
+		// RWA: SP delay in both builds, keyed on the gametype (was g_singlePlayer, MISSIONPACK only)
+		int time = ( g_gametype.integer == GT_SINGLE_PLAYER ) ? SP_INTERMISSION_DELAY_TIME : INTERMISSION_DELAY_TIME;
 		if ( level.time - level.intermissionQueued >= time ) {
 			level.intermissionQueued = 0;
 			BeginIntermission();
 		}
-#else
-		if ( level.time - level.intermissionQueued >= INTERMISSION_DELAY_TIME ) {
-			level.intermissionQueued = 0;
-			BeginIntermission();
-		}
-#endif
 		return;
 	}
 
@@ -2104,11 +2079,12 @@ RWA_ReadyPhase
 RWA: Quake Live style ready-up. While a warmup is running
 (level.warmupTime != 0) players type /ready (or /readyup) and the countdown
 only starts once sv_warmupReadyPercentage of the playing humans are ready.
-Ready-up is always on, including single player.
+Ready-up is a mode rule (readyUp): every mode uses it; single player does not.
 =============
 */
 qboolean RWA_ReadyPhase( void ) {	// RWA
-	return ( level.warmupTime != 0 && !level.intermissiontime ) ? qtrue : qfalse;	// RWA: ready-up is always on, including single player
+	// RWA: mode rule; single player has no ready-up (bg_modeSinglePlayer)
+	return ( G_Mode()->readyUp && level.warmupTime != 0 && !level.intermissiontime ) ? qtrue : qfalse;
 }
 
 
@@ -2192,7 +2168,8 @@ back to warmup, where bots fill spots per bot_minplayers and wait for a
 human to /ready. Only humans who are playing count; a human who is just
 spectating does not keep the match going. If other humans are still playing
 nothing happens (bot_minplayers backfills as stock). Also applies in single
-player (the human leaving mid-match restarts the same map).
+player (the human leaving mid-match restarts the same map with spmap, so it
+stays single player).
 =============
 */
 static void RWA_CheckForfeit( void ) {	// RWA
@@ -2218,7 +2195,8 @@ static void RWA_CheckForfeit( void ) {	// RWA
 	G_BroadcastServerCommand( -1, "print \"All human players left. The match is forfeit; restarting the map.\n\"" );
 	// RWA: same choice G_LoadMapEx makes for the current map
 	if ( level.time > 12*60*60*1000 || level.denyMapRestart ) {
-		BG_sprintf( cmd, "map \"%s\"\n", g_mapname.string );
+		// RWA: "map" turns single player into FFA (SV_Map_f); spmap keeps it
+		BG_sprintf( cmd, "%s \"%s\"\n", g_gametype.integer == GT_SINGLE_PLAYER ? "spmap" : "map", g_mapname.string );
 	} else {
 		Q_strcpy( cmd, "map_restart 0\n" );
 	}
@@ -2292,7 +2270,26 @@ static void CheckTournament( void ) {
 			G_WarmupEnd();
 			return;
 		}
-	} else if ( level.warmupTime != 0 ) {	// RWA: including single player (same ready-up as FFA)
+	} else if ( level.warmupTime != 0 && !G_Mode()->readyUp ) {
+		// RWA: no ready-up (single player): a fixed startCountdown once every
+		// arena bot has joined, or after startTimeout if one never does.
+		// Separate from g_warmup; g_minPlayers does not gate it.
+		const bg_mode_t *m = G_Mode();
+
+		if ( level.warmupTime < 0 ) {
+			if ( !G_BotsAllJoined() && level.time - level.startTime < m->startTimeout * 1000 ) {
+				return;
+			}
+			level.warmupTime = level.time + m->startCountdown * 1000;
+			trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupTime ) );
+			return;
+		}
+
+		if ( level.time > level.warmupTime ) {
+			G_WarmupEnd();
+			return;
+		}
+	} else if ( level.warmupTime != 0 ) {	// RWA: QL ready-up (every mode with readyUp)
 
 		int		counts[TEAM_NUM_TEAMS];
 		qboolean	notEnough = qfalse;

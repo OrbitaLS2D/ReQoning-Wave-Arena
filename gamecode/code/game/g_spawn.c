@@ -593,9 +593,10 @@ void SP_worldspawn( void ) {
 	g_entities[ENTITYNUM_NONE].r.ownerNum = ENTITYNUM_NONE;
 	g_entities[ENTITYNUM_NONE].classname = "nothing";
 
-	// RWA: ready-up is always on (including single player); wait in warmup for /ready
+	// RWA: start in warmup: ready-up modes wait for /ready, single player for its
+	// arena bots (fixed start countdown, see CheckTournament)
 	level.warmupTime = -1;
-	if ( g_warmup.integer > 0 ) {
+	if ( g_warmup.integer > 0 || g_gametype.integer == GT_SINGLE_PLAYER ) {	// RWA: SP countdown ignores g_warmup
 		trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupTime ) );
 	} else {
 		trap_SetConfigstring( CS_WARMUP, "" );

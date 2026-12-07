@@ -913,8 +913,8 @@ void ClientThink_real( gentity_t *ent ) {
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
 
-#ifdef MISSIONPACK
-		if (level.intermissionQueued != 0 && g_singlePlayer.integer) {
+		// RWA: both builds, keyed on the gametype (was g_singlePlayer, MISSIONPACK only)
+		if ( level.intermissionQueued != 0 && g_gametype.integer == GT_SINGLE_PLAYER ) {
 			if ( level.time - level.intermissionQueued >= 1000  ) {
 				pm.cmd.buttons = 0;
 				pm.cmd.forwardmove = 0;
@@ -927,9 +927,6 @@ void ClientThink_real( gentity_t *ent ) {
 			}
 		}
 		Pmove (&pm);
-#else
-		Pmove (&pm);
-#endif
 
 	// save results of pmove
 	if ( ent->client->ps.eventSequence != oldEventSequence ) {

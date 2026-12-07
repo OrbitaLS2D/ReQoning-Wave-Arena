@@ -2360,6 +2360,10 @@ static void Cmd_Ready_f( gentity_t *ent, qboolean toggle ) {	// RWA
 	gclient_t	*client = ent->client;
 	qboolean	ready;
 
+	if ( !G_Mode()->readyUp ) {	// RWA: mode rule (single player has no ready-up)
+		trap_SendServerCommand( ent - g_entities, "print \"This game does not use ready-up.\n\"" );
+		return;
+	}
 	if ( !RWA_ReadyPhase() ) {
 		trap_SendServerCommand( ent - g_entities, "print \"Ready-up is only used during warmup.\n\"" );
 		return;
