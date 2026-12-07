@@ -23,6 +23,14 @@ Open items. Short on purpose.
 
 17. Done: `cg_trueShotgun` (client, `CVAR_ARCHIVE`, default 0, purely visual), modelled on Quake Live, with a Game Options on/off button ("True Shotgun"). The server now uses one fixed pellet pattern for hit detection, the same every shot: 20 pellets of 5 damage (100 total, QL numbers), spread 800 (stock was 11 random pellets of 10 in a 700 square). The pattern is 1 center pellet plus rings of 4, 6 and 9 at 0.33, 0.66 and 1.0 of the spread, starting at 5, 10 and 0 degrees so the rings do not line up; there is no per-shot rotation. At 300 units the outer ring is about 29 units from the center. The numbers live in `g_tuning.h` and `BG_ShotgunPelletOffset` (`bg_misc.c`), used by both game and cgame. `cg_trueShotgun 1` draws the impacts exactly on that pattern; `0` draws 20 marks at random spots spread evenly over the same round area, so each shot looks different while the hits stay the same. Sources: the [euere.eu/ql description as quoted by TARP](https://tonikwithak.github.io/tarp-wiki/games/quake-live/console) and SyncError (QL developer) on [ESR, 11 Feb 2016](https://www.esreality.com/post/2799387/sg-question/). QL's value 2 (slightly wiggled) was not added.
 18. Single player starts as FFA. `spmap` (and the Single Player menu) set `g_gametype 2`, but `G_GametypeForName` rejects the number 2, so `G_NormalizeGametype` turns it into FFA ("unknown g_gametype \"2\", defaulting to FFA") and the arena bots, fraglimit and ladder never apply. Setting `g_gametype sp` by name does start single player, but the next `map_restart` (including the forfeit restart) turns it into FFA again. Found while testing 1.0.1 beta; not changed yet.
+19. Build some maps.
+20. Copy some OpenArena assets, not all: models and their sounds, and the textures and other assets that OA-built maps need, so maps built for OA stay compatible. Check each asset's license before copying, and credit it. Never copy id assets.
+21. Create replacement textures, sounds, and similar assets for Quake 3 / Team Arena map compatibility. That compatibility is the only reason to use Q3/TA assets. Never copy id assets.
+22. Use Ratmod assets such as medals, plus some of Ratmod's Unlagged updates ([ratoa_gamecode](https://github.com/rdntcntrl/ratoa_gamecode)). Check each asset's license before copying, and credit it. Never copy id assets.
+23. Multitourney.
+24. Announcer.
+25. Team markers and teammate health/armor shown through walls, like Quake Live.
+26. Crosshair health: color the crosshair by the player's health, like CPMA/OSP. OSP2 and OSP2-BE are id Limited Use; use them as a behavior reference only, not a source to copy.
 
 ## Ideas (not planned yet)
 
