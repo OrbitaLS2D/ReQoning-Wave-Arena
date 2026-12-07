@@ -26,11 +26,18 @@ vm/cgame.qvm: $(cg_asm)
 vm/ui.qvm: $(ui_asm)
 	$(Q3ASM) -o $@ $(ui_asm)
 
-vm/game/%.asm: $(QADIR)/%.c; $(qa_cc)
-vm/cgame/%.asm: $(QADIR)/%.c; $(cg_cc)
-vm/cgame/%.asm: $(CGDIR)/%.c; $(cg_cc)
-vm/ui/%.asm: $(QADIR)/%.c; $(ui_cc)
-vm/ui/%.asm: $(UIDIR)/%.c; $(ui_cc)
+# RWA: every .asm also depends on all headers and on this build's own makefiles.
+# Without this, an incremental build after a pull recompiled only the .c files
+# that changed and kept .asm compiled against old struct layouts/enums, which
+# produced a cgame QVM that died with "vmMain: unknown command" on map load.
+# $< stays the .c file because it is listed first.
+hdrs = $(wildcard $(QADIR)/*.h $(CGDIR)/*.h $(UIDIR)/*.h) $(MAKEFILE_LIST)
+
+vm/game/%.asm: $(QADIR)/%.c $(hdrs); $(qa_cc)
+vm/cgame/%.asm: $(QADIR)/%.c $(hdrs); $(cg_cc)
+vm/cgame/%.asm: $(CGDIR)/%.c $(hdrs); $(cg_cc)
+vm/ui/%.asm: $(QADIR)/%.c $(hdrs); $(ui_cc)
+vm/ui/%.asm: $(UIDIR)/%.c $(hdrs); $(ui_cc)
 
 clean:
 	$(RM) -rf *.pk3 vm/ ../cgame/*.asm ../game/*.asm ../ui/*.asm
