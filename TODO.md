@@ -2,37 +2,56 @@
 
 Open items. Short on purpose.
 
-1. **Global MOTD on the connecting bar.** The bar reads `motd` from `updateInfoString` (`cl_motdString`), but `CL_RequestMotd` is compiled out (`#if 0`), so the bar is empty. Come back to this.
-2. In-game test of 1.0.1 beta (needs id `pak0`–`pak8`; not run yet as a full game). Dedicated-server function checks were run for 1.0.0 beta 1; that is not a full in-game test. The 64-bit Windows exe was cross-compiled but not run as a game.
-3. Controller analog look is untested on real hardware.
-4. Vulkan start-failure fallback to OpenGL is untested in a real game.
-5. Merge in cnq3 help system into the engine and cgame/game code. Also, the help panel under the console.
-6. Weapon-switch popup (weapon select bar): show each weapon's ammo count in small 9-point text at the bottom right of each weapon icon. Waiting on an example from the user.
-7. Better team overlay (teammate health, armor, weapon, location): find the improved one the user remembers from Code3Arena or a similar Q3 modding tutorial site, then base ours on it if the license allows. Health and armor stay off the scoreboard.
-8. Better bots: bots that can strafe jump (and generally move like skilled players). Check GPL/MIT bot work in other mods/engines for something reusable first.
-9. Hold-to-jump: holding +moveup (jump) keeps bunny hopping automatically, like Quake Live (auto-hop), instead of needing to re-press jump on each landing.
-10. Team locking: let teams be locked once a match starts (like CPMA/OSP `lock`/`unlock`), so players can't switch mid-match. Check how CPMA/OSP handle captains and who may lock first.
-11. Skill-based team balance: later, balance or auto-join teams using player skill rather than only player counts.
-12. End-of-match stats panel like CPMA: after the match, a per-player stats panel (score, kills, deaths, caps, assists, defends, returns, flag time; per weapon accuracy, hits/shots, kills, deaths; damage given/received; health and armor picked up) slides in from the right over the scoreboard, stays about 30 seconds, then slides back out to show the full scoreboard. The game already tracks per-weapon shots/hits/kills (`rwwstats`, duel weapon grid); extend that for all modes. Reference screenshots are kept outside the repo (user's CPMA 1.53 shots).
-13. Start Server menu items for the ready-up and min/max player settings (see the menu note below).
-14. Menu design (later work; do not build these menus now): on/off settings use on/off buttons like QL, Quake III, and CPMA; string or numeric/slider settings keep their string field or slider.
-15. Ambient map sounds: add a client on/off cvar `s_ambient` (default 1, `CVAR_ARCHIVE`, not a cheat, not latched). Model it on CPMA/OSP, not Quake Live. When it is 0, mute `ET_SPEAKER` looping ambients (gongs, wind, and random map noises such as void/water and Threewave gongs on q3wcp2) and auto-triggered speaker one-shots (`CG_Speaker`). Jump pad sounds stay audible. Do not mute item hover, weapon ready/hum, missile loops, flight, music, announcer, jump pads, or use-triggered `EV_GENERAL_SOUND`/`EV_GLOBAL_SOUND`. Client-only; the server does not need to control it. The change should take effect immediately (loop sounds are re-added each frame); do not copy OSP's automatic `vid_restart` or QL's `snd_restart`/latch. Implement in cgame `cg_ents.c` (`CG_EntityEffects` and `CG_Speaker`), not the engine, so speaker entities can be distinguished from other loop sounds. Quake3e and RWA have no such cvar now. Reuse the GPLv2 filter from Aftershock (`code/cgame/cg_ents.c`, `cg_ambient` tested only against `ET_SPEAKER`) and X-Mod (`navgg/Quake-3-1.16n-extensions`, `s_ambient` name, same `ET_SPEAKER` test), and also skip `CG_Speaker` as OmegA-mod and ioquakezero do. Credit those projects. OSP2 has the same complete filter under `s_ambient`, but it is a reconstruction from OSP file analysis, so treat it as a behavior reference, not a source to copy. Also a Setup menu on/off button (see item 14). Sources: the [CPMA client settings guide](https://playmorepromode.com/guides/cpma-client-settings), the official OSP 1.03 [ClientReadme](https://games.square-r00t.net/downloads/quake/quakeIII/osp/Docs/osp-q3-ClientReadme.txt) and [history](https://games.square-r00t.net/downloads/quake/quakeIII/osp/Docs/osp-q3-History.txt) (0.99w, 21 Oct 2001: "CPMA's ambient stuff: s_ambient enable/disable of speaker entities"). QL is only a contrast: its [console guide](https://quakefour.net/ql/console_guide.htm) and the ESR client-options list mention flares/jumppads and require `s_restart` or a map load.
+2. In-game test of 1.0.1 beta: needs id `pak0`–`pak8`; not run as a full game yet. Windows 64-bit exe cross-compiled but not run.
+3. Controller analog look: untested on real hardware.
+4. Vulkan start-failure fallback to OpenGL: untested in a real game.
+5. cnq3 help system: merge into engine and cgame/game code, plus the help panel under the console. Add RWA's own client-side cvar and command help.
+6. Weapon select bar: `cg_weaponBarPosition` (archived), 0 = off, 1 = bottom center, horizontal (default), 2 = left side, vertical. Shows only on weapon switch, then fades; ammo count on each icon. Menu: Off/Bottom/Left choice.
+7. Better team overlay (TDM, CTF, 1FCTF, ICTF only): teammates only, up to 9; row = status icon, short name, health/armor, weapon icon, location.
+   Flag carrier row highlighted, dead dimmed; team-color see-through bar. Health/armor like `Orb 200/200` (blue over 100, else white/yellow/red), hidden in instagib; stay off the scoreboard.
+   `cg_drawTeamOverlay`: 0 off, 1 top right, 2 bottom right, 3 bottom left, 4 top left; same five menu choices.
+8. Better bots: strafe jumping and skilled movement. Check reusable GPL/MIT bot work first.
+9. Hold-to-jump: holding +moveup keeps bunny hopping (QL auto-hop).
+10. Team locking: lock teams once a match starts (CPMA/OSP `lock`/`unlock`).
+    Open: CPMA/OSP captains and who may lock.
+11. Skill-based team balance: later, balance or auto-join teams by skill, not only counts.
+12. End-of-match stats panel (CPMA style): slides in at bottom left in 0.15 s; hides on Tab or when the auto-hide timer runs out (default 15 s). `+wstats` mid-match shows live stats. Every mode.
+    Open: duel layout, one wide two-player panel or each player's own panel.
+13. Start Server menu items for the ready-up and min/max player settings.
+14. Menu design (later): on/off settings use on/off buttons; string or number settings keep a field or slider.
+15. Ambient map sounds: client `s_ambient` (default 1, archived). 0 mutes speaker loop ambients and auto-triggered speaker one-shots; jump pads stay. Takes effect immediately.
+    cgame only (`cg_ents.c`). Reuse Aftershock, X-Mod, OmegA-mod, ioquakezero filters with credit; OSP2 behavior reference only. Setup menu on/off button.
 16. Build some maps.
-17. Copy some OpenArena assets, not all: models and their sounds, and the textures and other assets that OA-built maps need, so maps built for OA stay compatible
-Models: Beret Liz Grisim Major Assassin Smarine Penguin Sergei Skelebot Neko, Check each asset's license before copying, and credit it. Never copy id assets.
-19. Create replacement textures, sounds, and similar assets for Quake 3 / Team Arena map compatibility. That compatibility is the only reason to use Q3/TA assets. Never copy id assets.
-20. Use Ratmod assets such as medals, plus some of Ratmod's Unlagged updates ([ratoa_gamecode](https://github.com/rdntcntrl/ratoa_gamecode)). Check each asset's license before copying, and credit it. Never copy id assets.
+17. Copy some OpenArena assets: models and their sounds, plus textures and assets OA-built maps need.
+    Models: Beret Liz Grism Major Assassin Smarine Penguin Sergei Skelebot Neko. Check each license and credit it. Never copy id assets.
+19. Create replacement textures, sounds, and similar assets for Q3/TA map compatibility. Never copy id assets.
+20. Awards from Ratmod (GPL, credit the Ratmod creator): add all 29 Ratmod awards on top of stock; use Ratmod medal icons and announcer sounds.
+    Kamikaze counts the TA holdable; post-death kamikaze counts as Dead Hand. Freezes count as kills for sprees and Revenge. Immortality off in round modes; round/instagib modes only get awards that can happen there. Counts on end-of-match scoreboard.
+    Open: medal row or one-at-a-time display.
 21. Multitourney.
 22. Announcer.
-23. Team markers and teammate health/armor shown through walls, like Quake Live.
-24. Crosshair health: color the crosshair by the player's health, like CPMA/OSP. OSP2 and OSP2-BE are id Limited Use; use them as a behavior reference only, not a source to copy.
-25. HUD cleanup: restyle the HUD to match the current look and feel of the menus (font style, etc.).
-26. Tourney Arena mode: round based 1v1 with all weapons; the loser specs and the winner stays; health and armor like Clan Arena (CA).
-27. Clan Arena: the weapon you start holding is the rocket launcher (not the best, not the worst).
+23. Team markers like QL: through walls only a locator triangle and short name; triangle white/yellow/red by health. No distance fade.
+25. HUD cleanup: menu font with drop shadow; white normal, yellow low, red critical; team-tinted icons. Flat 2D status bar, no 3D models. Keeps 640x480 scaling, no extra scale cvar. Remove `cg_drawAttacker`.
+    Open: bottom-right overlay pushing powerup timers and held item; score box restyle.
+26. Tourney Arena mode: round based 1v1 with all weapons; loser specs, winner stays; health and armor like CA.
+27. Clan Arena: start holding the rocket launcher.
+28. Chat in the cgame HUD: `cg_chatHeight` (default 8), `cg_chatTime` (ms, default 3000); `cg_teamChatHeight` default 8 (stock 0), `cg_teamChatTime` default 3000.
+    Position top left or bottom left; bottom-left chat stacks above a bottom-left team overlay. Kill and system prints stay on engine notify lines.
+29. View effects: `cg_bob` on/off over the bob cvars. Fix `cg_kickScale` (default 0) to scale kick strength.
+    `cg_screenDamageAlpha` and `cg_screenDamageAlphaTeam` (0-255, default 200, 0 off). Menu: damage flash on/off, kick slider.
+30. Short names: at most 5 letters/digits; default first 5 of the name. Set in menu or `/shortname`; stored as `shortName` userinfo. Used by team overlay and team markers.
+31. Stats tracking: everything QL, CPMA, and OSP track (pickups, per-weapon deaths/pickups/drops, returns, flag time, suicides, team kills, rounds, time frozen, OSP duel Wins/Losses). Stats panel uses server-sent stats, not a log.
+32. Kill feedback: QL-style hit beeps and kill beep ("ding"), with our own sounds (no QL sounds shipped).
+    Open: settings and defaults.
+33. Unlagged improvements (credit Ratmod): gauntlet lag rewind; teleporter prediction (`cg_predictTeleport`); make client `cg_projectileNudge` work.
+    Projectile lag compensation on server and client, capped at default 100 ms, server setting. Keep safe-once-teleported behavior and `MISSIONPACK` ifdefs.
+34. Projectiles through teleporters (Ratmod `G_TeleportMissile`): keep speed, rotate with exit, at most 3 teleports, own sound at both ends. Server toggle.
+    Grapple hook (iFreeze only) attaches at the teleporter and pulls only to it.
 
 ## Ideas (not planned yet)
 
-- **XPCTF** (Excessive Plus CTF). Dropped from the current plan. The mode table still has an unavailable `xpctf` row. Open note from the weapon-stats research: Excessive Plus `excessive5.cfg` tunes RL and PG but leaves both out of the start weapon set; decide later whether to keep that or add them.
-
-
-xonstats compatibility. stats website.
+- **Global MOTD on the connecting bar.** Bar is empty because `CL_RequestMotd` is compiled out (`#if 0`).
+- **XPCTF** (Excessive Plus CTF). Dropped from the current plan; mode table still has an unavailable `xpctf` row.
+  Open: keep Excessive Plus start weapons without RL/PG or add them.
+- **Stats log and live feed (far future).** OSP-style `games.log` stats lines plus QL-style `zmq_stats` feed (Linux dedicated server only) for ReQWAstat. Needs a stable player ID and an RWA mode to qlstats gametype mapping.
+  Open: `zmq_rcon` not decided.
