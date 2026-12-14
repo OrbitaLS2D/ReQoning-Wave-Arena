@@ -4,7 +4,7 @@ An homage to **Quake III Arena**, **Team Arena**, **Rocket Arena**, **OSP**, and
 
 Arena FPS built on [Quake3e](https://github.com/ec-/Quake3e) with Team Arena–derived gamecode.
 
-RWA takes the modes people actually play — item Duel, RA3-style Arena, Clan Arena, FFA, Freeze Tag, instagib, and CTF — and runs them as one game on the classic map pool if you already own Quake III.
+RWA takes the modes people actually play — item Duel and 2v2, Multitourney, FFA, TDM, Clan Arena, RA3-style Arena, Tourney Arena, Freeze Tag, instagib, CTF, and One Flag CTF — and runs them as one game on the classic map pool if you already own Quake III.
 
 ## Play style
 
@@ -24,19 +24,26 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ## Gametypes
 
-Playable in 1.0.1 beta: `1v1`, `ffa`, `iffa`, `tdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The other modes in this table (`ca`, `ra`, `ft`, `ift`, `rft`) are planned and cannot be selected yet.
+Playable in 1.0.1 beta: `1v1`, `ffa`, `iffa`, `tdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The other modes in this table (2v2 Duel, Multitourney, `ca`, `rwa`, Tourney Arena, `itdm`, `ft`, `ift`, `rft`) are planned and cannot be selected yet.
 
 | Mode | How it plays |
 |---|---|
 | **Duel (`1v1`)**| Popular Q3 / QL duel. **1v1.** 10 min, 125/0, G+MG, items on. Queue; winner stays. |
+| **2v2 Duel (`2v2`)**| Planned. CPMA-style 2v2: items on, 2 per team, 100/0, 15 min, 300 s overtime periods. Weapons respawn in 10 s, powerups in 120 s. No dropping weapons or ammo. |
+| **Multitourney (MT)**| Planned. Several separate 1v1 duels at once on one server (Ratmod Multitournament). Mode id not decided. |
 | **Free For All (`ffa`)**| Popular Q3 / QL FFA. No teams; player cap is the server cap (`sv_maxclients`, default 8) unless `g_maxPlayers` sets one. Items on. 50 frags / time. Map decides extra guns (HMG / nail / chaingun). |
-| **Capture The Flag (`ctf`)**| Popular Q3 / QL CTF. Team size has no limit by default (`g_maxTeamPlayers`). **The map specifies the loadout** (HMG / nail / chaingun only if placed). **Weapon respawn 1 second.** |
+| **Team Deathmatch (`tdm`)**| QL stock TDM. Teams; team size has no limit by default (`g_maxTeamPlayers`). Items on. 15 min / 150 frags. Spawn with gauntlet + MG. |
+| **Insta TDM (`itdm`)**| TDM teams with instagib rail + instagib gauntlet, rail jump. No ammo items. |
+| **Capture The Flag (`ctf`)**| Popular Q3 / QL CTF. Team size has no limit by default (`g_maxTeamPlayers`). **The map specifies the loadout** (HMG / nail / chaingun only if placed). **Weapon respawn 5 seconds.** |
+| **One Flag CTF (`1fctf`)**| QL stock One Flag CTF. One neutral flag. Team size has no limit by default (`g_maxTeamPlayers`). Items on. 15 min / 8 captures. Spawn with gauntlet + MG. |
+| **Insta CTF (`ictf`)**| Instagib rail + instagib gauntlet, rail jump. No item or weapon pickups. No fall or self damage. 15 min / 5 captures. |
 | **Clan Arena (`ca`)**| Default QL CA. Full stack, no items, first to 10. Dead sit until the next round. |
-| **Insta FFA (`iffa`)**| Instagib rail + instagib gauntlet. Same player cap as FFA. No ammo items. **Quad, regen, invis, and battlesuit still spawn.** |
-| **ReQoning Arena (`ra`)**| RA3-style stacked arena. **Starts 1v1, max 3v3.** No items, no self-dmg. Die → spec. Queue; winner(s) stay. |
+| **Insta FFA (`iffa`)**| Instagib rail + instagib gauntlet, rail jump. Same player cap as FFA. No ammo items. **Quad, regen, invis, and battlesuit still spawn.** |
+| **ReQoning Arena (`rwa`)**| RA3-style stacked arena. **Starts 1v1, max 3v3.** No items, no self-dmg. Die → spec. Queue; winner(s) stay. |
+| **Tourney Arena**| Planned. Round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins. Mode id not decided. |
 | **Freeze Tag (`ft`)**| Popular QL / Q3 FT. **Minimum start 2v2.** First to 8 (pub) / 10 (classic). Thaw ~3s. |
-| **Insta Freeze (`ift`)**| Insta FFA rules on teams. **Minimum start 2v2.** |
-| **ReQoning Freeze (`rft`)** | Team freeze + insta rail + insta gaunt + **offhand grapple**. **Minimum start 2v2.** No ammo/armor/health. Powerups: invis, regen, quad, battlesuit. |
+| **Insta Freeze (`ift`)**| Insta FFA rules on teams: instagib rail + instagib gauntlet, rail jump. **Minimum start 2v2.** |
+| **ReQoning Freeze (`rft`)** | Team freeze, ufreeze style: instagib rail + instagib gauntlet, rail jump, **very fast offhand grapple hook**. **Minimum start 2v2.** No ammo/armor/health. Powerups: invis, regen, quad, battlesuit. |
 
 ### Voting and map rotation
 
@@ -46,7 +53,7 @@ The next map comes from `server_rotation`: 0 picks a random allowed mode and a f
 
 ## Queueing
 
-Planned: every gametype uses the queue. Duel is 1v1. ReQoning Arena maxes at 3v3. Freeze modes need 2v2 to start. Tags: `[n]` in line, `[S]` watching, `[AFK]` skipped. Winner stays in Duel and ReQoning Arena. In 1.0.1 beta only Duel has a waiting line (the stock tournament spectator queue); other modes keep extra players as spectators when `g_maxPlayers` / `g_maxTeamPlayers` is reached.
+Planned: every gametype uses the queue. Duel is 1v1. ReQoning Arena maxes at 3v3. Freeze modes need 2v2 to start. Tags: `[n]` in line, `[S]` watching, `[AFK]` skipped. Winner stays in Duel, ReQoning Arena, and Tourney Arena. In 1.0.1 beta only Duel has a waiting line (the stock tournament spectator queue); other modes keep extra players as spectators when `g_maxPlayers` / `g_maxTeamPlayers` is reached.
 
 ## What you need
 
