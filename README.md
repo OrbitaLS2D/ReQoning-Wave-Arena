@@ -24,26 +24,28 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ## Gametypes
 
-Playable in 1.0.1 beta: `1v1`, `ffa`, `iffa`, `tdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The other modes in this table (2v2 Duel, Multitourney, `ca`, `rwa`, Tourney Arena, `itdm`, `ft`, `ift`, `rft`) are planned and cannot be selected yet.
+Playable in 1.0.1 beta: `1v1`, `ffa`, `iffa`, `tdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The other modes in this table (`2v2`, `mt`, `ca`, `rwa`, `ta`, `itdm`, `ft`, `ift`, `rft`) are planned and cannot be selected yet.
+
+The mode table in the code is not changed yet (code changes pending): its `fa` row is to be renamed `rft`, its `ra3` row is to be renamed `rwa`, `itdm`, `ta` and `mt` are not in it yet, the `2v2` row still has placeholder values, and team damage is still in the code.
 
 | Mode | How it plays |
 |---|---|
 | **Duel (`1v1`)**| Popular Q3 / QL duel. **1v1.** 10 min, 125/0, G+MG, items on. Queue; winner stays. |
 | **2v2 Duel (`2v2`)**| Planned. CPMA-style 2v2: items on, 2 per team, 100/0, 15 min, 300 s overtime periods. Weapons respawn in 10 s, powerups in 120 s. No dropping weapons or ammo. |
-| **Multitourney (`mt`)**| Planned. Several separate 1v1 duels at once on one server (Ratmod Multitournament). Mode id not decided. |
+| **Multitourney (`mt`)**| Planned. Several separate 1v1 duels at once on one server (Ratmod Multitournament). |
 | **Free For All (`ffa`)**| Popular Q3 / QL FFA. No teams; player cap is the server cap (`sv_maxclients`, default 8) unless `g_maxPlayers` sets one. Items on. 50 frags / time. Map decides extra guns (HMG / nail / chaingun). |
 | **Team Deathmatch (`tdm`)**| QL stock TDM. Teams; team size has no limit by default (`g_maxTeamPlayers`). Items on. 15 min / 150 frags. Spawn with gauntlet + MG. |
-| **Insta TDM (`itdm`)**| TDM teams with instagib rail + instagib gauntlet, rail jump. No ammo items. |
+| **Insta TDM (`itdm`)**| TDM teams with instagib rail + instagib gauntlet, rail jump. No items of any kind. |
 | **Capture The Flag (`ctf`)**| Popular Q3 / QL CTF. Team size has no limit by default (`g_maxTeamPlayers`). **The map specifies the loadout** (HMG / nail / chaingun only if placed). **Weapon respawn 5 seconds.** |
 | **One Flag CTF (`1fctf`)**| QL stock One Flag CTF. One neutral flag. Team size has no limit by default (`g_maxTeamPlayers`). Items on. 15 min / 8 captures. Spawn with gauntlet + MG. |
-| **Insta CTF (`ictf`)**| Instagib rail + instagib gauntlet, rail jump. No item or weapon pickups. No fall or self damage. 15 min / 5 captures. |
+| **Insta CTF (`ictf`)**| Instagib rail + instagib gauntlet, rail jump. No items of any kind except the flags. No fall or self damage. 15 min / 5 captures. |
 | **Clan Arena (`ca`)**| Default QL CA. Full stack, no items, first to 10. Dead sit until the next round. |
-| **Insta FFA (`iffa`)**| Instagib rail + instagib gauntlet, rail jump. Same player cap as FFA. No ammo items. **Quad, regen, invis, and battlesuit still spawn.** |
+| **Insta FFA (`iffa`)**| Instagib rail + instagib gauntlet, rail jump. Same player cap as FFA. No items of any kind. |
 | **ReQoning Arena (`rwa`)**| RA3-style stacked arena. **Starts 1v1, max 3v3.** No items, no self-dmg. Die → spec. Queue; winner(s) stay. |
-| **Tourney Arena (`ta`)**| Planned. Round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins. Mode id not decided. |
+| **Tourney Arena (`ta`)**| Planned. Round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins. |
 | **Freeze Tag (`ft`)**| Popular QL / Q3 FT. **Minimum start 2v2.** First to 8 (pub) / 10 (classic). Thaw ~3s. |
 | **Insta Freeze (`ift`)**| Insta FFA rules on teams: instagib rail + instagib gauntlet, rail jump. **Minimum start 2v2.** |
-| **ReQoning Freeze (`rft`)** | Team freeze, ufreeze style: instagib rail + instagib gauntlet, rail jump, **very fast offhand grapple hook**. **Minimum start 2v2.** No ammo/armor/health. Powerups: invis, regen, quad, battlesuit. |
+| **ReQoning Freeze (`rft`)** | Team freeze, ufreeze style: instagib rail + instagib gauntlet, rail jump, **very fast offhand grapple hook**. **Minimum start 2v2.** No items of any kind. |
 
 ### Voting and map rotation
 
@@ -123,7 +125,7 @@ Current version is **1.0.1 beta**. See `CHANGELOG.md` and the open items in [`TO
 
 RWA 1.0.1 beta clients and servers speak network protocol 75, the same as 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
-Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt). They are kept in this repository; an install contains no loose docs. Only the license and credit texts ship, inside `baserwa/rwapak1-scripts.pk3` (see [License](#license)).
+Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`), the command list ([`commands.txt`](docs/commands.txt)), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt). They are kept in this repository; an install contains no loose docs. Only the license and credit texts ship, inside `baserwa/rwapak1-scripts.pk3` (see [License](#license)).
 
 ## License
 

@@ -159,7 +159,7 @@ lowest priority to highest:
 1. `idassets/baseq3/` — your Quake III paks
 2. `idassets/missionpack/` — your Team Arena paks, if present
 3. `maps/` — extra and auto-downloaded map pk3s
-4. `baserwa/` — the six RWA paks (this folder wins clashes)
+4. `baserwa/` — the four RWA paks (this folder wins clashes)
 
 Inside a single folder, pk3 names are sorted alphabetically (case
 insensitive, `FS_SortFileList` / `FS_PathCmp`) and then prepended, so a

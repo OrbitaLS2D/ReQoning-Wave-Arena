@@ -347,14 +347,26 @@ Values follow the Quake Live stock factories (factories.txt) for every mode
 QL has; modes QL lacks keep researched values marked TODO.
 
 Modes marked "later" are in the table but need mechanics from a later step
-(rounds, freeze, team size); they cannot be picked yet.
+(rounds, freeze, team size); they cannot be picked yet. Modes marked
+"planned" are the design in README.md and TODO.md. The mode
+table in the code is not changed yet; the code changes are pending:
+  - the code's "fa" (Freeze Arena) row is to be renamed "rft" and given the
+    rft rules;
+  - the code's "ra3" (Rocket Arena 3) row is to be renamed "rwa" (rwa is the
+    RA3-style mode); the tables below show the planned rwa row, not the
+    code's ra3 row;
+  - itdm, ta and mt have no row in the code yet;
+  - the 2v2 row in the code still has placeholder values (10 min, full team
+    damage), not the planned 2v2 rules;
+  - team damage is still in the code and is to be removed.
 
   name   title                 gametype   time frag cap  status
   1v1    Duel                  1 tourney   10    0   8   yes
-  2v2    2v2                   3 (later)   10    0   8   later (CPMA-style TDM, 2 per team), TODO verify
+  2v2    2v2                   3 (later)   15    0   8   later (CPMA-style 2v2, 2 per team); code row still has placeholder values
   ca     Clan Arena            3 (later)    0    0   8   later
-  ra3    Rocket Arena 3        3 (later)    0    0   8   later, TODO verify
   rwa    ReQoning Arena        3 (later)    0    0   8   later, TODO mode
+  ta     Tourney Arena         -            -    -   -   planned (round-based 1v1)
+  mt     Multitourney          -            -    -   -   planned (Ratmod Multitournament)
   ctf    Capture the Flag      4 ctf       15    0   8   yes
   1fctf  One Flag CTF          5 1fctf     15    0   8   yes
   ictf   Instagib CTF          4 ctf       15    0   5   yes (QL stock ictf cap 5)
@@ -362,17 +374,17 @@ Modes marked "later" are in the table but need mechanics from a later step
   ffa    Free For All          0 ffa       15   50   8   yes
   iffa   Instagib FFA          0 ffa       15   50   8   yes
   tdm    Team Deathmatch       3 tdm       15  150   8   yes (QL stock tdm)
+  itdm   Instagib TDM          3 (later)    -    -   -   planned (TDM teams, instagib rail + gauntlet)
   ft     Freeze Tag            3 (later)   15    0   8   later
-  fa     Freeze Arena          3 (later)    0    0   8   later
   ift    Instagib Freeze Tag   3 (later)   15    0   8   later
+  rft    ReQoning Freeze       3 (later)    0    0   8   planned (replaces fa; ufreeze style)
 
 Fixed rules per mode:
 
   name   fall self team  hp/armor  weapons  ammo   pickups instagib held
   1v1     1    3    0    stock      3       QL      yes     0       high
-  2v2     1    3    3    stock      3       MG50    yes     0       high  TODO verify
+  2v2     1    3    0    100/0      3       MG50    yes     0       high  planned rules; code row still has placeholder values
   ca      0    0    0    200/100  4351      CA      no      0       SG
-  ra3     1    2    0    100/100   255      RA3     no      0       high  TODO verify
   rwa     0    0    0    200/200  4351      CA      no      0       SG    TODO mode
   ctf     1    3    0    stock      3       QL      yes     0       high
   1fctf   1    3    0    stock      3       QL      yes     0       high
@@ -381,13 +393,20 @@ Fixed rules per mode:
   ffa     1    3    0    stock      3       QL      yes     0       high
   iffa    0    0    0    stock     65       QL      no      1       high
   tdm     1    3    0    stock      3       QL      yes     0       high
+  itdm    0    0    0    stock     65       QL      no      1       high  planned
   ft      1    3    0    stock      3       QL      yes     0       high
-  fa      0    0    0    200/200  4351      CA      no      0       SG    TODO verify
   ift     0    0    0    stock     65       QL      no      1       high
+  rft     0    0    0    stock     65       QL      no      1       high  planned; replaces fa
 
   Two more rule fields (were cvars): railJump (a rail hit does radius
-  damage so the shooter can rail-jump) is on in iffa, ictf and ift only;
-  grapple (off-hand hook) is off in every mode for now.
+  damage so the shooter can rail-jump) is on in iffa, ictf and ift only
+  today; every instagib mode gets it (itdm and rft too, planned).
+  grapple (off-hand hook) is off in every mode for now; rft (planned) gets
+  a very fast off-hand grapple.
+
+  Planned: team damage is removed completely (no mode uses it), so the team
+  column and the team part of the table go away. The code change is
+  pending; until then the column is as in the code.
 
   fall   falling damage (1 on, 0 off).
   self   damage you do to yourself: 0 none (rocket jumps still push you),
@@ -404,14 +423,13 @@ Fixed rules per mode:
          8447 with our chaingun in place of the HMG; HMG stats come later).
          The gauntlet is ALWAYS given in every mode, whatever the table says.
   held   weapon in hand at spawn. "high" = the highest weapon number the
-         player holds (stock Q3 / QL). "SG" = shotgun; used by ca, fa and
+         player holds (stock Q3 / QL). "SG" = shotgun; used by ca and
          rwa (the user's recollection of QL Clan Arena). If that weapon is
          missing, it falls back to highest held.
   ammo   spawn ammo (mg,sg,gl,rl,lg,rg,pg,bfg,ng,pl,cg):
     QL   = 100,10,10,5,100,5,50,10,20,10,100  (QL g_startingAmmo_*, MG 100)
     MG50 = QL with MG 50  (CPMA and OSP TDM spawn with 50 MG bullets)
     CA   = 100,50,25,50,150,25,100,15,20,10,150  (QL stock ca)
-    RA3  = 200,100,20,50,150,50,100,0,20,10,100  (CPMA's RA3 mode)
   pickups  yes = items and weapons spawn. no = none spawn and dead players
          drop no weapons; CTF flags still spawn and drop.
   instagib  1 = railgun (999 ammo) + gauntlet; a rail or gauntlet hit on
@@ -792,7 +810,8 @@ map load. Values are the old defaults unless noted.
                 g_grappleSpeed 800, g_grapplePull 800, g_grappleDamage 0
   mode rules    g_grapple -> mode field grapple (off in every mode for
                 now); g_railJump -> mode field railJump (on in iffa, ictf
-                and ift, off elsewhere; the old default was off
+                and ift, off elsewhere; every instagib mode gets it, so
+                itdm and rft will too; the old default was off
                 everywhere); g_railJumpDamage 100
   misc          g_1FRespawn 0, g_loadCustomEnts 0, g_proxMineTimeout
                 20000 ms, g_cubeTimeout 30,
@@ -848,7 +867,7 @@ g_friendlyFire   (read-only)
     flags:   read-only, serverinfo
     1 when the running mode lets teammates hurt each other (team rule not
     0), else 0. Only a reflection of the mode for server browsers; setting
-    it does nothing. The Start Server menu no longer writes it; its
+    it does nothing. Planned: removed together with team damage. The Start Server menu no longer writes it; its
     Friendly Fire control was removed (team damage is a mode rule).
 
 

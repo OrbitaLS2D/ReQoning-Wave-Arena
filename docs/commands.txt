@@ -1,0 +1,340 @@
+****************************************************
+****************** commands ************************
+****************************************************
+
+Console commands a player or admin can use. Cvars are in docs/cvars/client.txt
+and docs/cvars/server.txt; this file does not list them. Each line is
+"name <arguments>  description", taken from the handler in the code.
+
+Where a command lives:
+    engine  - registered by the engine (client, dedicated server or both)
+    cgame   - handled by the client game module
+    ui      - handled by the menu module (q3_ui)
+    game    - handled by the server game module
+
+A command typed in the client console that the engine and cgame do not know
+is sent to the server; the game answers "unknown cmd <name>" if it does not
+know it either. "cmd <text>" sends text to the server directly.
+Server and game commands in section 5 can be typed at the dedicated server
+console or sent with rcon <command> from a client that has set rconPassword
+to the server's sv_rconPassword.
+Not listed: cvars, and commands that only exist in debug builds
+(zonelog needs ZONE_DEBUG; hunklog and hunksmalllog need HUNK_DEBUG).
+
+
+========================
+1. Movement and buttons (engine, client)
+
+Each +name starts the action and -name stops it. Bind them to keys:
+    bind w "+forward"
+
++forward / -forward         move forward
++back / -back               move back
++moveleft / -moveleft       strafe left
++moveright / -moveright     strafe right
++moveup / -moveup           jump / swim up
++movedown / -movedown       crouch / swim down
++left / -left               turn left
++right / -right             turn right
++lookup / -lookup           look up
++lookdown / -lookdown       look down
++strafe / -strafe           while held, turning keys strafe instead
++speed / -speed             walk/run modifier (inverts cl_run while held)
++mlook / -mlook             mouse look while held
+centerview                  recenter the view pitch
++attack / -attack           fire (same as +button0)
++button0 .. +button15       set button bit 0..15 of the user command;
+-button0 .. -button15       the game defines the meaning. Bit 0 attack,
+                            1 talk, 2 use holdable item, 3 gesture,
+                            4 walk, 5 affirmative, 6 negative, 7 get flag,
+                            8 guard base, 9 patrol, 10 follow me
+                            (BUTTON_* in q_shared.h). default.cfg binds
+                            +button2 and +button3.
+
+
+========================
+2. Weapons, view and scores (cgame, client)
+
+weapnext                    select the next weapon
+weapprev                    select the previous weapon
+weapon <n>                  select weapon number n (1-based; ignored if not held)
+lastweapon                  switch back to the previous weapon
++zoom / -zoom               zoom view while held
+sizeup                      cg_viewsize + 10
+sizedown                    cg_viewsize - 10
++scores / -scores           show / hide the scoreboard (asks the server for scores)
+viewpos                     print the view position and yaw
+gt                          print the gametype and the RWA mode running on it
+tell_target <text>          send a private message to the player under the crosshair
+tell_attacker <text>        send a private message to the last player who hit you
+tcmd <n>                    send team order n to the player under the crosshair (gc)
+loaddeferred                load deferred player models now
+startOrbit                  toggle the orbiting third-person camera (only with developer 1)
+testmodel <model> [n]       show a model in front of the view (for testing)
+testgun <model> [n]         replace the view weapon with a model (for testing)
+nextframe / prevframe       step the test model's frame
+nextskin / prevskin         step the test model's skin
+
+Team Arena build (MISSIONPACK, built in):
+vtell_target <voice>        voice message to the player under the crosshair
+vtell_attacker <voice>      voice message to the last player who hit you
+confirmOrder                accept a team order (sends yes and the task)
+denyOrder                   refuse a team order (sends no)
+taskOffense                 set your task to offense (or get flag in CTF) and say so
+taskDefense                 set your task to defense and say so
+taskPatrol                  set your task to patrol and say so
+taskCamp                    set your task to camp and say so
+taskFollow                  set your task to follow and say so
+taskRetrieve                set your task to retrieve the flag and say so
+taskEscort                  set your task to escort the carrier and say so
+taskOwnFlag                 say you have the flag
+taskSuicide                 tell the player under the crosshair "suicide" (bot order)
+tauntKillInsult             voice taunt: kill insult
+tauntPraise                 voice taunt: praise
+tauntTaunt                  voice taunt (vtaunt)
+tauntDeathInsult            voice taunt: death insult
+tauntGauntlet               voice taunt: gauntlet kill
+spWin / spLose              single player end camera, "YOU WIN!" / "YOU LOSE..."
+
+
+========================
+3. Chat, teams, ready-up and voting (game, sent to the server)
+
+say <text>                  chat to everyone
+say_team <text>             chat to your team
+tell <client number> <text> private message to one player
+vsay <voice> / vsay_team <voice> / vtell <client number> <voice>
+                            voice chat to all / team / one player (MISSIONPACK)
+vosay / vosay_team / votell same as vsay / vsay_team / vtell, voice only (MISSIONPACK)
+vtaunt                      voice taunt (MISSIONPACK)
+team <red|blue|free|spectator|scoreboard|follow1|follow2>
+                            join a team or spectate. r, b, s also work.
+                            No argument: print your team. One change per 5 s.
+follow <player>             spectate a player (names or number). No argument stops following.
+follownext / followprev     follow the next / previous player
+kill                        suicide; blocked unless g_allowKill is 1
+where                       print your position
+ready / readyup             toggle ready during warmup (also clears when you change team)
+notready                    clear your ready state
+teamtask <n>                set your team task in userinfo (bot orders)
+gc <player> <order>         send a team order to a player (used by tcmd)
+callvote <type> [args]      call a vote (cv is an alias, see below)
+cv <type> [args]            same as callvote
+vote <yes|no|1|0>           answer the running vote; during the end-of-match
+                            map vote, vote 1-N picks map N
+mapvote <1-N>               pick a map in the end-of-match vote (same as vote 1-N)
+mapvotemenu                 open the end-of-match map vote menu (ui); bare mapvote does too
+callteamvote leader [player] call a team vote for team leader (your team only)
+teamvote <yes|no|1|0>       answer the running team vote
+score                       request scoreboard data (cgame sends it; answered once a second)
+stats                       accepted, does nothing
+
+callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off):
+    map_restart                 restart the current map
+    map <mapname> [mode]        load a map, optionally in a mode
+    nextmap                     next map from the map pool (needs server_rotation 1)
+    kick <player name>          kick a player
+    clientkick <client number>  kick a player by number
+    mode <name> [map]           switch mode (without a name, lists votable modes)
+    timelimit <minutes>         change timelimit
+    fraglimit <n>               change fraglimit
+    capturelimit <n>            change capturelimit
+Up to four commands separated by ; are allowed in one quoted vote string.
+
+
+========================
+4. Cheat commands (game, need cheats on)
+
+These print "Cheats are not enabled on this server." unless sv_cheats is 1
+(devmap and spdevmap turn it on). Most also need you to be alive.
+
+give <item>                 give all, health, weapons, ammo, armor, quad, haste,
+                            invis, fly, regen, suit, excellent, impressive,
+                            gauntletaward, defend, assist, or an item by name
+loaded                      full health, 200 armor, all weapons, 999 ammo
+god                         toggle god mode
+notarget                    toggle being ignored by bots
+noclip                      toggle noclip
+levelshot                   levelshot mode (local client, not in single player)
+setviewpos <x> <y> <z> <yaw> teleport to a position
+
+
+========================
+5. Server and admin commands (engine and game; dedicated console or rcon)
+
+Maps and modes
+map <mapname> [mode|gametype]       load a map, optionally in a mode or gametype
+devmap <mapname> [mode|gametype]    same, with cheats on
+spmap <mapname>                     load a map as a single player game
+spdevmap <mapname>                  single player map with cheats on
+map_restart [seconds]               restart the map (default delay 5)
+killserver                          shut the server down
+mode [name]                         no name: print running mode, mode table and votable modes.
+                                    with a name: pick that mode for the next map (admins may
+                                    pick any available mode)
+applymode <name> [map]              apply a mode now (what a passed callvote mode runs)
+rotate [line]                       go to the next map of the rotation, or to pool line n
+mappool_reload                      re-read server_mapPoolFile and list its lines
+abort_podium                        skip the single player podium (single player only)
+
+Players
+status                              list connected players
+kick <player name>                  kick a player; kick all and kick allbots also work
+kicknum <client number>             kick a player by number
+clientkick <client number>          same as kicknum (legacy name)
+kickall                             kick everyone
+kickbots                            kick all bots
+dumpuser <userid>                   print a player's userinfo
+forceteam <player> <team>           put a player on a team
+addbot <botname> [skill 1-5] [team] [msec delay] [altname]
+                                    add a bot (skill default 4; needs bot_enable)
+botlist                             list the bots in the bot files
+say <text>                          dedicated console: chat as "server"
+tell <client number> <text>         dedicated console: private message as the server
+locations                           dedicated console: print client locations (needs sv_clientTLD)
+
+Bans and filters
+addip <ip-mask>                     add an IP to g_banIPs
+removeip <ip-mask>                  remove an IP from g_banIPs
+listip                              print g_banIPs
+filter <id> [keys] [date +<duration>|<date>] [reason <text>]
+                                    add a userinfo filter line (see docs/filter.txt)
+filtercmd <format string>           add a filter from a raw filter line
+
+Server info
+serverinfo                          print the serverinfo string (also a client command)
+systeminfo                          print the systeminfo string (also a client command)
+heartbeat                           send a heartbeat to the masters at the next frame
+sectorlist                          print world sector statistics
+entitylist                          list the entities in use
+game_memory                         print game module memory use
+
+
+========================
+6. Connection, demos and video (engine, client)
+
+connect [-4|-6] <server>            connect to a server
+reconnect                           reconnect to the last server
+disconnect                          leave the server
+localservers                        scan the LAN for servers
+globalservers <master# 0-4> <protocol> [keywords]   query a master server
+ping [-4|-6] <server>               ping a server
+serverstatus [-4|-6] <server>       print a server's status
+showip                              print the local IP addresses
+rcon <command>                      send a command to the server with the rcon password
+cmd <text>                          send text to the server as a client command
+configstrings                       print the configstrings
+clientinfo                          print client state, server name and userinfo
+download <mapname>                  download a map pk3 (curl)
+dlmap <mapname>                     same as download
+record [name]                       start recording a demo
+stoprecord                          stop recording
+demo <name>                         play a demo
+cinematic <name>                    play a .roq video
+video [filename]                    start capturing video
+video-pipe [filename]               start capturing video through a pipe
+stopvideo                           stop capturing video
+model [name]                        set model and headmodel; no name prints the model
+fs_openedList                       print pk3 files opened
+fs_referencedList                   print pk3 files referenced by the server (pure list)
+
+
+========================
+7. Video, sound and input (engine, client)
+
+vid_restart                         restart the video system
+snd_restart                         restart the sound system
+in_restart                          restart the input system
+minimize                            minimize the game window
+modelist                            list the video modes (r_mode values)
+screenshot [silent|levelshot|name]  save a TGA screenshot
+screenshotJPEG [name]               save a JPEG screenshot
+screenshotBMP [name]                save a BMP screenshot
+gfxinfo                             print renderer information
+vkinfo                              print Vulkan information (Vulkan renderer only)
+imagelist                           list loaded images
+shaderlist [sorted]                 list loaded shaders
+skinlist                            list loaded skins
+modellist                           list loaded models
+play <sound> [sound ...]            play sounds
+music <file> [loopfile]             play a music file
+stopmusic                           stop the music
+s_list                              list loaded sounds
+s_stop                              stop all sounds
+s_info                              print sound system information
+net_restart                         restart the network sockets
+
+
+========================
+8. Console, keys and cvars (engine)
+
+clear                               clear the console
+condump <filename>                  save the console text to a file
+toggleconsole                       open or close the console
+messagemode                         type a chat message to everyone
+messagemode2                        type a team chat message
+messagemode3                        type a private message to the player under the crosshair
+messagemode4                        type a private message to the last attacker
+bind <key> [command]                bind a key (no command prints the binding)
+unbind <key>                        remove a binding
+unbindall                           remove all bindings
+bindlist                            list the bindings
+set <cvar> <value>                  set a cvar (creates it if needed)
+seta <cvar> <value>                 set a cvar and archive it
+sets <cvar> <value>                 set a cvar and put it in serverinfo
+setu <cvar> <value>                 set a cvar and put it in userinfo
+print <cvar>                        print a cvar
+toggle <cvar> [value1 value2 ...]   flip a cvar, or step through the values
+reset <cvar>                        reset a cvar to its default
+unset <cvar>                        remove a user-created cvar
+varfunc <add|sub|mul|div|mod|sin|cos> <cvar> <value> [lo cap] [hi cap]
+varfunc rand <cvar> [base] [modulus] do arithmetic on a cvar
+cvarlist                            list cvars
+cvar_modified                       list modified cvars
+cvar_restart                        reset all cvars to their hard-coded values
+cvar_trim                           remove all user-created cvars
+cmdlist                             list commands
+exec <file>                         run a config file
+execq <file>                        run a config file without printing its commands
+vstr <cvar>                         run the text in a cvar as commands
+echo <text>                         print text to the console
+wait                                delay the rest of the command buffer one frame
+quit                                exit the game or server
+writeconfig <file>                  write the archived cvars and binds to a file
+
+
+========================
+9. Files, memory and game folder (engine)
+
+path                                print the search paths
+dir <directory> [extension]         list files in a directory
+fdir <filter>                       list files matching a filter
+which <file>                        list the paks that contain a file
+lsof                                list open files
+touchFile <file>                    touch a file (used by the fs_copyfiles run)
+fs_restart                          restart the filesystem
+game_restart                        restart the game folder (fs_game change)
+meminfo                             print memory use
+vminfo                              print information on the loaded VMs
+vmprofile <game|cgame|ui>           print the VM profile
+changeVectors                       print message change-vector statistics
+
+With developer 1 only:
+error                               trigger a fatal error
+crash                               force a crash
+freeze <seconds>                    freeze the program
+
+
+========================
+10. Menu commands (ui, client)
+
+levelselect                         open the single player level select menu
+postgame                            open the single player post-game menu
+ui_cache                            preload the main menu, in-game menu and related menus
+ui_cinematics                       open the cinematics menu
+ui_teamOrders                       open the team orders menu
+mapvotemenu                         open the end-of-match map vote menu
+mapvote                             with no number: open the end-of-match map vote menu
+iamacheater                         unlock all single player levels
+iamamonkey                          unlock all single player medals
+uie_kickdupe                        single player: kick duplicate bots (local server only)

@@ -28,12 +28,12 @@ Open items. Short on purpose.
 20. Awards from Ratmod (GPL, credit the Ratmod creator): add all 29 Ratmod awards on top of stock; use Ratmod medal icons and announcer sounds.
     Kamikaze counts the TA holdable; post-death kamikaze counts as Dead Hand. Freezes count as kills for sprees and Revenge. Immortality off in round modes; round/instagib modes only get awards that can happen there. Counts on end-of-match scoreboard.
     Open: medal row or one-at-a-time display.
-21. Multitourney (MT) mode: port Ratmod Multitournament (several separate duels at once), always built in.
+21. Multitourney (`mt`): port Ratmod Multitournament (several separate duels at once), always built in.
 22. Announcer.
 23. Team markers like QL: through walls only a locator triangle and short name; triangle white/yellow/red by health. No distance fade.
 25. HUD cleanup: menu font with drop shadow; white normal, yellow low, red critical; team-tinted icons. Flat 2D status bar, no 3D models. Keeps 640x480 scaling, no extra scale cvar. Remove `cg_drawAttacker`.
     Open: bottom-right overlay pushing powerup timers and held item; score box restyle.
-26. Tourney Arena: round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins.
+26. Tourney Arena (`ta`): round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins.
 27. Clan Arena: start holding the rocket launcher.
 28. Chat in the cgame HUD: `cg_chatHeight` (default 8), `cg_chatTime` (ms, default 3000); `cg_teamChatHeight` default 8 (stock 0), `cg_teamChatTime` default 3000.
     Position top left or bottom left; bottom-left chat stacks above a bottom-left team overlay. Kill and system prints stay on engine notify lines.
@@ -47,8 +47,8 @@ Open items. Short on purpose.
     Projectile lag compensation on server and client, capped at default 100 ms, server setting. Keep safe-once-teleported behavior and `MISSIONPACK` ifdefs.
 34. Projectiles through teleporters (Ratmod `G_TeleportMissile`): keep speed, rotate with exit, at most 3 teleports, own sound at both ends. Server toggle.
     Grapple hook (rFT only) attaches at the teleporter and pulls only to it.
-35. Build planned modes: CA, `rwa`, iTDM, FT, iFT (rail + gauntlet), rFT (insta rail + gauntlet, very fast hook).
-    Mode table: rename `fa` row to `rft`: insta rail + gauntlet, rail jump, very fast hook; drop the hook note on `ift`.
+35. Build planned modes: CA, `rwa`, `itdm`, FT, `ift`, `rft`.
+    `rft`: insta rail + gauntlet, rail jump, very fast hook. Insta modes (`iffa`, `itdm`, `ift`, `rft`, `ictf`) spawn no items except CTF flags.
 36. 2v2 Duel (`2v2`): CPMA 2v2 rules. 2 per team, 100/0, 15 min, 300 s overtime, weapon respawn 10 s, powerups 120 s; no player drops.
 37. Queue for every gametype: tags `[n]` in line, `[S]` watching, `[AFK]` skipped; winner stays in Duel, `rwa`, and Tourney Arena.
 38. Death backpack (Quake 1 style) in Duel, 2v2, MT, FFA, TDM, CTF, 1FCTF, FT: drop one ammo pack holding all ammo plus the last weapon, not the weapon itself.
@@ -59,7 +59,6 @@ Open items. Short on purpose.
 ## Ideas (not planned yet)
 
 - **Global MOTD on the connecting bar.** Bar is empty because `CL_RequestMotd` is compiled out (`#if 0`).
-- **XPCTF** (Excessive Plus CTF). Dropped from the current plan; mode table still has an unavailable `xpctf` row.
-  Open: needs more research.
+- **XPCTF** (Excessive Plus CTF): needs more research.
 - **Stats log and live feed (far future).** OSP-style `games.log` stats lines plus QL-style `zmq_stats` feed (Linux dedicated server only) for ReQWAstat. Needs a stable player ID and an RWA mode to qlstats gametype mapping.
   Open: `zmq_rcon` not decided.

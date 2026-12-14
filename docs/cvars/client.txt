@@ -5,6 +5,14 @@
 ========================
 cg_followKiller <0|1>
 
+    default: 0
+    flags:   archived
+
+    1 = while you are a spectator following someone, switch to follow the
+    player who killed them (after about 1.1 seconds). If you are a
+    spectator not following anyone, follow the killer of the player who
+    died. 0 = keep following the same player.
+
 
 ========================
 cg_drawWeaponSelect <0|1|2|3|-1|-2|-3>
@@ -86,7 +94,7 @@ cg_hitSounds <0|1|2>
 
     0 - standard fixed tone
     1 - higher damage - lower tone
-    1 - higher damage - higher tone
+    2 - higher damage - higher tone
 
     requires proper from server in PERS_ATTACKEE_ARMOR
 
@@ -165,6 +173,1105 @@ con_hideNotify <0|1>
     1 hides the notify lines (chat, kill messages, votes) at the top of the
     screen. The cgame sets it to 1 while the in-match scoreboard is up and
     clears it when the scoreboard goes away and when the cgame unloads.
+
+
+========================
+cg_autoswitch <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = when you pick up a weapon you switch to it right away (the
+    machinegun is never auto-selected). 0 = picking up a weapon does not
+    change the weapon in your hands.
+
+
+========================
+cg_drawGun <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = draw the weapon model in first person. 0 = hide it. With 0 the
+    lightning gun beam is still drawn from a point below the view. The
+    gun is never drawn in third person.
+
+
+========================
+cg_fov <degrees>
+
+    default: 100
+    flags:   archived
+
+    horizontal field of view in degrees (how wide the view is). Clamped to
+    1..160. Fixed at 90 during the end-of-match intermission. See
+    cg_fovAdjust for widescreen rescaling and cg_zoomfov for the zoom.
+
+
+========================
+cg_zoomfov <degrees>
+
+    default: 22.5
+    flags:   archived
+
+    field of view while +zoom is held; smaller means more zoom. Clamped
+    to 1..160.
+
+
+========================
+cg_viewsize <30-100>
+
+    default: 100
+    flags:   archived
+
+    size of the 3D view as a percentage of the screen. 100 = full screen,
+    lower values shrink the view and leave a border. Values below 30 are
+    set to 30 and above 100 to 100. Always 100 during the intermission.
+    The sizeup and sizedown commands change it by 10.
+
+
+========================
+cg_shadows <0-3>
+
+    default: 1
+    flags:   archived
+
+    player shadows:
+    0 = no shadows
+    1 = a shadow blob on the ground under each player, fading with height
+    2 = stencil shadows drawn by the renderer
+    3 = projected shadows drawn by the renderer
+    With 0 the water splash mark at a player's feet is not drawn either.
+    Invisible players cast no shadow.
+
+
+========================
+cg_gibs <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = a player blown apart by heavy damage breaks into flying pieces.
+    0 = no pieces (the old note says this is for speed).
+
+
+========================
+cg_draw2D <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = draw the HUD (status bar, crosshair, scores, chat, ...). 0 = draw
+    none of it, only the 3D view.
+
+
+========================
+cg_drawStatus <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = draw the status bar at the bottom (health, armor, ammo, ...).
+    0 = hide the status bar.
+
+
+========================
+cg_drawTimer <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = show the elapsed match time in the upper right corner.
+    0 = hide it.
+
+
+========================
+cg_drawFPS <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = show the frames per second in the upper right corner.
+    0 = hide it.
+
+
+========================
+cg_drawSnapshot <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = show the current snapshot number in the upper right corner
+    (debugging). 0 = hide it.
+
+
+========================
+cg_draw3dIcons <0|1>
+cg_drawIcons <0|1>
+
+    default: 1, 1
+    flags:   archived
+
+    cg_draw3dIcons 1 draws HUD icons (weapons, items, player heads) as
+    rotating 3D models; 0 draws them as flat pictures.
+    cg_drawIcons 0 turns the icons off altogether (and also hides the
+    skill icons of bots on the scoreboard). cg_draw3dIcons has no effect
+    when cg_drawIcons is 0.
+
+
+========================
+cg_drawAmmoWarning <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = show "LOW AMMO WARNING" or "OUT OF AMMO" at the top center when
+    the current weapon is low on or out of ammo. 0 = never show it.
+
+
+========================
+cg_drawAttacker <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = after you are hit, show the head and name of the player who hit
+    you in the upper right corner for a short time. 0 = do not show it.
+    Planned: removed by the HUD cleanup (TODO 25).
+
+
+========================
+cg_drawCrosshair <number>
+
+    default: 4
+    flags:   archived
+
+    crosshair shape, 0..9 (10 shapes). 0 = no crosshair. Negative values
+    are treated as 0; values above 9 wrap around. Not drawn for
+    spectators or in third person.
+
+
+========================
+cg_drawCrosshairNames <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = show the name of the player under the crosshair, fading out after
+    1 second. 0 = do not show names. Needs cg_drawCrosshair not 0.
+    Invisible players are not named.
+
+
+========================
+cg_crosshairColor <0-9>
+
+    default: 7
+    flags:   archived
+
+    crosshair color when cg_crosshairHealth is 0:
+    1 black, 2 red, 3 green, 4 yellow, 5 blue, 6 cyan, 7 magenta,
+    8 white, 9 orange. 0 and values outside 0..9 give white.
+
+
+========================
+cg_crosshairHealth <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = the crosshair color shows your health (the usual health colors)
+    instead of cg_crosshairColor. 0 = use cg_crosshairColor.
+
+
+========================
+cg_crosshairSize <pixels>
+
+    default: 24
+    flags:   archived
+
+    crosshair size in 640x480 units. The crosshair grows briefly when you
+    pick up an item.
+
+
+========================
+cg_crosshairX <offset>
+cg_crosshairY <offset>
+
+    default: 0, 0
+    flags:   archived
+
+    move the crosshair right (X, negative = left) and down (Y, negative =
+    up) from the center of the view, in 640x480 units.
+
+
+========================
+cg_drawRewards <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = show medal icons (impressive, excellent, ...) in the middle of the
+    screen. 0 = hide them.
+
+
+========================
+cg_brassTime <milliseconds>
+
+    default: 2500
+    flags:   archived
+
+    how long ejected bullet shells stay on screen, in milliseconds. 0 or
+    less = no shells.
+
+
+========================
+cg_simpleItems <0|1>
+
+    default: 0
+    flags:   archived
+
+    0 = items are drawn as their 3D models (with the glow around health
+    and powerups). 1 = items are drawn as flat icons facing the view, with
+    no glow or rings, and the flag base marker in CTF is not drawn.
+
+
+========================
+cg_marks <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = bullet holes, explosion burns and blood marks stay on walls and
+    floors for a while. 0 = no marks.
+
+
+========================
+cg_lagometer <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = draw the lagometer (the small graph of snapshot timing and
+    packet status in the lower right). 0 = hide it. Never drawn on a
+    local server.
+
+
+========================
+cg_railTrailTime <milliseconds>
+
+    default: 400
+    flags:   archived
+
+    how long the railgun trail stays visible, in milliseconds.
+
+
+========================
+cg_runpitch <value>
+cg_runroll <value>
+
+    default: 0.002, 0.005
+    flags:   archived
+
+    tilt of the view from movement: cg_runpitch pitches the view with
+    forward/back speed, cg_runroll rolls it with sideways speed. 0 = no
+    tilt.
+
+
+========================
+cg_bobup <value>
+cg_bobpitch <value>
+cg_bobroll <value>
+
+    default: 0.005, 0.002, 0.002
+    flags:   archived
+
+    view bob while walking or running: cg_bobup is the up/down bob
+    (limited to 6 units), cg_bobpitch the pitch bob and cg_bobroll the
+    roll bob. 0 turns that part off. Crouching triples the pitch and
+    roll bob. Planned: cg_bob on/off over these (TODO 29).
+
+
+========================
+cg_errordecay <milliseconds>
+
+    default: 100
+    flags:   none
+
+    when the server corrects your predicted position, the view is moved
+    smoothly instead of jumping: the correction fades out over this many
+    milliseconds. 0 = no smoothing (the correction is applied at once).
+
+
+========================
+cg_nopredict <0|1>
+
+    default: 0
+    flags:   none
+
+    0 = the client predicts your movement. 1 = no prediction: you see
+    yourself where the server says you are (adds your ping as delay).
+
+
+========================
+cg_showmiss <0-3>
+
+    default: 0
+    flags:   none
+
+    debugging of client prediction:
+    0 = off
+    1 = print prediction misses and dropped events
+    2 = also print details of the compared player states
+    3 = also print the origin and velocity differences
+
+
+========================
+cg_thirdPerson <0|1>
+
+    default: 0
+    flags:   none
+
+    1 = view from behind your player. 0 = first person. The view is
+    always third person while you are dead. The server can reset it.
+
+
+========================
+cg_teamChatTime <milliseconds>
+cg_teamChatHeight <lines>
+
+    default: 3000, 0
+    flags:   archived
+
+    team chat lines shown above the status bar at the bottom left:
+    cg_teamChatTime is how long each line stays, in milliseconds;
+    cg_teamChatHeight is how many lines are shown, at most 8. If either is
+    0 or less, team chat is not shown there and goes to the normal chat
+    lines. Planned: default height 8, and chat moved into the cgame HUD
+    (TODO 28).
+
+
+========================
+cg_forceModel <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = every player is drawn with your own model and skin (from the
+    model cvar) instead of the model they chose. 0 = each player keeps
+    their model. cg_enemyModel and cg_teamModel also replace models.
+
+
+========================
+cg_predictItems <0|1>
+
+    default: 1
+    flags:   archived (also sent to the server as userinfo)
+
+    1 = the client predicts item pickups (the item disappears and the
+    pickup sound plays at once). 0 = wait for the server to confirm.
+
+
+========================
+cg_deferPlayers <0|1|2>
+
+    default: 0
+    flags:   archived
+
+    loading of player models can be delayed until later:
+    0 = load every player model right away
+    1 = delay loading the models of spectators while you are playing
+    2 = delay loading all player models
+    Delayed models are loaded when a player dies and the scoreboard is up
+    (or with loaddeferred).
+
+
+========================
+cg_drawTeamOverlay <0|1|2|3>
+
+    default: 0
+    flags:   archived
+
+    team overlay in team modes (teammates' status):
+    0 = off
+    1 = upper right
+    2 = lower right
+    3 = lower left
+    Planned: a better team overlay with a fourth position, top left
+    (TODO 7).
+
+
+========================
+cg_stats <0|1>
+
+    default: 0
+    flags:   none
+
+    1 = print the client frame counter to the console every frame.
+    0 = off.
+
+
+========================
+cg_drawFriend <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = in team modes, draw the friend marker above living teammates.
+    0 = no marker.
+
+
+========================
+cg_teamChatsOnly <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = ignore chat and voice chat that is not team chat (no chat sound,
+    nothing shown). 0 = show all chat.
+
+
+========================
+cg_noVoiceChats <0|1>
+cg_noVoiceText <0|1>
+
+    default: 0, 0
+    flags:   archived
+
+    cg_noVoiceChats 1 = do not play voice chat sounds. 0 = play them.
+    cg_noVoiceText 1 = do not show the text of voice chat. 0 = show it.
+    (Team Arena voice chat.)
+
+
+========================
+com_buildScript <0|1>
+
+    default: 0
+    flags:   none
+
+    1 = load every possible piece of game data, even what the current
+    gametype does not need, and report failures (for building and
+    checking paks). 0 = normal loading.
+
+
+========================
+com_blood <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = blood effects: blood splashes when players are hit, blood trails
+    and the red screen tint when hurt. 0 = no blood.
+
+
+========================
+cg_currentSelectedPlayer <number>
+cg_currentSelectedPlayerName <name>
+
+    default: 0, ""
+    flags:   archived
+
+    registered by the cgame but not read by it in this build.
+
+
+========================
+ui_singlePlayerActive <0|1>
+
+    default: 0
+    flags:   userinfo
+
+    set by the menus: 1 while a single player game is running.
+
+
+========================
+ui_recordSPDemo <0|1>
+ui_recordSPDemoName <name>
+
+    default: 0, ""
+    flags:   archived
+
+    single player: 1 = when the match starts, record a demo named
+    ui_recordSPDemoName (with synchronous clients). 0 = do not record.
+
+
+========================
+cg_cameraOrbitDelay <milliseconds>
+
+    default: 50
+    flags:   archived
+
+    delay between steps of the orbiting camera (the startOrbit command
+    and the single player end camera).
+
+
+========================
+cg_timescaleFadeEnd <value>
+cg_timescaleFadeSpeed <value>
+
+    default: 1, 0
+    flags:   none
+
+    slowly change the timescale cvar toward cg_timescaleFadeEnd, by
+    cg_timescaleFadeSpeed per second. 0 speed = no change.
+
+
+========================
+cg_scorePlums <0|1>
+
+    default: 1
+    flags:   archived (also sent to the server as userinfo)
+
+    1 = show the floating score numbers where you scored. 0 = hide them.
+
+
+========================
+cg_smoothClients <0|1>
+
+    default: 0
+    flags:   archived (also sent to the server as userinfo)
+
+    1 = other players' positions may be extrapolated between snapshots.
+    0 = other players are only interpolated. This is the client's
+    setting; the server's g_smoothClients is separate.
+
+
+========================
+cg_noTaunt <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = do not play the voice taunts of other players (kill insult, taunt,
+    death insult, gauntlet kill, praise). 0 = play them.
+
+
+========================
+cg_noProjectileTrail <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = no smoke or spark trails behind rockets, grenades and plasma.
+    0 = trails on.
+
+
+========================
+ui_smallFont <scale>
+ui_bigFont <scale>
+
+    default: 0.25, 0.4
+    flags:   archived
+
+    registered by the cgame but not read by it in this build.
+
+
+========================
+cg_oldRail <0|1>
+
+    default: 1
+    flags:   archived
+
+    railgun trail: 1 = the plain colored core only. 0 = the core plus
+    spinning rings around it.
+
+
+========================
+cg_oldRocket <0|1>
+
+    default: 1
+    flags:   archived
+
+    rocket explosion: 1 = the plain explosion. 0 = adds a particle
+    explosion sprite.
+
+
+========================
+cg_oldPlasma <0|1>
+
+    default: 1
+    flags:   archived
+
+    plasma trail: 1 = no trail behind plasma shots. 0 = a trail (unless
+    cg_noProjectileTrail is 1).
+
+
+========================
+cg_kickScale <value>
+
+    default: 0
+    flags:   archived
+
+    scales the view kick when you take damage. 0 = no damage kick.
+    Planned: make it scale the kick strength (TODO 29).
+
+
+========================
+cg_projectileNudge <value>
+
+    default: 0
+    flags:   archived
+
+    registered for the visual nudge of rockets and plasma, but not read
+    by the cgame yet. Planned: make it work (TODO 33).
+
+
+========================
+cg_ignore <value>
+
+    default: 0
+    flags:   none
+
+    registered for debugging, but not read anywhere in the cgame.
+
+
+========================
+timescale <value>
+
+    default: 1
+    flags:   none
+
+    game speed: 1 = normal, below 1 = slow motion, above 1 = faster.
+    The cgame reads it for the cg_timescaleFadeEnd / cg_timescaleFadeSpeed
+    fade.
+
+
+========================
+ui_ffa_fraglimit <n>       ui_ffa_timelimit <minutes>
+ui_tourney_fraglimit <n>   ui_tourney_timelimit <minutes>
+ui_team_fraglimit <n>      ui_team_timelimit <minutes>
+ui_ctf_capturelimit <n>    ui_ctf_timelimit <minutes>
+
+    default: 20 / 0,  0 / 15,  0 / 20,  8 / 30
+    flags:   archived
+
+    the Start Server menu remembers the frag, time and capture limits you
+    last set for each gametype here (FFA, tournament, team, CTF). Picking
+    a mode in the menu sets the limits to the mode's preset; the sliders
+    can still be changed and their values win.
+
+
+========================
+ui_team_friendly <0|1>
+ui_ctf_friendly <0|1>
+
+    default: 1, 0
+    flags:   archived
+
+    Start Server menu storage of the friendly fire setting, kept per
+    gametype (team modes and CTF). The menu's Friendly Fire control was
+    removed (team damage is a mode rule); the values are still saved with
+    the other per-gametype menu settings.
+
+
+========================
+g_botsFile <file>
+
+    default: ""
+    flags:   archived, latched
+
+    an extra bot file the game loads bots from, besides the standard bot
+    files. Empty = none. Not used in single player.
+
+
+========================
+g_spScores1 .. g_spScores5
+g_spAwards
+g_spVideos
+
+    default: ""
+    flags:   archived
+
+    single player progress saved by the game and read by the menus: best
+    scores per skill level (1..5), awards and unlocked videos. Not meant
+    to be edited by hand.
+
+
+========================
+g_spSkill <1-5>
+
+    default: 2
+    flags:   archived, latched
+
+    single player and bot skill: 1 I Can Win, 2 Bring It On, 3 Hurt Me
+    Plenty, 4 Hardcore, 5 NIGHTMARE!. The skill menu and the Add Bots menu
+    set it.
+
+
+========================
+ui_browserMaster <0-2>
+ui_browserGameType <number>
+ui_browserSortKey <0-4>
+ui_browserShowFull <0|1>
+ui_browserShowEmpty <0|1>
+
+    default: 0, 0, 4, 1, 1
+    flags:   archived
+
+    the server browser remembers its settings here:
+    ui_browserMaster: server source, 0 Local, 1 Internet, 2 Favorites
+    ui_browserGameType: game type filter, 0 All, 1 Free For All,
+        2 Tournament, 3 Team Deathmatch, 4 Capture the Flag
+    ui_browserSortKey: sort by 0 Server Name, 1 Map Name, 2 Open Player
+        Spots, 3 Game Type, 4 Ping Time
+    ui_browserShowFull: 1 = also list full servers
+    ui_browserShowEmpty: 1 = also list empty servers
+
+
+========================
+server1 .. server16
+
+    default: ""
+    flags:   archived
+
+    the favorite servers of the server browser, one address per cvar.
+
+
+========================
+cl_run <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = run by default, and holding +speed walks. 0 = walk by default,
+    and holding +speed runs.
+
+
+========================
+cl_freelook <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = moving the mouse up and down looks up and down. 0 = mouse up and
+    down moves forward and back (unless +mlook is held).
+
+
+========================
+cl_mouseAccel <value>
+cl_mouseAccelStyle <0|1>
+cl_mouseAccelOffset <value>
+
+    default: 0, 0, 5
+    flags:   archived
+
+    cl_mouseAccel 0 = no mouse acceleration. Above 0 the mouse gets more
+    sensitive the faster it moves.
+    cl_mouseAccelStyle 0 = the classic style: sensitivity grows with the
+    mouse speed, scaled by cl_mouseAccel.
+    cl_mouseAccelStyle 1 = a power curve shaped by cl_mouseAccel, where
+    cl_mouseAccelOffset (0.001..50000) is the mouse speed at which the
+    sensitivity has doubled.
+
+
+========================
+cl_yawspeed <value>
+cl_pitchspeed <value>
+cl_anglespeedkey <value>
+
+    default: 140, 140, 1.5
+    flags:   archived (cl_anglespeedkey: none)
+
+    turning speed with the keyboard: cl_yawspeed for +left / +right,
+    cl_pitchspeed for +lookup / +lookdown. cl_anglespeedkey multiplies
+    the turning speed while +speed is held.
+
+
+========================
+cl_maxpackets <15-125>
+
+    default: 125
+    flags:   archived
+
+    how many packets per second the client sends to the server. Cannot be
+    higher than com_maxfps. See cl_lanForcePackets.
+
+
+========================
+cl_packetdup <0-5>
+
+    default: 1
+    flags:   archived
+
+    how many previous movement commands are repeated in each packet, so a
+    lost packet does not lose the input. Higher helps with packet loss
+    but makes packets a bit bigger.
+
+
+========================
+cl_lanForcePackets <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = on a LAN game, ignore cl_maxpackets and send a packet every
+    frame. 0 = use cl_maxpackets.
+
+
+========================
+cl_renderer <opengl|vulkan>
+
+    default: opengl
+    flags:   archived, latched
+
+    which renderer library to load. Needs vid_restart. If the chosen
+    renderer cannot start, the client falls back to OpenGL.
+
+
+========================
+cl_timeout <seconds>
+
+    default: 200
+    flags:   none
+
+    if nothing is received from the server for this many seconds, the
+    client disconnects. Minimum 5.
+
+
+========================
+cl_timeNudge <-30..30>
+cl_autoNudge <0..1>
+
+    default: 0, 0
+    flags:   not saved
+
+    cl_timeNudge shifts the time the client shows the game at, in
+    milliseconds, for smoother or more responsive play.
+    cl_autoNudge above 0 replaces it with a nudge of this fraction of
+    your average ping (0 = use cl_timeNudge).
+
+
+========================
+cl_maxPing <milliseconds>
+
+    default: 800
+    flags:   archived
+
+    servers with a ping above this are left out of the server browser
+    list.
+
+
+========================
+cl_allowDownload <bitmask>
+
+    default: 1
+    flags:   archived
+
+    downloading missing content from the server:
+    1 = downloading enabled
+    2 = do not use HTTP/FTP downloads
+    4 = do not use UDP downloads
+    The flags can be added.
+
+
+========================
+cl_mapAutoDownload <0|1>
+
+    default: 0
+    flags:   archived
+
+    1 = automatically download a missing map (like dlmap) when joining a
+    server that does not allow downloads, or when playing a demo.
+    0 = off.
+
+
+========================
+cl_dlURL <url>
+cl_dlDirectory <0|1>
+cl_cURLLib <file>
+
+    default: http://ws.q3df.org/maps/download/%1, 0, the built-in library name
+    flags:   archived (cl_cURLLib: none)
+
+    cl_dlURL is where dlmap and download fetch maps from (%1 is the map
+    name). cl_dlDirectory: 0 = save those downloads in the current game
+    directory, 1 = save them in the base game directory (baserwa).
+    cl_cURLLib is the file name of the cURL library to load.
+
+
+========================
+cl_anonymous <0|1>
+
+    default: 0
+    flags:   archived (sent to the server as userinfo)
+
+    sent to the server as userinfo.
+
+
+========================
+cl_guidServerUniq <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = the client GUID is different for each server. 0 = the same GUID
+    for every server.
+
+
+========================
+cl_autoRecordDemo <0|1>
+cl_drawRecording <0|1|2>
+
+    default: 0, 1
+    flags:   archived
+
+    cl_autoRecordDemo 1 = start recording a demo when a game starts or
+    you join one. 0 = off.
+    cl_drawRecording: the "RECORDING" text while recording a demo.
+    0 = hidden, 1 = with the demo name and size, 2 = shorter, size only.
+
+
+========================
+cl_aviFrameRate <1-1000>
+cl_aviMotionJpeg <0|1>
+cl_forceavidemo <0|1>
+cl_aviPipeFormat <parameters>
+
+    default: 25, 1, 0, ffmpeg x264/aac parameters
+    flags:   archived (cl_forceavidemo: none)
+
+    video capture: cl_aviFrameRate is the frame rate of the captured
+    video. cl_aviMotionJpeg 1 = compress the AVI with MJPEG, 0 = no
+    compression. cl_forceavidemo 1 = record as a sequence of TGA
+    screenshots instead of a video. cl_aviPipeFormat holds the encoder
+    parameters used by video-pipe.
+
+
+========================
+cl_activeAction <commands>
+
+    default: ""
+    flags:   none
+
+    commands run on the first frame of play. Cleared after it runs.
+
+
+========================
+cl_motd <0|1>
+
+    default: 1
+    flags:   none
+
+    1 = ask for and show the message of the day. 0 = off.
+
+
+========================
+cl_conXOffset <pixels>
+cl_conColor <R G B A>
+
+    default: 0, ""
+    flags:   none
+
+    cl_conXOffset moves the console notification lines right by this many
+    pixels. cl_conColor sets the console background color as four values
+    0-255 (red green blue alpha); empty = the default. Use seta to save
+    it.
+
+
+========================
+cl_consoleKeys <keys>
+
+    default: "~ ` 0x7e 0x60"
+    flags:   archived
+
+    keys that open and close the console, as key names or characters
+    separated by spaces. The second key is the backtick key.
+
+
+========================
+cl_inGameVideo <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = play video that maps show on walls and screens. 0 = do not.
+
+
+========================
+cl_serverStatusResendTime <milliseconds>
+
+    default: 750
+    flags:   none
+
+    how long to wait for a server status reply before asking again.
+
+
+========================
+cl_reconnectArgs <address>
+
+    default: ""
+    flags:   archived
+
+    the address reconnect uses. Set by the client when connecting.
+
+
+========================
+cl_noprint <0|1>
+cl_shownet <0-3>
+cl_showTimeDelta <0|1>
+cl_showSend <0|1>
+cl_debugMove <0|1|2>
+cl_showMouseRate <0|1>
+
+    default: 0
+    flags:   none (cl_shownet, cl_showTimeDelta, cl_showSend: not saved)
+
+    debugging output:
+    cl_noprint 1 = do not print information in the console
+    cl_shownet = show network status (2 and 3 print more detail)
+    cl_showTimeDelta 1 = print the time difference of each packet
+    cl_showSend 1 = print information about packets sent to the server
+    cl_debugMove 1 = graph of yaw changes, 2 = graph of pitch changes
+    cl_showMouseRate 1 = print mouse acceleration info
+
+
+========================
+con_notifytime <seconds>
+
+    default: 3
+    flags:   not saved
+
+    how long the notify lines (chat, kill messages, votes) stay at the top
+    of the screen, in seconds.
+
+
+========================
+con_autoclear <0|1>
+
+    default: 1
+    flags:   archived, not in config
+
+    1 = clear the text typed in the console input line when the console
+    is closed; 0 = keep it for the next time the console is opened.
+
+
+========================
+con_scale <0.5-8>
+
+    default: 1
+    flags:   archived, not in config
+
+    console font size scale. Larger values make the console text bigger
+    and fit fewer characters per line. Values are limited to 0.5 - 8.
+
+
+========================
+scr_conspeed <value>
+
+    default: 3
+    flags:   not saved
+
+    how fast the console scrolls open and closed (fraction of the screen
+    per second).
+
+
+========================
+cl_nodelta <0|1>
+
+    default: 0
+    flags:   developer
+
+    1 = ask the server to send full snapshots instead of delta-compressed
+    ones (debugging).
+
 
 
 ****************************************************

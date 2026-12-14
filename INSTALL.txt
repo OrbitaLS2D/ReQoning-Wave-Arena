@@ -15,19 +15,32 @@ Queue on every mode. Q3 / QL / TA maps load if you have the files.
 Gametypes
 ---------
 Playable in 1.0.1 beta: Duel, FFA, IFFA, TDM, CTF, One Flag CTF and
-Instagib CTF. CA, RA, FT, IFT and RFT are planned.
+Instagib CTF. 2v2, mt, itdm, CA, rwa, ta, FT, IFT and
+RFT are planned. The mode table in the code is not changed yet (code
+changes pending): its "fa" row is to be renamed rft, its "ra3" row is to
+be renamed rwa, and itdm, ta and mt are not in it yet.
 
 Duel   1v1, stock Q3/QL, queue
 FFA    free for all, stock Q3/QL
+TDM    team deathmatch, QL stock
 CTF    capture the flag, stock Q3/QL; map decides extra guns (HMG/nail/chaingun);
-       weapon respawn 1
-CA     Clan Arena, QL-style, 4v4 and up
-IFFA   instagib FFA, rail + gauntlet
-RA     ReQoning Arena, 1v1 / 2v2 / 3v3, CA loadouts, die = spec, queue
-FT     freeze tag
-IFT    instagib freeze (team)
-RFT    ReQoning freeze: insta rail + gaunt, offhand grapple;
-       no items except invis, regen, quad, battlesuit
+       weapon respawn 5 s
+1FCTF  one flag CTF, QL stock
+ICTF   instagib CTF, rail + gauntlet, rail jump
+IFFA   instagib FFA, rail + gauntlet, rail jump
+
+Instagib modes (iffa, itdm, ift, rft, ictf) spawn no items of any kind
+except CTF flags.
+2v2    planned: CPMA-style 2v2 (items, 2 per team, 100/0)
+mt     planned: Multitourney, several duels at once
+itdm   planned: instagib TDM, rail + gauntlet, rail jump
+CA     planned: Clan Arena, QL-style, 4v4 and up
+rwa    planned: ReQoning Arena, 1v1 / 2v2 / 3v3, CA loadouts, die = spec, queue
+ta     planned: Tourney Arena, round-based 1v1, winner stays
+FT     planned: freeze tag
+IFT    planned: instagib freeze (team), rail + gauntlet, rail jump
+RFT    planned: ReQoning freeze, ufreeze style: insta rail + gauntlet, rail jump,
+       very fast offhand grapple
 
 Warmup uses that mode's weapons (and the map's extra guns in CTF).
 Planned scoreboard tags: [S] spectating, [AFK] away.

@@ -29,7 +29,7 @@ From the repository root:
 | `make` | engine + QVMs + the four paks, then installs to `~/RWA` (`PREFIX=~/RWA`) |
 | `make engine` | client, dedicated server, and both renderer libraries |
 | `make gamecode` | QVMs only (`gamecode/build/linux-qvm`, builds its own `q3lcc` / `q3asm`) |
-| `make pak` | all six `build/rwapak*.pk3` from `assets/`, the built QVMs, and the credit/license texts |
+| `make pak` | the four shipping `build/rwapak*.pk3` from `assets/`, the built QVMs, and the credit/license texts |
 | `make menus` | repack `rwapak6-vm.pk3` with the already-built QVMs (and `rwapak1-scripts.pk3` if `default.cfg` / scripts / `mappool.txt` / packed texts changed) and install the paks |
 | `make install` | copy binaries, the four paks, and `play.sh` to `PREFIX`, and `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` unless one is already there (no loose docs are installed) |
 | `make servercfg-header` | regenerate `engine/code/qcommon/rwa_servercfg.h` (the default `rwaserver.cfg` the dedicated server writes when it is missing) from `assets/rwaserver.cfg`; `make engine` does this when `assets/rwaserver.cfg` is newer, `make servercfg-check` only verifies it |
