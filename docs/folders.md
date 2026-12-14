@@ -2,16 +2,12 @@
 
 This page describes the RWA install layout, what each folder is for, and the
 order the engine searches them. It is written from the engine's filesystem
-code (`engine/code/qcommon/files.c`, especially `FS_Startup` around line 5018,
-and the `FS_*` id-asset helpers) so it can be copied into the GitHub wiki and,
-later, into the in-game help system.
+code (`engine/code/qcommon/files.c`, especially `FS_Startup` around line 5020,
+and the `FS_*` id-asset helpers) so it can be copied into the GitHub wiki.
 
 The short version is also in the root [`README.md`](../README.md) and
 [`INSTALL.txt`](../INSTALL.txt). If this page and a cvar or code comment
 disagree, the running engine wins — and this page should be corrected.
-
-Items marked **planned** are not implemented yet.
-
 
 ## Install layout
 
@@ -60,12 +56,10 @@ The four paks that ship, in alphabetical order (later names win; see
 
 | Pak | What it holds |
 |---|---|
-| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders and, later, arenas), `botfiles/` when present, and the credit and license texts under `docs/` |
+| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders), `botfiles/` when present, and the credit and license texts under `docs/` |
 | `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/` |
 | `rwapak3-models.pk3` | `models/` |
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
-
-`rwapak4-maps.pk3` (official maps) and `rwapak5-ta.pk3` (our own or freely licensed Team Arena-style content; never id Team Arena files) are planned and are not built or installed yet. Their notes stay in the source repository (`docs/rwapak4-maps.txt`, `docs/rwapak5-ta.txt`).
 
 Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
 packed, the writable file on disk is never used (`files.c` still carries
@@ -123,9 +117,6 @@ which writes into the current game directory or into `baserwa/` depending
 on `cl_dlDirectory`. Server autodownload of `maps/` paks is the path this
 folder is for.
 
-Official maps, once added, will ship in `baserwa/rwapak4-maps.pk3` (not built yet), not in
-this folder.
-
 
 ## Why maps/ exists
 
@@ -142,8 +133,7 @@ maps first (low priority)"). A pk3 in `maps/` can add maps, textures, and
 so `rwapak6-vm.pk3` still supplies the QVMs, `default.cfg` still comes from
 `rwapak1-scripts.pk3`, and our art still wins clashes.
 
-That is why user and downloaded maps belong in `maps/`, and why official
-maps will ship in `rwapak4-maps.pk3` inside `baserwa/`.
+That is why user and downloaded maps belong in `maps/`.
 
 
 ## Search order
@@ -224,7 +214,7 @@ One pool file, Quake Live style: one `map|mode` line per map (for example
 names it (default `mappool.txt`). The default ships at the root of
 `rwapak1-scripts.pk3` (source `assets/mappool.txt`, baseq3 maps only); a
 loose `baserwa/mappool.txt` overrides it. A map in `maps/` can be listed the
-same way as a stock id map or an official map in `rwapak4-maps.pk3`. Lines
+same way as a stock id map. Lines
 whose mode is not allowed, or whose map is missing or does not fit the mode,
 are skipped with a printed reason. `mappool_reload` re-reads and lists it.
 Example pools for every mode: `docs/mappools/`.

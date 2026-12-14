@@ -8,7 +8,7 @@ All paths are relative to the repository root.
   - `reqwa_opengl_*` (`.so` / `.dll`): classic OpenGL 1.1 renderer. **This is the default** (`cl_renderer opengl`).
   - `reqwa_vulkan_*`: Vulkan renderer, chosen in Setup → Graphics. If Vulkan fails to start, the client falls back to OpenGL 1.1 and saves `cl_renderer opengl`.
 - `reqwa.ded` dedicated server. Separate binary, no renderer.
-- QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and four `rwapak*.pk3` files (`rwapak1-scripts`, `rwapak2-media`, `rwapak3-models`, and `rwapak6-vm`: assets, the default map pool, credit/license texts, and the QVMs). `rwapak4-maps` and `rwapak5-ta` are planned and are not built yet. The license and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
+- QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and four `rwapak*.pk3` files (`rwapak1-scripts`, `rwapak2-media`, `rwapak3-models`, and `rwapak6-vm`: assets, the default map pool, credit/license texts, and the QVMs). The license and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
 
 There is no macOS build. The ioquake3 OpenGL2 renderer was removed in 0.3.3.
 

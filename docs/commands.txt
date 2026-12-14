@@ -2,8 +2,8 @@
 ****************** commands ************************
 ****************************************************
 
-Console commands a player or admin can use. Cvars are in docs/cvars/client.txt
-and docs/cvars/server.txt; this file does not list them. Each line is
+Console commands a player or admin can use. Cvars are in docs/cvars/client.txt,
+docs/cvars/server.txt and docs/cvars/engine.txt; this file does not list them. Each line is
 "name <arguments>  description", taken from the handler in the code.
 
 Where a command lives:

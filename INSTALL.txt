@@ -9,41 +9,28 @@ Not affiliated with id Software, Bethesda, Quake Live, or those mods.
 This file is in the source repository only. An install has no loose docs;
 the license and credit texts ship inside baserwa/rwapak1-scripts.pk3.
 
-Gametypes are the popular Q3 / Quake Live rules. No runes. Fullbright skins.
-Queue on every mode. Q3 / QL / TA maps load if you have the files.
+Gametype rules are fixed per mode (the popular Q3 / Quake Live rules). Fullbright
+and bright enemy skins: cg_enemyModel fb / pm. Q3 / QL / TA maps load if you
+have the files.
 
 Gametypes
 ---------
 Playable in 1.0.1 beta: Duel, FFA, IFFA, TDM, CTF, One Flag CTF and
-Instagib CTF. 2v2, mt, itdm, CA, rwa, ta, FT, IFT and
-RFT are planned. The mode table in the code is not changed yet (code
-changes pending): its "fa" row is to be renamed rft, its "ra3" row is to
-be renamed rwa, and itdm, ta and mt are not in it yet.
+Instagib CTF. The mode table in the code has more rows (2v2, ca, ra3, rwa,
+xpctf, ft, fa, ift); they are marked not available and cannot be selected.
 
-Duel   1v1, stock Q3/QL, queue
-FFA    free for all, stock Q3/QL
-TDM    team deathmatch, QL stock
-CTF    capture the flag, stock Q3/QL; map decides extra guns (HMG/nail/chaingun);
-       weapon respawn 5 s
-1FCTF  one flag CTF, QL stock
-ICTF   instagib CTF, rail + gauntlet, rail jump
-IFFA   instagib FFA, rail + gauntlet, rail jump
+Duel   1v1, 10 min, 125 health, gauntlet + MG, items; waiting line, winner stays
+FFA    free for all, 15 min / 50 frags, items
+TDM    team deathmatch, 15 min / 150 frags, items
+CTF    capture the flag, 15 min / 8 captures, items; map decides extra guns
+       (nailgun, chaingun); weapon respawn 5 s
+1FCTF  one flag CTF, 15 min / 8 captures, items
+ICTF   instagib CTF, rail + gauntlet, rail jump, 15 min / 5 captures
+IFFA   instagib FFA, rail + gauntlet, rail jump, 15 min / 50 frags
 
-Instagib modes (iffa, itdm, ift, rft, ictf) spawn no items of any kind
-except CTF flags.
-2v2    planned: CPMA-style 2v2 (items, 2 per team, 100/0)
-mt     planned: Multitourney, several duels at once
-itdm   planned: instagib TDM, rail + gauntlet, rail jump
-CA     planned: Clan Arena, QL-style, 4v4 and up
-rwa    planned: ReQoning Arena, 1v1 / 2v2 / 3v3, CA loadouts, die = spec, queue
-ta     planned: Tourney Arena, round-based 1v1, winner stays
-FT     planned: freeze tag
-IFT    planned: instagib freeze (team), rail + gauntlet, rail jump
-RFT    planned: ReQoning freeze, ufreeze style: insta rail + gauntlet, rail jump,
-       very fast offhand grapple
+Instagib modes (iffa, ictf) spawn no items of any kind except CTF flags.
 
 Warmup uses that mode's weapons (and the map's extra guns in CTF).
-Planned scoreboard tags: [S] spectating, [AFK] away.
 
 Folder layout (required)
 ------------------------
@@ -175,7 +162,6 @@ ioquake3, and Quake3e will not connect.
 Maps
 ----
 Drop extra map pk3s in maps/. Servers can autodownload there too.
-Official maps will ship in baserwa/rwapak4-maps.pk3 when they are added (that pak is planned and is not built yet).
 Folder layout, search order, and why maps/ is a separate folder: docs/folders.md
 in the source repository.
 

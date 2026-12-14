@@ -17,16 +17,22 @@ cg_followKiller <0|1>
 ========================
 cg_drawWeaponSelect <0|1|2|3|-1|-2|-3>
 
+    default: 1
+    flags:   archived
+
     0 - disabled
     1 - horizontal with weapon name
     2 - horizontal with ammo counters
-    3 - vectical with ammo counters
+    3 - vertical with ammo counters
 
     use negative values to force permanent display
 
 
 ========================
 cg_drawSpeed <0|1|2>
+
+    default: 0
+    flags:   archived
 
     draw xy-speed
 
@@ -38,14 +44,21 @@ cg_drawSpeed <0|1|2>
 ========================
 cg_enemyModel [ pm | modelname ]
 
+    default: ""
+    flags:   archived
+
     sets model for enemies
 
     "pm" means use current bright colored enemy model if model is known for mod i.e. there is possible to modify model colors
+    "fb" means the same with the fullbright skin
     if model is unknown (like "alien" or so) then it will be forced to "sarge"
 
 
 ========================    
 cg_enemyColors [colorstring]
+
+    default: ""
+    flags:   archived
 
     colorstring is a 3 [or 5] char-length string, where 
 
@@ -64,11 +77,17 @@ cg_enemyColors [colorstring]
 ========================
 cg_teamModel  [ pm | modelname ]
 
+    default: ""
+    flags:   archived
+
     sets model for your teammates
 
 
 ========================
 cg_teamColors [colorstring]
+
+    default: ""
+    flags:   archived
 
     syntax and values is the same as for cg_enemyColors
 
@@ -80,6 +99,9 @@ cg_teamColors [colorstring]
 ========================
 cg_deadBodyDarken <0|1>
 
+    default: 1
+    flags:   archived
+
     turn dead bodies into grey color
 
     works only if cg_enemyModel is set
@@ -90,25 +112,31 @@ cg_deadBodyDarken <0|1>
 ========================
 cg_hitSounds <0|1|2>
 
-    damage-based hitsounds
+    default: 0
+    flags:   archived
 
-    0 - standard fixed tone
-    1 - higher damage - lower tone
-    2 - higher damage - higher tone
-
-    requires proper from server in PERS_ATTACKEE_ARMOR
-
-    default is 0
+    registered, but it has no effect in this build. The code that plays
+    damage-based hit tones (0 = standard tone, 1 = higher damage - lower
+    tone, 2 = higher damage - higher tone) is only compiled when
+    MISSIONPACK is off; RWA is built with it on. A hit on a player plays
+    hithi.wav if the target has more than 50 armor, hitlo.wav if the
+    target has any armor or more than 100 health, and hit.wav otherwise.
 
 
 ========================
 cg_railTrailRadius <value>
+
+    default: 0
+    flags:   archived
 
     radius for linear light source, available only in q3e engine atm
 
 
 ========================
 cg_fovAdjust <0|1>
+
+    default: 0
+    flags:   archived
 
     Automatically rescale cg_fov from desired 4x3 screen ratio to widescreen resolution
 
@@ -119,6 +147,9 @@ cg_fovAdjust <0|1>
 cg_gunX
 cg_gunY
 cg_gunZ
+
+    default: 0, 0, 0
+    flags:   archived
 
     turned into non-cheat cvars
 
@@ -337,7 +368,6 @@ cg_drawAttacker <0|1>
 
     1 = after you are hit, show the head and name of the player who hit
     you in the upper right corner for a short time. 0 = do not show it.
-    Planned: removed by the HUD cleanup (TODO 25).
 
 
 ========================
@@ -488,7 +518,7 @@ cg_bobroll <value>
     view bob while walking or running: cg_bobup is the up/down bob
     (limited to 6 units), cg_bobpitch the pitch bob and cg_bobroll the
     roll bob. 0 turns that part off. Crouching triples the pitch and
-    roll bob. Planned: cg_bob on/off over these (TODO 29).
+    roll bob.
 
 
 ========================
@@ -546,8 +576,7 @@ cg_teamChatHeight <lines>
     cg_teamChatTime is how long each line stays, in milliseconds;
     cg_teamChatHeight is how many lines are shown, at most 8. If either is
     0 or less, team chat is not shown there and goes to the normal chat
-    lines. Planned: default height 8, and chat moved into the cgame HUD
-    (TODO 28).
+    lines.
 
 
 ========================
@@ -596,8 +625,6 @@ cg_drawTeamOverlay <0|1|2|3>
     1 = upper right
     2 = lower right
     3 = lower left
-    Planned: a better team overlay with a fourth position, top left
-    (TODO 7).
 
 
 ========================
@@ -801,7 +828,6 @@ cg_kickScale <value>
     flags:   archived
 
     scales the view kick when you take damage. 0 = no damage kick.
-    Planned: make it scale the kick strength (TODO 29).
 
 
 ========================
@@ -811,7 +837,7 @@ cg_projectileNudge <value>
     flags:   archived
 
     registered for the visual nudge of rockets and plasma, but not read
-    by the cgame yet. Planned: make it work (TODO 33).
+    by the cgame yet.
 
 
 ========================
@@ -1136,10 +1162,10 @@ cl_aviPipeFormat <parameters>
 
 
 ========================
-cl_activeAction <commands>
+activeAction <commands>
 
     default: ""
-    flags:   none
+    flags:   not saved
 
     commands run on the first frame of play. Cleared after it runs.
 
@@ -1150,7 +1176,8 @@ cl_motd <0|1>
     default: 1
     flags:   none
 
-    1 = ask for and show the message of the day. 0 = off.
+    registered, but the code that asks the id update server for a message
+    of the day is compiled out, so it has no effect.
 
 
 ========================
@@ -1177,10 +1204,10 @@ cl_consoleKeys <keys>
 
 
 ========================
-cl_inGameVideo <0|1>
+r_inGameVideo <0|1>
 
     default: 1
-    flags:   archived
+    flags:   archived, not in config
 
     1 = play video that maps show on walls and screens. 0 = do not.
 
