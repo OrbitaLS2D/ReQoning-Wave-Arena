@@ -25,10 +25,12 @@ Open items. Short on purpose.
 35. Build planned modes: CA, `rwa`, FT, `ift`, `rft`.
     `rwa`: RA3-style, starts 1v1, max 3v3, die = spec. Freeze modes start at 2v2. `rft`: insta rail + gauntlet, rail jump, very fast hook.
     Insta modes (`iffa`, `itdm`, `ift`, `rft`, `ictf`) spawn no items except CTF flags.
-37. Queue: `[AFK]` tag (skipped when idle; flag exists, never set). Winner stays in `rwa` and Tourney Arena (with those modes; hook noted at G_CheckQueue).
+37. Queue: slash commands `/afk` `/phone` `/food` `/here` (spec, leave queue, show `[S]`, one console line to all; no auto AFK, drop `[AFK]` tag). Maybe `/queue`, `/join`, "You're next" cp.
+    Winner stays in `rwa` and Tourney Arena (with those modes; hook noted at G_CheckQueue).
 38. Later: death backpack (Quake 1 style): one ammo pack holding all ammo plus the last weapon.
 39. Mode defaults match the most popular settings for each mode (for xonstats/ReQWAstat).
 42. Single player: intro map for movement and shooting, then tiers of bots and gametypes.
+43. Join cp lines: add "X joined the queue" and "X spectates"; use `g_redteam`/`g_blueteam` names when set. Add `cg_drawCenterPrint` (on/off, default 1, Preferences button) to hide all center prints.
 
 ## Ideas (not planned yet)
 
