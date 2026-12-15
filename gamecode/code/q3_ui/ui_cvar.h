@@ -33,6 +33,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #endif
 
 UI_CVAR( ui_shortName, "shortName", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: short name (TODO 30), "" = first 5 of the name
+UI_CVAR( ui_autoHop, "cg_autoHop", "1", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: cg_autoHop, registered here so Game Options shows the default before cgame loads
 UI_CVAR( ui_ffa_fraglimit, "ui_ffa_fraglimit", "20", CVAR_ARCHIVE )
 UI_CVAR( ui_ffa_timelimit, "ui_ffa_timelimit", "0", CVAR_ARCHIVE )
 

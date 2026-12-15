@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Movement and physics
+- New `cg_autoHop` (default 1, archived, userinfo): 1 = holding jump keeps hopping on every landing, 0 = stock Quake 3, release jump and press it again for each jump. "Auto Hop" on/off in Setup > Game Options.
+
 ## 1.01 — 2026-12-15
 
 Engine and gamecode both report **RWA 1.01**. Network protocol is still 75. This section lists everything since 1.0.1 beta.

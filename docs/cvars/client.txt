@@ -233,6 +233,18 @@ con_hideNotify <0|1>
 
 
 ========================
+cg_autoHop <0|1>
+
+    default: 1
+    flags:   archived, userinfo
+
+    1 - holding jump keeps hopping on every landing
+    0 - stock Quake 3: release jump and press it again for each jump
+    Sent to the server, so the server uses the same setting for you.
+    Game Options menu: "Auto Hop".
+
+
+========================
 cg_autoswitch <0|1>
 
     default: 1

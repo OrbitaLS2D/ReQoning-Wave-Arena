@@ -56,6 +56,7 @@ CG_CVAR( cg_crosshairColor, "cg_crosshairColor", "7", CVAR_ARCHIVE )
 CG_CVAR( cg_drawRewards, "cg_drawRewards", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_drawRewardsRowSize, "cg_drawRewardsRowSize", "1", CVAR_ARCHIVE )	// RWA: QL; medals shown side by side, 1-9 (TODO 20)
 CG_CVAR( cg_wstatsTime, "cg_wstatsTime", "15", CVAR_ARCHIVE )	// RWA: seconds the end-of-match stats panel stays up, 0 = until Tab (TODO 12)
+CG_CVAR( cg_autoHop, "cg_autoHop", "1", CVAR_ARCHIVE | CVAR_USERINFO )	// RWA: 1 holding jump keeps hopping, 0 release jump each time (QL style)
 CG_CVAR( cg_shortName, "shortName", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: short name (TODO 30), "" = first 5 of the name
 CG_CVAR( cg_drawWeaponSelect, "cg_drawWeaponSelect", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairSize, "cg_crosshairSize", "24", CVAR_ARCHIVE )

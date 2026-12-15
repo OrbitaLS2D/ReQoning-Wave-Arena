@@ -352,8 +352,13 @@ static qboolean PM_CheckJump( void ) {
 		return qfalse;
 	}
 
-	// RWA: QL auto-hop (TODO 9): holding jump jumps again on landing, so the
-	// RWA: stock "must wait for jump to be released" check is gone
+	// RWA: QL auto-hop (TODO 9): holding jump jumps again on landing; with
+	// RWA: cg_autoHop 0 the stock "must wait for jump to be released" check is back
+	if ( !pm->autoHop && pm->ps->pm_flags & PMF_JUMP_HELD ) {	// RWA
+		// clear upmove so cmdscale doesn't lower running speed
+		pm->cmd.upmove = 0;
+		return qfalse;
+	}
 
 	pml.groundPlane = qfalse;		// jumping away
 	pml.walking = qfalse;

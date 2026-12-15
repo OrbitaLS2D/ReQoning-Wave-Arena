@@ -682,6 +682,10 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 		client->pers.predictItemPickup = qtrue;
 	}
 
+	// RWA: cg_autoHop userinfo (default 1); only "0" turns hold-to-hop off
+	s = Info_ValueForKey( userinfo, "cg_autoHop" );
+	client->pers.autoHop = ( s[0] && atoi( s ) == 0 ) ? qfalse : qtrue;
+
 	// set name
 	Q_strncpyz( oldname, client->pers.netname, sizeof( oldname ) );
 	s = Info_ValueForKey( userinfo, "name" );

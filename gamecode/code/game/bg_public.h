@@ -281,6 +281,8 @@ typedef struct {
 
 	qboolean	noFootsteps;	// RWA: mode rule footsteps 0, no footstep events (game and cgame)
 
+	qboolean	autoHop;	// RWA: cg_autoHop (this player's userinfo): 1 holding jump hops again, 0 release jump each time
+
 	// callbacks to test the world
 	// these will be different functions during game and cgame
 	void		(*trace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask );

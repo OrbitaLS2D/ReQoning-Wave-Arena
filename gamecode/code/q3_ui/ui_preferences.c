@@ -88,6 +88,7 @@ http://www.planetquake.com/uie
 #define ID_TRUESHOTGUN		157	// RWA
 #define ID_WEAPONBAR		158	// RWA: cg_drawWeaponSelect
 #define ID_DRAWSPEED		159	// RWA: cg_drawSpeed
+#define ID_AUTOHOP			160	// RWA: cg_autoHop
 
 #define	NUM_CROSSHAIRS			10
 
@@ -122,6 +123,7 @@ typedef struct {
 	menuradiobutton_s	drawlagometer;
 	menuradiobutton_s	drawgun;
 	menuradiobutton_s	trueshotgun;	// RWA: cg_trueShotgun
+	menuradiobutton_s	autohop;	// RWA: cg_autoHop
 	menuradiobutton_s	predictitems;
 	menuradiobutton_s	smoothclient;
 	menulist_s			shadows;
@@ -213,6 +215,7 @@ static void Preferences_SetMenuItems( void ) {
 	s_preferences.drawlagometer.curvalue	= trap_Cvar_VariableValue( "cg_lagometer" ) != 0;
 	s_preferences.drawgun.curvalue			= trap_Cvar_VariableValue( "cg_drawgun" ) != 0;
 	s_preferences.trueshotgun.curvalue		= trap_Cvar_VariableValue( "cg_trueShotgun" ) != 0;	// RWA
+	s_preferences.autohop.curvalue			= trap_Cvar_VariableValue( "cg_autoHop" ) != 0;	// RWA
 	s_preferences.predictitems.curvalue		= trap_Cvar_VariableValue( "cg_predictItems" ) != 0;
 	s_preferences.smoothclient.curvalue		= trap_Cvar_VariableValue( "cg_smoothClients" ) != 0;
 	s_preferences.shadows.curvalue			= Com_Clamp( 0, 3, trap_Cvar_VariableValue( "cg_shadows" ) );
@@ -372,6 +375,10 @@ static void Preferences_Event( void* ptr, int notification ) {
 
 	case ID_TRUESHOTGUN:	// RWA
 		trap_Cvar_SetValue( "cg_trueShotgun", s_preferences.trueshotgun.curvalue );
+		break;
+
+	case ID_AUTOHOP:	// RWA
+		trap_Cvar_SetValue( "cg_autoHop", s_preferences.autohop.curvalue );
 		break;
 
 	case ID_DRAWGUN:
@@ -885,6 +892,16 @@ static void Preferences_MenuInit( void ) {
 	s_preferences.newESCmenu.generic.x	       = PREFERENCES_X_RIGHT;
 	s_preferences.newESCmenu.generic.y	       = y;
 
+	// RWA: cg_autoHop on/off, next row of the right column (the left column ends above the BACK button)
+	y += LINE_GAP;
+	s_preferences.autohop.generic.type     = MTYPE_RADIOBUTTON;
+	s_preferences.autohop.generic.name	   = "Auto Hop:";
+	s_preferences.autohop.generic.flags	   = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_preferences.autohop.generic.callback = Preferences_Event;
+	s_preferences.autohop.generic.id       = ID_AUTOHOP;
+	s_preferences.autohop.generic.x	       = PREFERENCES_X_RIGHT;
+	s_preferences.autohop.generic.y	       = y;
+
 
 	s_preferences.back.generic.type	    = MTYPE_BITMAP;
 	s_preferences.back.generic.name     = ART_BACK0;
@@ -932,6 +949,7 @@ static void Preferences_MenuInit( void ) {
 	Menu_AddItem( &s_preferences.menu, &s_preferences.drawAmmoWarning);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.drawgun);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.trueshotgun );	// RWA
+	Menu_AddItem( &s_preferences.menu, &s_preferences.autohop );	// RWA
 	Menu_AddItem( &s_preferences.menu, &s_preferences.teamchattime);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.teamchatheight);
 	Menu_AddItem( &s_preferences.menu, &s_preferences.fov);
