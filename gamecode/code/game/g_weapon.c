@@ -76,7 +76,9 @@ qboolean CheckGauntletAttack( gentity_t *ent ) {
 
 	VectorMA( muzzle_origin, ( 32.0 + 14.0 ), forward, end );
 
+	G_DoTimeShiftFor( ent );	// RWA: Ratmod gauntlet lag rewind (TODO 33): trace against where the target was on the attacker's screen
 	trap_Trace( &tr, muzzle_origin, NULL, NULL, end, ent->s.number, MASK_SHOT );
+	G_UndoTimeShiftFor( ent );	// RWA: back before the damage, as in Ratmod
 	if ( tr.surfaceFlags & SURF_NOIMPACT ) {
 		return qfalse;
 	}
@@ -337,6 +339,7 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, gentity_t
 	vec3_t		end;
 	vec3_t		forward, right, up;
 	qboolean	hitClient = qfalse;
+	qboolean	hitAll = qtrue;	// RWA: Ratmod Full SG award
 
 	// derive the right and up vectors from the forward vector, because
 	// the client won't have any other information
@@ -353,11 +356,23 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, gentity_t
 		VectorMA( origin, ( 8192.0 * 16.0 ), forward, end );
 		VectorMA( end, r, right, end );
 		VectorMA( end, u, up, end );
-		if ( ShotgunPellet( origin, end, ent ) && !hitClient ) {
-			hitClient = qtrue;
-			ent->client->accuracy_hits++;
-			G_RwaStatHit( ent, WP_SHOTGUN );	// RWA
+		if ( ShotgunPellet( origin, end, ent ) ) {	// RWA: every pellet is checked for the awards
+			ent->client->awardLife.consecutiveHits++;	// RWA: Ratmod counts pellets for Accuracy
+			if ( !hitClient ) {
+				hitClient = qtrue;
+				ent->client->accuracy_hits++;
+				G_RwaStatHit( ent, WP_SHOTGUN );	// RWA
+			}
+		} else {
+			hitAll = qfalse;	// RWA
 		}
+	}
+
+	// RWA: Ratmod: all pellets on players is a Full SG; a miss breaks the Accuracy run
+	if ( !hitAll ) {
+		ent->client->awardLife.consecutiveHits = 0;
+	} else {
+		G_AwardEAward( ent, EAWARD_FULLSG );
 	}
 
 	// unlagged
@@ -913,7 +928,54 @@ qboolean LogAccuracyHit( gentity_t *target, gentity_t *attacker ) {
 FireWeapon
 ===============
 */
+/*
+===============
+G_CheckAccuracyAward
+
+RWA: Ratmod (ratoa_gamecode g_weapon.c, GPL v2): hits in a row without a
+miss: lightning 20, machinegun 15, railgun 10, chaingun 20; shotgun pellets
+are counted in ShotgunPattern and need 20
+===============
+*/
+void G_CheckAccuracyAward( gentity_t *ent, int oldAccuracyHits ) {
+	int requiredhits = 20;
+
+	if ( ent->client->accuracy_hits - oldAccuracyHits <= 0 ) {
+		ent->client->awardLife.consecutiveHits = 0;
+		return;
+	}
+	switch ( ent->s.weapon ) {
+	case WP_LIGHTNING:
+		ent->client->awardLife.consecutiveHits++;
+		break;
+	case WP_MACHINEGUN:
+		requiredhits = 15;
+		ent->client->awardLife.consecutiveHits++;
+		break;
+	case WP_RAILGUN:
+		requiredhits = 10;
+		ent->client->awardLife.consecutiveHits++;
+		break;
+	case WP_CHAINGUN:
+		requiredhits = 20;
+		ent->client->awardLife.consecutiveHits++;
+		break;
+	case WP_SHOTGUN:
+		break;
+	default:
+		return;
+	}
+
+	if ( ent->client->awardLife.consecutiveHits >= requiredhits ) {
+		ent->client->awardLife.consecutiveHits = 0;
+		G_AwardEAward( ent, EAWARD_ACCURACY );
+	}
+}
+
+
 void FireWeapon( gentity_t *ent ) {
+	int oldAccuracyHits;	// RWA: Ratmod Accuracy award
+
 	if ( ent->client->ps.powerups[PW_QUAD] ) {
 		s_quadFactor = RWA_QUAD_FACTOR;	// RWA: was g_quadfactor
 	} else {
@@ -924,6 +986,13 @@ void FireWeapon( gentity_t *ent ) {
 		s_quadFactor *= 2;
 	}
 #endif
+
+	// RWA: Ratmod: the Accuracy run counts one weapon at a time
+	if ( ent->s.weapon != ent->client->awardLife.consecutiveHitsWeapon ) {
+		ent->client->awardLife.consecutiveHitsWeapon = ent->s.weapon;
+		ent->client->awardLife.consecutiveHits = 0;
+	}
+	oldAccuracyHits = ent->client->accuracy_hits;	// RWA
 
 	// track shots taken for accuracy tracking.  Grapple is not a weapon and gauntet is just not tracked
 	if( ent->s.weapon != WP_GRAPPLING_HOOK && ent->s.weapon != WP_GAUNTLET ) {
@@ -1000,6 +1069,8 @@ void FireWeapon( gentity_t *ent ) {
 // FIXME		G_Error( "Bad ent->s.weapon" );
 		break;
 	}
+
+	G_CheckAccuracyAward( ent, oldAccuracyHits );	// RWA
 }
 
 
@@ -1149,6 +1220,8 @@ static void KamikazeDamage( gentity_t *self ) {
 
 	self->count += 100;
 
+	level.rwaKamikaze = self;	// RWA: awards know which explosion is doing the damage
+
 	if (self->count >= KAMI_SHOCKWAVE_STARTTIME) {
 		// shockwave push back
 		t = self->count - KAMI_SHOCKWAVE_STARTTIME;
@@ -1160,6 +1233,8 @@ static void KamikazeDamage( gentity_t *self ) {
 		t = self->count - KAMI_EXPLODE_STARTTIME;
 		KamikazeRadiusDamage( self->s.pos.trBase, self->activator, 400,	(int) (float) t * KAMI_BOOMSPHERE_MAXRADIUS / (KAMI_IMPLODE_STARTTIME - KAMI_EXPLODE_STARTTIME) );
 	}
+
+	level.rwaKamikaze = NULL;	// RWA
 
 	// either cycle or kill self
 	if( self->count >= KAMI_SHOCKWAVE_ENDTIME ) {
@@ -1222,6 +1297,7 @@ void G_StartKamikaze( gentity_t *ent ) {
 	explosion->s.pos.trType = TR_STATIONARY;
 
 	explosion->kamikazeTime = level.time;
+	explosion->rwaKamikazeTimer = ent->client ? qfalse : qtrue;	// RWA: the death timer has no client (Dead Hand award)
 
 	explosion->think = KamikazeDamage;
 	explosion->nextthink = level.time + 100;

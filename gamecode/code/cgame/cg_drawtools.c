@@ -1490,3 +1490,245 @@ float UI_DrawRWAHostname( int x, int y, const char *str, float maxw, vec4_t colo
 #undef RWA_YBIAS
 #undef RWA_CHARSET
 #endif // Q3STATIC
+
+
+/*
+===============================================================================
+
+RWA: HUD text in the menu font (TODO 25)
+
+The q3_ui proportional font (menu/art/font1_prop, pre-rendered Michroma, see
+CREDITS) drawn by the cgame, with the glyph table of id's q3_ui
+(ui_atoms.c propMap, GPL). The font has capitals only: lower case letters
+draw as capitals. Color codes change the color unless DS_FORCE_COLOR is set;
+DS_SHADOW adds a drop shadow; DS_CENTER / DS_RIGHT align on x.
+
+===============================================================================
+*/
+
+#define CG_PROP_HEIGHT	27	// RWA: glyph height in the 256-unit table (q3_ui PROP_HEIGHT)
+#define CG_PROP_GAP		3	// RWA: q3_ui PROP_GAP_WIDTH
+#define CG_PROP_SPACE	8	// RWA: q3_ui PROP_SPACE_WIDTH
+
+static const int cg_propMap[128][3] = {
+{0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1},
+{0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1},
+
+{0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1},
+{0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1},
+
+{0, 0, CG_PROP_SPACE},		// SPACE
+{11, 122, 7},	// !
+{154, 181, 14},	// "
+{55, 122, 17},	// #
+{79, 122, 18},	// $
+{101, 122, 23},	// %
+{153, 122, 18},	// &
+{9, 93, 7},		// '
+{207, 122, 8},	// (
+{230, 122, 9},	// )
+{177, 122, 18},	// *
+{30, 152, 18},	// +
+{85, 181, 7},	// ,
+{34, 93, 11},	// -
+{110, 181, 6},	// .
+{130, 152, 14},	// /
+
+{22, 64, 17},	// 0
+{41, 64, 12},	// 1
+{58, 64, 17},	// 2
+{78, 64, 18},	// 3
+{98, 64, 19},	// 4
+{120, 64, 18},	// 5
+{141, 64, 18},	// 6
+{204, 64, 16},	// 7
+{162, 64, 17},	// 8
+{182, 64, 18},	// 9
+{59, 181, 7},	// :
+{35,181, 7},	// ;
+{203, 152, 14},	// <
+{56, 93, 14},	// =
+{228, 152, 14},	// >
+{177, 181, 18},	// ?
+
+{28, 122, 22},	// @
+{5, 4, 18},		// A
+{27, 4, 18},	// B
+{48, 4, 18},	// C
+{69, 4, 17},	// D
+{90, 4, 13},	// E
+{106, 4, 13},	// F
+{121, 4, 18},	// G
+{143, 4, 17},	// H
+{164, 4, 8},	// I
+{175, 4, 16},	// J
+{195, 4, 18},	// K
+{216, 4, 12},	// L
+{230, 4, 23},	// M
+{6, 34, 18},	// N
+{27, 34, 18},	// O
+
+{48, 34, 18},	// P
+{68, 34, 18},	// Q
+{90, 34, 17},	// R
+{110, 34, 18},	// S
+{130, 34, 14},	// T
+{146, 34, 18},	// U
+{166, 34, 19},	// V
+{185, 34, 29},	// W
+{215, 34, 18},	// X
+{234, 34, 18},	// Y
+{5, 64, 14},	// Z
+{60, 152, 7},	// [
+{106, 151, 13},	// '\'
+{83, 152, 7},	// ]
+{128, 122, 17},	// ^
+{4, 152, 21},	// _
+
+{134, 181, 5},	// '
+{5, 4, 18},		// A
+{27, 4, 18},	// B
+{48, 4, 18},	// C
+{69, 4, 17},	// D
+{90, 4, 13},	// E
+{106, 4, 13},	// F
+{121, 4, 18},	// G
+{143, 4, 17},	// H
+{164, 4, 8},	// I
+{175, 4, 16},	// J
+{195, 4, 18},	// K
+{216, 4, 12},	// L
+{230, 4, 23},	// M
+{6, 34, 18},	// N
+{27, 34, 18},	// O
+
+{48, 34, 18},	// P
+{68, 34, 18},	// Q
+{90, 34, 17},	// R
+{110, 34, 18},	// S
+{130, 34, 14},	// T
+{146, 34, 18},	// U
+{166, 34, 19},	// V
+{185, 34, 29},	// W
+{215, 34, 18},	// X
+{234, 34, 18},	// Y
+{5, 64, 14},	// Z
+{153, 152, 13},	// {
+{11, 181, 5},	// |
+{180, 152, 13},	// }
+{79, 93, 17},	// ~
+{0, 0, -1}		// DEL
+};
+
+float CG_PropStringWidth( const char *str, float height ) {
+	float	scale = height / CG_PROP_HEIGHT;
+	float	width = 0;
+	int		ch, chars = 0;
+
+	while ( str && *str ) {
+		if ( Q_IsColorString( str ) ) {
+			str += 2;
+			continue;
+		}
+		ch = *str & 127;
+		if ( cg_propMap[ ch ][ 2 ] != -1 ) {
+			width += ( cg_propMap[ ch ][ 2 ] + CG_PROP_GAP ) * scale;
+			chars++;
+		}
+		str++;
+	}
+	if ( chars ) {
+		width -= CG_PROP_GAP * scale;
+	}
+	return width;
+}
+
+static void CG_DrawPropString2( float x, float y, const char *str, const float *color, float height, qboolean forceColor ) {
+	float	scale = height / CG_PROP_HEIGHT;
+	float	ax, aw, px, py, pw, ph, fcol, frow;
+	vec4_t	c;
+	int		ch;
+
+	Vector4Copy( color, c );
+	trap_R_SetColor( c );
+	ax = x;
+	while ( str && *str ) {
+		if ( Q_IsColorString( str ) ) {
+			if ( !forceColor ) {
+				VectorCopy( g_color_table[ ColorIndex( str[1] ) ], c );
+				c[3] = color[3];
+				trap_R_SetColor( c );
+			}
+			str += 2;
+			continue;
+		}
+		ch = *str & 127;
+		aw = 0;
+		if ( ch == ' ' ) {
+			aw = CG_PROP_SPACE * scale;
+		} else if ( cg_propMap[ ch ][ 2 ] != -1 ) {
+			fcol = cg_propMap[ ch ][ 0 ] / 256.0f;
+			frow = cg_propMap[ ch ][ 1 ] / 256.0f;
+			aw = cg_propMap[ ch ][ 2 ] * scale;
+			px = ax; py = y; pw = aw; ph = height;
+			CG_AdjustFrom640( &px, &py, &pw, &ph );
+			trap_R_DrawStretchPic( px, py, pw, ph, fcol, frow,
+				fcol + cg_propMap[ ch ][ 2 ] / 256.0f, frow + CG_PROP_HEIGHT / 256.0f, cgs.media.propFontShader );
+		}
+		if ( aw > 0 ) {
+			ax += aw + CG_PROP_GAP * scale;
+		}
+		str++;
+	}
+	trap_R_SetColor( NULL );
+}
+
+void CG_DrawPropString( float x, float y, const char *str, const float *color, float height, int flags ) {
+	float w;
+
+	w = CG_PropStringWidth( str, height );
+	if ( flags & DS_CENTER ) {
+		x -= w * 0.5f;
+	} else if ( flags & DS_RIGHT ) {
+		x -= w;
+	}
+	if ( flags & DS_SHADOW ) {
+		vec4_t	shadow;
+		float	ofs = height / 14.0f;
+
+		if ( ofs < 1.0f ) {
+			ofs = 1.0f;
+		}
+		shadow[0] = shadow[1] = shadow[2] = 0.0f;
+		shadow[3] = color[3] * 0.85f;
+		CG_DrawPropString2( x + ofs, y + ofs, str, shadow, height, qtrue );
+	}
+	CG_DrawPropString2( x, y, str, color, height, ( flags & DS_FORCE_COLOR ) ? qtrue : qfalse );
+}
+
+
+/*
+================
+CG_WorldToScreen
+
+RWA: a world point on the 640x480 virtual screen (cgs.screenXmin ..
+cgs.screenXmax wide); qfalse when it is behind the view. For HUD markers.
+================
+*/
+qboolean CG_WorldToScreen( const vec3_t point, float *x, float *y ) {
+	vec3_t	trans;
+	float	z, xc, yc, px, py;
+
+	VectorSubtract( point, cg.refdef.vieworg, trans );
+	z = DotProduct( trans, cg.refdef.viewaxis[0] );
+	if ( z <= 1.0f ) {
+		return qfalse;
+	}
+	xc = cg.refdef.x + cg.refdef.width * 0.5f;
+	yc = cg.refdef.y + cg.refdef.height * 0.5f;
+	px = xc - DotProduct( trans, cg.refdef.viewaxis[1] ) / z * ( cg.refdef.width * 0.5f ) / tan( DEG2RAD( cg.refdef.fov_x * 0.5f ) );
+	py = yc - DotProduct( trans, cg.refdef.viewaxis[2] ) / z * ( cg.refdef.height * 0.5f ) / tan( DEG2RAD( cg.refdef.fov_y * 0.5f ) );
+	*x = ( px - cgs.screenXBias ) / cgs.screenXScale;
+	*y = ( py - cgs.screenYBias ) / cgs.screenYScale;
+	return qtrue;
+}

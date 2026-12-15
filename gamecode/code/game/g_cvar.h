@@ -38,7 +38,7 @@ G_CVAR( g_cheats, "sv_cheats", "", 0, 0, qfalse, qfalse )
 //G_CVAR( g_restarted, "g_restarted", "0", CVAR_ROM, 0, qfalse, qfalse )
 G_CVAR( g_mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse, qfalse )
 /* RWA: default 40 to match 0.3.1 net defaults (was 30) */
-G_CVAR( sv_fps, "sv_fps", "40", CVAR_ARCHIVE, 0, qfalse, qfalse )
+G_CVAR( sv_fps, "sv_fps", "40", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qfalse, qfalse )	// RWA: serverinfo so the client knows the server frame (projectile nudge)
 
 // latched vars
 G_CVAR( g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH, 0, qfalse, qfalse )
@@ -50,7 +50,7 @@ G_CVAR( g_mode, "g_mode", "", CVAR_SERVERINFO, 0, qfalse, qfalse )
 G_CVAR( g_modePending, "g_modePending", "", 0, 0, qfalse, qfalse )
 // RWA: modes players may vote for; space separated names, "*" = every
 // available mode. Unavailable modes in the list are ignored.
-G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 ffa iffa tdm ctf 1fctf ictf", 0, 0, qfalse, qfalse )	// RWA: CS_AVAILMODES, not serverinfo
+G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf", 0, 0, qfalse, qfalse )	// RWA: CS_AVAILMODES, not serverinfo
 // RWA: allowed /callvote types; space- or comma-separated names, "*" = every type.
 // Default is every current /callvote type; "*" still means every type.
 // Not serverinfo (sent as CS_AVAILVOTES).
@@ -72,11 +72,8 @@ G_CVAR( g_capturelimit, "capturelimit", "8", CVAR_SERVERINFO | CVAR_ARCHIVE | CV
 
 G_CVAR( g_synchronousClients, "g_synchronousClients", "0", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
 
-// RWA: g_friendlyFire is read-only now: it only reflects the running mode's
-// team damage rule (1 = teammates can be hurt) in serverinfo for browsers.
-// Rules per mode (damage, spawn loadout, pickups, instagib, FOV, footsteps,
+// RWA: rules per mode (damage, spawn loadout, pickups, instagib, FOV, footsteps,
 // /kill) are hard-coded in bg_modeTable and have no cvars.
-G_CVAR( g_friendlyFire, "g_friendlyFire", "0", CVAR_ROM | CVAR_SERVERINFO, 0, qfalse, qfalse )
 // RWA: /kill is a server setting, not a mode rule. Default 0 (blocked).
 // Not latched: an admin can flip it mid-match. Archived so it survives a restart.
 G_CVAR( g_allowKill, "g_allowKill", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
@@ -152,6 +149,7 @@ G_CVAR( g_singlePlayer, "ui_singlePlayerActive", "", 0, 0, qfalse, qfalse )
 #endif
 G_CVAR( pmove_fixed, "pmove_fixed", "0", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
 G_CVAR( pmove_msec, "pmove_msec", "8", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
+G_CVAR( pmove_float, "pmove_float", "1", CVAR_SYSTEMINFO, 0, qfalse, qfalse )	// RWA: frame-rate independent physics (Ratmod/OpenArena)
 // RWA: g_noSelfDamage is retired (step 2): self damage is a mode rule. Still
 // registered so old configs load; a non-zero value prints a warning.
 G_CVAR( g_noSelfDamage, "g_noSelfDamage", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
@@ -166,6 +164,8 @@ G_CVAR( g_serverRotation, "server_rotation", "0", CVAR_ARCHIVE, 0, qfalse, qfals
 // RWA: the single map pool, QL-style "map|mode" lines (replaces the per-mode
 // <mode>pool.txt files and sv_mapPoolDir). The default ships in rwapak1-scripts.pk3.
 G_CVAR( server_mapPoolFile, "server_mapPoolFile", "mappool.txt", CVAR_ARCHIVE, 0, qfalse, qfalse )
+// RWA: projectiles go through teleporters (Ratmod g_teleMissiles), 0/1
+G_CVAR( server_teleportMissiles, "server_teleportMissiles", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
 // RWA: end-of-match map vote on/off (0/1)
 G_CVAR( g_mapVote, "g_mapVote", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
 

@@ -207,6 +207,30 @@ static void CG_ParseRwaWeaponStats( void ) {
 		ws->kills[ w ] = atoi( CG_Argv( base + 2 ) );
 	}
 	ws->serial = cg.scoresSerial;
+	ws->time = cg.time;	// RWA: stats panel
+}
+
+
+/*
+=================
+CG_ParseRwaAwards
+
+RWA: end-of-match award counts of one player (TODO 20):
+  rwawards <client> then <id> <count> pairs, ids RWA_AWARD_* / EAWARD_*
+=================
+*/
+static void CG_ParseRwaAwards( void ) {
+	int i, id, argc;
+
+	argc = trap_Argc();
+	cg.awardClient = atoi( CG_Argv( 1 ) );
+	memset( cg.awardCounts, 0, sizeof( cg.awardCounts ) );
+	for ( i = 2; i + 1 < argc; i += 2 ) {
+		id = atoi( CG_Argv( i ) );
+		if ( id >= 0 && id < RWA_AWARD_NUM ) {
+			cg.awardCounts[ id ] = atoi( CG_Argv( i + 1 ) );
+		}
+	}
 }
 
 
@@ -340,6 +364,10 @@ void CG_ParseServerinfo( void ) {
 	cgs.capturelimit = atoi( Info_ValueForKey( info, "capturelimit" ) );
 	cgs.timelimit = atoi( Info_ValueForKey( info, "timelimit" ) );
 	cgs.maxclients = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
+	cgs.svFps = atoi( Info_ValueForKey( info, "sv_fps" ) );	// RWA: server frame rate (projectile nudge)
+	if ( cgs.svFps < 1 ) {
+		cgs.svFps = 40;	// RWA: engine default
+	}
 	mapname = Info_ValueForKey( info, "mapname" );
 	Com_sprintf( cgs.mapname, sizeof( cgs.mapname ), "maps/%s.bsp", mapname );
     Q_strncpyz( cgs.redTeam, Info_ValueForKey( info, "g_redteam" ), sizeof(cgs.redTeam) );
@@ -363,6 +391,7 @@ void CG_ParseSysteminfo( void ) {
 
 	cgs.pmove_fixed = ( atoi( Info_ValueForKey( info, "pmove_fixed" ) ) ) ? qtrue : qfalse;
 	cgs.pmove_msec = atoi( Info_ValueForKey( info, "pmove_msec" ) );
+	cgs.pmove_float = ( atoi( Info_ValueForKey( info, "pmove_float" ) ) ) ? qtrue : qfalse;	// RWA
 	if ( cgs.pmove_msec < 8 ) {
 		cgs.pmove_msec = 8;
 	} else if ( cgs.pmove_msec > 33 ) {
@@ -607,27 +636,28 @@ CG_AddToTeamChat
 
 =======================
 */
-static void CG_AddToTeamChat( const char *str ) {
+static void CG_AddToChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int *pos, int *lastPos,
+	int height, int time, const char *str ) {
 	int len;
 	char *p, *ls;
 	int lastcolor;
 	int chatHeight;
 
-	if (cg_teamChatHeight.integer < TEAMCHAT_HEIGHT) {
-		chatHeight = cg_teamChatHeight.integer;
+	if (height < TEAMCHAT_HEIGHT) {
+		chatHeight = height;
 	} else {
 		chatHeight = TEAMCHAT_HEIGHT;
 	}
 
-	if (chatHeight <= 0 || cg_teamChatTime.integer <= 0) {
-		// team chat disabled, dump into normal chat
-		cgs.teamChatPos = cgs.teamLastChatPos = 0;
+	if (chatHeight <= 0 || time <= 0) {
+		// chat box disabled, it only goes to the console
+		*pos = *lastPos = 0;
 		return;
 	}
 
 	len = 0;
 
-	p = cgs.teamChatMsgs[cgs.teamChatPos % chatHeight];
+	p = msgs[*pos % chatHeight];
 	*p = 0;
 
 	lastcolor = '7';
@@ -642,10 +672,10 @@ static void CG_AddToTeamChat( const char *str ) {
 			}
 			*p = 0;
 
-			cgs.teamChatMsgTimes[cgs.teamChatPos % chatHeight] = cg.time;
+			msgTimes[*pos % chatHeight] = cg.time;
 
-			cgs.teamChatPos++;
-			p = cgs.teamChatMsgs[cgs.teamChatPos % chatHeight];
+			(*pos)++;
+			p = msgs[*pos % chatHeight];
 			*p = 0;
 			*p++ = Q_COLOR_ESCAPE;
 			*p++ = lastcolor;
@@ -667,11 +697,45 @@ static void CG_AddToTeamChat( const char *str ) {
 	}
 	*p = 0;
 
-	cgs.teamChatMsgTimes[cgs.teamChatPos % chatHeight] = cg.time;
-	cgs.teamChatPos++;
+	msgTimes[*pos % chatHeight] = cg.time;
+	(*pos)++;
 
-	if (cgs.teamChatPos - cgs.teamLastChatPos > chatHeight)
-		cgs.teamLastChatPos = cgs.teamChatPos - chatHeight;
+	if (*pos - *lastPos > chatHeight)
+		*lastPos = *pos - chatHeight;
+}
+
+
+/*
+=======================
+CG_AddToTeamChat / CG_AddToChat
+
+RWA: team chat and everyone's chat each have a HUD box (TODO 28)
+=======================
+*/
+static void CG_AddToTeamChat( const char *str ) {
+	CG_AddToChatBox( cgs.teamChatMsgs, cgs.teamChatMsgTimes, &cgs.teamChatPos, &cgs.teamLastChatPos,
+		cg_teamChatHeight.integer, cg_teamChatTime.integer, str );
+}
+
+static void CG_AddToChat( const char *str ) {
+	CG_AddToChatBox( cgs.chatMsgs, cgs.chatMsgTimes, &cgs.chatPos, &cgs.chatLastPos,
+		cg_chatHeight.integer, cg_chatTime.integer, str );
+}
+
+
+/*
+=======================
+CG_ChatPrefix
+
+RWA: "[skipnotify]" keeps a chat line in the console but off the engine
+notify lines when its HUD box shows it (TODO 28)
+=======================
+*/
+static const char *CG_ChatPrefix( qboolean team ) {
+	if ( team ) {
+		return ( cg_teamChatHeight.integer > 0 && cg_teamChatTime.integer > 0 ) ? "[skipnotify]" : "";
+	}
+	return ( cg_chatHeight.integer > 0 && cg_chatTime.integer > 0 ) ? "[skipnotify]" : "";
 }
 
 /*
@@ -1087,7 +1151,7 @@ void CG_PlayVoiceChat( bufferedVoiceChat_t *vchat ) {
 	}
 	if (!vchat->voiceOnly && !cg_noVoiceText.integer) {
 		CG_AddToTeamChat( vchat->message );
-		CG_Printf( "%s\n", vchat->message );
+		CG_Printf( "%s%s\n", CG_ChatPrefix( qtrue ), vchat->message );	// RWA: prefix
 	}
 	voiceChatBuffer[cg.voiceChatBufferOut].snd = 0;
 }
@@ -1230,6 +1294,27 @@ static void CG_RemoveChatEscapeChar( char *text ) {
 
 /*
 =================
+CG_ParseAward
+
+RWA: Ratmod award from the server: queue its medal and voice
+=================
+*/
+static void CG_ParseAward( void ) {
+	int award = atoi( CG_Argv( 1 ) );
+	int count = atoi( CG_Argv( 2 ) );
+
+	if ( count < 1 || award < 0 || award >= EAWARD_NUM_AWARDS ) {
+		return;
+	}
+	if ( !cgs.media.eawardMedals[award] ) {
+		return;	// RWA: no medal for this award yet
+	}
+	CG_PushReward( cgs.media.eawardSounds[award], cgs.media.eawardMedals[award], count );
+}
+
+
+/*
+=================
 CG_ServerCommand
 
 The string has been tokenized and can be retrieved with
@@ -1276,11 +1361,12 @@ static void CG_ServerCommand( void ) {
 			trap_S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
 			Q_strncpyz( text, CG_Argv(1), MAX_SAY_TEXT );
 			CG_RemoveChatEscapeChar( text );
+			CG_AddToChat( text );	// RWA: HUD chat (TODO 28)
 			id = CG_Argv( 2 );
 			if ( *id >= '0' && *id <= '9' )
-				CG_Printf( "(%i) %s\n", atoi( id ), text );
+				CG_Printf( "%s(%i) %s\n", CG_ChatPrefix( qfalse ), atoi( id ), text );	// RWA: prefix
 			else
-				CG_Printf( "%s\n", text );
+				CG_Printf( "%s%s\n", CG_ChatPrefix( qfalse ), text );	// RWA: prefix
 		}
 		return;
 	}
@@ -1292,9 +1378,9 @@ static void CG_ServerCommand( void ) {
 		CG_AddToTeamChat( text );
 		id = CG_Argv( 2 );
 		if ( *id >= '0' && *id <= '9' )
-			CG_Printf( "(%i) %s\n", atoi( id ), text );
+			CG_Printf( "%s(%i) %s\n", CG_ChatPrefix( qtrue ), atoi( id ), text );	// RWA: prefix
 		else
-			CG_Printf( "%s\n", text );
+			CG_Printf( "%s%s\n", CG_ChatPrefix( qtrue ), text );	// RWA: prefix
 		return;
 	}
 
@@ -1327,6 +1413,16 @@ static void CG_ServerCommand( void ) {
 
 	if ( !strcmp( cmd, "rwwstats" ) ) {	// RWA: duel weapon grid
 		CG_ParseRwaWeaponStats();
+		return;
+	}
+
+	if ( !strcmp( cmd, "rwawards" ) ) {	// RWA: end-of-match award counts (TODO 20)
+		CG_ParseRwaAwards();
+		return;
+	}
+
+	if ( !strcmp( cmd, "award" ) ) {	// RWA: Ratmod award: "award <id> <count>"
+		CG_ParseAward();
 		return;
 	}
 

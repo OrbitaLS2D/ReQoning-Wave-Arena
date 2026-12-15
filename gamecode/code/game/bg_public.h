@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"1.0.1 beta" /* RWA-VER */
+#define	RWA_GAMECODE_VERSION	"1.01" /* RWA-VER */
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -131,7 +131,6 @@ typedef struct {
 	int			capturelimit;	// RWA: applied to capturelimit
 	int			fallingDamage;	// RWA: rule: falling damage (0/1)
 	int			selfDamage;		// RWA: rule: damage you do to yourself (RWA_DMG_*)
-	int			teamDamage;		// RWA: rule: damage you do to teammates (RWA_DMG_*)
 	int			startHealth;	// RWA: rule: spawn health (0 = stock 125 spawn)
 	int			startArmor;		// RWA: rule: spawn armor
 	int			startWeapons;	// RWA: rule: spawn weapons (RWA_WPBIT bitmask); the gauntlet is always given
@@ -142,12 +141,16 @@ typedef struct {
 	int			spawnWeapon;	// RWA: weapon in hand at spawn; 0 = highest held
 	int			railJump;		// RWA: rule: rail hit does radius damage so you can rail-jump (was g_railJump)
 	int			grapple;		// RWA: rule: off-hand grapple enabled (was g_grapple)
+	int			teamSize;		// RWA: rule: most players per team (0 = no mode cap; g_maxTeamPlayers still applies)
+	int			weaponRespawn;	// RWA: rule: weapon respawn seconds (0 = g_tuning.h default)
+	int			overtime;		// RWA: rule: overtime period seconds on a tied score at the timelimit (0 = stock sudden death)
+	int			noDrops;		// RWA: rule: a dead player drops no weapon
 	int			readyUp;		// RWA: rule: QL ready-up warmup (g_warmup countdown once enough humans are /ready)
 	int			startCountdown;	// RWA: rule: readyUp 0 only: fixed countdown (s) once every bot has joined (not g_warmup)
 	int			startTimeout;	// RWA: rule: readyUp 0 only: start the countdown anyway after this many seconds
 } bg_mode_t;
 
-// RWA: damage rule values (CPMA selfdamage/teamdamage scale)
+// RWA: damage rule values (CPMA selfdamage scale)
 #define RWA_DMG_NONE		0	// RWA: no damage
 #define RWA_DMG_HEALTH		1	// RWA: health only, armor is not touched
 #define RWA_DMG_ARMOR		2	// RWA: armor only, health is not touched
@@ -160,7 +163,6 @@ typedef struct {
 #define RWA_WEAPONS_STOCK	3		// RWA: gauntlet + MG
 #define RWA_WEAPONS_INSTA	65		// RWA: gauntlet + railgun
 #define RWA_WEAPONS_CA		4351	// RWA: gauntlet..PG + CG (QL CA 8447 with CG for HMG)
-#define RWA_WEAPONS_RA3		255		// RWA: gauntlet..PG, no BFG
 
 // RWA: Quake Live default spawn ammo (g_startingAmmo_*): MG 100, SG 10, GL 10,
 // RL 5, LG 100, RG 5, PG 50, BFG 10. NG/PL/CG: QL has no NG/PL value, CG 100.
@@ -170,7 +172,7 @@ typedef struct {
 
 extern const bg_mode_t	bg_modeTable[];	// RWA
 extern const int		bg_numModes;	// RWA
-#define RWA_MODE_TABLE_ROWS	15	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
+#define RWA_MODE_TABLE_ROWS	18	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
 extern const bg_mode_t	bg_modeStock;	// RWA: rules for gametypes without a mode
 extern const bg_mode_t	bg_modeSinglePlayer;	// RWA: rules for single player (no ready-up)
 
@@ -191,6 +193,13 @@ void			BG_ShotgunPelletOffset( int pellet, float *right, float *up );	// RWA: fi
 #define RWA_SBF_NEUTRALFLAG	0x0020	// RWA: carrying the neutral flag (1FCTF)
 #define RWA_SBF_DEAD		0x0040	// RWA: phase C hook: out until the next round (round modes)
 #define RWA_SBF_FROZEN		0x0080	// RWA: phase C hook: frozen (freeze modes)
+#define RWA_SBF_AFK			0x0100	// RWA: queue hook (TODO 37): skipped in line as away; not set yet
+#define RWA_SBF_QPOS_SHIFT	16		// RWA: place in line (1-255) in bits 16-23 with RWA_SBF_QUEUED
+
+// RWA: short names (TODO 30): at most this many letters or digits (color codes do not count)
+#define BG_SHORTNAME_CHARS	5
+#define BG_SHORTNAME_SIZE	32		// RWA: buffer: 5 characters with color codes around them
+void BG_ShortName( const char *in, const char *name, char *out, int outSize );
 
 typedef enum { GENDER_MALE, GENDER_FEMALE, GENDER_NEUTER } gender_t;
 
@@ -266,6 +275,7 @@ typedef struct {
 	// for fixed msec Pmove
 	int			pmove_fixed;
 	int			pmove_msec;
+	int			pmove_float;	// RWA: pmove_float (Ratmod/OpenArena): don't snap the velocity
 
 	int			grapplePull;
 
@@ -353,6 +363,53 @@ typedef enum {
 
 #define EF_PERSISTANT ( EF_CONNECTION | EF_VOTED | EF_TEAMVOTED )
 #define EF_AWARDS ( EF_AWARD_IMPRESSIVE | EF_AWARD_EXCELLENT | EF_AWARD_GAUNTLET | EF_AWARD_ASSIST | EF_AWARD_DEFEND | EF_AWARD_CAP )
+
+// RWA: Ratmod extra awards (Ratmod by Rodent Control, ratoa_gamecode, GPL v2).
+// Sent to the player and their followers as "award <id> <count>". Same order
+// as Ratmod's extAward_t. Thaw Buddy has no trigger yet (it needs freeze modes).
+typedef enum {
+	EAWARD_FRAGS,				// RWA: 3 kills chained within the Excellent time
+	EAWARD_ACCURACY,			// RWA: consecutive hits without a miss
+	EAWARD_TELEFRAG,			// RWA: telefrag
+	EAWARD_TELEMISSILE_FRAG,	// RWA: Interdimensional: kill with a missile that went through a teleporter
+	EAWARD_ROCKETSNIPER,		// RWA: direct rocket from 800+ units
+	EAWARD_FULLSG,				// RWA: every pellet of a shotgun blast hit
+	EAWARD_IMMORTALITY,			// RWA: 800 enemy damage taken without dying
+	EAWARD_AIRROCKET,			// RWA: direct rocket on an airborne enemy
+	EAWARD_AIRGRENADE,			// RWA: direct grenade on an airborne enemy
+	EAWARD_ROCKETRAIL,			// RWA: rocket then rail kill on an airborne enemy
+	EAWARD_LGRAIL,				// RWA: lightning then rail kill
+	EAWARD_RAILTWO,				// RWA: one rail shot kills two enemies
+	EAWARD_DEADHAND,			// RWA: killed your killer while dead
+	EAWARD_TWITCHRAIL,			// RWA: rail kill right after a fast turn
+	EAWARD_SHOWSTOPPER,			// RWA: killed an enemy holding a powerup
+	EAWARD_AMBUSH,				// RWA: kill right after the enemy teleported or spawned
+	EAWARD_KAMIKAZE,			// RWA: your explosion killed an enemy and you
+	EAWARD_STRONGMAN,			// RWA: killed every enemy (3+) in a row
+	EAWARD_HERO,				// RWA: returned your flag, then captured alone
+	EAWARD_RAT,					// RWA: 3 kills in a row with 30 health or less
+	EAWARD_BUTCHER,				// RWA: gibbed a corpse with the gauntlet
+	EAWARD_KILLINGSPREE,		// RWA: 5 kills without dying
+	EAWARD_RAMPAGE,				// RWA: 10
+	EAWARD_MASSACRE,			// RWA: 15
+	EAWARD_UNSTOPPABLE,			// RWA: 20
+	EAWARD_GRIMREAPER,			// RWA: 25, then every 5 more
+	EAWARD_REVENGE,				// RWA: killed your killer right after respawning
+	EAWARD_BERSERKER,			// RWA: every 3rd gauntlet kill in a row
+	EAWARD_VAPORIZED,			// RWA: 100+ plasma damage in 800 ms, then the kill
+	EAWARD_THAWBUDDY,			// RWA: thawed a teammate (not triggered yet)
+
+	EAWARD_NUM_AWARDS
+} extAward_t;
+
+// RWA: "rwawards" ids after the Ratmod ones: the stock medals (TODO 20)
+#define RWA_AWARD_IMPRESSIVE	( EAWARD_NUM_AWARDS + 0 )
+#define RWA_AWARD_EXCELLENT		( EAWARD_NUM_AWARDS + 1 )
+#define RWA_AWARD_GAUNTLET		( EAWARD_NUM_AWARDS + 2 )
+#define RWA_AWARD_CAPTURE		( EAWARD_NUM_AWARDS + 3 )
+#define RWA_AWARD_ASSIST		( EAWARD_NUM_AWARDS + 4 )
+#define RWA_AWARD_DEFEND		( EAWARD_NUM_AWARDS + 5 )
+#define RWA_AWARD_NUM			( EAWARD_NUM_AWARDS + 6 )
 
 #define EF_NOPREDICT ( EF_AWARDS | EF_PERSISTANT | EF_TALK )
 
@@ -543,6 +600,7 @@ typedef enum {
 	EV_TAUNT_GETFLAG,
 	EV_TAUNT_GUARDBASE,
 	EV_TAUNT_PATROL,
+	EV_MISSILE_TELEPORT,	// RWA: a missile went through a teleporter (both ends)
 	EV_MAX
 
 } entity_event_t;

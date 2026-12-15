@@ -274,6 +274,49 @@ void trigger_teleporter_touch (gentity_t *self, gentity_t *other, trace_t *trace
 }
 
 
+/*
+==============
+G_SetupTeleporterPrediction
+
+RWA: Ratmod (ratoa_gamecode g_trigger.c, GPL v2): a trigger_teleport with a
+single destination sends it to the client (origin2 / angles2, generic1 1),
+so cg_predictTeleport can predict the whole teleport. Called once after the
+map's entities are spawned.
+==============
+*/
+void G_SetupTeleporterPrediction( void ) {
+	int			i;
+	gentity_t	*ent, *target, *uniqueTarget;
+	qboolean	unique;
+
+	for ( i = MAX_CLIENTS ; i < level.num_entities ; i++ ) {
+		ent = &g_entities[i];
+		if ( !ent->inuse || ent->s.eType != ET_TELEPORT_TRIGGER || ( ent->spawnflags & 1 ) || !ent->target ) {
+			continue;
+		}
+
+		uniqueTarget = NULL;
+		unique = qtrue;
+		target = NULL;
+		while ( ( target = G_Find( target, FOFS( targetname ), ent->target ) ) != NULL ) {
+			if ( uniqueTarget ) {
+				unique = qfalse;
+				break;
+			}
+			uniqueTarget = target;
+		}
+
+		if ( uniqueTarget && unique ) {
+			VectorCopy( uniqueTarget->s.origin, ent->s.origin2 );
+			VectorCopy( uniqueTarget->s.angles, ent->s.angles2 );
+			ent->s.generic1 = 1;
+		} else {
+			ent->s.generic1 = 0;
+		}
+	}
+}
+
+
 /*QUAKED trigger_teleport (.5 .5 .5) ? SPECTATOR
 Allows client side prediction of teleportation events.
 Must point at a target_position, which will be the teleport destination.

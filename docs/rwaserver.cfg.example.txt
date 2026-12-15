@@ -84,8 +84,8 @@ set com_hunkMegs "128"
     // hunk memory in MB. dedicated default 128 (the client's is 256; a server loads no renderer, sound or cgame), minimum 48. latched; rwaserver.cfg runs before the hunk is allocated, so it takes effect here at startup
 
 // ---- Modes ----
-set server_availableModes "1v1 ffa iffa tdm ctf 1fctf ictf"
-    // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 ffa iffa tdm ctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
+set server_availableModes "1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf"
+    // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
 
 // ---- Rotation and map pool ----
 set server_rotation "0"
@@ -140,6 +140,8 @@ set g_allowKill "0"
     // 1 = /kill is allowed; 0 = blocked ("Kill is not allowed on this server."). not a mode rule, not latched, archived. default 0
 set g_forcerespawn "20"
     // seconds until a dead player is respawned automatically; 0 = never. default 20
+set server_teleportMissiles "1"
+    // 0/1. 1 = missiles go through teleporters (keep their speed, at most 3 teleports). default 1
 
 // ---- Bots ----
 set bot_enable "1"

@@ -25,7 +25,9 @@ cg_drawWeaponSelect <0|1|2|3|-1|-2|-3>
     2 - horizontal with ammo counters
     3 - vertical with ammo counters
 
-    use negative values to force permanent display
+    use negative values to force permanent display. The ammo count (2, 3)
+    is drawn small in the menu font over the top right of each icon.
+    Setup > Game Options: "Weapon Bar".
 
 
 ========================
@@ -37,8 +39,9 @@ cg_drawSpeed <0|1|2>
     draw xy-speed
 
     0 - disabled
-    1 - in top-right corner
-    2 - under crosshair
+    1 - under the crosshair
+    2 - bottom left, under the pickup notice and chat
+    Setup > Game Options: "Draw Speed".
 
 
 ========================
@@ -110,17 +113,40 @@ cg_deadBodyDarken <0|1>
 
 
 ========================
-cg_hitSounds <0|1|2>
+cg_hitBeep <0|1|2>
+
+    default: 2
+    flags:   archived
+
+    sound when your shots hit another player (also for the player you
+    follow as a spectator). 0 = off. 1 = one tone for every hit
+    (sound/feedback/hitbeep.wav). 2 = the tone depends on the damage done
+    in that server frame, counted against 100 health: hitbeep1.wav for 25
+    or less, hitbeep2 over 25, hitbeep3 over 50, hitbeep4 over 75.
+    (Replaces cg_hitSounds, which is gone.)
+
+
+========================
+cg_killBeep <0-4>
 
     default: 0
     flags:   archived
 
-    registered, but it has no effect in this build. The code that plays
-    damage-based hit tones (0 = standard tone, 1 = higher damage - lower
-    tone, 2 = higher damage - higher tone) is only compiled when
-    MISSIONPACK is off; RWA is built with it on. A hit on a player plays
-    hithi.wav if the target has more than 50 armor, hitlo.wav if the
-    target has any armor or more than 100 health, and hit.wav otherwise.
+    sound when you (or the player you follow) frag another player; not for
+    suicides or teammates. 0 = off, 1 = ding, 2 = cha-ching, 3 = gong,
+    4 = rimshot (sound/feedback/killbeep_*.wav).
+
+
+========================
+s_ambient <0|1>
+
+    default: 1
+    flags:   archived
+
+    map ambient sounds (a cgame cvar, despite the s_ name). 0 mutes every
+    target_speaker: looping speakers, speakers that repeat on their own and
+    speakers that maps trigger (also the global ones). Jump pads, doors,
+    lifts and every other sound still play.
 
 
 ========================
@@ -361,16 +387,6 @@ cg_drawAmmoWarning <0|1>
 
 
 ========================
-cg_drawAttacker <0|1>
-
-    default: 1
-    flags:   archived
-
-    1 = after you are hit, show the head and name of the player who hit
-    you in the upper right corner for a short time. 0 = do not show it.
-
-
-========================
 cg_drawCrosshair <number>
 
     default: 4
@@ -440,8 +456,20 @@ cg_drawRewards <0|1>
     default: 1
     flags:   archived
 
-    1 = show medal icons (impressive, excellent, ...) in the middle of the
-    screen. 0 = hide them.
+    1 = show medals (impressive, excellent and the Ratmod awards) near the
+    top middle of the screen (lower while you follow someone), with the
+    count under each medal, and play each medal's announcer voice. 0 = hide
+    them.
+
+
+========================
+cg_drawRewardsRowSize <1-9>
+
+    default: 1
+    flags:   archived
+
+    how many medals from the queue are shown side by side (QL name).
+    1 = one at a time. Console only.
 
 
 ========================
@@ -522,6 +550,16 @@ cg_bobroll <value>
 
 
 ========================
+cg_bob <value>
+
+    default: 0.25
+    flags:   archived
+
+    scales all three bob cvars above (1 = the full stock bob). 0 = no
+    view bob.
+
+
+========================
 cg_errordecay <milliseconds>
 
     default: 100
@@ -550,7 +588,8 @@ cg_showmiss <0-3>
 
     debugging of client prediction:
     0 = off
-    1 = print prediction misses and dropped events
+    1 = print prediction misses and dropped events ("PredictedTeleport"
+        when cg_predictTeleport moves you through a teleporter)
     2 = also print details of the compared player states
     3 = also print the origin and velocity differences
 
@@ -569,14 +608,31 @@ cg_thirdPerson <0|1>
 cg_teamChatTime <milliseconds>
 cg_teamChatHeight <lines>
 
-    default: 3000, 0
+    default: 3000, 8
     flags:   archived
 
-    team chat lines shown above the status bar at the bottom left:
+    team chat box at the bottom left, above the pickup notice:
     cg_teamChatTime is how long each line stays, in milliseconds;
     cg_teamChatHeight is how many lines are shown, at most 8. If either is
-    0 or less, team chat is not shown there and goes to the normal chat
-    lines.
+    0 or less, the box is off and team chat shows on the engine notify
+    lines instead. Chat lines always go to the console.
+
+
+========================
+cg_chatTime <milliseconds>
+cg_chatHeight <lines>
+cg_chatPosition <0|1>
+
+    default: 3000, 8, 0
+    flags:   archived
+
+    chat box for everyone's chat, drawn by the cgame: cg_chatTime is how
+    long each line stays, cg_chatHeight how many lines are shown (at most
+    8). cg_chatPosition 0 = bottom left, on top of the team chat box;
+    1 = top left, under the engine notify lines. If either of the first
+    two is 0 or less, chat shows on the engine notify lines instead. At
+    the end of the match both boxes are drawn at the top left. Kill and
+    server messages stay on the engine notify lines.
 
 
 ========================
@@ -615,16 +671,44 @@ cg_deferPlayers <0|1|2>
 
 
 ========================
-cg_drawTeamOverlay <0|1|2|3>
+cg_drawTeamOverlay <0|1|2>
 
-    default: 0
+    default: 1
     flags:   archived
 
-    team overlay in team modes (teammates' status):
+    team overlay in team modes: your teammates (not you), up to 9 rows of
+    status icon (flag or powerup), short name, health/armor (blue over
+    100, white over 50, yellow over 25, else red; hidden in instagib),
+    weapon icon and location. The flag carrier's row is highlighted and
+    dead teammates are dimmed. Also shown while you follow a player.
     0 = off
-    1 = upper right
-    2 = lower right
-    3 = lower left
+    1 = top right
+    2 = bottom right, under the score boxes and powerup timers
+    Living teammates in view also get a marker (triangle white/yellow/red
+    by health, short name above it) drawn through walls; it has no cvar.
+
+
+========================
+shortName <name>
+
+    default: "" (the first 5 letters/digits of your name)
+    flags:   archived, userinfo
+
+    your short name for the team overlay and team markers: at most 5
+    letters or digits; color codes are allowed and not counted; anything
+    else is dropped. Set it with /shortname <name> (console).
+    Bots use their automatic one.
+
+
+========================
+cg_wstatsTime <seconds>
+
+    default: 15
+    flags:   archived
+
+    the stats panel slides in at the bottom left by itself at the end of
+    the match; it goes away when you press the scoreboard key or after this
+    many seconds. 0 = stays until the scoreboard key. See +wstats.
 
 
 ========================
@@ -635,16 +719,6 @@ cg_stats <0|1>
 
     1 = print the client frame counter to the console every frame.
     0 = off.
-
-
-========================
-cg_drawFriend <0|1>
-
-    default: 1
-    flags:   archived
-
-    1 = in team modes, draw the friend marker above living teammates.
-    0 = no marker.
 
 
 ========================
@@ -678,6 +752,18 @@ com_buildScript <0|1>
     1 = load every possible piece of game data, even what the current
     gametype does not need, and report failures (for building and
     checking paks). 0 = normal loading.
+
+
+========================
+cg_screenDamageAlpha <0-255>
+cg_screenDamageAlphaTeam <0-255>
+
+    default: 200, 200
+    flags:   archived
+
+    strength of the red flash when you take damage (200 = stock).
+    cg_screenDamageAlphaTeam is used when a teammate did the damage.
+    0 = no flash.
 
 
 ========================
@@ -824,20 +910,43 @@ cg_oldPlasma <0|1>
 ========================
 cg_kickScale <value>
 
-    default: 0
+    default: 0.25
     flags:   archived
 
-    scales the view kick when you take damage. 0 = no damage kick.
+    scales how far the view is kicked when you take damage (1 = the full
+    stock kick). The kick lasts the same time at any value. 0 = no damage
+    kick.
 
 
 ========================
-cg_projectileNudge <value>
+cg_projectileNudge <milliseconds>
 
     default: 0
     flags:   archived
 
-    registered for the visual nudge of rockets and plasma, but not read
-    by the cgame yet.
+    every missile (not the grappling hook) is drawn one server frame
+    ahead (1000 / sv_fps ms, read from serverinfo), because the server
+    runs missiles against where the players were one frame earlier.
+    Missiles fired by other players are also drawn this many ms further
+    ahead, so you see them closer to where they are on the server and can
+    dodge them in time; a good value is about your ping. Not while you
+    follow someone and never for grenades (their bounces cannot be
+    predicted). A nudged missile is never drawn past a wall. Visual only;
+    hits are decided by the server. (Port of Ratmod's projectile nudge.)
+
+
+========================
+cg_predictTeleport <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = when your predicted movement enters a teleporter that has one
+    destination, the client moves you to the exit right away, the same way
+    the server will, instead of stopping your view until the server's
+    answer arrives (port of Ratmod's teleporter prediction). Teleporters
+    with several destinations and spectators use the stock behaviour.
+    0 = stock behaviour everywhere.
 
 
 ========================
@@ -884,7 +993,7 @@ ui_ctf_friendly <0|1>
 
     Start Server menu storage of the friendly fire setting, kept per
     gametype (team modes and CTF). The menu's Friendly Fire control was
-    removed (team damage is a mode rule); the values are still saved with
+    removed (no mode has team damage); the values are still saved with
     the other per-gametype menu settings.
 
 

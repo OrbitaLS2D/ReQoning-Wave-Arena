@@ -5,6 +5,12 @@
 #include "g_local.h"
 
 static int RWA_WeaponForMOD( int mod );	// RWA: defined above G_Damage
+static void G_AwardsPlayerDied( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int meansOfDeath );	// RWA: Ratmod awards, defined at the end
+static void G_AwardsOnHit( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, int mod, int damage,
+	int taken, int lastDmgGivenEntityNum, int lastDmgGivenTime, int lastDmgGivenMOD );	// RWA
+static void G_CheckComboAwards( gentity_t *victim, gentity_t *attacker, int mod,
+	int lastDmgGivenEntityNum, int lastDmgGivenTime, int lastDmgGivenMOD );	// RWA
+static void G_CheckImmortality( gentity_t *ent );	// RWA
 
 
 /*
@@ -81,7 +87,8 @@ void TossClientItems( gentity_t *self ) {
 
 	if ( weapon > WP_MACHINEGUN && weapon != WP_GRAPPLING_HOOK && 
 		self->client->ps.ammo[ weapon ] && !G_Mode()->instagib
-		&& !G_Mode()->noPickups ) {	// RWA: no weapon drops with the noPickups mode rule
+		&& !G_Mode()->noPickups	// RWA: no weapon drops with the noPickups mode rule
+		&& !G_Mode()->noDrops ) {	// RWA: noDrops mode rule (2v2)
 		// find the item type for this weapon
 		item = BG_FindItemForWeapon( weapon );
 
@@ -263,6 +270,11 @@ void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int d
 	if ( !g_blood.integer ) {
 		self->health = GIB_HEALTH+1;
 		return;
+	}
+
+	// RWA: Ratmod Butcher award: gibbed a corpse with the gauntlet
+	if ( meansOfDeath == MOD_GAUNTLET && attacker && attacker->client ) {
+		G_AwardEAward( attacker, EAWARD_BUTCHER );	// RWA
 	}
 
 	GibEntity( self, 0 );
@@ -514,6 +526,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 	self->client->ps.persistant[PERS_KILLED]++;
 
+	G_AwardsPlayerDied( self, inflictor, attacker, meansOfDeath );	// RWA: Ratmod awards
+
 	if (attacker && attacker->client) {
 		attacker->client->lastkilled_client = self->s.number;
 
@@ -541,6 +555,17 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 				// also play humiliation on target
 				self->client->ps.persistant[PERS_PLAYEREVENTS] ^= PLAYEREVENT_GAUNTLETREWARD;
+
+				// RWA: Ratmod: a gauntlet kill while invisible is an Ambush
+				if ( attacker->client->ps.powerups[PW_INVIS] ) {
+					G_AwardEAward( attacker, EAWARD_AMBUSH );	// RWA
+				}
+				// RWA: Ratmod Berserker: every 3rd gauntlet kill in a row
+				if ( ( ++attacker->client->awardLife.gauntSpree ) % 3 == 0 ) {
+					G_AwardEAward( attacker, EAWARD_BERSERKER );	// RWA
+				}
+			} else {
+				attacker->client->awardLife.gauntSpree = 0;	// RWA: Berserker run broken
 			}
 
 			// check for two kills in a short amount of time
@@ -553,6 +578,13 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				attacker->client->ps.eFlags &= ~(EF_AWARD_IMPRESSIVE | EF_AWARD_EXCELLENT | EF_AWARD_GAUNTLET | EF_AWARD_ASSIST | EF_AWARD_DEFEND | EF_AWARD_CAP );
 				attacker->client->ps.eFlags |= EF_AWARD_EXCELLENT;
 				attacker->client->rewardTime = level.time + REWARD_SPRITE_TIME;
+
+				// RWA: Ratmod Frags award: every 3rd kill of a chain
+				if ( ++attacker->client->awardTrack.multiKillCount % 3 == 0 ) {
+					G_AwardEAward( attacker, EAWARD_FRAGS );	// RWA
+				}
+			} else {
+				attacker->client->awardTrack.multiKillCount = 1;	// RWA: a new chain starts with this kill
 			}
 			attacker->client->lastKillTime = level.time;
 
@@ -899,7 +931,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	int			asave;
 	int			knockback;
 	int			max;
-	int			rule;	// RWA: selfDamage / teamDamage mode rule for this hit
+	int			rule;	// RWA: selfDamage mode rule for this hit
 #ifdef MISSIONPACK
 	vec3_t		bouncedir, impactpoint;
 #endif
@@ -1026,9 +1058,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 #else	
 		if ( targ != attacker && OnSameTeam (targ, attacker)  ) {
 #endif
-			if ( G_Mode()->teamDamage <= RWA_DMG_NONE ) {	// RWA: mode rule (was g_friendlyFire)
-				return;
-			}
+			return;	// RWA: no team damage in any mode (TODO 41; was g_friendlyFire)
 		}
 #ifdef MISSIONPACK
 		if (mod == MOD_PROXIMITY_MINE) {
@@ -1076,7 +1106,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	}
 	take = damage;
 
-	// RWA: selfDamage / teamDamage mode rules: health only, armor only or both
+	// RWA: selfDamage mode rule: health only, armor only or both
 	rule = RWA_DMG_FULL;
 	if ( client && !( dflags & DAMAGE_NO_PROTECTION )
 #ifdef MISSIONPACK
@@ -1085,8 +1115,6 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		) {
 		if ( targ == attacker ) {
 			rule = G_Mode()->selfDamage;
-		} else if ( OnSameTeam( targ, attacker ) ) {
-			rule = G_Mode()->teamDamage;
 		}
 	}
 
@@ -1144,14 +1172,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	if ( attacker->client && client && targ != attacker && targ->health > 0
 			&& targ->s.eType != ET_MISSILE
 			&& targ->s.eType != ET_GENERAL) {
-#ifdef MISSIONPACK
-		if ( OnSameTeam( targ, attacker ) ) {
-			attacker->client->ps.persistant[PERS_HITS]--;
-		} else {
-			attacker->client->ps.persistant[PERS_HITS]++;
-		}
-		attacker->client->ps.persistant[PERS_ATTACKEE_ARMOR] = (targ->health<<8)|(client->ps.stats[STAT_ARMOR]);
-#else
+		// RWA: the damage-based hit counter is always used (cg_hitBeep, TODO 32);
+		// the armor-based one was only built with MISSIONPACK
 		// we may hit multiple targets from different teams
 		// so usual PERS_HITS increments/decrements could result in ZERO delta
 		if ( OnSameTeam( targ, attacker ) ) {
@@ -1161,7 +1183,6 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			// accumulate damage during server frame
 			attacker->client->damage.amount += take + asave;
 		}
-#endif
 	}
 
 	// add to the damage inflicted on a player this frame
@@ -1202,12 +1223,30 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
 	// do the damage
 	if (take) {
+		int	awardTaken;		// RWA: health and armor this hit took (Ratmod dmgTaken)
+		int	lastDmgGivenEntityNum = -1;	// RWA: attacker's previous hit, for the combo awards
+		int	lastDmgGivenTime = 0;		// RWA
+		int	lastDmgGivenMOD = MOD_UNKNOWN;	// RWA
+
+		awardTaken = take + ( asave > 0 ? asave : 0 );	// RWA
+		if ( attacker->client ) {
+			lastDmgGivenEntityNum = attacker->client->awardLife.lastDmgGivenEntityNum;	// RWA
+			lastDmgGivenTime = attacker->client->awardLife.lastDmgGivenTime;	// RWA
+			lastDmgGivenMOD = attacker->client->awardLife.lastDmgGivenMOD;	// RWA
+		}
+
 		targ->health = targ->health - take;
 		if ( targ->client ) {
 			targ->client->ps.stats[STAT_HEALTH] = targ->health;
 		}
+
+		// RWA: Ratmod hit awards
+		G_AwardsOnHit( targ, inflictor, attacker, mod, damage, awardTaken,
+			lastDmgGivenEntityNum, lastDmgGivenTime, lastDmgGivenMOD );
 			
 		if ( targ->health <= 0 ) {
+			// RWA: Ratmod combo awards (rocket or lightning, then the rail kill)
+			G_CheckComboAwards( targ, attacker, mod, lastDmgGivenEntityNum, lastDmgGivenTime, lastDmgGivenMOD );
 			if ( client )
 				targ->flags |= FL_NO_KNOCKBACK;
 
@@ -1219,6 +1258,11 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			return;
 		} else if ( targ->pain ) {
 			targ->pain (targ, attacker, take);
+		}
+
+		// RWA: Ratmod: the player took damage and survived, check for Immortality
+		if ( targ->client && targ->client->ps.pm_type != PM_DEAD && awardTaken > 0 ) {
+			G_CheckImmortality( targ );
 		}
 	}
 
@@ -1382,4 +1426,592 @@ qboolean G_RadiusDamage ( vec3_t origin, gentity_t *attacker, float damage, floa
 	}
 
 	return hitClient;
+}
+
+// RWA: ===================================================================
+// RWA: Ratmod extra awards. Ported from Ratmod (ratoa_gamecode by Rodent
+// RWA: Control and contributors, GPL v2): game/g_combat.c, g_client.c,
+// RWA: g_cmds.c, g_killspree.c. Trigger rules and numbers are Ratmod's;
+// RWA: differences are marked where they are made.
+// RWA: ===================================================================
+
+#define RWA_ROCKETRAIL_TIME		1550	// RWA: Ratmod ROCKETRAIL_TIME
+#define RWA_LGRAIL_TIME			600		// RWA: Ratmod LGRAIL_TIME
+#define RWA_TWITCHRAIL_TIME		135		// RWA: Ratmod TWITCHRAIL_TIME
+#define RWA_TWITCHRAIL_COS		0.573576f	// RWA: cos(55 degrees), Ratmod TWITCHRAIL_ANGLE
+#define RWA_TWITCHRAIL_DISTANCE	100.0f	// RWA: Ratmod TWITCHRAIL_DISTANCE
+#define RWA_IMMORTALITY_DAMAGE	800		// RWA: Ratmod IMMORTALITY_DAMAGE
+
+// RWA: names for the "Award:" log line
+static const char *rwaAwardNames[EAWARD_NUM_AWARDS] = {
+	"FRAGS", "ACCURACY", "TELEFRAG", "INTERDIMENSIONAL", "ROCKETSNIPER",
+	"FULLSG", "IMMORTALITY", "AIRROCKET", "AIRGRENADE", "ROCKETRAIL",
+	"LGRAIL", "RAILMASTER", "DEADHAND", "AIMBOT", "SHOWSTOPPER",
+	"AMBUSH", "KAMIKAZE", "STRONGMAN", "HERO", "RAT",
+	"BUTCHER", "KILLINGSPREE", "RAMPAGE", "MASSACRE", "UNSTOPPABLE",
+	"GRIMREAPER", "REVENGE", "BERSERKER", "VAPORIZED", "THAWBUDDY"
+};
+
+/*
+==================
+G_AwardsReset
+
+RWA: clear the award state; called wherever rwaStats is cleared
+==================
+*/
+void G_AwardsReset( gclient_t *client ) {
+	memset( &client->awardTrack, 0, sizeof( client->awardTrack ) );
+	memset( &client->awardLife, 0, sizeof( client->awardLife ) );
+}
+
+/*
+==================
+G_AwardEAward
+
+RWA: Ratmod G_AwardEAward + AwardMessage: count the award, log it, and tell
+the player and everyone following them ("award <id> <count>")
+==================
+*/
+void G_AwardEAward( gentity_t *player, extAward_t award ) {
+	int			i, count;
+	gentity_t	*other;
+
+	if ( !player || !player->client || award < 0 || award >= EAWARD_NUM_AWARDS ) {
+		return;
+	}
+
+	count = ++player->client->awardTrack.counts[award];
+	G_LogPrintf( "Award: %i %i: %s gained the %s award\n", player->client->ps.clientNum,
+		6 + award, player->client->pers.netname, rwaAwardNames[award] );
+
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		other = &g_entities[i];
+		if ( !other->inuse || !other->client
+			|| other->client->pers.connected != CON_CONNECTED
+			|| ( other->r.svFlags & SVF_BOT )
+			|| other->client->ps.clientNum != player - g_entities ) {
+			continue;
+		}
+		trap_SendServerCommand( i, va( "award %i %i", award, count ) );
+	}
+}
+
+/*
+==================
+G_ModeHasRounds
+
+RWA: round modes (Clan Arena and Freeze families, Tourney Arena), where
+Ratmod turns Immortality off
+==================
+*/
+static qboolean G_ModeHasRounds( void ) {
+	const bg_mode_t *rules = G_Mode();
+
+	if ( !Q_stricmp( rules->group, "Clan Arena" ) || !Q_stricmp( rules->group, "Freeze" ) ) {
+		return qtrue;
+	}
+	if ( !Q_stricmp( rules->name, "ta" ) ) {
+		return qtrue;
+	}
+	return qfalse;
+}
+
+/*
+==================
+G_CheckKamikazeAward
+
+RWA: Ratmod: the owner's missile explosion killed an enemy and the owner
+==================
+*/
+void G_CheckKamikazeAward( gentity_t *attacker, int killsBefore, int deathsBefore ) {
+	if ( !attacker || !attacker->client ) {
+		return;
+	}
+	if ( attacker->client->awardTrack.kills <= killsBefore || attacker->client->awardTrack.deaths <= deathsBefore ) {
+		return;
+	}
+	G_AwardEAward( attacker, EAWARD_KAMIKAZE );
+}
+
+/*
+==================
+G_CheckStrongmanAward
+
+RWA: Ratmod: killed every enemy (3 or more) with nobody else killing them in
+between; a player who dies has to start over
+==================
+*/
+static void G_CheckStrongmanAward( gentity_t *attacker, gentity_t *victim ) {
+	int			i;
+	int			numKilled = 0, numEnemies = 0;
+	qboolean	reset = qfalse;
+	gclient_t	*client;
+
+	// the victim's own run is over
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		client = &level.clients[i];
+		if ( client->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( client->awardTrack.strongmanBy == victim->s.number + 1 ) {
+			client->awardTrack.strongmanBy = 0;
+		}
+	}
+
+	if ( !attacker || !attacker->client || attacker == victim ) {
+		return;
+	}
+
+	victim->client->awardTrack.strongmanBy = attacker->s.number + 1;
+
+	for ( ;; ) {
+		for ( i = 0 ; i < level.maxclients ; i++ ) {
+			client = &level.clients[i];
+			if ( client->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
+			if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
+				continue;
+			}
+
+			if ( g_gametype.integer >= GT_TEAM ) {
+				if ( client->sess.sessionTeam == attacker->client->sess.sessionTeam ) {
+					continue;
+				}
+			} else if ( i == attacker->s.number ) {
+				client->awardTrack.strongmanBy = 0;
+				continue;
+			}
+
+			if ( reset ) {
+				client->awardTrack.strongmanBy = 0;
+				continue;
+			}
+
+			numEnemies++;
+
+			if ( client->awardTrack.strongmanBy == attacker->s.number + 1 ) {
+				numKilled++;
+			} else {
+				client->awardTrack.strongmanBy = 0;
+			}
+		}
+		if ( reset ) {
+			break;
+		}
+		if ( numKilled == numEnemies && numEnemies >= 3 ) {
+			G_AwardEAward( attacker, EAWARD_STRONGMAN );
+			reset = qtrue;
+		} else {
+			break;
+		}
+	}
+}
+
+/*
+==================
+G_CheckAmbushAward
+
+RWA: Ratmod: killed an enemy within 800 ms after they came out of a
+teleporter (the killer did not teleport in the last 1500 ms), or within
+1800 ms after they spawned; not by telefrag or a teleported missile. Ratmod also compares its
+unlagged shift time with the teleport time; RWA's Unlagged clears a
+player's history when they teleport, so a shifted target is always past the
+teleporter and that test is left out.
+==================
+*/
+static void G_CheckAmbushAward( gentity_t *victim, gentity_t *inflictor, gentity_t *attacker, int meansOfDeath ) {	// RWA: + inflictor
+	if ( !attacker || !attacker->client || attacker == victim || OnSameTeam( attacker, victim ) ) {
+		return;
+	}
+	if ( meansOfDeath == MOD_TELEFRAG ) {
+		return;
+	}
+	if ( inflictor && inflictor->rwaMissileTeleported ) {
+		return;	// RWA: as Ratmod, a teleported missile is Interdimensional instead
+	}
+	if ( ( victim->client->awardLife.lastTeleportTime
+			&& victim->client->awardLife.lastTeleportTime + 800 >= level.time
+			&& attacker->client->awardLife.lastTeleportTime + 1500 < level.time )
+		|| victim->client->respawnTime + 1800 >= level.time ) {
+		G_AwardEAward( attacker, EAWARD_AMBUSH );
+	}
+}
+
+/*
+==================
+G_CheckVaporizedAward
+
+RWA: Ratmod: more than 100 plasma damage to the victim within 800 ms
+(window / 1.3 with Haste, damage x quad factor with Quad)
+==================
+*/
+static void G_CheckVaporizedAward( gentity_t *attacker, gentity_t *victim ) {
+	rwaAwardLife_t		*life = &attacker->client->awardLife;
+	int					i = life->damageHistoryHead % RWA_DAMAGE_HISTORY;
+	rwaDamageRecord_t	*dr;
+	int					totalPlasmaDamage = 0;
+	int					awardDamage = 100;
+	int					awardTime = 800;
+
+	if ( attacker->client->ps.powerups[PW_HASTE] ) {
+		awardTime = (int)( awardTime / 1.3f );
+	}
+	if ( attacker->client->ps.powerups[PW_QUAD] && RWA_QUAD_FACTOR > 1 ) {
+		awardDamage *= RWA_QUAD_FACTOR;
+	}
+
+	do {
+		dr = &life->damageHistory[i];
+		if ( dr->damage <= 0 ) {
+			break;
+		}
+		if ( victim != dr->target
+			|| ( dr->mod != MOD_PLASMA && dr->mod != MOD_PLASMA_SPLASH )
+			|| ( dr->died && i != ( life->damageHistoryHead % RWA_DAMAGE_HISTORY ) ) ) {
+			break;
+		}
+		totalPlasmaDamage += dr->damage;
+		if ( level.time - dr->time > awardTime ) {
+			break;
+		}
+		if ( totalPlasmaDamage > awardDamage ) {
+			G_AwardEAward( attacker, EAWARD_VAPORIZED );
+			break;
+		}
+		i = ( i + RWA_DAMAGE_HISTORY - 1 ) % RWA_DAMAGE_HISTORY;
+	} while ( i != life->damageHistoryHead );
+}
+
+/*
+==================
+G_CheckSpreeAward
+
+RWA: Ratmod sprees (g_killspree.c with the shipped sprees.dat): 5, 10, 15,
+20 and 25 enemy kills without dying, then Grim Reaper every 5 more.
+Ratmod also prints a spree line to everyone; RWA only gives the award.
+==================
+*/
+static void G_CheckSpreeAward( gentity_t *attacker ) {
+	int streak = attacker->client->awardTrack.killStreak;
+
+	if ( streak < 5 || streak % 5 != 0 ) {
+		return;
+	}
+	switch ( streak / 5 ) {
+	case 1:
+		G_AwardEAward( attacker, EAWARD_KILLINGSPREE );
+		break;
+	case 2:
+		G_AwardEAward( attacker, EAWARD_RAMPAGE );
+		break;
+	case 3:
+		G_AwardEAward( attacker, EAWARD_MASSACRE );
+		break;
+	case 4:
+		G_AwardEAward( attacker, EAWARD_UNSTOPPABLE );
+		break;
+	default:
+		G_AwardEAward( attacker, EAWARD_GRIMREAPER );
+		break;
+	}
+}
+
+/*
+==================
+G_CheckDeathEAwards
+
+RWA: Ratmod G_CheckDeathEAwards, plus the TA kamikaze holdable (user
+decision): a kamikaze its holder set off counts as Kamikaze (once per
+explosion); one set off by the death timer that kills the holder's killer
+counts as Dead Hand.
+==================
+*/
+static void G_CheckDeathEAwards( gentity_t *victim, gentity_t *inflictor, gentity_t *attacker, int meansOfDeath ) {	// RWA: + inflictor
+	rwaAwardTrack_t *track;
+
+	if ( !attacker || !attacker->client || attacker == victim || OnSameTeam( attacker, victim ) ) {
+		return;
+	}
+	track = &attacker->client->awardTrack;
+
+	if ( victim->s.powerups & ( ( 1 << PW_QUAD ) | ( 1 << PW_BATTLESUIT ) | ( 1 << PW_HASTE )
+		| ( 1 << PW_INVIS ) | ( 1 << PW_REGEN ) | ( 1 << PW_FLIGHT ) ) ) {
+		G_AwardEAward( attacker, EAWARD_SHOWSTOPPER );
+	}
+
+	if ( meansOfDeath == MOD_PLASMA || meansOfDeath == MOD_PLASMA_SPLASH ) {
+		G_CheckVaporizedAward( attacker, victim );
+	}
+
+	switch ( meansOfDeath ) {
+	case MOD_TELEFRAG:
+		G_AwardEAward( attacker, EAWARD_TELEFRAG );
+		break;
+	case MOD_ROCKET:
+	case MOD_ROCKET_SPLASH:
+	case MOD_GRENADE:
+	case MOD_GRENADE_SPLASH:
+	case MOD_PLASMA:
+	case MOD_PLASMA_SPLASH:
+	case MOD_NAIL:
+	case MOD_BFG:
+	case MOD_BFG_SPLASH:
+		if ( attacker->client->ps.pm_type == PM_DEAD
+			&& track->lastKiller != 0
+			&& track->lastKiller != attacker->s.number + 1
+			&& track->lastKiller == victim->s.number + 1 ) {
+			G_AwardEAward( attacker, EAWARD_DEADHAND );
+		}
+		if ( inflictor && inflictor->rwaMissileTeleported ) {
+			G_AwardEAward( attacker, EAWARD_TELEMISSILE_FRAG );	// RWA: Interdimensional
+		}
+		break;
+	case MOD_KAMIKAZE:
+		if ( !level.rwaKamikaze ) {
+			break;
+		}
+		if ( level.rwaKamikaze->rwaKamikazeTimer ) {
+			if ( track->lastKiller != 0 && track->lastKiller == victim->s.number + 1 ) {
+				G_AwardEAward( attacker, EAWARD_DEADHAND );
+			}
+		} else if ( !level.rwaKamikaze->rwaKamikazeAwarded ) {
+			level.rwaKamikaze->rwaKamikazeAwarded = qtrue;
+			G_AwardEAward( attacker, EAWARD_KAMIKAZE );
+		}
+		break;
+	default:
+		break;
+	}
+
+	// Revenge: the first kill after respawning, within 5 s, on your last killer, once per death
+	if ( track->lastDeathTime > 0
+		&& track->lastKiller == victim->s.number + 1
+		&& attacker->client->respawnTime > track->lastDeathTime
+		&& attacker->client->respawnTime < level.time
+		&& attacker->client->respawnTime + 5 * 1000 > level.time
+		&& attacker->client->lastkilled_client == -1
+		&& !track->gotRevenge ) {
+		track->gotRevenge = qtrue;
+		G_AwardEAward( attacker, EAWARD_REVENGE );
+	}
+
+	// Rat: 3 kills in a row with 30 health or less
+	if ( attacker->client->ps.stats[STAT_HEALTH] <= 30 ) {
+		if ( ++attacker->client->awardLife.ratFragCounter >= 3 ) {
+			attacker->client->awardLife.ratFragCounter = 0;
+			G_AwardEAward( attacker, EAWARD_RAT );
+		}
+	} else {
+		attacker->client->awardLife.ratFragCounter = 0;
+	}
+}
+
+/*
+==================
+G_AwardsPlayerDied
+
+RWA: player_die hook, in Ratmod's order: Ambush, sprees, the victim's death
+record, Strongman, then the death awards
+==================
+*/
+static void G_AwardsPlayerDied( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int meansOfDeath ) {
+	qboolean enemyKill;
+
+	enemyKill = ( attacker && attacker->client && attacker != self && !OnSameTeam( self, attacker ) );
+
+	G_CheckAmbushAward( self, inflictor, attacker, meansOfDeath );
+
+	self->client->awardTrack.deaths++;
+	self->client->awardTrack.killStreak = 0;
+	if ( enemyKill ) {
+		attacker->client->awardTrack.kills++;
+		attacker->client->awardTrack.killStreak++;
+		G_CheckSpreeAward( attacker );
+	}
+
+	self->client->awardTrack.lastDeathTime = level.time;
+	self->client->awardTrack.lastKiller = ( attacker && attacker->client ) ? attacker->s.number + 1 : 0;
+	self->client->awardTrack.gotRevenge = qfalse;
+
+	G_CheckStrongmanAward( attacker, self );
+	G_CheckDeathEAwards( self, inflictor, attacker, meansOfDeath );
+}
+
+/*
+==================
+G_RecordDamageGiven
+
+RWA: Ratmod G_RecordDamageGivenHistory (Vaporized)
+==================
+*/
+static void G_RecordDamageGiven( gentity_t *attacker, int mod, int damage, gentity_t *target ) {
+	rwaAwardLife_t		*life = &attacker->client->awardLife;
+	rwaDamageRecord_t	*dr;
+
+	if ( damage <= 0 ) {
+		return;
+	}
+	life->damageHistoryHead = ( life->damageHistoryHead + 1 ) % RWA_DAMAGE_HISTORY;
+	dr = &life->damageHistory[life->damageHistoryHead];
+	dr->target = target;
+	dr->mod = mod;
+	dr->damage = damage;
+	dr->died = ( target->health <= 0 );
+	dr->time = level.time;
+}
+
+/*
+==================
+G_AwardsOnHit
+
+RWA: G_Damage hook (after health is taken): Rocket Sniper, Air Rocket and
+Air Grenade, Rail Master, Aimbot, Immortality damage, and the attacker's
+last-hit record for the combos
+==================
+*/
+static void G_AwardsOnHit( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, int mod, int damage,
+	int taken, int lastDmgGivenEntityNum, int lastDmgGivenTime, int lastDmgGivenMOD ) {
+	gclient_t	*cl;
+	trace_t		tr;
+	vec3_t		below, forward;
+	int			sz, idx, i;
+
+	if ( !targ->client || targ->client->ps.pm_type == PM_DEAD ) {
+		return;
+	}
+
+	// Immortality counts damage from enemy players only, and not in round modes
+	if ( attacker && attacker->client && targ != attacker && !OnSameTeam( targ, attacker ) && !G_ModeHasRounds() ) {
+		targ->client->awardLife.dmgTakenImmortality += taken;
+	}
+
+	if ( !attacker || !attacker->client || targ == attacker || OnSameTeam( targ, attacker ) ) {
+		return;
+	}
+
+	// Rocket Sniper: direct rocket from 800 or more units (to where the rocket started)
+	if ( mod == MOD_ROCKET && inflictor
+		&& Distance( targ->r.currentOrigin, inflictor->s.pos.trBase ) >= 800.0f ) {
+		G_AwardEAward( attacker, EAWARD_ROCKETSNIPER );
+	}
+
+	// Air Rocket / Air Grenade: direct hit on a victim in the air for a while, not point blank
+	if ( ( mod == MOD_ROCKET || mod == MOD_GRENADE ) && inflictor ) {
+		qboolean airborne = qtrue;
+
+		if ( targ->client->awardLife.lastGroundTime != 0 && level.time - targ->client->awardLife.lastGroundTime < 800 ) {
+			if ( level.time - targ->client->awardLife.lastGroundTime < 200 ) {
+				airborne = qfalse;
+			} else {
+				// not airborne for long: at least well above the ground?
+				VectorSet( below, 0, 0, -140 );
+				VectorAdd( below, targ->r.currentOrigin, below );
+				trap_Trace( &tr, targ->r.currentOrigin, vec3_origin, vec3_origin, below, targ->s.number, MASK_SOLID | MASK_WATER );
+				if ( tr.fraction < 1.0f ) {
+					airborne = qfalse;
+				}
+			}
+		}
+		if ( airborne && Distance( targ->r.currentOrigin, inflictor->s.pos.trBase ) >= ( mod == MOD_ROCKET ? 140 : 100 ) ) {
+			G_AwardEAward( attacker, mod == MOD_ROCKET ? EAWARD_AIRROCKET : EAWARD_AIRGRENADE );
+		}
+	}
+
+	// Rail Master: the same rail shot already hit another enemy this frame
+	if ( mod == MOD_RAILGUN && lastDmgGivenMOD == MOD_RAILGUN && lastDmgGivenTime == level.time
+		&& lastDmgGivenEntityNum != attacker->s.number ) {
+		G_AwardEAward( attacker, EAWARD_RAILTWO );
+	}
+
+	// Aimbot: rail hit from 100+ units with the view turned more than 55 degrees in the last 135 ms
+	cl = attacker->client;
+	if ( mod == MOD_RAILGUN && cl->awardLife.lastTeleportTime + RWA_TWITCHRAIL_TIME < level.time
+		&& Distance( targ->r.currentOrigin, attacker->r.currentOrigin ) >= RWA_TWITCHRAIL_DISTANCE ) {
+		sz = cl->awardLife.viewHistorySize;
+		if ( sv_fps.integer > 0 && ( RWA_TWITCHRAIL_TIME * sv_fps.integer ) / 1000 < sz ) {
+			sz = ( RWA_TWITCHRAIL_TIME * sv_fps.integer ) / 1000;
+		}
+		AngleVectors( cl->ps.viewangles, forward, NULL, NULL );
+		idx = ( cl->awardLife.viewHead + RWA_VIEW_HISTORY - sz ) % RWA_VIEW_HISTORY;
+		for ( i = 0 ; i < sz ; i++ ) {
+			// RWA: compares the cosine instead of Ratmod's acos(); same test
+			if ( DotProduct( forward, cl->awardLife.viewHistory[idx] ) < RWA_TWITCHRAIL_COS ) {
+				G_AwardEAward( attacker, EAWARD_TWITCHRAIL );
+				break;
+			}
+			idx = ( idx + 1 ) % RWA_VIEW_HISTORY;
+		}
+	}
+
+	G_RecordDamageGiven( attacker, mod, damage, targ );
+	cl->awardLife.lastDmgGivenEntityNum = targ->s.number;
+	cl->awardLife.lastDmgGivenTime = level.time;
+	cl->awardLife.lastDmgGivenMOD = mod;
+}
+
+/*
+==================
+G_CheckComboAwards
+
+RWA: Ratmod: rail kill on a victim hit by your rocket (while airborne)
+within 1550 ms, or by your lightning within 600 ms
+==================
+*/
+static void G_CheckComboAwards( gentity_t *victim, gentity_t *attacker, int mod,
+	int lastDmgGivenEntityNum, int lastDmgGivenTime, int lastDmgGivenMOD ) {
+	int elapsed;
+
+	if ( mod != MOD_RAILGUN || lastDmgGivenTime == 0
+		|| !victim->client || victim->client->ps.pm_type == PM_DEAD
+		|| !attacker || !attacker->client || OnSameTeam( attacker, victim )
+		|| victim->s.number != lastDmgGivenEntityNum ) {
+		return;
+	}
+
+	elapsed = level.time - lastDmgGivenTime;
+
+	if ( lastDmgGivenMOD == MOD_ROCKET || lastDmgGivenMOD == MOD_ROCKET_SPLASH ) {
+		if ( elapsed > RWA_ROCKETRAIL_TIME || victim->client->awardLife.lastGroundTime + elapsed > level.time ) {
+			return;
+		}
+		G_AwardEAward( attacker, EAWARD_ROCKETRAIL );
+	} else if ( lastDmgGivenMOD == MOD_LIGHTNING ) {
+		if ( elapsed > RWA_LGRAIL_TIME ) {
+			return;
+		}
+		G_AwardEAward( attacker, EAWARD_LGRAIL );
+	}
+}
+
+/*
+==================
+G_CheckImmortality
+
+RWA: Ratmod: 800 damage from enemies taken without dying
+==================
+*/
+static void G_CheckImmortality( gentity_t *ent ) {
+	if ( ent->client->awardLife.dmgTakenImmortality < RWA_IMMORTALITY_DAMAGE ) {
+		return;
+	}
+	ent->client->awardLife.dmgTakenImmortality -= RWA_IMMORTALITY_DAMAGE;
+	G_AwardEAward( ent, EAWARD_IMMORTALITY );
+}
+
+/*
+==================
+G_AwardStoreView
+
+RWA: Ratmod G_StoreViewVectorHistory, once per server frame (Aimbot)
+==================
+*/
+void G_AwardStoreView( gclient_t *client ) {
+	rwaAwardLife_t *life = &client->awardLife;
+
+	AngleVectors( client->ps.viewangles, life->viewHistory[life->viewHead], NULL, NULL );
+	life->viewHead = ( life->viewHead + 1 ) % RWA_VIEW_HISTORY;
+	if ( ++life->viewHistorySize > RWA_VIEW_HISTORY ) {
+		life->viewHistorySize = RWA_VIEW_HISTORY;
+	}
 }

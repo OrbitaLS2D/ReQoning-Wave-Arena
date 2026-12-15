@@ -645,6 +645,7 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	char	c1[8];
 	char	c2[8];
 	char	userinfo[MAX_INFO_STRING];
+	char	shortName[BG_SHORTNAME_SIZE];	// RWA: TODO 30
 
 	ent = g_entities + clientNum;
 	client = ent->client;
@@ -748,6 +749,9 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	// team Leader (1 = leader, 0 is normal player)
 	teamLeader = client->sess.teamLeader;
 
+	// RWA: short name (TODO 30): the shortName userinfo, or made from the name (bots too)
+	BG_ShortName( Info_ValueForKey( userinfo, "shortName" ), client->pers.netname, shortName, sizeof( shortName ) );
+
 	// colors
 	Q_strncpyz( c1, Info_ValueForKey( userinfo, "color1" ), sizeof( c1 ) );
 	Q_strncpyz( c2, Info_ValueForKey( userinfo, "color2" ), sizeof( c2 ) );
@@ -755,14 +759,14 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	// send over a subset of the userinfo keys so other clients can
 	// print scoreboards, display models, and play custom sounds
 	if ( ent->r.svFlags & SVF_BOT ) {
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d",
+		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d\\sn\\%s",	// RWA: + sn
 			client->pers.netname, client->sess.sessionTeam, model, headModel, c1, c2,
 			client->pers.maxHealth, client->sess.wins, client->sess.losses,
-			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader );
+			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader, shortName );
 	} else {
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d",
+		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d\\sn\\%s",	// RWA: + sn
 			client->pers.netname, client->sess.sessionTeam, model, headModel, c1, c2, 
-			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader );
+			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader, shortName );
 	}
 
 	trap_SetConfigstring( CS_PLAYERS+clientNum, s );
@@ -979,6 +983,7 @@ void ClientBegin( int clientNum ) {
 		client->ps.persistant[PERS_KILLED] = deaths;	// RWA: deaths carry over (rwaStats is left alone)
 	} else {
 		memset( &client->rwaStats, 0, sizeof( client->rwaStats ) );	// RWA: first join of this map
+		G_AwardsReset( client );	// RWA: award state starts over with the stats
 	}
 
 	/* RWA-GT: FFA leftover TEAM_FREE is invalid once the map is a team mode */
@@ -1107,6 +1112,7 @@ void ClientSpawn(gentity_t *ent) {
 //	char	*savedAreaBits;
 	int		accuracy_hits, accuracy_shots;
 	rwaStats_t	rwaStats;	// RWA: scoreboard stats survive the respawn
+	rwaAwardTrack_t	awardTrack;	// RWA: Ratmod award state survives the respawn
 	int		eventSequence;
 	char	userinfo[MAX_INFO_STRING];
 	qboolean isSpectator;
@@ -1175,6 +1181,7 @@ void ClientSpawn(gentity_t *ent) {
 	accuracy_hits = client->accuracy_hits;
 	accuracy_shots = client->accuracy_shots;
 	rwaStats = client->rwaStats;	// RWA
+	awardTrack = client->awardTrack;	// RWA
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
 		persistant[i] = client->ps.persistant[i];
 	}
@@ -1189,6 +1196,7 @@ void ClientSpawn(gentity_t *ent) {
 	client->accuracy_hits = accuracy_hits;
 	client->accuracy_shots = accuracy_shots;
 	client->rwaStats = rwaStats;	// RWA
+	client->awardTrack = awardTrack;	// RWA
 	client->lastkilled_client = -1;
 
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {

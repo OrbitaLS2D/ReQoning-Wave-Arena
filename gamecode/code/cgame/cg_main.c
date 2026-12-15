@@ -400,17 +400,17 @@ static void CG_RegisterSounds( void ) {
 	CG_LoadVoiceChats();
 #endif
 
-	cgs.media.oneMinuteSound = trap_S_RegisterSound( "sound/feedback/1_minute.wav", qtrue );
-	cgs.media.fiveMinuteSound = trap_S_RegisterSound( "sound/feedback/5_minute.wav", qtrue );
-	cgs.media.suddenDeathSound = trap_S_RegisterSound( "sound/feedback/sudden_death.wav", qtrue );
-	cgs.media.oneFragSound = trap_S_RegisterSound( "sound/feedback/1_frag.wav", qtrue );
-	cgs.media.twoFragSound = trap_S_RegisterSound( "sound/feedback/2_frags.wav", qtrue );
-	cgs.media.threeFragSound = trap_S_RegisterSound( "sound/feedback/3_frags.wav", qtrue );
-	cgs.media.count3Sound = trap_S_RegisterSound( "sound/feedback/three.wav", qtrue );
-	cgs.media.count2Sound = trap_S_RegisterSound( "sound/feedback/two.wav", qtrue );
-	cgs.media.count1Sound = trap_S_RegisterSound( "sound/feedback/one.wav", qtrue );
-	cgs.media.countFightSound = trap_S_RegisterSound( "sound/feedback/fight.wav", qtrue );
-	cgs.media.countPrepareSound = trap_S_RegisterSound( "sound/feedback/prepare.wav", qtrue );
+	cgs.media.oneMinuteSound = trap_S_RegisterSound( "sound/treb/feedback/1_minute.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.fiveMinuteSound = trap_S_RegisterSound( "sound/treb/feedback/5_minute.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.suddenDeathSound = trap_S_RegisterSound( "sound/treb/feedback/sudden_death.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.oneFragSound = trap_S_RegisterSound( "sound/treb/feedback/1_frag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.twoFragSound = trap_S_RegisterSound( "sound/treb/feedback/2_frags.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.threeFragSound = trap_S_RegisterSound( "sound/treb/feedback/3_frags.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.count3Sound = trap_S_RegisterSound( "sound/treb/feedback/three.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.count2Sound = trap_S_RegisterSound( "sound/treb/feedback/two.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.count1Sound = trap_S_RegisterSound( "sound/treb/feedback/one.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.countFightSound = trap_S_RegisterSound( "sound/treb/feedback/fight.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.countPrepareSound = trap_S_RegisterSound( "sound/treb/feedback/prepare.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 #ifdef MISSIONPACK
 	cgs.media.countPrepareTeamSound = trap_S_RegisterSound( "sound/feedback/prepare_team.wav", qtrue );
 #endif
@@ -418,13 +418,13 @@ static void CG_RegisterSounds( void ) {
 	if ( cgs.gametype >= GT_TEAM || cg_buildScript.integer ) {
 
 		cgs.media.captureAwardSound = trap_S_RegisterSound( "sound/teamplay/flagcapture_yourteam.wav", qtrue );
-		cgs.media.redLeadsSound = trap_S_RegisterSound( "sound/feedback/redleads.wav", qtrue );
-		cgs.media.blueLeadsSound = trap_S_RegisterSound( "sound/feedback/blueleads.wav", qtrue );
-		cgs.media.teamsTiedSound = trap_S_RegisterSound( "sound/feedback/teamstied.wav", qtrue );
+		cgs.media.redLeadsSound = trap_S_RegisterSound( "sound/treb/feedback/redleads.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+		cgs.media.blueLeadsSound = trap_S_RegisterSound( "sound/treb/feedback/blueleads.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+		cgs.media.teamsTiedSound = trap_S_RegisterSound( "sound/treb/feedback/teamstied.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 		cgs.media.hitTeamSound = trap_S_RegisterSound( "sound/feedback/hit_teammate.wav", qtrue );
 
-		cgs.media.redScoredSound = trap_S_RegisterSound( "sound/teamplay/voc_red_scores.wav", qtrue );
-		cgs.media.blueScoredSound = trap_S_RegisterSound( "sound/teamplay/voc_blue_scores.wav", qtrue );
+		cgs.media.redScoredSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_red_scores.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+		cgs.media.blueScoredSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_blue_scores.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 
 		cgs.media.captureYourTeamSound = trap_S_RegisterSound( "sound/teamplay/flagcapture_yourteam.wav", qtrue );
 		cgs.media.captureOpponentSound = trap_S_RegisterSound( "sound/teamplay/flagcapture_opponent.wav", qtrue );
@@ -436,34 +436,34 @@ static void CG_RegisterSounds( void ) {
 		cgs.media.takenOpponentSound = trap_S_RegisterSound( "sound/teamplay/flagtaken_opponent.wav", qtrue );
 
 		if ( cgs.gametype == GT_CTF || cg_buildScript.integer ) {
-			cgs.media.redFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/voc_red_returned.wav", qtrue );
-			cgs.media.blueFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/voc_blue_returned.wav", qtrue );
-			cgs.media.enemyTookYourFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_enemy_flag.wav", qtrue );
-			cgs.media.yourTeamTookEnemyFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_team_flag.wav", qtrue );
+			cgs.media.redFlagReturnedSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_red_returned.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+			cgs.media.blueFlagReturnedSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_blue_returned.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+			cgs.media.enemyTookYourFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_enemy_flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+			cgs.media.yourTeamTookEnemyFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_team_flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 		}
 
 #ifdef MISSIONPACK
 		if ( cgs.gametype == GT_1FCTF || cg_buildScript.integer ) {
 			// FIXME: get a replacement for this sound ?
 			cgs.media.neutralFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/flagreturn_opponent.wav", qtrue );
-			cgs.media.yourTeamTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_team_1flag.wav", qtrue );
-			cgs.media.enemyTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_enemy_1flag.wav", qtrue );
+			cgs.media.yourTeamTookTheFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_team_1flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+			cgs.media.enemyTookTheFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_enemy_1flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 		}
 
 		if ( cgs.gametype == GT_1FCTF || cgs.gametype == GT_CTF || cg_buildScript.integer ) {
-			cgs.media.youHaveFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_you_flag.wav", qtrue );
-			cgs.media.holyShitSound = trap_S_RegisterSound("sound/feedback/voc_holyshit.wav", qtrue);
+			cgs.media.youHaveFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_you_flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+			cgs.media.holyShitSound = trap_S_RegisterSound("sound/treb/feedback/voc_holyshit.ogg", qtrue);	// RWA: Ratmod announcer (treb)
 		}
 
 		if ( cgs.gametype == GT_OBELISK || cg_buildScript.integer ) {
-			cgs.media.yourBaseIsUnderAttackSound = trap_S_RegisterSound( "sound/teamplay/voc_base_attack.wav", qtrue );
+			cgs.media.yourBaseIsUnderAttackSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_base_attack.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 		}
 		cgs.media.neutralFlagReturnedSound = trap_S_RegisterSound( "sound/teamplay/flagreturn_opponent.wav", qtrue );
 #else
-		cgs.media.youHaveFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_you_flag.wav", qtrue );
-		cgs.media.holyShitSound = trap_S_RegisterSound("sound/feedback/voc_holyshit.wav", qtrue);
-		cgs.media.yourTeamTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_team_1flag.wav", qtrue );
-		cgs.media.enemyTookTheFlagSound = trap_S_RegisterSound( "sound/teamplay/voc_enemy_1flag.wav", qtrue );
+		cgs.media.youHaveFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_you_flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+		cgs.media.holyShitSound = trap_S_RegisterSound("sound/treb/feedback/voc_holyshit.ogg", qtrue);	// RWA: Ratmod announcer (treb)
+		cgs.media.yourTeamTookTheFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_team_1flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+		cgs.media.enemyTookTheFlagSound = trap_S_RegisterSound( "sound/treb/teamplay/voc_enemy_1flag.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 #endif
 	}
 
@@ -495,6 +495,7 @@ static void CG_RegisterSounds( void ) {
 
 	cgs.media.teleInSound = trap_S_RegisterSound( "sound/world/telein.wav", qfalse );
 	cgs.media.teleOutSound = trap_S_RegisterSound( "sound/world/teleout.wav", qfalse );
+	cgs.media.teleShotSound = trap_S_RegisterSound( "sound/world/teleshot.wav", qfalse );	// RWA: Ratmod missile teleport sound
 	cgs.media.respawnSound = trap_S_RegisterSound( "sound/items/respawn1.wav", qfalse );
 
 	cgs.media.noAmmoSound = trap_S_RegisterSound( "sound/weapons/noammo.wav", qfalse );
@@ -502,38 +503,69 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.talkSound = trap_S_RegisterSound( "sound/player/talk.wav", qfalse );
 	cgs.media.landSound = trap_S_RegisterSound( "sound/player/land1.wav", qfalse);
 
-	cgs.media.hitSounds[0] = trap_S_RegisterSound( "sound/feedback/hit25.wav", qfalse );
-	cgs.media.hitSounds[1] = trap_S_RegisterSound( "sound/feedback/hit50.wav", qfalse );
-	cgs.media.hitSounds[2] = trap_S_RegisterSound( "sound/feedback/hit75.wav", qfalse );
-	cgs.media.hitSounds[3] = trap_S_RegisterSound( "sound/feedback/hit100.wav", qfalse );
+	// RWA: hit beeps (cg_hitBeep) and kill beeps (cg_killBeep), RWA's own sounds
+	cgs.media.hitBeepSingle = trap_S_RegisterSound( "sound/feedback/hitbeep.wav", qfalse );	// RWA
+	cgs.media.hitBeep[0] = trap_S_RegisterSound( "sound/feedback/hitbeep1.wav", qfalse );	// RWA: 25 damage or less
+	cgs.media.hitBeep[1] = trap_S_RegisterSound( "sound/feedback/hitbeep2.wav", qfalse );	// RWA: more than 25
+	cgs.media.hitBeep[2] = trap_S_RegisterSound( "sound/feedback/hitbeep3.wav", qfalse );	// RWA: more than 50
+	cgs.media.hitBeep[3] = trap_S_RegisterSound( "sound/feedback/hitbeep4.wav", qfalse );	// RWA: more than 75
+	cgs.media.killBeep[0] = trap_S_RegisterSound( "sound/feedback/killbeep_ding.wav", qfalse );	// RWA
+	cgs.media.killBeep[1] = trap_S_RegisterSound( "sound/feedback/killbeep_chaching.wav", qfalse );	// RWA
+	cgs.media.killBeep[2] = trap_S_RegisterSound( "sound/feedback/killbeep_gong.wav", qfalse );	// RWA
+	cgs.media.killBeep[3] = trap_S_RegisterSound( "sound/feedback/killbeep_rimshot.wav", qfalse );	// RWA
 
-	cgs.media.hitSound = trap_S_RegisterSound( "sound/feedback/hit.wav", qfalse );
-
-#ifdef MISSIONPACK
-	cgs.media.hitSoundHighArmor = trap_S_RegisterSound( "sound/feedback/hithi.wav", qfalse );
-	cgs.media.hitSoundLowArmor = trap_S_RegisterSound( "sound/feedback/hitlo.wav", qfalse );
-#endif
-
-	cgs.media.impressiveSound = trap_S_RegisterSound( "sound/feedback/impressive.wav", qtrue );
-	cgs.media.excellentSound = trap_S_RegisterSound( "sound/feedback/excellent.wav", qtrue );
-	cgs.media.deniedSound = trap_S_RegisterSound( "sound/feedback/denied.wav", qtrue );
-	cgs.media.humiliationSound = trap_S_RegisterSound( "sound/feedback/humiliation.wav", qtrue );
-	cgs.media.assistSound = trap_S_RegisterSound( "sound/feedback/assist.wav", qtrue );
-	cgs.media.defendSound = trap_S_RegisterSound( "sound/feedback/defense.wav", qtrue );
+	cgs.media.impressiveSound = trap_S_RegisterSound( "sound/treb/feedback/impressive.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.excellentSound = trap_S_RegisterSound( "sound/treb/feedback/excellent.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.deniedSound = trap_S_RegisterSound( "sound/treb/feedback/denied.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.humiliationSound = trap_S_RegisterSound( "sound/treb/feedback/humiliation.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.assistSound = trap_S_RegisterSound( "sound/treb/feedback/assist.ogg", qtrue );	// RWA: Ratmod announcer (treb)
+	cgs.media.defendSound = trap_S_RegisterSound( "sound/treb/feedback/defense.ogg", qtrue );	// RWA: Ratmod announcer (treb)
 #ifdef MISSIONPACK
 	cgs.media.firstImpressiveSound = trap_S_RegisterSound( "sound/feedback/first_impressive.wav", qtrue );
 	cgs.media.firstExcellentSound = trap_S_RegisterSound( "sound/feedback/first_excellent.wav", qtrue );
 	cgs.media.firstHumiliationSound = trap_S_RegisterSound( "sound/feedback/first_gauntlet.wav", qtrue );
 #endif
 
-	cgs.media.takenLeadSound = trap_S_RegisterSound( "sound/feedback/takenlead.wav", qtrue);
-	cgs.media.tiedLeadSound = trap_S_RegisterSound( "sound/feedback/tiedlead.wav", qtrue);
-	cgs.media.lostLeadSound = trap_S_RegisterSound( "sound/feedback/lostlead.wav", qtrue);
+	cgs.media.takenLeadSound = trap_S_RegisterSound( "sound/treb/feedback/takenlead.ogg", qtrue);	// RWA: Ratmod announcer (treb)
+	cgs.media.tiedLeadSound = trap_S_RegisterSound( "sound/treb/feedback/tiedlead.ogg", qtrue);	// RWA: Ratmod announcer (treb)
+	cgs.media.lostLeadSound = trap_S_RegisterSound( "sound/treb/feedback/lostlead.ogg", qtrue);	// RWA: Ratmod announcer (treb)
 
 #ifdef MISSIONPACK
-	cgs.media.voteNow = trap_S_RegisterSound( "sound/feedback/vote_now.wav", qtrue);
-	cgs.media.votePassed = trap_S_RegisterSound( "sound/feedback/vote_passed.wav", qtrue);
-	cgs.media.voteFailed = trap_S_RegisterSound( "sound/feedback/vote_failed.wav", qtrue);
+	cgs.media.voteNow = trap_S_RegisterSound( "sound/treb/feedback/vote_now.ogg", qtrue);	// RWA: Ratmod announcer (treb)
+	cgs.media.votePassed = trap_S_RegisterSound( "sound/treb/feedback/vote_passed.ogg", qtrue);	// RWA: Ratmod announcer (treb)
+	cgs.media.voteFailed = trap_S_RegisterSound( "sound/treb/feedback/vote_failed.ogg", qtrue);	// RWA: Ratmod announcer (treb)
+
+	// RWA: Ratmod award voices (treb) and medals; Thaw Buddy is not awarded
+	// RWA: yet, so nothing is registered for it
+	cgs.media.eawardSounds[EAWARD_FRAGS] = trap_S_RegisterSound( "sound/treb/feedback/frags.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_ACCURACY] = trap_S_RegisterSound( "sound/treb/feedback/accuracy.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_TELEFRAG] = trap_S_RegisterSound( "sound/treb/ratmod/medals/telefrag.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_TELEMISSILE_FRAG] = trap_S_RegisterSound( "sound/treb/ratmod/medals/interdimensional.ogg", qtrue );	// RWA
+	cgs.media.eawardSounds[EAWARD_ROCKETSNIPER] = trap_S_RegisterSound( "sound/treb/ratmod/medals/rocketsniper.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_FULLSG] = trap_S_RegisterSound( "sound/treb/ratmod/medals/pointblank.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_IMMORTALITY] = trap_S_RegisterSound( "sound/treb/ratmod/medals/immortal.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_AIRROCKET] = trap_S_RegisterSound( "sound/treb/ratmod/medals/airrocket.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_AIRGRENADE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/airnade.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_ROCKETRAIL] = trap_S_RegisterSound( "sound/treb/ratmod/medals/combokill.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_LGRAIL] = cgs.media.eawardSounds[EAWARD_ROCKETRAIL];
+	cgs.media.eawardSounds[EAWARD_RAILTWO] = trap_S_RegisterSound( "sound/treb/ratmod/medals/railmaster.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_DEADHAND] = trap_S_RegisterSound( "sound/treb/ratmod/medals/deadhand.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_TWITCHRAIL] = trap_S_RegisterSound( "sound/treb/ratmod/medals/aimbot.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_SHOWSTOPPER] = trap_S_RegisterSound( "sound/treb/ratmod/medals/showstopper.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_AMBUSH] = trap_S_RegisterSound( "sound/treb/ratmod/medals/ambush.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_KAMIKAZE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/kamikaze_medal.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_STRONGMAN] = trap_S_RegisterSound( "sound/treb/ratmod/medals/strongman.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_HERO] = trap_S_RegisterSound( "sound/treb/ratmod/medals/hero.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_RAT] = trap_S_RegisterSound( "sound/treb/ratmod/medals/rat.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_BUTCHER] = trap_S_RegisterSound( "sound/treb/ratmod/medals/butcher.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_KILLINGSPREE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/killing_spree.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_RAMPAGE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/rampage.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_MASSACRE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/masacre.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_UNSTOPPABLE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/unstoppable.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_GRIMREAPER] = trap_S_RegisterSound( "sound/treb/ratmod/medals/grim_reaper.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_REVENGE] = trap_S_RegisterSound( "sound/treb/ratmod/medals/revenge.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_BERSERKER] = trap_S_RegisterSound( "sound/treb/ratmod/medals/berserker.ogg", qtrue );
+	cgs.media.eawardSounds[EAWARD_VAPORIZED] = trap_S_RegisterSound( "sound/treb/ratmod/medals/vaporized.ogg", qtrue );
 #endif
 
 	cgs.media.watrInSound = trap_S_RegisterSound( "sound/player/watr_in.wav", qfalse);
@@ -809,7 +841,6 @@ static void CG_RegisterGraphics( void ) {
 #endif
 
 	if ( cgs.gametype >= GT_TEAM || cg_buildScript.integer ) {
-		cgs.media.friendShader = trap_R_RegisterShader( "sprites/foe" );
 		cgs.media.redQuadShader = trap_R_RegisterShader("powerups/blueflag" );
 		cgs.media.teamStatusBar = trap_R_RegisterShader( "gfx/2d/colorbar.tga" );
 #ifdef MISSIONPACK
@@ -819,6 +850,8 @@ static void CG_RegisterGraphics( void ) {
 
 	cgs.media.armorModel = trap_R_RegisterModel( "models/powerups/armor/armor_yel.md3" );
 	cgs.media.armorIcon  = trap_R_RegisterShaderNoMip( "icons/iconr_yellow" );
+	cgs.media.healthIcon = trap_R_RegisterShaderNoMip( "icons/iconh_yellow" );	// RWA: flat status bar (TODO 25)
+	cgs.media.propFontShader = trap_R_RegisterShaderNoMip( "menu/art/font1_prop" );	// RWA: menu font for HUD text
 
 	cgs.media.machinegunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/m_shell.md3" );
 	cgs.media.shotgunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/s_shell.md3" );
@@ -871,6 +904,36 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.medalDefend = trap_R_RegisterShaderNoMip( "medal_defend" );
 	cgs.media.medalAssist = trap_R_RegisterShaderNoMip( "medal_assist" );
 	cgs.media.medalCapture = trap_R_RegisterShaderNoMip( "medal_capture" );
+	// RWA: Ratmod medals (scripts/gfx.shader)
+	cgs.media.eawardMedals[EAWARD_FRAGS] = trap_R_RegisterShaderNoMip( "medal_frags" );	// RWA
+	cgs.media.eawardMedals[EAWARD_ACCURACY] = trap_R_RegisterShaderNoMip( "medal_accuracy" );	// RWA
+	cgs.media.eawardMedals[EAWARD_TELEFRAG] = trap_R_RegisterShaderNoMip( "medal_telefrag" );	// RWA
+	cgs.media.eawardMedals[EAWARD_TELEMISSILE_FRAG] = trap_R_RegisterShaderNoMip( "medal_telemissilefrag" );	// RWA
+	cgs.media.eawardMedals[EAWARD_ROCKETSNIPER] = trap_R_RegisterShaderNoMip( "medal_rocketsniper" );	// RWA
+	cgs.media.eawardMedals[EAWARD_FULLSG] = trap_R_RegisterShaderNoMip( "medal_fullsg" );	// RWA
+	cgs.media.eawardMedals[EAWARD_IMMORTALITY] = trap_R_RegisterShaderNoMip( "medal_immortality" );	// RWA
+	cgs.media.eawardMedals[EAWARD_AIRROCKET] = trap_R_RegisterShaderNoMip( "medal_airrocket" );	// RWA
+	cgs.media.eawardMedals[EAWARD_AIRGRENADE] = trap_R_RegisterShaderNoMip( "medal_airgrenade" );	// RWA
+	cgs.media.eawardMedals[EAWARD_ROCKETRAIL] = trap_R_RegisterShaderNoMip( "medal_rocketrail" );	// RWA
+	cgs.media.eawardMedals[EAWARD_LGRAIL] = trap_R_RegisterShaderNoMip( "medal_lgrail" );	// RWA
+	cgs.media.eawardMedals[EAWARD_RAILTWO] = trap_R_RegisterShaderNoMip( "medal_railtwo" );	// RWA
+	cgs.media.eawardMedals[EAWARD_DEADHAND] = trap_R_RegisterShaderNoMip( "medal_grave" );	// RWA
+	cgs.media.eawardMedals[EAWARD_TWITCHRAIL] = trap_R_RegisterShaderNoMip( "medal_twitchrail" );	// RWA
+	cgs.media.eawardMedals[EAWARD_SHOWSTOPPER] = trap_R_RegisterShaderNoMip( "medal_showstopper" );	// RWA
+	cgs.media.eawardMedals[EAWARD_AMBUSH] = trap_R_RegisterShaderNoMip( "medal_ambush" );	// RWA
+	cgs.media.eawardMedals[EAWARD_KAMIKAZE] = trap_R_RegisterShaderNoMip( "medal_kamikaze" );	// RWA
+	cgs.media.eawardMedals[EAWARD_STRONGMAN] = trap_R_RegisterShaderNoMip( "medal_strongman" );	// RWA
+	cgs.media.eawardMedals[EAWARD_HERO] = trap_R_RegisterShaderNoMip( "medal_hero" );	// RWA
+	cgs.media.eawardMedals[EAWARD_RAT] = trap_R_RegisterShaderNoMip( "medal_rat" );	// RWA
+	cgs.media.eawardMedals[EAWARD_BUTCHER] = trap_R_RegisterShaderNoMip( "medal_butcher" );	// RWA
+	cgs.media.eawardMedals[EAWARD_KILLINGSPREE] = trap_R_RegisterShaderNoMip( "medal_killingspree" );	// RWA
+	cgs.media.eawardMedals[EAWARD_RAMPAGE] = trap_R_RegisterShaderNoMip( "medal_rampage" );	// RWA
+	cgs.media.eawardMedals[EAWARD_MASSACRE] = trap_R_RegisterShaderNoMip( "medal_massacre" );	// RWA
+	cgs.media.eawardMedals[EAWARD_UNSTOPPABLE] = trap_R_RegisterShaderNoMip( "medal_unstoppable" );	// RWA
+	cgs.media.eawardMedals[EAWARD_GRIMREAPER] = trap_R_RegisterShaderNoMip( "medal_grimreaper" );	// RWA
+	cgs.media.eawardMedals[EAWARD_REVENGE] = trap_R_RegisterShaderNoMip( "medal_revenge" );	// RWA
+	cgs.media.eawardMedals[EAWARD_BERSERKER] = trap_R_RegisterShaderNoMip( "medal_berserker" );	// RWA
+	cgs.media.eawardMedals[EAWARD_VAPORIZED] = trap_R_RegisterShaderNoMip( "medal_vaporized" );	// RWA
 
 
 	memset( cg_items, 0, sizeof( cg_items ) );
@@ -1079,6 +1142,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	// clear everything
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
+	cg.awardClient = -1;	// RWA: no award counts yet (TODO 20)
 	memset( cg_entities, 0, sizeof(cg_entities) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
 	memset( cg_items, 0, sizeof(cg_items) );

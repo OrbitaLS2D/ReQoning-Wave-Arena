@@ -737,7 +737,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->missileTrailFunc = CG_RocketTrail;
 		weaponInfo->missileDlight = MISSILE_GLOW_RADIUS;
 		weaponInfo->wiTrailTime = 2000;
-		weaponInfo->trailRadius = 64;
+		weaponInfo->trailRadius = 32;	// RWA: rocket smoke radius 32 (Quake Live; was 64)
 		
 		MAKERGB( weaponInfo->missileDlightColor, 1, 0.75f, 0 );
 		MAKERGB( weaponInfo->flashDlightColor, 1, 0.75f, 0 );
@@ -762,7 +762,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->missileModel = trap_R_RegisterModel( "models/ammo/grenade1.md3" );
 		weaponInfo->missileTrailFunc = CG_GrenadeTrail;
 		weaponInfo->wiTrailTime = 700;
-		weaponInfo->trailRadius = 32;
+		weaponInfo->trailRadius = 64;	// RWA: grenade smoke radius 64 (Quake Live; was 32)
 		MAKERGB( weaponInfo->flashDlightColor, 1, 0.70f, 0 );
 		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/grenade/grenlf1a.wav", qfalse );
 		cgs.media.grenadeExplosionShader = trap_R_RegisterShader( "grenadeExplosion" );
@@ -1538,7 +1538,7 @@ WEAPON SELECTION
 CG_DrawWeaponSelect
 ===================
 */
-#define AMMO_FONT_SIZE 12
+#define AMMO_FONT_SIZE 10	// RWA: was 12; menu font over the icon's top right
 void CG_DrawWeaponSelect( void ) {
 	int		i;
 	int		bits;
@@ -1612,13 +1612,9 @@ void CG_DrawWeaponSelect( void ) {
 		} else if ( weaponSelect > 1 && cg.snap->ps.ammo[ i ] > 0 ) {
 			// ammo counter
 			BG_sprintf( buf, "%i", cg.snap->ps.ammo[ i ] );
-			if ( weaponSelect == 2 ) {
-				// horizontal ammo counters
-				CG_DrawString( x + 32/2, y - 20, buf, color, AMMO_FONT_SIZE, AMMO_FONT_SIZE, 0, DS_CENTER | DS_PROPORTIONAL );
-			} else {
-				// vectical ammo counters
-				CG_DrawString( x + 39 + (3*AMMO_FONT_SIZE), y + (32-AMMO_FONT_SIZE)/2, buf, color, AMMO_FONT_SIZE, AMMO_FONT_SIZE, 0, DS_RIGHT );
-			}
+			// RWA: ammo in the menu font over the top right of the icon (TODO 6), 2 and 3
+			CG_DrawPropString( x + 32, y - 2, buf, color, AMMO_FONT_SIZE, DS_SHADOW | DS_RIGHT );
+			trap_R_SetColor( color );
 		}
 
 		x += dx;

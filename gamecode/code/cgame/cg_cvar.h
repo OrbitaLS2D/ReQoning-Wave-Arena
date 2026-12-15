@@ -49,12 +49,14 @@ CG_CVAR( cg_drawSnapshot, "cg_drawSnapshot", "0", CVAR_ARCHIVE  )
 CG_CVAR( cg_draw3dIcons, "cg_draw3dIcons", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_drawIcons, "cg_drawIcons", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_drawAmmoWarning, "cg_drawAmmoWarning", "1", CVAR_ARCHIVE )
-CG_CVAR( cg_drawAttacker, "cg_drawAttacker", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_drawSpeed, "cg_drawSpeed", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_drawCrosshair, "cg_drawCrosshair", "4", CVAR_ARCHIVE )
 CG_CVAR( cg_drawCrosshairNames, "cg_drawCrosshairNames", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairColor, "cg_crosshairColor", "7", CVAR_ARCHIVE )
 CG_CVAR( cg_drawRewards, "cg_drawRewards", "1", CVAR_ARCHIVE )
+CG_CVAR( cg_drawRewardsRowSize, "cg_drawRewardsRowSize", "1", CVAR_ARCHIVE )	// RWA: QL; medals shown side by side, 1-9 (TODO 20)
+CG_CVAR( cg_wstatsTime, "cg_wstatsTime", "15", CVAR_ARCHIVE )	// RWA: seconds the end-of-match stats panel stays up, 0 = until Tab (TODO 12)
+CG_CVAR( cg_shortName, "shortName", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: short name (TODO 30), "" = first 5 of the name
 CG_CVAR( cg_drawWeaponSelect, "cg_drawWeaponSelect", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairSize, "cg_crosshairSize", "24", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairHealth, "cg_crosshairHealth", "1", CVAR_ARCHIVE )
@@ -76,6 +78,10 @@ CG_CVAR( cg_runroll, "cg_runroll", "0.005", CVAR_ARCHIVE )
 CG_CVAR( cg_bobup , "cg_bobup", "0.005", CVAR_ARCHIVE )
 CG_CVAR( cg_bobpitch, "cg_bobpitch", "0.002", CVAR_ARCHIVE )
 CG_CVAR( cg_bobroll, "cg_bobroll", "0.002", CVAR_ARCHIVE )
+/* RWA: view bob scale over cg_bobup / cg_bobpitch / cg_bobroll (TODO 29):
+   0 = off, 1 = the full bob those cvars give; default 0.25 (Quake Live) */
+CG_CVAR( cg_bob, "cg_bob", "0.25", CVAR_ARCHIVE )
+CG_CVAR( s_ambient, "s_ambient", "1", CVAR_ARCHIVE )	// RWA: 0 mutes map speakers (target_speaker); jump pads stay
 CG_CVAR( cg_swingSpeed, "cg_swingSpeed", "0.3", CVAR_CHEAT )
 CG_CVAR( cg_animSpeed, "cg_animspeed", "1", CVAR_CHEAT )
 CG_CVAR( cg_debugAnim, "cg_debuganim", "0", CVAR_CHEAT )
@@ -93,7 +99,10 @@ CG_CVAR( cg_thirdPersonRange, "cg_thirdPersonRange", "40", CVAR_CHEAT )
 CG_CVAR( cg_thirdPersonAngle, "cg_thirdPersonAngle", "0", CVAR_CHEAT )
 CG_CVAR( cg_thirdPerson, "cg_thirdPerson", "0", 0 )
 CG_CVAR( cg_teamChatTime, "cg_teamChatTime", "3000", CVAR_ARCHIVE  )
-CG_CVAR( cg_teamChatHeight, "cg_teamChatHeight", "0", CVAR_ARCHIVE  )
+CG_CVAR( cg_teamChatHeight, "cg_teamChatHeight", "8", CVAR_ARCHIVE  )	// RWA: was 0 (TODO 28)
+CG_CVAR( cg_chatTime, "cg_chatTime", "3000", CVAR_ARCHIVE )	// RWA: HUD chat (TODO 28), ms a line stays
+CG_CVAR( cg_chatHeight, "cg_chatHeight", "8", CVAR_ARCHIVE )	// RWA: HUD chat lines, 0 = off (chat only in the console)
+CG_CVAR( cg_chatPosition, "cg_chatPosition", "0", CVAR_ARCHIVE )	// RWA: HUD chat: 0 bottom left, 1 top left
 CG_CVAR( cg_forceModel, "cg_forceModel", "0", CVAR_ARCHIVE  )
 CG_CVAR( cg_predictItems, "cg_predictItems", "1", CVAR_ARCHIVE )
 #ifdef MISSIONPACK
@@ -101,10 +110,9 @@ CG_CVAR( cg_deferPlayers, "cg_deferPlayers", "0", CVAR_ARCHIVE )
 #else
 CG_CVAR( cg_deferPlayers, "cg_deferPlayers", "1", CVAR_ARCHIVE )
 #endif
-CG_CVAR( cg_drawTeamOverlay, "cg_drawTeamOverlay", "0", CVAR_ARCHIVE )
+CG_CVAR( cg_drawTeamOverlay, "cg_drawTeamOverlay", "1", CVAR_ARCHIVE )	// RWA: 0 off, 1 top right (was default 0), 2 bottom right (TODO 7)
 CG_CVAR( cg_teamOverlayUserinfo, "teamoverlay", "0", CVAR_ROM | CVAR_USERINFO )
 CG_CVAR( cg_stats, "cg_stats", "0", 0 )
-CG_CVAR( cg_drawFriend, "cg_drawFriend", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_teamChatsOnly, "cg_teamChatsOnly", "0", CVAR_ARCHIVE )
 #ifdef MISSIONPACK
 CG_CVAR( cg_noVoiceChats, "cg_noVoiceChats", "0", CVAR_ARCHIVE )
@@ -144,8 +152,18 @@ CG_CVAR( cg_oldPlasma, "cg_oldPlasma", "1", CVAR_ARCHIVE )
 /* RWA: CVAR_ROM 1.0 — first-person lightning always aims at the current view.
    Stock / Missionpack / MP+ / baseq3a default was 0.0 CVAR_ARCHIVE. */
 CG_CVAR( cg_trueLightning, "cg_trueLightning", "1.0", CVAR_ROM )
-CG_CVAR( cg_kickScale, "cg_kickScale", "0", CVAR_ARCHIVE )
-CG_CVAR( cg_hitSounds, "cg_hitSounds", "0", CVAR_ARCHIVE )
+/* RWA: strength of the view kick when hit (TODO 29): 0 = none, 1 = stock;
+   default 0.25 (Quake Live). Was a timing multiplier with default 0. */
+CG_CVAR( cg_kickScale, "cg_kickScale", "0.25", CVAR_ARCHIVE )
+/* RWA: alpha (0-255) of the blood flash when hit by an enemy / by a
+   teammate (TODO 29); 0 = off, default 200 (the stock flash) */
+CG_CVAR( cg_screenDamageAlpha, "cg_screenDamageAlpha", "200", CVAR_ARCHIVE )
+CG_CVAR( cg_screenDamageAlphaTeam, "cg_screenDamageAlphaTeam", "200", CVAR_ARCHIVE )
+/* RWA: kill feedback (TODO 32). cg_hitBeep 0 off, 1 single tone, 2 by damage
+   (default); cg_killBeep 0 off (default), 1 ding, 2 cha-ching, 3 gong, 4 rimshot.
+   Replaces cg_hitSounds and the armor-based hit sounds. */
+CG_CVAR( cg_hitBeep, "cg_hitBeep", "2", CVAR_ARCHIVE )
+CG_CVAR( cg_killBeep, "cg_killBeep", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_enemyModel, "cg_enemyModel", "", CVAR_ARCHIVE )
 CG_CVAR( cg_enemyColors, "cg_enemyColors", "", CVAR_ARCHIVE )
 CG_CVAR( cg_teamModel, "cg_teamModel", "", CVAR_ARCHIVE )
@@ -160,5 +178,6 @@ CG_CVAR( cg_delag, "cg_delag", "1", CVAR_ROM )
 CG_CVAR( cg_drawBBox, "cg_drawBBox", "0", CVAR_CHEAT )
 /* RWA-UNLAGGED: rocket/plasma visual nudge */
 CG_CVAR( cg_projectileNudge, "cg_projectileNudge", "0", CVAR_ARCHIVE )
+CG_CVAR( cg_predictTeleport, "cg_predictTeleport", "1", CVAR_ARCHIVE )	// RWA: predict teleports with one destination (Ratmod)
 
 #undef CG_CVAR

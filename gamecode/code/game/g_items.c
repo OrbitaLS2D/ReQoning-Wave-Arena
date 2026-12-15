@@ -47,6 +47,8 @@ int SpawnTime( gentity_t *ent, qboolean firstSpawn )
 	case IT_WEAPON:
 		if ( firstSpawn )
 			return SPAWN_WEAPONS;
+		if ( G_Mode()->weaponRespawn > 0 )	// RWA: mode rule (2v2: 10 s)
+			return G_Mode()->weaponRespawn * 1000;	// RWA
 		if ( g_gametype.integer == GT_TEAM )
 			return RWA_RESPAWN_WEAPON_TEAM * 1000;	// RWA: was g_weaponTeamRespawn
 		else

@@ -15,20 +15,24 @@ have the files.
 
 Gametypes
 ---------
-Playable in 1.0.1 beta: Duel, FFA, IFFA, TDM, CTF, One Flag CTF and
-Instagib CTF. The mode table in the code has more rows (2v2, ca, ra3, rwa,
-xpctf, ft, fa, ift); they are marked not available and cannot be selected.
+Playable in 1.01: Duel, 2v2, FFA, IFFA, TDM, ITDM, CTF, One Flag CTF and
+Instagib CTF. The mode table in the code has more rows (mt, ta, ca, rwa,
+xpctf, ft, ift, rft, rfa); they are marked not available and cannot be
+selected.
 
 Duel   1v1, 10 min, 125 health, gauntlet + MG, items; waiting line, winner stays
+2v2    CPMA 2v2, 2 per team, 15 min, 5 min overtime periods on a tie,
+       100 health, gauntlet + MG (50), items, weapon respawn 10 s, no drops
 FFA    free for all, 15 min / 50 frags, items
 TDM    team deathmatch, 15 min / 150 frags, items
+ITDM   instagib TDM, rail + gauntlet, rail jump, 15 min / 150 frags
 CTF    capture the flag, 15 min / 8 captures, items; map decides extra guns
        (nailgun, chaingun); weapon respawn 5 s
 1FCTF  one flag CTF, 15 min / 8 captures, items
 ICTF   instagib CTF, rail + gauntlet, rail jump, 15 min / 5 captures
 IFFA   instagib FFA, rail + gauntlet, rail jump, 15 min / 50 frags
 
-Instagib modes (iffa, ictf) spawn no items of any kind except CTF flags.
+Instagib modes (iffa, itdm, ictf) spawn no items of any kind except CTF flags.
 
 Warmup uses that mode's weapons (and the map's extra guns in CTF).
 
@@ -155,8 +159,9 @@ The Windows client has SDL and zlib built in. It does not need
 SDL264.dll or zlib1.dll next to the exe. The OpenGL and Vulkan renderers
 stay separate DLLs.
 
-RWA 1.0.1 beta clients and servers speak network protocol 75, the same as
-0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3,
+RWA 1.01 clients and servers speak network protocol 75, the same as
+1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each
+other. Older RWA, Quake 3,
 ioquake3, and Quake3e will not connect.
 
 Maps

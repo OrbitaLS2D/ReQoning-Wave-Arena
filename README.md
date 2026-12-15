@@ -4,7 +4,7 @@ An homage to **Quake III Arena**, **Team Arena**, **Rocket Arena**, **OSP**, and
 
 Arena FPS built on [Quake3e](https://github.com/ec-/Quake3e) with Team Arena–derived gamecode.
 
-RWA runs the modes people actually play — item Duel, FFA, TDM, CTF, One Flag CTF, and instagib FFA and CTF — as one game on the classic map pool if you already own Quake III.
+RWA runs the modes people actually play — item Duel, 2v2, FFA, TDM, CTF, One Flag CTF, and instagib FFA, TDM and CTF — as one game on the classic map pool if you already own Quake III.
 
 ## Play style
 
@@ -22,14 +22,16 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ## Gametypes
 
-Playable in 1.0.1 beta: `1v1`, `ffa`, `iffa`, `tdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). The table also has rows for `2v2`, `ca`, `ra3`, `rwa`, `xpctf`, `ft`, `fa` and `ift`; they are marked not available and cannot be selected or voted.
+Playable in 1.01: `1v1`, `2v2`, `ffa`, `iffa`, `tdm`, `itdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). The table also has rows for `mt`, `ta`, `ca`, `rwa`, `xpctf`, `ft`, `ift`, `rft` and `rfa`; they are marked not available and cannot be selected or voted.
 
 | Mode | How it plays |
 |---|---|
 | **Duel (`1v1`)**| 1v1. 10 min, no frag limit. 125 health, no armor, gauntlet + machinegun, items on. Stock tournament waiting line; the winner stays. |
+| **2v2 Duel (`2v2`)**| CPMA 2v2: two players per team. 15 min, no frag limit; a score tied at the timelimit adds 5 minute overtime periods. 100 health, no armor, gauntlet + machinegun (50 bullets), items on. Weapons respawn in 10 seconds; dead players drop nothing. |
 | **Free For All (`ffa`)**| No teams; player cap is the server cap (`sv_maxclients`, default 8) unless `g_maxPlayers` sets one. Items on. 15 min / 50 frags. Gauntlet + machinegun at spawn; the map decides extra guns (nailgun, chaingun). |
 | **Insta FFA (`iffa`)**| Railgun + gauntlet only, one hit kills, rail jump. No items of any kind. No fall or self damage. 15 min / 50 frags. Same player cap as FFA. |
 | **Team Deathmatch (`tdm`)**| Teams; team size has no limit by default (`g_maxTeamPlayers`). Items on. 15 min / 150 frags. Gauntlet + machinegun at spawn. |
+| **Insta TDM (`itdm`)**| Teams, railgun + gauntlet only, one hit kills, rail jump. No items of any kind. No fall or self damage. 15 min / 150 frags. |
 | **Capture The Flag (`ctf`)**| Team size has no limit by default (`g_maxTeamPlayers`). Items on; the map decides extra guns (nailgun, chaingun). 15 min / 8 captures. Weapons respawn in 5 seconds. |
 | **One Flag CTF (`1fctf`)**| One neutral flag. Team size has no limit by default (`g_maxTeamPlayers`). Items on. 15 min / 8 captures. Gauntlet + machinegun at spawn. |
 | **Insta CTF (`ictf`)**| Railgun + gauntlet only, one hit kills, rail jump. No items of any kind except the flags. No fall or self damage. 15 min / 5 captures. |
@@ -44,7 +46,7 @@ The next map comes from `server_rotation`: 0 picks a random allowed mode and a f
 
 ## Queueing
 
-In 1.0.1 beta only Duel has a waiting line (the stock tournament spectator queue; the winner stays). Other modes keep extra players as spectators when `g_maxPlayers` / `g_maxTeamPlayers` is reached.
+In 1.01 only Duel has a waiting line (the stock tournament spectator queue; the winner stays). Other modes keep extra players as spectators when `g_maxPlayers` / `g_maxTeamPlayers` is reached.
 
 ## What you need
 
@@ -55,13 +57,13 @@ RWA does not ship id Software pak files. Use your own retail, Steam, or other le
 
 ## System requirements
 
-From the 1.0.1 beta binaries and source. "Recommended" values are judgment, not coded limits.
+From the 1.01 binaries and source. "Recommended" values are judgment, not coded limits.
 
 | | |
 |---|---|
 | **OS** | 64-bit Linux or 64-bit Windows. No 32-bit Windows build and no macOS build. |
 | **Linux** | x86_64. The client and dedicated binaries need glibc 2.34 or newer (for example Debian 12 or Ubuntu 22.04). The client needs the system SDL 2 library (`libSDL2-2.0.so.0`). Vulkan play needs a Vulkan loader (`libvulkan.so.1`). |
-| **Windows** | x86_64, built with MinGW. SDL 2.0.10 and zlib are linked in (no `SDL264.dll` or `zlib1.dll` needed). The renderers are separate DLLs. The executables are marked for Windows 5.2 (XP x64 / Server 2003); in practice a 64-bit Windows with working GPU drivers. The Windows build has not been run as a game for this beta. |
+| **Windows** | x86_64, built with MinGW. SDL 2.0.10 and zlib are linked in (no `SDL264.dll` or `zlib1.dll` needed). The renderers are separate DLLs. The executables are marked for Windows 5.2 (XP x64 / Server 2003); in practice a 64-bit Windows with working GPU drivers. The Windows build has not been run as a game for this release. |
 | **CPU** | x86_64 (SSE2 is part of the 64-bit ABI; no other SIMD requirement). |
 | **Memory** | Client: 256 MiB hunk (`com_hunkMegs`), 32 MiB sound (`com_soundMegs`), 12 MiB zone. Recommended 1 GiB of RAM or more. Dedicated server: 128 MiB hunk, 12 MiB zone, no sound buffer. Recommended 512 MiB of RAM or more. |
 | **Graphics** | OpenGL (default, `cl_renderer opengl`) starts on a core OpenGL 1.1 path; extensions such as vertex buffer objects (`r_vbo`, needs `GL_ARB_vertex_buffer_object` and `GL_ARB_multitexture`) are used when present. Vulkan (optional, `cl_renderer vulkan`) needs Vulkan 1.0 and `VK_KHR_swapchain`; if Vulkan cannot start, the client falls back to OpenGL. The dedicated server has no renderer. |
@@ -98,15 +100,15 @@ The Single Player menu runs the stock Quake III arena ladder (`spmap`, `g_gamety
 
 ## Status
 
-1.0.1 beta. Open items are in `TODO.md`.
+1.01. Open items are in `TODO.md`.
 
 Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → Graphics. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux, and for 64-bit Windows (`x86_64`) via the Makefile's MinGW path. 32-bit Windows is not supported. The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **1.0.1 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **1.01**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 1.0.1 beta clients and servers speak network protocol 75, the same as 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 1.01 clients and servers speak network protocol 75, the same as 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`: client, server and engine), the command list ([`commands.txt`](docs/commands.txt)), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt). They are kept in this repository; an install contains no loose docs. Only the license and credit texts ship, inside `baserwa/rwapak1-scripts.pk3` (see [License](#license)).
 
@@ -116,7 +118,7 @@ Engine and gamecode: GNU GPL v2, same as Quake III source and Quake3e. The GPL t
 
 `CREDITS.txt`, `COPYING.txt`, `id-readme.txt`, and the bundled library licenses (libogg, libvorbis, libjpeg, SDL, libcurl) also ship inside `baserwa/rwapak1-scripts.pk3` under `docs/`.
 
-Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in `assets/menu/` (buttons, frames, tabs, medals, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The themed controls in `assets/menu/uie_art/` are part of that original art. Community maps keep whatever license their authors set — we do not claim them.
+Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in `assets/menu/` (buttons, frames, tabs, `medal_victory`, cursor, `unknownmap`, `rwa_loadback`, the connecting-screen shot `rwa_connectshot`) and `assets/ui/assets/rwa_menuback.jpg`. The menu prop font atlases (`assets/menu/art/font1_prop*.png`, `font2_prop.png`) are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font License 1.1); no font file is shipped. The themed controls in `assets/menu/uie_art/` are part of that original art. Community maps keep whatever license their authors set — we do not claim them.
 
 ## Credits
 
@@ -126,6 +128,9 @@ Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak1-scri
 - Eugene **ec-** — [Quake3e](https://github.com/ec-/Quake3e), based on [ioquake3](https://github.com/ioquake/ioq3). Vulkan renderer based on [Quake-III-Arena-Kenny-Edition](https://github.com/kennyalive/Quake-III-Arena-Kenny-Edition); classic OpenGL renderer based on idq3 / ioquake3 / cnq3 / openarena.
 - **Kr3m** — [missionpackplus](https://github.com/Kr3m/missionpackplus) gamecode, and its assets ("Created and optimized by Kr3m"). missionpackplus was based on [foundation](https://github.com/RemyTek/foundation); special thanks there to Ensiform and wiz @q3retro.
 - Menus (`gamecode/code/q3_ui`) derived from id Software's q3_ui and **UI Enhanced 1.0** — Ian Jefferies, HypoThermia, uie@planetquake.com. `assets/scripts/uie_icons.shader` is HypoThermia's, from the UIE 1.2 release. The unused UIE 1.2 `.tga` art was removed; `assets/menu/uie_art/` now holds RWA redraws of those controls. RWA is not UI Enhanced and is not endorsed by its author.
+- **Rodent Control** and contributors — [Ratmod](https://github.com/rdntcntrl/ratoa_gamecode) (GPL v2): extra awards and medals, treb's announcer voices, Unlagged additions, missiles through teleporters, `pmove_float`.
+- [OpenArena](https://openarena.ws) (GPL v2): a layer of the hit beeps.
+- Hit and kill beeps: Pew Pew Productions; rimshot by Vein_Adams (Freesound, CC0).
 - Bundled libraries: libogg, libvorbis, libjpeg, plus the Windows static SDL 2.0.10 and libcurl 8.23.0 libraries (license texts in `engine/code/` or `docs/third-party/`, and in the pak under `docs/third-party/`).
 - Threewave — "ThreeWave level requirements" v1.2 (Casey, threewave 2001), kept in `docs/` for reference.
 - Map authors who released pk3s for Q3 / QL

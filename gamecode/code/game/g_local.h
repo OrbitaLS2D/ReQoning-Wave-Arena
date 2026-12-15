@@ -141,8 +141,13 @@ struct gentity_s {
 	gentity_t	*teamchain;		// next entity in team
 	gentity_t	*teammaster;	// master of the team
 
+	int			rwaMissileTeleports;	// RWA: times this missile went through a teleporter
+	qboolean	rwaMissileTeleported;	// RWA: this missile went through a teleporter (Interdimensional award)
+
 #ifdef MISSIONPACK
 	int			kamikazeTime;
+	qboolean	rwaKamikazeTimer;	// RWA: kamikaze set off by the death timer (Dead Hand award)
+	qboolean	rwaKamikazeAwarded;	// RWA: this explosion already gave its Kamikaze award
 	int			kamikazeShockTime;
 #endif
 
@@ -198,6 +203,7 @@ typedef struct {
 	float		lastreturnedflag;
 	float		flagsince;
 	float		lastfraggedcarrier;
+	float		lastFlagFromBase;	// RWA: last time this player took the enemy flag from its base (Hero award)
 } playerTeamState_t;
 
 // the auto following clients don't follow a specific client
@@ -216,6 +222,7 @@ typedef struct {
 	int			spectatorClient;	// for chasecam and follow mode
 	int			wins, losses;		// tournament stats
 	qboolean	teamLeader;			// true when this client is a team leader
+	qboolean	queued;				// RWA: spectator waiting in line to play (TODO 37); spectatorTime orders the line
 } clientSession_t;
 
 //
@@ -227,6 +234,7 @@ typedef struct {
 typedef struct {
 	clientConnected_t	connected;	
 	usercmd_t	cmd;				// we would lose angles if not persistant
+	int			wstatsRequestTime;	// RWA: last "wstats" answered (at most one a second)
 	qboolean	localClient;		// true if "ip" info key is "localhost"
 	qboolean	initialSpawn;		// the first spawn should be at a cool location
 	qboolean	predictItemPickup;	// based on cg_predictItems userinfo
@@ -261,6 +269,52 @@ typedef struct {
 	int			hits[WP_NUM_WEAPONS];		// RWA: hits per weapon, counted where accuracy_hits is
 	int			weaponKills[WP_NUM_WEAPONS];	// RWA: enemy kills per weapon (from the means of death)
 } rwaStats_t;
+
+// RWA: Ratmod award tracking (Ratmod by Rodent Control, GPL v2).
+#define RWA_VIEW_HISTORY	10		// RWA: Ratmod VIEWVECTOR_HISTORY (Aimbot award)
+#define RWA_DAMAGE_HISTORY	16		// RWA: Ratmod DAMAGE_HISTORY (Vaporized award)
+
+typedef struct {
+	gentity_t	*target;			// RWA
+	int			mod;				// RWA
+	int			damage;				// RWA
+	int			time;				// RWA
+	qboolean	died;				// RWA: the hit killed the target
+} rwaDamageRecord_t;
+
+// RWA: kept across respawns and team changes; cleared with rwaStats
+// (new map, first join of the map, start of the match). Client numbers are
+// stored plus one, so zero means nobody.
+typedef struct {
+	int			counts[EAWARD_NUM_AWARDS];	// RWA: awards this match
+	int			kills;					// RWA: enemy kills (Kamikaze award)
+	int			deaths;					// RWA: deaths (Kamikaze award)
+	int			lastKiller;				// RWA: client that last killed this player, plus one
+	int			lastDeathTime;			// RWA: level.time of the last death
+	qboolean	gotRevenge;				// RWA: Revenge given since the last death
+	int			multiKillCount;			// RWA: kills chained within CARNAGE_REWARD_TIME (Frags award)
+	int			killStreak;				// RWA: enemy kills since the last death (sprees)
+	int			strongmanBy;			// RWA: strongman candidate that last killed this player, plus one
+} rwaAwardTrack_t;
+
+// RWA: cleared on every respawn (ClientSpawn clears the client)
+typedef struct {
+	int			ratFragCounter;			// RWA: kills in a row with 30 health or less
+	int			gauntSpree;				// RWA: gauntlet kills in a row (Berserker)
+	int			dmgTakenImmortality;	// RWA: enemy damage taken since the last Immortality
+	int			lastGroundTime;			// RWA: last time on the ground or in water
+	int			lastTeleportTime;		// RWA: last time through a teleporter
+	int			lastDmgGivenEntityNum;	// RWA: last enemy damaged
+	int			lastDmgGivenTime;		// RWA
+	int			lastDmgGivenMOD;		// RWA
+	int			consecutiveHits;		// RWA: hits without a miss (Accuracy)
+	int			consecutiveHitsWeapon;	// RWA: weapon those hits are counted for
+	vec3_t		viewHistory[RWA_VIEW_HISTORY];	// RWA: view directions of recent frames (Aimbot)
+	int			viewHead;				// RWA
+	int			viewHistorySize;		// RWA
+	rwaDamageRecord_t damageHistory[RWA_DAMAGE_HISTORY];	// RWA: recent damage given (Vaporized)
+	int			damageHistoryHead;		// RWA
+} rwaAwardLife_t;
 
 // RWA: a single hit this big is an instant kill (telefrag, kamikaze: 100000),
 // not a real hit. The scoreboard damage counts only what the target had then
@@ -313,6 +367,8 @@ struct gclient_s {
 	int			accuracy_hits;		// total number of hits
 
 	rwaStats_t	rwaStats;			// RWA: scoreboard stats (see rwaStats_t)
+	rwaAwardTrack_t	awardTrack;		// RWA: Ratmod award state that outlives a respawn
+	rwaAwardLife_t	awardLife;		// RWA: Ratmod award state for this life
 
 	//
 	int			lastkilled_client;	// last client that this client killed
@@ -396,6 +452,8 @@ typedef struct {
 	int			msec;					// current frame duration
 
 	int			teamScores[TEAM_NUM_TEAMS];
+	gentity_t	*rwaKamikaze;		// RWA: kamikaze explosion dealing damage right now (awards)
+	qboolean	teamLocked[TEAM_NUM_TEAMS];	// RWA: /lock (TODO 10); cleared on every map load, and when the team is empty
 	int			lastTeamLocationTime;		// last time of client team location update
 
 	qboolean	newSession;				// don't use any old session data, because
@@ -448,6 +506,7 @@ typedef struct {
 	char		spawnVarChars[MAX_SPAWN_VARS_CHARS];
 
 	// intermission state
+	int			overtimePeriods;	// RWA: overtime periods added this match (overtime mode rule)
 	int			intermissionQueued;		// intermission was qualified, but
 										// wait INTERMISSION_DELAY_TIME before
 										// actually going there so the last
@@ -489,6 +548,8 @@ typedef struct {
 
 	// unlagged
 	int			frameStartTime;
+
+	int			queueCheckTime;		// RWA: next time G_CheckQueue looks for a free slot
 
 } level_locals_t;
 
@@ -580,7 +641,13 @@ void G_RwaStatShot( gentity_t *ent, int weapon, int count );	// RWA: per-weapon 
 void G_RwaStatHit( gentity_t *ent, int weapon );				// RWA: per-weapon hit counter (scoreboard)
 qboolean G_RadiusDamage (vec3_t origin, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
 int G_InvulnerabilityEffect( gentity_t *targ, vec3_t dir, vec3_t point, vec3_t impactpoint, vec3_t bouncedir );
+void G_SetupTeleporterPrediction( void );	// RWA: g_trigger.c
 void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath );
+void G_AwardEAward( gentity_t *player, extAward_t award );				// RWA: Ratmod awards
+void G_CheckKamikazeAward( gentity_t *attacker, int killsBefore, int deathsBefore );	// RWA
+void G_CheckAccuracyAward( gentity_t *ent, int oldAccuracyHits );		// RWA
+void G_AwardStoreView( gclient_t *client );							// RWA: Aimbot award view history
+void G_AwardsReset( gclient_t *client );								// RWA: clear the award state with rwaStats
 void TossClientItems( gentity_t *self );
 #ifdef MISSIONPACK
 void TossClientPersistantPowerups( gentity_t *self );
@@ -710,6 +777,14 @@ const char *G_CurrentModeName( void );
 void G_ModeList( char *buf, int bufSize, qboolean votableOnly );
 void Svcmd_Mode_f( void );
 const bg_mode_t *G_Mode( void );				// RWA: rules of the running mode, never NULL
+int G_MaxTeamPlayers( void );					// RWA: g_maxTeamPlayers and the mode's teamSize rule, 0 = no limit
+qboolean G_TeamLocked( team_t team );			// RWA: red / blue locked with /lock (an empty team unlocks itself)
+qboolean G_QueueEligible( const gclient_t *client );	// RWA: g_main.c, spectator in line to play (TODO 37)
+int G_QueueCompare( const gclient_t *a, const gclient_t *b );	// RWA: below zero when a is ahead of b in line
+int G_QueuePosition( const gclient_t *client );	// RWA: place in line from 1, 0 = not in line
+gclient_t *G_NextInLine( void );				// RWA: first in line, or NULL
+qboolean G_TeamHasRoom( team_t team, qboolean human );	// RWA: the team (or the FFA game) can take one more player
+void G_CheckQueue( void );						// RWA: put the first in line in the game when a slot is free
 void G_GiveStartWeapons( gclient_t *client );	// RWA: step 2
 
 // RWA: map pool / rotation / mode-vote apply / end-of-match map vote (g_mappool.c)

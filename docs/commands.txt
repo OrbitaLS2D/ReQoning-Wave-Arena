@@ -63,6 +63,11 @@ lastweapon                  switch back to the previous weapon
 sizeup                      cg_viewsize + 10
 sizedown                    cg_viewsize - 10
 +scores / -scores           show / hide the scoreboard (asks the server for scores)
++wstats / -wstats           show the stats panel while held (bottom left): score, kills,
+                            deaths, efficiency, CTF caps/assists/defends, per-weapon
+                            accuracy, hits/attacks and kills, damage given/taken;
+                            in duel both players side by side
+shortname <name>            set your short name (the shortName cvar, see client cvars)
 viewpos                     print the view position and yaw
 gt                          print the gametype and the RWA mode running on it
 tell_target <text>          send a private message to the player under the crosshair
@@ -110,12 +115,18 @@ vtaunt                      voice taunt (MISSIONPACK)
 team <red|blue|free|spectator|scoreboard|follow1|follow2>
                             join a team or spectate. r, b, s also work.
                             No argument: print your team. One change per 5 s.
+                            When the game or team is full you are put in line to
+                            play and join by yourself when there is room (queue).
+                            team spectator while in line leaves the line.
 follow <player>             spectate a player (names or number). No argument stops following.
 follownext / followprev     follow the next / previous player
 kill                        suicide; blocked unless g_allowKill is 1
 where                       print your position
 ready / readyup             toggle ready during warmup (also clears when you change team)
 notready                    clear your ready state
+lock / unlock               team modes, players on red or blue only: lock or unlock your
+                            own team. A locked team takes no new players or bots; an empty
+                            team unlocks itself; locks clear on map load or restart.
 teamtask <n>                set your team task in userinfo (bot orders)
 gc <player> <order>         send a team order to a player (used by tcmd)
 callvote <type> [args]      call a vote (cv is an alias, see below)
@@ -127,6 +138,8 @@ mapvotemenu                 open the end-of-match map vote menu (ui); bare mapvo
 callteamvote leader [player] call a team vote for team leader (your team only)
 teamvote <yes|no|1|0>       answer the running team vote
 score                       request scoreboard data (cgame sends it; answered once a second)
+wstats                      request weapon stats for the stats panel (cgame sends it; once a
+                            second): you, the player you follow, or both duel players
 stats                       accepted, does nothing
 
 callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off):

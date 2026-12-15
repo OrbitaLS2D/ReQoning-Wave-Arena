@@ -700,6 +700,51 @@ void Team_DroppedFlagThink(gentity_t *ent) {
 Team_DroppedFlagThink
 ==============
 */
+/*
+==============
+Team_CheckHeroAward
+
+RWA: Ratmod (ratoa_gamecode g_team.c, GPL v2): a CTF capture where the
+carrier also returned their own flag after taking the enemy flag from its
+base, and no teammate touched a flag in that time; the team has more than
+one player
+==============
+*/
+static void Team_CheckHeroAward( gentity_t *capturePlayer ) {
+	int			i;
+	int			teamClients = 0;
+	gclient_t	*client;
+
+	if ( g_gametype.integer != GT_CTF ) {
+		return;
+	}
+	if ( capturePlayer->client->pers.teamState.lastreturnedflag <= capturePlayer->client->pers.teamState.lastFlagFromBase ) {
+		return;
+	}
+
+	for ( i = 0 ; i < level.maxclients ; i++ ) {
+		client = &level.clients[i];
+		if ( client->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( client->sess.sessionTeam != capturePlayer->client->sess.sessionTeam ) {
+			continue;
+		}
+		teamClients++;
+		if ( client == capturePlayer->client ) {
+			continue;
+		}
+		if ( client->pers.teamState.flagsince >= capturePlayer->client->pers.teamState.lastFlagFromBase
+			|| client->pers.teamState.lastreturnedflag >= capturePlayer->client->pers.teamState.lastFlagFromBase ) {
+			return;
+		}
+	}
+
+	if ( teamClients > 1 ) {
+		G_AwardEAward( capturePlayer, EAWARD_HERO );
+	}
+}
+
 static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team ) {
 	int			i;
 	gentity_t	*player, *tent;
@@ -750,6 +795,8 @@ static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team ) {
 #ifdef MISSIONPACK
 	}
 #endif
+
+	Team_CheckHeroAward( other );	// RWA: Ratmod Hero award
 
 	cl->ps.powerups[enemy_flag] = 0;
 
@@ -867,6 +914,10 @@ static int Team_TouchEnemyFlag( gentity_t *ent, gentity_t *other, team_t team ) 
 
 	AddScore(other, ent->r.currentOrigin, CTF_FLAG_BONUS);
 #endif
+	// RWA: Ratmod Hero award: remember when the flag was taken from its base
+	if ( !( ent->flags & FL_DROPPED_ITEM ) ) {
+		cl->pers.teamState.lastFlagFromBase = level.time;
+	}
 	cl->pers.teamState.flagsince = level.time;
 	Team_TakeFlagSound( ent, team );
 
@@ -1107,17 +1158,24 @@ void TeamplayInfoMessage( gentity_t *ent ) {
 	int			cnt;
 	int			h, a;
 	int			clients[TEAM_MAXOVERLAY];
+	team_t		team;
 
 	if ( !ent->client->pers.teamInfo )
 		return;
+
+	// RWA: a spectator following a player gets that player's team (overlay, markers)
+	team = ent->client->sess.sessionTeam;
+	if ( team == TEAM_SPECTATOR && ent->client->sess.spectatorState == SPECTATOR_FOLLOW
+		&& ent->client->sess.spectatorClient >= 0 && ent->client->sess.spectatorClient < level.maxclients ) {
+		team = level.clients[ ent->client->sess.spectatorClient ].sess.sessionTeam;
+	}
 
 	// figure out what client should be on the display
 	// we are limited to 8, but we want to use the top eight players
 	// but in client order (so they don't keep changing position on the overlay)
 	for (i = 0, cnt = 0; i < level.maxclients && cnt < TEAM_MAXOVERLAY; i++) {
 		player = g_entities + level.sortedClients[i];
-		if (player->inuse && player->client->sess.sessionTeam ==
-			ent->client->sess.sessionTeam ) {
+		if (player->inuse && player->client->sess.sessionTeam == team ) {	// RWA: team
 			clients[cnt++] = level.sortedClients[i];
 		}
 	}
@@ -1131,8 +1189,7 @@ void TeamplayInfoMessage( gentity_t *ent ) {
 
 	for (i = 0, cnt = 0; i < level.maxclients && cnt < TEAM_MAXOVERLAY; i++) {
 		player = g_entities + i;
-		if ( player->inuse && player->client->sess.sessionTeam ==
-			ent->client->sess.sessionTeam ) {
+		if ( player->inuse && player->client->sess.sessionTeam == team ) {	// RWA: team
 
 			h = player->client->ps.stats[STAT_HEALTH];
 			a = player->client->ps.stats[STAT_ARMOR];
@@ -1188,6 +1245,8 @@ void CheckTeamStatus( void ) {
 
 			if (ent->inuse && (ent->client->sess.sessionTeam == TEAM_RED ||	ent->client->sess.sessionTeam == TEAM_BLUE)) {
 				TeamplayInfoMessage( ent );
+			} else if ( ent->inuse && ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
+				TeamplayInfoMessage( ent );	// RWA: spectators following a player (TeamplayInfoMessage picks the team)
 			}
 		}
 	}

@@ -26,11 +26,11 @@ static int RWA_ScoreFlags( gclient_t *cl ) {
 	if ( RWA_ReadyPhase() && cl->sess.sessionTeam != TEAM_SPECTATOR && RWA_ClientReady( cl ) ) {
 		flags |= RWA_SBF_READY;
 	}
-	// RWA: same rule AddTournamentPlayer uses to pick the next player
-	if ( g_gametype.integer == GT_TOURNAMENT && cl->sess.sessionTeam == TEAM_SPECTATOR
-		&& cl->pers.connected == CON_CONNECTED
-		&& cl->sess.spectatorState != SPECTATOR_SCOREBOARD && cl->sess.spectatorClient >= 0 ) {
-		flags |= RWA_SBF_QUEUED;
+	// RWA: in line to play, every gametype (TODO 37), with the place in line
+	if ( G_QueueEligible( cl ) ) {
+		int pos = G_QueuePosition( cl );
+
+		flags |= RWA_SBF_QUEUED | ( ( pos < 255 ? pos : 255 ) << RWA_SBF_QPOS_SHIFT );
 	}
 	if ( cl->ps.powerups[ PW_REDFLAG ] ) {
 		flags |= RWA_SBF_REDFLAG;
@@ -98,6 +98,7 @@ is no longer sent; cgame still parses it for old demos.
 #define RWA_SCORE_FIELDS	15		// RWA: ints per entry (cg_servercmds.c must match)
 
 static void RWA_WeaponStatsMessage( gentity_t *ent );	// RWA: below
+static void RWA_AwardsMessage( gentity_t *ent, int clientNum );	// RWA: below
 
 void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	char		entry[ 256 ];
@@ -161,6 +162,55 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	if ( g_gametype.integer == GT_TOURNAMENT ) {
 		RWA_WeaponStatsMessage( ent );
 	}
+
+	// RWA: end of match: award counts of the player and of whoever they follow (TODO 20)
+	if ( level.intermissiontime ) {
+		gclient_t *self = ent->client;
+
+		if ( self->sess.sessionTeam != TEAM_SPECTATOR ) {
+			RWA_AwardsMessage( ent, ent - g_entities );
+		} else if ( self->sess.spectatorState == SPECTATOR_FOLLOW && self->sess.spectatorClient >= 0
+			&& self->sess.spectatorClient < level.maxclients ) {
+			RWA_AwardsMessage( ent, self->sess.spectatorClient );
+		}
+	}
+}
+
+
+/*
+==================
+RWA_AwardsMessage
+
+RWA: "rwawards <client> <id> <count> ..." with the awards the client got
+this match (TODO 20): the Ratmod awards (extAward_t ids) and the stock
+medals (RWA_AWARD_* ids). Pairs with a zero count are left out.
+==================
+*/
+static void RWA_AwardsMessage( gentity_t *ent, int clientNum ) {
+	char		string[ RWA_SCORE_CHUNK + 1 ];
+	int			i, len;
+	gclient_t	*cl = &level.clients[ clientNum ];
+	int			stock[ RWA_AWARD_NUM - EAWARD_NUM_AWARDS ];
+
+	if ( cl->pers.connected != CON_CONNECTED ) {
+		return;
+	}
+	stock[ RWA_AWARD_IMPRESSIVE - EAWARD_NUM_AWARDS ] = cl->ps.persistant[ PERS_IMPRESSIVE_COUNT ];
+	stock[ RWA_AWARD_EXCELLENT - EAWARD_NUM_AWARDS ] = cl->ps.persistant[ PERS_EXCELLENT_COUNT ];
+	stock[ RWA_AWARD_GAUNTLET - EAWARD_NUM_AWARDS ] = cl->ps.persistant[ PERS_GAUNTLET_FRAG_COUNT ];
+	stock[ RWA_AWARD_CAPTURE - EAWARD_NUM_AWARDS ] = cl->ps.persistant[ PERS_CAPTURES ];
+	stock[ RWA_AWARD_ASSIST - EAWARD_NUM_AWARDS ] = cl->ps.persistant[ PERS_ASSIST_COUNT ];
+	stock[ RWA_AWARD_DEFEND - EAWARD_NUM_AWARDS ] = cl->ps.persistant[ PERS_DEFEND_COUNT ];
+
+	len = BG_sprintf( string, "rwawards %i", clientNum );
+	for ( i = 0; i < RWA_AWARD_NUM && len < RWA_SCORE_CHUNK - 24; i++ ) {
+		int count = ( i < EAWARD_NUM_AWARDS ) ? cl->awardTrack.counts[ i ] : stock[ i - EAWARD_NUM_AWARDS ];
+
+		if ( count > 0 ) {
+			len += BG_sprintf( string + len, " %i %i", i, count );
+		}
+	}
+	trap_SendServerCommand( ent - g_entities, string );
 }
 
 
@@ -181,9 +231,21 @@ well under the 1022-character limit, and only the (normally two) duel
 players get one.
 ==================
 */
-static void RWA_WeaponStatsMessage( gentity_t *ent ) {
+static void RWA_WeaponStatsFor( gentity_t *ent, int clientNum ) {	// RWA: one client's line (also /wstats)
 	char		string[ RWA_SCORE_CHUNK + 1 ];
-	int			i, w, len;
+	int			w, len;
+	gclient_t	*cl = &level.clients[ clientNum ];
+
+	len = BG_sprintf( string, "rwwstats %i %i", clientNum, WP_NUM_WEAPONS );
+	for ( w = WP_NONE + 1; w < WP_NUM_WEAPONS; w++ ) {
+		len += BG_sprintf( string + len, " %i %i %i", cl->rwaStats.shots[ w ],
+			cl->rwaStats.hits[ w ], cl->rwaStats.weaponKills[ w ] );
+	}
+	trap_SendServerCommand( ent-g_entities, string );
+}
+
+static void RWA_WeaponStatsMessage( gentity_t *ent ) {
+	int			i;
 	gclient_t	*cl;
 
 	for ( i = 0; i < level.numConnectedClients; i++ ) {
@@ -191,12 +253,44 @@ static void RWA_WeaponStatsMessage( gentity_t *ent ) {
 		if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam == TEAM_SPECTATOR ) {
 			continue;
 		}
-		len = BG_sprintf( string, "rwwstats %i %i", level.sortedClients[i], WP_NUM_WEAPONS );
-		for ( w = WP_NONE + 1; w < WP_NUM_WEAPONS; w++ ) {
-			len += BG_sprintf( string + len, " %i %i %i", cl->rwaStats.shots[ w ],
-				cl->rwaStats.hits[ w ], cl->rwaStats.weaponKills[ w ] );
+		RWA_WeaponStatsFor( ent, level.sortedClients[i] );	// RWA
+	}
+}
+
+
+/*
+==================
+Cmd_WStats_f
+
+RWA: "wstats": the per-weapon stats ("rwwstats") for the stats panel
+(TODO 12, +wstats and the end of the match): your own, or those of the
+player you follow; in duel both players'. At most one answer a second.
+==================
+*/
+static void Cmd_WStats_f( gentity_t *ent ) {
+	gclient_t	*cl = ent->client;
+	int			target;
+
+	if ( cl->pers.wstatsRequestTime && level.time >= cl->pers.wstatsRequestTime
+		&& level.time - cl->pers.wstatsRequestTime < 1000 ) {
+		return;
+	}
+	cl->pers.wstatsRequestTime = level.time;
+
+	if ( g_gametype.integer == GT_TOURNAMENT ) {
+		RWA_WeaponStatsMessage( ent );
+		return;
+	}
+	target = ent - g_entities;
+	if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+		if ( cl->sess.spectatorState != SPECTATOR_FOLLOW || cl->sess.spectatorClient < 0
+			|| cl->sess.spectatorClient >= level.maxclients ) {
+			return;
 		}
-		trap_SendServerCommand( ent-g_entities, string );
+		target = cl->sess.spectatorClient;
+	}
+	if ( level.clients[ target ].pers.connected == CON_CONNECTED ) {
+		RWA_WeaponStatsFor( ent, target );
 	}
 }
 
@@ -693,17 +787,82 @@ void BroadcastTeamChange( gclient_t *client, team_t oldTeam )
 }
 
 
+/*
+=================
+G_TeamLocked
+
+RWA: is the red or blue team locked (/lock)? Never during the intermission.
+An empty team unlocks itself, as in OSP.
+=================
+*/
+qboolean G_TeamLocked( team_t team ) {	// RWA
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		return qfalse;
+	}
+	if ( !level.teamLocked[team] ) {
+		return qfalse;
+	}
+	if ( TeamCount( -1, team ) == 0 ) {
+		level.teamLocked[team] = qfalse;	// RWA: nobody left to unlock it
+		return qfalse;
+	}
+	return level.intermissiontime ? qfalse : qtrue;
+}
+
+
+/*
+=================
+Cmd_Lock_f
+
+RWA: "lock" / "unlock" (TODO 10, OSP behavior): any player on a team locks or
+unlocks his own team; spectators cannot. A locked team cannot be joined.
+Team games only. Locks last until the map changes or restarts.
+=================
+*/
+static void Cmd_Lock_f( gentity_t *ent, qboolean lock ) {	// RWA
+	team_t team;
+	const char *name;
+
+	if ( g_gametype.integer < GT_TEAM ) {
+		trap_SendServerCommand( ent - g_entities, "print \"lock / unlock is for team games only.\n\"" );
+		return;
+	}
+	team = ent->client->sess.sessionTeam;
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		trap_SendServerCommand( ent - g_entities, "print \"Spectators can't lock a team.\n\"" );
+		return;
+	}
+	name = ( team == TEAM_RED ) ? S_COLOR_RED "red" S_COLOR_WHITE : S_COLOR_BLUE "blue" S_COLOR_WHITE;
+	if ( lock == level.teamLocked[team] ) {
+		trap_SendServerCommand( ent - g_entities, va( "print \"Your team is already %s.\n\"", lock ? "locked" : "unlocked" ) );
+		return;
+	}
+	level.teamLocked[team] = lock;
+	G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " %s the %s team.\n\"",
+		ent->client->pers.netname, lock ? "locked" : "unlocked", name ) );
+	G_LogPrintf( "TeamLock: %i %i %i\n", (int)( ent - g_entities ), team, lock ? 1 : 0 );
+}
+
+
 static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 
 	// RWA: a human is always let in: bots are removed to make room
 	// (RWA_MakeRoomForHuman when the change is made), so a human only counts humans below
 	qboolean	humanJoin = ( g_entities[clientNum].r.svFlags & SVF_BOT ) ? qfalse : qtrue;
 
+	// RWA: a locked team (/lock, TODO 10) cannot be joined
+	if ( ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
+		&& level.clients[clientNum].sess.sessionTeam != newTeam && G_TeamLocked( newTeam ) ) {
+		trap_SendServerCommand( clientNum, va( "print \"The %s team is locked.\n\"",	// RWA
+			newTeam == TEAM_RED ? "red" : "blue" ) );
+		return qfalse;	// RWA
+	}
+
 	// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize); full teams keep you where you are,
 	// unless a bot on that team can make room for a human
-	if ( g_maxTeamPlayers.integer > 0 && ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
+	if ( G_MaxTeamPlayers() > 0 && ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )	// RWA: + mode teamSize
 		&& level.clients[clientNum].sess.sessionTeam != newTeam
-		&& TeamCount( clientNum, newTeam ) >= g_maxTeamPlayers.integer
+		&& TeamCount( clientNum, newTeam ) >= G_MaxTeamPlayers()
 		&& !( humanJoin && RWA_TeamHasBot( newTeam ) ) ) {
 		trap_SendServerCommand( clientNum, va( "cp \"%s team is full.\n\"",
 			newTeam == TEAM_RED ? "Red" : "Blue" ) );
@@ -753,6 +912,7 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 	int					specClient;
 	int					teamLeader;
 	qboolean			checkTeamLeader;
+	qboolean			wantsToPlay;	// RWA: queue (TODO 37): asked for a playing team
 
 	// fix: this prevents rare creation of invalid players
 	if ( !ent->inuse ) {
@@ -816,7 +976,12 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 			team = RWA_PickTeam( clientNum, ( ent->r.svFlags & SVF_BOT ) ? qtrue : qfalse );	// RWA: was PickTeam( clientNum )
 		}
 
-		if ( !AllowTeamSwitch( clientNum, team ) ) {
+		// RWA: queue (TODO 37): a spectator who finds no room on either team gets in line
+		if ( client->sess.sessionTeam == TEAM_SPECTATOR
+			&& !G_TeamHasRoom( TEAM_RED, ( ent->r.svFlags & SVF_BOT ) ? qfalse : qtrue )
+			&& !G_TeamHasRoom( TEAM_BLUE, ( ent->r.svFlags & SVF_BOT ) ? qfalse : qtrue ) ) {
+			team = TEAM_SPECTATOR;
+		} else if ( !AllowTeamSwitch( clientNum, team ) ) {
 			return qtrue;
 		}
 
@@ -825,14 +990,16 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		team = TEAM_FREE;
 	}
 
+	// RWA: queue (TODO 37): anything but spectator, follow1/2 or scoreboard asks to play
+	wantsToPlay = ( specState == SPECTATOR_NOT ) ? qtrue : qfalse;
+
 	// RWA: g_maxPlayers (FFA-type only). A full game keeps you where you are, unless a bot can make room
 	// for a human (ready-up on). Tourney keeps its own 2-player cap and spectator queue, below.
 	if ( g_maxPlayers.integer > 0 && team == TEAM_FREE && g_gametype.integer == GT_FFA
 		&& client->sess.sessionTeam != TEAM_FREE
 		&& TeamCount( clientNum, TEAM_FREE ) >= g_maxPlayers.integer
 		&& !( !( ent->r.svFlags & SVF_BOT ) && RWA_TeamHasBot( TEAM_FREE ) ) ) {
-		trap_SendServerCommand( clientNum, "cp \"The game is full.\n\"" );
-		return qtrue;
+		team = TEAM_SPECTATOR;	// RWA: was "The game is full."; now the player gets in line (TODO 37)
 	}
 
 	// override decision if limiting the players
@@ -842,6 +1009,33 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 	} else if ( g_maxGameClients.integer > 0 && 
 		level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 		team = TEAM_SPECTATOR;
+	}
+
+	// RWA: queue (TODO 37): asking to play with no room puts a spectator in
+	// line (a new request keeps the place); asking to spectate leaves the line
+	if ( team == TEAM_SPECTATOR ) {
+		qboolean wasQueued = ( client->sess.sessionTeam == TEAM_SPECTATOR ) ? client->sess.queued : qfalse;
+
+		client->sess.queued = wantsToPlay;
+		if ( wantsToPlay && !wasQueued ) {
+			client->sess.spectatorTime = 0;
+		}
+		if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
+			if ( wantsToPlay ) {
+				trap_SendServerCommand( clientNum, va( "cp \"The game is full.\nIn line to play: %i\n\"", G_QueuePosition( client ) ) );
+			} else if ( wasQueued ) {
+				trap_SendServerCommand( clientNum, "print \"You left the line to play.\n\"" );
+			}
+			if ( wasQueued != client->sess.queued ) {
+				G_WriteClientSessionData( client );
+				CalculateRanks();
+			}
+			if ( wantsToPlay ) {
+				return qfalse;	// RWA: stay as you are (no follow release)
+			}
+		}
+	} else {
+		client->sess.queued = qfalse;
 	}
 
 	//
@@ -2479,6 +2673,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_Score_f (ent);
 		return;
 	}
+	if (Q_stricmp (cmd, "wstats") == 0) {	// RWA: stats panel (TODO 12), also at intermission
+		Cmd_WStats_f (ent);
+		return;
+	}
 
 	// RWA: end-of-match map votes are cast during intermission.
 	// Stock Q3 turns every later command into say while intermissiontime
@@ -2545,6 +2743,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_Ready_f( ent, qtrue );
 	else if (Q_stricmp (cmd, "notready") == 0)	// RWA
 		Cmd_Ready_f( ent, qfalse );
+	else if (Q_stricmp (cmd, "lock") == 0)	// RWA: OSP team lock (TODO 10)
+		Cmd_Lock_f( ent, qtrue );
+	else if (Q_stricmp (cmd, "unlock") == 0)	// RWA
+		Cmd_Lock_f( ent, qfalse );
 	else
 		trap_SendServerCommand( clientNum, va( "print \"unknown cmd %s\n\"", cmd ) );
 }

@@ -280,75 +280,6 @@ void CG_DrawFlagModel( float x, float y, float w, float h, int team, qboolean fo
 
 /*
 ================
-CG_DrawStatusBarHead
-
-================
-*/
-
-static void CG_DrawStatusBarHead( float x ) {
-	vec3_t		angles;
-	float		size, stretch;
-	float		frac;
-
-	VectorClear( angles );
-
-	if ( cg.damageTime && cg.time - cg.damageTime < DAMAGE_TIME ) {
-		frac = (float)(cg.time - cg.damageTime ) / DAMAGE_TIME;
-		size = ICON_SIZE * 1.25 * ( 1.5 - frac * 0.5 );
-
-		stretch = size - ICON_SIZE * 1.25;
-		// kick in the direction of damage
-		x -= stretch * 0.5 + cg.damageX * stretch * 0.5;
-
-		cg.headStartYaw = 180 + cg.damageX * 45;
-
-		cg.headEndYaw = 180 + 20 * cos( crandom()*M_PI );
-		cg.headEndPitch = 5 * cos( crandom()*M_PI );
-
-		cg.headStartTime = cg.time;
-		cg.headEndTime = cg.time + 100 + random() * 2000;
-	} else {
-		if ( cg.time >= cg.headEndTime ) {
-			// select a new head angle
-			cg.headStartYaw = cg.headEndYaw;
-			cg.headStartPitch = cg.headEndPitch;
-			cg.headStartTime = cg.headEndTime;
-			cg.headEndTime = cg.time + 100 + random() * 2000;
-
-			cg.headEndYaw = 180 + 20 * cos( crandom()*M_PI );
-			cg.headEndPitch = 5 * cos( crandom()*M_PI );
-		}
-
-		size = ICON_SIZE * 1.25;
-	}
-
-	// if the server was frozen for a while we may have a bad head start time
-	if ( cg.headStartTime > cg.time ) {
-		cg.headStartTime = cg.time;
-	}
-
-	frac = ( cg.time - cg.headStartTime ) / (float)( cg.headEndTime - cg.headStartTime );
-	frac = frac * frac * ( 3 - 2 * frac );
-	angles[YAW] = cg.headStartYaw + ( cg.headEndYaw - cg.headStartYaw ) * frac;
-	angles[PITCH] = cg.headStartPitch + ( cg.headEndPitch - cg.headStartPitch ) * frac;
-
-	CG_DrawHead( x, cgs.screenYmax + 1 - size, size, size, cg.snap->ps.clientNum, angles );
-}
-
-
-/*
-================
-CG_DrawStatusBarFlag
-
-================
-*/
-static void CG_DrawStatusBarFlag( float x, int team ) {
-	CG_DrawFlagModel( x, cgs.screenYmax + 1 - ICON_SIZE, ICON_SIZE, ICON_SIZE, team, qfalse );
-}
-
-
-/*
-================
 CG_DrawTeamBackground
 
 ================
@@ -377,28 +308,68 @@ void CG_DrawTeamBackground( int x, int y, int w, int h, float alpha, int team )
 
 /*
 ================
+CG_HudValueColor
+
+RWA: HUD number colors (TODO 25): white normal, yellow low, red critical.
+================
+*/
+static const float *CG_HudValueColor( int value, int low, int critical ) {
+	if ( value <= critical ) {
+		return colorRed;
+	}
+	if ( value <= low ) {
+		return colorYellow;
+	}
+	return colorWhite;
+}
+
+
+/*
+================
+CG_HudIconColor
+
+RWA: team-tinted HUD icons (TODO 25); white when not on a team.
+================
+*/
+static void CG_HudIconColor( vec4_t color ) {
+	int team = cg.snap->ps.persistant[ PERS_TEAM ];
+
+	color[3] = 1.0f;
+	if ( cgs.gametype >= GT_TEAM && team == TEAM_RED ) {
+		color[0] = 1.0f; color[1] = 0.55f; color[2] = 0.55f;
+	} else if ( cgs.gametype >= GT_TEAM && team == TEAM_BLUE ) {
+		color[0] = 0.55f; color[1] = 0.7f; color[2] = 1.0f;
+	} else {
+		color[0] = color[1] = color[2] = 1.0f;
+	}
+}
+
+
+/*
+================
 CG_DrawStatusBar
+
+RWA: flat 2D status bar (TODO 25): no 3D models or head; numbers in the
+menu font with a drop shadow, icons tinted by team. Stock x positions.
 ================
 */
 #define STATUSBAR_HEIGHT 60
+#define HUD_NUMBER_HEIGHT	40	// RWA: status bar numbers in the menu font
 static void CG_DrawStatusBar( void ) {
-	int			color;
 	centity_t	*cent;
 	playerState_t	*ps;
 	int			value;
-	vec4_t		hcolor;
-	vec3_t		angles;
-	vec3_t		origin;
+	vec4_t		iconColor;
+	const float	*numColor;
 	float		y;
 #ifdef MISSIONPACK
+	vec3_t		angles;
+	vec3_t		origin;
 	qhandle_t	handle;
+	static float colors[1][4] = {
+		{ 1.0f, 0.69f, 0.0f, 1.0f } };    // normal
 #endif
-	static float colors[4][4] = { 
-//		{ 0.2, 1.0, 0.2, 1.0 } , { 1.0, 0.2, 0.2, 1.0 }, {0.5, 0.5, 0.5, 1} };
-		{ 1.0f, 0.69f, 0.0f, 1.0f },    // normal
-		{ 1.0f, 0.2f, 0.2f, 1.0f },     // low health
-		{ 0.5f, 0.5f, 0.5f, 1.0f },     // weapon firing
-		{ 1.0f, 1.0f, 1.0f, 1.0f } };   // health > 100
+	static const float reloadColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };	// RWA: weapon firing
 
 	if ( cg_drawStatus.integer == 0 ) {
 		return;
@@ -414,37 +385,10 @@ static void CG_DrawStatusBar( void ) {
 	cent = &cg_entities[cg.snap->ps.clientNum];
 	ps = &cg.snap->ps;
 
-	VectorClear( angles );
+	CG_HudIconColor( iconColor );
 
-	// draw any 3D icons first, so the changes back to 2D are minimized
-	if ( cent->currentState.weapon && cg_weapons[ cent->currentState.weapon ].ammoModel ) {
-		origin[0] = 70;
-		origin[1] = 0;
-		origin[2] = 0;
-		angles[YAW] = 90 + 20 * sin( ( cg.time % TMOD_1000 ) / 1000.0 );
-		CG_Draw3DModel( CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE,
-					   cg_weapons[ cent->currentState.weapon ].ammoModel, 0, origin, angles );
-	}
-
-	CG_DrawStatusBarHead( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE );
-
-	if( cg.predictedPlayerState.powerups[PW_REDFLAG] ) {
-		CG_DrawStatusBarFlag( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, TEAM_RED );
-	} else if( cg.predictedPlayerState.powerups[PW_BLUEFLAG] ) {
-		CG_DrawStatusBarFlag( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, TEAM_BLUE );
-	} else if( cg.predictedPlayerState.powerups[PW_NEUTRALFLAG] ) {
-		CG_DrawStatusBarFlag( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, TEAM_FREE );
-	}
-
-	if ( ps->stats[ STAT_ARMOR ] ) {
-		origin[0] = 90;
-		origin[1] = 0;
-		origin[2] = -10;
-		angles[YAW] = ( cg.time & 2047 ) * 360 / 2048.0;
-		CG_Draw3DModel( 370 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE,
-					   cgs.media.armorModel, 0, origin, angles );
-	}
 #ifdef MISSIONPACK
+	VectorClear( angles );
 	if( cgs.gametype == GT_HARVESTER ) {
 		origin[0] = 90;
 		origin[1] = 0;
@@ -466,32 +410,24 @@ static void CG_DrawStatusBar( void ) {
 		if ( value > -1 ) {
 			if ( cg.predictedPlayerState.weaponstate == WEAPON_FIRING
 				&& cg.predictedPlayerState.weaponTime > 100 ) {
-				// draw as dark grey when reloading
-				color = 2;	// dark grey
+				numColor = reloadColor;	// draw as dark grey when reloading
+			} else if ( value == 0 || cg.lowAmmoWarning == 2 ) {
+				numColor = colorRed;
+			} else if ( cg.lowAmmoWarning ) {
+				numColor = colorYellow;
 			} else {
-				if ( value >= 0 ) {
-					color = 0;	// yellow
-				} else {
-					color = 1;	// red
-				}
+				numColor = colorWhite;
 			}
-#ifdef USE_NEW_FONT_RENDERER
-			CG_SelectFont( 1 );
-			CG_DrawString( CHAR_WIDTH*3, y, va( "%i", value ), colors[ color ], CHAR_WIDTH, CHAR_HEIGHT, 0, DS_RIGHT | DS_PROPORTIONAL );
-			CG_SelectFont( 0 );
-#else
-			trap_R_SetColor( colors[color] );
-			CG_DrawField( 0, y, 3, value );
-#endif
-			trap_R_SetColor( NULL );
+			CG_DrawPropString( CHAR_WIDTH*3, y + ( ICON_SIZE - HUD_NUMBER_HEIGHT ) / 2, va( "%i", value ), numColor, HUD_NUMBER_HEIGHT, DS_SHADOW | DS_RIGHT );
 
-			// if we didn't draw a 3D icon, draw a 2D icon for ammo
-			if ( !cg_draw3dIcons.integer && cg_drawIcons.integer ) {
+			if ( cg_drawIcons.integer ) {
 				qhandle_t	icon;
 
 				icon = cg_weapons[ cg.predictedPlayerState.weapon ].ammoIcon;
 				if ( icon ) {
+					trap_R_SetColor( iconColor );
 					CG_DrawPic( CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE, icon );
+					trap_R_SetColor( NULL );
 				}
 			}
 		}
@@ -501,46 +437,32 @@ static void CG_DrawStatusBar( void ) {
 	// health
 	//
 	value = ps->stats[STAT_HEALTH];
-	if ( value > 100 ) {
-		color = 3; // white
-	} else if ( value > 25 ) {
-		color = 0; 	// yellow
-	} else if (value > 0) {
-		color = (cg.time >> 8) & 1;	// red/yellow flashing
-	} else {
-		color = 1; // red
+	CG_DrawPropString( 185 + CHAR_WIDTH*3, y + ( ICON_SIZE - HUD_NUMBER_HEIGHT ) / 2, va( "%i", value ), CG_HudValueColor( value, 50, 25 ), HUD_NUMBER_HEIGHT, DS_SHADOW | DS_RIGHT );
+	if ( cg_drawIcons.integer ) {
+		trap_R_SetColor( iconColor );
+		CG_DrawPic( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE, cgs.media.healthIcon );
+		trap_R_SetColor( NULL );
 	}
 
-#ifdef USE_NEW_FONT_RENDERER
-	CG_SelectFont( 1 );
-	CG_DrawString( 185 + CHAR_WIDTH*3, y, va( "%i", value ), colors[ color ], CHAR_WIDTH, CHAR_HEIGHT, 0, DS_RIGHT | DS_PROPORTIONAL );
-	CG_SelectFont( 0 );
-#else
-	trap_R_SetColor( colors[ color ] );
-	// stretch the health up when taking damage
-	CG_DrawField( 185, y, 3, value );
-#endif
-	
-	CG_ColorForHealth( hcolor );
-	trap_R_SetColor( hcolor );
+	// flag carried: 2D flag beside the health icon
+	if( cg.predictedPlayerState.powerups[PW_REDFLAG] ) {
+		CG_DrawFlagModel( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, y, ICON_SIZE, ICON_SIZE, TEAM_RED, qtrue );
+	} else if( cg.predictedPlayerState.powerups[PW_BLUEFLAG] ) {
+		CG_DrawFlagModel( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, y, ICON_SIZE, ICON_SIZE, TEAM_BLUE, qtrue );
+	} else if( cg.predictedPlayerState.powerups[PW_NEUTRALFLAG] ) {
+		CG_DrawFlagModel( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, y, ICON_SIZE, ICON_SIZE, TEAM_FREE, qtrue );
+	}
 
 	//
 	// armor
 	//
 	value = ps->stats[STAT_ARMOR];
 	if ( value > 0 ) {
-#ifdef USE_NEW_FONT_RENDERER
-		CG_SelectFont( 1 );
-		CG_DrawString( 370 + CHAR_WIDTH*3, y, va( "%i", value ), colors[ color ], CHAR_WIDTH, CHAR_HEIGHT, 0, DS_RIGHT | DS_PROPORTIONAL );
-		CG_SelectFont( 0 );
-#else
-		trap_R_SetColor( colors[0] );
-		CG_DrawField( 370, y, 3, value );
-#endif
-		trap_R_SetColor( NULL );
-		// if we didn't draw a 3D icon, draw a 2D icon for armor
-		if ( !cg_draw3dIcons.integer && cg_drawIcons.integer ) {
+		CG_DrawPropString( 370 + CHAR_WIDTH*3, y + ( ICON_SIZE - HUD_NUMBER_HEIGHT ) / 2, va( "%i", value ), CG_HudValueColor( value, 50, 25 ), HUD_NUMBER_HEIGHT, DS_SHADOW | DS_RIGHT );
+		if ( cg_drawIcons.integer ) {
+			trap_R_SetColor( iconColor );
 			CG_DrawPic( 370 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, y, ICON_SIZE, ICON_SIZE, cgs.media.armorIcon );
+			trap_R_SetColor( NULL );
 		}
 	}
 
@@ -579,61 +501,10 @@ static void CG_DrawStatusBar( void ) {
 
 /*
 ================
-CG_DrawAttacker
-
-================
-*/
-static float CG_DrawAttacker( float y ) {
-	int			t;
-	float		size;
-	vec3_t		angles;
-	const char	*info;
-	const char	*name;
-	int			clientNum;
-	vec4_t		color;
-
-	if ( cg.predictedPlayerState.stats[STAT_HEALTH] <= 0 ) {
-		return y;
-	}
-
-	if ( !cg.attackerTime ) {
-		return y;
-	}
-
-	clientNum = cg.predictedPlayerState.persistant[PERS_ATTACKER];
-	if ( clientNum < 0 || clientNum >= MAX_CLIENTS || clientNum == cg.snap->ps.clientNum ) {
-		return y;
-	}
-
-	t = cg.time - cg.attackerTime;
-	if ( t > ATTACKER_HEAD_TIME ) {
-		cg.attackerTime = 0;
-		return y;
-	}
-
-	size = ICON_SIZE * 1.25;
-
-	angles[PITCH] = 0;
-	angles[YAW] = 180;
-	angles[ROLL] = 0;
-	CG_DrawHead( cgs.screenXmax + 1 - size, y, size, size, clientNum, angles );
-
-	info = CG_ConfigString( CS_PLAYERS + clientNum );
-	name = Info_ValueForKey(  info, "n" );
-	y += size;
-
-	VectorSet( color, 1, 1, 1 );
-	color[3] = 0.5f;
-
-	CG_DrawString( cgs.screenXmax - 4, y, name, color, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_PROPORTIONAL | DS_RIGHT );
-
-	return y + BIGCHAR_HEIGHT + 2;
-}
-
-
-/*
-================
 CG_DrawSpeedMeter
+
+RWA: cg_drawSpeed 1 under the crosshair, 2 bottom left (returns the new
+bottom of the bottom-left stack); was 1 top right, else center.
 ================
 */
 static float CG_DrawSpeedMeter( float y ) {
@@ -646,15 +517,14 @@ static float CG_DrawSpeedMeter( float y ) {
 
 	s = va( "%1.0fups", cg.xyspeed );
 
-	if ( cg_drawSpeed.integer == 1 ) {
-		/* top left-hand corner of screen */
-		CG_DrawString( cgs.screenXmax - 4, y + 2, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_PROPORTIONAL );
-		return y + BIGCHAR_HEIGHT + 4;
-	} else {
-		/* center of screen */
-		CG_DrawString( 320, 300, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+	if ( cg_drawSpeed.integer == 2 ) {
+		y -= BIGCHAR_HEIGHT + 4;
+		CG_DrawString( cgs.screenXmin + 8, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_PROPORTIONAL );
 		return y;
 	}
+	/* under the crosshair */
+	CG_DrawString( 320, 300, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+	return y;
 }
 
 
@@ -742,167 +612,245 @@ static float CG_DrawTimer( float y ) {
 
 /*
 =================
-CG_DrawTeamOverlay
+CG_OverlayValueColor
+
+RWA: team overlay health/armor color: blue over 100, white over 50,
+yellow over 25, else red.
 =================
 */
-static float CG_DrawTeamOverlay( float y, qboolean right, qboolean upper ) {
-	int x, w, h, xx;
-	int i, j, len;
-	const char *p;
-	vec4_t		hcolor;
-	int pwidth, lwidth;
-	int plyrs;
-	char st[16];
+static void CG_OverlayValueColor( int value, float alpha, vec4_t color ) {
+	if ( value > 100 ) {
+		color[0] = 0.4f; color[1] = 0.65f; color[2] = 1.0f;
+	} else if ( value > 50 ) {
+		color[0] = color[1] = color[2] = 1.0f;
+	} else if ( value > 25 ) {
+		color[0] = 1.0f; color[1] = 1.0f; color[2] = 0.0f;
+	} else {
+		color[0] = 1.0f; color[1] = 0.2f; color[2] = 0.2f;
+	}
+	color[3] = alpha;
+}
+
+
+/*
+=================
+CG_DrawTeamOverlay
+
+RWA: rewritten (TODO 7). Teammates only (not you), up to 9 rows:
+status icon (flag or powerup), short name, health/armor (hidden in
+instagib), weapon icon, location. Flag carrier row highlighted, dead
+rows dimmed, team-color see-through bar, menu font. Always on the right:
+upper = from y down (top right), else from y up (bottom right).
+=================
+*/
+#define OVERLAY_MAXROWS		9
+#define OVERLAY_ROW			11
+#define OVERLAY_FONT		8
+#define OVERLAY_ICON		8
+#define OVERLAY_MAXLOCATION	96
+static float CG_DrawTeamOverlay( float y, qboolean upper ) {
+	int			rows[ OVERLAY_MAXROWS ];
+	int			numRows, i, j, team;
+	float		x, w, h, xx, rowY, alpha;
+	float		nameW, valueW, locW, tw;
+	qboolean	showValues, showLocations;
 	clientInfo_t *ci;
-	gitem_t	*item;
-	int ret_y, count;
+	gitem_t		*item;
+	vec4_t		color;
+	char		loc[ 32 ];
+	const char	*p;
 
 	if ( !cg_drawTeamOverlay.integer ) {
 		return y;
 	}
 
-	if ( cg.snap->ps.persistant[PERS_TEAM] != TEAM_RED && cg.snap->ps.persistant[PERS_TEAM] != TEAM_BLUE ) {
+	team = cg.snap->ps.persistant[ PERS_TEAM ];
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
 		return y; // Not on any team
 	}
 
-	plyrs = 0;
-
-	// max player name width
-	pwidth = 0;
-	count = (numSortedTeamPlayers > 8) ? 8 : numSortedTeamPlayers;
-	for (i = 0; i < count; i++) {
+	numRows = 0;
+	for ( i = 0; i < numSortedTeamPlayers && numRows < OVERLAY_MAXROWS; i++ ) {
 		ci = cgs.clientinfo + sortedTeamPlayers[i];
-		if ( ci->infoValid && ci->team == cg.snap->ps.persistant[PERS_TEAM]) {
-			plyrs++;
-			len = CG_DrawStrlen(ci->name);
-			if (len > pwidth)
-				pwidth = len;
+		if ( !ci->infoValid || ci->team != team || sortedTeamPlayers[i] == cg.snap->ps.clientNum ) {
+			continue;
 		}
+		rows[ numRows++ ] = sortedTeamPlayers[i];
 	}
-
-	if (!plyrs)
+	if ( !numRows ) {
 		return y;
+	}
 
-	if (pwidth > TEAM_OVERLAY_MAXNAME_WIDTH)
-		pwidth = TEAM_OVERLAY_MAXNAME_WIDTH;
+	showValues = ( cgs.modeRules && cgs.modeRules->instagib ) ? qfalse : qtrue;
 
-	// max location name width
-	lwidth = 0;
-	for (i = 1; i < MAX_LOCATIONS; i++) {
-		p = CG_ConfigString(CS_LOCATIONS + i);
-		if (p && *p) {
-			len = CG_DrawStrlen(p);
-			if (len > lwidth)
-				lwidth = len;
+	// column widths
+	nameW = 0;
+	showLocations = qfalse;
+	locW = 0;
+	for ( i = 0; i < numRows; i++ ) {
+		ci = cgs.clientinfo + rows[i];
+		tw = CG_PropStringWidth( ci->shortName, OVERLAY_FONT );
+		if ( tw > nameW ) {
+			nameW = tw;
+		}
+		p = CG_ConfigString( CS_LOCATIONS + ci->location );
+		if ( ci->location > 0 && p && *p ) {
+			showLocations = qtrue;
 		}
 	}
+	if ( showLocations ) {
+		locW = OVERLAY_MAXLOCATION;
+	}
+	valueW = showValues ? CG_PropStringWidth( "000/000", OVERLAY_FONT ) : 0;
 
-	if (lwidth > TEAM_OVERLAY_MAXLOCATION_WIDTH)
-		lwidth = TEAM_OVERLAY_MAXLOCATION_WIDTH;
-
-	w = (pwidth + lwidth + 4 + 7) * TINYCHAR_WIDTH;
-
-	if ( right )
-		x = cgs.screenXmax + 1 - w;
-	else
-		x = cgs.screenXmin;
-
-	h = plyrs * TINYCHAR_HEIGHT;
-
-	if ( upper ) {
-		ret_y = y + h;
-	} else {
+	w = 2 + OVERLAY_ICON + 3 + nameW + 4 + ( showValues ? valueW + 4 : 0 ) + OVERLAY_ICON + ( showLocations ? 4 + locW : 0 ) + 3;
+	h = numRows * OVERLAY_ROW;
+	x = cgs.screenXmax + 1 - w;
+	if ( !upper ) {
 		y -= h;
-		ret_y = y;
 	}
 
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
-		hcolor[0] = 1.0f;
-		hcolor[1] = 0.0f;
-		hcolor[2] = 0.0f;
-		hcolor[3] = 0.33f;
-	} else { // if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE )
-		hcolor[0] = 0.0f;
-		hcolor[1] = 0.0f;
-		hcolor[2] = 1.0f;
-		hcolor[3] = 0.33f;
-	}
-	trap_R_SetColor( hcolor );
-	CG_DrawPic( x, y, w, h, cgs.media.teamStatusBar );
-	trap_R_SetColor( NULL );
+	CG_DrawTeamBackground( x, y, w, h, 0.33f, team );
 
-	for (i = 0; i < count; i++) {
-		ci = cgs.clientinfo + sortedTeamPlayers[i];
-		if ( ci->infoValid && ci->team == cg.snap->ps.persistant[PERS_TEAM]) {
+	for ( i = 0; i < numRows; i++ ) {
+		ci = cgs.clientinfo + rows[i];
+		rowY = y + i * OVERLAY_ROW;
+		alpha = ( ci->health <= 0 ) ? 0.4f : 1.0f;	// dead rows dimmed
 
-			hcolor[0] = hcolor[1] = hcolor[2] = hcolor[3] = 1.0;
+		// flag carrier row highlighted
+		if ( ci->powerups & ( ( 1 << PW_REDFLAG ) | ( 1 << PW_BLUEFLAG ) | ( 1 << PW_NEUTRALFLAG ) ) ) {
+			color[0] = 1.0f; color[1] = 1.0f; color[2] = 0.3f; color[3] = 0.25f;
+			CG_FillRect( x, rowY, w, OVERLAY_ROW, color );
+		}
 
-			xx = x + TINYCHAR_WIDTH;
+		color[0] = color[1] = color[2] = 1.0f;
+		color[3] = alpha;
+		trap_R_SetColor( color );
 
-			CG_DrawString( xx, y, ci->name, hcolor, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, TEAM_OVERLAY_MAXNAME_WIDTH, DS_PROPORTIONAL );
-
-			if (lwidth) {
-				p = CG_ConfigString(CS_LOCATIONS + ci->location);
-				if (!p || !*p)
-					p = "unknown";
-				len = CG_DrawStrlen(p);
-				if (len > lwidth)
-					len = lwidth;
-
-//				xx = x + TINYCHAR_WIDTH * 2 + TINYCHAR_WIDTH * pwidth + 
-//					((lwidth/2 - len/2) * TINYCHAR_WIDTH);
-				xx = x + TINYCHAR_WIDTH * 2 + TINYCHAR_WIDTH * pwidth;
-				CG_DrawString( xx, y, p, hcolor, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, TEAM_OVERLAY_MAXLOCATION_WIDTH, DS_PROPORTIONAL );
-			}
-
-			CG_GetColorForHealth( ci->health, ci->armor, hcolor );
-
-			Com_sprintf (st, sizeof(st), "%3i %3i", ci->health,	ci->armor);
-
-			xx = x + TINYCHAR_WIDTH * 3 + 
-				TINYCHAR_WIDTH * pwidth + TINYCHAR_WIDTH * lwidth;
-
-			CG_DrawString( xx, y, st, hcolor, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, 0 );
-
-			// draw weapon icon
-			xx += TINYCHAR_WIDTH * 3;
-
-			if ( cg_weapons[ci->curWeapon].weaponIcon ) {
-				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 
-					cg_weapons[ci->curWeapon].weaponIcon );
-			} else {
-				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 
-					cgs.media.deferShader );
-			}
-
-			// Draw powerup icons
-			if (right) {
-				xx = x;
-			} else {
-				xx = x + w - TINYCHAR_WIDTH;
-			}
-			for (j = 0; j <= PW_NUM_POWERUPS; j++) {
-				if (ci->powerups & (1 << j)) {
-
+		// status icon: flag first, then the first powerup
+		xx = x + 2;
+		item = NULL;
+		if ( ci->powerups & ( 1 << PW_REDFLAG ) ) {
+			item = BG_FindItemForPowerup( PW_REDFLAG );
+		} else if ( ci->powerups & ( 1 << PW_BLUEFLAG ) ) {
+			item = BG_FindItemForPowerup( PW_BLUEFLAG );
+		} else if ( ci->powerups & ( 1 << PW_NEUTRALFLAG ) ) {
+			item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
+		} else {
+			for ( j = PW_QUAD; j < PW_NUM_POWERUPS; j++ ) {
+				if ( ci->powerups & ( 1 << j ) ) {
 					item = BG_FindItemForPowerup( j );
-
-					if (item) {
-						CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 
-						trap_R_RegisterShader( item->icon ) );
-						if (right) {
-							xx -= TINYCHAR_WIDTH;
-						} else {
-							xx += TINYCHAR_WIDTH;
-						}
+					if ( item ) {
+						break;
 					}
 				}
 			}
+		}
+		if ( item ) {
+			CG_DrawPic( xx, rowY + 1, OVERLAY_ICON, OVERLAY_ICON, trap_R_RegisterShader( item->icon ) );
+		}
+		xx += OVERLAY_ICON + 3;
 
-			y += TINYCHAR_HEIGHT;
+		// short name
+		CG_DrawPropString( xx, rowY + 1.5f, ci->shortName, color, OVERLAY_FONT, DS_SHADOW );
+		xx += nameW + 4;
+
+		// health/armor
+		if ( showValues ) {
+			vec4_t vc;
+
+			tw = CG_PropStringWidth( "000", OVERLAY_FONT );
+			CG_OverlayValueColor( ci->health, alpha, vc );
+			CG_DrawPropString( xx + tw, rowY + 1.5f, va( "%i", ci->health > 0 ? ci->health : 0 ), vc, OVERLAY_FONT, DS_SHADOW | DS_RIGHT );
+			CG_DrawPropString( xx + tw + 1, rowY + 1.5f, "/", color, OVERLAY_FONT, DS_SHADOW );
+			CG_OverlayValueColor( ci->armor, alpha, vc );
+			CG_DrawPropString( xx + valueW, rowY + 1.5f, va( "%i", ci->armor ), vc, OVERLAY_FONT, DS_SHADOW | DS_RIGHT );
+			xx += valueW + 4;
+		}
+
+		// weapon icon
+		trap_R_SetColor( color );
+		if ( cg_weapons[ ci->curWeapon ].weaponIcon ) {
+			CG_DrawPic( xx, rowY + 1, OVERLAY_ICON, OVERLAY_ICON, cg_weapons[ ci->curWeapon ].weaponIcon );
+		}
+		trap_R_SetColor( NULL );
+		xx += OVERLAY_ICON;
+
+		// location
+		if ( showLocations ) {
+			p = CG_ConfigString( CS_LOCATIONS + ci->location );
+			if ( ci->location <= 0 || !p || !*p ) {
+				p = "";
+			}
+			Q_strncpyz( loc, p, sizeof( loc ) );
+			while ( loc[0] && CG_PropStringWidth( loc, OVERLAY_FONT ) > locW ) {
+				loc[ strlen( loc ) - 1 ] = '\0';
+			}
+			CG_DrawPropString( xx + 4, rowY + 1.5f, loc, color, OVERLAY_FONT, DS_SHADOW );
 		}
 	}
+	trap_R_SetColor( NULL );
 
-	return ret_y;
+	return upper ? y + h : y;
+}
+
+
+/*
+=================
+CG_DrawTeamMarkers
+
+RWA: QL-style team markers (TODO 23): a locator triangle over each living
+teammate in view, white/yellow/red by health, with the short name above
+it; drawn through walls, no distance fade. Replaces the cg_drawFriend sprite.
+=================
+*/
+static void CG_DrawTeamMarkers( void ) {
+	int				i, team, health;
+	entityState_t	*es;
+	clientInfo_t	*ci;
+	vec3_t			origin;
+	float			x, y;
+	const float		*color;
+
+	if ( cgs.gametype < GT_TEAM ) {
+		return;
+	}
+	team = cg.snap->ps.persistant[ PERS_TEAM ];
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		return;
+	}
+
+	for ( i = 0; i < cg.snap->numEntities; i++ ) {
+		es = &cg.snap->entities[ i ];
+		if ( es->eType != ET_PLAYER || es->clientNum == cg.snap->ps.clientNum || ( es->eFlags & EF_DEAD ) ) {
+			continue;
+		}
+		if ( es->clientNum < 0 || es->clientNum >= MAX_CLIENTS ) {
+			continue;
+		}
+		ci = &cgs.clientinfo[ es->clientNum ];
+		if ( !ci->infoValid || ci->team != team ) {
+			continue;
+		}
+		VectorCopy( cg_entities[ es->number ].lerpOrigin, origin );
+		origin[2] += 48;
+		if ( !CG_WorldToScreen( origin, &x, &y ) ) {
+			continue;
+		}
+		if ( x < cgs.screenXmin || x > cgs.screenXmax || y < cgs.screenYmin || y > cgs.screenYmax ) {
+			continue;
+		}
+		health = ci->health;
+		if ( health > 50 ) {
+			color = colorWhite;
+		} else if ( health > 25 ) {
+			color = colorYellow;
+		} else {
+			color = colorRed;
+		}
+		CG_DrawString( x, y - 10, "\x86", color, 10, 10, 0, DS_SHADOW | DS_CENTER );
+		CG_DrawPropString( x, y - 19, ci->shortName, colorWhite, 7, DS_SHADOW | DS_CENTER );
+	}
 }
 
 
@@ -919,7 +867,7 @@ static void CG_DrawUpperRight(stereoFrame_t stereoFrame)
 	y = cgs.screenYmin;
 
 	if ( cgs.gametype >= GT_TEAM && cg_drawTeamOverlay.integer == 1 ) {
-		y = CG_DrawTeamOverlay( y, qtrue, qtrue );
+		y = CG_DrawTeamOverlay( y, qtrue );
 	} 
 	if ( cg_drawSnapshot.integer ) {
 		y = CG_DrawSnapshot( y );
@@ -927,14 +875,8 @@ static void CG_DrawUpperRight(stereoFrame_t stereoFrame)
 	if (cg_drawFPS.integer && (stereoFrame == STEREO_CENTER || stereoFrame == STEREO_RIGHT)) {
 		y = CG_DrawFPS( y );
 	}
-	if ( cg_drawSpeed.integer ) {
-		y = CG_DrawSpeedMeter( y );
-	}	
 	if ( cg_drawTimer.integer ) {
 		y = CG_DrawTimer( y );
-	}
-	if ( cg_drawAttacker.integer ) {
-		y = CG_DrawAttacker( y );
 	}
 }
 
@@ -983,9 +925,9 @@ static float CG_DrawScores( float y ) {
 		x = x0 - w;
 		CG_FillRect( x, y-4,  w, BIGCHAR_HEIGHT+8, color );
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE ) {
-			CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
+			CG_DrawRect( x, y-4, w, BIGCHAR_HEIGHT+8, 1, colorWhite );	// RWA: flat frame on your box (TODO 25)
 		}
-		CG_DrawString( x0-4, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+		CG_DrawPropString( x0-4, y, s, colorWhite, BIGCHAR_HEIGHT, DS_SHADOW | DS_RIGHT );	// RWA: menu font (TODO 25)
 
 		if ( cgs.gametype == GT_CTF ) {
 			// Display flag status
@@ -1009,10 +951,10 @@ static float CG_DrawScores( float y ) {
 		x -= w;
 		CG_FillRect( x, y-4,  w, BIGCHAR_HEIGHT+8, color );
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
-			CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
+			CG_DrawRect( x, y-4, w, BIGCHAR_HEIGHT+8, 1, colorWhite );	// RWA: flat frame on your box (TODO 25)
 		}
 
-		CG_DrawString( x0-4, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+		CG_DrawPropString( x0-4, y, s, colorWhite, BIGCHAR_HEIGHT, DS_SHADOW | DS_RIGHT );	// RWA: menu font (TODO 25)
 
 		if ( cgs.gametype == GT_CTF ) {
 			// Display flag status
@@ -1046,7 +988,7 @@ static float CG_DrawScores( float y ) {
 		}
 		if ( v ) {
 			s = va( "%2i", v );
-			CG_DrawString( x-4, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawPropString( x-4, y, s, colorWhite, BIGCHAR_HEIGHT, DS_SHADOW | DS_RIGHT );	// RWA: menu font (TODO 25)
 		}
 
 	} else {
@@ -1072,7 +1014,7 @@ static float CG_DrawScores( float y ) {
 				color[2] = 0.0f;
 				color[3] = 0.33f;
 				CG_FillRect( x, y-4,  w, BIGCHAR_HEIGHT+8, color );
-				CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
+				CG_DrawRect( x, y-4, w, BIGCHAR_HEIGHT+8, 1, colorWhite );	// RWA: flat frame on your box (TODO 25)
 			} else {
 				color[0] = 0.5f;
 				color[1] = 0.5f;
@@ -1080,7 +1022,7 @@ static float CG_DrawScores( float y ) {
 				color[3] = 0.33f;
 				CG_FillRect( x, y-4,  w, BIGCHAR_HEIGHT+8, color );
 			}	
-			CG_DrawString( x0-4, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawPropString( x0-4, y, s, colorWhite, BIGCHAR_HEIGHT, DS_SHADOW | DS_RIGHT );	// RWA: menu font (TODO 25)
 		}
 
 		// first place
@@ -1095,7 +1037,7 @@ static float CG_DrawScores( float y ) {
 				color[2] = 1.0f;
 				color[3] = 0.33f;
 				CG_FillRect( x, y-4,  w, BIGCHAR_HEIGHT+8, color );
-				CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
+				CG_DrawRect( x, y-4, w, BIGCHAR_HEIGHT+8, 1, colorWhite );	// RWA: flat frame on your box (TODO 25)
 			} else {
 				color[0] = 0.5f;
 				color[1] = 0.5f;
@@ -1103,12 +1045,12 @@ static float CG_DrawScores( float y ) {
 				color[3] = 0.33f;
 				CG_FillRect( x, y-4,  w, BIGCHAR_HEIGHT+8, color );
 			}
-			CG_DrawString( x0-4, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawPropString( x0-4, y, s, colorWhite, BIGCHAR_HEIGHT, DS_SHADOW | DS_RIGHT );	// RWA: menu font (TODO 25)
 		}
 
 		if ( cgs.fraglimit ) {
 			s = va( "%2i", cgs.fraglimit );
-			CG_DrawString( x-4, y, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawPropString( x-4, y, s, colorWhite, BIGCHAR_HEIGHT, DS_SHADOW | DS_RIGHT );	// RWA: menu font (TODO 25)
 		}
 	}
 
@@ -1183,8 +1125,8 @@ static float CG_DrawPowerups( float y ) {
 
 			y -= ICON_SIZE;
 
-			trap_R_SetColor( colors[color] );
-			CG_DrawField( x, y, 2, sortedTime[ i ] / 1000 );
+			// RWA: timer in the menu font (TODO 25), was CG_DrawField
+			CG_DrawPropString( x + CHAR_WIDTH * 2 - 4, y + ( ICON_SIZE - HUD_NUMBER_HEIGHT * 0.75f ) / 2, va( "%i", sortedTime[ i ] / 1000 ), colors[color], HUD_NUMBER_HEIGHT * 0.75f, DS_SHADOW | DS_RIGHT );
 
 			t = ps->powerups[ sorted[i] ];
 			if ( t - cg.time >= POWERUP_BLINKS * POWERUP_BLINK_TIME ) {
@@ -1228,7 +1170,7 @@ static void CG_DrawLowerRight( void ) {
 	y = cgs.screenYmax + 1 - STATUSBAR_HEIGHT;
 
 	if ( cgs.gametype >= GT_TEAM && cg_drawTeamOverlay.integer == 2 ) {
-		y = CG_DrawTeamOverlay( y, qtrue, qfalse );
+		y = CG_DrawTeamOverlay( y, qfalse );
 	} 
 
 	y = CG_DrawScores( y );
@@ -1279,8 +1221,129 @@ static int CG_DrawPickupItem( int y ) {
 
 
 /*
+=================
+CG_DrawChatBox
+
+RWA: a chat box (TODO 28), stock CG_DrawTeamInfo made general so team chat
+and everyone's chat each get one. Lines from x = screenXmin; upper = from
+y down, else from y up. Returns the far edge.
+=================
+*/
+static float CG_DrawChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int *pos, int *lastPos,
+	int height, int time, float y, qboolean upper, qboolean teamColor ) {
+	int w, h;
+	int i, len;
+	vec4_t		hcolor;
+	int		chatHeight;
+	float	x, top;
+
+	x = cgs.screenXmin;
+
+	if (height < TEAMCHAT_HEIGHT)
+		chatHeight = height;
+	else
+		chatHeight = TEAMCHAT_HEIGHT;
+	if (chatHeight <= 0 || time <= 0)
+		return y; // disabled
+
+	if (*lastPos != *pos) {
+		if (cg.time - msgTimes[*lastPos % chatHeight] > time) {
+			(*lastPos)++;
+		}
+	}
+	if (*lastPos == *pos) {
+		return y;
+	}
+
+	h = (*pos - *lastPos) * TINYCHAR_HEIGHT;
+
+	w = 0;
+
+	for (i = *lastPos; i < *pos; i++) {
+		len = CG_DrawStrlen(msgs[i % chatHeight]);
+		if (len > w)
+			w = len;
+	}
+	w *= TINYCHAR_WIDTH;
+	w += TINYCHAR_WIDTH * 2;
+
+	top = upper ? y : y - h;
+
+	if ( teamColor && cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
+		hcolor[0] = 1.0f;
+		hcolor[1] = 0.0f;
+		hcolor[2] = 0.0f;
+	} else if ( teamColor && cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE ) {
+		hcolor[0] = 0.0f;
+		hcolor[1] = 0.0f;
+		hcolor[2] = 1.0f;
+	} else if ( teamColor ) {
+		hcolor[0] = 0.0f;
+		hcolor[1] = 1.0f;
+		hcolor[2] = 0.0f;
+	} else {
+		hcolor[0] = hcolor[1] = hcolor[2] = 0.0f;	// everyone's chat: dark bar
+	}
+	hcolor[3] = 0.33f;
+
+	trap_R_SetColor( hcolor );
+	CG_DrawPic( x, top, w, h, cgs.media.teamStatusBar );
+	trap_R_SetColor( NULL );
+
+	hcolor[0] = hcolor[1] = hcolor[2] = 1.0f;
+	hcolor[3] = 1.0f;
+
+	for ( i = *pos - 1; i >= *lastPos; i-- ) {
+		CG_DrawString( x + TINYCHAR_WIDTH, top + h - (*pos - i)*TINYCHAR_HEIGHT, 
+			msgs[i % chatHeight], hcolor, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_PROPORTIONAL | DS_SHADOW );
+	}
+
+	return upper ? y + h : y - h;
+}
+
+
+/*
+=================
+CG_DrawChat
+
+RWA: HUD chat (TODO 28). Team chat sits on the bottom-left stack; everyone's
+chat goes on top of it (cg_chatPosition 0) or at the top left under the
+engine notify lines (1). At intermission both go at the top left.
+=================
+*/
+#define CHAT_TOP_Y	( cgs.screenYmin + 70 )
+static float CG_DrawChat2( float y, qboolean intermission ) {
+	float top = CHAT_TOP_Y;
+
+	if ( intermission ) {
+		top = CG_DrawChatBox( cgs.chatMsgs, cgs.chatMsgTimes, &cgs.chatPos, &cgs.chatLastPos,
+			cg_chatHeight.integer, cg_chatTime.integer, top, qtrue, qfalse );
+		CG_DrawChatBox( cgs.teamChatMsgs, cgs.teamChatMsgTimes, &cgs.teamChatPos, &cgs.teamLastChatPos,
+			cg_teamChatHeight.integer, cg_teamChatTime.integer, top, qtrue, qtrue );
+		return y;
+	}
+	y = CG_DrawChatBox( cgs.teamChatMsgs, cgs.teamChatMsgTimes, &cgs.teamChatPos, &cgs.teamLastChatPos,
+		cg_teamChatHeight.integer, cg_teamChatTime.integer, y, qfalse, qtrue );
+	if ( cg_chatPosition.integer == 1 ) {
+		CG_DrawChatBox( cgs.chatMsgs, cgs.chatMsgTimes, &cgs.chatPos, &cgs.chatLastPos,
+			cg_chatHeight.integer, cg_chatTime.integer, top, qtrue, qfalse );
+	} else {
+		y = CG_DrawChatBox( cgs.chatMsgs, cgs.chatMsgTimes, &cgs.chatPos, &cgs.chatLastPos,
+			cg_chatHeight.integer, cg_chatTime.integer, y, qfalse, qfalse );
+	}
+	return y;
+}
+
+void CG_DrawChat( qboolean intermission ) {
+	CG_DrawChat2( 0, intermission );
+}
+
+
+/*
 =====================
 CG_DrawLowerLeft
+
+RWA: from the bottom up: speed (cg_drawSpeed 2), pickup notice, chat.
 =====================
 */
 static void CG_DrawLowerLeft( void ) {
@@ -1288,83 +1351,13 @@ static void CG_DrawLowerLeft( void ) {
 
 	y = cgs.screenYmax + 1 - STATUSBAR_HEIGHT;
 
-	if ( cgs.gametype >= GT_TEAM && cg_drawTeamOverlay.integer == 3 ) {
-		y = CG_DrawTeamOverlay( y, qfalse, qfalse );
-	} 
+	if ( cg_drawSpeed.integer == 2 ) {
+		y = CG_DrawSpeedMeter( y );
+	}
 
 	y = CG_DrawPickupItem( y );
-}
 
-
-//===========================================================================================
-
-/*
-=================
-CG_DrawTeamInfo
-=================
-*/
-static void CG_DrawTeamInfo( void ) {
-	int w, h;
-	int i, len;
-	vec4_t		hcolor;
-	int		chatHeight;
-
-	#define CHATLOC_Y (cgs.screenYmax + 1 - STATUSBAR_HEIGHT ) // bottom end
-	#define CHATLOC_X (cgs.screenXmin)
-
-	if (cg_teamChatHeight.integer < TEAMCHAT_HEIGHT)
-		chatHeight = cg_teamChatHeight.integer;
-	else
-		chatHeight = TEAMCHAT_HEIGHT;
-	if (chatHeight <= 0)
-		return; // disabled
-
-	if (cgs.teamLastChatPos != cgs.teamChatPos) {
-		if (cg.time - cgs.teamChatMsgTimes[cgs.teamLastChatPos % chatHeight] > cg_teamChatTime.integer) {
-			cgs.teamLastChatPos++;
-		}
-
-		h = (cgs.teamChatPos - cgs.teamLastChatPos) * TINYCHAR_HEIGHT;
-
-		w = 0;
-
-		for (i = cgs.teamLastChatPos; i < cgs.teamChatPos; i++) {
-			len = CG_DrawStrlen(cgs.teamChatMsgs[i % chatHeight]);
-			if (len > w)
-				w = len;
-		}
-		w *= TINYCHAR_WIDTH;
-		w += TINYCHAR_WIDTH * 2;
-
-		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
-			hcolor[0] = 1.0f;
-			hcolor[1] = 0.0f;
-			hcolor[2] = 0.0f;
-			hcolor[3] = 0.33f;
-		} else if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE ) {
-			hcolor[0] = 0.0f;
-			hcolor[1] = 0.0f;
-			hcolor[2] = 1.0f;
-			hcolor[3] = 0.33f;
-		} else {
-			hcolor[0] = 0.0f;
-			hcolor[1] = 1.0f;
-			hcolor[2] = 0.0f;
-			hcolor[3] = 0.33f;
-		}
-
-		trap_R_SetColor( hcolor );
-		CG_DrawPic( CHATLOC_X, CHATLOC_Y - h, w, h, cgs.media.teamStatusBar );
-		trap_R_SetColor( NULL );
-
-		hcolor[0] = hcolor[1] = hcolor[2] = 1.0f;
-		hcolor[3] = 1.0f;
-
-		for ( i = cgs.teamChatPos - 1; i >= cgs.teamLastChatPos; i-- ) {
-			CG_DrawString( CHATLOC_X + TINYCHAR_WIDTH, CHATLOC_Y - (cgs.teamChatPos - i)*TINYCHAR_HEIGHT, 
-				cgs.teamChatMsgs[i % chatHeight], hcolor, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_PROPORTIONAL );
-		}
-	}
+	CG_DrawChat2( y - 4, qfalse );
 }
 
 
@@ -1411,7 +1404,8 @@ CG_DrawReward
 */
 static void CG_DrawReward( void ) { 
 	float	*color;
-	int		i, count;
+	int		i;	// RWA: count went with the row of icons
+	int		shown;	// RWA: medals side by side (cg_drawRewardsRowSize)
 	float	x, y;
 	char	buf[32];
 
@@ -1453,23 +1447,26 @@ static void CG_DrawReward( void ) {
 	count = cg.rewardCount[0] - count*10;		// number of small rewards to draw
 	*/
 
-	if ( cg.rewardCount[0] >= 10 ) {
-		y = 56; // FIXME: cgs.screenYmin + 56?
-		x = 320 - ICON_SIZE/2;
-		CG_DrawPic( x, y, ICON_SIZE-4, ICON_SIZE-4, cg.rewardShader[0] );
-		Com_sprintf( buf, sizeof( buf ), "%d", cg.rewardCount[0] );
-		CG_DrawString( 320, y + ICON_SIZE, buf, color, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER );
+	// RWA: QL style: medals at the top middle with the count under each
+	// (was a row of one icon per award below 10). cg_drawRewardsRowSize
+	// (1-9) shows that many from the queue side by side. Lower while
+	// following so the medal stays clear of the "following" label.
+	shown = cg_drawRewardsRowSize.integer;
+	if ( shown < 1 ) {
+		shown = 1;
+	} else if ( shown > 9 ) {
+		shown = 9;
 	}
-	else {
-
-		count = cg.rewardCount[0];
-
-		y = 56; // FIXME: cgs.screenYmin + 56?
-		x = 320 - count * ICON_SIZE/2;
-		for ( i = 0 ; i < count ; i++ ) {
-			CG_DrawPic( x, y, ICON_SIZE-4, ICON_SIZE-4, cg.rewardShader[0] );
-			x += ICON_SIZE;
-		}
+	if ( shown > cg.rewardStack + 1 ) {
+		shown = cg.rewardStack + 1;
+	}
+	y = cgs.screenYmin + ( ( cg.snap->ps.pm_flags & PMF_FOLLOW ) ? 92 : 56 );
+	for ( i = 0; i < shown; i++ ) {
+		x = 320 - shown * ICON_SIZE / 2 + i * ICON_SIZE;
+		trap_R_SetColor( color );
+		CG_DrawPic( x + 2, y, ICON_SIZE-4, ICON_SIZE-4, cg.rewardShader[i] );
+		Com_sprintf( buf, sizeof( buf ), "%d", cg.rewardCount[i] );
+		CG_DrawString( x + ICON_SIZE / 2, y + ICON_SIZE, buf, color, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER );
 	}
 	trap_R_SetColor( NULL );
 }
@@ -1962,8 +1959,26 @@ CG_DrawSpectator
 =================
 */
 static void CG_DrawSpectator( void ) {
+	int i, line;
+
 	CG_DrawString( 320, cgs.screenYmax - 40 + 1, "SPECTATOR", colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
-	if ( cgs.gametype == GT_TOURNAMENT ) {
+
+	// RWA: queue (TODO 37): your place in line, from the scoreboard flags;
+	// keep the scores fresh while you wait
+	line = 0;
+	for ( i = 0; i < cg.numScores; i++ ) {
+		if ( cg.scores[i].client == cg.snap->ps.clientNum && ( cg.scores[i].sbFlags & RWA_SBF_QUEUED ) ) {
+			line = ( cg.scores[i].sbFlags >> RWA_SBF_QPOS_SHIFT ) & 255;
+			break;
+		}
+	}
+	if ( !cg.demoPlayback && cg.scoresRequestTime + 5000 < cg.time ) {
+		cg.scoresRequestTime = cg.time;
+		trap_SendClientCommand( "score" );
+	}
+	if ( line > 0 ) {
+		CG_DrawString( 320, cgs.screenYmax - 20 + 1, va( "in line to play: %i", line ), colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+	} else if ( cgs.gametype == GT_TOURNAMENT ) {
 		CG_DrawString( 320, cgs.screenYmax - 20 + 1, "waiting to play", colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
 	} else if ( cgs.gametype >= GT_TEAM ) {
 		CG_DrawString( 320, cgs.screenYmax - 20 + 1, "press ESC and use the JOIN menu to play", colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
@@ -2266,6 +2281,8 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 
 	if ( cg.snap->ps.pm_type == PM_INTERMISSION ) {
 		CG_DrawIntermission();
+		CG_DrawStatsPanel();	// RWA: end-of-match stats panel (TODO 12)
+		CG_DrawChat( qtrue );	// RWA: HUD chat (TODO 28)
 		return;
 	}
 
@@ -2282,6 +2299,7 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 		// don't draw any status if dead or the scoreboard is being explicitly shown
 		if ( !cg.showScores && cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
 
+			CG_DrawTeamMarkers();	// RWA: TODO 23
 			CG_DrawStatusBar();
       
 			CG_DrawAmmoWarning();
@@ -2291,6 +2309,9 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 #endif      
 			CG_DrawCrosshair();
 			CG_DrawCrosshairNames();
+			if ( cg_drawSpeed.integer == 1 ) {
+				CG_DrawSpeedMeter( 0 );	// RWA: under the crosshair
+			}
 			CG_DrawWeaponSelect();
 
 			CG_DrawHoldableItem();
@@ -2300,9 +2321,6 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 			CG_DrawReward();
 		}
     
-		if ( cgs.gametype >= GT_TEAM ) {
-			CG_DrawTeamInfo();
-		}
 	}
 
 	CG_DrawVote();
@@ -2314,6 +2332,7 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 
 	CG_DrawLowerRight();
 	CG_DrawLowerLeft();
+	CG_DrawStatsPanel();	// RWA: +wstats (TODO 12)
 
 	if ( !CG_DrawFollow() ) {
 		CG_DrawWarmup();

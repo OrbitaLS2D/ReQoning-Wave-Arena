@@ -320,18 +320,19 @@ static void CG_OffsetFirstPersonView( void ) {
 	VectorAdd (angles, cg.kick_angles, angles);
 
 	// add angles based on damage kick
-	if ( cg.damageTime ) {
+	// RWA: cg_kickScale scales the kick angles (strength), not the timing
+	if ( cg.damageTime && cg_kickScale.value > 0 ) {	// RWA: 0 = no damage kick
+		float kick = cg_kickScale.value;	// RWA
 		ratio = cg.time - cg.damageTime;
-		ratio *= cg_kickScale.value;
 		if ( ratio < DAMAGE_DEFLECT_TIME ) {
 			ratio /= DAMAGE_DEFLECT_TIME;
-			angles[PITCH] += ratio * cg.v_dmg_pitch;
-			angles[ROLL] += ratio * cg.v_dmg_roll;
+			angles[PITCH] += ratio * cg.v_dmg_pitch * kick;	// RWA: * cg_kickScale
+			angles[ROLL] += ratio * cg.v_dmg_roll * kick;	// RWA: * cg_kickScale
 		} else {
 			ratio = 1.0 - ( ratio - DAMAGE_DEFLECT_TIME ) / DAMAGE_RETURN_TIME;
 			if ( ratio > 0 ) {
-				angles[PITCH] += ratio * cg.v_dmg_pitch;
-				angles[ROLL] += ratio * cg.v_dmg_roll;
+				angles[PITCH] += ratio * cg.v_dmg_pitch * kick;	// RWA: * cg_kickScale
+				angles[ROLL] += ratio * cg.v_dmg_roll * kick;	// RWA: * cg_kickScale
 			}
 		}
 	}
@@ -358,11 +359,11 @@ static void CG_OffsetFirstPersonView( void ) {
 	// make sure the bob is visible even at low speeds
 	speed = cg.xyspeed > 200 ? cg.xyspeed : 200;
 
-	delta = cg.bobfracsin * cg_bobpitch.value * speed;
+	delta = cg.bobfracsin * cg_bobpitch.value * speed * cg_bob.value;	// RWA: * cg_bob
 	if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
 		delta *= 3;		// crouching
 	angles[PITCH] += delta;
-	delta = cg.bobfracsin * cg_bobroll.value * speed;
+	delta = cg.bobfracsin * cg_bobroll.value * speed * cg_bob.value;	// RWA: * cg_bob
 	if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
 		delta *= 3;		// crouching accentuates roll
 	if (cg.bobcycle & 1)
@@ -386,6 +387,7 @@ static void CG_OffsetFirstPersonView( void ) {
 	if (bob > 6) {
 		bob = 6;
 	}
+	bob *= cg_bob.value;	// RWA: cg_bob scale
 
 	origin[2] += bob;
 
@@ -592,7 +594,24 @@ static void CG_DamageBlendBlob( void ) {
 	ent.shaderRGBA[0] = 255;
 	ent.shaderRGBA[1] = 255;
 	ent.shaderRGBA[2] = 255;
-	ent.shaderRGBA[3] = 200 * ( 1.0 - ((float)t / maxTime) );
+	// RWA: cg_screenDamageAlpha / cg_screenDamageAlphaTeam (was a fixed 200)
+	{
+		int attacker = cg.snap->ps.persistant[PERS_ATTACKER];	// RWA
+		int alpha = cg_screenDamageAlpha.integer;	// RWA
+
+		if ( cgs.gametype >= GT_TEAM && attacker >= 0 && attacker < MAX_CLIENTS
+			&& attacker != cg.snap->ps.clientNum
+			&& cgs.clientinfo[attacker].team == cg.snap->ps.persistant[PERS_TEAM] ) {	// RWA: hit by a teammate
+			alpha = cg_screenDamageAlphaTeam.integer;	// RWA
+		}
+		if ( alpha <= 0 ) {	// RWA: 0 = off
+			return;
+		}
+		if ( alpha > 255 ) {	// RWA
+			alpha = 255;
+		}
+		ent.shaderRGBA[3] = alpha * ( 1.0 - ((float)t / maxTime) );	// RWA
+	}
 	trap_R_AddRefEntityToScene( &ent );
 }
 

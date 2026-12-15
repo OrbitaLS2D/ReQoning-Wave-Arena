@@ -47,6 +47,7 @@ Explode a missile without an impact
 void G_ExplodeMissile( gentity_t *ent ) {
 	vec3_t		dir;
 	vec3_t		origin;
+	int			ownerKills = 0, ownerDeaths = 0;	// RWA: Ratmod Kamikaze award
 
 	BG_EvaluateTrajectory( &ent->s.pos, level.time, origin );
 	SnapVector( origin );
@@ -61,6 +62,12 @@ void G_ExplodeMissile( gentity_t *ent ) {
 
 	ent->freeAfterEvent = qtrue;
 
+	// RWA: Ratmod Kamikaze award: the owner's kills and deaths before the blast
+	if ( ent->parent && ent->parent->client ) {
+		ownerKills = ent->parent->client->awardTrack.kills;
+		ownerDeaths = ent->parent->client->awardTrack.deaths;
+	}
+
 	// splash damage
 	if ( ent->splashDamage ) {
 		if( G_RadiusDamage( ent->r.currentOrigin, ent->parent, ent->splashDamage, ent->splashRadius, ent
@@ -71,6 +78,8 @@ void G_ExplodeMissile( gentity_t *ent ) {
 	}
 
 	trap_LinkEntity( ent );
+
+	G_CheckKamikazeAward( ent->parent, ownerKills, ownerDeaths );	// RWA
 }
 
 
@@ -426,6 +435,120 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 
 /*
 ================
+G_TeleportMissile
+
+RWA: Ratmod G_TeleportMissile (ratoa_gamecode, GPL v2): send a missile that
+hit a trigger_teleport to its destination, keeping its speed and turning its
+direction with the exit; the teleport sound plays at both ends
+================
+*/
+static void G_TeleportMissile( gentity_t *ent, trace_t *trace, gentity_t *portal ) {
+	gentity_t	*dest;
+	gentity_t	*tent;
+	vec3_t		velocity;
+	int			hitTime;
+	vec3_t		portalInVec;
+	vec3_t		portalInAngles;
+	vec3_t		rotationAngles;
+	vec3_t		rotationMatrix[3];
+	vec_t		lengthNorm, lengthNegNorm;
+	vec3_t		tmp;
+
+	dest = G_PickTarget( portal->target );
+	if ( !dest ) {
+		return;
+	}
+
+	tent = G_TempEntity( ent->r.currentOrigin, EV_MISSILE_TELEPORT );
+	tent->r.svFlags |= SVF_BROADCAST;
+
+	// velocity where the missile hit the portal
+	hitTime = level.previousTime + ( level.time - level.previousTime ) * trace->fraction;
+	BG_EvaluateTrajectoryDelta( &ent->s.pos, hitTime, velocity );
+
+	// which side of the portal it came in from
+	VectorAdd( trace->plane.normal, velocity, tmp );
+	lengthNorm = VectorLengthSquared( tmp );
+	VectorNegate( trace->plane.normal, portalInVec );
+	VectorAdd( portalInVec, velocity, tmp );
+	lengthNegNorm = VectorLengthSquared( tmp );
+
+	vectoangles( portalInVec, portalInAngles );
+	if ( lengthNorm > lengthNegNorm ) {
+		VectorSubtract( dest->s.angles, portalInAngles, rotationAngles );
+	} else {
+		VectorSubtract( portalInAngles, dest->s.angles, rotationAngles );
+	}
+
+	// turn the velocity with the exit
+	AngleVectors( rotationAngles, rotationMatrix[0], rotationMatrix[1], rotationMatrix[2] );
+	VectorInverse( rotationMatrix[1] );
+	VectorRotate( velocity, rotationMatrix, ent->s.pos.trDelta );
+	SnapVector( ent->s.pos.trDelta );
+
+	ent->s.eFlags ^= EF_TELEPORT_BIT;
+	ent->rwaMissileTeleported = qtrue;
+
+	VectorCopy( dest->s.origin, ent->r.currentOrigin );
+	VectorCopy( ent->r.currentOrigin, ent->s.pos.trBase );
+	ent->s.pos.trTime = level.time;
+
+	tent = G_TempEntity( ent->r.currentOrigin, EV_MISSILE_TELEPORT );
+	tent->r.svFlags |= SVF_BROADCAST;
+}
+
+#define RWA_MISSILE_MAX_TELEPORTS	3	// RWA: as Ratmod's g_teleMissilesMaxTeleports default
+#define RWA_MISSILE_MAX_TRIGGERS	32	// RWA: other triggers skipped per trace
+
+/*
+================
+G_MissileTeleportTrace
+
+RWA: Ratmod: trace the missile's move also against triggers; when it reaches
+a trigger_teleport before anything solid it goes through (not the grappling
+hook, not spectator-only teleporters, at most RWA_MISSILE_MAX_TELEPORTS
+times). Returns qtrue when the missile teleported.
+================
+*/
+static qboolean G_MissileTeleportTrace( gentity_t *ent, trace_t *tr, const vec3_t origin, int passent ) {
+	trace_t		tr2;
+	gentity_t	*stuckIn;
+	gentity_t	*unlinkedEntities[RWA_MISSILE_MAX_TRIGGERS];
+	int			unlinked = 0;
+	int			i;
+	qboolean	teleported = qfalse;
+
+	do {
+		trap_Trace( tr, ent->r.currentOrigin, ent->r.mins, ent->r.maxs, origin, passent, ent->clipmask );
+		trap_Trace( &tr2, ent->r.currentOrigin, ent->r.mins, ent->r.maxs, origin, passent, ent->clipmask | CONTENTS_TRIGGER );
+
+		if ( tr2.fraction == 1 || tr2.entityNum == tr->entityNum ) {
+			break;
+		}
+
+		stuckIn = &g_entities[tr2.entityNum];
+		if ( stuckIn->s.eType == ET_TELEPORT_TRIGGER && stuckIn->target && !( stuckIn->spawnflags & 1 )
+			&& ent->rwaMissileTeleports < RWA_MISSILE_MAX_TELEPORTS ) {
+			G_TeleportMissile( ent, &tr2, stuckIn );
+			ent->rwaMissileTeleports++;
+			tr->fraction = 1;	// don't impact
+			teleported = qtrue;
+			break;
+		}
+
+		// another trigger: unlink it so the next trace goes past it
+		trap_UnlinkEntity( stuckIn );
+		unlinkedEntities[unlinked++] = stuckIn;
+	} while ( unlinked < RWA_MISSILE_MAX_TRIGGERS );
+
+	for ( i = 0 ; i < unlinked ; i++ ) {
+		trap_LinkEntity( unlinkedEntities[i] );
+	}
+	return teleported;
+}
+
+/*
+================
 G_RunMissile
 ================
 */
@@ -433,6 +556,9 @@ void G_RunMissile( gentity_t *ent ) {
 	vec3_t		origin;
 	trace_t		tr;
 	int			passent;
+	qboolean	teleported = qfalse;	// RWA: projectiles through teleporters
+	gentity_t	*owner;		// RWA: Ratmod Kamikaze award
+	int			ownerKills = 0, ownerDeaths = 0;	// RWA
 
 	// get current position
 	BG_EvaluateTrajectory( &ent->s.pos, level.time, origin );
@@ -451,15 +577,20 @@ void G_RunMissile( gentity_t *ent ) {
 		// ignore interactions with the missile owner
 		passent = ent->r.ownerNum;
 	}
+	// RWA: projectiles through teleporters (server_teleportMissiles), never the grappling hook
+	if ( server_teleportMissiles.integer && ent->s.weapon != WP_GRAPPLING_HOOK ) {
+		teleported = G_MissileTeleportTrace( ent, &tr, origin, passent );
+	} else {
 	// trace a line from the previous position to the current position
 	trap_Trace( &tr, ent->r.currentOrigin, ent->r.mins, ent->r.maxs, origin, passent, ent->clipmask );
+	}	// RWA
 
 	if ( tr.startsolid || tr.allsolid ) {
 		// make sure the tr.entityNum is set to the entity we're stuck in
 		trap_Trace( &tr, ent->r.currentOrigin, ent->r.mins, ent->r.maxs, ent->r.currentOrigin, passent, ent->clipmask );
 		tr.fraction = 0;
 	}
-	else {
+	else if ( !teleported ) {	// RWA: a teleported missile is already at the exit
 		VectorCopy( tr.endpos, ent->r.currentOrigin );
 	}
 
@@ -475,8 +606,15 @@ void G_RunMissile( gentity_t *ent ) {
 			G_FreeEntity( ent );
 			return;
 		}
+		// RWA: Ratmod Kamikaze award: the owner's kills and deaths before the impact
+		owner = ent->parent;
+		if ( owner && owner->client ) {
+			ownerKills = owner->client->awardTrack.kills;
+			ownerDeaths = owner->client->awardTrack.deaths;
+		}
 		G_MissileImpact( ent, &tr );
 		if ( ent->s.eType != ET_MISSILE ) {
+			G_CheckKamikazeAward( owner, ownerKills, ownerDeaths );	// RWA
 			return;		// exploded
 		}
 	}

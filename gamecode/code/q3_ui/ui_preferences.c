@@ -86,6 +86,8 @@ http://www.planetquake.com/uie
 #define ID_OVERBRIGHT		155
 #define ID_DRAWGUN			156	
 #define ID_TRUESHOTGUN		157	// RWA
+#define ID_WEAPONBAR		158	// RWA: cg_drawWeaponSelect
+#define ID_DRAWSPEED		159	// RWA: cg_drawSpeed
 
 #define	NUM_CROSSHAIRS			10
 
@@ -107,6 +109,8 @@ typedef struct {
 	menuradiobutton_s	synceveryframe;
 	menuradiobutton_s	forcemodel;
 	menulist_s			drawteamoverlay;
+	menulist_s			weaponbar;		// RWA: cg_drawWeaponSelect
+	menulist_s			drawspeed;		// RWA: cg_drawSpeed
 	menuradiobutton_s	allowdownload;
 	menuradiobutton_s	botmenu;
 
@@ -147,9 +151,27 @@ static const char *overbright_values[] = {
 static const char *teamoverlay_names[] =
 {
 	"off",
-	"upper right",
-	"lower right",
-	"lower left",
+	"top right",	// RWA: 0 off, 1 top right, 2 bottom right (TODO 7)
+	"bottom right",
+	NULL
+};
+
+// RWA: cg_drawWeaponSelect 0-3 (TODO 6)
+static const char *weaponbar_names[] =
+{
+	"off",
+	"Q3 (name)",
+	"bottom + ammo",
+	"left + ammo",
+	NULL
+};
+
+// RWA: cg_drawSpeed 0-2
+static const char *drawspeed_names[] =
+{
+	"off",
+	"crosshair",
+	"bottom left",
 	NULL
 };
 
@@ -177,7 +199,9 @@ static void Preferences_SetMenuItems( void ) {
 	s_preferences.highqualitysky.curvalue	= trap_Cvar_VariableValue ( "r_fastsky" ) == 0;
 	s_preferences.synceveryframe.curvalue	= trap_Cvar_VariableValue( "r_swapinterval" ) != 0;
 	s_preferences.forcemodel.curvalue		= trap_Cvar_VariableValue( "cg_forcemodel" ) != 0;
-	s_preferences.drawteamoverlay.curvalue	= Com_Clamp( 0, 3, trap_Cvar_VariableValue( "cg_drawTeamOverlay" ) );
+	s_preferences.drawteamoverlay.curvalue	= Com_Clamp( 0, 2, trap_Cvar_VariableValue( "cg_drawTeamOverlay" ) );	// RWA: 0-2
+	s_preferences.weaponbar.curvalue		= Com_Clamp( 0, 3, abs( (int)trap_Cvar_VariableValue( "cg_drawWeaponSelect" ) ) );	// RWA
+	s_preferences.drawspeed.curvalue		= Com_Clamp( 0, 2, trap_Cvar_VariableValue( "cg_drawSpeed" ) );	// RWA
 	s_preferences.allowdownload.curvalue	= trap_Cvar_VariableValue( "cl_allowDownload" ) != 0;
 	s_preferences.botmenu.curvalue			= trap_Cvar_VariableValue( "uie_autoclosebotmenu" ) != 0;
 
@@ -296,6 +320,18 @@ static void Preferences_Event( void* ptr, int notification ) {
 
 	case ID_DRAWTEAMOVERLAY:
 		trap_Cvar_SetValue( "cg_drawTeamOverlay", s_preferences.drawteamoverlay.curvalue );
+		break;
+
+	case ID_WEAPONBAR:	// RWA: keeps "always on" (negative) as it was
+		if ( trap_Cvar_VariableValue( "cg_drawWeaponSelect" ) < 0 ) {
+			trap_Cvar_SetValue( "cg_drawWeaponSelect", -s_preferences.weaponbar.curvalue );
+		} else {
+			trap_Cvar_SetValue( "cg_drawWeaponSelect", s_preferences.weaponbar.curvalue );
+		}
+		break;
+
+	case ID_DRAWSPEED:	// RWA
+		trap_Cvar_SetValue( "cg_drawSpeed", s_preferences.drawspeed.curvalue );
 		break;
 
 	case ID_ALLOWDOWNLOAD:
@@ -449,7 +485,13 @@ static void Preferences_Statusbar(void* self)
 			s = "off = no portal view of destination as well";
 			break;
 		case ID_DRAWTEAMOVERLAY:
-			s = "Team specific messages and info";
+			s = "Teammates' health, armor, weapon and place";	// RWA
+			break;
+		case ID_WEAPONBAR:	// RWA
+			s = "Weapon bar when switching weapons";
+			break;
+		case ID_DRAWSPEED:	// RWA
+			s = "Your speed in units per second";
 			break;
 		case ID_TEAMCHATHEIGHT:
 			s = "Lines of team chat text visible";
@@ -715,6 +757,29 @@ static void Preferences_MenuInit( void ) {
 	s_preferences.teamchattime.field.widthInChars = 5;
 	s_preferences.teamchattime.field.maxchars     = 5;
 
+	// RWA: weapon bar and speed choice lists (TODO 6)
+	y += 2*LINE_GAP;
+	s_preferences.weaponbar.generic.type     = MTYPE_SPINCONTROL;
+	s_preferences.weaponbar.generic.name	 = "Weapon Bar:";
+	s_preferences.weaponbar.generic.flags	 = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_preferences.weaponbar.generic.callback = Preferences_Event;
+	s_preferences.weaponbar.generic.statusbar= Preferences_Statusbar;
+	s_preferences.weaponbar.generic.id       = ID_WEAPONBAR;
+	s_preferences.weaponbar.generic.x	     = PREFERENCES_X_RIGHT;
+	s_preferences.weaponbar.generic.y	     = y;
+	s_preferences.weaponbar.itemnames		 = weaponbar_names;
+
+	y += LINE_GAP;
+	s_preferences.drawspeed.generic.type     = MTYPE_SPINCONTROL;
+	s_preferences.drawspeed.generic.name	 = "Draw Speed:";
+	s_preferences.drawspeed.generic.flags	 = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_preferences.drawspeed.generic.callback = Preferences_Event;
+	s_preferences.drawspeed.generic.statusbar= Preferences_Statusbar;
+	s_preferences.drawspeed.generic.id       = ID_DRAWSPEED;
+	s_preferences.drawspeed.generic.x	     = PREFERENCES_X_RIGHT;
+	s_preferences.drawspeed.generic.y	     = y;
+	s_preferences.drawspeed.itemnames		 = drawspeed_names;
+
 
 	y += 2*LINE_GAP;
 	s_preferences.fov.generic.type       = MTYPE_FIELD;
@@ -849,6 +914,8 @@ static void Preferences_MenuInit( void ) {
 	Menu_AddItem( &s_preferences.menu, &s_preferences.synceveryframe );
 	Menu_AddItem( &s_preferences.menu, &s_preferences.forcemodel );
 	Menu_AddItem( &s_preferences.menu, &s_preferences.drawteamoverlay );
+	Menu_AddItem( &s_preferences.menu, &s_preferences.weaponbar );	// RWA
+	Menu_AddItem( &s_preferences.menu, &s_preferences.drawspeed );	// RWA
 	Menu_AddItem( &s_preferences.menu, &s_preferences.allowdownload );
 	Menu_AddItem( &s_preferences.menu, &s_preferences.botmenu);
 

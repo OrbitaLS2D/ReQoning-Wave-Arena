@@ -592,7 +592,28 @@ static void CG_TouchTriggerPrediction( void ) {
 		}
 
 		if ( ent->eType == ET_TELEPORT_TRIGGER ) {
-			cg.hyperspace = qtrue;
+			// RWA: Ratmod teleporter prediction: one teleport per prediction
+			// RWA: run, players only, mirrors TeleportPlayer (g_misc.c)
+			if ( cg_predictTeleport.integer && ent->generic1 && !spectator && !cg.predictedTeleports ) {
+				int		j;
+
+				cg.predictedTeleports++;
+				if ( cg_showmiss.integer ) {
+					CG_Printf( "PredictedTeleport\n" );	// RWA: debug, like the other cg_showmiss prints
+				}
+				VectorCopy( ent->origin2, cg.predictedPlayerState.origin );
+				cg.predictedPlayerState.origin[2] += 1.0f;
+				AngleVectors( ent->angles2, cg.predictedPlayerState.velocity, NULL, NULL );
+				VectorScale( cg.predictedPlayerState.velocity, RWA_SPEED * 1.25f, cg.predictedPlayerState.velocity );
+				cg.predictedPlayerState.pm_time = 160;
+				cg.predictedPlayerState.pm_flags |= PMF_TIME_KNOCKBACK;
+				for ( j = 0 ; j < 3 ; j++ ) {
+					cg.predictedPlayerState.delta_angles[j] = ANGLE2SHORT( ent->angles2[j] ) - cg_pmove.cmd.angles[j];
+				}
+				VectorCopy( ent->angles2, cg.predictedPlayerState.viewangles );
+			} else {
+				cg.hyperspace = qtrue;
+			}
 		} else if ( ent->eType == ET_PUSH_TRIGGER ) {
 			BG_TouchJumpPad( &cg.predictedPlayerState, ent );
 		}
@@ -893,6 +914,7 @@ void CG_PredictPlayerState( void ) {
 	int stateIndex = 0, predictCmd = 0;
 
 	cg.hyperspace = qfalse;	// will be set if touching a trigger_teleport
+	cg.predictedTeleports = 0;	// RWA: a new prediction run
 
 	// if this is the first frame we must guarantee
 	// predictedPlayerState is valid even if there is some
@@ -964,6 +986,7 @@ void CG_PredictPlayerState( void ) {
 
 	cg_pmove.pmove_fixed = cgs.pmove_fixed;
 	cg_pmove.pmove_msec = cgs.pmove_msec;
+	cg_pmove.pmove_float = cgs.pmove_float;	// RWA
 
 	// clean event stack
 	eventStack = 0;
@@ -973,6 +996,7 @@ void CG_PredictPlayerState( void ) {
 
 	cg_pmove.pmove_fixed = cgs.pmove_fixed;
 	cg_pmove.pmove_msec = cgs.pmove_msec;
+	cg_pmove.pmove_float = cgs.pmove_float;	// RWA
 	cg_pmove.grapplePull = cgs.g_grapplePull;
 	cg_pmove.noFootsteps = cgs.noFootsteps;	// RWA: footsteps mode rule, matches the server pmove
 

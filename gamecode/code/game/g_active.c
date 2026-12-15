@@ -908,6 +908,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	pm.pmove_fixed = pmove_fixed.integer;
 	pm.pmove_msec = pmove_msec.integer;
+	pm.pmove_float = pmove_float.integer;	// RWA
 	pm.grapplePull = RWA_GRAPPLE_PULL;	// RWA: was g_grapplePull
 	pm.noFootsteps = !G_Mode()->footsteps;	// RWA: mode rule
 
@@ -936,6 +937,11 @@ void ClientThink_real( gentity_t *ent ) {
 	BG_PlayerStateToEntityState( &ent->client->ps, &ent->s, qtrue );
 
 	SendPendingPredictableEvents( &ent->client->ps );
+
+	// RWA: Ratmod air awards: last time on the ground or in water
+	if ( client->ps.groundEntityNum != ENTITYNUM_NONE || pm.waterlevel >= 2 ) {
+		client->awardLife.lastGroundTime = level.time;
+	}
 
 	if ( !( ent->client->ps.eFlags & EF_FIRING ) ) {
 		client->fireHeld = qfalse;		// for grapple
@@ -1153,6 +1159,8 @@ void ClientEndFrame( gentity_t *ent ) {
 		client->ps.commandTime = client->pers.cmd.serverTime;
 		return;
 	}
+
+	G_AwardStoreView( client );	// RWA: Ratmod Aimbot award view history
 
 	// burn from lava, etc
 	P_WorldEffects (ent);

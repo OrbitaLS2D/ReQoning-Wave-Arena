@@ -111,7 +111,7 @@ static void CG_EntityEffects( const centity_t *cent ) {
 		if (cent->currentState.eType != ET_SPEAKER) {
 			trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, 
 				cgs.gameSounds[ cent->currentState.loopSound ] );
-		} else {
+		} else if ( s_ambient.integer ) {	// RWA: s_ambient 0 mutes speaker loops
 			trap_S_AddRealLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, 
 				cgs.gameSounds[ cent->currentState.loopSound ] );
 		}
@@ -192,7 +192,9 @@ static void CG_Speaker( centity_t *cent ) {
 		return;
 	}
 
-	trap_S_StartSound (NULL, cent->currentState.number, CHAN_ITEM, cgs.gameSounds[cent->currentState.eventParm] );
+	if ( s_ambient.integer ) {	// RWA: s_ambient 0 mutes auto-triggering speakers (the timer still runs)
+		trap_S_StartSound (NULL, cent->currentState.number, CHAN_ITEM, cgs.gameSounds[cent->currentState.eventParm] );
+	}
 
 	//	ent->s.frame = ent->wait * 10;
 	//	ent->s.clientNum = ent->random * 10;
@@ -746,7 +748,34 @@ CG_CalcEntityLerpPositions
 
 ===============
 */
+/*
+===============
+CG_ProjectileNudge
+
+RWA: Unlagged projectile nudge, as in Ratmod (ratoa_gamecode
+CG_ProjectileNudgeTimeshift, GPL v2): the server runs missiles with the
+players one frame back, so every missile is drawn one server frame ahead;
+other players' missiles also move cg_projectileNudge ms ahead, except while
+following someone and for grenades (their bounces can't be predicted)
+===============
+*/
+static int CG_ProjectileNudge( const centity_t *cent ) {
+	int frame = 1000 / cgs.svFps;
+
+	if ( cent->currentState.otherEntityNum == cg.clientNum ) {
+		return frame;
+	}
+	if ( cg.snap && ( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) {
+		return frame;
+	}
+	if ( cent->currentState.weapon == WP_GRENADE_LAUNCHER ) {
+		return frame;
+	}
+	return cg_projectileNudge.integer + frame;
+}
+
 static void CG_CalcEntityLerpPositions( centity_t *cent ) {
+	int		timeshift = 0;	// RWA: projectile nudge (ms ahead)
 
 	// if this player does not want to see extrapolated players
 	if ( !cg_smoothClients.integer ) {
@@ -770,9 +799,29 @@ static void CG_CalcEntityLerpPositions( centity_t *cent ) {
 		return;
 	}
 
+	// RWA: projectile nudge for missiles, not the grappling hook
+	if ( cent->currentState.eType == ET_MISSILE && cent->currentState.weapon != WP_GRAPPLING_HOOK ) {
+		timeshift = CG_ProjectileNudge( cent );
+	}
+
 	// just use the current frame and evaluate as best we can
-	BG_EvaluateTrajectory( &cent->currentState.pos, cg.time, cent->lerpOrigin );
-	BG_EvaluateTrajectory( &cent->currentState.apos, cg.time, cent->lerpAngles );
+	BG_EvaluateTrajectory( &cent->currentState.pos, cg.time + timeshift, cent->lerpOrigin );	// RWA: + timeshift
+	BG_EvaluateTrajectory( &cent->currentState.apos, cg.time + timeshift, cent->lerpAngles );	// RWA: + timeshift
+
+	// RWA: Unlagged: don't let a nudged projectile go through a wall or the floor
+	if ( timeshift != 0 ) {
+		trace_t	tr;
+		vec3_t	lastOrigin;
+
+		BG_EvaluateTrajectory( &cent->currentState.pos, cg.time, lastOrigin );
+		CG_Trace( &tr, lastOrigin, vec3_origin, vec3_origin, cent->lerpOrigin,
+			cent->currentState.otherEntityNum, MASK_SHOT );	// missiles fly through their owner
+		if ( tr.fraction < 1.0f ) {
+			cent->lerpOrigin[0] = lastOrigin[0] + tr.fraction * ( cent->lerpOrigin[0] - lastOrigin[0] );
+			cent->lerpOrigin[1] = lastOrigin[1] + tr.fraction * ( cent->lerpOrigin[1] - lastOrigin[1] );
+			cent->lerpOrigin[2] = lastOrigin[2] + tr.fraction * ( cent->lerpOrigin[2] - lastOrigin[2] );
+		}
+	}
 
 	// adjust for riding a mover if it wasn't rolled into the predicted
 	// player state

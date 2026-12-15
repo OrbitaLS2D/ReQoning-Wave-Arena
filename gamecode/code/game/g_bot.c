@@ -375,7 +375,7 @@ void RWA_MakeRoomForHuman( int clientNum, team_t team ) {	// RWA
 	int i;
 
 	if ( team == TEAM_RED || team == TEAM_BLUE ) {
-		if ( g_maxTeamPlayers.integer <= 0 || TeamCount( clientNum, team ) < g_maxTeamPlayers.integer ) {
+		if ( G_MaxTeamPlayers() <= 0 || TeamCount( clientNum, team ) < G_MaxTeamPlayers() ) {	// RWA: + mode teamSize
 			return;
 		}
 	} else if ( team == TEAM_FREE && g_gametype.integer == GT_FFA ) {
@@ -494,11 +494,16 @@ void G_CheckMinimumPlayers( void ) {
 		if (minplayers >= level.maxclients / 2) {
 			minplayers = (level.maxclients / 2) -1;
 		}
+		// RWA: never fill a team past its cap (g_maxTeamPlayers, mode teamSize),
+		// or the extra bots only land on spectators
+		if ( G_MaxTeamPlayers() > 0 && minplayers > G_MaxTeamPlayers() ) {
+			minplayers = G_MaxTeamPlayers();	// RWA
+		}
 
 		humanplayers = G_CountHumanPlayers( TEAM_RED );
 		botplayers = G_CountBotPlayers(	TEAM_RED );
 		//
-		if (humanplayers + botplayers < minplayers) {
+		if (humanplayers + botplayers < minplayers && !G_TeamLocked( TEAM_RED )) {	// RWA: not into a locked team
 			G_AddRandomBot( TEAM_RED );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			G_RemoveRandomBot( TEAM_RED );
@@ -507,7 +512,7 @@ void G_CheckMinimumPlayers( void ) {
 		humanplayers = G_CountHumanPlayers( TEAM_BLUE );
 		botplayers = G_CountBotPlayers( TEAM_BLUE );
 		//
-		if (humanplayers + botplayers < minplayers) {
+		if (humanplayers + botplayers < minplayers && !G_TeamLocked( TEAM_BLUE )) {	// RWA: not into a locked team
 			G_AddRandomBot( TEAM_BLUE );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			G_RemoveRandomBot( TEAM_BLUE );

@@ -323,6 +323,7 @@ typedef struct {
 // RWA: one duel player's per-weapon stats from the "rwwstats" command
 typedef struct {
 	int				serial;					// RWA: cg.scoresSerial of the list it came with (0 = none)
+	int				time;					// RWA: cg.time it arrived (0 = never); the stats panel uses any
 	int				shots[ WP_NUM_WEAPONS ];	// RWA: shots fired (gauntlet and grapple are not counted)
 	int				hits[ WP_NUM_WEAPONS ];		// RWA: shots that hit an enemy
 	int				kills[ WP_NUM_WEAPONS ];	// RWA: enemy kills
@@ -339,6 +340,7 @@ typedef struct {
 	qboolean		infoValid;
 
 	char			name[MAX_NAME_LENGTH];
+	char			shortName[BG_SHORTNAME_SIZE];	// RWA: short name (TODO 30), "sn" in the player configstring
 	team_t			team;
 
 	int				botSkill;		// 0 = not bot, 1-5 = bot
@@ -526,6 +528,7 @@ typedef struct {
 
 	// prediction state
 	qboolean	hyperspace;				// true if prediction has hit a trigger_teleport
+	int			predictedTeleports;		// RWA: teleports predicted this run (cg_predictTeleport)
 	playerState_t	predictedPlayerState;
 	centity_t		predictedPlayerEntity;
 	qboolean	validPPS;				// clear until the first call to CG_PredictPlayerState
@@ -711,6 +714,19 @@ typedef struct {
 	qboolean		skipDFshaders;
 
 	int				lastweapon, currentweapon;
+
+	// RWA: stats panel (TODO 12): +wstats while held, and by itself at the end of the match
+	qboolean		wstatsHeld;			// RWA: +wstats is down
+	qboolean		wstatsShown;		// RWA: the panel is (sliding) in
+	int				wstatsSlideTime;	// RWA: cg.time the panel last started sliding
+	int				wstatsAutoTime;		// RWA: cg.time the end-of-match panel came up (0 = not yet this intermission)
+	qboolean		wstatsAutoDone;		// RWA: the end-of-match panel was dismissed (Tab or cg_wstatsTime)
+	qboolean		wstatsLastShowScores;	// RWA: cg.showScores last frame (Tab hides the end-of-match panel)
+	int				wstatsRequestTime;	// RWA: last "wstats" / "score" request for the panel
+
+	// RWA: end-of-match award counts of one player ("rwawards", TODO 20)
+	int				awardClient;		// RWA: whose counts these are (-1 = none)
+	int				awardCounts[RWA_AWARD_NUM];
 } cg_t;
 
 
@@ -889,6 +905,8 @@ typedef struct {
 	qhandle_t	medalDefend;
 	qhandle_t	medalAssist;
 	qhandle_t	medalCapture;
+	qhandle_t	eawardMedals[EAWARD_NUM_AWARDS];	// RWA: Ratmod medals
+	sfxHandle_t	eawardSounds[EAWARD_NUM_AWARDS];	// RWA: Ratmod award voices (treb)
 
 	// sounds
 	sfxHandle_t	quadSound;
@@ -935,6 +953,7 @@ typedef struct {
 	sfxHandle_t	gibBounce3Sound;
 	sfxHandle_t	teleInSound;
 	sfxHandle_t	teleOutSound;
+	sfxHandle_t	teleShotSound;	// RWA: a missile went through a teleporter (Ratmod)
 	sfxHandle_t	noAmmoSound;
 	sfxHandle_t	respawnSound;
 	sfxHandle_t talkSound;
@@ -949,12 +968,9 @@ typedef struct {
 	sfxHandle_t twoFragSound;
 	sfxHandle_t oneFragSound;
 
-	sfxHandle_t hitSound;
-	sfxHandle_t hitSounds[4];
-#ifdef MISSIONPACK
-	sfxHandle_t hitSoundHighArmor;
-	sfxHandle_t hitSoundLowArmor;
-#endif
+	sfxHandle_t hitBeepSingle;	// RWA: cg_hitBeep 1
+	sfxHandle_t hitBeep[4];		// RWA: cg_hitBeep 2, [0] = lowest damage (25 or less) .. [3] = more than 75
+	sfxHandle_t killBeep[4];	// RWA: cg_killBeep 1..4: ding, cha-ching, gong, rimshot
 	sfxHandle_t hitTeamSound;
 	sfxHandle_t impressiveSound;
 	sfxHandle_t excellentSound;
@@ -1053,6 +1069,8 @@ typedef struct {
 	sfxHandle_t	wstbimpdSound;
 	sfxHandle_t	wstbactvSound;
 
+	qhandle_t	propFontShader;		// RWA: menu font for HUD text (menu/art/font1_prop)
+	qhandle_t	healthIcon;			// RWA: 2D health icon on the flat status bar
 } cgMedia_t;
 
 
@@ -1133,6 +1151,12 @@ typedef struct {
 	int				teamChatPos;
 	int				teamLastChatPos;
 
+	// RWA: everyone's chat in the HUD (TODO 28), the same way as team chat
+	char			chatMsgs[TEAMCHAT_HEIGHT][TEAMCHAT_WIDTH*3+1];
+	int				chatMsgTimes[TEAMCHAT_HEIGHT];
+	int				chatPos;
+	int				chatLastPos;
+
 #ifdef MISSIONPACK
 	//int cursorX;
 	//int cursorY;
@@ -1167,6 +1191,8 @@ typedef struct {
 
 	qboolean		pmove_fixed;
 	int				pmove_msec;
+	qboolean		pmove_float;	// RWA: server pmove_float (systeminfo)
+	int				svFps;			// RWA: server sv_fps (serverinfo), for the projectile nudge
 
 	qboolean		synchronousClients;
 
@@ -1280,6 +1306,9 @@ enum {
 	DS_RIGHT  = 0x10	// alignment
 };
 void CG_DrawString( float x, float y, const char *s, const vec4_t color, float charWidth, float charHeight, int maxChars, int flags );
+float CG_PropStringWidth( const char *str, float height );	// RWA: menu font (TODO 25)
+void CG_DrawPropString( float x, float y, const char *str, const float *color, float height, int flags );	// RWA
+qboolean CG_WorldToScreen( const vec3_t point, float *x, float *y );	// RWA: team markers (TODO 23)
 #ifdef USE_NEW_FONT_RENDERER
 void CG_LoadFonts( void );
 void CG_SelectFont( int index );
@@ -1293,6 +1322,10 @@ extern	int	numSortedTeamPlayers;
 extern	int drawTeamOverlayModificationCount;
 
 void CG_AddLagometerFrameInfo( void );
+void CG_DrawStatsPanel( void );		// RWA: cg_scoreboard.c, stats panel (TODO 12)
+void CG_WStatsDown_f( void );		// RWA: +wstats
+void CG_WStatsUp_f( void );			// RWA: -wstats
+void CG_DrawChat( qboolean intermission );	// RWA: cg_draw.c, HUD chat (TODO 28)
 void CG_AddLagometerSnapshotInfo( snapshot_t *snap );
 void CG_CenterPrint( const char *str, int y, int charWidth );
 void CG_DrawHead( float x, float y, float w, float h, int clientNum, vec3_t headAngles );
@@ -1479,6 +1512,7 @@ void CG_PlayBufferedVoiceChats( void );
 void CG_Respawn( void );
 void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops );
 void CG_CheckChangedPredictableEvents( playerState_t *ps );
+void CG_PushReward( sfxHandle_t sfx, qhandle_t shader, int rewardCount );	// RWA: queue a medal (Ratmod awards)
 
 
 //===============================================

@@ -69,6 +69,8 @@ void TeleportPlayer( gentity_t *player, vec3_t origin, vec3_t angles ) {
 		tent->s.clientNum = player->s.clientNum;
 	}
 
+	player->client->awardLife.lastTeleportTime = level.time;	// RWA: Ratmod Ambush / Aimbot awards
+
 	// unlink to make sure it can't possibly interfere with G_KillBox
 	trap_UnlinkEntity( player );
 

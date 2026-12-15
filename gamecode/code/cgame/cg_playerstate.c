@@ -257,6 +257,17 @@ static void pushReward( sfxHandle_t sfx, qhandle_t shader, int rewardCount ) {
 	}
 }
 
+/*
+==================
+CG_PushReward
+
+RWA: queue a medal from outside this file (Ratmod "award" server command)
+==================
+*/
+void CG_PushReward( sfxHandle_t sfx, qhandle_t shader, int rewardCount ) {
+	pushReward( sfx, shader, rewardCount );
+}
+
 
 /*
 ==================
@@ -264,9 +275,6 @@ CG_CheckLocalSounds
 ==================
 */
 void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
-#ifdef MISSIONPACK
-	int health, armor;
-#endif
 	int	highScore, reward;
 	sfxHandle_t sfx;
 
@@ -277,40 +285,21 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 
 	// hit changes
 	if ( ps->persistant[PERS_HITS] > ops->persistant[PERS_HITS] ) {
-#ifdef MISSIONPACK
-		armor  = ps->persistant[PERS_ATTACKEE_ARMOR] & 0xff;
-		health = ps->persistant[PERS_ATTACKEE_ARMOR] >> 8;
-		if (armor > 50 ) {
-			trap_S_StartLocalSound( cgs.media.hitSoundHighArmor, CHAN_LOCAL_SOUND );
-		} else if (armor || health > 100) {
-			trap_S_StartLocalSound( cgs.media.hitSoundLowArmor, CHAN_LOCAL_SOUND );
-		} else {
-			trap_S_StartLocalSound( cgs.media.hitSound, CHAN_LOCAL_SOUND );
+		// RWA: cg_hitBeep (TODO 32): 1 = one tone, 2 = by damage. The server
+		// sends the damage dealt this server frame, scaled to 100 max health,
+		// in PERS_ATTACKEE_ARMOR (g_active.c). Tiers: 25 or less, more than
+		// 25, more than 50, more than 75.
+		if ( cg_hitBeep.integer == 1 ) {	// RWA
+			trap_S_StartLocalSound( cgs.media.hitBeepSingle, CHAN_LOCAL_SOUND );	// RWA
+		} else if ( cg_hitBeep.integer >= 2 ) {	// RWA
+			int damage, index;	// RWA
+			damage = ps->persistant[PERS_ATTACKEE_ARMOR] & 0xFF;	// RWA
+			if ( damage > 75 ) index = 3;	// RWA
+			else if ( damage > 50 ) index = 2;	// RWA
+			else if ( damage > 25 ) index = 1;	// RWA
+			else index = 0;	// RWA
+			trap_S_StartLocalSound( cgs.media.hitBeep[ index ], CHAN_LOCAL_SOUND );	// RWA
 		}
-#else
-		if ( cg_hitSounds.integer > 0 && (ps->persistant[PERS_ATTACKEE_ARMOR] & 0xFF00) == 0 )
-		{
-			// high byte of PERS_ATTACKEE_ARMOR is target->health in vq3/ta i.e. it is always non-zero
-			// so we will use this value to filter legacy data from our new hitsounds where it is always 0
-			int damage, index;
-			damage = ps->persistant[PERS_ATTACKEE_ARMOR] & 0xFF;
-
-			// damage value is already scaled by STAT_MAX_HEALTH on server side
-			if ( damage > 75 ) index = 3;
-			else if ( damage > 50 ) index = 2;
-			else if ( damage > 25 ) index = 1;
-			else index = 0;
-
-			if ( cg_hitSounds.integer > 1 ) // reversed: higher damage - higher tone
-				index = 3 - index;
-
-			trap_S_StartLocalSound( cgs.media.hitSounds[ index ], CHAN_LOCAL_SOUND );
-		} 
-		else
-		{
-			trap_S_StartLocalSound( cgs.media.hitSound, CHAN_LOCAL_SOUND );
-		}
-#endif
 	} else if ( ps->persistant[PERS_HITS] < ops->persistant[PERS_HITS] ) {
 		trap_S_StartLocalSound( cgs.media.hitTeamSound, CHAN_LOCAL_SOUND );
 	}
@@ -439,7 +428,9 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 		msec = cg.time - cgs.levelStartTime;
 		if ( !( cg.timelimitWarnings & 4 ) && msec > ( cgs.timelimit * 60 + 2 ) * 1000 ) {
 			cg.timelimitWarnings |= 1 | 2 | 4;
-			trap_S_StartLocalSound( cgs.media.suddenDeathSound, CHAN_ANNOUNCER );
+			if ( !cgs.modeRules || cgs.modeRules->overtime <= 0 ) {	// RWA: overtime modes have no sudden death
+				trap_S_StartLocalSound( cgs.media.suddenDeathSound, CHAN_ANNOUNCER );
+			}
 		}
 		else if ( !( cg.timelimitWarnings & 2 ) && msec > (cgs.timelimit - 1) * 60 * 1000 ) {
 			cg.timelimitWarnings |= 1 | 2;

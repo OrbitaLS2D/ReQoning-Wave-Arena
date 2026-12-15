@@ -1,0 +1,7 @@
+# 2v2 example map pool: 2v2 Duel (CPMA 2v2 rules)
+# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
+# baseq3 1.32 maps only; lines that do not fit are skipped at load.
+q3dm6|2v2
+q3tourney4|2v2
+q3dm13|2v2
+q3dm17|2v2

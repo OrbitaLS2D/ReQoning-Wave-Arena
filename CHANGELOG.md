@@ -1,5 +1,63 @@
 # Changelog
 
+## 1.01 — 2026-12-15
+
+Engine and gamecode both report **RWA 1.01**. Network protocol is still 75. This section lists everything since 1.0.1 beta.
+
+### Modes
+- New playable modes: **2v2 Duel** (`2v2`, CPMA 2v2 rules: 2 players per team, 100 health / no armor, gauntlet + machinegun with 50 bullets, 15 minutes, weapons respawn in 10 seconds, dead players drop nothing) and **Instagib TDM** (`itdm`: TDM teams, railgun + gauntlet, one hit kills, rail jump, no items, no fall or self damage, 15 minutes / 150 frags). Both are in the default `server_availableModes` ("1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf") and have example pools in `docs/mappools/`.
+- 2v2 overtime: a score tied at the timelimit adds a 5 minute period ("Overtime: 5:00 added."); the match ends at the end of the first period that is not tied.
+- Mode table: new fields teamSize, weaponRespawn, overtime and noDrops. The `ra3` row is gone (`rwa` is the RA3-style mode) and `fa` became `rft` (ReQoning Freeze); new rows `mt` (shown as ReQ1v1), `ta` (Tourney Arena) and `rfa` (Freeze Arena). These and `ca`, `rwa`, `xpctf`, `ft`, `ift` are still not available. The arena rows spawn holding the rocket launcher.
+- Team damage is gone from every mode: teammates never hurt each other. `g_friendlyFire` was removed (an old config that sets it gets the "is ignored" note).
+
+### Team lock
+- New `/lock` and `/unlock` commands (team modes): a player on red or blue locks or unlocks their own team. A locked team takes no new players and no bots; an empty team unlocks itself; locks clear on map load and restart.
+
+### Awards and announcer
+- The Ratmod extra awards are in: Frags, Accuracy, Full SG, Immortality, Telefrag, Interdimensional, Dead Hand, Rocket Sniper, Air Rocket, Air Grenade, Rail Master, Rocket-Rail and LG-Rail combos, Aimbot, Show Stopper, Ambush, Kamikaze, Strongman, Hero (CTF), Butcher, Berserker, Revenge, Rat, Vaporized, and the killing sprees (5, 10, 15, 20, 25, then Grim Reaper every 5). The server tells the player and anyone following them, and logs an "Award:" line. Immortality is off in round modes.
+- Medals are drawn one at a time near the top middle of the screen with the count under them (`cg_drawRewards` 1/0). Ratmod medal icons replace the old ones, except medal_victory.
+- The announcer uses Ratmod's voices by treb, and every award has its own voice.
+
+### Kill feedback and view
+- `cg_hitBeep` (default 2) replaces `cg_hitSounds`: 0 off, 1 one tone, 2 tone by damage (four tiers). New `cg_killBeep` (default 0): 1 ding, 2 cha-ching, 3 gong, 4 rimshot. The missionpackplus hit sounds were removed.
+- `cg_kickScale` (default 0.25) now scales how far a damage kick moves the view; 0 = no kick.
+- New `cg_bob` (default 0.25) scales the view bob; 0 = off.
+- New `cg_screenDamageAlpha` and `cg_screenDamageAlphaTeam` (0-255, default 200, 0 = off) for the red damage flash.
+- Rocket smoke is thinner (radius 32) and grenade smoke wider (64).
+
+### Movement and physics
+- Holding jump keeps hopping on every landing.
+- New `pmove_float` (default 1, systeminfo): velocity keeps its fractions, so movement is the same at every frame rate.
+
+### Sound
+- New client cvar `s_ambient` (default 1): 0 mutes map speakers (ambient loops and triggered speaker sounds).
+
+### Unlagged and teleporters
+- Gauntlet hits are lag compensated like the hitscan weapons.
+- `cg_projectileNudge` now works: missiles are drawn one server frame ahead, plus the cvar's ms for other players' missiles (not grenades, not while following). `sv_fps` is now in serverinfo so the client knows the frame length.
+- New `cg_predictTeleport` (default 1): the client predicts going through a teleporter that has one destination.
+- New `server_teleportMissiles` (default 1): missiles go through teleporters, keeping their speed, at most 3 times; a teleport sound plays at both ends. A kill with such a missile is Interdimensional.
+
+### HUD
+- Flat 2D status bar: no 3D models or head; numbers in the menu font with a drop shadow (white, yellow when low, red when critical); icons tinted by team; a carried flag shows as a 2D icon. Score boxes and powerup timers use the menu font; your score box gets a thin frame.
+- `cg_drawAttacker` and `cg_drawFriend` were removed.
+- New team overlay (`cg_drawTeamOverlay`, now default 1): 0 off, 1 top right, 2 bottom right. Teammates only, up to 9 rows: status icon, short name, health/armor (hidden in instagib), weapon icon, location; flag carrier highlighted, dead dimmed. Spectators following a player now get that team's overlay data.
+- Team markers (QL style): a triangle colored by health with the short name above each living teammate in view, through walls.
+- Weapon bar (`cg_drawWeaponSelect` 2, 3): the ammo count is drawn small over the top right of each icon. `cg_drawSpeed`: 1 under the crosshair, 2 bottom left. Both are in Setup > Game Options.
+- Chat in the HUD: everyone's chat gets its own box (`cg_chatHeight` 8, `cg_chatTime` 3000, `cg_chatPosition` 0 bottom left / 1 top left); the team chat box is on by default (`cg_teamChatHeight` 8). Chat shown in a box stays off the engine notify lines; kill and server messages stay there.
+- Stats panel (CPMA style): `+wstats` shows live stats at the bottom left; at the end of the match it slides in by itself and goes away on the scoreboard key or after `cg_wstatsTime` seconds (15). In duel both players are shown side by side.
+- End-of-match scoreboard shows your award counts (or the followed player's) as a medal row. New `cg_drawRewardsRowSize` (1-9, default 1) shows that many queued medals side by side. The medal is drawn lower while following so it no longer covers the "following" label.
+
+### Short names
+- New `shortName` userinfo cvar (`/shortname`): at most 5 letters/digits, color codes allowed; empty = the first 5 letters/digits of the name. Bots get theirs automatically. Used by the team overlay and team markers.
+
+### Queue
+- Every gametype has a line to play: a player who cannot join because the game or team is full (or locked) is put in line and joins by himself when there is room; humans go before bots, then by time waited. In Duel the winner stays and the loser goes to the back of the line.
+- The scoreboard's spectator strip (every gametype) tags each spectator: `[n]` place in line, `[S]` only watching. A spectator in line sees "in line to play: n".
+
+### Docs
+- Cvar, command, install and credit docs updated for the changes above.
+
 ## 1.0.1 beta — 2026-12-06
 
 Engine and gamecode both report **RWA 1.0.1 beta**. Network protocol is still 75, so 1.0.1 beta connects to 1.0.0 beta, 0.3.4a, 0.3.4, and 0.3.3b. This section lists everything since 1.0.0 beta.

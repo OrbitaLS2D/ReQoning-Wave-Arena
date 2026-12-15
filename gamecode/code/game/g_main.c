@@ -350,6 +350,23 @@ const bg_mode_t *G_Mode( void ) {
 
 /*
 =================
+G_MaxTeamPlayers
+
+RWA: most players a team may have: the smaller of g_maxTeamPlayers and the
+running mode's teamSize rule (2v2: 2, rwa: 3). 0 = no limit.
+=================
+*/
+int G_MaxTeamPlayers( void ) {	// RWA
+	int cap = g_maxTeamPlayers.integer > 0 ? g_maxTeamPlayers.integer : 0;	// RWA
+
+	if ( G_Mode()->teamSize > 0 && ( cap <= 0 || G_Mode()->teamSize < cap ) ) {	// RWA: mode rule
+		cap = G_Mode()->teamSize;	// RWA
+	}
+	return cap;	// RWA
+}
+
+/*
+=================
 G_ModeList
 
 RWA: space separated mode names. votableOnly = available and in
@@ -434,8 +451,6 @@ void G_InitMode( void ) {
 
 	Q_strncpyz( g_modeCurrent, m ? m->name : "", sizeof( g_modeCurrent ) );
 	trap_Cvar_Set( "g_mode", g_modeCurrent );
-	// RWA: g_friendlyFire is read-only, it just reports the mode's team damage rule
-	trap_Cvar_Set( "g_friendlyFire", G_Mode()->teamDamage ? "1" : "0" );
 	G_Printf( "mode: %s\n", m ? m->title : "none" );
 }
 
@@ -511,6 +526,7 @@ void G_RegisterCvars( void ) {
 	{
 		static const char *retired[] = {
 			"g_fallingDamage", "g_selfDamage", "g_teamDamage", "g_fixedFov", "g_footsteps",
+			"g_friendlyFire",	// RWA: no team damage in any mode (TODO 41)
 			"g_startWeapons", "g_noPickups", "g_startHealth", "g_startArmor", "g_instagib",
 			"g_startAmmoMG", "g_startAmmoSG", "g_startAmmoGL", "g_startAmmoRL",
 			"g_startAmmoLG", "g_startAmmoRG", "g_startAmmoPG", "g_startAmmoBFG",
@@ -957,6 +973,7 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
+	G_SetupTeleporterPrediction();	// RWA: teleporter destinations for cg_predictTeleport
 
 	// general initialization
 	G_FindTeams();
@@ -1078,6 +1095,192 @@ PLAYER COUNTING / SCORE SORTING
 
 /*
 =============
+G_QueueEligible
+
+RWA: queue for every gametype (TODO 37, behaviour after BarelyMiSSeD's
+minqlx specqueue plugin; no code from it). A spectator who asked to play
+while the game was full is in line ([n] on the scoreboard); one who chose
+to spectate is watching ([S]). The dedicated follow and scoreboard
+clients are never in line.
+=============
+*/
+qboolean G_QueueEligible( const gclient_t *client ) {
+	if ( client->pers.connected != CON_CONNECTED || client->sess.sessionTeam != TEAM_SPECTATOR ) {
+		return qfalse;
+	}
+	if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD || client->sess.spectatorClient < 0 ) {
+		return qfalse;
+	}
+	return client->sess.queued;
+}
+
+
+/*
+=============
+G_QueueCompare
+
+RWA: below zero when a is ahead of b in line. A waiting human goes ahead
+of a waiting bot (bots never take a slot from a human), then the longest
+wait first (spectatorTime counts up and restarts at 0 on joining the line).
+=============
+*/
+int G_QueueCompare( const gclient_t *a, const gclient_t *b ) {
+	qboolean botA = ( g_entities[ a - level.clients ].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
+	qboolean botB = ( g_entities[ b - level.clients ].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
+
+	if ( botA != botB ) {
+		return botA ? 1 : -1;
+	}
+	if ( a->sess.spectatorTime != b->sess.spectatorTime ) {
+		return a->sess.spectatorTime > b->sess.spectatorTime ? -1 : 1;
+	}
+	return (int)( a - b );
+}
+
+
+/*
+=============
+G_QueuePosition
+
+RWA: place in line from 1; 0 when not in line.
+=============
+*/
+int G_QueuePosition( const gclient_t *client ) {
+	int i, pos;
+
+	if ( !G_QueueEligible( client ) ) {
+		return 0;
+	}
+	pos = 1;
+	for ( i = 0; i < level.maxclients; i++ ) {
+		const gclient_t *other = &level.clients[ i ];
+
+		if ( other != client && G_QueueEligible( other ) && G_QueueCompare( other, client ) < 0 ) {
+			pos++;
+		}
+	}
+	return pos;
+}
+
+
+/*
+=============
+G_NextInLine
+
+RWA: the first in line, or NULL.
+=============
+*/
+gclient_t *G_NextInLine( void ) {
+	gclient_t	*next;
+	int			i;
+
+	next = NULL;
+	for ( i = 0; i < level.maxclients; i++ ) {
+		gclient_t *client = &level.clients[ i ];
+
+		if ( G_QueueEligible( client ) && ( !next || G_QueueCompare( client, next ) < 0 ) ) {
+			next = client;
+		}
+	}
+	return next;
+}
+
+
+/*
+=============
+G_TeamHasRoom
+
+RWA: the team (TEAM_FREE: the FFA game) can take one more player. A human
+also fits where a bot can be removed to make room (RWA_MakeRoomForHuman).
+=============
+*/
+qboolean G_TeamHasRoom( team_t team, qboolean human ) {
+	if ( g_maxGameClients.integer > 0 && level.numNonSpectatorClients >= g_maxGameClients.integer ) {
+		return qfalse;
+	}
+	if ( team == TEAM_FREE ) {
+		if ( g_gametype.integer == GT_TOURNAMENT ) {
+			return level.numNonSpectatorClients < 2 ? qtrue : qfalse;
+		}
+		if ( g_gametype.integer == GT_FFA && g_maxPlayers.integer > 0
+			&& TeamCount( -1, TEAM_FREE ) >= g_maxPlayers.integer ) {
+			return ( human && RWA_TeamHasBot( TEAM_FREE ) ) ? qtrue : qfalse;
+		}
+		return qtrue;
+	}
+	if ( G_TeamLocked( team ) ) {
+		return qfalse;
+	}
+	if ( G_MaxTeamPlayers() > 0 && TeamCount( -1, team ) >= G_MaxTeamPlayers() ) {
+		return ( human && RWA_TeamHasBot( team ) ) ? qtrue : qfalse;
+	}
+	return qtrue;
+}
+
+
+/*
+=============
+G_CheckQueue
+
+RWA: once a second, put the first in line in the game when a slot is free
+(FFA and team gametypes; duel uses AddTournamentPlayer, which picks from
+the same line). Hook for the round modes still to come (rwa, Tourney
+Arena: winner stays, the loser goes to the back of the line and the next
+in line comes in): they take players from G_NextInLine the same way.
+=============
+*/
+void G_CheckQueue( void ) {
+	gclient_t	*next;
+	gentity_t	*ent;
+	qboolean	human, red, blue;
+
+	if ( level.intermissiontime || level.intermissionQueued ) {
+		return;
+	}
+	if ( g_gametype.integer == GT_TOURNAMENT || g_gametype.integer == GT_SINGLE_PLAYER ) {
+		return;
+	}
+	if ( level.time < level.queueCheckTime ) {
+		return;
+	}
+	level.queueCheckTime = level.time + 1000;
+
+	next = G_NextInLine();
+	if ( !next ) {
+		return;
+	}
+	ent = &g_entities[ next - level.clients ];
+	human = ( ent->r.svFlags & SVF_BOT ) ? qfalse : qtrue;
+
+	if ( g_gametype.integer >= GT_TEAM ) {
+		red = G_TeamHasRoom( TEAM_RED, human );
+		blue = G_TeamHasRoom( TEAM_BLUE, human );
+		// RWA: never a join that the team balance would refuse every second
+		if ( g_teamForceBalance.integer ) {
+			int countRed = TeamCount( -1, TEAM_RED ), countBlue = TeamCount( -1, TEAM_BLUE );
+
+			if ( countRed - countBlue > 1 ) {
+				red = qfalse;
+			}
+			if ( countBlue - countRed > 1 ) {
+				blue = qfalse;
+			}
+		}
+		if ( red && blue ) {
+			SetTeam( ent, "auto" );		// RWA: the smaller team (RWA_PickTeam)
+		} else if ( red ) {
+			SetTeam( ent, "red" );
+		} else if ( blue ) {
+			SetTeam( ent, "blue" );
+		}
+	} else if ( G_TeamHasRoom( TEAM_FREE, human ) ) {
+		SetTeam( ent, "free" );
+	}
+}
+
+
+/*
+=============
 AddTournamentPlayer
 
 If there are less than two tournament players, put a
@@ -1085,8 +1288,6 @@ spectator in the game and restart
 =============
 */
 void AddTournamentPlayer( void ) {
-	int			i;
-	gclient_t	*client;
 	gclient_t	*nextInLine;
 
 	if ( level.numPlayingClients >= 2 ) {
@@ -1098,39 +1299,8 @@ void AddTournamentPlayer( void ) {
 		return;
 	}
 
-	nextInLine = NULL;
-
-	for ( i = 0 ; i < level.maxclients ; i++ ) {
-		client = &level.clients[i];
-		if ( client->pers.connected != CON_CONNECTED ) {
-			continue;
-		}
-		if ( client->sess.sessionTeam != TEAM_SPECTATOR ) {
-			continue;
-		}
-		// never select the dedicated follow or scoreboard clients
-		if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD || 
-			client->sess.spectatorClient < 0  ) {
-			continue;
-		}
-
-		// RWA: a waiting human goes ahead of a waiting bot (bots never take a duel slot from a human)
-		if ( nextInLine ) {
-			qboolean candBot = ( g_entities[ client - level.clients ].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
-			qboolean nextBot = ( g_entities[ nextInLine - level.clients ].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
-
-			if ( candBot != nextBot ) {
-				if ( nextBot ) {
-					nextInLine = client;
-				}
-				continue;
-			}
-		}
-
-		if ( !nextInLine || client->sess.spectatorTime > nextInLine->sess.spectatorTime ) {
-			nextInLine = client;
-		}
-	}
+	// RWA: the first in line (TODO 37); spectators who chose to watch are skipped
+	nextInLine = G_NextInLine();
 
 	if ( !nextInLine ) {
 		return;
@@ -1165,6 +1335,10 @@ void RemoveTournamentLoser( void ) {
 
 	// make them a spectator
 	SetTeam( &g_entities[ clientNum ], "s" );
+	// RWA: winner stays; the loser goes to the back of the line (TODO 37)
+	level.clients[ clientNum ].sess.queued = qtrue;
+	level.clients[ clientNum ].sess.spectatorTime = 0;
+	G_WriteClientSessionData( &level.clients[ clientNum ] );
 }
 
 
@@ -1188,6 +1362,10 @@ void RemoveTournamentWinner( void ) {
 
 	// make them a spectator
 	SetTeam( &g_entities[ clientNum ], "s" );
+	// RWA: back of the line (TODO 37)
+	level.clients[ clientNum ].sess.queued = qtrue;
+	level.clients[ clientNum ].sess.spectatorTime = 0;
+	G_WriteClientSessionData( &level.clients[ clientNum ] );
 }
 
 
@@ -1243,6 +1421,15 @@ static int QDECL SortRanks( const void *a, const void *b ) {
 
 	// then spectators
 	if ( ca->sess.sessionTeam == TEAM_SPECTATOR && cb->sess.sessionTeam == TEAM_SPECTATOR ) {
+		// RWA: those in line first, in line order (TODO 37), then the watchers
+		qboolean qa = G_QueueEligible( ca ), qb = G_QueueEligible( cb );
+
+		if ( qa && qb ) {
+			return G_QueueCompare( ca, cb );
+		}
+		if ( qa != qb ) {
+			return qa ? -1 : 1;
+		}
 		if ( ca->sess.spectatorTime > cb->sess.spectatorTime ) {
 			return -1;
 		}
@@ -1863,13 +2050,33 @@ static void CheckExitRules( void ) {
 		return;
 	}
 
+	// RWA: overtime mode rule (2v2, CPMA): a tied score when the time runs
+	// out adds an overtime period; the match ends at the end of the first
+	// period that is not tied. Modes with overtime 0 keep sudden death.
+	if ( G_Mode()->overtime > 0 && g_timelimit.integer && !level.warmupTime ) {	// RWA
+		int limit = g_timelimit.integer * 60000 + level.overtimePeriods * G_Mode()->overtime * 1000;	// RWA
+
+		if ( level.time - level.startTime >= limit ) {	// RWA
+			if ( ScoreIsTied() ) {	// RWA
+				level.overtimePeriods++;	// RWA
+				G_BroadcastServerCommand( -1, va( "print \"Overtime: %i:%02i added.\n\"",	// RWA
+					G_Mode()->overtime / 60, G_Mode()->overtime % 60 ) );
+				G_BroadcastServerCommand( -1, va( "cp \"Overtime %i\n\"", level.overtimePeriods ) );	// RWA
+				return;	// RWA
+			}
+			G_BroadcastServerCommand( -1, "print \"Timelimit hit.\n\"" );	// RWA
+			LogExit( "Timelimit hit." );	// RWA
+			return;	// RWA
+		}
+	}
+
 	// check for sudden death
 	if ( ScoreIsTied() ) {
 		// always wait for sudden death
 		return;
 	}
 
-	if ( g_timelimit.integer && !level.warmupTime ) {
+	if ( g_timelimit.integer && !level.warmupTime && G_Mode()->overtime <= 0 ) {	// RWA: overtime modes are handled above
 		if ( level.time - level.startTime >= g_timelimit.integer*60000 ) {
 			G_BroadcastServerCommand( -1, "print \"Timelimit hit.\n\"");
 			LogExit( "Timelimit hit." );
@@ -1987,6 +2194,7 @@ static void G_WarmupEnd( void )
 		client->ps.persistant[PERS_KILLED] = 0;
 		client->accuracy_shots = client->accuracy_hits = 0;
 		memset( &client->rwaStats, 0, sizeof( client->rwaStats ) );
+		G_AwardsReset( client );	// RWA: the award state starts over with the match
 
 		client->ps.persistant[PERS_ATTACKER] = ENTITYNUM_NONE;
 		client->ps.persistant[PERS_ATTACKEE_ARMOR] = 0;
@@ -2720,6 +2928,9 @@ static void G_RunFrame( int levelTime ) {
 
 	// see if it is time to do a tournement restart
 	CheckTournament();
+
+	// RWA: queue (TODO 37): the first in line takes a free slot
+	G_CheckQueue();
 
 	// see if it is time to end the level
 	CheckExitRules();

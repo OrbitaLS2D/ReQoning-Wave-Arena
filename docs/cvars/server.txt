@@ -36,10 +36,14 @@ g_gametype <number>
 Unlagged (no cvar)
 
     lag(-ping) compensation for hitscan weapons (Machinegun, Shotgun,
-    Railgun, ...) is always on. The g_unlagged cvar was removed; an old
-    config that still sets it gets a "g_unlagged is ignored" note on map
-    load. The client cvar cg_delag is read-only 1 (it predicts every
-    hitscan weapon), so a player cannot turn it off either.
+    Railgun, ...) and the gauntlet is always on. The g_unlagged cvar was
+    removed; an old config that still sets it gets a "g_unlagged is
+    ignored" note on map load. The client cvar cg_delag is read-only 1 (it
+    predicts every hitscan weapon), so a player cannot turn it off either.
+    Missiles are not lag compensated: the server runs them against where
+    the players were one server frame earlier, and the client draws them
+    one server frame ahead to match (see cg_projectileNudge in
+    docs/cvars/client.txt).
 
 
 ========================
@@ -363,14 +367,15 @@ Quake Live has.
 
 Rows with status "no" are in the table but cannot be picked, voted or
 rotated to: the mode command answers "not available yet". Their gametype is a
-placeholder (3 = team) because the code has no round, freeze or small-team
-system; their values are only stored in the table.
+placeholder because the code has no round, freeze or multi-duel system yet;
+their values are only stored in the table.
 
   name   title                 gametype   time frag cap  status
   1v1    Duel                  1 tourney   10    0   8   yes
-  2v2    2v2                   3 team      10    0   8   no
+  2v2    2v2 Duel              3 team      15    0   8   yes (CPMA 2v2)
+  mt     ReQ1v1                1 tourney   10    0   8   no
+  ta     Tourney Arena         1 tourney    0    0   8   no
   ca     Clan Arena            3 team       0    0   8   no
-  ra3    Rocket Arena 3        3 team       0    0   8   no
   rwa    ReQoning Arena        3 team       0    0   8   no
   ctf    Capture the Flag      4 ctf       15    0   8   yes
   1fctf  One Flag CTF          5 1fctf     15    0   8   yes
@@ -379,63 +384,74 @@ system; their values are only stored in the table.
   ffa    Free For All          0 ffa       15   50   8   yes
   iffa   Instagib FFA          0 ffa       15   50   8   yes
   tdm    Team Deathmatch       3 team      15  150   8   yes (QL stock tdm)
+  itdm   Instagib TDM          3 team      15  150   8   yes
   ft     Freeze Tag            3 team      15    0   8   no
-  fa     Freeze Arena          3 team       0    0   8   no
   ift    Instagib Freeze Tag   3 team      15    0   8   no
+  rft    ReQoning Freeze       3 team      15    0   8   no
+  rfa    Freeze Arena          3 team       0    0   8   no
 
 Fixed rules per mode:
 
-  name   fall self team  hp/armor  weapons  ammo   pickups instagib held
-  1v1     1    3    0    stock      3       QL      yes     0       high
-  2v2     1    3    3    stock      3       MG50    yes     0       high
-  ca      0    0    0    200/100  4351      CA      no      0       SG
-  ra3     1    2    0    100/100   255      RA3     no      0       high
-  rwa     0    0    0    200/200  4351      CA      no      0       SG
-  ctf     1    3    0    stock      3       QL      yes     0       high
-  1fctf   1    3    0    stock      3       QL      yes     0       high
-  ictf    0    0    0    stock     65       QL      no      1       high
-  xpctf   1    3    0    stock      3       QL      yes     0       high
-  ffa     1    3    0    stock      3       QL      yes     0       high
-  iffa    0    0    0    stock     65       QL      no      1       high
-  tdm     1    3    0    stock      3       QL      yes     0       high
-  ft      1    3    0    stock      3       QL      yes     0       high
-  fa      0    0    0    200/200  4351      CA      no      0       SG
-  ift     0    0    0    stock     65       QL      no      1       high
+  name   fall self  hp/armor  weapons  ammo   pickups instagib held
+  1v1     1    3    stock      3       QL      yes     0       high
+  2v2     1    3    100/0      3       MG50    yes     0       high
+  mt      1    3    stock      3       QL      yes     0       high
+  ta      0    0    200/100  4351      CA      no      0       RL
+  ca      0    0    200/100  4351      CA      no      0       RL
+  rwa     0    0    200/200  4351      CA      no      0       RL
+  ctf     1    3    stock      3       QL      yes     0       high
+  1fctf   1    3    stock      3       QL      yes     0       high
+  ictf    0    0    stock     65       QL      no      1       high
+  xpctf   1    3    stock      3       QL      yes     0       high
+  ffa     1    3    stock      3       QL      yes     0       high
+  iffa    0    0    stock     65       QL      no      1       high
+  tdm     1    3    stock      3       QL      yes     0       high
+  itdm    0    0    stock     65       QL      no      1       high
+  ft      1    3    stock      3       QL      yes     0       high
+  ift     0    0    stock     65       QL      no      1       high
+  rft     0    0    stock     65       QL      no      1       high
+  rfa     0    0    200/200  4351      CA      no      0       RL
 
-  Two more rule fields (were cvars): railJump (a rail hit does radius
-  damage so the shooter can rail-jump) is on in iffa, ictf and ift. grapple
-  (off-hand hook) is off in every mode.
+  More rule fields:
+  railJump (a rail hit does radius damage so the shooter can rail-jump):
+         on in iffa, itdm, ictf, ift and rft.
+  grapple (off-hand hook): on in rft only (not available yet).
+  teamSize (most players per team; g_maxTeamPlayers can only lower it):
+         2 in 2v2, 3 in rwa, no mode cap in the others.
+  weaponRespawn: 10 s in 2v2; the others use the normal 5 s.
+  overtime: 2v2 only. A score tied at the timelimit adds a 300 s period
+         ("Overtime: 5:00 added."); the match ends at the end of the first
+         period that is not tied. The other modes keep stock sudden death.
+  noDrops: in 2v2 a dead player drops no weapon.
 
   fall   falling damage (1 on, 0 off).
   self   damage you do to yourself: 0 none (rocket jumps still push you),
          1 health only (armor untouched), 2 armor only (health untouched),
          3 health and armor (stock Q3; self hits still do half damage).
-  team   same values, for hits on teammates. Only the 2v2 row (not
-         available) lets teammates hurt each other.
+         Teammates never hurt each other in any mode.
   hp/armor  spawn health / armor. "stock" = the normal 125 health that
          counts down to 100, no armor.
   weapons   spawn weapons, Quake Live g_startingWeapons bits: 1 gauntlet,
          2 machinegun, 4 shotgun, 8 grenade launcher, 16 rocket launcher,
          32 lightning gun, 64 railgun, 128 plasmagun, 256 BFG, 4096
-         chaingun. 3 = gauntlet + MG, 65 = gauntlet + railgun, 255 =
-         gauntlet..plasmagun (no BFG), 4351 = gauntlet..plasmagun +
-         chaingun.
+         chaingun. 3 = gauntlet + MG, 65 = gauntlet + railgun, 4351 =
+         gauntlet..plasmagun + chaingun.
          The gauntlet is ALWAYS given in every mode, whatever the table says.
   held   weapon in hand at spawn. "high" = the highest weapon number the
-         player holds (stock Q3 / QL). "SG" = shotgun, used by ca, rwa and
-         fa. If that weapon is missing, it falls back to highest held.
+         player holds (stock Q3 / QL). "RL" = rocket launcher, used by the
+         arena modes (ta, ca, rwa, rfa). If that weapon is missing, it falls
+         back to highest held.
   ammo   spawn ammo (mg,sg,gl,rl,lg,rg,pg,bfg,ng,pl,cg):
     QL   = 100,10,10,5,100,5,50,10,20,10,100  (QL g_startingAmmo_*, MG 100)
     MG50 = QL with MG 50
     CA   = 100,50,25,50,150,25,100,15,20,10,150  (QL stock ca)
-    RA3  = 200,100,20,50,150,50,100,0,20,10,100
   pickups  yes = items and weapons spawn. no = none spawn and dead players
          drop no weapons; CTF flags still spawn and drop.
   instagib  1 = railgun (999 ammo) + gauntlet; a rail or gauntlet hit on
          another player kills; only team items (flags) spawn; no weapon drops.
   footsteps are on in every mode right now; the column exists in the table
   so a mode can change them (cgame reads them from g_mode in serverinfo).
-  fall/self/team "0 0 0" is QL's dmflags 28 plus no team damage.
+  fall/self "0 0" is QL's dmflags 28.
 
 ========================
 mode [name]
@@ -533,7 +549,7 @@ g_modePending <name>
 ========================
 server_availableModes <list>
 
-    default: "1v1 ffa iffa tdm ctf 1fctf ictf"
+    default: "1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf"
     values:  mode names separated by spaces (or commas); "*" = every
              available mode
     flags:   none (not serverinfo)
@@ -737,9 +753,10 @@ server_availableVotes <list>
 sv_fps
 
     default: 40 (RWA; stock Quake III was 30)
-    flags:   archived
+    flags:   archived, serverinfo
 
-    server frame rate.
+    server frame rate. It is in serverinfo so the client knows the length
+    of a server frame (cg_projectileNudge draws missiles one frame ahead).
 
 
 ========================
@@ -750,6 +767,20 @@ pmove_msec <milliseconds>
     flags:   systeminfo
 
     fixed physics timestep. Unlagged is always on (see "Unlagged" above).
+
+
+========================
+pmove_float <0|1>
+
+    default: 1
+    flags:   systeminfo
+
+    1 = player velocity keeps its fractions between frames, so jumps and
+    movement come out the same at every frame rate (port of the
+    Ratmod / OpenArena pmove_float). 0 = stock Quake III: velocity is
+    rounded to whole units every frame, so physics depend on com_maxfps.
+    On slick surfaces the velocity is rounded either way. The client reads
+    it from systeminfo, so prediction matches the server.
 
 
 ========================
@@ -764,6 +795,22 @@ g_smoothClients <0|1>
     and sets the client's cg_smoothClients.
 
 
+========================
+server_teleportMissiles <0|1>
+
+    default: 1
+    flags:   archived
+
+    1 = rockets, grenades, plasma, BFG and the other missiles go through
+    teleporters (port of Ratmod's g_teleMissiles): a missile keeps its
+    speed, comes out of the destination turned the same way a player
+    would be, and can go through at most 3 teleporters. Both ends play
+    sound/world/teleshot.wav. The grappling hook and spectator-only
+    teleporters are never used. 0 = missiles hit the teleporter's wall as
+    in stock Quake III. A kill with a missile that went through a
+    teleporter gives the Interdimensional award.
+
+
 ****************************************************
 ********* Retired rule cvars (step 2 follow-up) ****
 ****************************************************
@@ -774,6 +821,7 @@ exist any more. If an old config still sets one, the server prints
 else happens:
 
   g_fallingDamage  g_selfDamage  g_teamDamage  g_fixedFov  g_footsteps
+  g_friendlyFire (no mode has team damage any more)
   g_startWeapons   g_noPickups   g_instagib    g_startHealth  g_startArmor
   g_startAmmoMG  g_startAmmoSG  g_startAmmoGL  g_startAmmoRL  g_startAmmoLG
   g_startAmmoRG  g_startAmmoPG  g_startAmmoBFG g_startAmmoNG  g_startAmmoPL
@@ -855,16 +903,6 @@ mode's presets whenever a mode is applied.
 
 
 ========================
-g_friendlyFire   (read-only)
-
-    flags:   read-only, serverinfo
-    1 when the running mode lets teammates hurt each other (team rule not
-    0), else 0. Only a reflection of the mode for server browsers; setting
-    it does nothing. The Start Server menu does not write it; its Friendly
-    Fire control was removed (team damage is a mode rule).
-
-
-========================
 dmflags   (retired)
 
     still registered so old configs load, but the game no longer reads it.
@@ -889,7 +927,7 @@ Start Server menu
     server starts. Picking a mode sets the time and frag/capture limit
     sliders to the mode's preset; the sliders can still be changed and their
     values win. Overload and Harvester are not listed. The Friendly Fire
-    control was removed (team damage is a mode rule), and so was the
+    control was removed (no mode has team damage), and so was the
     Fix config bug switch (it ran writeconfig q3config; the client saves
     rwaconfig.cfg itself). Its row is left blank. In team modes, Team
     auto join and Team balance sit under the blank rows (Team auto join

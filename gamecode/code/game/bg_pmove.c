@@ -352,12 +352,8 @@ static qboolean PM_CheckJump( void ) {
 		return qfalse;
 	}
 
-	// must wait for jump to be released
-	if ( pm->ps->pm_flags & PMF_JUMP_HELD ) {
-		// clear upmove so cmdscale doesn't lower running speed
-		pm->cmd.upmove = 0;
-		return qfalse;
-	}
+	// RWA: QL auto-hop (TODO 9): holding jump jumps again on landing, so the
+	// RWA: stock "must wait for jump to be released" check is gone
 
 	pml.groundPlane = qfalse;		// jumping away
 	pml.walking = qfalse;
@@ -2021,7 +2017,12 @@ void PmoveSingle (pmove_t *pmove) {
 	}
 
 	// snap some parts of playerstate to save network bandwidth
-	trap_SnapVector( pm->ps->velocity );
+	// RWA: not with pmove_float (Ratmod/OpenArena, GPL): the velocity keeps its
+	// RWA: fractions, so movement no longer depends on the frame rate; slick
+	// RWA: surfaces still snap, as in Ratmod
+	if ( !pm->pmove_float || ( pml.groundTrace.surfaceFlags & SURF_SLICK ) ) {
+		trap_SnapVector( pm->ps->velocity );
+	}
 }
 
 

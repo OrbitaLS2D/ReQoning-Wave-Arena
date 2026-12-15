@@ -68,8 +68,9 @@ Kr3m - missionpackplus
   https://github.com/Kr3m/missionpackplus
 
 Gamecode assets from missionpackplus (icons, fullbright / pm player skins,
-extra models, shaders, hitsounds, and the rest of the missionpackplus asset
-set, now under assets/ in the source): "Created and optimized by Kr3m".
+extra models, shaders, and the rest of the missionpackplus asset set, now
+under assets/ in the source): "Created and optimized by Kr3m". Its hit
+sounds (sound/feedback/hit25-100.wav) were removed in 1.01.
 
 Unused missionpackplus grenade-explosion frames that had lived under
 assets/models/weaphits/glboom/ were removed (including two that were
@@ -82,6 +83,43 @@ missionpackplus was based on foundation, a mod to build mods on:
   https://github.com/RemyTek/foundation
 
 Special thanks recorded in missionpackplus: Ensiform; wiz @q3retro.
+
+
+Gamecode: Ratmod
+----------------
+Rodent Control and contributors - Ratmod (ratoa_gamecode and the Ratmod
+assets), GNU GPL v2.
+  https://github.com/rdntcntrl/ratoa_gamecode
+  https://github.com/rdntcntrl/ratoa_assets
+Code ported from Ratmod: the extra awards (medals), the gauntlet lag rewind,
+teleporter prediction (cg_predictTeleport), the projectile nudge
+(cg_projectileNudge), missiles through teleporters
+(server_teleportMissiles) and pmove_float (Ratmod / OpenArena).
+Assets from the Ratmod assets repository ("Copyright 2017-2021 Rodent
+Control, 2018-2021 treb, 2021 SeiZurE, 2021 an_origamian"; the repository
+does not say which file is whose):
+  - announcer and award voices by treb: assets/sound/treb/
+  - award medals: assets/menu/medals/ (all medals except medal_victory)
+  - the missile teleport sound: assets/sound/world/teleshot.wav
+
+
+OpenArena
+---------
+OpenArena 0.8.8 (GNU GPL v2): its hit.wav (baseoa/pak6-misc.pk3) is mixed
+in under the RWA hit beeps (assets/sound/feedback/hitbeep*.wav).
+
+
+Sounds
+------
+Hit beeps (assets/sound/feedback/hitbeep1-4.wav): made by Pew Pew
+Productions, with the OpenArena layer above; hitbeep.wav is the same sound
+tuned to a single tone.
+Kill beeps (assets/sound/feedback/killbeep_*.wav):
+  - cha-ching and gong: made by Pew Pew Productions
+  - ding: made for RWA by synthesis (CC0)
+  - rimshot: "Musical, Percussion, Drums, Ba-Dum-Tss" by Vein_Adams,
+    Freesound 713649, CC0 1.0 (trimmed and faded)
+    https://freesound.org/people/Vein_Adams/sounds/713649/
 
 
 Menus: q3_ui + UI Enhanced
@@ -110,7 +148,7 @@ RWA is not UI Enhanced and is not endorsed by its author.
 RWA original art
 ----------------
 Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in assets/menu/ (buttons,
-frames, tabs, medals, cursor, unknownmap, rwa_loadback, the connecting-screen
+frames, tabs, medal_victory, cursor, unknownmap, rwa_loadback, the connecting-screen
 shot rwa_connectshot), the themed controls in assets/menu/uie_art/, and
 assets/ui/assets/rwa_menuback.jpg.
 

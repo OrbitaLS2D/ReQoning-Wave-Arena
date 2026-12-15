@@ -97,6 +97,15 @@ static void CG_Obituary( entityState_t *ent ) {
 	Q_strncpyz( targetName, Info_ValueForKey( targetInfo, "n" ), sizeof(targetName) - 2);
 	strcat( targetName, S_COLOR_WHITE );
 
+	// RWA: cg_killBeep (TODO 32, QL style): a sound when the player (or the
+	// player being followed) fragged someone else; no sound for suicides or
+	// teammates
+	if ( cg_killBeep.integer >= 1 && cg_killBeep.integer <= 4	// RWA
+		&& attacker == cg.snap->ps.clientNum && target != attacker	// RWA
+		&& !( cgs.gametype >= GT_TEAM && cgs.clientinfo[target].team == cgs.clientinfo[attacker].team ) ) {	// RWA
+		trap_S_StartLocalSound( cgs.media.killBeep[ cg_killBeep.integer - 1 ], CHAN_LOCAL_SOUND );	// RWA
+	}
+
 	following = cg.snap->ps.pm_flags & PMF_FOLLOW;
 
 	message2 = "";
@@ -902,6 +911,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 		CG_SpawnEffect(  position);
 		break;
 
+	case EV_MISSILE_TELEPORT:	// RWA: Ratmod, a missile went through a teleporter
+		trap_S_StartSound( NULL, es->number, CHAN_AUTO, cgs.media.teleShotSound );
+		break;
+
 	case EV_ITEM_POP:
 		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.respawnSound );
 		break;
@@ -1036,6 +1049,9 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 		break;
 
 	case EV_GENERAL_SOUND:
+		if ( es->eType == ET_SPEAKER && !s_ambient.integer ) {
+			break;	// RWA: s_ambient 0 mutes triggered map speakers
+		}
 		if ( cgs.gameSounds[ es->eventParm ] ) {
 			trap_S_StartSound (NULL, es->number, CHAN_VOICE, cgs.gameSounds[ es->eventParm ] );
 		} else {
@@ -1045,6 +1061,9 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 		break;
 
 	case EV_GLOBAL_SOUND:	// play from the player's head so it never diminishes
+		if ( es->eType == ET_SPEAKER && !s_ambient.integer ) {
+			break;	// RWA: s_ambient 0 mutes global map speakers
+		}
 		if ( cgs.gameSounds[ es->eventParm ] ) {
 			trap_S_StartSound (NULL, cg.snap->ps.clientNum, CHAN_AUTO, cgs.gameSounds[ es->eventParm ] );
 		} else {

@@ -24,14 +24,15 @@ void G_WriteClientSessionData( gclient_t *client ) {
 	const char	*s;
 	const char	*var;
 
-	s = va("%i %i %i %i %i %i %i", 
+	s = va("%i %i %i %i %i %i %i %i", 	// RWA: + queued
 		client->sess.sessionTeam,
 		client->sess.spectatorTime,
 		client->sess.spectatorState,
 		client->sess.spectatorClient,
 		client->sess.wins,
 		client->sess.losses,
-		client->sess.teamLeader
+		client->sess.teamLeader,
+		client->sess.queued			// RWA: TODO 37
 		);
 
 	var = va( "session%i", client - level.clients );
@@ -53,19 +54,23 @@ void G_ReadClientSessionData( gclient_t *client ) {
 	int teamLeader;
 	int spectatorState;
 	int sessionTeam;
+	int queued = 0;	// RWA: TODO 37; older session strings have no such field
 
 	var = va( "session%i", client - level.clients );
 	trap_Cvar_VariableStringBuffer( var, s, sizeof(s) );
 
-	Q_sscanf( s, "%i %i %i %i %i %i %i",
+	Q_sscanf( s, "%i %i %i %i %i %i %i %i",	// RWA: + queued
 		&sessionTeam,
 		&client->sess.spectatorTime,
 		&spectatorState,
 		&client->sess.spectatorClient,
 		&client->sess.wins,
 		&client->sess.losses,
-		&teamLeader
+		&teamLeader,
+		&queued
 		);
+
+	client->sess.queued = queued ? qtrue : qfalse;	// RWA
 
 	client->sess.sessionTeam = (team_t)sessionTeam;
 	client->sess.spectatorState = (spectatorState_t)spectatorState;
@@ -142,14 +147,20 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				}
 			}
 		}
+		// RWA: a locked team (/lock) sends the newcomer to spectators
+		if ( G_TeamLocked( sess->sessionTeam ) ) {
+			sess->sessionTeam = TEAM_SPECTATOR;	// RWA
+			sess->queued = qtrue;	// RWA: in line to play (TODO 37)
+		}
 		// RWA: g_maxTeamPlayers (was g_teamSizeMaximum; QL teamsize): a full team sends the newcomer to spectators,
 		// except a human with ready-up on: a bot on that team is kicked to make room
-		if ( g_maxTeamPlayers.integer > 0 && ( sess->sessionTeam == TEAM_RED || sess->sessionTeam == TEAM_BLUE )
-			&& TeamCount( client - level.clients, sess->sessionTeam ) >= g_maxTeamPlayers.integer ) {
+		if ( G_MaxTeamPlayers() > 0 && ( sess->sessionTeam == TEAM_RED || sess->sessionTeam == TEAM_BLUE )	// RWA: + mode teamSize
+			&& TeamCount( client - level.clients, sess->sessionTeam ) >= G_MaxTeamPlayers() ) {
 			if ( !isBot && RWA_TeamHasBot( sess->sessionTeam ) ) {
 				RWA_MakeRoomForHuman( client - level.clients, sess->sessionTeam );
 			} else {
 				sess->sessionTeam = TEAM_SPECTATOR;
+				sess->queued = qtrue;	// RWA: in line to play (TODO 37)
 			}
 		}
 	} else {
@@ -163,6 +174,8 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 			case GT_SINGLE_PLAYER:
 				if ( g_maxGameClients.integer > 0 && level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
+					// RWA: in line if they would have played (TODO 37)
+					sess->queued = ( g_autoJoin.integer || isBot || g_gametype.integer == GT_SINGLE_PLAYER ) ? qtrue : qfalse;
 				} else if ( g_gametype.integer == GT_FFA && g_maxPlayers.integer > 0
 					&& ( g_autoJoin.integer || isBot )	// RWA: only someone who would play
 					&& TeamCount( client - level.clients, TEAM_FREE ) >= g_maxPlayers.integer ) {
@@ -173,6 +186,7 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 					} else {
 						// RWA: g_maxPlayers; the newcomer stays a spectator, people already in are not moved
 						sess->sessionTeam = TEAM_SPECTATOR;
+						sess->queued = qtrue;	// RWA: in line to play (TODO 37)
 						if ( !isBot ) {
 							trap_SendServerCommand( client - level.clients, "cp \"The game is full.\n\"" );
 						}
@@ -190,6 +204,8 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				// if the game is full, go into a waiting mode
 				if ( level.numNonSpectatorClients >= 2 ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
+					// RWA: in line if they would have played (TODO 37); others watch
+					sess->queued = ( g_autoJoin.integer || isBot ) ? qtrue : qfalse;
 				} else {
 					// RWA: g_autoJoin is 0/1 for FFA and tourney only.
 					if ( g_autoJoin.integer || isBot )

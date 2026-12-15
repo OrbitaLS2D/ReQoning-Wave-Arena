@@ -1254,6 +1254,9 @@ void CG_NewClientInfo( int clientNum ) {
 	v = Info_ValueForKey( configstring, "n" );
 	Q_strncpyz( newInfo.name, v, sizeof( newInfo.name ) );
 
+	// RWA: short name (TODO 30); older servers do not send "sn"
+	BG_ShortName( Info_ValueForKey( configstring, "sn" ), newInfo.name, newInfo.shortName, sizeof( newInfo.shortName ) );
+
 	// team
 	v = Info_ValueForKey( configstring, "t" );
 	team = atoi( v );
@@ -2228,7 +2231,6 @@ Float sprites over the player's head
 ===============
 */
 static void CG_PlayerSprites( centity_t *cent ) {
-	int		team;
 
 	if ( cent->currentState.eFlags & EF_CONNECTION ) {
 		CG_PlayerFloatSprite( cent, cgs.media.connectionShader );
@@ -2268,30 +2270,6 @@ static void CG_PlayerSprites( centity_t *cent ) {
 	if ( cent->currentState.eFlags & EF_AWARD_CAP ) {
 		CG_PlayerFloatSprite( cent, cgs.media.medalCapture );
 		return;
-	}
-
-	team = cgs.clientinfo[ cent->currentState.clientNum ].team;
-	/* if ( !(cent->currentState.eFlags & EF_DEAD) && 
-		cg.snap->ps.persistant[PERS_TEAM] == team &&
-		cgs.gametype >= GT_TEAM) {
-		if (cg_drawFriend.integer) {
-			CG_PlayerFloatSprite( cent, cgs.media.friendShader );
-		}
-		return;
-	} */
-	if ((!cg.demoPlayback) || (cg_playback_follow == -1)) {
-		if ( !(cent->currentState.eFlags & EF_DEAD) && cg.snap->ps.persistant[PERS_TEAM] == team && cgs.gametype >= GT_TEAM) {
-			if (cg_drawFriend.integer) {
-				CG_PlayerFloatSprite( cent, cgs.media.friendShader );
-			}
-			return;
-		}
-	} else {
-		if ( !(cent->currentState.eFlags & EF_DEAD) &&  cgs.clientinfo[cg_playback_follow].team == team && cgs.gametype >= GT_TEAM) {
-			if (cg_drawFriend.integer) {
-				CG_PlayerFloatSprite( cent, cgs.media.friendShader );
-			}
-		}
 	}
 }
 
