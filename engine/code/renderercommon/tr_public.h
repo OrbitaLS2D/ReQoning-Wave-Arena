@@ -25,7 +25,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "tr_types.h"
 #include "vulkan/vulkan.h"
 
-#define	REF_API_VERSION		8
+#define	REF_API_VERSION		9	// RWA: 9 adds refimport_t.FS_FileLayer
 
 // RWA: the client creates this cvar empty before each BeginRegistration.
 // The Vulkan renderer (or the platform VKimp_Init) sets it to the reason when
@@ -233,6 +233,11 @@ typedef struct {
 	void	(*VKimp_Shutdown)( qboolean unloadDLL );
 	void*	(*VK_GetInstanceProcAddr)( VkInstance instance, const char *name );
 	qboolean (*VK_CreateSurface)( VkInstance instance, VkSurfaceKHR *pSurface );
+
+	// RWA: which game directory layer FS_ReadFile would load a file from:
+	// -1 when not found, else 0 for the highest priority game directory,
+	// 1 for the next one, ... (used to keep MD3 LODs in their own layer)
+	int		(*FS_FileLayer)( const char *name );
 
 } refimport_t;
 

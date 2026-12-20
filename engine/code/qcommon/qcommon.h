@@ -740,6 +740,7 @@ char	**FS_ListFiles( const char *directory, const char *extension, int *numfiles
 void	FS_FreeFileList( char **list );
 
 qboolean FS_FileExists( const char *file );
+int		FS_FileLayer( const char *filename );	// RWA: game directory layer a file loads from, -1 if none
 
 char   *FS_BuildOSPath( const char *base, const char *game, const char *qpath );
 

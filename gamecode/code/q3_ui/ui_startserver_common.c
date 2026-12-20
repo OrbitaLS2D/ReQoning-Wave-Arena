@@ -83,24 +83,14 @@ void StartServer_BackgroundDraw(qboolean excluded)
 {
 	static vec4_t dim = { 1.0, 1.0, 1.0, 0.5 };
 
-	int y, w, h;
-
-	// draw the frames
-	y = 64 + LINE_HEIGHT;
-	w = 172;
-	h = 480 - 2 * y;
-
-	trap_R_SetColor( dim );
-	UI_DrawNamedPic( 32, y, w, h, FRAME_LEFT);
-	UI_DrawNamedPic( 640 - 32 - w, y, w, h, FRAME_RIGHT );
-
+	// RWA: no bracket frames, only the excluded overlay is left
 	if (excluded)
 	{
 		dim[3] = 0.25;
+		trap_R_SetColor( dim );
 		UI_DrawNamedPic( 320 - 256, 240 - 64 - 32, 512, 256, FRAME_EXCLUDED);
+		trap_R_SetColor( NULL );
 	}
-
-	trap_R_SetColor( NULL );
 }
 
 
@@ -187,8 +177,6 @@ void StartServer_CommonControls_Cache( void )
 	trap_R_RegisterShaderNoMip( GAMESERVER_BOTS0 );
 	trap_R_RegisterShaderNoMip( GAMESERVER_BOTS1 );
 
-	trap_R_RegisterShaderNoMip( FRAME_LEFT );
-	trap_R_RegisterShaderNoMip( FRAME_RIGHT );
 	trap_R_RegisterShaderNoMip( FRAME_EXCLUDED );
 }
 

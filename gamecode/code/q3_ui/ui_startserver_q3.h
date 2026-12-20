@@ -74,8 +74,6 @@ http://www.planetquake.com/uie
 
 
 
-#define FRAME_LEFT "menu/art/frame2_l"
-#define FRAME_RIGHT "menu/art/frame1_r"
 #define FRAME_SPLASH "menu/art/cut_frame"
 #define FRAME_EXCLUDED "menu/uie_art/excluded"
 

@@ -5,8 +5,6 @@
 
 #define ART_BACK0		"menu/art/back_0"
 #define ART_BACK1		"menu/art/back_1"	
-#define ART_FRAMEL		"menu/art/frame2_l"
-#define ART_FRAMER		"menu/art/frame1_r"
 
 #define VERTICAL_SPACING	30
 
@@ -26,8 +24,6 @@
 typedef struct {
 	menuframework_s	menu;
 	menutext_s		banner;
-	menubitmap_s	framel;
-	menubitmap_s	framer;
 	menutext_s		cin_idlogo;
 	menutext_s		cin_intro;
 	menutext_s		cin_tier1;
@@ -110,22 +106,6 @@ static void UI_CinematicsMenu_Init( void ) {
 	cinematicsMenuInfo.banner.string			= "CINEMATICS";
 	cinematicsMenuInfo.banner.color				= color_white;
 	cinematicsMenuInfo.banner.style				= UI_CENTER;
-
-	cinematicsMenuInfo.framel.generic.type		= MTYPE_BITMAP;
-	cinematicsMenuInfo.framel.generic.name		= ART_FRAMEL;
-	cinematicsMenuInfo.framel.generic.flags		= QMF_INACTIVE;
-	cinematicsMenuInfo.framel.generic.x			= 0;  
-	cinematicsMenuInfo.framel.generic.y			= 78;
-	cinematicsMenuInfo.framel.width  			= 256;
-	cinematicsMenuInfo.framel.height  			= 329;
-
-	cinematicsMenuInfo.framer.generic.type		= MTYPE_BITMAP;
-	cinematicsMenuInfo.framer.generic.name		= ART_FRAMER;
-	cinematicsMenuInfo.framer.generic.flags		= QMF_INACTIVE;
-	cinematicsMenuInfo.framer.generic.x			= 376;
-	cinematicsMenuInfo.framer.generic.y			= 76;
-	cinematicsMenuInfo.framer.width  			= 256;
-	cinematicsMenuInfo.framer.height  			= 334;
 
 	y = 100;
 	cinematicsMenuInfo.cin_idlogo.generic.type		= MTYPE_PTEXT;
@@ -286,8 +266,6 @@ static void UI_CinematicsMenu_Init( void ) {
 	cinematicsMenuInfo.back.focuspic			= ART_BACK1;
 
 	Menu_AddItem( &cinematicsMenuInfo.menu, &cinematicsMenuInfo.banner );
-	Menu_AddItem( &cinematicsMenuInfo.menu, &cinematicsMenuInfo.framel );
-	Menu_AddItem( &cinematicsMenuInfo.menu, &cinematicsMenuInfo.framer );
 	Menu_AddItem( &cinematicsMenuInfo.menu, &cinematicsMenuInfo.cin_idlogo );
 	Menu_AddItem( &cinematicsMenuInfo.menu, &cinematicsMenuInfo.cin_intro );
 	Menu_AddItem( &cinematicsMenuInfo.menu, &cinematicsMenuInfo.cin_tier1 );
@@ -310,8 +288,6 @@ UI_CinematicsMenu_Cache
 void UI_CinematicsMenu_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_BACK0 );
 	trap_R_RegisterShaderNoMip( ART_BACK1 );
-	trap_R_RegisterShaderNoMip( ART_FRAMEL );
-	trap_R_RegisterShaderNoMip( ART_FRAMER );
 }
 
 

@@ -37,7 +37,14 @@
 - Demos: `.dm_75` demos show without the extension; other playable formats keep theirs, and formats the engine cannot play (like `.dm_48`) are hidden.
 - Sharper menus: 2048x1024 menu and connecting-screen art, a wordless background behind every sub-menu, a 1024x1024 console/menu font, and HiDPI windows render at the real pixel size.
 - Bot skill icons recolored gold and gunmetal.
-- Setup > Controls is one page in the Preferences style: Movement and Misc, Looking & Input with a smaller player model under it, and Weapons, with no tab buttons. New Screenshot bind (F11) under Misc.
+- Weapon bar icons (Gauntlet, Machinegun, Shotgun, Grenade Launcher, Rocket Launcher, Lightning Gun, Railgun, Plasma Gun, BFG, Grapple) are now OpenArena 0.8.8's, like the Team Arena weapons already were.
+- Setup > Controls is one page in the Preferences style: Movement, Looking & Input with Misc under it, and Weapons, with no tab buttons and no player model (it no longer animates as you move through the binds). Narrower than 16:10 it is two panels and Weapons moves to a second page (PAGE 2 >), so nothing clips on 4:3. New Screenshot bind (F11) under Misc.
+- Player Model: RWA panels like the other menus, a 5x4 grid of smaller 48x48 portraits with a page count, a matching Skins row, and the selection frame now sits on the whole chosen portrait (it was drawn squeezed into its top-left corner). Every installed model is listed: the OpenArena models (Assassin, Beret, Grism, Liz, Major, Neko, Penguin, Sergei, Skelebot, Smarine) were missing because our paks had no folder entries, which the engine needs to list a pk3's folders; `pack-pk3.py` now writes them.
+- The Quake 3 bracket frames are gone from every menu that still had them (Setup, Display, Sound, Network, Graphics / driver info, Player, Player Model, Load / Save Config, Server Info, Specify Server, Cinematics, Start Server). The Save Config name box sits in an RWA panel.
+
+### Fixes
+- Items no longer switch to Quake III's own models as they get farther away (ammo boxes, red and yellow armor, weapons, quad and the other powerups, 58 models). Quake III's distance LODs (`_1.md3`, `_2.md3`) were loaded from `idassets/baseq3/pak0.pk3` under our own models. An MD3 now only takes its LODs from the same (or a higher priority) game folder as the model itself; everything else about LODs works as in Quake III. Health spheres were not affected: the OpenArena health models ship their own LODs.
+- Regeneration counts health up like stock Quake III again and no longer plays your model's pain sound. The client guessed the +15 / +5 ticks on its own one second timer, then the server's health took it back down, which made the HUD jump and set off the pain sound. Health from regeneration now only comes from the server, with its regen sound.
 
 ### Startup
 - The startup cinematic is the RWA intro (`video/rwa_intro.RoQ`) instead of the id logo; `com_skipIdLogo 1` skips it.
@@ -50,6 +57,7 @@
 
 ### Source
 - Version is now RWA 1.02 beta (engine and gamecode).
+- Renderer API version 9: the renderers get `FS_FileLayer` from the engine (which game folder a file loads from). Both renderer libraries are built with the engine, so mixing them with an older engine is refused instead of crashing.
 - Every change RWA made to the upstream code (Quake3e, Missionpack+, UI Enhanced) since the first import is marked with an `RWA:` comment; deletions are not marked. The vendored libcurl headers carry one note at the top.
 
 ## 1.01 — 2026-12-15

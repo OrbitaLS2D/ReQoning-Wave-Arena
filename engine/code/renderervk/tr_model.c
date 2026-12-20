@@ -45,15 +45,29 @@ static qhandle_t R_RegisterMD3(const char *name, model_t *mod)
 	int			fileSize;
 	char filename[MAX_QPATH], namebuf[MAX_QPATH+20];
 	const char *fext;
+	int			layer, layer0;	// RWA: game directory layers of this LOD and of LOD 0
 
 	fext = COM_GetExtension(name); // always non-empty
 	COM_StripExtension(name, filename, sizeof(filename));
 
+	layer0 = -1;	// RWA
 	for ( lod = 0 ; lod < MD3_MAX_LODS ; lod++ ) {
 		if ( lod )
 			Com_sprintf(namebuf, sizeof(namebuf), "%s_%d.%s", filename, lod, fext);
 		else
 			Com_sprintf(namebuf, sizeof(namebuf), "%s.%s", filename, fext);
+
+		// RWA: Quake III LODs as before, but a _1/_2 LOD must come from the
+		// same (or a higher priority) game directory as LOD 0. Otherwise a
+		// model we replace in baserwa would switch to Quake III's own _1/_2
+		// LODs from idassets/baseq3/pak0.pk3 as it moves away.
+		layer = ri.FS_FileLayer( namebuf );
+		if ( layer < 0 )
+			continue;
+		if ( mod->numLods && layer0 >= 0 && layer > layer0 ) {
+			ri.Printf( PRINT_DEVELOPER, "%s: skipping %s from a lower priority game directory than LOD 0\n", __func__, namebuf );
+			continue;
+		}
 
 		fileSize = ri.FS_ReadFile( namebuf, &buf.v );
 		if ( !buf.v )
@@ -76,6 +90,9 @@ static qhandle_t R_RegisterMD3(const char *name, model_t *mod)
 		ri.FS_FreeFile( buf.v );
 
 		if ( loaded ) {
+			if ( !mod->numLods ) {
+				layer0 = layer;	// RWA: layer of the top LOD
+			}
 			mod->numLods++;
 		} else {
 			mod->md3[mod->numLods] = NULL;

@@ -24,6 +24,13 @@ def main():
     with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for dirpath, dirs, files in os.walk(stage):
             dirs.sort()
+            # RWA: write a directory entry for every folder. The engine lists
+            # sub-directories of a pk3 (FS_GetFileList(path, "/")) only from
+            # these entries, so without them the player model menu could not
+            # see models that live only in our paks (all the OA models).
+            reldir = os.path.relpath(dirpath, stage).replace(os.sep, "/")
+            if reldir != "." and not reldir.startswith(".."):
+                zf.writestr(zipfile.ZipInfo.from_file(dirpath, reldir), b"")
             for name in sorted(files):
                 path = os.path.join(dirpath, name)
                 rel = os.path.relpath(path, stage).replace(os.sep, "/")

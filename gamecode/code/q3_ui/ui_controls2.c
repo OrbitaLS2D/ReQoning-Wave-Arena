@@ -6,9 +6,10 @@
 CONTROLS MENU
 
 RWA: one page, laid out like Preferences: three panels with section
-headers (MOVEMENT + MISC | LOOKING & INPUT + player model | WEAPONS),
-no tab buttons. Bindings, key capture, clearing and defaults work as
-before; Screenshot (F11) added to MISC.
+headers (MOVEMENT | LOOKING & INPUT + MISC | WEAPONS), no tab buttons
+and no player model. Narrower than about 16:10 it is two panels and a
+second page for WEAPONS, as in Preferences. Bindings, key capture,
+clearing and defaults work as before; Screenshot (F11) added to MISC.
 
 =======================================================================
 */
@@ -59,12 +60,13 @@ http://www.planetquake.com/uie
 #define CTRL_PANEL_BOTTOM	410
 #define CTRL_STATUS_Y		( CTRL_PANEL_BOTTOM + 8 )	// hint lines under the panels
 #define CTRL_COLUMNS		3
+#define CTRL_COLW_MIN		252		// RWA: narrowest column that fits label + slider inside the panel
+#define ID_PAGE				108		// RWA: PAGE 1 / PAGE 2 button (two-page mode)
 
 typedef struct {
 	char	*command;
 	char	*label;
 	int		id;
-	int		anim;
 	int		defaultbind1;
 	int		defaultbind2;
 	int		bind1;
@@ -179,7 +181,6 @@ typedef struct
 	menuaction_s		showscores;
 	menuradiobutton_s	autoswitch;
 	menuaction_s		useitem;
-	playerInfo_t		playerinfo;
 	qboolean			changesmade;
 	menuaction_s		chat;
 	menuaction_s		chat2;
@@ -192,13 +193,14 @@ typedef struct
 	menuslider_s		joythreshold;
 	qboolean			waitingforkey;
 
-	modelAnim_t			model;
-
 	menubitmap_s		back;
 
 	// RWA: one-page layout
 	float				colX[CTRL_COLUMNS];
 	float				colW;
+	int					columns;	// RWA: 3, or 2 with a second page
+	int					page;		// RWA: shown page in two-page mode
+	menutext_s			pageButton;	// RWA: PAGE 1 / PAGE 2
 } controls_t; 	
 
 static controls_t s_controls;
@@ -207,47 +209,47 @@ static void Controls_KeyName( int key, char *buf, int size );
 
 static vec4_t controls_binding_color  = {0.86f, 0.93f, 1.00f, 1.00f};	// RWA: was orange
 
-// RWA: labels in Title Case to match the other RWA menus
+// RWA: labels in Title Case to match the other RWA menus; no anim column (player model removed)
 static bind_t g_bindings[] = 
 {
-	{"+scores",			"Show Scores",		ID_SHOWSCORES,	ANIM_IDLE,		K_TAB,			K_PAD0_BACK,		-1, -1},
-	{"+button2",		"Use Item",			ID_USEITEM,		ANIM_IDLE,		K_ENTER,		K_PAD0_X,		-1, -1},
-	{"+speed", 			"Run / Walk",		ID_SPEED,		ANIM_RUN,		K_SHIFT,		-1,		-1,	-1},
-	{"+forward", 		"Walk Forward",		ID_FORWARD,		ANIM_WALK,		'w',			K_PAD0_LEFTSTICK_UP,		-1, -1},
-	{"+back", 			"Backpedal",		ID_BACKPEDAL,	ANIM_BACK,		's',			K_PAD0_LEFTSTICK_DOWN,		-1, -1},
-	{"+moveleft", 		"Step Left",		ID_MOVELEFT,	ANIM_STEPLEFT,	'a',			K_PAD0_LEFTSTICK_LEFT,		-1, -1},
-	{"+moveright", 		"Step Right",		ID_MOVERIGHT,	ANIM_STEPRIGHT,	'd',			K_PAD0_LEFTSTICK_RIGHT,		-1, -1},
-	{"+moveup",			"Jump",		ID_MOVEUP,		ANIM_JUMP,		K_SPACE,		K_PAD0_A,		-1, -1},
-	{"+movedown",		"Crouch",	ID_MOVEDOWN,	ANIM_CROUCH,	'c',			K_PAD0_B,		-1, -1},
-	{"+left", 			"Turn Left",		ID_LEFT,		ANIM_TURNLEFT,	-1,				K_PAD0_RIGHTSTICK_LEFT,		-1, -1},
-	{"+right", 			"Turn Right",		ID_RIGHT,		ANIM_TURNRIGHT,	-1,				K_PAD0_RIGHTSTICK_RIGHT,		-1, -1},
-	{"+strafe", 		"Sidestep / Turn",	ID_STRAFE,		ANIM_IDLE,		K_ALT,			-1,		-1, -1},
-	{"+lookup", 		"Look Up",			ID_LOOKUP,		ANIM_LOOKUP,	K_PGDN,			K_PAD0_RIGHTSTICK_UP,		-1, -1},
-	{"+lookdown", 		"Look Down",		ID_LOOKDOWN,	ANIM_LOOKDOWN,	K_DEL,			K_PAD0_RIGHTSTICK_DOWN,		-1, -1},
-	{"+mlook", 			"Mouse Look",		ID_MOUSELOOK,	ANIM_IDLE,		'\\',			-1,		-1, -1},	// RWA: matches default.cfg (was '/')
-	{"centerview", 		"Center View",		ID_CENTERVIEW,	ANIM_IDLE,		K_END,			-1,		-1, -1},
-	{"+zoom", 			"Zoom View",		ID_ZOOMVIEW,	ANIM_IDLE,		K_MOUSE3,		K_PAD0_LEFTTRIGGER,		-1, -1},	// RWA: MOUSE3 as in default.cfg
-	{"weapon 1",		"Gauntlet",			ID_WEAPON1,		ANIM_WEAPON1,	'1',			-1,		-1, -1},
-	{"weapon 2",		"Machinegun",		ID_WEAPON2,		ANIM_WEAPON2,	'2',			-1,		-1, -1},
-	{"weapon 3",		"Shotgun",			ID_WEAPON3,		ANIM_WEAPON3,	'3',			-1,		-1, -1},
-	{"weapon 4",		"Grenade Launcher",	ID_WEAPON4,		ANIM_WEAPON4,	'4',			-1,		-1, -1},
-	{"weapon 5",		"Rocket Launcher",	ID_WEAPON5,		ANIM_WEAPON5,	'5',			-1,		-1, -1},
-	{"weapon 6",		"Lightning",		ID_WEAPON6,		ANIM_WEAPON6,	'6',			-1,		-1, -1},
-	{"weapon 7",		"Railgun",			ID_WEAPON7,		ANIM_WEAPON7,	'7',			-1,		-1, -1},
-	{"weapon 8",		"Plasma Gun",		ID_WEAPON8,		ANIM_WEAPON8,	'8',			-1,		-1, -1},
-	{"weapon 9",		"BFG",				ID_WEAPON9,		ANIM_WEAPON9,	'9',			-1,		-1, -1},
-	{"+attack", 		"Attack",			ID_ATTACK,		ANIM_ATTACK,	K_CTRL,			K_PAD0_RIGHTTRIGGER,		-1, -1},
-	{"weapprev",		"Prev Weapon",		ID_WEAPPREV,	ANIM_IDLE,		'[',			K_PAD0_LEFTSHOULDER,		-1, -1},
-	{"weapnext", 		"Next Weapon",		ID_WEAPNEXT,	ANIM_IDLE,		']',			K_PAD0_RIGHTSHOULDER,		-1, -1},
-	{"+button3", 		"Gesture",			ID_GESTURE,		ANIM_GESTURE,	-1,				K_PAD0_Y,		-1, -1},	// RWA: MOUSE3 is zoom in default.cfg
-	{"messagemode", 	"Chat",				ID_CHAT,		ANIM_CHAT,		't',			-1,		-1, -1},
-	{"messagemode2", 	"Chat - Team",		ID_CHAT2,		ANIM_CHAT,		'y',			-1,		-1, -1},	// RWA: y as in default.cfg
-	{"messagemode3", 	"Chat - Target",	ID_CHAT3,		ANIM_CHAT,		-1,				-1,		-1, -1},
-	{"messagemode4", 	"Chat - Attacker",	ID_CHAT4,		ANIM_CHAT,		-1,				-1,		-1, -1},
-	{"ui_teamorders", 	"Team Orders",		ID_BOTMENU,		ANIM_CHAT,		-1,				-1,		-1, -1},
-	{"ready",			"Ready",			ID_READY,		ANIM_IDLE,		K_F3,			-1,		-1, -1},	// RWA: matches default.cfg
-	{"screenshot",		"Screenshot",		ID_SCREENSHOT,	ANIM_IDLE,		K_F11,			-1,		-1, -1},	// RWA: format from r_screenshotFormat, F11 as in default.cfg
-	{(char*)NULL,		(char*)NULL,		0,				0,				-1,				-1,		-1,	-1},
+	{"+scores",			"Show Scores",		ID_SHOWSCORES,		K_TAB,			K_PAD0_BACK,		-1, -1},
+	{"+button2",		"Use Item",			ID_USEITEM,		K_ENTER,		K_PAD0_X,		-1, -1},
+	{"+speed", 			"Run / Walk",		ID_SPEED,		K_SHIFT,		-1,		-1,	-1},
+	{"+forward", 		"Walk Forward",		ID_FORWARD,		'w',			K_PAD0_LEFTSTICK_UP,		-1, -1},
+	{"+back", 			"Backpedal",		ID_BACKPEDAL,		's',			K_PAD0_LEFTSTICK_DOWN,		-1, -1},
+	{"+moveleft", 		"Step Left",		ID_MOVELEFT,	'a',			K_PAD0_LEFTSTICK_LEFT,		-1, -1},
+	{"+moveright", 		"Step Right",		ID_MOVERIGHT,	'd',			K_PAD0_LEFTSTICK_RIGHT,		-1, -1},
+	{"+moveup",			"Jump",		ID_MOVEUP,		K_SPACE,		K_PAD0_A,		-1, -1},
+	{"+movedown",		"Crouch",	ID_MOVEDOWN,	'c',			K_PAD0_B,		-1, -1},
+	{"+left", 			"Turn Left",		ID_LEFT,	-1,				K_PAD0_RIGHTSTICK_LEFT,		-1, -1},
+	{"+right", 			"Turn Right",		ID_RIGHT,	-1,				K_PAD0_RIGHTSTICK_RIGHT,		-1, -1},
+	{"+strafe", 		"Sidestep / Turn",	ID_STRAFE,		K_ALT,			-1,		-1, -1},
+	{"+lookup", 		"Look Up",			ID_LOOKUP,	K_PGDN,			K_PAD0_RIGHTSTICK_UP,		-1, -1},
+	{"+lookdown", 		"Look Down",		ID_LOOKDOWN,	K_DEL,			K_PAD0_RIGHTSTICK_DOWN,		-1, -1},
+	{"+mlook", 			"Mouse Look",		ID_MOUSELOOK,		'\\',			-1,		-1, -1},	// RWA: matches default.cfg (was '/')
+	{"centerview", 		"Center View",		ID_CENTERVIEW,		K_END,			-1,		-1, -1},
+	{"+zoom", 			"Zoom View",		ID_ZOOMVIEW,		K_MOUSE3,		K_PAD0_LEFTTRIGGER,		-1, -1},	// RWA: MOUSE3 as in default.cfg
+	{"weapon 1",		"Gauntlet",			ID_WEAPON1,	'1',			-1,		-1, -1},
+	{"weapon 2",		"Machinegun",		ID_WEAPON2,	'2',			-1,		-1, -1},
+	{"weapon 3",		"Shotgun",			ID_WEAPON3,	'3',			-1,		-1, -1},
+	{"weapon 4",		"Grenade Launcher",	ID_WEAPON4,	'4',			-1,		-1, -1},
+	{"weapon 5",		"Rocket Launcher",	ID_WEAPON5,	'5',			-1,		-1, -1},
+	{"weapon 6",		"Lightning",		ID_WEAPON6,	'6',			-1,		-1, -1},
+	{"weapon 7",		"Railgun",			ID_WEAPON7,	'7',			-1,		-1, -1},
+	{"weapon 8",		"Plasma Gun",		ID_WEAPON8,	'8',			-1,		-1, -1},
+	{"weapon 9",		"BFG",				ID_WEAPON9,	'9',			-1,		-1, -1},
+	{"+attack", 		"Attack",			ID_ATTACK,	K_CTRL,			K_PAD0_RIGHTTRIGGER,		-1, -1},
+	{"weapprev",		"Prev Weapon",		ID_WEAPPREV,		'[',			K_PAD0_LEFTSHOULDER,		-1, -1},
+	{"weapnext", 		"Next Weapon",		ID_WEAPNEXT,		']',			K_PAD0_RIGHTSHOULDER,		-1, -1},
+	{"+button3", 		"Gesture",			ID_GESTURE,	-1,				K_PAD0_Y,		-1, -1},	// RWA: MOUSE3 is zoom in default.cfg
+	{"messagemode", 	"Chat",				ID_CHAT,		't',			-1,		-1, -1},
+	{"messagemode2", 	"Chat - Team",		ID_CHAT2,		'y',			-1,		-1, -1},	// RWA: y as in default.cfg
+	{"messagemode3", 	"Chat - Target",	ID_CHAT3,		-1,				-1,		-1, -1},
+	{"messagemode4", 	"Chat - Attacker",	ID_CHAT4,		-1,				-1,		-1, -1},
+	{"ui_teamorders", 	"Team Orders",		ID_BOTMENU,		-1,				-1,		-1, -1},
+	{"ready",			"Ready",			ID_READY,		K_F3,			-1,		-1, -1},	// RWA: matches default.cfg
+	{"screenshot",		"Screenshot",		ID_SCREENSHOT,		K_F11,			-1,		-1, -1},	// RWA: format from r_screenshotFormat, F11 as in default.cfg
+	{(char*)NULL,		(char*)NULL,		0,								-1,				-1,		-1,	-1},
 };
 
 static configcvar_t g_configcvars[] =
@@ -265,8 +267,8 @@ static configcvar_t g_configcvars[] =
 
 /*
 RWA: the one page. Rows run down each column in this order (which is also
-the keyboard order); a NULL item is a section header. The player model
-sits under LOOKING & INPUT in the middle column.
+the keyboard order); a NULL item is a section header. MISC sits under
+LOOKING & INPUT in the middle column.
 */
 typedef struct {
 	const char		*title;		// section header text, or NULL for a control
@@ -289,18 +291,6 @@ static ctrlRow_t g_ctrlRows[] = {
 	{ NULL, 0, (menucommon_s *)&s_controls.turnright, 0 },
 	{ NULL, 0, (menucommon_s *)&s_controls.sidestep, 0 },
 
-	{ "MISC",				0, NULL, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.showscores, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.useitem, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.gesture, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.chat, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.chat2, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.chat3, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.chat4, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.botmenu, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.ready, 0 },
-	{ NULL, 0, (menucommon_s *)&s_controls.screenshot, 0 },
-
 	{ "LOOKING & INPUT",	1, NULL, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.sensitivity, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.smoothmouse, 0 },
@@ -313,6 +303,18 @@ static ctrlRow_t g_ctrlRows[] = {
 	{ NULL, 1, (menucommon_s *)&s_controls.zoomview, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.joyenable, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.joythreshold, 0 },
+
+	{ "MISC",				1, NULL, 0 },	// RWA: under LOOKING & INPUT now the model is gone
+	{ NULL, 1, (menucommon_s *)&s_controls.showscores, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.useitem, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.gesture, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.chat, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.chat2, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.chat3, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.chat4, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.botmenu, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.ready, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.screenshot, 0 },
 
 	{ "WEAPONS",			2, NULL, 0 },
 	{ NULL, 2, (menucommon_s *)&s_controls.attack, 0 },
@@ -408,20 +410,9 @@ static float Controls_GetCvarValue( char* name )
 
 /*
 =================
-Controls_UpdateModel
-=================
-*/
-static void Controls_UpdateModel( int anim ) {
-	UIE_PlayerInfo_ChangeAnimation(&s_controls.model, anim);
-}
-
-
-
-/*
-=================
 Controls_Layout
 
-RWA: places every row of the one page and the player model. Call before
+RWA: places every row of the one page. Call before
 Menu_AddItem (positions) and again after it (Menu_AddItem resets the hit
 boxes from the label width).
 =================
@@ -429,22 +420,27 @@ boxes from the label width).
 static void Controls_Layout( void ) {
 	ctrlRow_t		*r;
 	menucommon_s	*c;
-	float			left, width, x, y[CTRL_COLUMNS];
-	float			mx, my, mw, mh;
+	float			left, width, x, cx, y[CTRL_COLUMNS];
 	int				i, col;
 
 	left = UI_RWA_Left() + 4;
 	width = UI_RWA_Width() - 8;
-	s_controls.colW = width / CTRL_COLUMNS;
+	// RWA: three panels when they fit, otherwise two and a second page (as in Preferences)
+	s_controls.columns = CTRL_COLUMNS;
+	if ( width / CTRL_COLUMNS < CTRL_COLW_MIN ) {
+		s_controls.columns = 2;
+	}
+	s_controls.colW = width / s_controls.columns;	// RWA
 	for ( col = 0; col < CTRL_COLUMNS; col++ ) {
-		s_controls.colX[col] = left + s_controls.colW * col;
+		s_controls.colX[col] = left + s_controls.colW * ( col % s_controls.columns );	// RWA: column 2 goes to page 2 slot 0
 		y[col] = CTRL_TOP;
 	}
 
 	for ( i = 0; i < NUM_CTRL_ROWS; i++ ) {
 		r = &g_ctrlRows[i];
 		col = r->column;
-		x = s_controls.colX[col] + 4 + CTRL_LABELW + 6;
+		cx = s_controls.colX[col];	// RWA
+		x = cx + 4 + CTRL_LABELW + 6;	// RWA
 		if ( !r->item ) {
 			if ( y[col] > CTRL_TOP ) {
 				y[col] += 6;
@@ -456,22 +452,50 @@ static void Controls_Layout( void ) {
 		c = r->item;
 		c->x      = x;
 		c->y      = y[col];
-		c->left   = s_controls.colX[col] + 4;
-		c->right  = s_controls.colX[col] + s_controls.colW - 9;
+		c->left   = cx + 4;	// RWA
+		c->right  = cx + s_controls.colW - 9;	// RWA
 		c->top    = y[col];
 		c->bottom = y[col] + CTRL_ROW - 1;
 		y[col] += CTRL_ROW;
 	}
+}
 
-	// RWA: smaller player model, centred in the free space under LOOKING & INPUT
-	my = y[1] + 6;
-	mh = CTRL_PANEL_BOTTOM - 6 - my;
-	mw = mh * PLAYERMODEL_WIDTH / PLAYERMODEL_HEIGHT;
-	mx = s_controls.colX[1] + ( s_controls.colW - 3 - mw ) * 0.5f;
-	s_controls.model.bitmap.generic.x = mx;
-	s_controls.model.bitmap.generic.y = my;
-	s_controls.model.bitmap.width     = mw;
-	s_controls.model.bitmap.height    = mh;
+
+/*
+=================
+Controls_RowPage
+
+RWA: 0, or 1 for the WEAPONS column in two-page mode
+=================
+*/
+static int Controls_RowPage( const ctrlRow_t *r ) {
+	return ( r->column >= s_controls.columns ) ? 1 : 0;
+}
+
+/*
+=================
+Controls_ShowPage
+
+RWA: two-page mode hides the rows of the other page
+=================
+*/
+static void Controls_ShowPage( int page ) {
+	ctrlRow_t	*r;
+	int			i;
+
+	s_controls.page = page;
+	for ( i = 0; i < NUM_CTRL_ROWS; i++ ) {
+		r = &g_ctrlRows[i];
+		if ( !r->item ) {
+			continue;
+		}
+		if ( Controls_RowPage( r ) == page ) {
+			r->item->flags &= ~( QMF_HIDDEN | QMF_INACTIVE );
+		} else {
+			r->item->flags |= ( QMF_HIDDEN | QMF_INACTIVE );
+		}
+	}
+	s_controls.pageButton.string = page ? "< PAGE 1" : "PAGE 2 >";
 }
 
 
@@ -667,16 +691,6 @@ static void Controls_JoyStatusBar( void *self )
 	UI_DrawString( 320, CTRL_STATUS_Y, va( "Controller: %s", devname ), UI_SMALLFONT|UI_CENTER, text_color_highlight );
 	UI_DrawString( 320, CTRL_STATUS_Y + SMALLCHAR_HEIGHT, "Use Arrow Keys or CLICK to change", UI_SMALLFONT|UI_CENTER, rwa_hintColor );
 }
-
-/*
-=================
-Controls_DrawPlayer
-=================
-*/
-static void Controls_DrawPlayer( void *self ) {
-	UIE_PlayerInfo_AnimateModel(&s_controls.model);
-}
-
 
 /*
 =================
@@ -1004,6 +1018,13 @@ static void Controls_MenuEvent( void* ptr, int event )
 			}
 			break;
 
+		case ID_PAGE:	// RWA: two-page mode
+			if (event == QM_ACTIVATED)
+			{
+				Controls_ShowPage( !s_controls.page );
+			}
+			break;
+
 		case ID_EXIT:
 			if (event == QM_ACTIVATED)
 			{
@@ -1034,45 +1055,10 @@ Controls_ActionEvent
 */
 static void Controls_ActionEvent( void* ptr, int event )
 {
-	if (event == QM_LOSTFOCUS)
-	{
-		Controls_UpdateModel( ANIM_IDLE );
-	}
-	else if (event == QM_GOTFOCUS)
-	{
-		Controls_UpdateModel( g_bindings[((menucommon_s*)ptr)->id].anim );
-	}
-	else if ((event == QM_ACTIVATED) && !s_controls.waitingforkey)
+	if ((event == QM_ACTIVATED) && !s_controls.waitingforkey)	// RWA: no model to animate on focus
 	{
 		s_controls.waitingforkey = 1;
 		Controls_Update();
-	}
-}
-
-/*
-=================
-Controls_InitModel
-=================
-*/
-static void Controls_InitModel( void )
-{
-	UIE_PlayerInfo_InitModel(&s_controls.model);
-	s_controls.model.bNoIdleAnim = qtrue;
-}
-
-/*
-=================
-Controls_InitWeapons
-=================
-*/
-static void Controls_InitWeapons( void ) {
-	gitem_t *	item;
-
-	for ( item = bg_itemlist + 1 ; item->classname ; item++ ) {
-		if ( item->giType != IT_WEAPON ) {
-			continue;
-		}
-		trap_R_RegisterModel( item->world_model[0] );
 	}
 }
 
@@ -1107,13 +1093,16 @@ static void Controls_Draw( void )
 
 	UI_RWA_DrawBanner( "CONTROLS" );
 
-	for ( i = 0; i < CTRL_COLUMNS; i++ ) {
+	for ( i = 0; i < s_controls.columns; i++ ) {	// RWA: two panels in two-page mode
+		if ( s_controls.columns < CTRL_COLUMNS && s_controls.page && i > 0 ) {
+			break;	// RWA: page 2 is the WEAPONS panel only
+		}
 		UI_RWA_DrawPanel( s_controls.colX[i], CTRL_TOP - 6, s_controls.colW - 3, CTRL_PANEL_BOTTOM - CTRL_TOP + 6 );
 	}
 
 	for ( i = 0; i < NUM_CTRL_ROWS; i++ ) {
 		r = &g_ctrlRows[i];
-		if ( !r->item ) {
+		if ( !r->item && Controls_RowPage( r ) == s_controls.page ) {	// RWA: headers of the shown page
 			UI_RWA_DrawSection( s_controls.colX[r->column] + 4, r->y, s_controls.colW - 22, r->title );
 		}
 	}
@@ -1150,10 +1139,6 @@ static void Controls_MenuInit( void )
 	s_controls.back.width  		     = 128;
 	s_controls.back.height  		 = 64;
 	s_controls.back.focuspic         = ART_BACK1;
-
-	s_controls.model.bitmap.generic.type      = MTYPE_BITMAP;
-	s_controls.model.bitmap.generic.flags     = QMF_INACTIVE;
-	s_controls.model.bitmap.generic.ownerdraw = Controls_DrawPlayer;
 
 	// RWA: key binding rows
 	Controls_InitAction( &s_controls.walkforward, ID_FORWARD );
@@ -1255,10 +1240,9 @@ static void Controls_MenuInit( void )
 	s_controls.autoswitch.generic.callback  = Controls_MenuEvent;
 	s_controls.autoswitch.generic.statusbar = Controls_StatusBar;
 
-	// RWA: positions first (the model's box is read by Menu_AddItem)
+	// RWA: positions first
 	Controls_Layout();
 
-	Menu_AddItem( &s_controls.menu, &s_controls.model.bitmap );
 	for ( i = 0; i < NUM_CTRL_ROWS; i++ ) {	// RWA: column by column
 		if ( g_ctrlRows[i].item ) {
 			Menu_AddItem( &s_controls.menu, g_ctrlRows[i].item );
@@ -1266,20 +1250,29 @@ static void Controls_MenuInit( void )
 	}
 	Menu_AddItem( &s_controls.menu, &s_controls.back );
 
+	// RWA: page button (two-page mode only)
+	s_controls.pageButton.generic.type     = MTYPE_PTEXT;
+	s_controls.pageButton.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_controls.pageButton.generic.id       = ID_PAGE;
+	s_controls.pageButton.generic.callback = Controls_MenuEvent;
+	s_controls.pageButton.generic.x        = UI_RWA_Left() + UI_RWA_Width() - 8;
+	s_controls.pageButton.generic.y        = 480 - 44;
+	s_controls.pageButton.string           = "PAGE 2 >";
+	s_controls.pageButton.style            = UI_RIGHT|UI_SMALLFONT;
+	s_controls.pageButton.color            = color_menu;
+	if ( s_controls.columns < CTRL_COLUMNS ) {
+		Menu_AddItem( &s_controls.menu, &s_controls.pageButton );
+	}
+
 	// RWA: Menu_AddItem resets the hit boxes, so lay the rows out again
 	Controls_Layout();
+	Controls_ShowPage( 0 );
 
 	// initialize the configurable cvars
 	Controls_InitCvars();
 
 	// initialize the current config
 	Controls_GetConfig();
-
-	// intialize the model
-	Controls_InitModel();
-
-	// intialize the weapons
-	Controls_InitWeapons ();
 
 	// update the ui
 	Controls_Update();

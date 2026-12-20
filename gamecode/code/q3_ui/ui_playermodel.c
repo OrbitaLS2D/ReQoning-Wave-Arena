@@ -39,10 +39,6 @@ http://www.planetquake.com/uie
 #define MODEL_BACK1			"menu/art/back_1"
 #define MODEL_SELECT		"menu/art/opponents_select"
 #define MODEL_SELECTED		"menu/art/opponents_selected"
-#define MODEL_FRAMEL		"menu/art/frame1_l"
-#define MODEL_FRAMER		"menu/art/frame1_r"
-#define MODEL_PORTS			"menu/uie_art/model_ports"
-#define MODEL_SKINPORTS		"menu/uie_art/skins_ports"
 #define MODEL_ARROWSLR		"menu/art/gs_arrows_0"
 #define MODEL_ARROWSL		"menu/art/gs_arrows_l"
 #define MODEL_ARROWSR		"menu/art/gs_arrows_r"
@@ -65,16 +61,12 @@ static char* playermodel_artlist[] =
 	MODEL_BACK1,
 	MODEL_SELECT,
 	MODEL_SELECTED,
-	MODEL_FRAMEL,
-	MODEL_FRAMER,
-	MODEL_PORTS,
 	MODEL_ARROWSLR,
 	MODEL_ARROWSL,
 	MODEL_ARROWSR,
 	MODEL_ARROWSBT,
 	MODEL_ARROWSB,
 	MODEL_ARROWST,
-	MODEL_SKINPORTS,
 	MODEL_ANIMATE0,
 	MODEL_ANIMATE1,
 	MODEL_ANIMSELECT0,
@@ -102,24 +94,41 @@ static char* playermodel_modelorder[] = {
 
 
 
-#define PLAYERGRID_COLS		4
+#define PLAYERGRID_COLS		5	// RWA: 5x4 grid of smaller tiles (was 4x4)
 #define PLAYERGRID_ROWS		4
 #define MAX_MODELSPERPAGE	(PLAYERGRID_ROWS*PLAYERGRID_COLS)
-#define MAX_SKINSPERPAGE	5
+#define MAX_SKINSPERPAGE	PLAYERGRID_COLS	// RWA: one row, same columns as the grid
 
 #define MAX_PLAYERMODELS	256
 #define MAX_PLAYERSKINS	64
 
-#define MODELARRAY_X 		40
-#define MODELARRAY_Y 		56
+// RWA: RWA panel layout. Left panel: MODELS grid + SKINS row, right panel:
+// the model preview. Tiles are 48x48 (was 64x64) on an 8 unit gap.
+#define PM_TOP				52		// RWA: top of both panels
+#define PM_BOTTOM			414		// RWA: bottom of both panels
+#define PM_LPANEL_X			64		// RWA: left panel
+#define PM_LPANEL_W			296
+#define PM_RPANEL_X			372		// RWA: right panel (preview, centred on PLAYERMODELNAME_X)
+#define PM_RPANEL_W			252
 #define PICTURE_GAP			8
-#define ICON_SIZE			64
-#define ICONSELECT_SIZE		128
-#define ICONSELECT_OFFSET	16
+#define ICON_SIZE			48		// RWA: was 64
+#define PM_GRID_W			( PLAYERGRID_COLS * ICON_SIZE + ( PLAYERGRID_COLS - 1 ) * PICTURE_GAP )	// RWA: 272
+#define PM_GRID_H			( PLAYERGRID_ROWS * ICON_SIZE + ( PLAYERGRID_ROWS - 1 ) * PICTURE_GAP )	// RWA: 216
+#define PM_MODELS_HEAD_Y	( PM_TOP + 6 )		// RWA: MODELS section header
+#define MODELARRAY_X 		( PM_LPANEL_X + ( PM_LPANEL_W - PM_GRID_W ) / 2 )	// RWA: grid centred in the panel (76)
+#define MODELARRAY_Y 		( PM_MODELS_HEAD_Y + RWA_SECTION_H + 4 )	// RWA: 82
+#define PM_SKINS_HEAD_Y		( MODELARRAY_Y + PM_GRID_H + 8 )	// RWA: SKINS section header (306)
+#define SKINARRAY_Y			( PM_SKINS_HEAD_Y + RWA_SECTION_H + 4 )	// RWA: 330
+// RWA: opponents_select/_selected art is a 4:4 frame whose inner box spans
+// 1/8..5/8 of the picture, so drawing it 2x the tile size, offset by 1/4 of
+// the tile, puts the inner box exactly on the tile: x - w/4 + 2w/8 = x and
+// x - w/4 + 2w*5/8 = x + w
+#define ICONSELECT_SIZE		( ICON_SIZE * 2 )	// RWA: was 128 for 64 tiles
+#define ICONSELECT_OFFSET	( ICON_SIZE / 4 )	// RWA: was 16 for 64 tiles
 
-#define MODELARROWS_X		4
-#define MODELARROWS_Y		176
-#define SKINARROWS_X		160
+#define MODELARROWS_X		8	// RWA: left of the panel
+#define MODELARROWS_Y		( MODELARRAY_Y + ( PM_GRID_H - 125 ) / 2 )	// RWA: centred on the grid (both arrows span 125)
+#define SKINARROWS_X		( MODELARRAY_X + ( PM_GRID_W - 125 ) / 2 )	// RWA: centred under the skins row
 
 // each id starts a list of controls
 #define ID_PLAYERPIC0		0
@@ -168,11 +177,6 @@ typedef struct
 	menubitmap_s	models[MAX_MODELSPERPAGE];
 	menubitmap_s	skins[MAX_SKINSPERPAGE];
 
-	menubitmap_s	framel;
-	menubitmap_s	framer;
-	menubitmap_s	ports;
-	menubitmap_s	skinports;
-	menutext_s		banner;
 	menubitmap_s	back;
 	menubitmap_s	modelarrows;
 	menubitmap_s	modelup;
@@ -658,11 +662,8 @@ static void PlayerModel_ShowControls( void )
 
 	if (s_playermodel.showAnim) {
 		// background artwork, already inactive
-		s_playermodel.framel.generic.flags |= QMF_HIDDEN;
 		s_playermodel.modelarrows.generic.flags |= QMF_HIDDEN;
 		s_playermodel.skinarrows.generic.flags |= QMF_HIDDEN;
-		s_playermodel.ports.generic.flags |= QMF_HIDDEN;
-		s_playermodel.skinports.generic.flags |= QMF_HIDDEN;
 
 		// possibly active controls
 		s_playermodel.modelup.generic.flags |= (QMF_HIDDEN|QMF_INACTIVE);
@@ -690,11 +691,8 @@ static void PlayerModel_ShowControls( void )
 			s_playermodel.animation[i].generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
 	}
 	else {
-		s_playermodel.framel.generic.flags &= ~QMF_HIDDEN;
 		s_playermodel.modelarrows.generic.flags &= ~QMF_HIDDEN;
 		s_playermodel.skinarrows.generic.flags &= ~QMF_HIDDEN;
-		s_playermodel.ports.generic.flags &= ~QMF_HIDDEN;
-		s_playermodel.skinports.generic.flags &= ~QMF_HIDDEN;
 
 		s_playermodel.animsfx.generic.flags |= (QMF_HIDDEN|QMF_INACTIVE);
 		s_playermodel.modelChange.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
@@ -1026,7 +1024,7 @@ static sfxHandle_t PlayerModel_MenuKey( int key )
 		case K_LEFTARROW:
 			m = Menu_ItemAtCursor(&s_playermodel.menu);
 			picnum = m->id - ID_PLAYERPIC0;
-			if (picnum >= 0 && picnum <= 15)
+			if (picnum >= 0 && picnum < MAX_MODELSPERPAGE)	// RWA: was <= 15
 			{
 				if (picnum > 0)
 				{
@@ -1037,7 +1035,7 @@ static sfxHandle_t PlayerModel_MenuKey( int key )
 				else if (s_playermodel.modelpage > 0)
 				{
 					s_playermodel.modelpage--;
-					Menu_SetCursor(&s_playermodel.menu,s_playermodel.menu.cursor+15);
+					Menu_SetCursor(&s_playermodel.menu,s_playermodel.menu.cursor+MAX_MODELSPERPAGE-1);	// RWA: was +15
 					PlayerModel_UpdateGrid();
 					return (menu_move_sound);
 				}
@@ -1050,17 +1048,17 @@ static sfxHandle_t PlayerModel_MenuKey( int key )
 		case K_RIGHTARROW:
 			m = Menu_ItemAtCursor(&s_playermodel.menu);
 			picnum = m->id - ID_PLAYERPIC0;
-			if (picnum >= 0 && picnum <= 15)
+			if (picnum >= 0 && picnum < MAX_MODELSPERPAGE)	// RWA: was <= 15
 			{
-				if ((picnum < 15) && (s_playermodel.modelpage*MAX_MODELSPERPAGE + picnum+1 < s_playermodel.nummodels))
+				if ((picnum < MAX_MODELSPERPAGE-1) && (s_playermodel.modelpage*MAX_MODELSPERPAGE + picnum+1 < s_playermodel.nummodels))
 				{
 					Menu_SetCursor(&s_playermodel.menu,s_playermodel.menu.cursor+1);
 					return (menu_move_sound);
 				}
-				else if ((picnum == 15) && (s_playermodel.modelpage < s_playermodel.numpages-1))
+				else if ((picnum == MAX_MODELSPERPAGE-1) && (s_playermodel.modelpage < s_playermodel.numpages-1))	// RWA: was 15
 				{
 					s_playermodel.modelpage++;
-					Menu_SetCursor(&s_playermodel.menu,s_playermodel.menu.cursor-15);
+					Menu_SetCursor(&s_playermodel.menu,s_playermodel.menu.cursor-(MAX_MODELSPERPAGE-1));	// RWA: was -15
 					PlayerModel_UpdateGrid();
 					return (menu_move_sound);
 				}
@@ -1150,9 +1148,12 @@ static void PlayerModel_PicDraw( void* self)
 	w = b->width;
 	h =	b->height;
 
-	// select shader is offset in a 128x128 squares
-	xfocus = x - ICONSELECT_OFFSET + 1;
+	// RWA: select art is 2x the tile, offset by a quarter tile (see ICONSELECT_*)
+	xfocus = x - ICONSELECT_OFFSET;
 	yfocus = y - ICONSELECT_OFFSET;
+
+	// RWA: tile background (replaces the model_ports / skins_ports art)
+	UI_RWA_DrawPanel( x - 1, y - 1, w + 2, h + 2 );
 
 	// used to refresh shader
 	if (b->generic.name && !b->shader)
@@ -1177,6 +1178,21 @@ static void PlayerModel_PicDraw( void* self)
 	}
 	else
 	{
+		// RWA: the selected frame goes behind the portrait, on the same
+		// 2x rect as the focus frame so it covers the whole tile (it was
+		// drawn at the tile size, which squeezed its inner box into the
+		// top-left of the tile)
+		if ((b->generic.flags & QMF_HIGHLIGHT) || ((b->generic.flags & QMF_HIGHLIGHT_IF_FOCUS) && (Menu_ItemAtCursor( b->generic.parent ) == b)))
+		{
+			selectedshader = trap_R_RegisterShaderNoMip( MODEL_SELECTED );
+			if (!selectedshader)
+				selectedshader = b->focusshader;
+
+			trap_R_SetColor( b->focuscolor );
+			UI_DrawHandlePic( xfocus, yfocus, ICONSELECT_SIZE, ICONSELECT_SIZE, selectedshader );
+			trap_R_SetColor( NULL );
+		}
+
 		if (b->shader)
 			UI_DrawHandlePic( x, y, w, h, b->shader );
 
@@ -1194,23 +1210,8 @@ static void PlayerModel_PicDraw( void* self)
 			color[3] = 0.5+0.5*sin(uis.realtime/PULSE_DIVISOR);
 
 			trap_R_SetColor( color );
-			UI_DrawHandlePic( xfocus, yfocus, ICONSELECT_SIZE, ICONSELECT_SIZE, b->focusshader );
+			UI_DrawHandlePic( xfocus, yfocus, ICONSELECT_SIZE, ICONSELECT_SIZE, b->focusshader );	// RWA: 2x the tile
 			trap_R_SetColor( NULL );
-		}
-		else if ((b->generic.flags & QMF_HIGHLIGHT) || ((b->generic.flags & QMF_HIGHLIGHT_IF_FOCUS) && (Menu_ItemAtCursor( b->generic.parent ) == b)))
-		{
-			selectedshader = trap_R_RegisterShaderNoMip( MODEL_SELECTED );
-			if (!selectedshader)
-				selectedshader = b->focusshader;
-
-			if (b->focuscolor)
-			{
-				trap_R_SetColor( b->focuscolor );
-				UI_DrawHandlePic( x, y, w, h, selectedshader );
-				trap_R_SetColor( NULL );
-			}
-			else
-				UI_DrawHandlePic( x, y, w, h, selectedshader );
 		}
 	}
 }
@@ -1639,28 +1640,27 @@ PlayerModel_MenuDraw
 */
 static void PlayerModel_MenuDraw( void )
 {
-	char* ptr;
-	char buf[2];
-	int y;
+	// RWA: RWA banner and panels with section headers (was the vertical
+	// "MODELS" letters, a "SKINS" label and the port art)
+	UI_RWA_DrawBanner( "PLAYER MODEL" );
+	UI_RWA_DrawPanel( PM_LPANEL_X, PM_TOP, PM_LPANEL_W, PM_BOTTOM - PM_TOP );
+	UI_RWA_DrawPanel( PM_RPANEL_X, PM_TOP, PM_RPANEL_W, PM_BOTTOM - PM_TOP );
+
+	if (!s_playermodel.showAnim) {
+		UI_RWA_DrawSection( PM_LPANEL_X + 8, PM_MODELS_HEAD_Y, PM_LPANEL_W - 16, "MODELS" );
+		UI_RWA_DrawSection( PM_LPANEL_X + 8, PM_SKINS_HEAD_Y, PM_LPANEL_W - 16, "SKINS" );
+		if (s_playermodel.numpages > 1) {
+			UI_DrawString( PM_LPANEL_X + PM_LPANEL_W - 8, PM_MODELS_HEAD_Y + 2,
+				va( "%i / %i", s_playermodel.modelpage + 1, s_playermodel.numpages ), UI_RIGHT|UI_SMALLFONT, rwa_hintColor );
+		}
+		if (s_playermodel.numskinpages > 1) {
+			UI_DrawString( PM_LPANEL_X + PM_LPANEL_W - 8, PM_SKINS_HEAD_Y + 2,
+				va( "%i / %i", s_playermodel.skinpage + 1, s_playermodel.numskinpages ), UI_RIGHT|UI_SMALLFONT, rwa_hintColor );
+		}
+	}
 
 	// draw standard menu
 	Menu_Draw(&s_playermodel.menu);
-
-	if (!s_playermodel.showAnim) {
-		buf[1] = '\0';
-		ptr = "MODELS";
-		y = MODELARRAY_Y;
-		while (*ptr)
-		{
-			buf[0] = *ptr++;
-			// RWA: RWA menu theme color
-			UI_DrawProportionalString( 24, y, buf, UI_SMALLFONT|UI_CENTER, color_menu );
-			y += 19;
-		};
-
-		// RWA: RWA menu theme color
-		UI_DrawProportionalString( 288, 412, "SKINS", UI_SMALLFONT, color_menu );
-	}
 }
 
 
@@ -1692,37 +1692,6 @@ static void PlayerModel_MenuInit( void )
 	s_playermodel.menu.wrapAround = qtrue;
 	s_playermodel.menu.fullscreen = qtrue;
 
-	s_playermodel.banner.generic.type  = MTYPE_BTEXT;
-	s_playermodel.banner.generic.x     = 320;
-	s_playermodel.banner.generic.y     = 16;
-	s_playermodel.banner.string        = "PLAYER MODEL";
-	s_playermodel.banner.color         = color_white;
-	s_playermodel.banner.style         = UI_CENTER;
-
-	s_playermodel.framel.generic.type  = MTYPE_BITMAP;
-	s_playermodel.framel.generic.name  = MODEL_FRAMEL;
-	s_playermodel.framel.generic.flags = QMF_LEFT_JUSTIFY|QMF_INACTIVE;
-	s_playermodel.framel.generic.x     = 0;
-	s_playermodel.framel.generic.y     = 78;
-	s_playermodel.framel.width         = 256;
-	s_playermodel.framel.height        = 329;
-
-	s_playermodel.framer.generic.type  = MTYPE_BITMAP;
-	s_playermodel.framer.generic.name  = MODEL_FRAMER;
-	s_playermodel.framer.generic.flags = QMF_LEFT_JUSTIFY|QMF_INACTIVE;
-	s_playermodel.framer.generic.x     = 376;
-	s_playermodel.framer.generic.y     = 76;
-	s_playermodel.framer.width         = 256;
-	s_playermodel.framer.height        = 334;
-
-	s_playermodel.ports.generic.type  = MTYPE_BITMAP;
-	s_playermodel.ports.generic.name  = MODEL_PORTS;
-	s_playermodel.ports.generic.flags = QMF_LEFT_JUSTIFY|QMF_INACTIVE;
-	s_playermodel.ports.generic.x     = MODELARRAY_X;
-	s_playermodel.ports.generic.y     = MODELARRAY_Y;
-	s_playermodel.ports.width         = 280;
-	s_playermodel.ports.height        = 280;
-
 	y =	MODELARRAY_Y;
 	for (i=0,k=0; i<PLAYERGRID_ROWS; i++)
 	{
@@ -1747,16 +1716,8 @@ static void PlayerModel_MenuInit( void )
 		y += ICON_SIZE + PICTURE_GAP;
 	}
 
-	y =	MODELARRAY_Y + 4*(ICON_SIZE + PICTURE_GAP);
-	x =	MODELARRAY_X - (ICON_SIZE + PICTURE_GAP)/2;
-
-	s_playermodel.skinports.generic.type  = MTYPE_BITMAP;
-	s_playermodel.skinports.generic.name  = MODEL_SKINPORTS;
-	s_playermodel.skinports.generic.flags = QMF_LEFT_JUSTIFY|QMF_INACTIVE;
-	s_playermodel.skinports.generic.x     = x;
-	s_playermodel.skinports.generic.y     = y;
-	s_playermodel.skinports.width         = 352;
-	s_playermodel.skinports.height        = 64;
+	y =	SKINARRAY_Y;	// RWA: under the SKINS header
+	x =	MODELARRAY_X;	// RWA: same columns as the grid
 
 	for (i=0; i < MAX_SKINSPERPAGE; i++)
 	{
@@ -1776,7 +1737,7 @@ static void PlayerModel_MenuInit( void )
 		x += ICON_SIZE + PICTURE_GAP;
 	}
 
-	y += ICON_SIZE + PICTURE_GAP;
+	y += ICON_SIZE + 2;	// RWA: arrows just under the skins row, inside the panel
 	s_playermodel.skinarrows.generic.type		= MTYPE_BITMAP;
 	s_playermodel.skinarrows.generic.name		= MODEL_ARROWSLR;
 	s_playermodel.skinarrows.generic.flags		= QMF_INACTIVE|QMF_HIDDEN;
@@ -1934,11 +1895,6 @@ static void PlayerModel_MenuInit( void )
 	UIE_PlayerInfo_InitRotateModel(&s_playermodel.menu, &s_playermodel.model.spin,
 		PlayerModel_RotateControlEvent, 640 - 128 - 64, 480 - 64);
 
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.banner );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.framel );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.framer );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.ports );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.skinports );
 
 	for (i=0; i<MAX_MODELSPERPAGE; i++)
 	{

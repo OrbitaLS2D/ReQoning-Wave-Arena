@@ -643,20 +643,13 @@ static void CG_CheckTimers( void ) {
 	if ( cg.timeResidual && cg.predictedPlayerState.commandTime >= cg.timeResidual && !cg.thisFrameTeleport ) {
 		cg.timeResidual += 1000;
 		if ( cg.predictedPlayerState.powerups[ PW_REGEN ] ) {
-			int maxhealth = cg.predictedPlayerState.stats[ STAT_MAX_HEALTH ];
-			if ( cg.predictedPlayerState.stats[ STAT_HEALTH ] < maxhealth ) {
-				cg.predictedPlayerState.stats[ STAT_HEALTH ] += 15;
-				if ( cg.predictedPlayerState.stats[ STAT_HEALTH ] > maxhealth * 1.1 ) {
-					cg.predictedPlayerState.stats[ STAT_HEALTH ] = maxhealth * 1.1;
-				}
-				// TODO: add external EV_POWERUP_REGEN
-			} else if ( cg.predictedPlayerState.stats[ STAT_HEALTH ] < maxhealth * 2) {
-				cg.predictedPlayerState.stats[ STAT_HEALTH ] += 5;
-				if ( cg.predictedPlayerState.stats[ STAT_HEALTH ] > maxhealth * 2 ) {
-					cg.predictedPlayerState.stats[ STAT_HEALTH ] = maxhealth * 2;
-				}
-				// TODO: add external EV_POWERUP_REGEN
-			}
+			// RWA: regeneration is not predicted any more, the server's health
+			// comes through as in stock Quake III. The predicted +15/+5 ticked on
+			// the client's own one second phase (only synced by the health and
+			// armor countdowns), so the next snapshot often took the health back
+			// down: the HUD jumped instead of counting up, and that drop of more
+			// than 1 made CG_CheckLocalSounds play the player model's pain sound.
+			// The regen sound comes from the server's EV_POWERUP_REGEN event.
 		} else {
 			if ( cg.predictedPlayerState.stats[ STAT_HEALTH ] > cg.predictedPlayerState.stats[ STAT_MAX_HEALTH ] ) {
 				cg.predictedPlayerState.stats[ STAT_HEALTH ]--;
