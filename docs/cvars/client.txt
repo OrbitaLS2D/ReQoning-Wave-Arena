@@ -692,7 +692,8 @@ cg_autoAction <0|1|2|3>
     screenshot of the end-of-match scoreboard, 3 = both. Files are named
     YYYY_MM_DD-HH_MM_SS-<map> under demos/ and screenshots/. The demo
     starts once the match is live (not in warmup) and stops 3 seconds
-    into the intermission; the screenshot is taken 1 second into it.
+    into the intermission; the screenshot is taken 1 second into it, in
+    the r_screenshotFormat format (TGA, JPEG or PNG).
     Never during demo playback or single player.
     Setup > Preferences: "Auto Action" (Off, Record Demo, Screenshot,
     Both).

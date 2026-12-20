@@ -745,6 +745,7 @@ Q3REND1OBJ = \
   $(B)/rend1/tr_font.o \
   $(B)/rend1/tr_image.o \
   $(B)/rend1/tr_image_png.o \
+  $(B)/rend1/tr_image_png_write.o \
   $(B)/rend1/tr_image_jpg.o \
   $(B)/rend1/tr_image_bmp.o \
   $(B)/rend1/tr_image_tga.o \
@@ -783,6 +784,7 @@ Q3RENDVOBJ = \
   $(B)/rendv/tr_font.o \
   $(B)/rendv/tr_image.o \
   $(B)/rendv/tr_image_png.o \
+  $(B)/rendv/tr_image_png_write.o \
   $(B)/rendv/tr_image_jpg.o \
   $(B)/rendv/tr_image_bmp.o \
   $(B)/rendv/tr_image_tga.o \

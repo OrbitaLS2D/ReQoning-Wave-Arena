@@ -70,6 +70,7 @@ static const char *pref_weaponBarNames[] = { "Off", "Q3 (name)", "Bottom + Ammo"
 static const char *pref_overlayNames[] = { "Off", "Top Right", "Bottom Right", NULL };
 static const char *pref_autoActionNames[] = { "Off", "Record Demo", "Screenshot", "Both", NULL };
 static const char *pref_demoMsgNames[] = { "Off", "Full", "Short", NULL };
+static const char *pref_shotFormatNames[] = { "TGA", "JPEG", "PNG", NULL };	// RWA: r_screenshotFormat
 static const char *pref_gunNames[] = { "Off", "Swaying", "Stable", NULL };
 static const char *pref_chatPosNames[] = { "Bottom Left", "Top Left", NULL };
 static const char *pref_hitBeepNames[] = { "Off", "Single Tone", "By Damage", NULL };
@@ -106,6 +107,7 @@ static const rwaOption_t pref_items[] = {
 	{ PT_RADIO,		0, "Defer Players",		"cg_deferPlayers",		NULL, NULL, 0, 0, 0, 0, "Load new player models at a quiet moment" },
 	{ PT_LIST,		0, "Auto Action",		"cg_autoAction",		pref_autoActionNames, NULL, 0, 0, 0, 0, "Record each match / screenshot the scores" },
 	{ PT_LIST,		0, "Demo Message",		"cl_drawRecording",		pref_demoMsgNames, NULL, 0, 0, 0, 0, "RECORDING text while a demo records" },
+	{ PT_LIST,		0, "Screenshot Type",	"r_screenshotFormat",	pref_shotFormatNames, NULL, 0, 0, 0, 0, "Format for screenshots and Auto Action shots" },	// RWA
 
 	{ PT_SECTION,	1, "VIEW & WEAPON" },
 	{ PT_SLIDER,	1, "Field of View",		"cg_fov",				NULL, NULL, 60, 140, 1, 0, "Field of view angle (default 100)" },

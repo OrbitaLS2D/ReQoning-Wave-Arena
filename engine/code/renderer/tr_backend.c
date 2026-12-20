@@ -1550,11 +1550,16 @@ static const void *RB_SwapBuffers( const void *data ) {
 				ri.Printf( PRINT_ALL, "Wrote %s\n", backEnd.screenshotJPG );
 			}
 		}
-		if ( backEnd.screenshotMask & SCREENSHOT_BMP && ( backEnd.screenshotBMP[0] || ( backEnd.screenshotMask & SCREENSHOT_BMP_CLIPBOARD ) ) ) {
-			RB_TakeScreenshotBMP( 0, 0, gls.captureWidth, gls.captureHeight, backEnd.screenshotBMP, backEnd.screenshotMask & SCREENSHOT_BMP_CLIPBOARD );
-			if ( !backEnd.screenShotBMPsilent ) {
-				ri.Printf( PRINT_ALL, "Wrote %s\n", backEnd.screenshotBMP );
+		// RWA: PNG screenshots replace BMP
+		if ( backEnd.screenshotMask & SCREENSHOT_PNG && backEnd.screenshotPNG[0] ) {
+			RB_TakeScreenshotPNG( 0, 0, gls.captureWidth, gls.captureHeight, backEnd.screenshotPNG );
+			if ( !backEnd.screenShotPNGsilent ) {
+				ri.Printf( PRINT_ALL, "Wrote %s\n", backEnd.screenshotPNG );
 			}
+		}
+		// RWA: PrintScreen copies to the clipboard (no file written)
+		if ( backEnd.screenshotMask & SCREENSHOT_CLIPBOARD ) {
+			RB_TakeScreenshotClipboard( 0, 0, gls.captureWidth, gls.captureHeight );
 		}
 		if ( backEnd.screenshotMask & SCREENSHOT_AVI ) {
 			RB_TakeVideoFrameCmd( &backEnd.vcmd );
@@ -1562,7 +1567,7 @@ static const void *RB_SwapBuffers( const void *data ) {
 
 		backEnd.screenshotJPG[0] = '\0';
 		backEnd.screenshotTGA[0] = '\0';
-		backEnd.screenshotBMP[0] = '\0';
+		backEnd.screenshotPNG[0] = '\0'; // RWA: was screenshotBMP
 		backEnd.screenshotMask = 0;
 	}
 

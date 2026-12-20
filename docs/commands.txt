@@ -266,9 +266,14 @@ snd_restart                         restart the sound system
 in_restart                          restart the input system
 minimize                            minimize the game window
 modelist                            list the video modes (r_mode values)
-screenshot [silent|levelshot|name]  save a TGA screenshot
-screenshotJPEG [name]               save a JPEG screenshot
-screenshotBMP [name]                save a BMP screenshot
+screenshot [silent|levelshot|clipboard|name]
+                                    save a screenshot in the r_screenshotFormat
+                                    format (0 TGA, 1 JPEG, 2 PNG; default TGA).
+                                    levelshot saves the 128x128 levelshots/<map>.tga,
+                                    clipboard copies it to the clipboard (no file).
+                                    PrintScreen = clipboard, Shift+PrintScreen = save
+screenshotJPEG [silent|name]        save a JPEG screenshot (always JPEG)
+screenshotPNG [silent|name]         save a PNG screenshot (always PNG; replaces screenshotBMP)
 gfxinfo                             print renderer information
 vkinfo                              print Vulkan information (Vulkan renderer only)
 imagelist                           list loaded images

@@ -683,6 +683,19 @@ r_inGameVideo <0|1>
 
 
 ========================
+r_screenshotFormat <0|1|2>
+
+    default: 0
+    flags:   archived
+
+    Image format of the plain screenshot command (F11, Shift+PrintScreen
+    and the cg_autoAction end-of-match shot): 0 = TGA, 1 = JPEG, 2 = PNG.
+    screenshotJPEG and screenshotPNG always save their own format, and
+    screenshot levelshot always saves a TGA. Setup > Preferences:
+    "Screenshot Type" (TGA, JPEG, PNG).
+
+
+========================
 r_screenshotJpegQuality <1-100>
 r_aviMotionJpegQuality <1-100>
 

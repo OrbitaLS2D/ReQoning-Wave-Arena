@@ -1041,8 +1041,8 @@ typedef struct videoFrameCommand_s {
 enum {
 	SCREENSHOT_TGA = 1<<0,
 	SCREENSHOT_JPG = 1<<1,
-	SCREENSHOT_BMP = 1<<2,
-	SCREENSHOT_BMP_CLIPBOARD = 1<<3,
+	SCREENSHOT_PNG = 1<<2, // RWA: PNG replaces BMP
+	SCREENSHOT_CLIPBOARD = 1<<3, // RWA: was SCREENSHOT_BMP_CLIPBOARD
 	SCREENSHOT_AVI = 1<<4 // take video frame
 };
 
@@ -1066,10 +1066,10 @@ typedef struct {
 	int		screenshotMask;		// tga | jpg | bmp
 	char	screenshotTGA[ MAX_OSPATH ];
 	char	screenshotJPG[ MAX_OSPATH ];
-	char	screenshotBMP[ MAX_OSPATH ];
+	char	screenshotPNG[ MAX_OSPATH ]; // RWA: was screenshotBMP
 	qboolean screenShotTGAsilent;
 	qboolean screenShotJPGsilent;
-	qboolean screenShotBMPsilent;
+	qboolean screenShotPNGsilent; // RWA: was screenShotBMPsilent
 	videoFrameCommand_t	vcmd;	// avi capture
 	
 	qboolean throttle;
@@ -1907,7 +1907,9 @@ extern	backEndData_t	*backEndData;
 void RB_ExecuteRenderCommands( const void *data );
 void RB_TakeScreenshot( int x, int y, int width, int height, const char *fileName );
 void RB_TakeScreenshotJPEG( int x, int y, int width, int height, const char *fileName );
-void RB_TakeScreenshotBMP( int x, int y, int width, int height, const char *fileName, int clipboard );
+void RB_TakeScreenshotPNG( int x, int y, int width, int height, const char *fileName ); // RWA: replaces RB_TakeScreenshotBMP
+void RB_TakeScreenshotClipboard( int x, int y, int width, int height ); // RWA: PrintScreen to clipboard
+qboolean RE_SavePNG( const char *fileName, int width, int height, const byte *pixels, int padlen ); // RWA: renderercommon/tr_image_png_write.c
 
 void R_IssuePendingRenderCommands( void );
 

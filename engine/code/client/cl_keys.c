@@ -570,11 +570,13 @@ static void CL_KeyDownEvent( int key, unsigned time )
 	}
 
 	// hardcoded screenshot key
+	// RWA: Shift+PrintScreen saves in r_screenshotFormat (was screenshotBMP),
+	// PrintScreen alone still copies to the clipboard
 	if ( key == K_PRINT ) {
 		if ( keys[K_SHIFT].down ) {
-			Cbuf_ExecuteText( EXEC_APPEND, "screenshotBMP\n" );
+			Cbuf_ExecuteText( EXEC_APPEND, "screenshot\n" );
 		} else {
-			Cbuf_ExecuteText( EXEC_APPEND, "screenshotBMP clipboard\n" );
+			Cbuf_ExecuteText( EXEC_APPEND, "screenshot clipboard\n" );
 		}
 		return;
 	}

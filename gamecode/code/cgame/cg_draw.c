@@ -2691,7 +2691,8 @@ static void CG_AutoAction( void ) {	// RWA
 		cg.autoActionEndTime = cg.time;
 	}
 	if ( ( cg_autoAction.integer & 2 ) && !cg.autoActionShot && cg.time - cg.autoActionEndTime > 1000 ) {
-		trap_SendConsoleCommand( va( "screenshotJPEG %s\n", cg.autoActionName ) );
+		// RWA: plain "screenshot" follows r_screenshotFormat (was screenshotJPEG)
+		trap_SendConsoleCommand( va( "screenshot %s\n", cg.autoActionName ) );
 		cg.autoActionShot = qtrue;
 	}
 	if ( cg.autoActionRecording && !cg.autoActionStopped && cg.time - cg.autoActionEndTime > 3000 ) {

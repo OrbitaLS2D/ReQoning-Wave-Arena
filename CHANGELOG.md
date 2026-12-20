@@ -22,6 +22,7 @@
 - New `cg_muzzleFlash` (default 1): 0 hides the flash on your own gun. New `cg_lightningStyle` (0 Original, 1 Thin, 2 Really Thin). New `cg_bubbleTrail` and `cg_smoke_SG` (default 1). Rocket and grenade smoke sizes are now `cg_smokeRadius_RL` (32) and `cg_smokeRadius_GL` (64).
 - `cg_gibs` 2 = sparks instead of gibs. `cg_drawGun` 2 = gun held still (no bob or drift). `cg_drawCrosshairNames` 2 = teammates only.
 - New `cg_autoAction` (default 0, Quake Live numbering): 1 records a demo of each match, 2 screenshots the end-of-match scoreboard, 3 both.
+- New `r_screenshotFormat` (default 0, archived): 0 TGA, 1 JPEG, 2 PNG for `screenshot` (F11, Shift+PrintScreen) and the `cg_autoAction` shot; "Screenshot Type" in Setup > Preferences. New `screenshotPNG` replaces `screenshotBMP`; PrintScreen still copies to the clipboard.
 - `cg_forceModel` was removed.
 
 ### Menus
@@ -36,6 +37,7 @@
 - Demos: `.dm_75` demos show without the extension; other playable formats keep theirs, and formats the engine cannot play (like `.dm_48`) are hidden.
 - Sharper menus: 2048x1024 menu and connecting-screen art, a wordless background behind every sub-menu, a 1024x1024 console/menu font, and HiDPI windows render at the real pixel size.
 - Bot skill icons recolored gold and gunmetal.
+- Setup > Controls is one page in the Preferences style: Movement and Misc, Looking & Input with a smaller player model under it, and Weapons, with no tab buttons. New Screenshot bind (F11) under Misc.
 
 ### Startup
 - The startup cinematic is the RWA intro (`video/rwa_intro.RoQ`) instead of the id logo; `com_skipIdLogo 1` skips it.

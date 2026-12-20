@@ -176,6 +176,7 @@ cvar_t	*r_marksOnTriangleMeshes;
 
 cvar_t	*r_aviMotionJpegQuality;
 cvar_t	*r_screenshotJpegQuality;
+cvar_t	*r_screenshotFormat;	// RWA: 0 = TGA, 1 = JPEG, 2 = PNG
 
 static cvar_t *r_maxpolys;
 static cvar_t* r_maxpolyverts;
@@ -942,10 +943,14 @@ static void FillBMPHeader( byte *buffer, int width, int height, int memcount, in
 
 /*
 ==================
-RB_TakeScreenshotBMP
+RB_TakeScreenshotClipboard
+
+RWA: was RB_TakeScreenshotBMP; BMP files are gone (PNG replaces them), but the
+system clipboard still takes a device-independent bitmap, so PrintScreen
+("screenshot clipboard") keeps using this
 ==================
 */
-void RB_TakeScreenshotBMP( int x, int y, int width, int height, const char *fileName, int clipboardOnly )
+void RB_TakeScreenshotClipboard( int x, int y, int width, int height )
 {
 	byte *allbuf;
 	byte *buffer; // destination buffer
@@ -1012,14 +1017,34 @@ void RB_TakeScreenshotBMP( int x, int y, int width, int height, const char *file
 	// gamma correction
 	R_GammaCorrect( buffer, memcount );
 
-	if ( clipboardOnly ) {
-		// copy starting from bitmapinfoheader
-		ri.Sys_SetClipboardBitmap( buffer - 40, memcount + 40 );
-	} else {
-		ri.FS_WriteFile( fileName, buffer - header_size, memcount + header_size );
-	}
+	// copy starting from bitmapinfoheader (RWA: clipboard only, no .bmp files)
+	ri.Sys_SetClipboardBitmap( buffer - 40, memcount + 40 );
 
 	ri.Hunk_FreeTempMemory( allbuf );
+}
+
+
+/*
+==================
+RB_TakeScreenshotPNG
+
+RWA: replaces RB_TakeScreenshotBMP; the PNG encoder flips the bottom-up rows
+==================
+*/
+void RB_TakeScreenshotPNG( int x, int y, int width, int height, const char *fileName )
+{
+	byte *buffer;
+	size_t offset = 0, memcount;
+	int padlen;
+
+	buffer = RB_ReadPixels( x, y, width, height, &offset, &padlen, 0 );
+	memcount = (width * 3 + padlen) * height;
+
+	// gamma correction
+	R_GammaCorrect( buffer + offset, memcount );
+
+	RE_SavePNG( fileName, width, height, buffer + offset, padlen );
+	ri.Hunk_FreeTempMemory( buffer );
 }
 
 
@@ -1120,7 +1145,10 @@ R_ScreenShot_f
 screenshot
 screenshot [silent]
 screenshot [levelshot]
+screenshot [clipboard]
 screenshot [filename]
+
+RWA: "screenshot" uses r_screenshotFormat; screenshotJPEG and screenshotPNG are fixed
 
 Doesn't print the pacifier message if there is a second arg
 ==================
@@ -1141,12 +1169,26 @@ static void R_ScreenShot_f( void ) {
 		return;
 	}
 
+	// RWA: "screenshot clipboard" (PrintScreen) copies to the system clipboard
+	if ( !strcmp( ri.Cmd_Argv(1), "clipboard" ) ) {
+		backEnd.screenshotMask |= SCREENSHOT_CLIPBOARD;
+		return;
+	}
+
+	// RWA: screenshotJPEG / screenshotPNG always use their format; plain
+	// "screenshot" follows r_screenshotFormat (0 = TGA, 1 = JPEG, 2 = PNG)
 	if ( Q_stricmp( ri.Cmd_Argv(0), "screenshotJPEG" ) == 0 ) {
 		typeMask = SCREENSHOT_JPG;
 		ext = "jpg";
-	} else if ( Q_stricmp( ri.Cmd_Argv(0), "screenshotBMP" ) == 0 ) {
-		typeMask = SCREENSHOT_BMP;
-		ext = "bmp";
+	} else if ( Q_stricmp( ri.Cmd_Argv(0), "screenshotPNG" ) == 0 ) {
+		typeMask = SCREENSHOT_PNG;
+		ext = "png";
+	} else if ( r_screenshotFormat->integer == 1 ) {
+		typeMask = SCREENSHOT_JPG;
+		ext = "jpg";
+	} else if ( r_screenshotFormat->integer == 2 ) {
+		typeMask = SCREENSHOT_PNG;
+		ext = "png";
 	} else {
 		typeMask = SCREENSHOT_TGA;
 		ext = "tga";
@@ -1158,9 +1200,6 @@ static void R_ScreenShot_f( void ) {
 
 	if ( !strcmp( ri.Cmd_Argv(1), "silent" ) ) {
 		silent = qtrue;
-	} else if ( typeMask == SCREENSHOT_BMP && !strcmp( ri.Cmd_Argv(1), "clipboard" ) ) {
-		backEnd.screenshotMask |= SCREENSHOT_BMP_CLIPBOARD;
-		silent = qtrue;
 	} else {
 		silent = qfalse;
 	}
@@ -1169,13 +1208,8 @@ static void R_ScreenShot_f( void ) {
 		// explicit filename
 		Com_sprintf( checkname, MAX_OSPATH, "screenshots/%s.%s", ri.Cmd_Argv( 1 ), ext );
 	} else {
-		if ( backEnd.screenshotMask & SCREENSHOT_BMP_CLIPBOARD ) {
-			// no need for filename, copy to system buffer
-			checkname[0] = '\0';
-		} else {
-			// scan for a free filename
-			R_ScreenshotFilename( checkname, ext );
-		}
+		// scan for a free filename (RWA: BMP clipboard mode removed)
+		R_ScreenshotFilename( checkname, ext );
 	}
 
 	// we will make screenshot right at the end of RE_EndFrame()
@@ -1183,9 +1217,9 @@ static void R_ScreenShot_f( void ) {
 	if ( typeMask == SCREENSHOT_JPG ) {
 		backEnd.screenShotJPGsilent = silent;
 		Q_strncpyz( backEnd.screenshotJPG, checkname, sizeof( backEnd.screenshotJPG ) );
-	} else if ( typeMask == SCREENSHOT_BMP ) {
-		backEnd.screenShotBMPsilent = silent;
-		Q_strncpyz( backEnd.screenshotBMP, checkname, sizeof( backEnd.screenshotBMP ) );
+	} else if ( typeMask == SCREENSHOT_PNG ) { // RWA: was BMP
+		backEnd.screenShotPNGsilent = silent;
+		Q_strncpyz( backEnd.screenshotPNG, checkname, sizeof( backEnd.screenshotPNG ) );
 	} else {
 		backEnd.screenShotTGAsilent = silent;
 		Q_strncpyz( backEnd.screenshotTGA, checkname, sizeof( backEnd.screenshotTGA ) );
@@ -1561,7 +1595,7 @@ static void R_Register( void )
 	ri.Cmd_AddCommand( "modellist", R_Modellist_f );
 	ri.Cmd_AddCommand( "screenshot", R_ScreenShot_f );
 	ri.Cmd_AddCommand( "screenshotJPEG", R_ScreenShot_f );
-	ri.Cmd_AddCommand( "screenshotBMP", R_ScreenShot_f );
+	ri.Cmd_AddCommand( "screenshotPNG", R_ScreenShot_f ); // RWA: replaces screenshotBMP
 	ri.Cmd_AddCommand( "gfxinfo", GfxInfo_f );
 #ifdef USE_VULKAN
 	ri.Cmd_AddCommand( "vkinfo", VkInfo_f );
@@ -1794,6 +1828,10 @@ static void R_Register( void )
 	ri.Cvar_SetDescription( r_aviMotionJpegQuality, "Controls quality of Jpeg video capture when \\cl_aviMotionJpeg 1." );
 	r_screenshotJpegQuality = ri.Cvar_Get( "r_screenshotJpegQuality", "90", CVAR_ARCHIVE_ND );
 	ri.Cvar_SetDescription( r_screenshotJpegQuality, "Controls quality of Jpeg screenshots when using screenshotJpeg." );
+	// RWA: format used by the plain "screenshot" command (and cg_autoAction)
+	r_screenshotFormat = ri.Cvar_Get( "r_screenshotFormat", "0", CVAR_ARCHIVE );
+	ri.Cvar_CheckRange( r_screenshotFormat, "0", "2", CV_INTEGER );
+	ri.Cvar_SetDescription( r_screenshotFormat, "Image format used by the screenshot command:\n 0 - TGA\n 1 - JPEG\n 2 - PNG" );
 
 	r_bloom_threshold = ri.Cvar_Get( "r_bloom_threshold", "0.6", CVAR_ARCHIVE_ND );
 	ri.Cvar_SetDescription( r_bloom_threshold, "Color level to extract to bloom texture, default is 0.6." );
@@ -2017,7 +2055,7 @@ static void RE_Shutdown( refShutdownCode_t code ) {
 	ri.Printf( PRINT_ALL, "RE_Shutdown( %i )\n", code );
 
 	ri.Cmd_RemoveCommand( "modellist" );
-	ri.Cmd_RemoveCommand( "screenshotBMP" );
+	ri.Cmd_RemoveCommand( "screenshotPNG" ); // RWA: replaces screenshotBMP
 	ri.Cmd_RemoveCommand( "screenshotJPEG" );
 	ri.Cmd_RemoveCommand( "screenshot" );
 	ri.Cmd_RemoveCommand( "imagelist" );
