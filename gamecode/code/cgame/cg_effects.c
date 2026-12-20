@@ -19,7 +19,7 @@ void CG_BubbleTrail( const vec3_t start, const vec3_t end, float spacing ) {
 	float		len;
 	int			i;
 
-	if ( cg_noProjectileTrail.integer ) {
+	if ( cg_noProjectileTrail.integer || !cg_bubbleTrail.integer ) {	// RWA: + cg_bubbleTrail (QL)
 		return;
 	}
 
@@ -568,10 +568,62 @@ Generated a bunch of gibs launching out from the bodies location
 */
 #define	GIB_VELOCITY	250
 #define	GIB_JUMP		250
+/*
+===================
+CG_GibSparks
+
+RWA: cg_gibs 2 (QL-style sparks): a burst of small falling sparks
+instead of gib models.
+===================
+*/
+#define	GIB_SPARKS		32	// RWA
+static void CG_GibSparks( const vec3_t origin ) {	// RWA
+	localEntity_t	*le;
+	refEntity_t		*re;
+	int				i;
+
+	for ( i = 0; i < GIB_SPARKS; i++ ) {
+		le = CG_AllocLocalEntity();
+		re = &le->refEntity;
+
+		le->leType = LE_MOVE_SCALE_FADE;
+		le->leFlags = LEF_PUFF_DONT_SCALE;
+		le->startTime = cg.time;
+		le->endTime = cg.time + 500 + ( rand() % 700 );
+		le->lifeRate = 1.0f / ( le->endTime - le->startTime );
+		le->radius = 2;
+		le->color[0] = le->color[1] = le->color[2] = le->color[3] = 1.0f;
+
+		le->pos.trType = TR_GRAVITY;
+		le->pos.trTime = cg.time;
+		VectorCopy( origin, le->pos.trBase );
+		le->pos.trDelta[0] = crandom() * GIB_VELOCITY;
+		le->pos.trDelta[1] = crandom() * GIB_VELOCITY;
+		le->pos.trDelta[2] = GIB_JUMP * 0.5f + random() * GIB_VELOCITY;
+
+		re->reType = RT_SPRITE;
+		re->radius = 2.5f;
+		re->customShader = cgs.media.tracerShader;
+		re->shaderRGBA[0] = re->shaderRGBA[1] = re->shaderRGBA[2] = re->shaderRGBA[3] = 255;
+		if ( intShaderTime ) {
+			re->u.intShaderTime = cg.time;
+		} else {
+			re->u.shaderTime = cg.time / 1000.0f;
+		}
+		VectorCopy( origin, re->origin );
+	}
+}
+
 void CG_GibPlayer( const vec3_t playerOrigin ) {
 	vec3_t	origin, velocity;
 
 	if ( !cg_blood.integer ) {
+		return;
+	}
+
+	// RWA: cg_gibs 2: sparks instead of gib models
+	if ( cg_gibs.integer == 2 ) {
+		CG_GibSparks( playerOrigin );
 		return;
 	}
 

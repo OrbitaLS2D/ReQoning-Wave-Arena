@@ -314,7 +314,7 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 			pm.tracemask = MASK_PLAYERSOLID & ~CONTENTS_BODY;	// spectators can fly through bodies
 		pm.trace = trap_Trace;
 		pm.pointcontents = trap_PointContents;
-		pm.autoHop = client->pers.autoHop;	// RWA: same as the player pmove (spectators fly, no jumping)
+		pm.autoHop = client->pers.autoHop && pmove_AutoHop.integer;	// RWA: same as the player pmove (spectators fly, no jumping)
 
 		// perform a pmove
 		Pmove( &pm );
@@ -912,7 +912,7 @@ void ClientThink_real( gentity_t *ent ) {
 	pm.pmove_float = pmove_float.integer;	// RWA
 	pm.grapplePull = RWA_GRAPPLE_PULL;	// RWA: was g_grapplePull
 	pm.noFootsteps = !G_Mode()->footsteps;	// RWA: mode rule
-	pm.autoHop = client->pers.autoHop;	// RWA: cg_autoHop (bots default on)
+	pm.autoHop = client->pers.autoHop && pmove_AutoHop.integer;	// RWA: cg_autoHop (bots default on); server pmove_AutoHop 0 forces it off
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
 

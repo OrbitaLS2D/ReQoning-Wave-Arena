@@ -4,7 +4,6 @@
 #include "cg_local.h"
 
 
-int forceModelModificationCount = -1;
 int enemyModelModificationCount  = -1;
 int	enemyColorsModificationCount = -1;
 int teamModelModificationCount  = -1;
@@ -117,7 +116,6 @@ void CG_RegisterCvars( void ) {
 	trap_Cvar_VariableStringBuffer( "sv_running", var, sizeof( var ) );
 	cgs.localServer = atoi( var );
 
-	forceModelModificationCount = cg_forceModel.modificationCount;
 	enemyModelModificationCount = cg_enemyModel.modificationCount;
 	enemyColorsModificationCount = cg_enemyColors.modificationCount;
 	teamModelModificationCount = cg_teamModel.modificationCount;
@@ -230,13 +228,11 @@ void CG_UpdateCvars( void ) {
 	}
 
 	// if model changed
-	if ( forceModelModificationCount != cg_forceModel.modificationCount 
-		|| enemyModelModificationCount != cg_enemyModel.modificationCount
+	if ( enemyModelModificationCount != cg_enemyModel.modificationCount	// RWA: cg_forceModel removed
 		|| enemyColorsModificationCount != cg_enemyColors.modificationCount
 		|| teamModelModificationCount != cg_teamModel.modificationCount
 		|| teamColorsModificationCount != cg_teamColors.modificationCount ) {
 
-		forceModelModificationCount = cg_forceModel.modificationCount;
 		enemyModelModificationCount = cg_enemyModel.modificationCount;
 		enemyColorsModificationCount = cg_enemyColors.modificationCount;
 		teamModelModificationCount = cg_teamModel.modificationCount;

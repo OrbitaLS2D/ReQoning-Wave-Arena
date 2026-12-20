@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"1.01" /* RWA-VER */
+#define	RWA_GAMECODE_VERSION	"1.02 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -193,13 +193,14 @@ void			BG_ShotgunPelletOffset( int pellet, float *right, float *up );	// RWA: fi
 #define RWA_SBF_NEUTRALFLAG	0x0020	// RWA: carrying the neutral flag (1FCTF)
 #define RWA_SBF_DEAD		0x0040	// RWA: phase C hook: out until the next round (round modes)
 #define RWA_SBF_FROZEN		0x0080	// RWA: phase C hook: frozen (freeze modes)
-#define RWA_SBF_AFK			0x0100	// RWA: queue hook (TODO 37): skipped in line as away; not set yet
+#define RWA_SBF_AFK			0x0100	// RWA: away spectator (/afk), out of line until /here
 #define RWA_SBF_QPOS_SHIFT	16		// RWA: place in line (1-255) in bits 16-23 with RWA_SBF_QUEUED
 
 // RWA: short names (TODO 30): at most this many letters or digits (color codes do not count)
 #define BG_SHORTNAME_CHARS	5
 #define BG_SHORTNAME_SIZE	32		// RWA: buffer: 5 characters with color codes around them
 void BG_ShortName( const char *in, const char *name, char *out, int outSize );
+void BG_ClanTag( const char *in, char *out, int outSize );	// RWA: /clan tag, "" when none
 
 typedef enum { GENDER_MALE, GENDER_FEMALE, GENDER_NEUTER } gender_t;
 

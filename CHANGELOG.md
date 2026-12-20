@@ -1,9 +1,54 @@
 # Changelog
 
-## Unreleased
+## 1.02 beta — 2026-12-20
 
 ### Movement and physics
-- New `cg_autoHop` (default 1, archived, userinfo): 1 = holding jump keeps hopping on every landing, 0 = stock Quake 3, release jump and press it again for each jump. "Auto Hop" on/off in Setup > Game Options.
+- New `cg_autoHop` (default 1, archived, userinfo): 1 = holding jump keeps hopping on every landing, 0 = stock Quake 3, release jump and press it again for each jump. "Auto Hop" on/off in Setup > Preferences.
+- New server cvar `pmove_AutoHop` (default 1, systeminfo, Quake Live name): 0 turns hold-to-hop off for everyone, whatever their `cg_autoHop`.
+
+### Queue, teams and join lines
+- New `/afk` and `/here`: `/afk` moves a player to the spectators (or out of the line to play), tags them `[AFK]` on the scoreboard and the line skips them; `/here` (or joining a team) brings them back. Both print one line to everyone.
+- New join lines: "X joined the queue." and "X spectates."; team joins name the team ("X joined the <team> team.").
+- `g_redteam` / `g_blueteam` now default to empty, shown as "Red" / "Blue". When set, the names show in team color in join lines, team change notices and on the scoreboard team bands. The CTF banner remap only happens when the team icon art exists.
+- New `clan` userinfo cvar (`/clan <tag>`, Setup > Player "Clan"): up to 5 letters or digits, shown in front of the name on the scoreboard.
+- The end-of-match map vote never offers `q3dm0`.
+- Bots no longer hit "weapon number out of range" after a map change.
+
+### HUD and effects
+- Chat (normal and team) is plain Quake 3 text again: no background bar behind the lines.
+- End-of-match map vote: levelshots are 4:3 with the map name and votes under each, and no longer overlap the "Voting ends in" line.
+- New `cg_drawCenterPrint` (default 1): 0 hides every center print.
+- New `cg_drawHudscore` (default 0): mini scoreboard (place, short name, score, up to 6 rows, your row always shown) above the score boxes.
+- New `cg_muzzleFlash` (default 1): 0 hides the flash on your own gun. New `cg_lightningStyle` (0 Original, 1 Thin, 2 Really Thin). New `cg_bubbleTrail` and `cg_smoke_SG` (default 1). Rocket and grenade smoke sizes are now `cg_smokeRadius_RL` (32) and `cg_smokeRadius_GL` (64).
+- `cg_gibs` 2 = sparks instead of gibs. `cg_drawGun` 2 = gun held still (no bob or drift). `cg_drawCrosshairNames` 2 = teammates only.
+- New `cg_autoAction` (default 0, Quake Live numbering): 1 records a demo of each match, 2 screenshots the end-of-match scoreboard, 3 both.
+- `cg_forceModel` was removed.
+
+### Menus
+- Main menu: Single Player is hidden (code kept), Skirmish is now Practice, Cinematics is gone, Credits is new, every entry uses the same font size, and the model label is gone.
+- Practice: one page with a grid of the offline modes (Duel, 2v2, FFA, Insta FFA, TDM, Insta TDM, CTF, 1FCTF, Insta CTF), bot skill 1 to 5 or Random, and Fight (random fitting maps, the mode's limits and bot count). Games started from it get a shorter Esc menu with Change Gametype.
+- Credits: a scrolling page (by itself or by hand), from the main menu and on exit.
+- Setup > Game Options is now Preferences, one full-width page (HUD, Game, View & Weapon, Chat & Sound, Effects, Crosshair) with every new setting plus hit and kill beeps, chat position and size, kick, bob, damage flash, ambient sounds, medals, grey dead bodies and team chats only. Preferences changed from the main menu now survive `/quit`.
+- Setup > System is one page: video, sound (no more unused Sound Quality compression switch) and network (Rate, Snaps, Max Packets and Max FPS as fields), with a scrolling driver info box. `r_noborder` and `r_fbo` stay console only.
+- Setup > Player: Short Name and Clan fields. The model menu lost the Animate controls.
+- Start Server: the Items page is gone, the order is Maps > Bots > Server, the Server page lost the long UI Enhanced list and has a Match Start section (Min players, Max players, Ready needed, Warmup time).
+- Server browser: a full-width page with Servers, Mode and Sort By choices, a name filter, Hide Full and Hide Empty, and a list with Server Name, Map, Mode, Players and Ping. Servers now send `g_mode` in their info reply so the browser shows and filters by RWA mode.
+- Demos: `.dm_75` demos show without the extension; other playable formats keep theirs, and formats the engine cannot play (like `.dm_48`) are hidden.
+- Sharper menus: 2048x1024 menu and connecting-screen art, a wordless background behind every sub-menu, a 1024x1024 console/menu font, and HiDPI windows render at the real pixel size.
+- Bot skill icons recolored gold and gunmetal.
+
+### Startup
+- The startup cinematic is the RWA intro (`video/rwa_intro.RoQ`) instead of the id logo; `com_skipIdLogo 1` skips it.
+
+### Assets
+- OpenArena 0.8.8 assets (GPL v2): textures, skyboxes, sprites, effects, map object, weapon and item models, sounds and their shaders, and ten player models with their voices: Assassin, Beret, Grism (`grism`), Liz, Major (`oamajor`), Neko, Penguin, Sergei, Skelebot and Smarine. OpenArena files and shaders replace id Quake 3 / Team Arena files of the same name (including the announcer, footstep, weapon, item and world sounds); no Ratmod or Pew Pew Productions asset is replaced. Grism and Major keep their own folders so id's Sarge and Major are not mixed with them. Credits are in `docs/CREDITS.txt`.
+- Full asset audit: no file in `assets/` or the built paks is a copy of an id Quake III / Team Arena file (SHA-256 against baseq3 and missionpack), and every image was checked by eye and by perceptual match.
+- id-derived missionpackplus art replaced with new RWA art: CTF team banners (`textures/ctf2/redteam01-03`, `blueteam01-03`) and `team_icon/*` are RWA crests (1024x1024); the flag, skull and harvester orb HUD icons are redrawn (256x256, in a Quake 3 style square); the rocket explosion is a new fireball over the OpenArena sparks. Flag status icons `iconf_*1-3` are OpenArena's. `textures/common/mirror1.tga` and the unused `gratelamp.tga` are gone.
+- OpenArena logos and "OpenArena" / "Open Quartz" text in the imported textures (CTF flags, banners, wall signs, decals, team symbols) and the placeholder or joke textures are replaced with RWA art. Pure RWA art is drawn at higher power-of-two sizes; OpenArena art underneath keeps its own size (nothing is upscaled).
+
+### Source
+- Version is now RWA 1.02 beta (engine and gamecode).
+- Every change RWA made to the upstream code (Quake3e, Missionpack+, UI Enhanced) since the first import is marked with an `RWA:` comment; deletions are not marked. The vendored libcurl headers carry one note at the top.
 
 ## 1.01 — 2026-12-15
 

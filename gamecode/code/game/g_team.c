@@ -1158,6 +1158,7 @@ void TeamplayInfoMessage( gentity_t *ent ) {
 	int			cnt;
 	int			h, a;
 	int			clients[TEAM_MAXOVERLAY];
+	// RWA: team overlay info per team
 	team_t		team;
 
 	if ( !ent->client->pers.teamInfo )

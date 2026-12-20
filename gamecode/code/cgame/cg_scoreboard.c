@@ -3,6 +3,8 @@
 // cg_scoreboard -- draw the scoreboard on top of the game screen
 #include "cg_local.h"
 
+static const char *CG_SB_Name( int client );	// RWA: name with the clan tag, below
+
 // RWA: scoreboard redesign (rwa-notes/scoreboard-design.md). Written from
 // scratch on the id Q3 source; layout ideas only (side-by-side teams from
 // Quake Live / CPMA / Xonotic, auto row height from wolfcamQL). No code from
@@ -561,7 +563,7 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 		if ( st->h >= 20 ) {
 			nameFlags |= DS_SHADOW;
 		}
-		CG_DrawString( nameX, ty, ci->name, c, st->fontW, st->fontH, nameW / st->fontW, nameFlags );
+		CG_DrawString( nameX, ty, CG_SB_Name( score->client ), c, st->fontW, st->fontH, nameW / st->fontW, nameFlags );	// RWA: + clan tag
 	}
 
 	// RWA: ready marker on the end screen and during warmup ready-up
@@ -718,6 +720,24 @@ static int CG_SB_Spectators( int *clients, int *flags ) {
 
 /*
 =================
+CG_SB_Name
+
+RWA: a name with its clan tag (/clan) in front; the clan shows on the
+scoreboard only (not chat, kill lines or the team overlay).
+=================
+*/
+static const char *CG_SB_Name( int client ) {	// RWA
+	const clientInfo_t *ci = &cgs.clientinfo[ client ];
+
+	if ( ci->clan[0] ) {
+		return va( "%s" S_COLOR_WHITE " %s", ci->clan, ci->name );
+	}
+	return ci->name;
+}
+
+
+/*
+=================
 CG_SB_SpectatorName
 
 RWA: a spectator with its queue tag (TODO 37): "[n]" in line to play,
@@ -726,7 +746,7 @@ in duel everyone listed is then numbered in order (*qnum counts).
 =================
 */
 static void CG_SB_SpectatorName( char *out, int size, int client, int flags, int *qnum ) {
-	const char *name = cgs.clientinfo[ client ].name;
+	const char *name = CG_SB_Name( client );	// RWA: + clan tag
 
 	if ( flags & RWA_SBF_AFK ) {
 		Com_sprintf( out, size, "[AFK] %s", name );
@@ -1121,7 +1141,8 @@ static void CG_SB_DrawTeamBand( int x, team_t team, int count, float fade ) {
 
 	CG_DrawTeamBackground( x, SB_BAND_Y, SB_PANEL_W, SB_BAND_H, 0.5f * fade, team );
 	SB_SetColor( c, 1.0f, 1.0f, 1.0f, fade );
-	CG_DrawString( x + 4, SB_BAND_Y + 1, team == TEAM_RED ? "RED" : "BLUE", c, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_PROPORTIONAL );
+	// RWA: team name from g_redteam / g_blueteam ("" = Red / Blue), clipped to fit the band
+	CG_DrawString( x + 4, SB_BAND_Y + 1, team == TEAM_RED ? cgs.redTeam : cgs.blueTeam, c, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 12, DS_SHADOW | DS_PROPORTIONAL );
 
 	s = va( "%i player%s", count, count == 1 ? "" : "s" );
 	flag = NULL;
@@ -1183,7 +1204,7 @@ static void CG_SB_DuelCard( int x, score_t *score, float fade ) {
 	CG_DrawHead( x + 4, SB_DUEL_CARD_Y + 4, SB_DUEL_CARD_H - 8, SB_DUEL_CARD_H - 8, score->client, headAngles );
 
 	// RWA: name, clipped left of the score
-	CG_DrawString( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 6, ci->name, c, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT,
+	CG_DrawString( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 6, CG_SB_Name( score->client ), c, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT,	// RWA: + clan tag
 		( w - SB_DUEL_CARD_H - 2 - 80 ) / SMALLCHAR_WIDTH, DS_SHADOW | DS_PROPORTIONAL );
 
 	// RWA: wins / losses (tourney session counts), ready on the end screen

@@ -721,6 +721,7 @@ if a user is interested in a server to do a full status
 static void SVC_Info( const netadr_t *from ) {
 	int		i, count, humans;
 	const char	*gamedir;
+	const char	*gmode;	// RWA: g_mode for the server browser
 	char	infostring[MAX_INFO_STRING];
 
 	// ignore if we are in single player
@@ -781,6 +782,12 @@ static void SVC_Info( const netadr_t *from ) {
 	Info_SetValueForKey( infostring, "gametype", va( "%i", sv_gametype->integer ) );
 	Info_SetValueForKey( infostring, "pure", va( "%i", sv.pure ) );
 	Info_SetValueForKey( infostring, "g_needpass", va( "%d", Cvar_VariableIntegerValue( "g_needpass" ) ) );
+	// RWA: the RWA mode (bg_modeTable name, e.g. "ictf") for the server
+	// browser's Mode column and filter; empty when no mode is set
+	gmode = Cvar_VariableString( "g_mode" );
+	if ( gmode[0] ) {
+		Info_SetValueForKey( infostring, "g_mode", gmode );
+	}
 	gamedir = Cvar_VariableString( "fs_game" );
 	if ( *gamedir != '\0' ) {
 		Info_SetValueForKey( infostring, "game", gamedir );

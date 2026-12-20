@@ -128,6 +128,7 @@ const char *Sys_DefaultHomePath( void )
 		return NULL;
 	}
 	Q_strncpyz( path, szPath, sizeof(path) );
+	// RWA: RWA home folder (~/RWA)
 	Q_strcat( path, sizeof(path), "\\RWA" );
 	FreeLibrary(shfolder);
 	if( !CreateDirectory( path, NULL ) )

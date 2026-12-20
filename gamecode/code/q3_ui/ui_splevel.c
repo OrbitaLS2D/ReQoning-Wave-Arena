@@ -556,6 +556,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	// draw player name
 	trap_Cvar_VariableStringBuffer( "name", string, sizeof( string ) );
 	Q_CleanStr( string );
+	// RWA: RWA menu theme color
 	UI_DrawProportionalString( 320, PLAYER_Y, string, UI_CENTER|UI_SMALLFONT, text_color_normal );
 
 	// check for model changes
@@ -572,6 +573,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	// draw player award levels
 	UIE_AwardIcons_DrawValues(&levelMenuInfo.awards);
 
+	// RWA: RWA menu theme color
 	UI_DrawProportionalString( 18, 38, va( "Tier %i", selectedArenaSet + 1 ), UI_LEFT|UI_SMALLFONT, text_color_normal );
 
 	for ( n = 0; n < levelMenuInfo.numMaps; n++ ) {
@@ -592,6 +594,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 		x = levelMenuInfo.item_maps[n].generic.x;
 		y = levelMenuInfo.item_maps[n].generic.y;
 
+		// RWA: RWA menu theme color
 		UI_DrawString( x + 64, y + 96, levelMenuInfo.levelNames[n], UI_CENTER|UI_SMALLFONT, text_color_normal );
 
 		if( levelMenuInfo.levelScores[n] == 1 ) {
@@ -617,6 +620,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 	Q_strncpyz( buf, Info_ValueForKey( levelMenuInfo.selectedArenaInfo, "map" ), 20 );
 	Q_strupr( buf );
 	Com_sprintf( string, sizeof(string), "%s: %s", buf, Info_ValueForKey( levelMenuInfo.selectedArenaInfo, "longname" ) );
+	// RWA: RWA menu theme color
 	UI_DrawProportionalString( 320, y, string, UI_CENTER|UI_SMALLFONT, text_color_normal );
 
 //	fraglimit = atoi( Info_ValueForKey( levelMenuInfo.selectedArenaInfo, "fraglimit" ) );
@@ -632,6 +636,7 @@ static void UI_SPLevelMenu_MenuDraw( void ) {
 		}
 		else {
 			UI_FillRect( x, y, 64, 64, color_black );
+			// RWA: RWA menu theme color
 			UI_DrawProportionalString( x+22, y+18, "?", UI_BIGFONT, text_color_normal );
 		}
 		UI_DrawString( x, y + 64, levelMenuInfo.botNames[n], UI_SMALLFONT|UI_LEFT, text_color_normal );
@@ -704,6 +709,7 @@ static void UI_SPLevelMenu_Init( void ) {
 	levelMenuInfo.item_banner.generic.x				= 320;
 	levelMenuInfo.item_banner.generic.y				= 16;
 	levelMenuInfo.item_banner.string				= "CHOOSE LEVEL";
+	// RWA: RWA menu theme color
 	levelMenuInfo.item_banner.color					= color_menu;
 	levelMenuInfo.item_banner.style					= UI_CENTER;
 
@@ -1099,6 +1105,7 @@ void UIE_AwardIcons_DrawValues(awardInfo_t* a)
 				Com_sprintf( string, sizeof(string), "%i", level );
 			}
 
+			// RWA: RWA menu theme color
 			UI_DrawString( x + 24, y + 48, string, UI_CENTER, text_color_highlight );
 		}
 	}

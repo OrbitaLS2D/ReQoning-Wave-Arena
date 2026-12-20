@@ -50,6 +50,7 @@ scriptdata_t s_scriptdata;
 
 
 // map game type to internal flags
+// RWA: gametype remap with 1FCTF, Overload and Harvester
 int gametype_remap[NUM_GAMETYPES] = {GT_FFA, GT_TOURNAMENT, GT_TEAM, GT_CTF, GT_1FCTF, GT_OBELISK, GT_HARVESTER};	// matches gametype_items
 int gametype_remap2[MAX_GAME_TYPE] = {0, 1, 0, 2, 3, 4, 5, 6};
 
@@ -58,6 +59,7 @@ char* gametype_cvar_base[NUM_GAMETYPES] = {
 	"uie_ffa_%s",
 	"uie_tourney_%s",
 	"uie_team_%s",
+	// RWA: gametype cvar prefixes with 1FCTF, Overload and Harvester
 	"uie_ctf_%s",
 	"uie_1fctf_%s",
 	"uie_ovld_%s",
@@ -1988,6 +1990,11 @@ static void StartServer_LoadServerScriptData(void)
 	// RWA: Start Server Warmup time field; default 20 matches stock g_warmup. 0 is allowed.
 	s_scriptdata.server.warmupTime = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( va(s, "WarmUp") ));
 
+	// RWA: Match Start values come straight from the server cvars (registered in ui_cvar.h)
+	s_scriptdata.server.minPlayers = (int)Com_Clamp(1, 64, trap_Cvar_VariableValue("g_minPlayers"));
+	s_scriptdata.server.maxPlayers = (int)Com_Clamp(0, 64, trap_Cvar_VariableValue("g_maxPlayers"));
+	s_scriptdata.server.readyPercent = (int)Com_Clamp(0, 100, trap_Cvar_VariableValue("sv_warmupReadyPercentage") * 100.0f + 0.5f);
+
 	// RWA: AutoJoin is saved per gametype for both team and non-team modes.
 	s_scriptdata.server.autoJoin = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue(va(s, "AutoJoin")));
 	if (gametype >= GT_TEAM) {
@@ -1996,6 +2003,7 @@ static void StartServer_LoadServerScriptData(void)
 			t = "ui_team_friendly";
 		else if (gametype == GT_CTF)
 			t = "ui_ctf_friendly";
+		// RWA: friendly fire cvars for 1FCTF, Overload and Harvester
 		else if (gametype == GT_1FCTF)
 			t = "ui_1fctf_friendly";
 		else if (gametype == GT_OBELISK)
@@ -2069,6 +2077,11 @@ static void StartServer_SaveServerScriptData(void)
 
 	trap_Cvar_SetValue(va(s, "WarmUp"), s_scriptdata.server.warmupTime);
 
+	// RWA: Match Start values are the server cvars themselves
+	trap_Cvar_SetValue("g_minPlayers", s_scriptdata.server.minPlayers);
+	trap_Cvar_SetValue("g_maxPlayers", s_scriptdata.server.maxPlayers);
+	trap_Cvar_SetValue("sv_warmupReadyPercentage", s_scriptdata.server.readyPercent / 100.0f);
+
 	// RWA: persist Auto join for FFA/tourney as well as team modes.
 	trap_Cvar_SetValue(va(s, "AutoJoin"), s_scriptdata.server.autoJoin);
 	if (gametype >= GT_TEAM) {
@@ -2077,6 +2090,7 @@ static void StartServer_SaveServerScriptData(void)
 			trap_Cvar_SetValue( "ui_team_friendly", friendly );
 		else if (gametype == GT_CTF)
 			trap_Cvar_SetValue( "ui_ctf_friendly", friendly );
+		// RWA: friendly fire cvars for 1FCTF, Overload and Harvester
 		else if (gametype == GT_1FCTF)
 			trap_Cvar_SetValue( "ui_1fctf_friendly", friendly );
 		else if (gametype == GT_OBELISK)

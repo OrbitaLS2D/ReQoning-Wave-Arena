@@ -7,6 +7,7 @@
 #include "cg_local.h"
 
 #ifdef MISSIONPACK // bk001204
+// RWA: menudef.h moved into game/ (Team Arena ui folder removed)
 #include "../game/menudef.h" // bk001205 - for Q3_ui as well
 
 typedef struct {
@@ -373,13 +374,13 @@ void CG_ParseServerinfo( void ) {
     Q_strncpyz( cgs.redTeam, Info_ValueForKey( info, "g_redteam" ), sizeof(cgs.redTeam) );
 
     if( cgs.redTeam[0] == '\0' ) {
-        Q_strncpyz( cgs.redTeam, "^1RED", sizeof(cgs.redTeam) );
+        Q_strncpyz( cgs.redTeam, "Red", sizeof(cgs.redTeam) );	// RWA: was ^1RED
     }
 
 	Q_strncpyz( cgs.blueTeam, Info_ValueForKey( info, "g_blueteam" ), sizeof(cgs.blueTeam) );
 
     if( cgs.blueTeam[0] == '\0' ) {
-        Q_strncpyz( cgs.blueTeam, "^4BLUE", sizeof(cgs.redTeam) );
+        Q_strncpyz( cgs.blueTeam, "Blue", sizeof(cgs.blueTeam) );	// RWA: was ^4BLUE
     }
 }
 
@@ -392,6 +393,11 @@ void CG_ParseSysteminfo( void ) {
 	cgs.pmove_fixed = ( atoi( Info_ValueForKey( info, "pmove_fixed" ) ) ) ? qtrue : qfalse;
 	cgs.pmove_msec = atoi( Info_ValueForKey( info, "pmove_msec" ) );
 	cgs.pmove_float = ( atoi( Info_ValueForKey( info, "pmove_float" ) ) ) ? qtrue : qfalse;	// RWA
+	{
+		// RWA: server pmove_AutoHop (TODO 24); missing (older server) = allowed
+		const char *s = Info_ValueForKey( info, "pmove_AutoHop" );
+		cgs.pmove_autoHop = ( s[0] && atoi( s ) == 0 ) ? qfalse : qtrue;
+	}
 	if ( cgs.pmove_msec < 8 ) {
 		cgs.pmove_msec = 8;
 	} else if ( cgs.pmove_msec > 33 ) {
@@ -636,6 +642,7 @@ CG_AddToTeamChat
 
 =======================
 */
+// RWA: chat box height can be set per box
 static void CG_AddToChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int *pos, int *lastPos,
 	int height, int time, const char *str ) {
 	int len;
@@ -643,12 +650,14 @@ static void CG_AddToChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int
 	int lastcolor;
 	int chatHeight;
 
+	// RWA: chat box height can be set per box
 	if (height < TEAMCHAT_HEIGHT) {
 		chatHeight = height;
 	} else {
 		chatHeight = TEAMCHAT_HEIGHT;
 	}
 
+	// RWA: chat box height can be set per box
 	if (chatHeight <= 0 || time <= 0) {
 		// chat box disabled, it only goes to the console
 		*pos = *lastPos = 0;
@@ -657,6 +666,7 @@ static void CG_AddToChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int
 
 	len = 0;
 
+	// RWA: chat box height can be set per box
 	p = msgs[*pos % chatHeight];
 	*p = 0;
 
@@ -672,6 +682,7 @@ static void CG_AddToChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int
 			}
 			*p = 0;
 
+			// RWA: chat box height can be set per box
 			msgTimes[*pos % chatHeight] = cg.time;
 
 			(*pos)++;
@@ -697,6 +708,7 @@ static void CG_AddToChatBox( char msgs[][TEAMCHAT_WIDTH*3+1], int *msgTimes, int
 	}
 	*p = 0;
 
+	// RWA: chat box height can be set per box
 	msgTimes[*pos % chatHeight] = cg.time;
 	(*pos)++;
 

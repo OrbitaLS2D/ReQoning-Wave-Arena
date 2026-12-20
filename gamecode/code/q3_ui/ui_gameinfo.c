@@ -241,6 +241,7 @@ static void UI_LoadUnscriptedMaps( void )
 		if (Q_stricmp(dirptr, "test_bigbox.bsp") == 0)
 			continue;
 
+		// RWA: Quake3e COM_StripExtension() takes the output buffer size
 		COM_StripExtension(dirptr, dirptr, dirlen + 1);
 
 		if (UI_GetArenaInfoByMap( dirptr ))

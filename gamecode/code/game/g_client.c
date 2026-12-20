@@ -646,6 +646,7 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	char	c2[8];
 	char	userinfo[MAX_INFO_STRING];
 	char	shortName[BG_SHORTNAME_SIZE];	// RWA: TODO 30
+	char	clan[BG_SHORTNAME_SIZE];	// RWA: /clan tag
 
 	ent = g_entities + clientNum;
 	client = ent->client;
@@ -755,6 +756,8 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 
 	// RWA: short name (TODO 30): the shortName userinfo, or made from the name (bots too)
 	BG_ShortName( Info_ValueForKey( userinfo, "shortName" ), client->pers.netname, shortName, sizeof( shortName ) );
+	// RWA: clan tag (/clan), up to 5 letters, shown on the scoreboard only
+	BG_ClanTag( Info_ValueForKey( userinfo, "clan" ), clan, sizeof( clan ) );
 
 	// colors
 	Q_strncpyz( c1, Info_ValueForKey( userinfo, "color1" ), sizeof( c1 ) );
@@ -763,14 +766,14 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	// send over a subset of the userinfo keys so other clients can
 	// print scoreboards, display models, and play custom sounds
 	if ( ent->r.svFlags & SVF_BOT ) {
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d\\sn\\%s",	// RWA: + sn
+		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d\\sn\\%s\\cn\\%s",	// RWA: + sn, cn
 			client->pers.netname, client->sess.sessionTeam, model, headModel, c1, c2,
 			client->pers.maxHealth, client->sess.wins, client->sess.losses,
-			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader, shortName );
+			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader, shortName, clan );
 	} else {
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d\\sn\\%s",	// RWA: + sn
+		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d\\sn\\%s\\cn\\%s",	// RWA: + sn, cn
 			client->pers.netname, client->sess.sessionTeam, model, headModel, c1, c2, 
-			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader, shortName );
+			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader, shortName, clan );
 	}
 
 	trap_SetConfigstring( CS_PLAYERS+clientNum, s );

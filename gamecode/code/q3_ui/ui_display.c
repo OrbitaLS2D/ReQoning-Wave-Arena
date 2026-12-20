@@ -136,6 +136,7 @@ static void UI_DisplayOptionsMenu_Init( void ) {
 	displayOptionsInfo.graphics.generic.y			= 240 - 2 * PROP_HEIGHT;
 	displayOptionsInfo.graphics.string				= "GRAPHICS";
 	displayOptionsInfo.graphics.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	displayOptionsInfo.graphics.color				= color_menu;
 
 	displayOptionsInfo.display.generic.type			= MTYPE_PTEXT;
@@ -146,6 +147,7 @@ static void UI_DisplayOptionsMenu_Init( void ) {
 	displayOptionsInfo.display.generic.y			= 240 - PROP_HEIGHT;
 	displayOptionsInfo.display.string				= "DISPLAY";
 	displayOptionsInfo.display.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	displayOptionsInfo.display.color				= color_menu;
 
 	displayOptionsInfo.sound.generic.type			= MTYPE_PTEXT;
@@ -156,6 +158,7 @@ static void UI_DisplayOptionsMenu_Init( void ) {
 	displayOptionsInfo.sound.generic.y				= 240;
 	displayOptionsInfo.sound.string					= "SOUND";
 	displayOptionsInfo.sound.style					= UI_RIGHT;
+	// RWA: RWA menu theme color
 	displayOptionsInfo.sound.color					= color_menu;
 
 	displayOptionsInfo.network.generic.type			= MTYPE_PTEXT;
@@ -166,6 +169,7 @@ static void UI_DisplayOptionsMenu_Init( void ) {
 	displayOptionsInfo.network.generic.y			= 240 + PROP_HEIGHT;
 	displayOptionsInfo.network.string				= "NETWORK";
 	displayOptionsInfo.network.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	displayOptionsInfo.network.color				= color_menu;
 
 	y = 240 - 1 * (BIGCHAR_HEIGHT+2);

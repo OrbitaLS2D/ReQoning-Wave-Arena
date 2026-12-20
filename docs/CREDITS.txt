@@ -71,6 +71,11 @@ Gamecode assets from missionpackplus (icons, fullbright / pm player skins,
 extra models, shaders, and the rest of the missionpackplus asset set, now
 under assets/ in the source): "Created and optimized by Kr3m". Its hit
 sounds (sound/feedback/hit25-100.wav) were removed in 1.01.
+In 1.02 the id-derived missionpackplus CTF team banners
+(textures/ctf2/redteam*, blueteam*), team_icon/*, flag, skull and harvester
+orb icons and rocket explosion frames were replaced with RWA art (see "RWA
+original art"), the flag status icons (icons/iconf_*1-3) with OpenArena's,
+and textures/common/mirror1.tga and the unused gratelamp.tga were removed.
 
 Unused missionpackplus grenade-explosion frames that had lived under
 assets/models/weaphits/glboom/ were removed (including two that were
@@ -105,8 +110,69 @@ does not say which file is whose):
 
 OpenArena
 ---------
-OpenArena 0.8.8 (GNU GPL v2): its hit.wav (baseoa/pak6-misc.pk3) is mixed
-in under the RWA hit beeps (assets/sound/feedback/hitbeep*.wav).
+OpenArena team and contributors - OpenArena 0.8.8 (GNU GPL v2)
+  http://openarena.ws
+Its hit.wav (baseoa/pak6-misc.pk3) is mixed in under the RWA hit beeps
+(assets/sound/feedback/hitbeep*.wav).
+
+OpenArena 0.8.8 assets imported from baseoa (pak0, pak2-players,
+pak4-textures, pak5-TA, pak6-misc, pak6-patch085, pak6-patch088; later
+paks win), all GNU GPL v2:
+  - textures (assets/textures/), skyboxes (assets/env/), sprites
+    (assets/sprites/), effects art (assets/gfx/), icons (assets/icons/),
+    map object, weapon, item and effect models (assets/models/), world,
+    item, weapon, footstep, team and announcer sounds (assets/sound/),
+    and their shaders (assets/scripts/oa_*.shader).
+  - OpenArena files and shaders replace id Quake III / Team Arena files
+    of the same name. Where id has a texture under another image type
+    (.tga vs .jpg), the OpenArena image is also saved under id's file
+    type so the OpenArena art is the one that loads.
+  - the OpenArena announcer voice (assets/sound/feedback/,
+    assets/sound/teamplay/, sound/player/announcer/): Fuzztooth
+    (mancubus.net).
+  - ten player models and their voices:
+      Assassin   models/players/assassin, sound/player/assassin
+                 voice: RottKing
+      Beret      models/players/beret, sound/player/beret
+                 voice: RottKing
+      Grism      models/players/grism, sound/player/grism
+                 mesh: Chris Holden (GRiSM, Generic Random Space
+                 Marine, http://chrisholden.net/); OpenArena model
+                 and skins: Multiplex, enki, Morphed; voice: RottKing.
+                 OpenArena ships it as its "sarge" model; RWA renamed it
+                 to grism so id's Sarge skins and level-of-detail
+                 meshes are not mixed with it.
+      Liz        models/players/liz, sound/player/liz
+                 skins: Lazureus
+      Major      models/players/oamajor, sound/player/oamajor
+                 voice: pixie. Renamed from OpenArena's "major" so id's
+                 Major skins and level-of-detail meshes are not mixed
+                 with it.
+      Neko       models/players/neko, sound/player/neko
+                 skins: slyus; voice: pixie
+      Penguin    models/players/penguin, sound/player/penguin
+                 model: baconfish; voice: RottKing
+      Sergei     models/players/sergei, sound/player/sergei
+                 modeling, skinning, animation and texturing: Enki
+                 (enkithan@free.fr); voice: RottKing
+      Skelebot   models/players/skelebot, sound/player/skelebot
+                 voice: RottKing
+      Smarine    models/players/smarine, sound/player/smarine
+                 voice: RottKing
+  - artists named in the OpenArena CREDITS file for the imported art:
+    FromHell, Multiplex, enki, JK Makowka, Democritus, jzero, mewse,
+    MilesTeg, evillair (textures from Nexuiz), Shadowdragon, Morphed,
+    toddd, Agrajag, DarkThief, slyus, cosmo, Kaz, pulchr, kit89, pixie,
+    aeri_s, RottKing, tw3k, BaronOfHell, Stjartmunnen, Amphetamine,
+    baconfish, Makkon, kick52, Kaelis, stroggi, Edward Yong, Lazureus,
+    anyone, dmn_clown, jack_thompson, Udi; skybox images by NASA and
+    STScI (Planetary Nebula NGC 3132, Reflection Nebula NGC 1999, Spiral
+    Galaxy NGC 4622).
+Left out on purpose: every other OpenArena player model (and its voices
+and shaders), OpenArena maps, levelshots, bots, menus, music, the QVMs,
+and every file or shader that RWA already has, so OpenArena art never
+replaces the imported Ratmod assets or Pew Pew Productions art and
+sounds.
 
 
 Sounds
@@ -152,9 +218,41 @@ frames, tabs, medal_victory, cursor, unknownmap, rwa_loadback, the connecting-sc
 shot rwa_connectshot), the themed controls in assets/menu/uie_art/, and
 assets/ui/assets/rwa_menuback.jpg.
 
+RWA in-game art (1.02) is by OrbitaLS2D. Copyright Pew Pew Productions. It
+is the RWA crests, marks and wordmarks that replace id-derived and
+OpenArena-branded art: textures/ctf2/redteam01-03 and blueteam01-03,
+team_icon/*, icons/iconf_red, iconf_blu, skull_red, skull_blue, iconh_rorb
+and iconh_borb (the skulls are OpenArena's, GPL v2), the rocket explosion
+models/weaphits/rlboom/rlboom_1-8 (drawn over OpenArena's sparks, GPL v2),
+textures/symbols/redteam and blueteam, textures/sfx/logo256, logo512 and
+flarebox, textures/cosmo_light/oa_logo01, textures/suction/logo,
+textures/cosmo_sfx/decal2, textures/mc-oa-dm04/anodm2_oalogo,
+textures/mc-oa-dm02/logo2, textures/base_wall/main_q3abanner and
+main_q3abanner_r, textures/oquartz/openquartzmirror and mapes,
+textures/khaooohs/egg and textures/pulchr/five-steps-ahead and
+five-steps-ahead-pindel. The RWA marks on models/flags/r_flag, b_flag and
+n_flag, textures/clown/blue_banner and red_banner,
+textures/ctf2/blue_banner02 and red_banner02,
+textures/cosmo_sfx/flag_oa_blue1, flag_oa_brown1 and flag_oa_red1 and
+textures/cosmo_block/ns_brick4 are RWA art on OpenArena base art (GPL v2).
+Their lettering is pre-rendered from the Orbitron typeface (Matt McInerney,
+SIL Open Font License 1.1). No font file is shipped.
+
 The menu prop font atlases (assets/menu/art/font1_prop*.png, font2_prop.png)
 are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font
 License 1.1). No font file (.ttf) is shipped.
+
+The console and small menu charset (assets/gfx/2d/rwa_bigchars.png,
+1024x1024) is pre-rendered from the JetBrains Mono typeface, ExtraBold
+(Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License
+1.1), with RWA-drawn cursor and arrow glyphs. No font file is shipped.
+
+The startup intro (assets/video/rwa_intro.RoQ) is RWA art by OrbitaLS2D,
+Copyright Pew Pew Productions. Its sound mixes "Riser Noise Pulse 4s" by
+Qvantor (Freesound 877974, CC0 1.0) with mono832's "Pew" (Freesound
+618050, CC0 1.0), pitched up and doubled.
+  https://freesound.org/people/Qvantor/sounds/877974/
+  https://freesound.org/people/mono832/sounds/618050/
 
 
 Bundled libraries

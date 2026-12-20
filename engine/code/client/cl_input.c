@@ -436,6 +436,7 @@ static float CL_JoyAxis( const cvar_t *axis ) {
 
 static void CL_JoystickMove( usercmd_t *cmd ) {
 	float	anglespeed;
+	// RWA: controller: stick axes come from the j_*_axis cvars
 	float	yaw, right, forward, pitch, up;
 
 	CL_JoystickCvars();
@@ -457,6 +458,7 @@ static void CL_JoystickMove( usercmd_t *cmd ) {
 	}
 
 	if ( !in_strafe.active ) {
+		// RWA: controller: stick axes come from the j_*_axis cvars
 		cl.viewangles[YAW] += anglespeed * yaw;
 		cmd->rightmove = ClampCharMove( cmd->rightmove + (int)right );
 	} else {
@@ -465,6 +467,7 @@ static void CL_JoystickMove( usercmd_t *cmd ) {
 	}
 
 	if ( in_mlooking ) {
+		// RWA: controller: stick axes come from the j_*_axis cvars
 		cl.viewangles[PITCH] += anglespeed * forward;
 		cmd->forwardmove = ClampCharMove( cmd->forwardmove + (int)pitch );
 	} else {

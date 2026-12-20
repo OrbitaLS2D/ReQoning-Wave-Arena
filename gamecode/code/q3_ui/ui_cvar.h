@@ -1,4 +1,5 @@
 /*
+RWA: license header added (same GPL v2 terms as the rest of the code)
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
 
@@ -33,7 +34,67 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #endif
 
 UI_CVAR( ui_shortName, "shortName", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: short name (TODO 30), "" = first 5 of the name
+UI_CVAR( ui_clan, "clan", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: clan tag (/clan), Setup > Player
 UI_CVAR( ui_autoHop, "cg_autoHop", "1", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: cg_autoHop, registered here so Game Options shows the default before cgame loads
+// RWA: every Preferences cvar the cgame owns, registered here too (same
+// default and flags as cg_cvar.h) so the page shows the real defaults before
+// a map has loaded and a change made from the main menu is archived (kept
+// after /quit) instead of becoming a plain temporary cvar.
+UI_CVAR( ui_pref_drawFPS, "cg_drawFPS", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawTimer, "cg_drawTimer", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_lagometer, "cg_lagometer", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawAmmoWarning, "cg_drawAmmoWarning", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawSpeed, "cg_drawSpeed", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawWeaponSelect, "cg_drawWeaponSelect", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawTeamOverlay, "cg_drawTeamOverlay", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawHudscore, "cg_drawHudscore", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawRewards, "cg_drawRewards", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawCenterPrint, "cg_drawCenterPrint", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_simpleItems, "cg_simpleItems", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_predictItems, "cg_predictItems", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_followKiller, "cg_followKiller", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_smoothClients, "cg_smoothClients", "0", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_deferPlayers, "cg_deferPlayers", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_autoAction, "cg_autoAction", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_fov, "cg_fov", "100", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_zoomfov, "cg_zoomfov", "22.5", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_fovAdjust, "cg_fovAdjust", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_drawGun, "cg_drawGun", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_bob, "cg_bob", "0.25", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_kickScale, "cg_kickScale", "0.25", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_screenDamageAlpha, "cg_screenDamageAlpha", "200", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_chatPosition, "cg_chatPosition", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_chatHeight, "cg_chatHeight", "8", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_chatTime, "cg_chatTime", "3000", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_teamChatHeight, "cg_teamChatHeight", "8", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_teamChatTime, "cg_teamChatTime", "3000", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_teamChatsOnly, "cg_teamChatsOnly", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_noVoiceChats, "cg_noVoiceChats", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_noVoiceText, "cg_noVoiceText", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_hitBeep, "cg_hitBeep", "2", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_killBeep, "cg_killBeep", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_ambient, "s_ambient", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_blood, "com_blood", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_gibs, "cg_gibs", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_deadBodyDarken, "cg_deadBodyDarken", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_shadows, "cg_shadows", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_muzzleFlash, "cg_muzzleFlash", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_oldRail, "cg_oldRail", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_lightningStyle, "cg_lightningStyle", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_bubbleTrail, "cg_bubbleTrail", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_smoke_SG, "cg_smoke_SG", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_smokeRadius_RL, "cg_smokeRadius_RL", "32", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_smokeRadius_GL, "cg_smokeRadius_GL", "64", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_trueShotgun, "cg_trueShotgun", "0", CVAR_ARCHIVE )	// RWA: Preferences
+// RWA: Start Server > Server "Match Start" values are these server cvars (same defaults as g_cvar.h)
+// RWA: Practice: 1 while a game started from the Practice menu runs (the
+// Esc menu shows the practice version), and the last mode and bot skill picked
+UI_CVAR( ui_practice, "ui_practice", "0", 0 )	// RWA
+UI_CVAR( ui_practiceMode, "ui_practiceMode", "ffa", CVAR_ARCHIVE )	// RWA
+UI_CVAR( ui_practiceSkill, "ui_practiceSkill", "3", CVAR_ARCHIVE )	// RWA: 0 = Random, 1..5
+UI_CVAR( ui_matchMinPlayers, "g_minPlayers", "2", CVAR_ARCHIVE )	// RWA
+UI_CVAR( ui_matchMaxPlayers, "g_maxPlayers", "0", CVAR_ARCHIVE )	// RWA
+UI_CVAR( ui_matchReadyPercentage, "sv_warmupReadyPercentage", "0.51", CVAR_ARCHIVE )	// RWA
 UI_CVAR( ui_ffa_fraglimit, "ui_ffa_fraglimit", "20", CVAR_ARCHIVE )
 UI_CVAR( ui_ffa_timelimit, "ui_ffa_timelimit", "0", CVAR_ARCHIVE )
 

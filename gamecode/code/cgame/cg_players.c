@@ -991,7 +991,6 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 		char *modelName, int modelNameSize,
 		char *skinName, int skinNameSize ) 
 {
-	char modelStr[ MAX_QPATH * 2 ];
 	char newSkin[ MAX_QPATH * 2 ];
 	char *skin, *slash;
 	qboolean	pm_model;
@@ -1003,7 +1002,7 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 	pm_model = ( Q_stricmp( cg_enemyModel.string, PM_SKIN ) == 0 ) ? qtrue : qfalse;
 	fb_model = ( Q_stricmp( cg_enemyModel.string, FB_SKIN ) == 0 ) ? qtrue : qfalse;
 
-	if ( cg_forceModel.integer || cg_enemyModel.string[0] || cg_teamModel.string[0] )
+	if ( cg_enemyModel.string[0] || cg_teamModel.string[0] )	// RWA: cg_forceModel removed
 	{
 		if ( cgs.gametype >= GT_TEAM )
 		{
@@ -1090,28 +1089,14 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 				}
 
 			} else {
-				// forcemodel etc.
-				if ( cg_forceModel.integer ) {
-
-					trap_Cvar_VariableStringBuffer( "model", modelStr, sizeof( modelStr ) );
-					if ( ( skin = strchr( modelStr, '/' ) ) == NULL) {
-						skin = "default";
-					} else {
-						*skin++ = '\0';
-					}
-
-					Q_strncpyz( skinName, skin, skinNameSize );
-					Q_strncpyz( modelName, modelStr, modelNameSize );
-
+				// RWA: own model (cg_forceModel removed)
+				Q_strncpyz( modelName, infomodel, modelNameSize );
+				slash = strchr( modelName, '/' );
+				if ( !slash ) {
+					Q_strncpyz( skinName, "default", skinNameSize );
 				} else {
-					Q_strncpyz( modelName, infomodel, modelNameSize );
-					slash = strchr( modelName, '/' );
-					if ( !slash ) {
-						Q_strncpyz( skinName, "default", skinNameSize );
-					} else {
-						Q_strncpyz( skinName, slash + 1, skinNameSize );
-						*slash = '\0';
-					}
+					Q_strncpyz( skinName, slash + 1, skinNameSize );
+					*slash = '\0';
 				}
 			}
 		} else { // not team game
@@ -1154,29 +1139,16 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 					CG_SetColorInfo( colors, newInfo );
 					newInfo->coloredSkin = qtrue;
 				}
-			} else { // forcemodel, etc.
-				if ( cg_forceModel.integer ) {
-
-					trap_Cvar_VariableStringBuffer( "model", modelStr, sizeof( modelStr ) );
-					if ( ( skin = strchr( modelStr, '/' ) ) == NULL ) {
-						skin = "default";
-					} else {
-						*skin++ = '\0';
-					}
-
-					Q_strncpyz( skinName, skin, skinNameSize );
-					Q_strncpyz( modelName, modelStr, modelNameSize );
+			} else { // RWA: own model (cg_forceModel removed)
+				Q_strncpyz( modelName, infomodel, modelNameSize );
+				slash = strchr( modelName, '/' );
+				if ( !slash ) {
+					// modelName didn not include a skin name
+					Q_strncpyz( skinName, "default", skinNameSize );
 				} else {
-					Q_strncpyz( modelName, infomodel, modelNameSize );
-						slash = strchr( modelName, '/' );
-					if ( !slash ) {
-						// modelName didn not include a skin name
-						Q_strncpyz( skinName, "default", skinNameSize );
-					} else {
-						Q_strncpyz( skinName, slash + 1, skinNameSize );
-						// truncate modelName
-						*slash = '\0';
-					}
+					Q_strncpyz( skinName, slash + 1, skinNameSize );
+					// truncate modelName
+					*slash = '\0';
 				}
 			}
 		}
@@ -1256,6 +1228,7 @@ void CG_NewClientInfo( int clientNum ) {
 
 	// RWA: short name (TODO 30); older servers do not send "sn"
 	BG_ShortName( Info_ValueForKey( configstring, "sn" ), newInfo.name, newInfo.shortName, sizeof( newInfo.shortName ) );
+	BG_ClanTag( Info_ValueForKey( configstring, "cn" ), newInfo.clan, sizeof( newInfo.clan ) );	// RWA: clan tag
 
 	// team
 	v = Info_ValueForKey( configstring, "t" );

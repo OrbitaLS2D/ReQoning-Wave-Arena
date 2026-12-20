@@ -495,6 +495,7 @@ G_RunMover
 ================
 */
 void G_RunMover( gentity_t *ent ) {
+	// RWA: rotating movers rebased for the whole team chain
 	gentity_t	*part;
 
 	// if not a team captain, don't do anything, because

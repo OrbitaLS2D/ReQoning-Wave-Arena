@@ -311,6 +311,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.team.generic.id			= ID_TEAM;
 	s_ingame.team.generic.callback		= InGame_Event;
 	s_ingame.team.string				= "START";
+	// RWA: RWA menu theme color
 	s_ingame.team.color					= color_menu;
 	s_ingame.team.style					= UI_CENTER|UI_SMALLFONT;
 
@@ -322,6 +323,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.addbots.generic.id			= ID_ADDBOTS;
 	s_ingame.addbots.generic.callback	= InGame_Event;
 	s_ingame.addbots.string				= "ADD BOTS";
+	// RWA: RWA menu theme color
 	s_ingame.addbots.color				= color_menu;
 	s_ingame.addbots.style				= UI_CENTER|UI_SMALLFONT;
 
@@ -338,6 +340,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.removebots.generic.id			= ID_REMOVEBOTS;
 	s_ingame.removebots.generic.callback	= InGame_Event; 
 	s_ingame.removebots.string				= "REMOVE BOTS";
+	// RWA: RWA menu theme color
 	s_ingame.removebots.color				= color_menu;
 	s_ingame.removebots.style				= UI_CENTER|UI_SMALLFONT;
 
@@ -354,6 +357,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.teamorders.generic.id			= ID_TEAMORDERS;
 	s_ingame.teamorders.generic.callback	= InGame_Event; 
 	s_ingame.teamorders.string				= "TEAM ORDERS";
+	// RWA: RWA menu theme color
 	s_ingame.teamorders.color				= color_menu;
 	s_ingame.teamorders.style				= UI_CENTER|UI_SMALLFONT;
 
@@ -376,6 +380,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.setup.generic.id			= ID_SETUP;
 	s_ingame.setup.generic.callback		= InGame_Event;
 	s_ingame.setup.string				= "SETUP";
+	// RWA: RWA menu theme color
 	s_ingame.setup.color				= color_menu;
 	s_ingame.setup.style				= UI_CENTER|UI_SMALLFONT;
 
@@ -387,6 +392,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.server.generic.id			= ID_SERVERINFO;
 	s_ingame.server.generic.callback	= InGame_Event;
 	s_ingame.server.string				= "SERVER INFO";
+	// RWA: RWA menu theme color
 	s_ingame.server.color				= color_menu;
 	s_ingame.server.style				= UI_CENTER|UI_SMALLFONT;
 
@@ -401,6 +407,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.enableditems.generic.id			= ID_ENABLEDITEMS;
 	s_ingame.enableditems.generic.callback		= InGame_Event;
 	s_ingame.enableditems.string				= "DISABLE ITEMS";
+	// RWA: RWA menu theme color
 	s_ingame.enableditems.color				= color_menu;
 	s_ingame.enableditems.style				= UI_CENTER|UI_SMALLFONT;
 	if( !trap_Cvar_VariableValue( "sv_running" ) ||
@@ -417,6 +424,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.restart.generic.id			= ID_RESTART;
 	s_ingame.restart.generic.callback	= InGame_Event;
 	s_ingame.restart.string				= "RESTART ARENA";
+	// RWA: RWA menu theme color
 	s_ingame.restart.color				= color_menu;
 	s_ingame.restart.style				= UI_CENTER|UI_SMALLFONT;
 	if( !trap_Cvar_VariableValue( "sv_running" ) ) {
@@ -431,6 +439,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.nextmap.generic.id			= ID_NEXTMAP;
 	s_ingame.nextmap.generic.callback	= InGame_Event;
 	s_ingame.nextmap.string				= "NEXT MAP";
+	// RWA: RWA menu theme color
 	s_ingame.nextmap.color				= color_menu;
 	s_ingame.nextmap.style				= UI_CENTER|UI_SMALLFONT;
 	if( !trap_Cvar_VariableValue( "sv_running" ) ) {
@@ -444,6 +453,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.resume.generic.id				= ID_RESUME;
 	s_ingame.resume.generic.callback		= InGame_Event;
 	s_ingame.resume.string					= "RESUME GAME";
+	// RWA: RWA menu theme color
 	s_ingame.resume.color					= color_menu;
 	s_ingame.resume.style					= UI_CENTER|UI_SMALLFONT;
 
@@ -458,6 +468,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.leave.generic.id			= ID_LEAVEARENA;
 	s_ingame.leave.generic.callback		= InGame_Event;
 	s_ingame.leave.string				= "LEAVE ARENA";
+	// RWA: RWA menu theme color
 	s_ingame.leave.color				= color_menu;
 	s_ingame.leave.style				= UI_CENTER|UI_SMALLFONT;
 
@@ -469,6 +480,7 @@ void InGame_MenuInit( void ) {
 	s_ingame.quit.generic.id			= ID_QUIT;
 	s_ingame.quit.generic.callback		= InGame_Event;
 	s_ingame.quit.string				= "EXIT GAME";
+	// RWA: RWA menu theme color
 	s_ingame.quit.color					= color_menu;
 	s_ingame.quit.style					= UI_CENTER|UI_SMALLFONT;
 
@@ -734,11 +746,13 @@ static void IG_CallVoteMode_Event( int index )
 	id = DynamicMenu_IdAtIndex(index);
 	UI_ForceMenuOff();
 
+	// RWA: callvote mode from the in-game menu
 	if (id < 0 || id >= bg_numModes) {
 		Com_Printf("IG_CallVoteMode_Event: unknown mode-id (%i)", id);
 		return;
 	}
 
+	// RWA: callvote mode from the in-game menu
 	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote mode %s\n", bg_modeTable[id].name));
 }
 
@@ -1030,6 +1044,7 @@ static void IG_CallVoteMode_SubMenu( void )
 	DynamicMenu_SubMenuInit();
 
 	depth = DynamicMenu_Depth();
+	// RWA: list only modes in server_availableModes
 	for (i = 0; i < bg_numModes; i++) {
 		if (!bg_modeTable[i].available || !BG_ModeListHas(avail, bg_modeTable[i].name))
 			continue;
@@ -1118,10 +1133,7 @@ static void IG_Setup_SubMenu( void )
 	DynamicMenu_AddItem("Model", IGS_MODEL, NULL, IG_Setup_Event);
 	DynamicMenu_AddItem("Controls", IGS_CONTROLS, NULL, IG_Setup_Event);
 	DynamicMenu_AddItem("Preferences", IGS_OPTIONS, NULL, IG_Setup_Event);
-	DynamicMenu_AddItem("Graphics", IGS_GRAPHICS, NULL, IG_Setup_Event);
-	DynamicMenu_AddItem("Display", IGS_DISPLAY, NULL, IG_Setup_Event);
-	DynamicMenu_AddItem("Sound", IGS_SOUND, NULL, IG_Setup_Event);
-	DynamicMenu_AddItem("Network", IGS_NETWORK, NULL, IG_Setup_Event);
+	DynamicMenu_AddItem("System", IGS_GRAPHICS, NULL, IG_Setup_Event);	// RWA: one System page (video, sound, network)
 
 	DynamicMenu_FinishSubMenuInit();
 }
@@ -1295,6 +1307,12 @@ UI_InGameMenu
 */
 void UI_InGameMenu( void )
 {
+	// RWA: a game started from Practice gets the Practice Esc menu
+	if ( trap_Cvar_VariableValue( "ui_practice" ) && trap_Cvar_VariableValue( "sv_running" ) ) {
+		UI_PracticeInGameMenu();
+		return;
+	}
+
 	if (uie_ingame_dynamicmenu.integer) {
 		UI_InGameDynamic();
 	}
@@ -1314,6 +1332,157 @@ void UI_InGameMenu( void )
 
 
 
+
+
+/*
+=======================================================================
+
+RWA: PRACTICE ESC MENU
+
+A game started from the Practice menu gets this shorter Esc menu: Resume
+Game, Change Gametype (back to the Practice grid), Restart Arena, Next Map,
+Team Orders (team modes), Setup, Leave Arena and Exit Game. Start, the bot
+menus, Server Info, Disable Items and voting are only hidden here; every
+other game keeps the full Esc menu.
+
+=======================================================================
+*/
+
+#define ID_PRACTICE_CHANGEMODE	40	// RWA
+#define PRACTICE_IG_MAXITEMS	8	// RWA
+#define PRACTICE_IG_W			280	// RWA: panel width
+#define PRACTICE_IG_SPACING		28	// RWA
+
+typedef struct {	// RWA
+	menuframework_s	menu;
+	menutext_s		items[PRACTICE_IG_MAXITEMS];
+	int				numItems;
+	int				panelTop;
+	int				panelBottom;
+} practiceInGame_t;
+
+static practiceInGame_t s_practiceInGame;	// RWA
+
+/*
+=================
+PracticeInGame_Event
+
+RWA
+=================
+*/
+static void PracticeInGame_Event( void *ptr, int event ) {
+	int id;
+
+	if ( event != QM_ACTIVATED ) {
+		return;
+	}
+
+	id = ( (menucommon_s *)ptr )->id;
+	switch ( id ) {
+	case ID_PRACTICE_CHANGEMODE:
+		UI_PracticeMenu();
+		break;
+
+	case ID_LEAVEARENA:
+		trap_Cvar_Set( "ui_practice", "0" );
+		InGame_EventHandler( id );
+		break;
+
+	default:
+		InGame_EventHandler( id );
+		break;
+	}
+}
+
+/*
+=================
+PracticeInGame_Draw
+
+RWA
+=================
+*/
+static void PracticeInGame_Draw( void ) {
+	float x;
+
+	x = ( SCREEN_WIDTH - PRACTICE_IG_W ) / 2;
+	UI_RWA_DrawPanel( x, s_practiceInGame.panelTop, PRACTICE_IG_W, s_practiceInGame.panelBottom - s_practiceInGame.panelTop );
+	UI_DrawProportionalString( SCREEN_WIDTH / 2, s_practiceInGame.panelTop + 12, "PRACTICE", UI_CENTER, rwa_headerColor );
+	UI_FillRect( x + 30, s_practiceInGame.panelTop + 42, PRACTICE_IG_W - 60, 1, rwa_headerColor );
+
+	Menu_Draw( &s_practiceInGame.menu );
+}
+
+/*
+=================
+PracticeInGame_AddItem
+
+RWA
+=================
+*/
+static void PracticeInGame_AddItem( const char *text, int id, int flags ) {
+	menutext_s	*t;
+	int			y;
+
+	if ( s_practiceInGame.numItems >= PRACTICE_IG_MAXITEMS ) {
+		return;
+	}
+
+	y = s_practiceInGame.panelTop + 56 + s_practiceInGame.numItems * PRACTICE_IG_SPACING;
+	t = &s_practiceInGame.items[ s_practiceInGame.numItems++ ];
+	t->generic.type = MTYPE_PTEXT;
+	t->generic.flags = QMF_CENTER_JUSTIFY | QMF_PULSEIFFOCUS | flags;
+	t->generic.x = SCREEN_WIDTH / 2;
+	t->generic.y = y;
+	t->generic.id = id;
+	t->generic.callback = PracticeInGame_Event;
+	t->string = (char *)text;
+	t->color = color_white;
+	t->style = UI_CENTER | UI_SMALLFONT;
+	Menu_AddItem( &s_practiceInGame.menu, t );
+}
+
+/*
+=================
+UI_PracticeInGameMenu
+
+RWA
+=================
+*/
+void UI_PracticeInGameMenu( void ) {
+	qboolean	team;
+	int			rows;
+
+	memset( &s_practiceInGame, 0, sizeof( s_practiceInGame ) );
+	InGame_Cache();
+
+	s_practiceInGame.menu.wrapAround = qtrue;
+	s_practiceInGame.menu.fullscreen = qfalse;
+	s_practiceInGame.menu.draw = PracticeInGame_Draw;
+
+	team = ( trap_Cvar_VariableValue( "g_gametype" ) >= GT_TEAM );
+	rows = team ? 8 : 7;
+	s_practiceInGame.panelTop = ( SCREEN_HEIGHT - ( 56 + rows * PRACTICE_IG_SPACING + 12 ) ) / 2;
+	s_practiceInGame.panelBottom = s_practiceInGame.panelTop + 56 + rows * PRACTICE_IG_SPACING + 12;
+
+	PracticeInGame_AddItem( "RESUME GAME", ID_RESUME, 0 );
+	PracticeInGame_AddItem( "CHANGE GAMETYPE", ID_PRACTICE_CHANGEMODE, 0 );
+	PracticeInGame_AddItem( "RESTART ARENA", ID_RESTART, 0 );
+	PracticeInGame_AddItem( "NEXT MAP", ID_NEXTMAP, 0 );
+	if ( team ) {
+		PracticeInGame_AddItem( "TEAM ORDERS", ID_TEAMORDERS,
+			( UI_CurrentPlayerTeam() == TEAM_SPECTATOR ) ? QMF_GRAYED : 0 );
+	}
+	PracticeInGame_AddItem( "SETUP", ID_SETUP, 0 );
+	PracticeInGame_AddItem( "LEAVE ARENA", ID_LEAVEARENA, 0 );
+	PracticeInGame_AddItem( "EXIT GAME", ID_QUIT, 0 );
+
+	// force as top level menu
+	uis.menusp = 0;
+	uis.cursorx = 319;
+	uis.cursory = s_practiceInGame.panelTop + 60;
+
+	UI_PushMenu( &s_practiceInGame.menu );
+}
 
 
 /*
@@ -1359,6 +1528,7 @@ enum {
 	BC_REPORT,
 	BC_POINT,
 	BC_GETFLAG,
+	// RWA: bot orders: Escort the Carrier added
 	BC_DEFENDBASE,
 	BC_ATTACKENEMYBASE,
 	BC_HARVEST,
@@ -1380,6 +1550,7 @@ static char* botCommandStrings[] = {
 	"%s lead the way", // BC_POINT
 	"%s get the flag",	// BC_GETFLAG
 	"%s defend the base",	// BC_DEFENDBASE
+	// RWA: bot orders: Escort the Carrier added
 	"%s attack the enemy base",	// BC_ATTACKENEMYBASE
 	"%s harvest",	// BC_HARVEST
 	"",	// BC_ESCORT (voice command, see DM_BotEscort)
@@ -1565,6 +1736,7 @@ static void DM_BotItemTarget_Event( int index)
 
 
 /*
+RWA: bot orders: Escort the Carrier added
 =================
 DM_BotEscort
 
@@ -1606,6 +1778,7 @@ static void DM_BotEscort( const char* botname )
 		}
 	}
 
+	// RWA: bot orders: Escort the Carrier added
 	Com_Printf("Escort the Carrier: %s not found\n", botname);
 }
 
@@ -1623,6 +1796,7 @@ static void DM_BotCommand_Event( int index )
 	int depth;
 	int bot, cmd;
 	const char* s;
+	// RWA: bot orders: Escort the Carrier added
 	char botname[64];
 
 	depth = DynamicMenu_DepthOfIndex(index);
@@ -1642,6 +1816,7 @@ static void DM_BotCommand_Event( int index )
 	case BC_POINT:
 	case BC_GETFLAG:
 	case BC_DEFENDBASE:
+	// RWA: bot orders: Escort the Carrier added
 	case BC_ATTACKENEMYBASE:
 	case BC_HARVEST:
 	case BC_RETURNFLAG:
@@ -1851,6 +2026,7 @@ static void DM_CommandList_SubMenu( void )
 	DynamicMenu_AddItem("Help", BC_HELP, DM_TeamList_SubMenu, NULL);
 
 	// team orders for the game type (TDM has only the general orders below)
+	// RWA: team orders by gametype
 	switch (botcommandmenu_gametype) {
 	case GT_CTF:
 		DynamicMenu_AddItem("Capture Flag", BC_GETFLAG, NULL, DM_BotCommand_Event);
@@ -1902,6 +2078,7 @@ static void BotCommand_InitPrimaryMenu( void )
 	DynamicMenu_AddListOfPlayers(PT_FRIENDLY|PT_BOTONLY, DM_CommandList_SubMenu, NULL);
 	DynamicMenu_AddItem("Leader?", COM_WHOLEADER, NULL, DM_Command_Event);
 
+	// RWA: team orders by gametype
 	if (botcommandmenu_gametype >= GT_CTF)
 	{
 		DynamicMenu_AddItem("My task?", COM_MYTASK, NULL, DM_Command_Event);

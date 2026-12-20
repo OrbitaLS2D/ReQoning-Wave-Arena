@@ -1,4 +1,5 @@
 /*
+RWA: license header added (same GPL v2 terms as the rest of the code)
 ===========================================================================
 Copyright (C) 2006 Neil Toronto.  Unlagged 2.01 (GPL2+).
 

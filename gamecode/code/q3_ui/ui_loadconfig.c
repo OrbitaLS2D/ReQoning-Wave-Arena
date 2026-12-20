@@ -346,6 +346,7 @@ static void LoadConfig_MenuEvent( void *ptr, int event ) {
 	case ID_GO:
 		// confirm overwrite if save
 		if (s_configs.load) {
+			// RWA: config names without extension
 			COM_StripExtension(s_configs.configlist[s_configs.list.curvalue], s_configs.configname, sizeof(s_configs.configname));
 		}
 		else {
@@ -427,6 +428,7 @@ static void UI_SaveConfigMenu_SavenameDraw( void *self ) {
 	UI_DrawNamedPic(320 + 40, FILENAME_Y - 12, 80, SMALLCHAR_HEIGHT + 24, ART_FRAMER);
 	trap_R_SetColor(NULL);
 
+	// RWA: RWA menu text
 	UI_DrawProportionalString( 320, FILENAME_Y - 36, "Enter filename:", UI_CENTER|UI_SMALLFONT, text_color_normal );
 	UI_FillRect( f->generic.x, f->generic.y, f->field.widthInChars*SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, colorBlack );
 	MField_Draw( &f->field, f->generic.x, f->generic.y, style, color );

@@ -68,6 +68,9 @@ http://www.planetquake.com/uie
 #define ID_SERVER_MAXPING 325
 #define ID_SERVER_ALLOWMINPING 326
 #define ID_SERVER_ALLOWMAXPING 327
+#define ID_SERVER_MINPLAYERS 328	// RWA: Match Start
+#define ID_SERVER_MAXPLAYERS 329	// RWA
+#define ID_SERVER_READYPERCENT 330	// RWA
 
 
 #define SERVER_SAVE0 "menu/art/save_0"
@@ -86,7 +89,8 @@ enum {
 	SRVCTRL_RADIO,
 	SRVCTRL_TEXTFIELD,
 	SRVCTRL_NUMFIELD,
-	SRVCTRL_BLANK
+	SRVCTRL_BLANK,
+	SRVCTRL_SLIDER	// RWA: one slider (0..max), the ready-up percentage
 };
 
 
@@ -174,6 +178,9 @@ typedef struct servercontrols_s {
 	int num_radio;
 	int num_field;
 	int num_spin;
+
+	menuslider_s slider;		// RWA: the one SRVCTRL_SLIDER control
+	controlinit_t* sliderInit;	// RWA
 
 	int control_height[SCRPOS_COUNT];
 
@@ -307,15 +314,17 @@ static controlinit_t InitControls[] = {
 	{ SRVCTRL_RADIO, ID_SERVER_SYNCCLIENTS, SCRPOS_RIGHT,
 		"Sync clients:", &s_scriptdata.server.syncClients, 0, 0, NULL, 0, 0, NULL },
 
-	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
-		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
+	// RWA: Match Start (in place of three blank rows): players needed before
+	// warmup advances, the player cap (FFA-type modes) and the share of humans
+	// that must /ready (sv_warmupReadyPercentage, shown in percent)
+	{ SRVCTRL_NUMFIELD, ID_SERVER_MINPLAYERS, SCRPOS_RIGHT,
+		"Min players:", &s_scriptdata.server.minPlayers, 1, 64, NULL, 3, 3, NULL },
 
-	// RWA: "Fix config bug" (writeconfig q3config) removed; blank keeps the column spacing
-	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
-		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
+	{ SRVCTRL_NUMFIELD, ID_SERVER_MAXPLAYERS, SCRPOS_RIGHT,
+		"Max players:", &s_scriptdata.server.maxPlayers, 0, 64, NULL, 3, 3, NULL },
 
-	{ SRVCTRL_BLANK, 0, SCRPOS_RIGHT,
-		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
+	{ SRVCTRL_SLIDER, ID_SERVER_READYPERCENT, SCRPOS_RIGHT,
+		"Ready needed:", &s_scriptdata.server.readyPercent, 0, 100, NULL, 0, 0, NULL },
 
 	// RWA: Friendly Fire was removed (team damage is a mode rule). The
 	// auto-join switch and Team balance sit in its place so the right
@@ -453,6 +462,7 @@ static void StartServer_ServerPage_UpdateInterface(void)
 	// "Auto join:"; team modes show "Team auto join:" and Team balance.
 	// Team balance stays hidden in non-team modes. No layout change.
 	if (s_scriptdata.gametype < GT_TEAM) {
+		// RWA: Auto join control
 		StartServer_ServerPage_SetRadioName(ID_SERVER_AUTOJOIN, "Auto join:");
 		StartServer_ServerPage_SetControlFromId(ID_SERVER_AUTOJOIN, 0);
 		StartServer_ServerPage_SetControlFromId(ID_SERVER_TEAMBALANCE, QMF_HIDDEN);
@@ -555,6 +565,11 @@ static void StartServer_ServerPage_InitControlsFromScript( void )
 		t->control.field.cursor = 0;
 		t->control.field.scroll = 0;
 	}
+
+	// RWA: ready-up slider
+	if (s_servercontrols.sliderInit) {
+		s_servercontrols.slider.curvalue = *(s_servercontrols.sliderInit->number);
+	}
 }
 
 
@@ -590,23 +605,17 @@ static void StartServer_ServerPage_CommonEvent( void* ptr, int event )
 	StartServer_ServerPage_Save();
 	switch( ((menucommon_s*)ptr)->id )
 	{
-		case ID_SERVERCOMMON_ITEMS:
-			UI_PopMenu();
-			break;
-
+		// RWA: one less pop each, the Items page is no longer in the stack
 		case ID_SERVERCOMMON_BOTS:
-			UI_PopMenu();
 			UI_PopMenu();
 			break;
 
 		case ID_SERVERCOMMON_MAPS:
 			UI_PopMenu();
 			UI_PopMenu();
-			UI_PopMenu();
 			break;
 
 		case ID_SERVERCOMMON_BACK:
-			UI_PopMenu();
 			UI_PopMenu();
 			UI_PopMenu();
 			UI_PopMenu();
@@ -834,6 +843,21 @@ static void StartServer_ServerPage_SpinEvent( void* ptr, int event )
 StartServer_ServerPage_RadioEvent
 =================
 */
+/*
+=================
+StartServer_ServerPage_SliderEvent
+
+RWA: the ready-up percentage slider
+=================
+*/
+static void StartServer_ServerPage_SliderEvent( void* ptr, int event )
+{
+	if (event != QM_ACTIVATED || !s_servercontrols.sliderInit)
+		return;
+
+	*(s_servercontrols.sliderInit->number) = (int)s_servercontrols.slider.curvalue;
+}
+
 static void StartServer_ServerPage_RadioEvent( void* ptr, int event )
 {
 	int id;
@@ -906,6 +930,12 @@ static void StartServer_ServerPage_MenuDraw(void)
 	// draw the controls
 	Menu_Draw(&s_servercontrols.menu);
 
+	// RWA: value of the ready-up slider
+	if (s_servercontrols.sliderInit && !(s_servercontrols.slider.generic.flags & QMF_HIDDEN)) {
+		UI_DrawString(s_servercontrols.slider.generic.x + SMALLCHAR_WIDTH + 98, s_servercontrols.slider.generic.y,
+			va("%i%%", (int)s_servercontrols.slider.curvalue), UI_LEFT|UI_SMALLFONT, text_color_normal);
+	}
+
 	StartServer_ServerPage_DrawStatusBarText();
 }
 
@@ -958,6 +988,10 @@ static void StartServer_ServerPage_ControlListStatusBar(void* ptr)
 		c = s_servercontrols.field[m->id].init;
 		break;
 
+	case MTYPE_SLIDER:	// RWA
+		c = s_servercontrols.sliderInit;
+		break;
+
 	default:
 		Com_Printf("Status bar: unsupported control type (%i)\n", m->id);
 		return;
@@ -967,6 +1001,18 @@ static void StartServer_ServerPage_ControlListStatusBar(void* ptr)
 	switch (c->id) {
 	case ID_SERVER_PMOVEMSEC:
 		StartServer_ServerPage_SetStatusBar("pmove step time, minimum 8 (recommended)");
+		return;
+
+	case ID_SERVER_MINPLAYERS:	// RWA
+		StartServer_ServerPage_SetStatusBar("players needed before warmup can start (FFA-type modes)");
+		return;
+
+	case ID_SERVER_MAXPLAYERS:	// RWA
+		StartServer_ServerPage_SetStatusBar("most players in the game, 0 = no limit (FFA-type modes)");
+		return;
+
+	case ID_SERVER_READYPERCENT:	// RWA
+		StartServer_ServerPage_SetStatusBar("share of players that must /ready before the countdown");
 		return;
 
 	case ID_SERVER_PMOVEFIXED:
@@ -1234,6 +1280,34 @@ static void StartServer_ServerPage_InitFieldCtrl(controlinit_t* c)
 
 /*
 =================
+StartServer_ServerPage_InitSliderCtrl
+
+RWA: the one slider control (ready-up percentage)
+=================
+*/
+static void StartServer_ServerPage_InitSliderCtrl(controlinit_t* c)
+{
+	if (s_servercontrols.sliderInit || !c->number) {
+		Com_Printf("ServerPage: slider control (id:%i) not created\n", c->id);
+		return;
+	}
+
+	s_servercontrols.sliderInit = c;
+	s_servercontrols.slider.generic.type		= MTYPE_SLIDER;
+	s_servercontrols.slider.generic.name		= c->title;
+	s_servercontrols.slider.generic.id		= 0;
+	s_servercontrols.slider.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_servercontrols.slider.generic.callback	= StartServer_ServerPage_SliderEvent;
+	s_servercontrols.slider.generic.statusbar	= StartServer_ServerPage_ControlListStatusBar;
+	s_servercontrols.slider.generic.x			= StartServer_ServerPage_GetControlX(c->screenpos);
+	s_servercontrols.slider.generic.y			= StartServer_ServerPage_GetControlY(c->screenpos);
+	s_servercontrols.slider.minvalue			= c->min;
+	s_servercontrols.slider.maxvalue			= c->max;
+	s_servercontrols.slider.curvalue			= *(c->number);
+}
+
+/*
+=================
 StartServer_ServerPage_InitControlList
 =================
 */
@@ -1256,6 +1330,9 @@ static void StartServer_ServerPage_InitControlList(controlinit_t* list, int size
 			break;
 		case SRVCTRL_BLANK:
 			s_servercontrols.control_height[list[i].screenpos] += LINE_HEIGHT;
+			break;
+		case SRVCTRL_SLIDER:	// RWA
+			StartServer_ServerPage_InitSliderCtrl(&list[i]);
 			break;
 		}
 	}
@@ -1379,6 +1456,9 @@ void StartServer_ServerPage_MenuInit(void)
 
 	for (i = 0; i < s_servercontrols.num_spin; i++)
 		Menu_AddItem( menuptr, &s_servercontrols.spin[i].control);
+
+	if (s_servercontrols.sliderInit)	// RWA
+		Menu_AddItem( menuptr, &s_servercontrols.slider);
 
 	Menu_AddItem( menuptr, &s_servercontrols.saveScript);
 	Menu_AddItem( menuptr, &s_servercontrols.loadScript);

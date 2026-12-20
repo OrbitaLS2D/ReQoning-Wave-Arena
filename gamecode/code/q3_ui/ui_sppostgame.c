@@ -298,6 +298,7 @@ static void UI_SPPostgameMenu_DrawAwardsMedals( int max ) {
 			Com_sprintf( buf, sizeof(buf), "%i", amount );
 		}
 
+		// RWA: RWA menu theme color
 		UI_DrawString( x + 24, y + 52, buf, UI_CENTER, text_color_highlight );
 	}
 }

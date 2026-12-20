@@ -341,6 +341,7 @@ typedef struct {
 
 	char			name[MAX_NAME_LENGTH];
 	char			shortName[BG_SHORTNAME_SIZE];	// RWA: short name (TODO 30), "sn" in the player configstring
+	char			clan[BG_SHORTNAME_SIZE];	// RWA: clan tag (/clan), "cn" in the player configstring; "" = none
 	team_t			team;
 
 	int				botSkill;		// 0 = not bot, 1-5 = bot
@@ -652,6 +653,13 @@ typedef struct {
 	int			warmupReady;		// RWA: players ready (CS_WARMUP "-1 <ready> <needed>")
 	int			warmupReadyNeeded;	// RWA: ready players needed, 0 = no ready-up shown
 	int			warmupFightSound;	// last time "Fight!" sound was played
+
+	// RWA: cg_autoAction (QL): demo / end-of-match screenshot per match
+	char		autoActionName[MAX_QPATH];	// RWA: date-time-map, made once per map
+	qboolean	autoActionRecording;		// RWA: this cgame started a demo
+	qboolean	autoActionStopped;			// RWA: and stopped it at the intermission
+	qboolean	autoActionShot;				// RWA: end-of-match screenshot taken
+	int			autoActionEndTime;			// RWA: cg.time the intermission was first seen, 0 = not yet
 
 	//==========================
 
@@ -1192,6 +1200,7 @@ typedef struct {
 	qboolean		pmove_fixed;
 	int				pmove_msec;
 	qboolean		pmove_float;	// RWA: server pmove_float (systeminfo)
+	qboolean		pmove_autoHop;	// RWA: server pmove_AutoHop (systeminfo); qfalse forces hold-to-hop off
 	int				svFps;			// RWA: server sv_fps (serverinfo), for the projectile nudge
 
 	qboolean		synchronousClients;

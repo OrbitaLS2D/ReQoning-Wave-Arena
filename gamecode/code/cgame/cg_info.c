@@ -307,6 +307,7 @@ RWA: QL-style themed layout (see ui_connect.c)
 void CG_DrawInformation( void ) {
 	const char	*s;
 	const char	*info;
+	// RWA: RWA connect / loading screen layout
 	float		y;
 	int			value;
 	qhandle_t	levelshot;
@@ -385,6 +386,7 @@ void CG_DrawInformation( void ) {
 	// server-specific message of the day
 	s = CG_ConfigString( CS_MOTD );
 	if ( s[0] ) {
+		// RWA: RWA connect / loading screen layout
 		Q_strncpyz( buf, s, sizeof( buf ) );
 		Q_CleanStr( buf );
 		CG_RWAFit( buf, l.total, UI_SMALLFONT );
@@ -412,6 +414,7 @@ void CG_DrawInformation( void ) {
 
 	if ( cgs.gametype < GT_CTF ) {
 		value = atoi( Info_ValueForKey( info, "fraglimit" ) );
+		// RWA: RWA connect / loading screen layout
 		if ( value > 0 ) {
 			UI_DrawProportionalString( l.cx, y, "FRAG LIMIT", UI_LEFT|UI_SMALLFONT, rwacs_dim );
 			UI_DrawProportionalString( l.cx, y + 20, va( "%i", value ), UI_LEFT|UI_SMALLFONT, rwacs_menu );
@@ -427,6 +430,7 @@ void CG_DrawInformation( void ) {
 	}
 
 	// bottom bar with the loading icons
+	// RWA: RWA connect / loading screen layout
 	CG_FillRect( l.L, RWACS_BAR, l.R - l.L, cgs.screenYmax - RWACS_BAR, rwacs_panel );
 	CG_FillRect( l.L, RWACS_BAR, l.R - l.L, 1, rwacs_cyan );
 	CG_FillRect( l.L, RWACS_BAR + 1, l.R - l.L, 1, rwacs_steel );

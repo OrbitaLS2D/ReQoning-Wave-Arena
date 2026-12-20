@@ -179,15 +179,16 @@ g_teamForceBalance <0|1>
 g_redteam <name>
 g_blueteam <name>
 
-    default: Stroggs, Pagans
+    default: "", ""
     flags:   serverinfo, userinfo
 
-    Team Arena team names for the red and blue team. The game uses them to
-    remap the CTF team banner shaders (textures/ctf2/redteam01-03 and
-    blueteam01-03) to team_icon/<name>_red and team_icon/<name>_blue; an
-    empty name keeps the stock banners. The cgame reads the names from
-    serverinfo and uses them to pick team model skins in team games. The
-    cgame falls back to "^1RED" and "^4BLUE" if a name is empty.
+    names for the red and blue team; empty = "Red" / "Blue". They are
+    shown in the team's color in the join lines ("X joined the <name>
+    team."), the team change notices and on the scoreboard's team bands
+    (clipped to fit). The game also remaps the CTF team banner shaders
+    (textures/ctf2/redteam01-03 and blueteam01-03) to
+    team_icon/<name>_red and team_icon/<name>_blue, but only when that
+    art exists; otherwise the stock banners stay.
 
 
 ========================
@@ -218,6 +219,8 @@ sv_warmupReadyPercentage <0.0-1.0>
     bots stays in warmup. If a player unreadies during the countdown, it
     stops and the warmup waits again. The name is the Quake Live one (a
     game cvar despite the sv_ prefix). See "Bots and ready-up" below.
+    The Start Server menu's "Ready needed:" slider (Match Start, 0-100%)
+    writes this cvar.
 
 
 ========================
@@ -256,7 +259,8 @@ g_minPlayers <number>
     before the warmup can advance. Default 2 is the stock Quake III
     requirement. Values below 1 count as 1. Not used in single player
     (see "Single player start"), in team modes (see g_minTeamPlayers) or
-    in tournament / 1v1 (always waits for exactly 2).
+    in tournament / 1v1 (always waits for exactly 2). The Start Server
+    menu's "Min players:" field (Match Start) writes this cvar.
 
 
 ========================
@@ -271,7 +275,8 @@ g_maxPlayers <number>
     moved when it is lowered. A joining human always gets a slot: if a
     bot is playing, it is kicked instead (see "Bots and ready-up"). Not
     used in team modes (see g_maxTeamPlayers) or in tournament / 1v1
-    (still exactly 2 playing, with the stock spectator queue).
+    (still exactly 2 playing, with the stock spectator queue). The Start
+    Server menu's "Max players:" field (Match Start) writes this cvar.
     sv_maxclients is the engine connection cap and is unchanged; stock
     g_maxGameClients still exists as a separate latched cap.
 
@@ -527,6 +532,8 @@ g_mode <name>
 
     the mode running on this map. Set by the game on every map load and
     map_restart; hand edits are undone. Use the mode command to change it.
+    The engine also sends it in the server's info reply (getinfo), so the
+    server browser can show and filter by mode.
     After a map change the mode stays if it still fits g_gametype;
     otherwise it becomes the gametype's plain mode (0 ffa, 1 1v1, 3 tdm,
     4 ctf, 5 1fctf) with no presets.
@@ -643,7 +650,8 @@ applymode <name> [map]
 
     with g_mapVote 1, during the end-of-match intermission the server
     offers up to three maps. The map just completed is never on the
-    ballot.
+    ballot, and neither is q3dm0 (the id intro map), even from a pool
+    line.
     - server_rotation 1 (usable pool): the next pool map in its pool mode (the
       card says the mode when it differs from the running one), plus two
       random installed maps that are not in the pool and fit the current
@@ -781,6 +789,19 @@ pmove_float <0|1>
     rounded to whole units every frame, so physics depend on com_maxfps.
     On slick surfaces the velocity is rounded either way. The client reads
     it from systeminfo, so prediction matches the server.
+
+
+========================
+pmove_AutoHop <0|1>
+
+    default: 1
+    flags:   systeminfo
+
+    Quake Live name. 1 = each player's cg_autoHop decides whether holding
+    jump keeps hopping. 0 = hold-to-hop is off for everyone: release jump
+    and press it again for each jump. The client reads it from
+    systeminfo, so prediction matches the server. A server without it
+    counts as 1.
 
 
 ========================

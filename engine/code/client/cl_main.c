@@ -575,6 +575,7 @@ static void CL_Record_f( void ) {
 		ext = COM_GetExtension( demoName );
 		if ( *ext ) {
 			// strip demo extension (dm_68, dm_71, dm_75 or current protocol)
+			// RWA: demo names: strip dm_68, dm_71, dm_75 and the current protocol extension
 			const int stripProtocols[] = { OLD_PROTOCOL_VERSION, 71, NEW_PROTOCOL_VERSION, com_protocol->integer };
 			int n;
 			for ( n = 0; n < (int)ARRAY_LEN( stripProtocols ); n++ ) {
@@ -1121,6 +1122,7 @@ void CL_ClearState( void ) {
 ====================
 CL_UpdateGUID
 
+RWA: rwakey replaces qkey
 update cl_guid using QKEY_FILE (rwakey) and optional prefix
 ====================
 */
@@ -1139,6 +1141,7 @@ static void CL_UpdateGUID( const char *prefix, int prefix_len )
 		Cvar_Set( "cl_guid", Com_MD5File( QKEY_FILE, QKEY_SIZE,
 			prefix, prefix_len ) );
 #else
+	// RWA: no cl_guid when GUID support is not built in
 	Cvar_Set( "cl_guid", "" );
 #endif
 }
@@ -2605,6 +2608,7 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 			}
 		}
 
+		// RWA: protocol 75 only, no compat (protocol 68/71) mode
 		clc.compat = qfalse;
 
 		if ( *c == '\0' || challenge != clc.challenge )
@@ -2662,6 +2666,7 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 			c = Cmd_Argv( 2 );
 			if ( *c != '\0' ) {
 				int protocol = atoi( c );
+				// RWA: protocol 75 only: refuse servers with another protocol
 				if ( protocol > 0 && protocol != com_protocol->integer ) {
 					Com_Error( ERR_DROP, "Server uses protocol version %d, "
 						"this client requires protocol %d.", protocol, com_protocol->integer );
@@ -2670,6 +2675,7 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 			}
 		}
 
+		// RWA: protocol 75 only, no compat (protocol 68/71) mode
 		clc.compat = qfalse;
 		Netchan_Setup( NS_CLIENT, &clc.netchan, from, Cvar_VariableIntegerValue( "net_qport" ), clc.challenge, qfalse );
 
@@ -2927,6 +2933,7 @@ void CL_Frame( int msec, int realMsec ) {
 	}
 #endif
 
+	// RWA: CD key dialog removed
 	if ( cls.state == CA_DISCONNECTED && !( Key_GetCatcher( ) & KEYCATCH_UI )
 		&& !com_sv_running->integer && uivm ) {
 		// if disconnected, bring up the menu
@@ -3104,6 +3111,7 @@ CL_InitRenderer
 ============
 */
 static void CL_InitRenderer( void ) {
+// RWA: remember whether the OpenGL fallback was tried after a Vulkan failure
 #ifdef USE_RENDERER_DLOPEN
 	qboolean triedOpenGLFallback = qfalse;
 #endif
@@ -3609,6 +3617,7 @@ static void CL_CompleteVideoName(const char *args, int argNum )
 ===============
 CL_GenerateQKey
 
+RWA: rwakey replaces qkey
 test to see if a valid QKEY_FILE (rwakey) exists.  If one does not, try to generate
 it by filling it with 2048 bytes of random data.
 ===============
@@ -3623,11 +3632,13 @@ static void CL_GenerateQKey(void)
 	len = FS_SV_FOpenFileRead( QKEY_FILE, &f );
 	FS_FCloseFile( f );
 	if( len == QKEY_SIZE ) {
+		// RWA: rwakey replaces qkey
 		Com_Printf( "%s found.\n", QKEY_FILE );
 		return;
 	}
 	else {
 		if( len > 0 ) {
+			// RWA: rwakey replaces qkey
 			Com_Printf( "%s file size != %d, regenerating\n",
 				QKEY_FILE, QKEY_SIZE );
 		}
@@ -3637,12 +3648,14 @@ static void CL_GenerateQKey(void)
 
 		f = FS_SV_FOpenFileWrite( QKEY_FILE );
 		if( !f ) {
+			// RWA: rwakey replaces qkey
 			Com_Printf( "could not open %s for write\n",
 				QKEY_FILE );
 			return;
 		}
 		FS_Write( buff, sizeof(buff), f );
 		FS_FCloseFile( f );
+		// RWA: rwakey replaces qkey
 		Com_Printf( "%s generated\n", QKEY_FILE );
 	}
 }

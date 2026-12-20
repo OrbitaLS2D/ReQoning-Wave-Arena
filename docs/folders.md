@@ -57,7 +57,7 @@ The four paks that ship, in alphabetical order (later names win; see
 | Pak | What it holds |
 |---|---|
 | `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders), `botfiles/` when present, and the credit and license texts under `docs/` |
-| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/` |
+| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `video/`, `env/`, `sprites/` |
 | `rwapak3-models.pk3` | `models/` |
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
 

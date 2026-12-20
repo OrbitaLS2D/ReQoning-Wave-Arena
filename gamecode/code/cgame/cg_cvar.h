@@ -1,4 +1,5 @@
 /*
+RWA: license header added (same GPL v2 terms as the rest of the code)
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
 
@@ -58,12 +59,19 @@ CG_CVAR( cg_drawRewardsRowSize, "cg_drawRewardsRowSize", "1", CVAR_ARCHIVE )	// 
 CG_CVAR( cg_wstatsTime, "cg_wstatsTime", "15", CVAR_ARCHIVE )	// RWA: seconds the end-of-match stats panel stays up, 0 = until Tab (TODO 12)
 CG_CVAR( cg_autoHop, "cg_autoHop", "1", CVAR_ARCHIVE | CVAR_USERINFO )	// RWA: 1 holding jump keeps hopping, 0 release jump each time (QL style)
 CG_CVAR( cg_shortName, "shortName", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: short name (TODO 30), "" = first 5 of the name
+CG_CVAR( cg_clan, "clan", "", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: clan tag (/clan), up to 5 letters, scoreboard only
 CG_CVAR( cg_drawWeaponSelect, "cg_drawWeaponSelect", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairSize, "cg_crosshairSize", "24", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairHealth, "cg_crosshairHealth", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairX, "cg_crosshairX", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_crosshairY, "cg_crosshairY", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_brassTime, "cg_brassTime", "2500", CVAR_ARCHIVE )
+CG_CVAR( cg_muzzleFlash, "cg_muzzleFlash", "1", CVAR_ARCHIVE )	// RWA: QL; 0 hides the flash on your own gun
+CG_CVAR( cg_lightningStyle, "cg_lightningStyle", "0", CVAR_ARCHIVE )	// RWA: LG beam: 0 Original, 1 Thin, 2 Really Thin
+CG_CVAR( cg_bubbleTrail, "cg_bubbleTrail", "1", CVAR_ARCHIVE )	// RWA: QL; 0 = no underwater bubble trails
+CG_CVAR( cg_smoke_SG, "cg_smoke_SG", "1", CVAR_ARCHIVE )	// RWA: QL; 0 = no shotgun smoke puff
+CG_CVAR( cg_smokeRadius_RL, "cg_smokeRadius_RL", "32", CVAR_ARCHIVE )	// RWA: QL; rocket smoke trail radius, 0 = none
+CG_CVAR( cg_smokeRadius_GL, "cg_smokeRadius_GL", "64", CVAR_ARCHIVE )	// RWA: QL; grenade smoke trail radius, 0 = none
 CG_CVAR( cg_simpleItems, "cg_simpleItems", "0", CVAR_ARCHIVE )
 CG_CVAR( cg_addMarks, "cg_marks", "1", CVAR_ARCHIVE )
 CG_CVAR( cg_lagometer, "cg_lagometer", "1", CVAR_ARCHIVE )
@@ -104,7 +112,9 @@ CG_CVAR( cg_teamChatHeight, "cg_teamChatHeight", "8", CVAR_ARCHIVE  )	// RWA: wa
 CG_CVAR( cg_chatTime, "cg_chatTime", "3000", CVAR_ARCHIVE )	// RWA: HUD chat (TODO 28), ms a line stays
 CG_CVAR( cg_chatHeight, "cg_chatHeight", "8", CVAR_ARCHIVE )	// RWA: HUD chat lines, 0 = off (chat only in the console)
 CG_CVAR( cg_chatPosition, "cg_chatPosition", "0", CVAR_ARCHIVE )	// RWA: HUD chat: 0 bottom left, 1 top left
-CG_CVAR( cg_forceModel, "cg_forceModel", "0", CVAR_ARCHIVE  )
+CG_CVAR( cg_autoAction, "cg_autoAction", "0", CVAR_ARCHIVE )	// RWA: QL; 1 demo per match, 2 end-of-match screenshot, 3 both
+CG_CVAR( cg_drawHudscore, "cg_drawHudscore", "0", CVAR_ARCHIVE )	// RWA: 1 = mini scoreboard (short names) above the score boxes
+CG_CVAR( cg_drawCenterPrint, "cg_drawCenterPrint", "1", CVAR_ARCHIVE )	// RWA: 0 hides all center prints (TODO 23)
 CG_CVAR( cg_predictItems, "cg_predictItems", "1", CVAR_ARCHIVE )
 #ifdef MISSIONPACK
 CG_CVAR( cg_deferPlayers, "cg_deferPlayers", "0", CVAR_ARCHIVE )

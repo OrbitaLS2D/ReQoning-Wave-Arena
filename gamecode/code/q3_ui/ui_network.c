@@ -154,6 +154,7 @@ static void UI_NetworkOptionsMenu_Init( void ) {
 	networkOptionsInfo.graphics.generic.y			= 240 - 2 * PROP_HEIGHT;
 	networkOptionsInfo.graphics.string				= "GRAPHICS";
 	networkOptionsInfo.graphics.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	networkOptionsInfo.graphics.color				= color_menu;
 
 	networkOptionsInfo.display.generic.type			= MTYPE_PTEXT;
@@ -164,6 +165,7 @@ static void UI_NetworkOptionsMenu_Init( void ) {
 	networkOptionsInfo.display.generic.y			= 240 - PROP_HEIGHT;
 	networkOptionsInfo.display.string				= "DISPLAY";
 	networkOptionsInfo.display.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	networkOptionsInfo.display.color				= color_menu;
 
 	networkOptionsInfo.sound.generic.type			= MTYPE_PTEXT;
@@ -174,6 +176,7 @@ static void UI_NetworkOptionsMenu_Init( void ) {
 	networkOptionsInfo.sound.generic.y				= 240;
 	networkOptionsInfo.sound.string					= "SOUND";
 	networkOptionsInfo.sound.style					= UI_RIGHT;
+	// RWA: RWA menu theme color
 	networkOptionsInfo.sound.color					= color_menu;
 
 	networkOptionsInfo.network.generic.type			= MTYPE_PTEXT;
@@ -184,6 +187,7 @@ static void UI_NetworkOptionsMenu_Init( void ) {
 	networkOptionsInfo.network.generic.y			= 240 + PROP_HEIGHT;
 	networkOptionsInfo.network.string				= "NETWORK";
 	networkOptionsInfo.network.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	networkOptionsInfo.network.color				= color_menu;
 
 	y = 240 - 1 * (BIGCHAR_HEIGHT+2);

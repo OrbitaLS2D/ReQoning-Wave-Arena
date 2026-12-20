@@ -197,6 +197,7 @@ static void UI_RemoveBotsMenu_BotEvent( void* ptr, int event ) {
 		return;
 	}
 
+	// RWA: RWA menu theme color
 	removeBotsMenuInfo.bots[removeBotsMenuInfo.selectedBotNum].color = text_color_normal;
 	removeBotsMenuInfo.selectedBotNum = ((menucommon_s*)ptr)->id - ID_BOTNAME0;
 	removeBotsMenuInfo.bots[removeBotsMenuInfo.selectedBotNum].color = text_color_highlight;
@@ -447,6 +448,7 @@ static void UI_RemoveBotsMenu_Init( int action) {
 		removeBotsMenuInfo.bots[n].generic.y		= y;
 		removeBotsMenuInfo.bots[n].generic.callback	= UI_RemoveBotsMenu_BotEvent;
 		removeBotsMenuInfo.bots[n].string			= removeBotsMenuInfo.botnames[n];
+		// RWA: RWA menu theme color
 		removeBotsMenuInfo.bots[n].color			= text_color_normal;
 		removeBotsMenuInfo.bots[n].style			= UI_LEFT|UI_SMALLFONT;
 	}

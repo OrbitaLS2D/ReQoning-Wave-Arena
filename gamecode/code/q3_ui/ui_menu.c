@@ -48,12 +48,12 @@ http://www.planetquake.com/uie
 #define ID_MULTIPLAYER			11
 #define ID_SETUP				12
 #define ID_DEMOS				13
-#define ID_CINEMATICS			14
+// RWA: id 14 (Cinematics) removed from the main menu
 // RWA: ids 15/16 (Team Arena / Mods) removed from the main menu
 #define ID_EXIT					17
 #define ID_SKIRMISH             18
 #define ID_PLAYERNAME			19
-#define ID_MODELTYPE			20
+#define ID_CREDITS				21	// RWA: scrolling credits
 
 #define MAIN_BANNER_MODEL				"models/mapobjects/banner/banner5.md3"
 #define MAIN_MENU_VERTICAL_SPACING		34
@@ -73,10 +73,9 @@ typedef struct {
 	menutext_s		multiplayer;
 	menutext_s		setup;
 	menutext_s		demos;
-	menutext_s		cinematics;
+	menutext_s		credits;	// RWA
 	menutext_s		exit;
 	menutext_s		name;
-	menutext_s		modeltype;
 
 	modelAnim_t 	model;
 	char 			playername[MAX_NAME_LENGTH];
@@ -114,49 +113,6 @@ static void MainMenu_ExitAction( qboolean result ) {
 
 /*
 =================
-Main_SetPlayerModelType
-=================
-*/
-static void Main_SetPlayerModelType( void )
-{
-	if (UIE_PlayerInfo_IsTeamModel())
-	{
-		s_main.modeltype.string = "Team Model";
-	}
-	else
-	{
-		s_main.modeltype.string = "DM Model";
-	}
-
-	PText_Init(&s_main.modeltype);
-}
-
-
-
-/*
-=================
-Main_ToggleModelType
-=================
-*/
-static void Main_ToggleModelType( void )
-{
-	qboolean type;
-
-	if (UIE_PlayerInfo_IsTeamModel()) {
-		type = qfalse;
-	}
-	else {
-		type = qtrue;
-	}
-
-	UIE_PlayerInfo_DrawTeamModel(&s_main.model, type);
-	Main_SetPlayerModelType();
-}
-
-
-
-/*
-=================
 Main_MenuEvent
 =================
 */
@@ -171,7 +127,7 @@ void Main_MenuEvent (void* ptr, int event) {
 		break;
 
     case ID_SKIRMISH:
-        UI_StartServerMenu(qfalse);
+        UI_PracticeMenu();	// RWA: was UI_StartServerMenu(qfalse) (old Skirmish pages)
         break;
 
 	case ID_MULTIPLAYER:
@@ -186,17 +142,13 @@ void Main_MenuEvent (void* ptr, int event) {
 		UI_DemosMenu();
 		break;
 
-	case ID_CINEMATICS:
-		UI_CinematicsMenu();
+	case ID_CREDITS:	// RWA
+		UI_CreditsMenu();
 		break;
 
 	case ID_PLAYERNAME:
 		UI_PlayerSettingsMenu();
 		break;	
-
-	case ID_MODELTYPE:
-		Main_ToggleModelType();
-		break;
 
 	case ID_EXIT:
 		UI_ConfirmMenu( "EXIT GAME?", NULL, MainMenu_ExitAction );
@@ -219,6 +171,7 @@ void MainMenu_Cache( void ) {
 
 
 /*
+RWA: main menu shows com_errorMessage in a box
 =================
 ErrorMessage_Key
 =================
@@ -298,6 +251,7 @@ static void Main_MenuDraw( void ) {
 
 	trap_R_RenderScene( &refdef );
 
+// RWA: main menu shows com_errorMessage in a box
 skipBanner:
 	if (strlen(s_errorMessage.errorMessage))
 	{
@@ -313,10 +267,6 @@ skipBanner:
 			strcpy(s_main.playername, buffer);
 			PText_Init(&s_main.name);
 		}
-
-		// update type of model displayed
-		if (uis.firstdraw)
-			Main_SetPlayerModelType();
 
 		// standard menu drawing
 		Menu_Draw( &s_main.menu );
@@ -356,14 +306,12 @@ and that local cinematics are killed
 void UI_MainMenu( void ) {
 	int		y;
 	int		style;
-	float	sizeScale;
 
 	trap_Cvar_Set( "sv_killserver", "1" );
 
 	memset( &s_main, 0 ,sizeof(mainmenu_t) );
 	memset( &s_errorMessage, 0 ,sizeof(errorMessage_t) );
 
-	sizeScale = UI_ProportionalSizeScale( UI_SMALLFONT );
 	style = UI_CENTER | UI_DROPSHADOW;
 
 	MainMenu_Cache();
@@ -389,7 +337,9 @@ void UI_MainMenu( void ) {
 	s_main.menu.wrapAround = qtrue;
 	s_main.menu.showlogo = qtrue;
 
+	// RWA: single player is off for 1.01 (code kept for later use)
 	y = 134;
+	/*
 	s_main.singleplayer.generic.type		= MTYPE_PTEXT;
 	s_main.singleplayer.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_main.singleplayer.generic.x			= MAIN_MENU_CENTER;
@@ -397,17 +347,19 @@ void UI_MainMenu( void ) {
 	s_main.singleplayer.generic.id			= ID_SINGLEPLAYER;
 	s_main.singleplayer.generic.callback	= Main_MenuEvent;
 	s_main.singleplayer.string				= "SINGLE PLAYER";
+	RWA: RWA menu theme color
 	s_main.singleplayer.color				= color_menu;
 	s_main.singleplayer.style				= style;
 
 	y += MAIN_MENU_VERTICAL_SPACING;
+	*/	// RWA: end of the single player block
 	s_main.skirmish.generic.type			= MTYPE_PTEXT;
 	s_main.skirmish.generic.flags	    	= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_main.skirmish.generic.x			    = MAIN_MENU_CENTER;
 	s_main.skirmish.generic.y   			= y;
 	s_main.skirmish.generic.id	    		= ID_SKIRMISH;
 	s_main.skirmish.generic.callback		= Main_MenuEvent;
-	s_main.skirmish.string			    	= "SKIRMISH";
+	s_main.skirmish.string			    	= "PRACTICE";	// RWA: was SKIRMISH
 	s_main.skirmish.color				    = color_menu;
 	s_main.skirmish.style		    		= style;
 
@@ -419,6 +371,7 @@ void UI_MainMenu( void ) {
 	s_main.multiplayer.generic.id			= ID_MULTIPLAYER;
 	s_main.multiplayer.generic.callback		= Main_MenuEvent;
 	s_main.multiplayer.string				= "MULTIPLAYER";
+	// RWA: RWA menu theme color
 	s_main.multiplayer.color				= color_menu;
 	s_main.multiplayer.style				= style;
 
@@ -431,9 +384,9 @@ void UI_MainMenu( void ) {
 	s_main.setup.generic.callback			= Main_MenuEvent;
 	s_main.setup.string						= "SETUP";
 	s_main.setup.color						= color_menu;
-	s_main.setup.style						= style | UI_SMALLFONT;
+	s_main.setup.style						= style;	// RWA: one font size for every entry
 
-	y += MAIN_MENU_VERTICAL_SPACING * sizeScale;
+	y += MAIN_MENU_VERTICAL_SPACING;	// RWA
 	s_main.demos.generic.type				= MTYPE_PTEXT;
 	s_main.demos.generic.flags				= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_main.demos.generic.x					= MAIN_MENU_CENTER;
@@ -442,18 +395,19 @@ void UI_MainMenu( void ) {
 	s_main.demos.generic.callback			= Main_MenuEvent;
 	s_main.demos.string						= "DEMOS";
 	s_main.demos.color						= color_menu;
-	s_main.demos.style						= style | UI_SMALLFONT;
+	s_main.demos.style						= style;	// RWA
 
-	y += MAIN_MENU_VERTICAL_SPACING * sizeScale;
-	s_main.cinematics.generic.type			= MTYPE_PTEXT;
-	s_main.cinematics.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-	s_main.cinematics.generic.x				= MAIN_MENU_CENTER;
-	s_main.cinematics.generic.y				= y;
-	s_main.cinematics.generic.id			= ID_CINEMATICS;
-	s_main.cinematics.generic.callback		= Main_MenuEvent;
-	s_main.cinematics.string				= "CINEMATICS";
-	s_main.cinematics.color					= color_menu;
-	s_main.cinematics.style					= style | UI_SMALLFONT;
+	// RWA: Credits (scrolling credits page)
+	y += MAIN_MENU_VERTICAL_SPACING;
+	s_main.credits.generic.type				= MTYPE_PTEXT;
+	s_main.credits.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_main.credits.generic.x				= MAIN_MENU_CENTER;
+	s_main.credits.generic.y				= y;
+	s_main.credits.generic.id				= ID_CREDITS;
+	s_main.credits.generic.callback			= Main_MenuEvent;
+	s_main.credits.string					= "CREDITS";
+	s_main.credits.color					= color_menu;
+	s_main.credits.style					= style;
 
 	y += MAIN_MENU_VERTICAL_SPACING;
 	s_main.exit.generic.type				= MTYPE_PTEXT;
@@ -463,6 +417,7 @@ void UI_MainMenu( void ) {
 	s_main.exit.generic.id					= ID_EXIT;
 	s_main.exit.generic.callback			= Main_MenuEvent;
 	s_main.exit.string						= "EXIT";
+	// RWA: RWA menu theme color
 	s_main.exit.color						= color_menu;
 	s_main.exit.style						= style;
 
@@ -477,16 +432,6 @@ void UI_MainMenu( void ) {
 	s_main.name.color					= text_color_normal;
 	s_main.name.style					= style|UI_SMALLFONT;
 
-	s_main.modeltype.generic.type			= MTYPE_PTEXT;
-	s_main.modeltype.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-	s_main.modeltype.generic.x				= 480;
-	s_main.modeltype.generic.y				= PLAYERMODEL_TEXTHEIGHT + (PROP_HEIGHT*sizeScale);
-	s_main.modeltype.generic.id				= ID_MODELTYPE;
-	s_main.modeltype.generic.callback		= Main_MenuEvent;
-	s_main.modeltype.string					= "";
-	s_main.modeltype.color					= text_color_normal;
-	s_main.modeltype.style					= style|UI_SMALLFONT;
-
 	s_main.model.bitmap.generic.type      = MTYPE_BITMAP;
 	s_main.model.bitmap.generic.flags     = QMF_INACTIVE;
 	s_main.model.bitmap.generic.ownerdraw = Main_DrawPlayer;
@@ -495,15 +440,14 @@ void UI_MainMenu( void ) {
 	s_main.model.bitmap.width	            = PLAYERMODEL_WIDTH;
 	s_main.model.bitmap.height            = PLAYERMODEL_HEIGHT;
 
-	Menu_AddItem( &s_main.menu,	&s_main.singleplayer );
+	// RWA: Menu_AddItem( &s_main.menu,	&s_main.singleplayer );	(single player off for 1.01)
 	Menu_AddItem( &s_main.menu,	&s_main.skirmish );
 	Menu_AddItem( &s_main.menu,	&s_main.multiplayer );
 	Menu_AddItem( &s_main.menu,	&s_main.setup );
 	Menu_AddItem( &s_main.menu,	&s_main.demos );
-	Menu_AddItem( &s_main.menu,	&s_main.cinematics );
+	Menu_AddItem( &s_main.menu,	&s_main.credits );	// RWA
 	Menu_AddItem( &s_main.menu,	&s_main.exit );
 	Menu_AddItem( &s_main.menu,	&s_main.name );
-	Menu_AddItem( &s_main.menu,	&s_main.modeltype );
 	Menu_AddItem( &s_main.menu,	&s_main.model.bitmap);
 	// prepare the player model
 	UIE_PlayerInfo_InitModel(&s_main.model);

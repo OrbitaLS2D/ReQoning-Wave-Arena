@@ -27,16 +27,18 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // A user mod should never modify this file
 
 /* RWA-VER */
-#define Q3_VERSION            "RWA 1.01"	// RWA
+#define Q3_VERSION            "RWA 1.02 beta"	// RWA: 1.02 beta version string
 #ifndef SVN_VERSION
   #define SVN_VERSION Q3_VERSION
 #endif
+// RWA: RWA window titles
 #define CLIENT_WINDOW_TITLE   "ReQoning Wave Arena"
 #define CONSOLE_WINDOW_TITLE  "RWA Console"
 // 1.32 released 7-10-2002
 
 //#define DEFAULT_GAME			"edawn"
 
+// RWA: RWA game folders (baserwa, demorwa)
 #define BASEGAME				"baserwa"
 #define BASEDEMO				"demorwa"
 #define BASETA					"baserwa"
@@ -46,6 +48,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define MAX_TEAMNAME            32
 #define MAX_MASTER_SERVERS      5	// number of supported master servers
 
+// RWA: RWA master server game name
 #define GAMENAME_FOR_MASTER		"ReQoningWaveArena"
 #define HEARTBEAT_FOR_MASTER	"QuakeArena-1"
 
@@ -371,6 +374,7 @@ void *Hunk_AllocDebug( size_t size, ha_pref preference, const char *label, const
 void *Hunk_Alloc( size_t size, ha_pref preference );
 #endif
 
+// RWA: MinGW (Windows x86_64) cross-compile fix
 #if defined(__GNUC__) && !defined(__MINGW32__)
 // https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=371
 // custom Snd_Memset implementation for glibc memset bug workaround

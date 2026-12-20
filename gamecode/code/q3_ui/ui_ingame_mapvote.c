@@ -204,6 +204,7 @@ int UI_BuildMapListByType(int* list, int listmax, int gametype,
 
 	count = 0;
 	if (gametype == -1) {
+		// RWA: map vote gametype mask uses RWA_GT_MAX
 		matchbits = (1 << RWA_GT_MAX) - 1;
 	}
 	else {

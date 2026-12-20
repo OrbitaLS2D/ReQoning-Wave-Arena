@@ -6,6 +6,7 @@
 
 // for the voice chats
 #ifdef MISSIONPACK // bk001205
+// RWA: menudef.h moved into game/ (Team Arena ui folder removed)
 #include "../game/menudef.h"
 #endif
 //==========================================================================

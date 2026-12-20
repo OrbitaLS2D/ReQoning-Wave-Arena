@@ -288,7 +288,10 @@ static int GLW_SetMode( int mode, const char *modeFS, qboolean fullscreen, qbool
 		flags |= SDL_WINDOW_BORDERLESS;
 	}
 
-	//flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+	// RWA: render at the real pixel size on HiDPI / scaled desktops (Wayland,
+	// macOS, Windows scaling) instead of an upscaled, blurry low-res buffer;
+	// vidWidth/vidHeight already come from the drawable size below
+	flags |= SDL_WINDOW_ALLOW_HIGHDPI;
 
 	colorBits = r_colorbits->value;
 
@@ -527,6 +530,9 @@ static int GLW_SetMode( int mode, const char *modeFS, qboolean fullscreen, qbool
 	// save render dimensions as renderer may change it in advance
 	glw_state.window_width = config->vidWidth;
 	glw_state.window_height = config->vidHeight;
+	// RWA: with HiDPI the drawable can be bigger than the window; mouse warps
+	// use window coordinates, so keep the window size here
+	SDL_GetWindowSize( SDL_window, &glw_state.window_width, &glw_state.window_height );
 
 	SDL_WarpMouseInWindow( SDL_window, glw_state.window_width / 2, glw_state.window_height / 2 );
 
@@ -730,6 +736,7 @@ void VKimp_Init( glconfig_t *config )
 	{
 		if ( err == RSERR_FATAL_ERROR )
 		{
+			// RWA: report Vulkan start failure so the client can fall back to OpenGL
 			VKimp_StartFailed( config, "VKimp_Init() - could not load Vulkan subsystem" );
 			return;
 		}
@@ -740,6 +747,7 @@ void VKimp_Init( glconfig_t *config )
 		if( err != RSERR_OK )
 		{
 			// Nothing worked, give up
+			// RWA: report Vulkan start failure so the client can fall back to OpenGL
 			VKimp_StartFailed( config, "VKimp_Init() - could not load Vulkan subsystem" );
 			return;
 		}
@@ -749,6 +757,7 @@ void VKimp_Init( glconfig_t *config )
 
 	if ( qvkGetInstanceProcAddr == NULL )
 	{
+		// RWA: report Vulkan start failure so the client can fall back to OpenGL
 		VKimp_StartFailed( config, "VKimp_Init: qvkGetInstanceProcAddr is NULL" );
 		return;
 	}

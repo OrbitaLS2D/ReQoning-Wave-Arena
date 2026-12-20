@@ -1386,6 +1386,7 @@ void Cvar_WriteVariables( fileHandle_t f )
 
 	for (var = cvar_vars; var; var = var->next)
 	{
+		// RWA: no cl_cdkey special case (CD key check removed)
 		if ( !var->name )
 			continue;
 

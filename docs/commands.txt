@@ -127,6 +127,12 @@ notready                    clear your ready state
 lock / unlock               team modes, players on red or blue only: lock or unlock your
                             own team. A locked team takes no new players or bots; an empty
                             team unlocks itself; locks clear on map load or restart.
+afk                         away: a player goes to the spectators, a spectator leaves the
+                            line to play. The scoreboard tags you [AFK] and the line skips
+                            you. One console line tells everyone ("X is away (AFK).").
+here                        back from afk: asks to play, so you join (or get in line when
+                            the game or team is full) and the [AFK] tag goes. Everyone sees
+                            "X is back.". Joining a team any other way also clears afk.
 teamtask <n>                set your team task in userinfo (bot orders)
 gc <player> <order>         send a team order to a player (used by tcmd)
 callvote <type> [args]      call a vote (cv is an alias, see below)

@@ -880,6 +880,7 @@ menu/art/unknownmap
 }
 
 // RWA: 4:3 arena render shown in the connecting screen frame (never a levelshot there)
+// RWA: stored at 2048x1024 (power of two, no renderer resample); drawn back at 4:3
 menu/art/rwa_connectshot
 {
 	nopicmip

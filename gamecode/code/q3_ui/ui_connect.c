@@ -167,6 +167,7 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 	trap_Cvar_VariableStringBuffer( "cl_downloadTime", buf, sizeof( buf ) );
 	downloadTime = atoi( buf );
 
+	// RWA: RWA connect screen download panel
 	percentage = 0;
 	if ( downloadSize > 0 ) {
 		if ( downloadCount > 21474836 ) {// x100 could cause overflow!
@@ -179,6 +180,7 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 			percentage = 100;
 	}
 
+	// RWA: RWA connect screen download panel
 	UI_DrawProportionalString( x, y, "DOWNLOADING", UI_LEFT|UI_SMALLFONT, color_menu_focus );
 	UI_FillRect( x, y + 22, w, 1, rwacs_cyan );
 
@@ -189,6 +191,7 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 	UI_ReadableSize( dlSizeBuf,		sizeof dlSizeBuf,		downloadCount );
 	UI_ReadableSize( totalSizeBuf,	sizeof totalSizeBuf,	downloadSize );
 
+	// RWA: RWA connect screen download panel
 	if ( downloadSize )
 		UI_DrawProportionalString( x, y + 60, va( "%d%%  %s of %s", percentage, dlSizeBuf, totalSizeBuf ), style, color_menu );
 	else
@@ -203,6 +206,7 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 
 		// We do it in K (/1024) because we'd overflow around 4MB
 		n = (n - (((downloadCount/1024) * n) / (downloadSize/1024))) * 1000;
+		// RWA: RWA connect screen download panel
 		UI_PrintTime( dlTimeBuf, sizeof dlTimeBuf, n );
 		UI_DrawProportionalString( x, y + 86, va( "Time left: %s", dlTimeBuf ), style, rwacs_dim );
 	} else {
@@ -210,11 +214,13 @@ static void UI_DisplayDownloadInfo( const char *downloadName, const rwaConnLayou
 	}
 
 	if ( xferRate ) {
+		// RWA: RWA connect screen download panel
 		UI_ReadableSize( xferRateBuf, sizeof xferRateBuf, xferRate );
 		UI_DrawProportionalString( x, y + 112, va( "Rate: %s/sec", xferRateBuf ), style, rwacs_dim );
 	}
 
 	// progress bar
+	// RWA: RWA connect screen download panel
 	UI_RWABox( x, l->py + l->ph - 30, w, 12, 1.0f, rwacs_steel );
 	if ( downloadSize > 0 ) {
 		Vector4Copy( rwacs_cyan, barCol );
@@ -235,6 +241,7 @@ overlay pass draws nothing (it would only double the panels).
 void UI_DrawConnectScreen( qboolean overlay ) {
 	char			*s;
 	uiClientState_t	cstate;
+	// RWA: RWA connect screen layout
 	char			buf[MAX_INFO_VALUE];
 	char			pendingDownload[MAX_INFO_VALUE];
 	rwaConnLayout_t	l;
@@ -338,6 +345,7 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 		return;
 	}
 
+	// RWA: RWA connect screen layout
 	UI_DrawProportionalString( fx, l.py + l.ph + 10, s, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, color_menu );
 
 	// password required / connection rejected information goes here

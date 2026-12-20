@@ -122,7 +122,9 @@ $(PK3_MEDIA):
 	@rm -rf $(STAGE_MEDIA)
 	@mkdir -p $(STAGE_MEDIA)
 	@# RWA: art and sound; font metric .cfg files under gfx/ stay with the art
-	@for d in textures team_icon menu gfx icons ui sound; do \
+	@# RWA: video/ holds the RWA startup intro (rwa_intro.RoQ)
+	@# RWA: env/ (skyboxes) and sprites/ come with the OpenArena assets
+	@for d in textures team_icon menu gfx icons ui sound video env sprites; do \
 		if [ -e assets/$$d ]; then cp -a assets/$$d $(STAGE_MEDIA)/$$d; fi; \
 	done
 	@$(PACK_PK3) $(STAGE_MEDIA) "$(CURDIR)/$(PK3_MEDIA)"

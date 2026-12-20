@@ -36,6 +36,7 @@
 
 // for the voice chats
 #ifdef MISSIONPACK
+// RWA: menudef.h moved into game/ (Team Arena ui folder removed)
 #include "menudef.h" // sos001205 - for q3_ui also
 #endif
 
@@ -1567,15 +1568,39 @@ int BotSynonymContext(bot_state_t *bs) {
 BotChooseWeapon
 ==================
 */
+/*
+==================
+BotWeaponNumValid
+
+RWA: bot state is zeroed on a map change, so weaponnum can be 0 (WP_NONE)
+or a weapon the new mode doesn't give (e.g. after a vote to an insta mode).
+Fall back to the weapon the bot actually holds; qfalse when there is none,
+so botlib never sees an out-of-range weapon number.
+==================
+*/
+static qboolean BotWeaponNumValid(bot_state_t *bs) {	// RWA
+	if (bs->weaponnum > WP_NONE && bs->weaponnum < WP_NUM_WEAPONS) {
+		return qtrue;
+	}
+	bs->weaponnum = bs->cur_ps.weapon;
+	return (bs->weaponnum > WP_NONE && bs->weaponnum < WP_NUM_WEAPONS) ? qtrue : qfalse;
+}
+
 void BotChooseWeapon(bot_state_t *bs) {
 	int newweaponnum;
 
 	if (bs->cur_ps.weaponstate == WEAPON_RAISING ||
 			bs->cur_ps.weaponstate == WEAPON_DROPPING) {
+		if (!BotWeaponNumValid(bs)) return;	// RWA: nothing valid to select yet
 		trap_EA_SelectWeapon(bs->client, bs->weaponnum);
 	}
 	else {
 		newweaponnum = trap_BotChooseBestFightWeapon(bs->ws, bs->inventory);
+		// RWA: no fight weapon found (fresh state after a map change): keep the held weapon
+		if (newweaponnum <= WP_NONE || newweaponnum >= WP_NUM_WEAPONS) {
+			newweaponnum = bs->cur_ps.weapon;
+			if (newweaponnum <= WP_NONE || newweaponnum >= WP_NUM_WEAPONS) return;
+		}
 		if (bs->weaponnum != newweaponnum) bs->weaponchange_time = FloatTime();
 		bs->weaponnum = newweaponnum;
 		//BotAI_Print(PRT_MESSAGE, "bs->weaponnum = %d\n", bs->weaponnum);
@@ -3322,6 +3347,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 	}
 
 	//get the weapon information
+	if (!BotWeaponNumValid(bs)) return;	// RWA: no out-of-range weapon number to botlib
 	trap_BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
 	//get the weapon specific aim accuracy and or aim skill
 	if (wi.number == WP_MACHINEGUN) {
@@ -3637,6 +3663,7 @@ void BotCheckAttack(bot_state_t *bs) {
 		return;
 
 	//get the weapon info
+	if (!BotWeaponNumValid(bs)) return;	// RWA: no out-of-range weapon number to botlib
 	trap_BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
 	//get the start point shooting from
 	VectorCopy(bs->origin, start);

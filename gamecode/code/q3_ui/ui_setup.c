@@ -203,6 +203,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupplayer.generic.id			= ID_CUSTOMIZEPLAYER;
 	setupMenuInfo.setupplayer.generic.callback		= UI_SetupMenu_Event;
 	setupMenuInfo.setupplayer.string				= "PLAYER";
+	// RWA: RWA menu theme color
 	setupMenuInfo.setupplayer.color					= color_menu;
 	setupMenuInfo.setupplayer.style					= UI_CENTER;
 
@@ -214,6 +215,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupmodel.generic.id			= ID_CUSTOMIZEMODEL;
 	setupMenuInfo.setupmodel.generic.callback	= UI_SetupMenu_Event;
 	setupMenuInfo.setupmodel.string				= "MODEL";
+	// RWA: RWA menu theme color
 	setupMenuInfo.setupmodel.color				= color_menu;
 	setupMenuInfo.setupmodel.style				= UI_CENTER;
 
@@ -225,6 +227,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupcontrols.generic.id			= ID_CUSTOMIZECONTROLS;
 	setupMenuInfo.setupcontrols.generic.callback	= UI_SetupMenu_Event;
 	setupMenuInfo.setupcontrols.string				= "CONTROLS";
+	// RWA: RWA menu theme color
 	setupMenuInfo.setupcontrols.color				= color_menu;
 	setupMenuInfo.setupcontrols.style				= UI_CENTER;
 
@@ -236,6 +239,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.setupsystem.generic.id			= ID_SYSTEMCONFIG;
 	setupMenuInfo.setupsystem.generic.callback		= UI_SetupMenu_Event; 
 	setupMenuInfo.setupsystem.string				= "SYSTEM";
+	// RWA: RWA menu theme color
 	setupMenuInfo.setupsystem.color					= color_menu;
 	setupMenuInfo.setupsystem.style					= UI_CENTER;
 
@@ -246,7 +250,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.game.generic.y					= y;
 	setupMenuInfo.game.generic.id					= ID_GAME;
 	setupMenuInfo.game.generic.callback				= UI_SetupMenu_Event;
-	setupMenuInfo.game.string						= "GAME OPTIONS";
+	setupMenuInfo.game.string						= "PREFERENCES";	// RWA: was GAME OPTIONS
 	setupMenuInfo.game.color						= color_menu;
 	setupMenuInfo.game.style						= UI_CENTER;
 
@@ -263,6 +267,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.load.generic.id					= ID_LOAD;
 	setupMenuInfo.load.generic.callback				= UI_SetupMenu_Event;
 	setupMenuInfo.load.string						= "LOAD/EXEC CONFIG";
+	// RWA: RWA menu theme color
 	setupMenuInfo.load.color						= color_menu;
 	setupMenuInfo.load.style						= UI_CENTER;
 
@@ -274,6 +279,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.save.generic.id					= ID_SAVE;
 	setupMenuInfo.save.generic.callback				= UI_SetupMenu_Event;
 	setupMenuInfo.save.string						= "SAVE CONFIG";
+	// RWA: RWA menu theme color
 	setupMenuInfo.save.color						= color_menu;
 	setupMenuInfo.save.style						= UI_CENTER;
 
@@ -285,6 +291,7 @@ static void UI_SetupMenu_Init( void ) {
 	setupMenuInfo.defaults.generic.id				= ID_DEFAULTS;
 	setupMenuInfo.defaults.generic.callback			= UI_SetupMenu_Event;
 	setupMenuInfo.defaults.string					= "DEFAULTS";
+	// RWA: RWA menu theme color
 	setupMenuInfo.defaults.color					= color_menu;
 	setupMenuInfo.defaults.style					= UI_CENTER;
 

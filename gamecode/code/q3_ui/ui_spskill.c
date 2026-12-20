@@ -91,12 +91,14 @@ static void UI_SPSkillMenu_SkillEvent( void *ptr, int notification ) {
 	if (notification != QM_ACTIVATED)
 		return;
 
+	// RWA: RWA menu theme color
 	SetSkillColor( (int)trap_Cvar_VariableValue( "g_spSkill" ), color_menu );
 
 	id = ((menucommon_s*)ptr)->id;
 	skill = id - ID_BABY + 1;
 	trap_Cvar_SetValue( "g_spSkill", skill );
 
+	// RWA: RWA menu theme color
 	SetSkillColor( skill, color_menu_focus );
 	skillMenuInfo.art_skillPic.shader = skillMenuInfo.skillpics[skill - 1];
 
@@ -209,6 +211,7 @@ static void UI_SPSkillMenu_Init( void ) {
 	skillMenuInfo.item_baby.generic.callback	= UI_SPSkillMenu_SkillEvent;
 	skillMenuInfo.item_baby.generic.id			= ID_BABY;
 	skillMenuInfo.item_baby.string				= "I Can Win";
+	// RWA: RWA menu theme color
 	skillMenuInfo.item_baby.color				= color_menu;
 	skillMenuInfo.item_baby.style				= UI_CENTER;
 
@@ -219,6 +222,7 @@ static void UI_SPSkillMenu_Init( void ) {
 	skillMenuInfo.item_easy.generic.callback	= UI_SPSkillMenu_SkillEvent;
 	skillMenuInfo.item_easy.generic.id			= ID_EASY;
 	skillMenuInfo.item_easy.string				= "Bring It On";
+	// RWA: RWA menu theme color
 	skillMenuInfo.item_easy.color				= color_menu;
 	skillMenuInfo.item_easy.style				= UI_CENTER;
 
@@ -229,6 +233,7 @@ static void UI_SPSkillMenu_Init( void ) {
 	skillMenuInfo.item_medium.generic.callback	= UI_SPSkillMenu_SkillEvent;
 	skillMenuInfo.item_medium.generic.id		= ID_MEDIUM;
 	skillMenuInfo.item_medium.string			= "Hurt Me Plenty";
+	// RWA: RWA menu theme color
 	skillMenuInfo.item_medium.color				= color_menu;
 	skillMenuInfo.item_medium.style				= UI_CENTER;
 
@@ -239,6 +244,7 @@ static void UI_SPSkillMenu_Init( void ) {
 	skillMenuInfo.item_hard.generic.callback	= UI_SPSkillMenu_SkillEvent;
 	skillMenuInfo.item_hard.generic.id			= ID_HARD;
 	skillMenuInfo.item_hard.string				= "Hardcore";
+	// RWA: RWA menu theme color
 	skillMenuInfo.item_hard.color				= color_menu;
 	skillMenuInfo.item_hard.style				= UI_CENTER;
 
@@ -249,6 +255,7 @@ static void UI_SPSkillMenu_Init( void ) {
 	skillMenuInfo.item_nightmare.generic.callback	= UI_SPSkillMenu_SkillEvent;
 	skillMenuInfo.item_nightmare.generic.id			= ID_NIGHTMARE;
 	skillMenuInfo.item_nightmare.string				= "NIGHTMARE!";
+	// RWA: RWA menu theme color
 	skillMenuInfo.item_nightmare.color				= color_menu;
 	skillMenuInfo.item_nightmare.style				= UI_CENTER;
 
@@ -293,6 +300,7 @@ static void UI_SPSkillMenu_Init( void ) {
 	Menu_AddItem( &skillMenuInfo.menu, ( void * )&skillMenuInfo.item_fight );
 
 	skill = (int)Com_Clamp( 1, 5, trap_Cvar_VariableValue( "g_spSkill" ) );
+	// RWA: RWA menu theme color
 	SetSkillColor( skill, color_menu_focus );
 	skillMenuInfo.art_skillPic.shader = skillMenuInfo.skillpics[skill - 1];
 	if( skill == 5 ) {

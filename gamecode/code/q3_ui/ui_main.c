@@ -534,6 +534,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ffa_BotSkillValue, "uie_ffa_BotSkillValue", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_BotSkillBias, "uie_ffa_BotSkillBias", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_PlayerJoinAs, "uie_ffa_PlayerJoinAs", "0", CVAR_ARCHIVE | CVAR_ROM },
+	// RWA: RWA default server names
 	{ &uie_ffa_hostname, "uie_ffa_hostname", "RWA Deathmatch server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_ForceRespawn, "uie_ffa_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_itemGroups, "uie_ffa_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
@@ -563,6 +564,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_tourney_BotSkillValue, "uie_tourney_BotSkillValue", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_BotSkillBias, "uie_tourney_BotSkillBias", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_PlayerJoinAs, "uie_tourney_PlayerJoinAs", "0", CVAR_ARCHIVE | CVAR_ROM },
+	// RWA: RWA default server names
 	{ &uie_tourney_hostname, "uie_tourney_hostname", "RWA Tournament server", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_ForceRespawn, "uie_tourney_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_itemGroups, "uie_tourney_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },

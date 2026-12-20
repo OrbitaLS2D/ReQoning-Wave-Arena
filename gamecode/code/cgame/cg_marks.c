@@ -273,6 +273,7 @@ void CG_AddMarks( void ) {
 }
 
 /*
+RWA: particle section header (cg_particles.c is merged into this file)
 ===================================================================
 
 PARTICLES

@@ -199,12 +199,35 @@ void G_FindTeams( void ) {
 }
 
 
+/*
+=================
+G_TeamIconExists
+
+RWA: a custom team name (g_redteam / g_blueteam) only remaps the TA team
+banners when team_icon/<name>_<color> art is installed; otherwise the map
+keeps its own banners.
+=================
+*/
+static qboolean G_TeamIconExists( const char *base ) {	// RWA
+	fileHandle_t	f;
+	static const char *ext[] = { ".tga", ".jpg", ".png" };
+	int				i;
+
+	for ( i = 0; i < 3; i++ ) {
+		if ( trap_FS_FOpenFile( va( "%s%s", base, ext[i] ), &f, FS_READ ) >= 0 && f ) {
+			trap_FS_FCloseFile( f );
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
 void G_RemapTeamShaders( void ) {
 #ifdef MISSIONPACK
 	char string[1024];
 	float f = level.time * 0.001;
 
-    if( g_redteam.string[0] != '\0' ) {
+    if( g_redteam.string[0] != '\0' && G_TeamIconExists( va( "team_icon/%s_red", g_redteam.string ) ) ) {	// RWA: + art check
         Com_sprintf( string, sizeof(string), "team_icon/%s_red", g_redteam.string );
         AddRemap("textures/ctf2/redteam01", string, f);
         AddRemap("textures/ctf2/redteam02", string, f);
@@ -215,7 +238,7 @@ void G_RemapTeamShaders( void ) {
         AddRemap("textures/ctf2/redteam03", "textures/ctf2/redteam03", f);
     }
 
-    if( g_blueteam.string[0] != '\0' ) {
+    if( g_blueteam.string[0] != '\0' && G_TeamIconExists( va( "team_icon/%s_blue", g_blueteam.string ) ) ) {	// RWA: + art check
         Com_sprintf( string, sizeof(string), "team_icon/%s_blue", g_blueteam.string );
         AddRemap("textures/ctf2/blueteam01", string, f);
         AddRemap("textures/ctf2/blueteam02", string, f);
@@ -747,6 +770,7 @@ static void G_UpdateCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
 	qboolean remapped = qfalse;
+	// RWA: RWA configstrings update flag
 	qboolean rwaCs = qfalse;
 
 	for ( i = 0, cv = gameCvarTable ; i < ARRAY_LEN( gameCvarTable ) ; i++, cv++ ) {
@@ -786,6 +810,7 @@ static void G_UpdateCvars( void ) {
 	if (remapped) {
 		G_RemapTeamShaders();
 	}
+	// RWA: RWA configstrings update
 	if ( rwaCs ) {
 		G_UpdateRwaConfigstrings();
 	}
@@ -1110,6 +1135,9 @@ qboolean G_QueueEligible( const gclient_t *client ) {
 	}
 	if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD || client->sess.spectatorClient < 0 ) {
 		return qfalse;
+	}
+	if ( client->sess.afk ) {
+		return qfalse;	// RWA: away (/afk) is out of line
 	}
 	return client->sess.queued;
 }

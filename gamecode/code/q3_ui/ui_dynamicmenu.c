@@ -910,6 +910,7 @@ void DynamicMenu_MenuInit( qboolean full, qboolean wrap)
 		s_dynamic.item[i].generic.id = i;
 		s_dynamic.item[i].string = s_dynamic.data[i].text;
 		s_dynamic.item[i].style = UI_SMALLFONT|UI_DROPSHADOW;
+		// RWA: RWA menu theme color
 		s_dynamic.item[i].color = color_menu;
 
 		Menu_AddItem(&s_dynamic.menu, &s_dynamic.item[i]);

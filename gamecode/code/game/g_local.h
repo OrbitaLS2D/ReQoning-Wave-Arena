@@ -223,6 +223,7 @@ typedef struct {
 	int			wins, losses;		// tournament stats
 	qboolean	teamLeader;			// true when this client is a team leader
 	qboolean	queued;				// RWA: spectator waiting in line to play (TODO 37); spectatorTime orders the line
+	qboolean	afk;				// RWA: away (/afk): a spectator out of line until /here
 } clientSession_t;
 
 //
@@ -572,6 +573,7 @@ char *G_NewString( const char *string );
 void Cmd_Score_f (gentity_t *ent);
 void StopFollowing( gentity_t *ent, qboolean release );
 void BroadcastTeamChange( gclient_t *client, team_t oldTeam );
+const char *G_TeamDisplayName( team_t team );	// RWA: g_redteam / g_blueteam or Red / Blue, colored
 qboolean SetTeam( gentity_t *ent, const char *s );
 void Cmd_FollowCycle_f( gentity_t *ent, int dir );
 void G_RevertVote( gclient_t *client );

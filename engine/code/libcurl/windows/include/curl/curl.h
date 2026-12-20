@@ -1,3 +1,4 @@
+/* RWA: libcurl headers updated from 8.4.0 to 8.23.0 for the Windows build (vendored third-party file, otherwise unchanged) */
 #ifndef CURLINC_CURL_H
 #define CURLINC_CURL_H
 /***************************************************************************

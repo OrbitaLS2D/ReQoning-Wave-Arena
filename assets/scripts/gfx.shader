@@ -1317,7 +1317,8 @@ gfx/2d/bigchars
 	nopicmip
 	nomipmaps
 	{
-		map gfx/2d/bigchars.tga
+		// RWA: own 1024x1024 charset (sharp console and small menu text; was the id 256x256 bigchars.tga)
+		map gfx/2d/rwa_bigchars.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}

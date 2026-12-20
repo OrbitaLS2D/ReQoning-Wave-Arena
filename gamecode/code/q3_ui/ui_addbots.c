@@ -148,6 +148,7 @@ static void UI_AddBotsMenu_BotEvent( void* ptr, int event ) {
 		return;
 	}
 
+	// RWA: RWA menu theme color
 	addBotsMenuInfo.bots[addBotsMenuInfo.selectedBotNum].color = text_color_normal;
 	addBotsMenuInfo.selectedBotNum = ((menucommon_s*)ptr)->id - ID_BOTNAME0;
 	addBotsMenuInfo.bots[addBotsMenuInfo.selectedBotNum].color = text_color_highlight;
@@ -424,6 +425,7 @@ static void UI_AddBotsMenu_Init( void ) {
 		addBotsMenuInfo.bots[n].generic.y			= y;
 		addBotsMenuInfo.bots[n].generic.callback	= UI_AddBotsMenu_BotEvent;
 		addBotsMenuInfo.bots[n].string				= addBotsMenuInfo.botnames[n];
+		// RWA: RWA menu theme color
 		addBotsMenuInfo.bots[n].color				= text_color_normal;
 		addBotsMenuInfo.bots[n].style				= UI_LEFT|UI_SMALLFONT;
 	}

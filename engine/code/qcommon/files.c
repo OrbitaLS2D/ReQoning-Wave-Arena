@@ -96,6 +96,7 @@ automatically restricts where game media can come from to prevent add-ons from w
 After the paths are initialized, quake will look for the product.txt file.  If not
 found and verified, the game will run in restricted mode.  In restricted mode, only 
 files contained in demoq3/pak0.pk3 will be available for loading, and only if the zip header is
+RWA: rwaconfig.cfg replaces q3config.cfg
 verified to not have been modified.  A single exception is made for rwaconfig.cfg.  Files
 can still be written out in restricted mode, so screenshots and demos are allowed.
 Restricted mode can be tested by setting "+set fs_restrict 1" on the command line, even
@@ -184,6 +185,7 @@ Read / write config to floppy option.
 
 Different version coexistence?
 
+RWA: rwaconfig.cfg replaces q3config.cfg
 When building a pak file, make sure a rwaconfig.cfg isn't present in it,
 or configs will never get loaded from disk!
 
@@ -5158,6 +5160,7 @@ static void FS_CheckIdPaks( void )
 			}
 		}
 
+		// RWA: id paks are also accepted from idassets/baseq3
 		else if ( ( !Q_stricmpn( path->pack->pakGamename, BASEGAME, MAX_OSPATH )
 			|| !Q_stricmpn( path->pack->pakGamename, "idassets/baseq3", MAX_OSPATH ) )
 			&& strlen(pakBasename) == 4 && !Q_stricmpn( pakBasename, "pak", 3 )

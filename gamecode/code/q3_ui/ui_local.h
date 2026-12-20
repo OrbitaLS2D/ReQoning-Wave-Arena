@@ -39,6 +39,7 @@ http://www.planetquake.com/uie
 #include "../game/q_shared.h"
 #include "../cgame/tr_types.h"
 //NOTE: ui_public.h (formerly in code/ui, the removed Team Arena UI) now lives in q3_ui
+// RWA: ui_public.h now lives in q3_ui (Team Arena ui folder removed)
 #include "ui_public.h"
 //redefine to old API version
 #undef UI_API_VERSION
@@ -357,6 +358,7 @@ extern vec4_t		color_yellow;
 extern vec4_t		color_blue;
 extern vec4_t		color_orange;
 extern vec4_t		color_red;
+// RWA: RWA menu theme color
 extern vec4_t		color_menu;
 extern vec4_t		color_menu_focus;
 extern vec4_t		color_dim;
@@ -732,6 +734,7 @@ typedef struct {
 	qhandle_t			menuBackShader;
 	qhandle_t			menuBackNoLogoShader;
 	qhandle_t			rwaMenuBackShader;	// RWA: 16:9 main menu art, 0 if missing
+	qhandle_t			rwaMenuBackWordlessShader;	// RWA: wordless art behind the other full-screen menus, 0 if missing
 	qhandle_t			rwaLoadBackShader;	// RWA: dark untitled connect/loading backdrop
 	qhandle_t			rwaConnectShotShader;	// RWA: arena render in the connecting screen frame
 	qhandle_t			charset;
@@ -758,6 +761,69 @@ typedef struct {
 	qboolean			firstdraw;
 	int					lastVideoCheck;
 } uiStatic_t;
+
+// RWA: ui_rwa.c, shared look of the RWA menus
+#define RWA_LAYOUT_MAXW		853.333f	// RWA: 16:9 at 480 virtual lines
+#define RWA_SECTION_H		20			// RWA: section header height
+extern vec4_t		rwa_panelFill;
+extern vec4_t		rwa_panelEdge;
+extern vec4_t		rwa_headerColor;
+extern vec4_t		rwa_hintColor;
+float	UI_RWA_Width( void );
+float	UI_RWA_Left( void );
+void	UI_RWA_DrawPanel( float x, float y, float w, float h );
+void	UI_RWA_DrawBanner( const char *title );
+void	UI_RWA_DrawSection( float x, float y, float w, const char *title );
+extern void			UI_CreditsMenu( void );	// RWA: Credits from the main menu (Esc goes back)
+extern void			UI_PracticeMenu( void );	// RWA: ui_practice.c, mode grid + bot skill
+extern void			UI_PracticeMenu_Cache( void );	// RWA
+extern void			UI_PracticeInGameMenu( void );	// RWA: ui_ingame.c, the Esc menu in a Practice game
+
+// RWA: option tables (ui_rwa.c), used by Preferences and System
+#define PT_SECTION				0		// section header
+#define PT_RADIO				1		// on/off
+#define PT_LIST					2		// choice list
+#define PT_SLIDER				3		// slider, cvar = position * scale
+#define PT_FIELD				4		// number field
+#define PT_CROSSHAIR			5		// crosshair picker (max = number of crosshairs)
+
+#define PF_INVERT				1		// radio: on writes 0 (e.g. cg_noVoiceChats)
+#define PF_RESET				2		// radio: on resets the cvar to its default, off writes 0
+#define PF_KEEPSIGN				4		// list: keep a negative cvar negative (cg_drawWeaponSelect)
+#define PF_FLOAT				8		// field: allow a decimal point
+#define PF_SNDRESTART			16		// run snd_restart after a change
+#define PF_APPLY				32		// written only by the page's Apply (needs vid_restart)
+
+typedef struct {
+	int			type;
+	int			column;
+	const char	*label;
+	const char	*cvar;
+	const char	**names;		// PT_LIST
+	const int	*values;		// PT_LIST: cvar value of each name (NULL = index)
+	float		min, max;		// PT_SLIDER: positions; PT_FIELD: allowed range
+	float		scale;			// PT_SLIDER: cvar = position * scale; PT_FIELD: width in chars
+	int			flags;
+	const char	*status;		// status bar help
+} rwaOption_t;
+
+typedef struct {
+	menuradiobutton_s	radio;
+	menulist_s			list;
+	menuslider_s		slider;
+	menufield_s			field;
+	int					x, y;		// control x (labels end left of it), row y
+	int					page;
+	int					loaded;		// RWA: value when the page opened (PF_APPLY change check)
+} rwaOptionWidget_t;
+
+menucommon_s	*UI_RWA_OptionCommon( const rwaOption_t *o, rwaOptionWidget_t *w );
+void	UI_RWA_OptionSetup( const rwaOption_t *o, rwaOptionWidget_t *w, int id, void (*callback)( void *, int ), void (*statusbar)( void * ) );
+void	UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w );
+void	UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w );
+int		UI_RWA_OptionValue( const rwaOption_t *o, rwaOptionWidget_t *w );
+void	UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w );
+
 
 extern void			UI_Init( void );
 extern void			UI_Shutdown( void );

@@ -1,4 +1,5 @@
 /*
+RWA: license header added (same GPL v2 terms as the rest of the code)
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
 Copyright (C) 2011-2026 Gian 'myT' Schellenbaum (Uber Demo Tools)

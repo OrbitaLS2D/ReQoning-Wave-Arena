@@ -1817,7 +1817,8 @@ com_introplayed <0|1>
     default: 0, 0
     flags:   archived
 
-    com_skipIdLogo 1 = skip the id Software logo cinematic at startup.
+    com_skipIdLogo 1 = skip the RWA intro cinematic (video/rwa_intro.RoQ)
+    at startup. Any key skips it while it plays.
     com_introplayed is set to 1 after the first start, when the intro
     cinematic is queued.
 

@@ -1855,6 +1855,8 @@ void Menu_Cache( void )
 	uis.menuBackNoLogoShader = trap_R_RegisterShaderNoMip( "menubacknologo" );
 	// RWA: main menu background (assets/scripts/rwa_menuback.shader), 0 if it failed to load
 	uis.rwaMenuBackShader = trap_R_RegisterShaderNoMip( "rwa_menuback" );
+	// RWA: wordless background of the other full-screen menus, 0 if it failed to load
+	uis.rwaMenuBackWordlessShader = trap_R_RegisterShaderNoMip( "rwa_menuback_wordless" );
 	uis.rwaLoadBackShader = trap_R_RegisterShaderNoMip( "menu/art/rwa_loadback" );
 	uis.rwaConnectShotShader = trap_R_RegisterShaderNoMip( "menu/art/rwa_connectshot" );
 

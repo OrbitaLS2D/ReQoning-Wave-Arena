@@ -106,6 +106,7 @@ static void MessageMenu_Draw( void ) {
 	y = 188;
 	for(i=0; s_confirm.lines[i]; i++)
 	{
+		// RWA: RWA menu theme color
 		UI_DrawProportionalString( 320, y, s_confirm.lines[i], s_confirm.style, color_menu );
 		y += 18;
 	}
@@ -124,6 +125,7 @@ ConfirmMenu_Draw
 */
 static void ConfirmMenu_Draw( void ) {
 	UI_DrawNamedPic( 142, 118, 359, 256, ART_CONFIRM_FRAME );
+	// RWA: RWA menu theme color
 	UI_DrawProportionalString( 320, 204, s_confirm.question, s_confirm.style, color_menu );
 	UI_DrawProportionalString( s_confirm.slashX, 265, "/", UI_LEFT|UI_INVERSE, color_menu );
 
@@ -192,6 +194,7 @@ void UI_ConfirmMenu_Style( const char *question, int style, void (*draw)( void )
 	s_confirm.yes.generic.x			= l1;
 	s_confirm.yes.generic.y			= 264;
 	s_confirm.yes.string			= "YES";
+	// RWA: RWA menu theme color
 	s_confirm.yes.color				= color_menu;
 	s_confirm.yes.style				= UI_LEFT;
 
@@ -202,6 +205,7 @@ void UI_ConfirmMenu_Style( const char *question, int style, void (*draw)( void )
 	s_confirm.no.generic.x		    = l3;
 	s_confirm.no.generic.y		    = 264;
 	s_confirm.no.string				= "NO";
+	// RWA: RWA menu theme color
 	s_confirm.no.color			    = color_menu;
 	s_confirm.no.style			    = UI_LEFT;
 
@@ -262,6 +266,7 @@ void UI_Message( const char **lines ) {
 	s_confirm.yes.generic.x			= l1;
 	s_confirm.yes.generic.y			= 280;
 	s_confirm.yes.string			= "OK";
+	// RWA: RWA menu theme color
 	s_confirm.yes.color				= color_menu;
 	s_confirm.yes.style				= UI_LEFT;
 

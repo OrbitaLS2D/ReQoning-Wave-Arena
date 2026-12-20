@@ -545,6 +545,7 @@ void SV_DirectConnect( const netadr_t *from ) {
 
 	// if "client" is present in userinfo and it is a modern client
 	// then assume it can properly decode long strings and protocol extensions
+	// RWA: protocol 75 only, no compat clients
 	if ( *Info_ValueForKey( userinfo, "client" ) != '\0' ) {
 		longstr = qtrue;
 	} else {

@@ -30,15 +30,16 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define ART_UNKNOWNMAP		"menu/art/unknownmap"
 
 #define EOM_COUNT			3
-// RWA: compact strip so a full scoreboard stays visible. Height is
-// about half the first layout (106 -> 48); width stays wide enough
-// for SMALLFONT titles. Do not change uis.scale / SB_* constants.
-#define EOM_BAND_Y			386
-#define EOM_BAND_H			94
-#define EOM_SHOT_W			170
-#define EOM_SHOT_H			48
-#define EOM_SHOT_Y			( EOM_BAND_Y + 14 )
-#define EOM_GUTTER			8
+// RWA: bottom strip, kept low so most of the scoreboard stays visible.
+// RWA: levelshots are true 4:3 (104x78). The countdown line sits above the
+// shots (BAND_Y+2..+18) and the map name and vote count sit under each shot,
+// all inside the band. Do not change uis.scale / SB_* constants.
+#define EOM_BAND_Y			340	// RWA: raised for 4:3 shots (was 386)
+#define EOM_BAND_H			140	// RWA
+#define EOM_SHOT_W			104	// RWA: 4:3
+#define EOM_SHOT_H			78	// RWA: 4:3
+#define EOM_SHOT_Y			( EOM_BAND_Y + 22 )	// RWA: clear of the countdown line
+#define EOM_GUTTER			24	// RWA
 
 #define ID_SHOT0			10
 #define ID_SHOT1			11
@@ -257,10 +258,22 @@ static void EOM_MenuDraw( void ) {
 		EOM_DrawBorder( x, y, EOM_SHOT_W, EOM_SHOT_H, *border );
 
 		s = s_eom.titles[i][0] ? s_eom.titles[i] : s_eom.maps[i];
-		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 2, s,
+		// RWA: clip long titles to the shot width plus gutter so names never overlap
+		{
+			static char	clip[EOM_COUNT][MAX_QPATH];
+			int			maxChars;
+			maxChars = ( EOM_SHOT_W + EOM_GUTTER ) / SMALLCHAR_WIDTH - 1;
+			Q_strncpyz( clip[i], s, sizeof( clip[i] ) );
+			Q_CleanStr( clip[i] );
+			if ( strlen( clip[i] ) > (size_t)maxChars ) {
+				clip[i][maxChars] = 0;
+			}
+			s = clip[i];
+		}
+		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 4, s,	// RWA: below the 2px border
 			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
 			s_eom.spectator ? eom_dim : eom_text );
-		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 16,
+		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 20,	// RWA
 			va( "Votes: %i", s_eom.tally[i] ),
 			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
 			s_eom.pick == i + 1 ? eom_picked : eom_text );

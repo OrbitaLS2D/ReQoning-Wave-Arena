@@ -3,6 +3,7 @@
 #include "g_local.h"
 
 #ifdef MISSIONPACK
+// RWA: menudef.h moved into game/ (Team Arena ui folder removed)
 #include "menudef.h"			// for the voice chats
 #endif
 
@@ -25,6 +26,10 @@ static int RWA_ScoreFlags( gclient_t *cl ) {
 	// RWA: warmup ready-up marker (/ready)
 	if ( RWA_ReadyPhase() && cl->sess.sessionTeam != TEAM_SPECTATOR && RWA_ClientReady( cl ) ) {
 		flags |= RWA_SBF_READY;
+	}
+	// RWA: away (/afk) spectator
+	if ( cl->sess.afk && cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+		flags |= RWA_SBF_AFK;
 	}
 	// RWA: in line to play, every gametype (TODO 37), with the place in line
 	if ( G_QueueEligible( cl ) ) {
@@ -113,6 +118,7 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	string[0] = '\0';
 	stringlength = 0;
 
+	// RWA: rwscores: scoreboard sent in chunks
 	for ( i = 0 ; i < total ; i++ ) {
 		cl = &level.clients[ level.sortedClients[i] ];
 
@@ -122,6 +128,7 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 			ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
 		}
 
+		// RWA: rwscores: scoreboard sent in chunks
 		j = BG_sprintf( entry, " %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
 			level.sortedClients[i],
 			cl->ps.persistant[PERS_SCORE],
@@ -767,18 +774,40 @@ BroadcastTeamChange
 Let everyone know about a team change
 =================
 */
+/*
+=================
+G_TeamDisplayName
+
+RWA: a team's on-screen name in its color: g_redteam / g_blueteam when set,
+else "Red" / "Blue".
+=================
+*/
+const char *G_TeamDisplayName( team_t team ) {	// RWA
+	static char	names[2][64];
+	const char	*custom;
+	int			i;
+
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		return "";
+	}
+	i = ( team == TEAM_RED ) ? 0 : 1;
+	custom = ( team == TEAM_RED ) ? g_redteam.string : g_blueteam.string;
+	Com_sprintf( names[i], sizeof( names[i] ), "%s%s" S_COLOR_WHITE,
+		( team == TEAM_RED ) ? S_COLOR_RED : S_COLOR_BLUE,
+		custom[0] ? custom : ( ( team == TEAM_RED ) ? "Red" : "Blue" ) );
+	return names[i];
+}
+
 void BroadcastTeamChange( gclient_t *client, team_t oldTeam )
 {
 	int clientNum = client - level.clients;
 
-	if ( client->sess.sessionTeam == TEAM_RED ) {
-		G_BroadcastServerCommand( clientNum, va("cp \"%s" S_COLOR_WHITE " joined the " S_COLOR_RED "red" S_COLOR_WHITE " team.\n\"",
-			client->pers.netname) );
-	} else if ( client->sess.sessionTeam == TEAM_BLUE ) {
-		G_BroadcastServerCommand( clientNum, va("cp \"%s" S_COLOR_WHITE " joined the " S_COLOR_BLUE "blue" S_COLOR_WHITE " team.\n\"",
-		client->pers.netname));
+	// RWA: team joins use the team names (g_redteam / g_blueteam, "" = Red / Blue)
+	if ( client->sess.sessionTeam == TEAM_RED || client->sess.sessionTeam == TEAM_BLUE ) {
+		G_BroadcastServerCommand( clientNum, va("cp \"%s" S_COLOR_WHITE " joined the %s team.\n\"",	// RWA
+			client->pers.netname, G_TeamDisplayName( client->sess.sessionTeam ) ) );	// RWA
 	} else if ( client->sess.sessionTeam == TEAM_SPECTATOR && oldTeam != TEAM_SPECTATOR ) {
-		G_BroadcastServerCommand( clientNum, va("cp \"%s" S_COLOR_WHITE " joined the spectators.\n\"",
+		G_BroadcastServerCommand( clientNum, va("cp \"%s" S_COLOR_WHITE " spectates.\n\"",	// RWA: was "joined the spectators"
 		client->pers.netname));
 	} else if ( client->sess.sessionTeam == TEAM_FREE ) {
 		G_BroadcastServerCommand( clientNum, va("cp \"%s" S_COLOR_WHITE " joined the battle.\n\"",
@@ -832,7 +861,7 @@ static void Cmd_Lock_f( gentity_t *ent, qboolean lock ) {	// RWA
 		trap_SendServerCommand( ent - g_entities, "print \"Spectators can't lock a team.\n\"" );
 		return;
 	}
-	name = ( team == TEAM_RED ) ? S_COLOR_RED "red" S_COLOR_WHITE : S_COLOR_BLUE "blue" S_COLOR_WHITE;
+	name = G_TeamDisplayName( team );	// RWA: team names
 	if ( lock == level.teamLocked[team] ) {
 		trap_SendServerCommand( ent - g_entities, va( "print \"Your team is already %s.\n\"", lock ? "locked" : "unlocked" ) );
 		return;
@@ -841,6 +870,50 @@ static void Cmd_Lock_f( gentity_t *ent, qboolean lock ) {	// RWA
 	G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " %s the %s team.\n\"",
 		ent->client->pers.netname, lock ? "locked" : "unlocked", name ) );
 	G_LogPrintf( "TeamLock: %i %i %i\n", (int)( ent - g_entities ), team, lock ? 1 : 0 );
+}
+
+
+/*
+=================
+Cmd_Afk_f
+
+RWA: "afk" / "here" (queue, TODO 20; slash commands only, no auto AFK).
+/afk: a player goes to the spectators and a spectator leaves the line;
+the scoreboard tags him [AFK]. /here: back, and in line to play (or
+straight in when there is room). One console line goes to everyone.
+=================
+*/
+static void Cmd_Afk_f( gentity_t *ent, qboolean away ) {	// RWA
+	gclient_t	*client = ent->client;
+
+	if ( away ) {
+		if ( client->sess.afk ) {
+			trap_SendServerCommand( ent - g_entities, "print \"You are already away. /here when you're back.\n\"" );
+			return;
+		}
+		client->sess.afk = qtrue;
+		client->sess.queued = qfalse;
+		G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " is away (AFK).\n\"", client->pers.netname ) );
+		if ( client->sess.sessionTeam != TEAM_SPECTATOR ) {
+			SetTeam( ent, "spectator" );
+		}
+		G_WriteClientSessionData( client );
+		CalculateRanks();
+		return;
+	}
+
+	if ( !client->sess.afk ) {
+		trap_SendServerCommand( ent - g_entities, "print \"You are not away.\n\"" );
+		return;
+	}
+	// RWA: asking to play; SetTeam clears afk ("is back") when it puts him in line
+	SetTeam( ent, "free" );
+	if ( client->sess.afk ) {
+		client->sess.afk = qfalse;
+		G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " is back.\n\"", client->pers.netname ) );
+	}
+	G_WriteClientSessionData( client );
+	CalculateRanks();
 }
 
 
@@ -854,7 +927,7 @@ static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 	if ( ( newTeam == TEAM_RED || newTeam == TEAM_BLUE )
 		&& level.clients[clientNum].sess.sessionTeam != newTeam && G_TeamLocked( newTeam ) ) {
 		trap_SendServerCommand( clientNum, va( "print \"The %s team is locked.\n\"",	// RWA
-			newTeam == TEAM_RED ? "red" : "blue" ) );
+			G_TeamDisplayName( newTeam ) ) );	// RWA: team names
 		return qfalse;	// RWA
 	}
 
@@ -865,7 +938,7 @@ static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 		&& TeamCount( clientNum, newTeam ) >= G_MaxTeamPlayers()
 		&& !( humanJoin && RWA_TeamHasBot( newTeam ) ) ) {
 		trap_SendServerCommand( clientNum, va( "cp \"%s team is full.\n\"",
-			newTeam == TEAM_RED ? "Red" : "Blue" ) );
+			G_TeamDisplayName( newTeam ) ) );	// RWA: team names
 		return qfalse;
 	}
 
@@ -1017,8 +1090,18 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		qboolean wasQueued = ( client->sess.sessionTeam == TEAM_SPECTATOR ) ? client->sess.queued : qfalse;
 
 		client->sess.queued = wantsToPlay;
+		if ( wantsToPlay && client->sess.afk ) {
+			// RWA: asking to play ends /afk
+			client->sess.afk = qfalse;
+			G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " is back.\n\"", client->pers.netname ) );
+		}
 		if ( wantsToPlay && !wasQueued ) {
 			client->sess.spectatorTime = 0;
+			// RWA: join line (TODO 23)
+			G_BroadcastServerCommand( clientNum, va( "cp \"%s" S_COLOR_WHITE " joined the queue.\n\"", client->pers.netname ) );
+		} else if ( !wantsToPlay && wasQueued && !client->sess.afk ) {
+			// RWA: left the line to watch (TODO 23)
+			G_BroadcastServerCommand( clientNum, va( "cp \"%s" S_COLOR_WHITE " spectates.\n\"", client->pers.netname ) );
 		}
 		if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
 			if ( wantsToPlay ) {
@@ -1036,6 +1119,11 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		}
 	} else {
 		client->sess.queued = qfalse;
+		// RWA: joining a team straight away also ends /afk
+		if ( client->sess.afk ) {
+			client->sess.afk = qfalse;
+			G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " is back.\n\"", client->pers.netname ) );
+		}
 	}
 
 	//
@@ -2054,6 +2142,7 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 	// read the type). The passed vote runs the admin "rotate" command
 	// (nextmap is a cvar). rotate [line] stays admin/rcon only.
 	if ( Q_stricmp( buf, "nextmap" ) == 0 ) {
+		// RWA: callvote nextmap needs a map pool
 		if ( !G_RotationPoolActive() ) {
 			trap_SendServerCommand( clientNum, "print \"Next map is not available: no map pool on this server.\n\"" );
 			return qfalse;
@@ -2209,6 +2298,7 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 Cmd_Vote_f
 ==================
 */
+// RWA: mapvote command for the end-of-match vote
 static void Cmd_MapVote_f( gentity_t *ent ) {
 	char	msg[64];
 	int		choice;
@@ -2747,6 +2837,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_Lock_f( ent, qtrue );
 	else if (Q_stricmp (cmd, "unlock") == 0)	// RWA
 		Cmd_Lock_f( ent, qfalse );
+	else if (Q_stricmp (cmd, "afk") == 0)	// RWA: away (TODO 20)
+		Cmd_Afk_f( ent, qtrue );
+	else if (Q_stricmp (cmd, "here") == 0)	// RWA: back from /afk
+		Cmd_Afk_f( ent, qfalse );
 	else
 		trap_SendServerCommand( clientNum, va( "print \"unknown cmd %s\n\"", cmd ) );
 }

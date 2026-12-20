@@ -128,11 +128,9 @@ static void UI_SoundOptionsMenu_Event( void* ptr, int event ) {
 	case ID_QUALITY:
 		if( soundOptionsInfo.quality.curvalue ) {
 			trap_Cvar_SetValue( "s_khz", 22 );
-			trap_Cvar_SetValue( "s_compression", 0 );
 		}
 		else {
 			trap_Cvar_SetValue( "s_khz", 11 );
-			trap_Cvar_SetValue( "s_compression", 1 );
 		}
 		UI_ForceMenuOff();
 		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
@@ -205,6 +203,7 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	soundOptionsInfo.graphics.generic.y			= 240 - 2 * PROP_HEIGHT;
 	soundOptionsInfo.graphics.string			= "GRAPHICS";
 	soundOptionsInfo.graphics.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	soundOptionsInfo.graphics.color				= color_menu;
 
 	soundOptionsInfo.display.generic.type		= MTYPE_PTEXT;
@@ -215,6 +214,7 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	soundOptionsInfo.display.generic.y			= 240 - PROP_HEIGHT;
 	soundOptionsInfo.display.string				= "DISPLAY";
 	soundOptionsInfo.display.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	soundOptionsInfo.display.color				= color_menu;
 
 	soundOptionsInfo.sound.generic.type			= MTYPE_PTEXT;
@@ -225,6 +225,7 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	soundOptionsInfo.sound.generic.y			= 240;
 	soundOptionsInfo.sound.string				= "SOUND";
 	soundOptionsInfo.sound.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	soundOptionsInfo.sound.color				= color_menu;
 
 	soundOptionsInfo.network.generic.type		= MTYPE_PTEXT;
@@ -235,6 +236,7 @@ static void UI_SoundOptionsMenu_Init( void ) {
 	soundOptionsInfo.network.generic.y			= 240 + PROP_HEIGHT;
 	soundOptionsInfo.network.string				= "NETWORK";
 	soundOptionsInfo.network.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	soundOptionsInfo.network.color				= color_menu;
 
 	y = 240 - 2.0 * (BIGCHAR_HEIGHT + 2);
@@ -315,7 +317,7 @@ static void UI_SoundOptionsMenu_Init( void ) {
 
 	soundOptionsInfo.sfxvolume.curvalue = trap_Cvar_VariableValue( "s_volume" ) * 10;
 	soundOptionsInfo.musicvolume.curvalue = trap_Cvar_VariableValue( "s_musicvolume" ) * 10;
-	soundOptionsInfo.quality.curvalue = !trap_Cvar_VariableValue( "s_compression" );
+	soundOptionsInfo.quality.curvalue = trap_Cvar_VariableValue( "s_khz" ) >= 22;	// RWA: s_compression is gone
 //	soundOptionsInfo.a3d.curvalue = (int)trap_Cvar_VariableValue( "s_usingA3D" );
 	soundOptionsInfo.animsfx.curvalue = (int)trap_Cvar_VariableValue( "uie_s_animsfx" );
 }

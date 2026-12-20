@@ -69,6 +69,9 @@ typedef struct {
 	menubitmap_s		framer;
 
 	menufield_s			name;
+	menufield_s			shortName;	// RWA: shortName userinfo (scoreboard / HUD), empty = first 5 of the name
+	menufield_s			clan;		// RWA: clan userinfo (scoreboard tag)
+	char				autoShort[BG_SHORTNAME_SIZE];	// RWA: what an empty shortName shows
 	menulist_s			handicap;
 	menulist_s			effects;
 
@@ -232,6 +235,67 @@ static void PlayerSettings_DrawName( void *self ) {
 
 /*
 =================
+PlayerSettings_DrawField
+
+RWA: Short Name and Clan fields, drawn like the Name field
+=================
+*/
+static void PlayerSettings_DrawField( void *self ) {
+	menufield_s		*f;
+	qboolean		focus;
+	int				style;
+	char			*txt;
+	char			c;
+	float			*color;
+	int				n;
+	int				basex, x, y;
+
+	f = (menufield_s*)self;
+	basex = f->generic.x;
+	y = f->generic.y;
+	focus = (f->generic.parent->cursor == f->generic.menuPosition);
+
+	style = UI_LEFT|UI_SMALLFONT;
+	color = text_color_normal;
+	if( focus ) {
+		style |= UI_PULSE;
+		color = text_color_highlight;
+	}
+
+	UI_DrawProportionalString( basex, y, f->generic.name, style, color );
+
+	basex += 64;
+	y += PROP_HEIGHT;
+	txt = f->field.buffer;
+	color = g_color_table[ColorIndex(COLOR_WHITE)];
+	x = basex;
+	while ( (c = *txt) != 0 ) {
+		if ( !focus && Q_IsColorString( txt ) ) {
+			n = ColorIndex( *(txt+1) );
+			if( n == 0 ) {
+				n = 7;
+			}
+			color = g_color_table[n];
+			txt += 2;
+			continue;
+		}
+		UI_DrawChar( x, y, c, style, color );
+		txt++;
+		x += SMALLCHAR_WIDTH;
+	}
+
+	if( focus ) {
+		c = trap_Key_GetOverstrikeMode() ? 11 : 10;
+		style &= ~UI_PULSE;
+		style |= UI_BLINK;
+		UI_DrawChar( basex + f->field.cursor * SMALLCHAR_WIDTH, y, c, style, color_white );
+	} else if ( f == &s_playersettings.clan && !f->field.buffer[0] ) {
+		UI_DrawString( basex, y, "none", UI_LEFT|UI_SMALLFONT, text_color_disabled );
+	}
+}
+
+/*
+=================
 PlayerSettings_DrawHandicap
 =================
 */
@@ -329,6 +393,16 @@ static void PlayerSettings_SaveChanges( void ) {
 	// name
 	trap_Cvar_Set( "name", s_playersettings.name.field.buffer );
 
+	// RWA: short name: left as the automatic first 5 of the name (or emptied) = ""
+	if ( !Q_stricmp( s_playersettings.shortName.field.buffer, s_playersettings.autoShort ) ) {
+		trap_Cvar_Set( "shortName", "" );
+	} else {
+		trap_Cvar_Set( "shortName", s_playersettings.shortName.field.buffer );
+	}
+
+	// RWA: clan tag
+	trap_Cvar_Set( "clan", s_playersettings.clan.field.buffer );
+
 	// handicap
 	trap_Cvar_SetValue( "handicap", 100 - s_playersettings.handicap.curvalue * 5 );
 
@@ -362,6 +436,18 @@ static void PlayerSettings_SetMenuItems( void ) {
 
 	// name
 	Q_strncpyz( s_playersettings.name.field.buffer, UI_Cvar_VariableString("name"), sizeof(s_playersettings.name.field.buffer) );
+
+	// RWA: short name; empty shows (and keeps) the first 5 letters/digits of the name
+	BG_ShortName( "", s_playersettings.name.field.buffer, s_playersettings.autoShort, sizeof( s_playersettings.autoShort ) );
+	Q_strncpyz( s_playersettings.shortName.field.buffer, UI_Cvar_VariableString( "shortName" ), sizeof( s_playersettings.shortName.field.buffer ) );
+	if ( !s_playersettings.shortName.field.buffer[0] ) {
+		Q_strncpyz( s_playersettings.shortName.field.buffer, s_playersettings.autoShort, sizeof( s_playersettings.shortName.field.buffer ) );
+	}
+	s_playersettings.shortName.field.cursor = strlen( s_playersettings.shortName.field.buffer );
+
+	// RWA: clan tag
+	Q_strncpyz( s_playersettings.clan.field.buffer, UI_Cvar_VariableString( "clan" ), sizeof( s_playersettings.clan.field.buffer ) );
+	s_playersettings.clan.field.cursor = strlen( s_playersettings.clan.field.buffer );
 
 	// effects color
 	c = trap_Cvar_VariableValue( "color1" ) - 1;
@@ -487,7 +573,36 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.name.generic.right			= MENUTEXT_COLUMN + 200;
 	s_playersettings.name.generic.bottom		= y + 2 * PROP_HEIGHT;
 
-	y += 5 * PROP_HEIGHT / 2;
+	// RWA: Short Name and Clan fields (16 chars so color codes fit around 5 letters)
+	y += 2 * PROP_HEIGHT;
+	s_playersettings.shortName.generic.type			= MTYPE_FIELD;
+	s_playersettings.shortName.generic.name			= "Short Name";
+	s_playersettings.shortName.generic.flags		= QMF_NODEFAULTINIT;
+	s_playersettings.shortName.generic.ownerdraw	= PlayerSettings_DrawField;
+	s_playersettings.shortName.field.widthInChars	= 16;
+	s_playersettings.shortName.field.maxchars		= 16;
+	s_playersettings.shortName.generic.x			= MENUTEXT_COLUMN;
+	s_playersettings.shortName.generic.y			= y;
+	s_playersettings.shortName.generic.left			= MENUTEXT_COLUMN - 8;
+	s_playersettings.shortName.generic.top			= y - 8;
+	s_playersettings.shortName.generic.right		= MENUTEXT_COLUMN + 200;
+	s_playersettings.shortName.generic.bottom		= y + 2 * PROP_HEIGHT;
+
+	y += 2 * PROP_HEIGHT;
+	s_playersettings.clan.generic.type			= MTYPE_FIELD;
+	s_playersettings.clan.generic.name			= "Clan";
+	s_playersettings.clan.generic.flags			= QMF_NODEFAULTINIT;
+	s_playersettings.clan.generic.ownerdraw		= PlayerSettings_DrawField;
+	s_playersettings.clan.field.widthInChars	= 16;
+	s_playersettings.clan.field.maxchars		= 16;
+	s_playersettings.clan.generic.x				= MENUTEXT_COLUMN;
+	s_playersettings.clan.generic.y				= y;
+	s_playersettings.clan.generic.left			= MENUTEXT_COLUMN - 8;
+	s_playersettings.clan.generic.top			= y - 8;
+	s_playersettings.clan.generic.right			= MENUTEXT_COLUMN + 200;
+	s_playersettings.clan.generic.bottom		= y + 2 * PROP_HEIGHT;
+
+	y += 2 * PROP_HEIGHT;	// RWA: was 5 * PROP_HEIGHT / 2
 	s_playersettings.handicap.generic.type		= MTYPE_SPINCONTROL;
 	s_playersettings.handicap.generic.flags		= QMF_NODEFAULTINIT;
 	s_playersettings.handicap.generic.id		= ID_HANDICAP;
@@ -500,7 +615,7 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.handicap.generic.bottom	= y + 2 * PROP_HEIGHT;
 	s_playersettings.handicap.numitems			= 20;
 
-	y += 5 * PROP_HEIGHT / 2;
+	y += 2 * PROP_HEIGHT;	// RWA: was 5 * PROP_HEIGHT / 2
 	s_playersettings.effects.generic.type		= MTYPE_SPINCONTROL;
 	s_playersettings.effects.generic.flags		= QMF_NODEFAULTINIT;
 	s_playersettings.effects.generic.id			= ID_EFFECTS;
@@ -571,6 +686,8 @@ static void PlayerSettings_MenuInit( void ) {
 	UIE_AwardIcons_InitControls(&s_playersettings.menu, &s_playersettings.awards, PlayerSettings_AwardEvent);
 
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.name );
+	Menu_AddItem( &s_playersettings.menu, &s_playersettings.shortName );	// RWA
+	Menu_AddItem( &s_playersettings.menu, &s_playersettings.clan );	// RWA
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.handicap );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.effects );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.model );

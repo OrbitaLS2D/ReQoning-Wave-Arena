@@ -272,6 +272,10 @@ static int RWA_PickFolderMaps( const bg_mode_t *m, const char *except, qboolean 
 		if ( notOnBallot && RWA_VoteHasMap( name ) ) {
 			continue;
 		}
+		// RWA: the id intro map is never an end-of-match vote choice
+		if ( notOnBallot && !Q_stricmp( name, "q3dm0" ) ) {
+			continue;
+		}
 		if ( notInPool && RWA_PoolHasMap( name ) ) {
 			continue;
 		}
@@ -908,6 +912,9 @@ static void RWA_AddVoteMap( const char *map, const bg_mode_t *m, int poolLine ) 
 	}
 	if ( RWA_VoteHasMap( map ) ) {
 		return;
+	}
+	if ( !Q_stricmp( map, "q3dm0" ) ) {
+		return;	// RWA: never on the end-of-match ballot (pool lines included)
 	}
 	Q_strncpyz( level.mapVoteNames[level.mapVoteCount], map, MAX_QPATH );
 	level.mapVoteModes[level.mapVoteCount] = (int)( m - bg_modeTable );

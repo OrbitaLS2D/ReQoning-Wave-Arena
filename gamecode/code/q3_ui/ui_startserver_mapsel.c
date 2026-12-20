@@ -748,6 +748,7 @@ static void MapSelect_SetNewMapPics( void )
 
 		StartServer_InitMapPictureFromIndex(&s_mapselect.mapinfo[i], s_mapselect.index_maplist[top + i]);
 
+		// RWA: RWA menu theme color
 		s_mapselect.maptext_color[i] = text_color_normal;
 
 		// check if map has been used before

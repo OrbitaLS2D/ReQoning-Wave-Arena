@@ -71,6 +71,7 @@ static const char* saveparam_list[] = {
 	"*botname", "*botexclude", "*botskill", "*BotSelection", "*BotCount",
 	"*BotChange", "*OpenSlotCount", "*BotSkillType", "*BotSkillValue",
 	"*BotSkillBias", "*PlayerJoinAs", "*hostname", "*ForceRespawn",
+	// RWA: Warmup script key
 	"*itemGroups", "*itemsHidden", "*Warmup",
 
 	// many of these are specific to a gametype, but since we
@@ -356,6 +357,7 @@ static qboolean StartServer_WriteServerParams( void )
 	AddScript(va("sv_pure %i\n", s_scriptdata.server.pure));
 	if (s_scriptdata.multiplayer) {
 		AddScript(va("dedicated %i\n", s_scriptdata.server.dedicatedServer));
+		// RWA: start server script lines
 		AddScript(va("set g_inactivity %i\n", s_scriptdata.server.inactivityTime));
 	}
 
@@ -364,6 +366,11 @@ static qboolean StartServer_WriteServerParams( void )
 	// RWA: ready-up is always on; this writes the countdown length (g_warmup).
 	// 0 means the match starts as soon as enough humans are ready, with no countdown.
 	AddScript(va("set g_warmup %i\n", s_scriptdata.server.warmupTime));
+
+	// RWA: Match Start
+	AddScript(va("set g_minPlayers %i\n", s_scriptdata.server.minPlayers));
+	AddScript(va("set g_maxPlayers %i\n", s_scriptdata.server.maxPlayers));
+	AddScript(va("set sv_warmupReadyPercentage %.2f\n", s_scriptdata.server.readyPercent / 100.0f));
 
 
 	// special server parameters
@@ -435,12 +442,14 @@ static qboolean StartServer_WriteServerParams( void )
 
 	// pmove
 	value = s_scriptdata.server.pmove_fixed;
+	// RWA: start server script lines
 	AddScript(va("set pmove_fixed %i\n", value));
 	if (value) {
 		AddScript(va("set pmove_msec %i\n", s_scriptdata.server.pmove_msec));
 	}
 
 	// smoothclients
+	// RWA: start server script lines
 	AddScript(va("set g_smoothClients %i\n", s_scriptdata.server.smoothclients));
 
 	// syncclients
@@ -710,9 +719,11 @@ static void StartServer_WriteBotList( int* botlist, int listnum, qboolean kick )
 	char botname[MAX_NAME_LENGTH];
 	botskill_t* skillrange;
 	int team, player_team;
+	int pairSkill;	// RWA: Practice Random skill
 
 	skillrange = &s_scriptdata.bot.globalSkill;
 	player_team = StartServer_GetPlayerTeam();
+	pairSkill = 3;	// RWA
 	for (i = 0; i < listnum; i++) {
 		bot = UI_GetBotInfoByNumber( botlist[i] );
 		Q_strncpyz(botname, Info_ValueForKey(bot, "name"), MAX_NAME_LENGTH);
@@ -731,6 +742,14 @@ static void StartServer_WriteBotList( int* botlist, int listnum, qboolean kick )
 		}
 		else {
 			skill = StartServer_GetBotSkill(skillrange);
+			// RWA: Practice Random: 1 to 4, never Nightmare. In team modes the bots
+			// alternate teams, so bots 0+1, 2+3 ... get the same skill and both
+			// teams get the same skill total (the last odd bot faces the human).
+			if (s_scriptdata.practiceRandomSkill) {
+				if (s_scriptdata.gametype < GT_TEAM || (i % 2) == 0)
+					pairSkill = 1 + Clamp_Random(3);
+				skill = pairSkill;
+			}
 			if (s_scriptdata.gametype >= GT_TEAM) {
 				team = (player_team + i + 1) % 2;	// start with opposite team
 
@@ -1236,6 +1255,21 @@ static qboolean StartServer_GenerateRandomMaps(int count)
 		return qfalse;
 	}
 
+	// RWA: Practice: every map once, in a shuffled order, before any repeat
+	if (s_scriptdata.practice)
+	{
+		for (i = s_serverexec.rnd_nummaps - 1; i > 0; i--)
+		{
+			j = Clamp_Random(i);
+			map = maplist[i];
+			maplist[i] = maplist[j];
+			maplist[j] = map;
+		}
+		for (i = 0; i < count; i++)
+			s_serverexec.map_rnd_index[i] = maplist[i % s_serverexec.rnd_nummaps];
+		return qtrue;
+	}
+
 	// try to add the map, but not too hard
 	for (i = 0; i < count; i++)
 	{
@@ -1319,9 +1353,20 @@ static qboolean StartServer_WriteMapParams( void )
 
 	// set for unlimited frags
 	if (UIE_IsCaptureLimited(s_scriptdata.gametype))
+		// RWA: start server script lines
 		AddScript("set fraglimit 0\n");
 
 	source = s_scriptdata.map.listSource;
+
+	// RWA: Practice: the cycle is the whole map list for the gametype (up to
+	// MAX_NUMMAPS), so no map repeats until every map has been played
+	if (s_scriptdata.practice && StartServer_IsRandomGeneratedMapList(source))
+	{
+		value = UI_BuildMapListByType(s_serverexec.map_rnd, MAX_MAPS_LIST, s_scriptdata.gametype, StartServer_ExcludeMap_callback);
+		if (value > 0 && value < s_serverexec.cycle_count)
+			s_serverexec.cycle_count = value;
+	}
+
 	count = s_serverexec.cycle_count;
 
 	random_generate = StartServer_IsRandomGeneratedMapList(source);
@@ -1384,6 +1429,7 @@ static qboolean StartServer_WriteMapParams( void )
 			timelimit = 30;
 
 		// write the map limits
+		// RWA: start server script lines (capture limit by gametype)
 		AddScript(va("set timelimit %i; ", timelimit));
 
 		if (UIE_IsCaptureLimited(s_scriptdata.gametype))
@@ -1455,6 +1501,9 @@ static qboolean StartServer_WriteItemParams( void )
 				disable = qfalse;
 		}
 
+		// RWA: no Items page any more, so a list saved by an older build
+		// cannot hide map items: every item stays enabled
+		disable = qfalse;
 		AddScript(va("set disable_%s %i\n", server_itemlist[i].mapitem, disable));
 	}
 
@@ -1891,6 +1940,9 @@ qboolean StartServer_CreateServer(const char* scriptFile)
 		AddScript(teamjoin);
 		AddScript("\"\n");
 	}
+
+	// RWA: tells the Esc menu whether this game came from Practice
+	trap_Cvar_SetValue("ui_practice", s_scriptdata.practice ? 1 : 0);
 
 	// start the map rotation running
 	AddScript("\n");

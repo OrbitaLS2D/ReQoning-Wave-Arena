@@ -1,4 +1,5 @@
 /*
+RWA: license header added (same GPL v2 terms as the rest of the code)
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
 
@@ -22,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "tr_local.h"
 #include "vk.h"
+// RWA: setjmp for the Vulkan start-up fallback
 #include <setjmp.h>
 
 #if defined (_DEBUG)
@@ -243,6 +245,7 @@ static uint32_t find_memory_type( uint32_t memory_type_bits, VkMemoryPropertyFla
 			return i;
 		}
 	}
+	// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 	vk_fatal( "Vulkan: failed to find matching memory type with requested properties" );
 	return ~0U;
 }
@@ -372,6 +375,7 @@ static const char *vk_result_string( VkResult code ) {
 #define VK_CHECK( function_call ) { \
 	VkResult res = function_call; \
 	if ( res < 0 ) { \
+		/* RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL */ \
 		vk_fatal( "Vulkan: %s returned %s", #function_call, vk_result_string( res ) ); \
 	} \
 }
@@ -604,6 +608,7 @@ static void vk_create_swapchain( VkPhysicalDevice physical_device, VkDevice devi
 		}
 		// VK_IMAGE_USAGE_TRANSFER_SRC_BIT is required in order to take screenshots.
 		if ((surface_caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) == 0) {
+			// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 			vk_fatal( "create_swapchain: VK_IMAGE_USAGE_TRANSFER_SRC_BIT is not supported by the swapchain");
 		}
 	}
@@ -1139,6 +1144,7 @@ static void allocate_and_bind_image_memory(VkImage image) {
 	qvkGetImageMemoryRequirements(vk.device, image, &memory_requirements);
 
 	if ( memory_requirements.size > vk.image_chunk_size ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan: could not allocate memory, image is too large (%ikbytes).",
 			(int)(memory_requirements.size/1024) );
 	}
@@ -1164,6 +1170,7 @@ static void allocate_and_bind_image_memory(VkImage image) {
 		VkDeviceMemory memory;
 
 		if (vk_world.num_image_chunks >= MAX_IMAGE_CHUNKS) {
+			// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 			vk_fatal( "Vulkan: image chunk limit has been reached" );
 		}
 
@@ -1218,6 +1225,7 @@ static qboolean vk_wait_staging_buffer( void )
 	if ( vk.aux_fence_wait ) {
 		VkResult res = qvkWaitForFences( vk.device, 1, &vk.aux_fence, VK_TRUE, 5 * 1000000000ULL );
 		if ( res != VK_SUCCESS ) {
+			// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 			vk_fatal( "vkWaitForFences() failed with %s at %s", vk_result_string( res ), __func__ );
 		}
 		qvkResetFences( vk.device, 1, &vk.aux_fence );
@@ -1268,6 +1276,7 @@ static void vk_flush_staging_buffer( qboolean final )
 	submit_info.pCommandBuffers = &vk.staging_command_buffer;
 
 	if ( vk.image_uploaded != VK_NULL_HANDLE ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan: incorrect state during image upload" );
 	}
 	if ( final ) {
@@ -1284,6 +1293,7 @@ static void vk_flush_staging_buffer( qboolean final )
 		VK_CHECK( qvkQueueSubmit( vk.queue, 1, &submit_info, vk.aux_fence ) );
 		res = qvkWaitForFences( vk.device, 1, &vk.aux_fence, VK_TRUE, 5 * 1000000000ULL );
 		if ( res != VK_SUCCESS ) {
+			// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 			vk_fatal( "vkWaitForFences() failed with %s at %s", vk_result_string( res ), __func__ );
 		}
 		qvkResetFences( vk.device, 1, &vk.aux_fence );
@@ -1489,6 +1499,7 @@ static void create_instance( void )
 	ri.Free( extension_properties );
 
 	if ( res != VK_SUCCESS ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan: instance creation failed with %s", vk_result_string( res ) );
 	}
 }
@@ -1514,6 +1525,7 @@ static VkFormat get_depth_format( VkPhysicalDevice physical_device ) {
 		}
 	}
 
+	// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 	vk_fatal( "get_depth_format: failed to find depth attachment format" );
 	return VK_FORMAT_UNDEFINED; // never get here
 }
@@ -1962,6 +1974,7 @@ static qboolean vk_create_device( VkPhysicalDevice physical_device, int device_i
 #define INIT_INSTANCE_FUNCTION(func) \
 	q##func = /*(PFN_ ## func)*/ ri.VK_GetInstanceProcAddr(vk_instance, #func); \
 	if (q##func == NULL) {											\
+		/* RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL */ \
 		vk_fatal( "Failed to find entrypoint %s", #func);	\
 	}
 
@@ -1972,6 +1985,7 @@ static qboolean vk_create_device( VkPhysicalDevice physical_device, int device_i
 #define INIT_DEVICE_FUNCTION(func) \
 	q##func = (PFN_ ## func) qvkGetDeviceProcAddr(vk.device, #func);\
 	if (q##func == NULL) {											\
+		/* RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL */ \
 		vk_fatal( "Failed to find entrypoint %s", #func);	\
 	}
 
@@ -2064,6 +2078,7 @@ static void init_vulkan_library( void )
 
 		// create surface
 		if ( !ri.VK_CreateSurface( vk_instance, &vk_surface ) ) {
+			// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 			vk_fatal( "Error creating Vulkan surface" );
 			return;
 		}
@@ -2071,10 +2086,12 @@ static void init_vulkan_library( void )
 
 	res = qvkEnumeratePhysicalDevices( vk_instance, &device_count, NULL );
 	if ( device_count == 0 ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan: no physical devices found" );
 		return;
 	}
 	else if ( res < 0 ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "vkEnumeratePhysicalDevices returned %s", vk_result_string( res ) );
 		return;
 	}
@@ -2111,6 +2128,7 @@ static void init_vulkan_library( void )
 	ri.Free( physical_devices );
 
 	if ( vk.physical_device == VK_NULL_HANDLE ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan: unable to find any suitable physical device" );
 		return;
 	}
@@ -2342,6 +2360,7 @@ static VkShaderModule SHADER_MODULE(const uint8_t *bytes, const int count) {
 	VkShaderModule module;
 
 	if ( count % 4 != 0 ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan: SPIR-V binary buffer size is not a multiple of 4" );
 	}
 
@@ -2433,6 +2452,7 @@ static VkSampler vk_find_sampler( const Vk_Sampler_Def *def ) {
 	} else if (def->gl_mag_filter == GL_LINEAR) {
 		mag_filter = VK_FILTER_LINEAR;
 	} else {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "vk_find_sampler: invalid gl_mag_filter");
 		return VK_NULL_HANDLE;
 	}
@@ -2460,6 +2480,7 @@ static VkSampler vk_find_sampler( const Vk_Sampler_Def *def ) {
 		min_filter = VK_FILTER_LINEAR;
 		mipmap_mode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
 	} else {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "vk_find_sampler: invalid gl_min_filter");
 		return VK_NULL_HANDLE;
 	}
@@ -3469,6 +3490,7 @@ static void vk_alloc_attachments( void )
 static void vk_add_attachment_desc( VkImage desc, VkImageView *image_view, VkImageUsageFlags usage, VkMemoryRequirements *reqs, VkFormat image_format, VkImageAspectFlags aspect_flags, VkImageLayout image_layout )
 {
 	if ( num_attachments >= ARRAY_LEN( attachments ) ) {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Attachments array overflow" );
 	} else {
 		attachments[ num_attachments ].descriptor = desc;
@@ -6701,6 +6723,7 @@ VkPipeline vk_gen_pipeline( uint32_t index ) {
 		}
 		return pipeline->handle[ pass ];
 	} else {
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "%s(%i): NULL pipeline", __func__, index );
 		return VK_NULL_HANDLE;
 	}
@@ -7470,6 +7493,7 @@ void vk_begin_frame( void )
 				ri.Printf( PRINT_WARNING, "Vulkan: %s returned %s", "vkWaitForFences", vk_result_string( res ) );
 			}
 			else {
+				// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 				vk_fatal( "Vulkan: %s returned %s", "vkWaitForFences", vk_result_string( res ) );
 			}
 		}
@@ -7489,6 +7513,7 @@ _retry:
 				vk_restart_swapchain( __func__, res );
 				goto _retry;
 			} else {
+				// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 				vk_fatal( "vkAcquireNextImageKHR returned %s", vk_result_string( res ) );
 			}
 		}
@@ -7755,6 +7780,7 @@ void vk_present_frame( void )
 			break;
 		default:
 			// or we don't
+			// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 			vk_fatal( "vkQueuePresentKHR returned %s", vk_result_string( res ) );
 	}
 
@@ -7857,6 +7883,7 @@ void vk_read_pixels( byte *buffer, uint32_t width, uint32_t height )
 			memory_reqs = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 			alloc_info.memoryTypeIndex = find_memory_type2( memory_requirements.memoryTypeBits, memory_reqs, &memory_flags );
 			if ( alloc_info.memoryTypeIndex == ~0U ) {
+				// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 				vk_fatal( "%s(): failed to find matching memory type for image capture", __func__ );
 			}
 		}

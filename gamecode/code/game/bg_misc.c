@@ -3214,3 +3214,20 @@ void BG_ShortName( const char *in, const char *name, char *out, int outSize ) {
 	}
 	Q_strncpyz( out, "?", outSize );	// RWA: a name with no letter or digit
 }
+
+
+/*
+=================
+BG_ClanTag
+
+RWA: clan tag (/clan): at most BG_SHORTNAME_CHARS letters or digits from
+"in", color codes kept as typed and not counted, anything else dropped.
+Empty when "in" has no letter or digit.
+=================
+*/
+void BG_ClanTag( const char *in, char *out, int outSize ) {	// RWA
+	BG_ShortName( in, "", out, outSize );
+	if ( !strcmp( out, "?" ) ) {
+		out[0] = '\0';	// RWA: BG_ShortName's "no letter or digit" mark; '?' is never kept
+	}
+}

@@ -1740,12 +1740,14 @@ static void PlayerInfo_SetAnimation( modelAnim_t* m)
 		m->playerChat = qtrue;
 		m->playerLegs		     = LEGS_IDLE;
 		m->playerTorso			 = TORSO_STAND;
+		// RWA: player model preview starts with no weapon chosen
 		m->playerWeapon			 = WP_PENDING;
 		break;
 
 	case ANIM_IDLE:
 		m->playerLegs		     = LEGS_IDLE;
 		m->playerTorso			 = TORSO_STAND;
+		// RWA: player model preview starts with no weapon chosen
 		m->playerWeapon			 = WP_PENDING;
 		break;
 
@@ -2136,6 +2138,7 @@ static void PlayerInfo_ChangeTimedAnimation( modelAnim_t* m)
 	if (PlayerInfo_IsDeathAnim(m->anim) || m->anim == ANIM_GESTURE || m->anim == ANIM_JUMP || m->anim == ANIM_ATTACK) {
 		m->playerTorso = TORSO_STAND;
 		m->playerLegs = LEGS_IDLE;
+		// RWA: player model preview starts with no weapon chosen
 		m->playerWeapon = WP_PENDING;
 		if (m->bDoingIdleAnim)
 		{

@@ -548,11 +548,13 @@ static void Controls_DrawKeyBinding( void *self )
 		strcpy(name,"???");
 	else
 	{
+		// RWA: controller-aware key names
 		Controls_KeyName( b1, name, sizeof( name ) );
 
 		b2 = g_bindings[a->generic.id].bind2;
 		if (b2 != -1)
 		{
+			// RWA: controller-aware key names
 			Controls_KeyName( b2, name2, sizeof( name2 ) );
 
 			strcat( name, " or " );
@@ -1152,6 +1154,7 @@ static void Controls_MenuInit( void )
 	s_controls.looking.generic.y	    = 240 - 2 * PROP_HEIGHT;
 	s_controls.looking.string			= "LOOK";
 	s_controls.looking.style			= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_controls.looking.color			= color_menu;
 
 	s_controls.movement.generic.type     = MTYPE_PTEXT;
@@ -1162,6 +1165,7 @@ static void Controls_MenuInit( void )
 	s_controls.movement.generic.y	     = 240 - PROP_HEIGHT;
 	s_controls.movement.string			= "MOVE";
 	s_controls.movement.style			= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_controls.movement.color			= color_menu;
 
 	s_controls.weapons.generic.type	    = MTYPE_PTEXT;
@@ -1172,6 +1176,7 @@ static void Controls_MenuInit( void )
 	s_controls.weapons.generic.y	    = 240;
 	s_controls.weapons.string			= "SHOOT";
 	s_controls.weapons.style			= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_controls.weapons.color			= color_menu;
 
 	s_controls.misc.generic.type	 = MTYPE_PTEXT;
@@ -1182,6 +1187,7 @@ static void Controls_MenuInit( void )
 	s_controls.misc.generic.y		 = 240 + PROP_HEIGHT;
 	s_controls.misc.string			= "MISC";
 	s_controls.misc.style			= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_controls.misc.color			= color_menu;
 
 	s_controls.back.generic.type	 = MTYPE_BITMAP;
@@ -1473,6 +1479,7 @@ static void Controls_MenuInit( void )
 	s_controls.joyenable.generic.type      = MTYPE_RADIOBUTTON;
 	s_controls.joyenable.generic.flags	   = QMF_SMALLFONT;
 	s_controls.joyenable.generic.x	       = SCREEN_WIDTH/2;
+	// RWA: Controller and Stick Deadzone controls
 	s_controls.joyenable.generic.name	   = "Controller";
 	s_controls.joyenable.generic.id        = ID_JOYENABLE;
 	s_controls.joyenable.generic.callback  = Controls_MenuEvent;
@@ -1481,11 +1488,13 @@ static void Controls_MenuInit( void )
 	s_controls.joythreshold.generic.type	  = MTYPE_SLIDER;
 	s_controls.joythreshold.generic.x		  = SCREEN_WIDTH/2;
 	s_controls.joythreshold.generic.flags	  = QMF_SMALLFONT;
+	// RWA: Controller and Stick Deadzone controls
 	s_controls.joythreshold.generic.name	  = "Stick Deadzone";
 	s_controls.joythreshold.generic.id 	      = ID_JOYTHRESHOLD;
 	s_controls.joythreshold.generic.callback  = Controls_MenuEvent;
 	s_controls.joythreshold.minvalue		  = 0.05f;
 	s_controls.joythreshold.maxvalue		  = 0.75f;
+	// RWA: Controller and Stick Deadzone controls
 	s_controls.joythreshold.generic.statusbar = Controls_JoyStatusBar;
 
 	s_controls.name.generic.type	= MTYPE_PTEXT;

@@ -560,6 +560,7 @@ static void IN_InitJoystick( void )
 	int total = 0;
 	char buf[16384] = "";
 
+	// RWA: release held controller buttons when the controller changes
 	IN_JoyReleaseAll();
 
 	if (gamepad)
@@ -660,6 +661,7 @@ static void IN_InitJoystick( void )
 			return;
 		}
 
+		// RWA: open the chosen game controller and show its name in in_controllerName
 		if (SDL_IsGameController(pick))
 			gamepad = SDL_GameControllerOpen(pick);
 
@@ -693,6 +695,7 @@ static void IN_ShutdownJoystick( void )
 	if ( !SDL_WasInit( SDL_INIT_JOYSTICK ) )
 		return;
 
+	// RWA: release held controller buttons when the controller changes
 	IN_JoyReleaseAll();
 
 	if (gamepad)

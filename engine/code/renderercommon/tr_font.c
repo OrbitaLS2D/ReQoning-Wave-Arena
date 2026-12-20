@@ -135,6 +135,7 @@ void RE_RegisterFont(const char *fontName, int pointSize, fontInfo_t *font) {
 		return;
 	}
 
+	// RWA: no FreeType: only pre-rendered fonts
 	ri.Printf(PRINT_WARNING, "RE_RegisterFont: no pre-rendered font %s (TrueType fonts are not supported)\n", name);
 }
 

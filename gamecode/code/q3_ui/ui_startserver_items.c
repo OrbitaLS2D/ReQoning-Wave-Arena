@@ -948,6 +948,7 @@ static void StartServer_ItemPage_MenuDraw(void)
 		if (!groupInfo[i].title)
 			continue;
 
+		// RWA: RWA menu theme color
 		UI_DrawProportionalString( groupInfo[i].x, groupInfo[i].y, groupInfo[i].title, style, color_menu );
 	}
 
@@ -1297,6 +1298,7 @@ void StartServer_ItemPage_MenuInit(qboolean ingame)
 		s_itemcontrols.ingame.title.generic.x		= 320;
 		s_itemcontrols.ingame.title.generic.y		= 4;
 		s_itemcontrols.ingame.title.string			= "DISABLE ITEMS";
+		// RWA: RWA menu theme color
 		s_itemcontrols.ingame.title.color			= color_menu;
 		s_itemcontrols.ingame.title.style			= UI_CENTER;
 
@@ -1327,6 +1329,7 @@ void StartServer_ItemPage_MenuInit(qboolean ingame)
 		s_itemcontrols.ingame.info.generic.x		= 320;
 		s_itemcontrols.ingame.info.generic.y		= 480 - 64 - 36;
 		s_itemcontrols.ingame.info.string			= "Requires RESTART or NEXT MAP";
+		// RWA: RWA menu theme color
 		s_itemcontrols.ingame.info.color			= color_menu;
 		s_itemcontrols.ingame.info.style			= UI_CENTER|UI_SMALLFONT;
 

@@ -6,7 +6,7 @@ All paths are relative to the repository root.
 
 - `reqwa` client. It loads its renderer at runtime (DLOPEN) from one of two libraries:
   - `reqwa_opengl_*` (`.so` / `.dll`): classic OpenGL 1.1 renderer. **This is the default** (`cl_renderer opengl`).
-  - `reqwa_vulkan_*`: Vulkan renderer, chosen in Setup → Graphics. If Vulkan fails to start, the client falls back to OpenGL 1.1 and saves `cl_renderer opengl`.
+  - `reqwa_vulkan_*`: Vulkan renderer, chosen in Setup → System. If Vulkan fails to start, the client falls back to OpenGL 1.1 and saves `cl_renderer opengl`.
 - `reqwa.ded` dedicated server. Separate binary, no renderer.
 - QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and four `rwapak*.pk3` files (`rwapak1-scripts`, `rwapak2-media`, `rwapak3-models`, and `rwapak6-vm`: assets, the default map pool, credit/license texts, and the QVMs). The license and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
 
@@ -68,7 +68,7 @@ Then, from `MSYS2 MINGW64`, run `make -C engine` and copy the binaries from `eng
 
 QVMs are platform-independent bytecode, so the four paks built on Linux (`make pak`) are the same ones Windows uses. `pack-pk3.py` writes those pk3s (deflate level 9) so the pack step does not need Info-ZIP.
 
-There is no Visual Studio / MSVC project. The 64-bit MinGW cross-compile (`PLATFORM=mingw32 ARCH=x86_64`) was run on Linux for 1.01. MSYS2 was not tested. The Windows exe was not run as a game.
+There is no Visual Studio / MSVC project. The 64-bit MinGW cross-compile (`PLATFORM=mingw32 ARCH=x86_64`) was run on Linux for 1.02 beta. MSYS2 was not tested. The Windows exe was not run as a game.
 
 
 

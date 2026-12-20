@@ -313,6 +313,7 @@ CG_RocketTrail
 ==========================
 */
 static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
+	float	radius;	// RWA
 	int		step;
 	vec3_t	origin, lastPos;
 	int		t;
@@ -324,6 +325,14 @@ static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
 
 	if ( cg_noProjectileTrail.integer ) {
 		return;
+	}
+
+	// RWA: rocket / grenade smoke radius from cg_smokeRadius_RL / _GL (QL), 0 = no smoke puffs
+	radius = wi->trailRadius;
+	if ( ent->currentState.weapon == WP_ROCKET_LAUNCHER ) {
+		radius = cg_smokeRadius_RL.value;
+	} else if ( ent->currentState.weapon == WP_GRENADE_LAUNCHER ) {
+		radius = cg_smokeRadius_GL.value;
 	}
 
 	up[0] = 0;
@@ -357,11 +366,15 @@ static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
 		return;
 	}
 
+	if ( radius <= 0.0f ) {
+		return;	// RWA: smoke radius 0 = no trail puffs
+	}
+
 	for ( ; t <= ent->trailTime ; t += step ) {
 		BG_EvaluateTrajectory( &es->pos, t, lastPos );
 
 		smoke = CG_SmokePuff( lastPos, up, 
-					  wi->trailRadius, 
+					  radius,	// RWA: was wi->trailRadius
 					  1.0f, 1.0f, 1.0f, 0.33f,
 					  wi->wiTrailTime, 
 					  t,
@@ -940,6 +953,11 @@ static void CG_CalculateWeaponPosition( vec3_t origin, vec3_t angles ) {
 	VectorCopy( cg.refdef.vieworg, origin );
 	VectorCopy( cg.refdefViewAngles, angles );
 
+	// RWA: cg_drawGun 2 (QL "stable"): no bob, landing dip or idle drift
+	if ( cg_drawGun.integer == 2 ) {
+		return;
+	}
+
 	// on odd legs, invert some angles
 	if ( cg.bobcycle & 1 ) {
 		scale = -cg.xyspeed;
@@ -977,6 +995,55 @@ static void CG_CalculateWeaponPosition( vec3_t origin, vec3_t angles ) {
 	angles[ROLL] += scale * fracsin * 0.01;
 	angles[YAW] += scale * fracsin * 0.01;
 	angles[PITCH] += scale * fracsin * 0.01;
+}
+
+
+/*
+===============
+CG_LightningBeam
+
+RWA: LG beam for cg_lightningStyle 1/2. The same four crossed quads as the
+renderer's RT_LIGHTNING (tr_surface.c RB_SurfaceLightningBolt), with a
+chosen half width instead of the fixed 8.
+===============
+*/
+static void CG_LightningBeam( const vec3_t start, const vec3_t end, float width ) {	// RWA
+	polyVert_t	verts[4];
+	vec3_t		vec, right, v1, v2, temp;
+	float		len, t;
+	int			i, j;
+
+	VectorSubtract( end, start, vec );
+	len = VectorNormalize( vec );
+	if ( len < 1.0f ) {
+		return;
+	}
+	VectorSubtract( start, cg.refdef.vieworg, v1 );
+	VectorNormalize( v1 );
+	VectorSubtract( end, cg.refdef.vieworg, v2 );
+	VectorNormalize( v2 );
+	CrossProduct( v1, v2, right );
+	if ( VectorNormalize( right ) == 0.0f ) {
+		PerpendicularVector( right, vec );
+	}
+	t = len / 256.0f;
+
+	for ( i = 0; i < 4; i++ ) {
+		VectorMA( start, width, right, verts[0].xyz );
+		VectorMA( start, -width, right, verts[1].xyz );
+		VectorMA( end, -width, right, verts[2].xyz );
+		VectorMA( end, width, right, verts[3].xyz );
+		verts[0].st[0] = 0; verts[0].st[1] = 0;
+		verts[1].st[0] = 0; verts[1].st[1] = 1;
+		verts[2].st[0] = t; verts[2].st[1] = 1;
+		verts[3].st[0] = t; verts[3].st[1] = 0;
+		for ( j = 0; j < 4; j++ ) {
+			verts[j].modulate[0] = verts[j].modulate[1] = verts[j].modulate[2] = verts[j].modulate[3] = 255;
+		}
+		trap_R_AddPolyToScene( cgs.media.lightningShader, 4, verts );
+		RotatePointAroundVector( temp, vec, right, 45 );
+		VectorCopy( temp, right );
+	}
 }
 
 
@@ -1068,9 +1135,15 @@ static void CG_LightningBolt( centity_t *cent, vec3_t origin ) {
 	// different than the muzzle origin
 	VectorCopy( origin, beam.origin );
 
-	beam.reType = RT_LIGHTNING;
-	beam.customShader = cgs.media.lightningShader;
-	trap_R_AddRefEntityToScene( &beam );
+	// RWA: cg_lightningStyle 1 Thin / 2 Really Thin draw the same crossed
+	// beam with narrower quads; 0 Original keeps the renderer's beam (width 8)
+	if ( cg_lightningStyle.integer == 1 || cg_lightningStyle.integer == 2 ) {
+		CG_LightningBeam( beam.origin, beam.oldorigin, cg_lightningStyle.integer == 1 ? 4.0f : 2.0f );
+	} else {
+		beam.reType = RT_LIGHTNING;
+		beam.customShader = cgs.media.lightningShader;
+		trap_R_AddRefEntityToScene( &beam );
+	}
 
 	// add the impact flare if it hit something
 	if ( trace.fraction < 1.0 ) {
@@ -1386,7 +1459,10 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	}
 
 	CG_PositionRotatedEntityOnTag( &flash, &gun, weapon->weaponModel, "tag_flash" );
-	trap_R_AddRefEntityToScene( &flash );
+	// RWA: cg_muzzleFlash 0 hides the flash on your own first-person gun (beams and trails stay)
+	if ( !ps || cg_muzzleFlash.integer ) {
+		trap_R_AddRefEntityToScene( &flash );
+	}
 
 	if ( ps || cg.renderingThirdPerson || cent->currentState.number != cg.predictedPlayerState.clientNum ) {
 		int radius;
@@ -1423,7 +1499,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		else
 			radius = WEAPON_FLASH_RADIUS + (rand() & WEAPON_FLASH_RADIUS_MOD);
 
-		if ( weapon->flashDlightColor[0] || weapon->flashDlightColor[1] || weapon->flashDlightColor[2] ) {
+		if ( ( weapon->flashDlightColor[0] || weapon->flashDlightColor[1] || weapon->flashDlightColor[2] )
+			&& ( !ps || cg_muzzleFlash.integer ) ) {	// RWA: + cg_muzzleFlash (own gun)
 			trap_R_AddLightToScene( flash.origin, radius, 
 				weapon->flashDlightColor[0], weapon->flashDlightColor[1], weapon->flashDlightColor[2] );
 		}
@@ -2238,7 +2315,7 @@ void CG_ShotgunFire( entityState_t *es ) {
 		vec3_t			up;
 
 		contents = CG_PointContents( es->pos.trBase, 0 );
-		if ( !( contents & CONTENTS_WATER ) ) {
+		if ( !( contents & CONTENTS_WATER ) && cg_smoke_SG.integer ) {	// RWA: + cg_smoke_SG (QL)
 			VectorSet( up, 0, 0, 8 );
 			CG_SmokePuff( v, up, 32, 1, 1, 1, 0.33f, 900, cg.time, 0, LEF_PUFF_DONT_SCALE, cgs.media.shotgunSmokePuffShader );
 		}

@@ -271,7 +271,7 @@ void StartServer_CommonControls_Init(
 	common->server.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	common->server.generic.callback = callback;
 	common->server.generic.id	    = ID_SERVERCOMMON_SERVER;
-	common->server.generic.x		= 384;
+	common->server.generic.x		= 256;	// RWA: was 384 (Items tab removed)
 	common->server.generic.y		= 0;
 	common->server.width  		    = 128;
 	common->server.height  		    = 64;
@@ -285,6 +285,7 @@ void StartServer_CommonControls_Init(
 	common->maptext.generic.y			= height;
 	common->maptext.generic.flags			= QMF_INACTIVE;
 	common->maptext.string  				= "Maps";
+	// RWA: RWA menu theme color
 	common->maptext.color  				= color_menu;
 	common->maptext.style  				= UI_CENTER|UI_GIANTFONT;
 
@@ -293,6 +294,7 @@ void StartServer_CommonControls_Init(
 	common->bottext.generic.y			= height;
 	common->bottext.generic.flags			= QMF_INACTIVE;
 	common->bottext.string  				= "Bots";
+	// RWA: RWA menu theme color
 	common->bottext.color  				= color_menu;
 	common->bottext.style  				= UI_CENTER|UI_GIANTFONT;
 
@@ -301,14 +303,16 @@ void StartServer_CommonControls_Init(
 	common->itemtext.generic.y			= height;
 	common->itemtext.generic.flags			= QMF_INACTIVE;
 	common->itemtext.string  				= "Items";
+	// RWA: RWA menu theme color
 	common->itemtext.color  				= color_menu;
 	common->itemtext.style  				= UI_CENTER|UI_GIANTFONT;
 
 	common->servertext.generic.type			= MTYPE_PTEXT;
-	common->servertext.generic.x			= 64 + 384;
+	common->servertext.generic.x			= 64 + 256;	// RWA: was 64 + 384
 	common->servertext.generic.y			= height;
 	common->servertext.generic.flags			= QMF_INACTIVE;
 	common->servertext.string  				= "Server";
+	// RWA: RWA menu theme color
 	common->servertext.color  				= color_menu;
 	common->servertext.style  				= UI_CENTER|UI_GIANTFONT;
 
@@ -319,22 +323,20 @@ void StartServer_CommonControls_Init(
 
 	switch (ctrlpage)
 	{
+		// RWA: no Items tab (common->items is never added)
 		case COMMONCTRL_BOTS:
 			Menu_AddItem( menuptr, &common->server);
 			Menu_AddItem( menuptr, &common->maps);
-			Menu_AddItem( menuptr, &common->items);
 			Menu_AddItem( menuptr, &common->bottext);
 			break;
 		case COMMONCTRL_MAPS:
 			Menu_AddItem( menuptr, &common->server);
 			Menu_AddItem( menuptr, &common->bots);
-			Menu_AddItem( menuptr, &common->items);
 			Menu_AddItem( menuptr, &common->maptext);
 			break;
 		case COMMONCTRL_SERVER:
 			Menu_AddItem( menuptr, &common->bots);
 			Menu_AddItem( menuptr, &common->maps);
-			Menu_AddItem( menuptr, &common->items);
 			Menu_AddItem( menuptr, &common->servertext);
 			break;
 		case COMMONCTRL_ITEMS:

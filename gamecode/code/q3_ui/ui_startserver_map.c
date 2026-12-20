@@ -1168,19 +1168,14 @@ static void StartServer_MapPage_CommonEvent( void* ptr, int event )
 	StartServer_MapPage_Save();
 	switch( ((menucommon_s*)ptr)->id )
 	{
+		// RWA: no Items page in the stack (Maps > Bots > Server)
 		case ID_SERVERCOMMON_SERVER:
 			StartServer_BotPage_MenuInit();
-			StartServer_ItemPage_MenuInit(qfalse);
 			StartServer_ServerPage_MenuInit();
 			break;
 
 		case ID_SERVERCOMMON_BOTS:
 			StartServer_BotPage_MenuInit();
-			break;
-
-		case ID_SERVERCOMMON_ITEMS:
-			StartServer_BotPage_MenuInit();
-			StartServer_ItemPage_MenuInit(qfalse);
 			break;
 
 		case ID_SERVERCOMMON_BACK:
@@ -1600,6 +1595,7 @@ void StartServer_MapPage_MenuInit(void)
 		s_mapcontrols.displayMapName[n].generic.right	   =
 			MAPARRAYCOLUMN_X + MAPFRAGS_DX - SMALLCHAR_WIDTH/2;
 		s_mapcontrols.displayMapName[n].style = UI_SMALLFONT;
+		// RWA: RWA menu theme color
 		s_mapcontrols.displayMapName[n].color = text_color_normal;
 
 		s_mapcontrols.displayFragLimit[n].generic.type       = MTYPE_FIELD;

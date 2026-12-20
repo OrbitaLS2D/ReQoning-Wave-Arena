@@ -524,6 +524,10 @@ typedef struct serverparameters_s {
 	int forceRespawn;
 	int warmupTime;
 
+	int minPlayers;		// RWA: g_minPlayers
+	int maxPlayers;		// RWA: g_maxPlayers
+	int readyPercent;	// RWA: sv_warmupReadyPercentage * 100
+
 	int friendlyFire;
 	int teamBalance;
 	int autoJoin;
@@ -559,6 +563,9 @@ typedef struct scriptdata_s {
 
 	// controls the setting up some params in a server script 
 	qboolean multiplayer;
+
+	qboolean practice;				// RWA: started from the Practice menu (sets ui_practice)
+	qboolean practiceRandomSkill;	// RWA: Practice "Random" bot skill (1-4, same per team pair)
 
 	// specific groups of related parameters
 	mapparameters_t map;

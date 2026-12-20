@@ -810,6 +810,7 @@ void Sys_PrintBinVersion( const char* name )
 
 	fprintf( stdout, "\n\n%s\n", sep );
 #ifdef DEDICATED
+	// RWA: RWA version text in the startup line
 	fprintf( stdout, "Linux %s Dedicated Server [%s %s]\n", Q3_VERSION, date, time );
 #else
 	fprintf( stdout, "Linux %s Full Executable  [%s %s]\n", Q3_VERSION, date, time );

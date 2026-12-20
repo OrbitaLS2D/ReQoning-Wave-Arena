@@ -15,6 +15,8 @@ CG_SRC = \
  bg_slidemove bg_pmove bg_lib bg_misc \
  q_math q_shared \
 
+# RWA: ui_rwa holds the shared look and layout helpers of the RWA menus,
+# RWA: ui_practice the Practice menu
 UI_SRC = \
  ui_main $(UIDIR)/ui_syscalls.asm \
  ui_addbots ui_atoms ui_cinematics ui_confirm ui_connect \
@@ -27,6 +29,6 @@ UI_SRC = \
  ui_startserver_custommaps ui_startserver_data ui_startserver_items \
  ui_startserver_map ui_startserver_mapsel ui_startserver_script \
  ui_startserver_server \
- ui_team ui_video \
+ ui_team ui_video ui_rwa ui_practice \
  bg_misc bg_lib \
  q_math q_shared \

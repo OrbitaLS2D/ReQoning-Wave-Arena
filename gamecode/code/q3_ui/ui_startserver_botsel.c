@@ -509,6 +509,7 @@ static void UI_BotSelect_UpdateView( void )
 				botSelectInfo.botcolor[i] = color_red;
 			}
 			else {
+				// RWA: RWA menu theme color
 				botSelectInfo.botcolor[i] = text_color_normal;
 			}
 		}

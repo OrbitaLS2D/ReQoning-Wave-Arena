@@ -521,6 +521,7 @@ static void InitVulkanWindow( void )
 {
 	if ( !ri.VKimp_Init )
 	{
+		// RWA: vk_fatal(): a Vulkan start-up failure falls back to OpenGL
 		vk_fatal( "Vulkan interface is not initialized" );
 	}
 
@@ -567,6 +568,7 @@ static void InitVulkanWindow( void )
 }
 
 
+// RWA: Vulkan device start-up runs inside vk_start() for the OpenGL fallback
 static void InitVulkanDevice( void )
 {
 	if ( !vk.active ) {
@@ -658,6 +660,7 @@ static qboolean InitOpenGL( void )
 	}
 
 #ifdef USE_VULKAN
+	// RWA: Vulkan device start-up runs inside vk_start() for the OpenGL fallback
 	if ( !vk_start( InitVulkanDevice ) )
 	{
 		VulkanStartFailed();
@@ -670,6 +673,7 @@ static qboolean InitOpenGL( void )
 
 	tr.inited = qtrue;
 
+	// RWA: Vulkan device start-up runs inside vk_start() for the OpenGL fallback
 	return qtrue;
 }
 
@@ -1903,6 +1907,7 @@ void R_Init( void ) {
 
 	ri.Printf( PRINT_ALL, "----- R_Init -----\n" );
 
+// RWA: clear the Vulkan start failure flag
 #ifdef USE_VULKAN
 	vk_start_failed = qfalse;
 #endif

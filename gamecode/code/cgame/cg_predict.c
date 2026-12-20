@@ -999,7 +999,7 @@ void CG_PredictPlayerState( void ) {
 	cg_pmove.pmove_float = cgs.pmove_float;	// RWA
 	cg_pmove.grapplePull = cgs.g_grapplePull;
 	cg_pmove.noFootsteps = cgs.noFootsteps;	// RWA: footsteps mode rule, matches the server pmove
-	cg_pmove.autoHop = cg_autoHop.integer != 0;	// RWA: cg_autoHop, sent to the server as userinfo so both pmoves match
+	cg_pmove.autoHop = cg_autoHop.integer != 0 && cgs.pmove_autoHop;	// RWA: cg_autoHop (userinfo) and server pmove_AutoHop, so both pmoves match
 
 	// Like the comments described above, a player's state is entirely
 	// re-predicted from the last valid snapshot every client frame, which

@@ -24,7 +24,7 @@ void G_WriteClientSessionData( gclient_t *client ) {
 	const char	*s;
 	const char	*var;
 
-	s = va("%i %i %i %i %i %i %i %i", 	// RWA: + queued
+	s = va("%i %i %i %i %i %i %i %i %i", 	// RWA: + queued, afk
 		client->sess.sessionTeam,
 		client->sess.spectatorTime,
 		client->sess.spectatorState,
@@ -32,7 +32,8 @@ void G_WriteClientSessionData( gclient_t *client ) {
 		client->sess.wins,
 		client->sess.losses,
 		client->sess.teamLeader,
-		client->sess.queued			// RWA: TODO 37
+		client->sess.queued,		// RWA: TODO 37
+		client->sess.afk			// RWA: /afk
 		);
 
 	var = va( "session%i", client - level.clients );
@@ -55,11 +56,12 @@ void G_ReadClientSessionData( gclient_t *client ) {
 	int spectatorState;
 	int sessionTeam;
 	int queued = 0;	// RWA: TODO 37; older session strings have no such field
+	int afk = 0;	// RWA: /afk; older session strings have no such field
 
 	var = va( "session%i", client - level.clients );
 	trap_Cvar_VariableStringBuffer( var, s, sizeof(s) );
 
-	Q_sscanf( s, "%i %i %i %i %i %i %i %i",	// RWA: + queued
+	Q_sscanf( s, "%i %i %i %i %i %i %i %i %i",	// RWA: + queued, afk
 		&sessionTeam,
 		&client->sess.spectatorTime,
 		&spectatorState,
@@ -67,10 +69,12 @@ void G_ReadClientSessionData( gclient_t *client ) {
 		&client->sess.wins,
 		&client->sess.losses,
 		&teamLeader,
-		&queued
+		&queued,
+		&afk	// RWA
 		);
 
 	client->sess.queued = queued ? qtrue : qfalse;	// RWA
+	client->sess.afk = afk ? qtrue : qfalse;	// RWA: /afk
 
 	client->sess.sessionTeam = (team_t)sessionTeam;
 	client->sess.spectatorState = (spectatorState_t)spectatorState;

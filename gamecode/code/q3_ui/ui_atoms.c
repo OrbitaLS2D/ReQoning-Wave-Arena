@@ -638,6 +638,7 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 		drawcolor[0] = color[0];
 		drawcolor[1] = color[1];
 		drawcolor[2] = color[2];
+		// RWA: menu pulse uses a wrapped timer (float precision)
 		drawcolor[3] = 0.5 + 0.5 * sin( ( uis.realtime % TMOD_075 ) / PULSE_DIVISOR );
 		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, uis.charsetPropGlow );
 		return;
@@ -1045,6 +1046,7 @@ qboolean UI_ConsoleCommand( int realTime ) {
 		return qtrue;
 	}
 
+	// RWA: uie_kickdupe console command
 	if ( Q_stricmp (cmd, "uie_kickdupe") == 0 ) {
 		UI_SPKickDupe_f();
 		return qtrue;
@@ -1236,6 +1238,9 @@ void UI_Refresh( int realtime )
 				} else {
 					UI_DrawHandlePic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, uis.menuBackShader );
 				}
+			} else if ( uis.rwaMenuBackWordlessShader ) {
+				// RWA: every other full-screen menu gets the wordless arena art, full window
+				trap_R_DrawStretchPic( 0, 0, uis.glconfig.vidWidth, uis.glconfig.vidHeight, 0, 0, 1, 1, uis.rwaMenuBackWordlessShader );
 			}
 		}
 

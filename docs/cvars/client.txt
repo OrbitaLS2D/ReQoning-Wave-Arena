@@ -27,7 +27,7 @@ cg_drawWeaponSelect <0|1|2|3|-1|-2|-3>
 
     use negative values to force permanent display. The ammo count (2, 3)
     is drawn small in the menu font over the top right of each icon.
-    Setup > Game Options: "Weapon Bar".
+    Setup > Preferences: "Weapon Bar".
 
 
 ========================
@@ -41,7 +41,7 @@ cg_drawSpeed <0|1|2>
     0 - disabled
     1 - under the crosshair
     2 - bottom left, under the pickup notice and chat
-    Setup > Game Options: "Draw Speed".
+    Setup > Preferences: "Speedometer".
 
 
 ========================
@@ -209,7 +209,7 @@ cg_trueShotgun <0|1>
     1 - draw the impacts exactly where that pattern hits
     0 - draw 20 marks at random spots over the same round area, so each
         shot looks different
-    Game Options menu: "True Shotgun".
+    Setup > Preferences: "True Shotgun".
 
 
 ========================
@@ -241,7 +241,9 @@ cg_autoHop <0|1>
     1 - holding jump keeps hopping on every landing
     0 - stock Quake 3: release jump and press it again for each jump
     Sent to the server, so the server uses the same setting for you.
-    Game Options menu: "Auto Hop".
+    A server with pmove_AutoHop 0 turns hold-to-hop off for everyone,
+    whatever this is set to.
+    Setup > Preferences: "Auto Hop".
 
 
 ========================
@@ -256,14 +258,16 @@ cg_autoswitch <0|1>
 
 
 ========================
-cg_drawGun <0|1>
+cg_drawGun <0|1|2>
 
     default: 1
     flags:   archived
 
-    1 = draw the weapon model in first person. 0 = hide it. With 0 the
-    lightning gun beam is still drawn from a point below the view. The
-    gun is never drawn in third person.
+    1 = draw the weapon model in first person, swaying as you move.
+    2 = draw it held still (Quake Live "stable": no bob, landing dip or
+    idle drift). 0 = hide it. With 0 the lightning gun beam is still
+    drawn from a point below the view. The gun is never drawn in third
+    person. Setup > Preferences: "Gun" (Off, Swaying, Stable).
 
 
 ========================
@@ -315,13 +319,15 @@ cg_shadows <0-3>
 
 
 ========================
-cg_gibs <0|1>
+cg_gibs <0|1|2>
 
     default: 1
     flags:   archived
 
     1 = a player blown apart by heavy damage breaks into flying pieces.
-    0 = no pieces (the old note says this is for speed).
+    2 = a spray of sparks instead of the pieces. 0 = no pieces (a skull
+    or brain still flies). Nothing is drawn when com_blood is 0.
+    Setup > Preferences: "Gibs" (Off, On, Sparks).
 
 
 ========================
@@ -410,14 +416,16 @@ cg_drawCrosshair <number>
 
 
 ========================
-cg_drawCrosshairNames <0|1>
+cg_drawCrosshairNames <0|1|2>
 
     default: 1
     flags:   archived
 
     1 = show the name of the player under the crosshair, fading out after
-    1 second. 0 = do not show names. Needs cg_drawCrosshair not 0.
-    Invisible players are not named.
+    1 second. 2 = the same, but only for teammates (team games; nobody
+    is named in the other modes). 0 = do not show names. Needs
+    cg_drawCrosshair not 0. Invisible players are not named.
+    Setup > Preferences: "Identify Target" (Off, All, Teammates).
 
 
 ========================
@@ -648,14 +656,58 @@ cg_chatPosition <0|1>
 
 
 ========================
-cg_forceModel <0|1>
+cg_drawHudscore <0|1>
 
     default: 0
     flags:   archived
 
-    1 = every player is drawn with your own model and skin (from the
-    model cvar) instead of the model they chose. 0 = each player keeps
-    their model. cg_enemyModel and cg_teamModel also replace models.
+    1 = a mini scoreboard above the score boxes at the lower right:
+    place, short name and score of up to 6 players in scoreboard order,
+    your own row framed and always shown, a team-color bar in team
+    games. Hidden during the intermission. While it is on the client
+    asks the server for scores every 3 seconds.
+    Setup > Preferences: "Mini Scoreboard".
+
+
+========================
+cg_drawCenterPrint <0|1>
+
+    default: 1
+    flags:   archived
+
+    0 = hide every center print, the messages the server and cgame print
+    in the middle of the screen (join lines, "You fragged ...", "X joined
+    the queue." and the rest). The warmup countdown is not a center print
+    and stays.
+    Setup > Preferences: "Center Prints".
+
+
+========================
+cg_autoAction <0|1|2|3>
+
+    default: 0
+    flags:   archived
+
+    Quake Live numbering: 1 = record a demo of each match, 2 = take a
+    screenshot of the end-of-match scoreboard, 3 = both. Files are named
+    YYYY_MM_DD-HH_MM_SS-<map> under demos/ and screenshots/. The demo
+    starts once the match is live (not in warmup) and stops 3 seconds
+    into the intermission; the screenshot is taken 1 second into it.
+    Never during demo playback or single player.
+    Setup > Preferences: "Auto Action" (Off, Record Demo, Screenshot,
+    Both).
+
+
+========================
+clan <tag>
+
+    default: ""
+    flags:   archived, userinfo
+
+    your clan tag (/clan <tag>): at most 5 letters or digits; color codes
+    are kept and not counted, other characters are dropped. Shown in
+    front of your name on the scoreboard only.
+    Setup > Player: "Clan".
 
 
 ========================
@@ -896,7 +948,61 @@ cg_oldRail <0|1>
     flags:   archived
 
     railgun trail: 1 = the plain colored core only. 0 = the core plus
-    spinning rings around it.
+    spinning rings around it. Setup > Preferences: "Rail Style" (Core,
+    Core + Rings).
+
+
+========================
+cg_lightningStyle <0|1|2>
+
+    default: 0
+    flags:   archived
+
+    lightning gun beam: 0 = Original, 1 = Thin, 2 = Really Thin (the
+    same beam drawn narrower). Setup > Preferences: "LG Beam".
+
+
+========================
+cg_muzzleFlash <0|1>
+
+    default: 1
+    flags:   archived
+
+    0 = no muzzle flash (and no flash light) on your own first-person
+    gun; other players' flashes, beams and trails stay. Name and meaning
+    as in Quake Live. Setup > Preferences: "Muzzle Flash".
+
+
+========================
+cg_bubbleTrail <0|1>
+
+    default: 1
+    flags:   archived
+
+    0 = no bubble trails behind shots under water (Quake Live name).
+    Setup > Preferences: "Bubble Trails".
+
+
+========================
+cg_smoke_SG <0|1>
+
+    default: 1
+    flags:   archived
+
+    0 = no smoke puff when a shotgun fires (Quake Live name).
+    Setup > Preferences: "Shotgun Smoke".
+
+
+========================
+cg_smokeRadius_RL <radius>
+cg_smokeRadius_GL <radius>
+
+    default: 32, 64
+    flags:   archived
+
+    size of the smoke trail behind rockets and grenades; 0 = no trail
+    (Quake Live names). Setup > Preferences: "RL Smoke" (0-64) and
+    "GL Smoke" (0-128).
 
 
 ========================
@@ -1044,7 +1150,7 @@ g_spSkill <1-5>
 
 
 ========================
-ui_browserMaster <0-2>
+ui_browserMaster <0|2|3>
 ui_browserGameType <number>
 ui_browserSortKey <0-4>
 ui_browserShowFull <0|1>
@@ -1053,14 +1159,47 @@ ui_browserShowEmpty <0|1>
     default: 0, 0, 4, 1, 1
     flags:   archived
 
-    the server browser remembers its settings here:
-    ui_browserMaster: server source, 0 Local, 1 Internet, 2 Favorites
-    ui_browserGameType: game type filter, 0 All, 1 Free For All,
-        2 Tournament, 3 Team Deathmatch, 4 Capture the Flag
-    ui_browserSortKey: sort by 0 Server Name, 1 Map Name, 2 Open Player
-        Spots, 3 Game Type, 4 Ping Time
-    ui_browserShowFull: 1 = also list full servers
-    ui_browserShowEmpty: 1 = also list empty servers
+    the server browser (Multiplayer) remembers its settings here:
+    ui_browserMaster: server source, 0 Local, 2 Internet, 3 Favorites
+    ui_browserGameType: Mode filter: 0 All, else the row number + 1 of
+        the mode in the mode table (only available modes are offered).
+        A server's mode is its g_mode (sent with the server info); a
+        server without one counts as the stock mode of its gametype
+        (FFA, Duel, TDM, CTF or One Flag CTF).
+    ui_browserSortKey: sort by 0 Server Name, 1 Map, 2 Open Slots,
+        3 Mode, 4 Ping
+    ui_browserShowFull: 1 = also list full servers (the browser's
+        "Hide Full" button is the opposite)
+    ui_browserShowEmpty: 1 = also list empty servers ("Hide Empty" is
+        the opposite)
+    The list shows Server Name, Map, Mode, Players and Ping. Type in
+    "Filter Name" (or press / in the list) to list only servers whose
+    name contains the text.
+
+
+========================
+ui_practice <0|1>
+ui_practiceMode <mode>
+ui_practiceSkill <0-5>
+
+    default: 0, ffa, 3
+    flags:   none, archived, archived
+
+    the Practice menu (main menu > Practice): a grid of the modes that
+    can be played offline against bots (Duel, 2v2, FFA, Insta FFA, TDM,
+    Insta TDM, CTF, 1FCTF, Insta CTF), a bot skill (1 to 5, or Random)
+    and Fight. Fight starts a local game of that mode on random maps that
+    fit it (no repeat until every map was played), with the mode's limits
+    and its normal number of bots: 1 in Duel, 3 in 2v2, 7 in the others.
+    Random gives each bot a skill from 1 to 4; in team modes bots come in
+    pairs, one per team, with the same skill, so both teams get the same
+    total.
+    ui_practice: 1 while a game started from Practice runs; the Esc menu
+        is then the Practice one (Resume Game, Change Gametype, Restart
+        Arena, Next Map, Team Orders in team modes, Setup, Leave Arena,
+        Exit Game).
+    ui_practiceMode: last mode picked (mode table name)
+    ui_practiceSkill: last bot skill, 0 = Random, 1 to 5
 
 
 ========================

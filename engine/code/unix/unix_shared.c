@@ -397,6 +397,7 @@ const char *Sys_DefaultHomePath( void )
 	if ( (p = getenv("HOME")) != NULL ) 
 	{
 		Q_strncpyz( homePath, p, sizeof( homePath ) );
+		// RWA: RWA home folder (~/RWA)
 		Q_strcat( homePath, sizeof( homePath ), "/RWA" );
 		if ( mkdir( homePath, 0750 ) ) 
 		{

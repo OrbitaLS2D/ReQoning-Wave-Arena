@@ -36,6 +36,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #endif
 
 // file of random bytes, written to fs_homepath on first launch, that gets hashed into cl_guid
+// RWA: rwakey replaces qkey
 #define QKEY_FILE "rwakey"
 #define QKEY_SIZE 2048
 

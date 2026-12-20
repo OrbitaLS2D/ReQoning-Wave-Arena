@@ -43,7 +43,7 @@ typedef struct
 	int desktop_width;
 	int desktop_height;
 
-	int window_width;
+	int window_width;	// RWA: window size in window coordinates (mouse warps), not drawable pixels
 	int window_height;
 
 	int monitorCount;

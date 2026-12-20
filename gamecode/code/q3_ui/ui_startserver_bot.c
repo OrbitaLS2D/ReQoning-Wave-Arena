@@ -1202,13 +1202,9 @@ static void StartServer_BotPage_CommonEvent( void* ptr, int event )
 	StartServer_BotPage_Save();
 	switch( ((menucommon_s*)ptr)->id )
 	{
+		// RWA: no Items page; Bots goes straight to Server
 		case ID_SERVERCOMMON_SERVER:
-			StartServer_ItemPage_MenuInit(qfalse);
 			StartServer_ServerPage_MenuInit();
-			break;
-
-		case ID_SERVERCOMMON_ITEMS:
-			StartServer_ItemPage_MenuInit(qfalse);
 			break;
 
 		case ID_SERVERCOMMON_MAPS:

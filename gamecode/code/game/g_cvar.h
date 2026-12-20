@@ -1,4 +1,5 @@
 /*
+RWA: license header added (same GPL v2 terms as the rest of the code)
 ===========================================================================
 Copyright (C) 1999-2005 Id Software, Inc.
 
@@ -142,14 +143,15 @@ G_CVAR( g_smoothClients, "g_smoothClients", "1", CVAR_ARCHIVE, 0, qfalse, qfalse
 
 #ifdef MISSIONPACK
 
-G_CVAR( g_redteam, "g_redteam", "Stroggs", CVAR_SERVERINFO | CVAR_USERINFO, 0, qtrue, qtrue )
-G_CVAR( g_blueteam, "g_blueteam", "Pagans", CVAR_SERVERINFO | CVAR_USERINFO, 0, qtrue, qtrue )
+G_CVAR( g_redteam, "g_redteam", "",	/* RWA: was Stroggs; "" = Red */ CVAR_SERVERINFO | CVAR_USERINFO, 0, qtrue, qtrue )
+G_CVAR( g_blueteam, "g_blueteam", "",	/* RWA: was Pagans; "" = Blue */ CVAR_SERVERINFO | CVAR_USERINFO, 0, qtrue, qtrue )
 G_CVAR( g_singlePlayer, "ui_singlePlayerActive", "", 0, 0, qfalse, qfalse )
 
 #endif
 G_CVAR( pmove_fixed, "pmove_fixed", "0", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
 G_CVAR( pmove_msec, "pmove_msec", "8", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
 G_CVAR( pmove_float, "pmove_float", "1", CVAR_SYSTEMINFO, 0, qfalse, qfalse )	// RWA: frame-rate independent physics (Ratmod/OpenArena)
+G_CVAR( pmove_AutoHop, "pmove_AutoHop", "1", CVAR_SYSTEMINFO, 0, qfalse, qfalse )	// RWA: QL; 0 forces hold-to-hop off for everyone (TODO 24)
 // RWA: g_noSelfDamage is retired (step 2): self damage is a mode rule. Still
 // registered so old configs load; a non-zero value prints a warning.
 G_CVAR( g_noSelfDamage, "g_noSelfDamage", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )

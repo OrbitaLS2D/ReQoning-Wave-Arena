@@ -86,23 +86,28 @@ static const char *master_items[] = {
 	NULL
 };
 
-static const char *servertype_items[] = {
-	"All",
-	"Free For All",
-	"Tournament",
-	"Team Deathmatch",
-	"Capture the Flag",
-	NULL
-};
+// RWA: the Mode filter lists "All" and every available bg_modeTable mode;
+// filled in ArenaServers_MenuInit (was the fixed gametype list)
+static const char	*browser_modeItems[RWA_MODE_TABLE_ROWS + 2];
+static int			browser_modeRows[RWA_MODE_TABLE_ROWS + 1];	// RWA: item -> bg_modeTable row, -1 = All
 
 static const char *sortkey_items[] = {
 	"Server Name",
-	"Map Name",
-	"Open Player Spots",
-	"Game Type",
-	"Ping Time",
+	"Map",		// RWA: was Map Name
+	"Open Slots",	// RWA: was Open Player Spots
+	"Mode",		// RWA: was Game Type
+	"Ping",		// RWA: was Ping Time
 	NULL
 };
+
+// RWA: full width browser layout (16:9 at most, see UI_RWA_Width)
+#define BROWSER_ROW1_Y		58		// RWA: Servers, Mode, Sort By
+#define BROWSER_ROW2_Y		78		// RWA: name filter, Hide Full, Hide Empty
+#define BROWSER_PANEL_Y		98		// RWA: list panel top
+#define BROWSER_HEADER_Y	101		// RWA: column titles
+#define BROWSER_LIST_Y		122		// RWA: first row
+#define BROWSER_LIST_ROWS	15		// RWA: rows on screen
+#define BROWSER_STATUS_Y	372		// RWA: status line under the panel
 
 static char* netnames[] = {
 	"???",
@@ -126,6 +131,8 @@ typedef struct servernode_s {
 	int		pingtime;
 	int		gametype;
 	char	gamename[MAX_GAMENAMELENGTH+1];
+	int		mode;			// RWA: bg_modeTable row, -1 = not an RWA mode
+	char	modetitle[20];	// RWA: Mode column text
 	int		nettype;
 	int		minPing;
 	int		maxPing;
@@ -138,8 +145,6 @@ typedef struct {
 
 typedef struct {
 	menuframework_s		menu;
-
-	menutext_s			banner;
 
 	menulist_s			master;
 	menulist_s			gametype;
@@ -332,13 +337,12 @@ static int QDECL ArenaServers_Compare( const void *arg1, const void *arg2 ) {
 		return -1;
 
 	case SORT_GAME:
-		if( t1->gametype < t2->gametype ) {
-			return -1;
+		// RWA: by mode name (was by gametype number)
+		result = Q_stricmp( t1->modetitle, t2->modetitle );
+		if ( result ) {
+			return result;
 		}
-		if( t1->gametype == t2->gametype ) {
-			return 0;
-		}
-		return 1;
+		return Q_stricmp( t1->hostname, t2->hostname );
 
 	case SORT_PING:
 		if( t1->pingtime < t2->pingtime ) {
@@ -415,7 +419,6 @@ static void ArenaServers_UpdateList( void )
 	int				count;
 	servernode_t*	servernodeptr;
 	table_t*		tableptr;
-	const char		*pingColor;
 
 	// build list box strings - apply culling filters
 	servernodeptr = g_arenaservers.serverlist;
@@ -437,58 +440,14 @@ static void ArenaServers_UpdateList( void )
 			continue;
 		}
 
-		switch( g_gametype ) {
-		case GAMES_ALL:
-			break;
-
-		case GAMES_FFA:
-			if( servernodeptr->gametype != GT_FFA ) {
-				continue;
-			}
-			break;
-
-		case GAMES_TEAMPLAY:
-			if( servernodeptr->gametype != GT_TEAM ) {
-				continue;
-			}
-			break;
-
-		case GAMES_TOURNEY:
-			if( servernodeptr->gametype != GT_TOURNAMENT ) {
-				continue;
-			}
-			break;
-
-		case GAMES_CTF:
-			if ( servernodeptr->gametype != GT_CTF ) {
-				continue;
-			}
-			break;
+		// RWA: Mode filter (g_gametype is the picked bg_modeTable row, -1 = All)
+		if ( g_gametype >= 0 && servernodeptr->mode != g_gametype ) {
+			continue;
 		}
 
-		if ( servernodeptr->pingtime < servernodeptr->minPing ) {
-			pingColor = S_COLOR_BLUE;
-		}
-		else if ( servernodeptr->maxPing && servernodeptr->pingtime > servernodeptr->maxPing ) {
-			pingColor = S_COLOR_BLUE;
-		}
-		else if ( servernodeptr->pingtime < 200 ) {
-			pingColor = S_COLOR_GREEN;
-		}
-		else if( servernodeptr->pingtime < 400 ) {
-			pingColor = S_COLOR_YELLOW;
-		}
-		else {
-			pingColor = S_COLOR_RED;
-		}
-
-		Com_sprintf( tableptr->buff, sizeof( tableptr->buff ), "%-*.*s %-*.*s %2d/%2d %-*.*s %3s %s%3d",
-			MAX_HOSTNAMELENGTH, MAX_HOSTNAMELENGTH, servernodeptr->hostname,
-			MAX_MAPNAMELENGTH, MAX_MAPNAMELENGTH, servernodeptr->mapname,
-			servernodeptr->numclients, servernodeptr->maxclients,
-			MAX_GAMENAMELENGTH, MAX_GAMENAMELENGTH, servernodeptr->gamename,
-			netnames[ servernodeptr->nettype ],
-			pingColor, servernodeptr->pingtime );
+		// RWA: the row is drawn in columns by ArenaServers_DrawList; the
+		// item text is the server name (scroll list letter search)
+		Q_strncpyz( tableptr->buff, servernodeptr->hostname, sizeof( tableptr->buff ) );
 		j++;
 	}
 
@@ -761,6 +720,24 @@ static void ArenaServers_Insert( const char *adrstr, const char *info, int pingt
 		i = RWA_GT_MAX-1;
 	}
 	servernodeptr->gametype = i;
+
+	// RWA: the mode from the server's g_mode (sent in infoResponse), else
+	// the stock mode of its gametype
+	{
+		const bg_mode_t	*m;
+
+		m = BG_ModeForName( Info_ValueForKey( info, "g_mode" ) );
+		if ( !m ) {
+			m = BG_DefaultModeForGametype( i );
+		}
+		if ( m ) {
+			servernodeptr->mode = m - bg_modeTable;
+			Q_strncpyz( servernodeptr->modetitle, m->title, sizeof( servernodeptr->modetitle ) );
+		} else {
+			servernodeptr->mode = -1;
+			Q_strncpyz( servernodeptr->modetitle, "Other", sizeof( servernodeptr->modetitle ) );
+		}
+	}
 
 	s = Info_ValueForKey( info, "game" );
 	if ( *s )
@@ -1236,10 +1213,11 @@ static void ArenaServers_Event( void* ptr, int event ) {
 		break;
 
 	case ID_GAMETYPE:
-		trap_Cvar_SetValue( "ui_browserGameType", g_arenaservers.gametype.curvalue );
-		if ( g_gametype != g_arenaservers.gametype.curvalue ) 
+		// RWA: Mode filter; the cvar keeps the bg_modeTable row + 1 (0 = All)
+		trap_Cvar_SetValue( "ui_browserGameType", browser_modeRows[ g_arenaservers.gametype.curvalue ] + 1 );
+		if ( g_gametype != browser_modeRows[ g_arenaservers.gametype.curvalue ] ) 
 		{
-			g_gametype = g_arenaservers.gametype.curvalue;
+			g_gametype = browser_modeRows[ g_arenaservers.gametype.curvalue ];
 			ArenaServers_UpdateList();
 			ArenaServers_UpdatePicture();
 		}
@@ -1256,20 +1234,22 @@ static void ArenaServers_Event( void* ptr, int event ) {
 		break;
 
 	case ID_SHOW_FULL:
-		trap_Cvar_SetValue( "ui_browserShowFull", g_arenaservers.showfull.curvalue );
-		if ( g_fullservers != g_arenaservers.showfull.curvalue )
+		// RWA: the button is Hide Full, the cvar stays Show Full
+		trap_Cvar_SetValue( "ui_browserShowFull", !g_arenaservers.showfull.curvalue );
+		if ( g_fullservers != !g_arenaservers.showfull.curvalue )
 		{
-			g_fullservers = g_arenaservers.showfull.curvalue;
+			g_fullservers = !g_arenaservers.showfull.curvalue;
 			ArenaServers_UpdateList();
 			ArenaServers_UpdatePicture();
 		}
 		break;
 
 	case ID_SHOW_EMPTY:
-		trap_Cvar_SetValue( "ui_browserShowEmpty", g_arenaservers.showempty.curvalue );
-		if ( g_emptyservers != g_arenaservers.showempty.curvalue )
+		// RWA: the button is Hide Empty, the cvar stays Show Empty
+		trap_Cvar_SetValue( "ui_browserShowEmpty", !g_arenaservers.showempty.curvalue );
+		if ( g_emptyservers != !g_arenaservers.showempty.curvalue )
 		{
-			g_emptyservers = g_arenaservers.showempty.curvalue;
+			g_emptyservers = !g_arenaservers.showempty.curvalue;
 			ArenaServers_UpdateList();
 			ArenaServers_UpdatePicture();
 		}
@@ -1324,10 +1304,157 @@ static void ArenaServers_Event( void* ptr, int event ) {
 ArenaServers_MenuDraw
 =================
 */
+/*
+=================
+ArenaServers_PingColor
+
+RWA: ping column color (was a color code in the list text)
+=================
+*/
+static float *ArenaServers_PingColor( const servernode_t *n ) {
+	if ( n->pingtime < n->minPing ) {
+		return g_color_table[ ColorIndex( COLOR_BLUE ) ];
+	}
+	if ( n->maxPing && n->pingtime > n->maxPing ) {
+		return g_color_table[ ColorIndex( COLOR_BLUE ) ];
+	}
+	if ( n->pingtime < 200 ) {
+		return g_color_table[ ColorIndex( COLOR_GREEN ) ];
+	}
+	if ( n->pingtime < 400 ) {
+		return g_color_table[ ColorIndex( COLOR_YELLOW ) ];
+	}
+	return g_color_table[ ColorIndex( COLOR_RED ) ];
+}
+
+
+/*
+=================
+ArenaServers_Columns
+
+RWA: x of each list column for the list panel at px, width pw
+=================
+*/
+static void ArenaServers_Columns( float px, float pw, float *name, float *map, float *mode, float *players, float *ping ) {
+	*name = px + 8;
+	*ping = px + pw - 16;		// right edge
+	*players = px + pw - 84;	// centre
+	*mode = px + pw - 240;
+	*map = px + pw - 340;
+}
+
+
+/*
+=================
+ArenaServers_DrawList
+
+RWA: owner draw for the server list: one row per server in columns (name,
+map, mode, players, ping), the picked row highlighted, a scroll bar when the
+list is longer than the panel. Input stays with the stock scroll list.
+=================
+*/
+static void ArenaServers_DrawList( void *self ) {
+	menulist_s			*l;
+	const servernode_t	*n;
+	float				xName, xMap, xMode, xPlayers, xPing;
+	float				px, pw, y, h, th, ty;
+	int					i, row, maxName;
+	char				buf[64];
+	float				*color;
+	qboolean			focus, grayed;
+	vec4_t				stripe = { 1.0f, 1.0f, 1.0f, 0.04f };
+	vec4_t				pick = { 0.25f, 0.70f, 0.90f, 0.35f };
+
+	l = (menulist_s *)self;
+	px = l->generic.left - 2;
+	pw = l->generic.right - l->generic.left + 4;
+	ArenaServers_Columns( px, pw, &xName, &xMap, &xMode, &xPlayers, &xPing );
+	maxName = ( xMap - xName - SMALLCHAR_WIDTH ) / SMALLCHAR_WIDTH;
+	if ( maxName > MAX_HOSTNAMELENGTH ) {
+		maxName = MAX_HOSTNAMELENGTH;
+	}
+	if ( maxName >= (int)sizeof( buf ) ) {
+		maxName = sizeof( buf ) - 1;
+	}
+	focus = ( Menu_ItemAtCursor( l->generic.parent ) == l );
+	grayed = ( l->generic.flags & QMF_GRAYED ) ? qtrue : qfalse;
+
+	for ( row = 0; row < l->height; row++ ) {
+		i = l->top + row;
+		if ( i >= l->numitems ) {
+			break;
+		}
+		n = g_arenaservers.table[i].servernode;
+		y = l->generic.y + row * SMALLCHAR_HEIGHT;
+
+		if ( i == l->curvalue ) {
+			UI_FillRect( px + 1, y, pw - 10, SMALLCHAR_HEIGHT, pick );
+		} else if ( row & 1 ) {
+			UI_FillRect( px + 1, y, pw - 10, SMALLCHAR_HEIGHT, stripe );
+		}
+		if ( !n ) {
+			continue;
+		}
+
+		if ( grayed ) {
+			color = text_color_disabled;
+		} else if ( i == l->curvalue && focus ) {
+			color = rwa_headerColor;
+		} else {
+			color = color_white;
+		}
+
+		Q_strncpyz( buf, n->hostname, maxName + 1 );
+		UI_DrawString( xName, y, buf, UI_LEFT | UI_SMALLFONT, color );
+		Q_strncpyz( buf, n->mapname, MAX_MAPNAMELENGTH + 1 );
+		Q_strlwr( buf );
+		UI_DrawString( xMap, y, buf, UI_LEFT | UI_SMALLFONT, color );
+		UI_DrawString( xMode, y, n->modetitle, UI_LEFT | UI_SMALLFONT, color );
+		Com_sprintf( buf, sizeof( buf ), "%d / %d", n->numclients, n->maxclients );
+		UI_DrawString( xPlayers, y, buf, UI_CENTER | UI_SMALLFONT, color );
+		Com_sprintf( buf, sizeof( buf ), "%d", n->pingtime );
+		UI_DrawString( xPing, y, buf, UI_RIGHT | UI_SMALLFONT, grayed ? text_color_disabled : ArenaServers_PingColor( n ) );
+	}
+
+	// scroll bar
+	if ( l->numitems > l->height ) {
+		h = l->height * SMALLCHAR_HEIGHT;
+		th = h * l->height / l->numitems;
+		if ( th < 8 ) {
+			th = 8;
+		}
+		ty = l->generic.y + ( h - th ) * l->top / ( l->numitems - l->height );
+		UI_FillRect( px + pw - 7, l->generic.y, 4, h, rwa_panelFill );
+		UI_FillRect( px + pw - 7, ty, 4, th, rwa_panelEdge );
+	}
+}
+
+
+/*
+=================
+ArenaServers_MenuDraw
+=================
+*/
 static void ArenaServers_MenuDraw( void )
 {
+	float	px, pw;	// RWA: list panel
+	float	xName, xMap, xMode, xPlayers, xPing;	// RWA: columns
+
 	if (g_arenaservers.refreshservers)
 		ArenaServers_DoRefresh();
+
+	// RWA: banner, list panel and column titles
+	UI_RWA_DrawBanner( "SERVER BROWSER" );
+	px = g_arenaservers.list.generic.left - 2;
+	pw = g_arenaservers.list.generic.right - g_arenaservers.list.generic.left + 4;
+	UI_RWA_DrawPanel( px, BROWSER_PANEL_Y, pw, BROWSER_LIST_Y - BROWSER_PANEL_Y + BROWSER_LIST_ROWS * SMALLCHAR_HEIGHT + 4 );
+	ArenaServers_Columns( px, pw, &xName, &xMap, &xMode, &xPlayers, &xPing );
+	UI_DrawString( xName, BROWSER_HEADER_Y, "SERVER NAME", UI_LEFT | UI_SMALLFONT, rwa_headerColor );
+	UI_DrawString( xMap, BROWSER_HEADER_Y, "MAP", UI_LEFT | UI_SMALLFONT, rwa_headerColor );
+	UI_DrawString( xMode, BROWSER_HEADER_Y, "MODE", UI_LEFT | UI_SMALLFONT, rwa_headerColor );
+	UI_DrawString( xPlayers, BROWSER_HEADER_Y, "PLAYERS", UI_CENTER | UI_SMALLFONT, rwa_headerColor );
+	UI_DrawString( xPing, BROWSER_HEADER_Y, "PING", UI_RIGHT | UI_SMALLFONT, rwa_headerColor );
+	UI_FillRect( px + 1, BROWSER_LIST_Y - 3, pw - 2, 1, rwa_panelEdge );
 
 	Menu_Draw( &g_arenaservers.menu );
 }
@@ -1376,6 +1503,8 @@ static void ArenaServers_MenuInit( void ) {
 	int			type;
 	int			y;
 	int			value;
+	int			n;				// RWA: Mode filter items
+	float		left, width;	// RWA: layout area
 	static char	statusbuffer[ MAX_STATUSLENGTH ];
 
 	// zero set all our globals
@@ -1388,129 +1517,103 @@ static void ArenaServers_MenuInit( void ) {
 	g_arenaservers.menu.draw       = ArenaServers_MenuDraw;
 	g_arenaservers.menu.key        = ArenaServers_MenuKey;
 
-	g_arenaservers.banner.generic.type  = MTYPE_BTEXT;
-	g_arenaservers.banner.generic.flags = QMF_CENTER_JUSTIFY;
-	g_arenaservers.banner.generic.x	    = 320;
-	g_arenaservers.banner.generic.y	    = 16;
-	g_arenaservers.banner.string  		= "ARENA SERVERS";
-	g_arenaservers.banner.style  	    = UI_CENTER;
-	g_arenaservers.banner.color  	    = color_white;
+	// RWA: full width layout (see UI_RWA_Width): filters in two rows at the
+	// top, the server list in a panel under them, status and buttons below.
+	// Was the 640x480 page with a levelshot and arrow art.
+	left = UI_RWA_Left() + 8;
+	width = UI_RWA_Width() - 16;
 
-	y = 80;
+	// RWA: Mode filter items: All, then every available mode
+	browser_modeItems[0] = "All";
+	browser_modeRows[0] = -1;
+	n = 1;
+	for ( i = 0; i < RWA_MODE_TABLE_ROWS; i++ ) {
+		if ( !bg_modeTable[i].available ) {
+			continue;
+		}
+		browser_modeItems[n] = bg_modeTable[i].title;
+		browser_modeRows[n] = i;
+		n++;
+	}
+	browser_modeItems[n] = NULL;
+
+	y = BROWSER_ROW1_Y;
 	g_arenaservers.master.generic.type			= MTYPE_SPINCONTROL;
 	g_arenaservers.master.generic.name			= "Servers:";
 	g_arenaservers.master.generic.flags			= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	g_arenaservers.master.generic.callback		= ArenaServers_Event;
 	g_arenaservers.master.generic.id			= ID_MASTER;
-	g_arenaservers.master.generic.x				= 320;
+	g_arenaservers.master.generic.x				= left + 9 * SMALLCHAR_WIDTH;	// RWA
 	g_arenaservers.master.generic.y				= y;
 	g_arenaservers.master.itemnames				= master_items;
 
-	y += SMALLCHAR_HEIGHT;
 	g_arenaservers.gametype.generic.type		= MTYPE_SPINCONTROL;
-	g_arenaservers.gametype.generic.name		= "Game Type:";
+	g_arenaservers.gametype.generic.name		= "Mode:";	// RWA: was Game Type
 	g_arenaservers.gametype.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	g_arenaservers.gametype.generic.callback	= ArenaServers_Event;
 	g_arenaservers.gametype.generic.id			= ID_GAMETYPE;
-	g_arenaservers.gametype.generic.x			= 320;
+	// RWA: server browser control placement
+	g_arenaservers.gametype.generic.x			= left + 28 * SMALLCHAR_WIDTH;
 	g_arenaservers.gametype.generic.y			= y;
-	g_arenaservers.gametype.itemnames			= servertype_items;
+	g_arenaservers.gametype.itemnames			= browser_modeItems;
 
-	y += SMALLCHAR_HEIGHT;
 	g_arenaservers.sortkey.generic.type			= MTYPE_SPINCONTROL;
 	g_arenaservers.sortkey.generic.name			= "Sort By:";
 	g_arenaservers.sortkey.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	g_arenaservers.sortkey.generic.callback		= ArenaServers_Event;
 	g_arenaservers.sortkey.generic.id			= ID_SORTKEY;
-	g_arenaservers.sortkey.generic.x			= 320;
+	g_arenaservers.sortkey.generic.x			= left + width - 13 * SMALLCHAR_WIDTH;	// RWA
 	g_arenaservers.sortkey.generic.y			= y;
 	g_arenaservers.sortkey.itemnames			= sortkey_items;
 
-	y += SMALLCHAR_HEIGHT;
-	g_arenaservers.showfull.generic.type		= MTYPE_RADIOBUTTON;
-	g_arenaservers.showfull.generic.name		= "Show Full:";
-	g_arenaservers.showfull.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
-	g_arenaservers.showfull.generic.callback	= ArenaServers_Event;
-	g_arenaservers.showfull.generic.id			= ID_SHOW_FULL;
-	g_arenaservers.showfull.generic.x			= 320;
-	g_arenaservers.showfull.generic.y			= y;
-
-	y += SMALLCHAR_HEIGHT;
-	g_arenaservers.showempty.generic.type		= MTYPE_RADIOBUTTON;
-	g_arenaservers.showempty.generic.name		= "Show Empty:";
-	g_arenaservers.showempty.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
-	g_arenaservers.showempty.generic.callback	= ArenaServers_Event;
-	g_arenaservers.showempty.generic.id			= ID_SHOW_EMPTY;
-	g_arenaservers.showempty.generic.x			= 320;
-	g_arenaservers.showempty.generic.y			= y;
-
+	y = BROWSER_ROW2_Y;
 	g_arenaservers.filter.generic.type			= MTYPE_FIELD;
 	g_arenaservers.filter.generic.flags			= QMF_NODEFAULTINIT;
 	g_arenaservers.filter.generic.ownerdraw		= ArenaServers_DrawFilter;
 	g_arenaservers.filter.generic.id			= ID_FILTER;
-	g_arenaservers.filter.field.widthInChars	= 36;
-	g_arenaservers.filter.field.maxchars		= 36;
-	g_arenaservers.filter.generic.x				= 216;
-	g_arenaservers.filter.generic.y				= y + SMALLCHAR_HEIGHT;
+	g_arenaservers.filter.field.widthInChars	= 20;	// RWA: was 36
+	g_arenaservers.filter.field.maxchars		= 20;	// RWA: was 36
+	g_arenaservers.filter.generic.x				= left + SMALLCHAR_WIDTH;
+	g_arenaservers.filter.generic.y				= y;
 	g_arenaservers.filter.generic.left			= g_arenaservers.filter.generic.x;
 	g_arenaservers.filter.generic.right			= g_arenaservers.filter.generic.x + (g_arenaservers.filter.field.widthInChars + FILTER_CAPTION_CHARS )* SMALLCHAR_WIDTH + 1;
 	g_arenaservers.filter.generic.top			= g_arenaservers.filter.generic.y;
 	g_arenaservers.filter.generic.bottom		= g_arenaservers.filter.generic.y + SMALLCHAR_HEIGHT;
 
-	y += 3 * SMALLCHAR_HEIGHT - 10;
+	g_arenaservers.showfull.generic.type		= MTYPE_RADIOBUTTON;
+	g_arenaservers.showfull.generic.name		= "Hide Full:";	// RWA: was Show Full
+	g_arenaservers.showfull.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	g_arenaservers.showfull.generic.callback	= ArenaServers_Event;
+	g_arenaservers.showfull.generic.id			= ID_SHOW_FULL;
+	g_arenaservers.showfull.generic.x			= left + width - 30 * SMALLCHAR_WIDTH;	// RWA: gap before Hide Empty
+	g_arenaservers.showfull.generic.y			= y;
+
+	g_arenaservers.showempty.generic.type		= MTYPE_RADIOBUTTON;
+	g_arenaservers.showempty.generic.name		= "Hide Empty:";	// RWA: was Show Empty
+	g_arenaservers.showempty.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	g_arenaservers.showempty.generic.callback	= ArenaServers_Event;
+	g_arenaservers.showempty.generic.id			= ID_SHOW_EMPTY;
+	// RWA: server browser control placement
+	g_arenaservers.showempty.generic.x			= left + width - 7 * SMALLCHAR_WIDTH;
+	g_arenaservers.showempty.generic.y			= y;
+
 	g_arenaservers.list.generic.type			= MTYPE_SCROLLLIST;
 	g_arenaservers.list.generic.flags			= QMF_HIGHLIGHT_IF_FOCUS;
 	g_arenaservers.list.generic.id				= ID_LIST;
 	g_arenaservers.list.generic.callback		= ArenaServers_Event;
-	g_arenaservers.list.generic.x				= 72;
-	g_arenaservers.list.generic.y				= y;
-	g_arenaservers.list.width					= MAX_LISTBOXWIDTH;
-	g_arenaservers.list.height					= 12;
-	g_arenaservers.list.scroll					= 12;
+	g_arenaservers.list.generic.ownerdraw		= ArenaServers_DrawList;	// RWA: columns
+	g_arenaservers.list.generic.x				= left + 2;
+	g_arenaservers.list.generic.y				= BROWSER_LIST_Y;
+	g_arenaservers.list.width					= ( width - 4 ) / SMALLCHAR_WIDTH;
+	g_arenaservers.list.height					= BROWSER_LIST_ROWS;
+	g_arenaservers.list.scroll					= BROWSER_LIST_ROWS;
 	g_arenaservers.list.generic.dblclick		= ArenaServers_Dblclick;
 	g_arenaservers.list.itemnames				= (const char **)g_arenaservers.items;
 	for( i = 0; i < MAX_LISTBOXITEMS; i++ ) {
 		g_arenaservers.items[i] = g_arenaservers.table[i].buff;
 	}
 
-	g_arenaservers.mappic.generic.type		= MTYPE_BITMAP;
-	g_arenaservers.mappic.generic.flags		= QMF_LEFT_JUSTIFY|QMF_INACTIVE;
-	g_arenaservers.mappic.generic.x			= 72;
-	g_arenaservers.mappic.generic.y			= 80;
-	g_arenaservers.mappic.width				= 128;
-	g_arenaservers.mappic.height			= 96;
-	g_arenaservers.mappic.errorpic			= ART_UNKNOWNMAP;
-
-	g_arenaservers.arrows.generic.type		= MTYPE_BITMAP;
-	g_arenaservers.arrows.generic.name		= ART_ARROWS0;
-	g_arenaservers.arrows.generic.flags		= QMF_LEFT_JUSTIFY|QMF_INACTIVE;
-	g_arenaservers.arrows.generic.callback	= ArenaServers_Event;
-	g_arenaservers.arrows.generic.x			= 512+48;
-	g_arenaservers.arrows.generic.y			= 240-64+32;
-	g_arenaservers.arrows.width				= 64;
-	g_arenaservers.arrows.height			= 128;
-
-	g_arenaservers.up.generic.type			= MTYPE_BITMAP;
-	g_arenaservers.up.generic.flags			= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_MOUSEONLY;
-	g_arenaservers.up.generic.callback		= ArenaServers_Event;
-	g_arenaservers.up.generic.id			= ID_SCROLL_UP;
-	g_arenaservers.up.generic.x				= 512+48;
-	g_arenaservers.up.generic.y				= 240-64+32;
-	g_arenaservers.up.width					= 64;
-	g_arenaservers.up.height				= 64;
-	g_arenaservers.up.focuspic				= ART_ARROWS_UP;
-
-	g_arenaservers.down.generic.type		= MTYPE_BITMAP;
-	g_arenaservers.down.generic.flags		= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_MOUSEONLY;
-	g_arenaservers.down.generic.callback	= ArenaServers_Event;
-	g_arenaservers.down.generic.id			= ID_SCROLL_DOWN;
-	g_arenaservers.down.generic.x			= 512+48;
-	g_arenaservers.down.generic.y			= 240+32;
-	g_arenaservers.down.width				= 64;
-	g_arenaservers.down.height				= 64;
-	g_arenaservers.down.focuspic			= ART_ARROWS_DOWN;
-
-	y = 378;
+	y = BROWSER_STATUS_Y;	// RWA
 	g_arenaservers.status.generic.type		= MTYPE_TEXT;
 	g_arenaservers.status.generic.x			= 320;
 	g_arenaservers.status.generic.y			= y;
@@ -1526,56 +1629,62 @@ static void ArenaServers_MenuInit( void ) {
 	g_arenaservers.statusbar.style	        = UI_CENTER|UI_SMALLFONT;
 	g_arenaservers.statusbar.color	        = text_color_normal;
 
+	// RWA: Favorites only: remove, under the right end of the panel
 	g_arenaservers.remove.generic.type		= MTYPE_BITMAP;
 	g_arenaservers.remove.generic.name		= ART_REMOVE0;
 	g_arenaservers.remove.generic.flags		= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	g_arenaservers.remove.generic.callback	= ArenaServers_Event;
 	g_arenaservers.remove.generic.id		= ID_REMOVE;
-	g_arenaservers.remove.generic.x			= 450;
-	g_arenaservers.remove.generic.y			= 86;
+	// RWA: server browser control placement
+	g_arenaservers.remove.generic.x			= left + width - 96;
+	g_arenaservers.remove.generic.y			= BROWSER_STATUS_Y - 4;
 	g_arenaservers.remove.width				= 96;
 	g_arenaservers.remove.height			= 48;
 	g_arenaservers.remove.focuspic			= ART_REMOVE1;
 
+	// RWA: Back and Refresh on the left, Specify, Create and Connect on the
+	// right, at the edges of the layout area
 	g_arenaservers.back.generic.type		= MTYPE_BITMAP;
 	g_arenaservers.back.generic.name		= ART_BACK0;
 	g_arenaservers.back.generic.flags		= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	g_arenaservers.back.generic.callback	= ArenaServers_Event;
 	g_arenaservers.back.generic.id			= ID_BACK;
-	g_arenaservers.back.generic.x			= 0;
+	// RWA: server browser control placement
+	g_arenaservers.back.generic.x			= left - 8;
 	g_arenaservers.back.generic.y			= 480-64;
 	g_arenaservers.back.width				= 128;
 	g_arenaservers.back.height				= 64;
 	g_arenaservers.back.focuspic			= ART_BACK1;
-
-	g_arenaservers.specify.generic.type	    = MTYPE_BITMAP;
-	g_arenaservers.specify.generic.name		= ART_SPECIFY0;
-	g_arenaservers.specify.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
-	g_arenaservers.specify.generic.callback = ArenaServers_Event;
-	g_arenaservers.specify.generic.id	    = ID_SPECIFY;
-	g_arenaservers.specify.generic.x		= 128;
-	g_arenaservers.specify.generic.y		= 480-64;
-	g_arenaservers.specify.width  		    = 128;
-	g_arenaservers.specify.height  		    = 64;
-	g_arenaservers.specify.focuspic         = ART_SPECIFY1;
 
 	g_arenaservers.refresh.generic.type		= MTYPE_BITMAP;
 	g_arenaservers.refresh.generic.name		= ART_REFRESH0;
 	g_arenaservers.refresh.generic.flags	= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	g_arenaservers.refresh.generic.callback	= ArenaServers_Event;
 	g_arenaservers.refresh.generic.id		= ID_REFRESH;
-	g_arenaservers.refresh.generic.x		= 256;
+	g_arenaservers.refresh.generic.x		= left - 8 + 128;	// RWA
 	g_arenaservers.refresh.generic.y		= 480-64;
 	g_arenaservers.refresh.width			= 128;
 	g_arenaservers.refresh.height			= 64;
 	g_arenaservers.refresh.focuspic			= ART_REFRESH1;
+
+	// RWA: Specify moved after Refresh (right side)
+	g_arenaservers.specify.generic.type	    = MTYPE_BITMAP;
+	g_arenaservers.specify.generic.name		= ART_SPECIFY0;
+	g_arenaservers.specify.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
+	g_arenaservers.specify.generic.callback = ArenaServers_Event;
+	g_arenaservers.specify.generic.id	    = ID_SPECIFY;
+	g_arenaservers.specify.generic.x		= left + width + 8 - 3 * 128;	// RWA
+	g_arenaservers.specify.generic.y		= 480-64;
+	g_arenaservers.specify.width  		    = 128;
+	g_arenaservers.specify.height  		    = 64;
+	g_arenaservers.specify.focuspic         = ART_SPECIFY1;
 
 	g_arenaservers.create.generic.type		= MTYPE_BITMAP;
 	g_arenaservers.create.generic.name		= ART_CREATE0;
 	g_arenaservers.create.generic.flags		= QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	g_arenaservers.create.generic.callback	= ArenaServers_Event;
 	g_arenaservers.create.generic.id		= ID_CREATE;
-	g_arenaservers.create.generic.x			= 384;
+	g_arenaservers.create.generic.x			= left + width + 8 - 2 * 128;	// RWA
 	g_arenaservers.create.generic.y			= 480-64;
 	g_arenaservers.create.width				= 128;
 	g_arenaservers.create.height			= 64;
@@ -1586,34 +1695,28 @@ static void ArenaServers_MenuInit( void ) {
 	g_arenaservers.go.generic.flags			= QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
 	g_arenaservers.go.generic.callback		= ArenaServers_Event;
 	g_arenaservers.go.generic.id			= ID_CONNECT;
-	g_arenaservers.go.generic.x				= 640;
+	g_arenaservers.go.generic.x				= left + width + 8;	// RWA
 	g_arenaservers.go.generic.y				= 480-64;
 	g_arenaservers.go.width					= 128;
 	g_arenaservers.go.height				= 64;
 	g_arenaservers.go.focuspic				= ART_CONNECT1;
 
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.banner );
-
+	// RWA: no banner item (drawn by ArenaServers_MenuDraw), no levelshot or arrows
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.master );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.gametype );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.sortkey );
+	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.filter );	// RWA: before the Hide buttons (row order)
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.showfull);
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.showempty );
 
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.filter );
-
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.mappic );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.list );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.status );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.statusbar );
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.arrows );
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.up );
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.down );
 
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.remove );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.back );
-	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.specify );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.refresh );
+	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.specify );	// RWA: left to right order
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.create );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.go );
 
@@ -1626,17 +1729,25 @@ static void ArenaServers_MenuInit( void ) {
 		value--;
 	g_arenaservers.master.curvalue = value;
 
-	g_gametype = Com_Clamp( 0, GT_MAX_GAME_TYPE-1, ui_browserGameType.integer );
-	g_arenaservers.gametype.curvalue = g_gametype;
+	// RWA: ui_browserGameType is the Mode filter's bg_modeTable row + 1
+	g_gametype = -1;
+	g_arenaservers.gametype.curvalue = 0;
+	for ( i = 1; browser_modeItems[i]; i++ ) {
+		if ( browser_modeRows[i] + 1 == ui_browserGameType.integer ) {
+			g_gametype = browser_modeRows[i];
+			g_arenaservers.gametype.curvalue = i;
+			break;
+		}
+	}
 
 	g_sortkey = Com_Clamp( 0, 4, ui_browserSortKey.integer );
 	g_arenaservers.sortkey.curvalue = g_sortkey;
 
 	g_fullservers = Com_Clamp( 0, 1, ui_browserShowFull.integer );
-	g_arenaservers.showfull.curvalue = g_fullservers;
+	g_arenaservers.showfull.curvalue = !g_fullservers;	// RWA: Hide Full button
 
 	g_emptyservers = Com_Clamp( 0, 1, ui_browserShowEmpty.integer );
-	g_arenaservers.showempty.curvalue = g_emptyservers;
+	g_arenaservers.showempty.curvalue = !g_emptyservers;	// RWA: Hide Empty button
 	
 	// force to initial state and refresh
 	type = g_servertype;

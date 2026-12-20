@@ -563,6 +563,7 @@ qboolean Com_EarlyParseCmdLine( char *commandLine, char *con_title, int title_si
 Com_SafeMode
 
 Check for "safe" on the command line, which will
+RWA: rwaconfig.cfg replaces q3config.cfg
 skip loading of rwaconfig.cfg
 ===================
 */
@@ -3925,7 +3926,7 @@ void Com_Init( char *commandLine ) {
 	com_introPlayed = Cvar_Get( "com_introplayed", "0", CVAR_ARCHIVE );
 	Cvar_SetDescription( com_introPlayed, "Skips the introduction cinematic." );
 	com_skipIdLogo  = Cvar_Get( "com_skipIdLogo", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription( com_skipIdLogo, "Skip playing Id Software logo cinematic at startup." );
+	Cvar_SetDescription( com_skipIdLogo, "Skip playing the RWA intro cinematic at startup." );	// RWA: the startup cinematic is rwa_intro.RoQ
 #endif
 
 	if ( com_dedicated->integer ) {
@@ -4013,7 +4014,7 @@ void Com_Init( char *commandLine ) {
 		if ( !com_dedicated->integer ) {
 #ifndef DEDICATED
 			if ( !com_skipIdLogo || !com_skipIdLogo->integer )
-				Cbuf_AddText( "cinematic idlogo.RoQ\n" );
+				Cbuf_AddText( "cinematic rwa_intro.RoQ\n" );	// RWA: own startup intro (was idlogo.RoQ); any key skips it
 			if( !com_introPlayed->integer ) {
 				Cvar_Set( com_introPlayed->name, "1" );
 				Cvar_Set( "nextmap", "cinematic intro.RoQ" );

@@ -511,6 +511,7 @@ static void PlayerModel_BuildList( void )
 
 		// save the default model/skin combo
 		if (defaultskin) {
+			// RWA: Quake3e COM_StripExtension() takes the output buffer size
 			COM_StripExtension(defaultskin,skinname,sizeof(skinname));
 			Com_sprintf( s_playermodel.modelnames[s_playermodel.nummodels++],
 				sizeof( s_playermodel.modelnames[s_playermodel.nummodels] ),
@@ -563,6 +564,7 @@ static void PlayerModel_LoadSkins( int modelnum )
 	{
 		filelen = strlen(fileptr);
 
+		// RWA: Quake3e COM_StripExtension() takes the output buffer size
 		COM_StripExtension(fileptr,skinname,sizeof(skinname));
 
 		// look for icon_????
@@ -1651,10 +1653,12 @@ static void PlayerModel_MenuDraw( void )
 		while (*ptr)
 		{
 			buf[0] = *ptr++;
+			// RWA: RWA menu theme color
 			UI_DrawProportionalString( 24, y, buf, UI_SMALLFONT|UI_CENTER, color_menu );
 			y += 19;
 		};
 
+		// RWA: RWA menu theme color
 		UI_DrawProportionalString( 288, 412, "SKINS", UI_SMALLFONT, color_menu );
 	}
 }
@@ -1923,6 +1927,7 @@ static void PlayerModel_MenuInit( void )
 		ctrl->generic.callback = PlayerModel_AnimEvent;
 		ctrl->string	      = animControl[i].text;
 		ctrl->style		  = UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW;
+		// RWA: RWA menu theme color
 		ctrl->color         = color_menu;
 	}
 
@@ -1953,16 +1958,11 @@ static void PlayerModel_MenuInit( void )
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.skinleft);
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.skinright);
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.back );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.animate );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.animsfx );
+	// RWA: no Animate button / animation list (its panel covered the model
+	// grid); the preview keeps its rotate and stop controls
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.forceHeadMatch );
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.modelChange );
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.teamModel );
-
-	for (i=0; i < num_animControls; i++)
-	{
-		Menu_AddItem( &s_playermodel.menu,	&s_playermodel.animation[i] );
-	}
 
 	// set initial states
 	UIE_PlayerInfo_InitModel(&s_playermodel.model);

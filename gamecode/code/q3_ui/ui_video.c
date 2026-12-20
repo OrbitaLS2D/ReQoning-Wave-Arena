@@ -73,6 +73,7 @@ static void DriverInfo_MenuDraw( void )
 
 	Menu_Draw( &s_driverinfo.menu );
 
+	// RWA: RWA menu theme color
 	UI_DrawString( 320, 80, "VENDOR", UI_CENTER|UI_SMALLFONT, color_menu );
 	UI_DrawString( 320, 152, "PIXELFORMAT", UI_CENTER|UI_SMALLFONT, color_menu );
 	UI_DrawString( 320, 192, "EXTENSIONS", UI_CENTER|UI_SMALLFONT, color_menu );
@@ -228,6 +229,44 @@ GRAPHICS OPTIONS MENU
 #define ID_SOUND		108
 #define ID_NETWORK		109
 
+// RWA: System page layout (one page: Video | Sound | Network, driver info under them)
+#define SYS_TOP			62
+#define SYS_ROW			15
+#define SYS_HEAD		20
+#define SYS_LABELW		136
+#define SYS_PANEL_BOTTOM	355
+#define SYS_INFO_TOP	360
+#define SYS_INFO_LINES	3
+#define ID_SYS_BASE		300
+
+// RWA: System page options besides the stock graphics controls
+static const char *sys_overbrightNames[] = { "0", "1", "2", "3", "4", NULL };
+static const char *sys_khzNames[] = { "22 kHz", "44 kHz", "48 kHz", NULL };
+static const int sys_khzValues[] = { 22, 44, 48 };
+
+static const rwaOption_t sys_items[] = {
+	{ PT_RADIO,		0, "VSync",				"r_swapInterval",		NULL, NULL, 0, 0, 0, PF_APPLY, "Wait for the monitor refresh (no tearing, adds latency)" },
+	{ PT_SLIDER,	0, "Brightness",		"r_gamma",				NULL, NULL, 5, 20, 0.1f, 0, "Display gamma" },
+	{ PT_LIST,		0, "Map Overbright",	"r_mapOverBrightBits",	sys_overbrightNames, NULL, 0, 0, 0, PF_APPLY, "Map light saturation (default 2)" },
+	{ PT_RADIO,		0, "Dynamic Lights",	"r_dynamiclight",		NULL, NULL, 0, 0, 0, 0, "Lights from shots and explosions" },
+	{ PT_RADIO,		0, "High Quality Sky",	"r_fastsky",			NULL, NULL, 0, 0, 0, PF_INVERT, "Off = flat sky and no portal views" },
+	{ PT_SLIDER,	0, "Screen Size",		"cg_viewsize",			NULL, NULL, 3, 10, 10, 0, "Size of the 3D view" },
+
+	{ PT_SECTION,	1, "SOUND" },
+	{ PT_SLIDER,	1, "Effects Volume",	"s_volume",				NULL, NULL, 0, 10, 0.1f, 0, "Sound effects volume" },
+	{ PT_SLIDER,	1, "Music Volume",		"s_musicvolume",		NULL, NULL, 0, 10, 0.1f, 0, "Music volume" },
+	{ PT_LIST,		1, "Sound Quality",		"s_khz",				sys_khzNames, sys_khzValues, 0, 0, 0, PF_SNDRESTART, "Mixing rate (restarts the sound)" },
+	{ PT_RADIO,		1, "Doppler",			"s_doppler",			NULL, NULL, 0, 0, 0, 0, "Pitch shift of passing rockets" },
+
+	{ PT_SECTION,	2, "NETWORK" },
+	{ PT_FIELD,		2, "Rate",				"rate",					NULL, NULL, 1000, 9999999, 7, 0, "Bytes per second the server may send you" },
+	{ PT_FIELD,		2, "Snaps",				"snaps",				NULL, NULL, 1, 1000, 4, 0, "Snapshots per second you ask the server for" },
+	{ PT_FIELD,		2, "Max Packets",		"cl_maxpackets",		NULL, NULL, 1, 1000, 4, 0, "Packets per second you send" },
+	{ PT_FIELD,		2, "Max FPS",			"com_maxfps",			NULL, NULL, 0, 1000, 4, 0, "Frame rate cap (0 = none)" },
+	{ PT_RADIO,		2, "Allow Download",	"cl_allowDownload",		NULL, NULL, 0, 0, 0, 0, "Download missing maps and files from servers" },
+};
+#define SYS_NUM_ITEMS	( ARRAY_LEN( sys_items ) )
+
 typedef struct {
 	menuframework_s	menu;
 
@@ -263,6 +302,16 @@ typedef struct {
 	char			modelabel[32];
 	const char		*modeitems[2];
 	int				currenty;	// y of the "Current:" line
+	int				currentx;	// RWA: x of the "Current:" value
+
+	// RWA: System page
+	rwaOptionWidget_t	extra[SYS_NUM_ITEMS];
+	float			colX[3];
+	float			colW;
+	int				infoScroll;			// first driver info line shown
+	int				numInfo;
+	char			infoBuf[4096];
+	char			*info[160];
 } graphicsoptions_t;
 
 typedef struct
@@ -368,6 +417,7 @@ GraphicsOptions_GetInitialVideo
 static void GraphicsOptions_GetInitialVideo( void )
 {
 	s_ivo.colordepth  = s_graphicsoptions.colordepth.curvalue;
+	// RWA: video settings: custom size and renderer choice
 	s_ivo.mode        = s_graphicsoptions.vidmode;
 	s_ivo.customw     = s_graphicsoptions.customw;
 	s_ivo.customh     = s_graphicsoptions.customh;
@@ -378,6 +428,7 @@ static void GraphicsOptions_GetInitialVideo( void )
 	s_ivo.geometry    = s_graphicsoptions.geometry.curvalue;
 	s_ivo.filter      = s_graphicsoptions.filter.curvalue;
 	s_ivo.texturebits = s_graphicsoptions.texturebits.curvalue;
+	// RWA: video settings: custom size and renderer choice
 	s_ivo.renderer    = s_graphicsoptions.renderer.curvalue;
 }
 
@@ -394,6 +445,7 @@ static void GraphicsOptions_CheckConfig( void )
 	{
 		if ( s_ivo_templates[i].colordepth != s_graphicsoptions.colordepth.curvalue )
 			continue;
+		// RWA: video settings: custom size and renderer choice
 		if ( s_ivo_templates[i].mode != s_graphicsoptions.vidmode )
 			continue;
 		if ( s_ivo_templates[i].fullscreen != s_graphicsoptions.fs.curvalue )
@@ -493,6 +545,18 @@ static void GraphicsOptions_UpdateMenuItems( void )
 		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
 	}
 
+	// RWA: System page options that need Apply
+	{
+		int i;
+
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			if ( ( sys_items[i].flags & PF_APPLY ) &&
+				UI_RWA_OptionValue( &sys_items[i], &s_graphicsoptions.extra[i] ) != s_graphicsoptions.extra[i].loaded ) {
+				s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
+			}
+		}
+	}
+
 	GraphicsOptions_CheckConfig();
 }	
 
@@ -577,6 +641,17 @@ static void GraphicsOptions_ApplyChanges( void *unused, int notification )
 	// RWA: renderer choice; cl_renderer is latched, so vid_restart swaps the
 	// renderer library. The engine falls back to OpenGL if Vulkan fails to start.
 	trap_Cvar_Set( "cl_renderer", s_graphicsoptions.renderer.curvalue ? "vulkan" : "opengl" );
+
+	// RWA: System page options that wait for Apply
+	{
+		int i;
+
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			if ( sys_items[i].flags & PF_APPLY ) {
+				UI_RWA_OptionStore( &sys_items[i], &s_graphicsoptions.extra[i] );
+			}
+		}
+	}
 
 	trap_Cmd_ExecuteText( EXEC_APPEND, "vid_restart\n" );
 }
@@ -900,6 +975,21 @@ GraphicsOptions_Event
 */
 static void GraphicsOptions_Event( void* ptr, int event ) {
 	InitialVideoOptions_s *ivo;
+	int		i;	// RWA
+
+	// RWA: System page options: fields store when they lose focus, the rest
+	// on change; PF_APPLY ones wait for Apply
+	i = ((menucommon_s*)ptr)->id - ID_SYS_BASE;
+	if ( i >= 0 && i < SYS_NUM_ITEMS ) {
+		if ( sys_items[i].type == PT_FIELD ) {
+			if ( event == QM_LOSTFOCUS ) {
+				UI_RWA_OptionStore( &sys_items[i], &s_graphicsoptions.extra[i] );
+			}
+		} else if ( event == QM_ACTIVATED && !( sys_items[i].flags & PF_APPLY ) ) {
+			UI_RWA_OptionStore( &sys_items[i], &s_graphicsoptions.extra[i] );
+		}
+		return;
+	}
 
 	if( event != QM_ACTIVATED ) {
 	 	return;
@@ -973,14 +1063,174 @@ GraphicsOptions_MenuDraw
 void GraphicsOptions_MenuDraw (void)
 {
 //APSFIX - rework this
+	int		i, slot, y;	// RWA
+	float	x, w;			// RWA
+
 	GraphicsOptions_UpdateMenuItems();
+
+	// RWA: banner, column panels and section headers
+	UI_RWA_DrawBanner( "SYSTEM" );
+	for ( slot = 0; slot < 3; slot++ ) {
+		UI_RWA_DrawPanel( s_graphicsoptions.colX[slot], SYS_TOP - 6, s_graphicsoptions.colW - 3, SYS_PANEL_BOTTOM - SYS_TOP + 6 );
+	}
+	UI_RWA_DrawSection( s_graphicsoptions.colX[0] + 4, SYS_TOP, s_graphicsoptions.colW - 12, "VIDEO" );
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].type == PT_SECTION ) {
+			UI_RWA_DrawSection( s_graphicsoptions.colX[sys_items[i].column] + 4, s_graphicsoptions.extra[i].y,
+				s_graphicsoptions.colW - 12, sys_items[i].label );
+		}
+	}
+
+	// RWA: driver info box (scrolls with the mouse wheel over it, or PgUp / PgDn)
+	x = s_graphicsoptions.colX[0];
+	w = s_graphicsoptions.colX[2] + s_graphicsoptions.colW - 3 - x;
+	UI_RWA_DrawPanel( x, SYS_INFO_TOP, w, SYS_INFO_LINES * SMALLCHAR_HEIGHT + 8 );
+	UI_DrawString( x + 6, SYS_INFO_TOP + 4, "DRIVER INFO", UI_LEFT|UI_SMALLFONT, rwa_headerColor );
+	for ( i = 0; i < SYS_INFO_LINES; i++ ) {
+		if ( s_graphicsoptions.infoScroll + i >= s_graphicsoptions.numInfo ) {
+			break;
+		}
+		y = SYS_INFO_TOP + 4 + i * SMALLCHAR_HEIGHT;
+		UI_DrawString( x + 6 + 13 * SMALLCHAR_WIDTH, y, s_graphicsoptions.info[s_graphicsoptions.infoScroll + i], UI_LEFT|UI_SMALLFONT, text_color_normal );
+	}
+	if ( s_graphicsoptions.numInfo > SYS_INFO_LINES ) {
+		float	bar, frac;
+
+		bar = SYS_INFO_LINES * SMALLCHAR_HEIGHT;
+		frac = (float)s_graphicsoptions.infoScroll / ( s_graphicsoptions.numInfo - SYS_INFO_LINES );
+		UI_FillRect( x + w - 8, SYS_INFO_TOP + 4, 3, bar, rwa_panelFill );
+		UI_FillRect( x + w - 8, SYS_INFO_TOP + 4 + frac * bar * 0.75f, 3, bar * 0.25f, rwa_panelEdge );
+	}
 
 	Menu_Draw( &s_graphicsoptions.menu );
 
 	// RWA: what the game is running at now (Video Mode above is what Accept applies)
-	UI_DrawString( 400 - SMALLCHAR_WIDTH, s_graphicsoptions.currenty, "Current:", UI_RIGHT|UI_SMALLFONT, color_white );
-	UI_DrawString( 400 + SMALLCHAR_WIDTH, s_graphicsoptions.currenty,
+	UI_DrawString( s_graphicsoptions.currentx - SMALLCHAR_WIDTH, s_graphicsoptions.currenty, "Current", UI_RIGHT|UI_SMALLFONT, color_white );
+	UI_DrawString( s_graphicsoptions.currentx + SMALLCHAR_WIDTH, s_graphicsoptions.currenty,
 		GraphicsOptions_CurrentString() + 9, UI_LEFT|UI_SMALLFONT, color_white );
+
+	// RWA: slider values
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		UI_RWA_OptionDrawValue( &sys_items[i], &s_graphicsoptions.extra[i] );
+	}
+}
+
+/*
+=================
+GraphicsOptions_InfoScroll
+
+RWA: scroll the driver info box
+=================
+*/
+static void GraphicsOptions_InfoScroll( int delta ) {
+	int		maxScroll;
+
+	maxScroll = s_graphicsoptions.numInfo - SYS_INFO_LINES;
+	if ( maxScroll < 0 ) {
+		maxScroll = 0;
+	}
+	s_graphicsoptions.infoScroll += delta;
+	if ( s_graphicsoptions.infoScroll > maxScroll ) {
+		s_graphicsoptions.infoScroll = maxScroll;
+	}
+	if ( s_graphicsoptions.infoScroll < 0 ) {
+		s_graphicsoptions.infoScroll = 0;
+	}
+}
+
+/*
+=================
+GraphicsOptions_Key
+
+RWA: wheel over the driver info box, or PgUp / PgDn, scrolls it
+=================
+*/
+static sfxHandle_t GraphicsOptions_Key( int key ) {
+	qboolean	overInfo;
+
+	overInfo = ( uis.cursory >= SYS_INFO_TOP && uis.cursory <= SYS_INFO_TOP + SYS_INFO_LINES * SMALLCHAR_HEIGHT + 8 );
+	if ( ( key == K_MWHEELUP && overInfo ) || key == K_PGUP || key == K_KP_PGUP ) {
+		GraphicsOptions_InfoScroll( key == K_MWHEELUP ? -1 : -SYS_INFO_LINES );
+		return 0;
+	}
+	if ( ( key == K_MWHEELDOWN && overInfo ) || key == K_PGDN || key == K_KP_PGDN ) {
+		GraphicsOptions_InfoScroll( key == K_MWHEELDOWN ? 1 : SYS_INFO_LINES );
+		return 0;
+	}
+	return Menu_DefaultKey( &s_graphicsoptions.menu, key );
+}
+
+/*
+=================
+GraphicsOptions_BuildInfo
+
+RWA: driver info lines for the box: vendor, renderer, version, pixel format,
+then the extensions wrapped to the box width
+=================
+*/
+static void GraphicsOptions_BuildInfo( int cols ) {
+	char	*out, *end, *line;
+	const char	*s;
+	char	word[256];
+	int		len, n;
+
+	out = s_graphicsoptions.infoBuf;
+	end = out + sizeof( s_graphicsoptions.infoBuf ) - 1;
+	s_graphicsoptions.numInfo = 0;
+	if ( cols < 20 ) {
+		cols = 20;
+	}
+
+	s = va( "VENDOR: %s", uis.glconfig.vendor_string );
+	Q_strncpyz( out, s, end - out );
+	s_graphicsoptions.info[s_graphicsoptions.numInfo++] = out;
+	out += strlen( out ) + 1;
+	s = va( "RENDERER: %s", uis.glconfig.renderer_string );
+	Q_strncpyz( out, s, end - out );
+	s_graphicsoptions.info[s_graphicsoptions.numInfo++] = out;
+	out += strlen( out ) + 1;
+	s = va( "VERSION: %s", uis.glconfig.version_string );
+	Q_strncpyz( out, s, end - out );
+	s_graphicsoptions.info[s_graphicsoptions.numInfo++] = out;
+	out += strlen( out ) + 1;
+	s = va( "PIXELFORMAT: color(%d-bits) Z(%d-bit) stencil(%d-bits)", uis.glconfig.colorBits, uis.glconfig.depthBits, uis.glconfig.stencilBits );
+	Q_strncpyz( out, s, end - out );
+	s_graphicsoptions.info[s_graphicsoptions.numInfo++] = out;
+	out += strlen( out ) + 1;
+	// clip the fixed lines to the box width
+	for ( n = 0; n < s_graphicsoptions.numInfo; n++ ) {
+		if ( strlen( s_graphicsoptions.info[n] ) > cols ) {
+			s_graphicsoptions.info[n][cols] = 0;
+		}
+	}
+
+	// extensions, as many per line as fit
+	s = uis.glconfig.extensions_string;
+	line = NULL;
+	while ( *s && out < end - 64 && s_graphicsoptions.numInfo < ARRAY_LEN( s_graphicsoptions.info ) ) {
+		while ( *s == ' ' ) {
+			s++;
+		}
+		n = 0;
+		while ( *s && *s != ' ' && n < sizeof( word ) - 1 ) {
+			word[n++] = *s++;
+		}
+		word[n] = 0;
+		if ( !n ) {
+			break;
+		}
+		if ( line && strlen( line ) + 1 + n <= cols ) {
+			len = strlen( line );
+			line[len] = ' ';
+			Q_strncpyz( line + len + 1, word, end - ( line + len + 1 ) );
+			out = line + strlen( line ) + 1;
+		} else {
+			line = out;
+			Q_strncpyz( line, word, end - line );
+			s_graphicsoptions.info[s_graphicsoptions.numInfo++] = line;
+			out = line + strlen( line ) + 1;
+		}
+	}
 }
 
 /*
@@ -990,6 +1240,7 @@ GraphicsOptions_SetMenuItems
 */
 static void GraphicsOptions_SetMenuItems( void )
 {
+	// RWA: video settings: mode names
 	char modeFS[ 16 ];
 
 	s_graphicsoptions.fs.curvalue = trap_Cvar_VariableValue("r_fullscreen");
@@ -1169,6 +1420,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.menu.wrapAround = qtrue;
 	s_graphicsoptions.menu.fullscreen = qtrue;
 	s_graphicsoptions.menu.draw       = GraphicsOptions_MenuDraw;
+	s_graphicsoptions.menu.key        = GraphicsOptions_Key;	// RWA: driver info scrolling
 
 	s_graphicsoptions.banner.generic.type  = MTYPE_BTEXT;
 	s_graphicsoptions.banner.generic.x	   = 320;
@@ -1201,6 +1453,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.graphics.generic.y		= 240 - 2 * PROP_HEIGHT;
 	s_graphicsoptions.graphics.string			= "GRAPHICS";
 	s_graphicsoptions.graphics.style			= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_graphicsoptions.graphics.color			= color_menu;
 
 	s_graphicsoptions.display.generic.type		= MTYPE_PTEXT;
@@ -1211,6 +1464,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.display.generic.y			= 240 - PROP_HEIGHT;
 	s_graphicsoptions.display.string			= "DISPLAY";
 	s_graphicsoptions.display.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_graphicsoptions.display.color				= color_menu;
 
 	s_graphicsoptions.sound.generic.type		= MTYPE_PTEXT;
@@ -1221,6 +1475,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.sound.generic.y			= 240;
 	s_graphicsoptions.sound.string				= "SOUND";
 	s_graphicsoptions.sound.style				= UI_RIGHT;
+	// RWA: RWA menu theme color
 	s_graphicsoptions.sound.color				= color_menu;
 
 	s_graphicsoptions.network.generic.type		= MTYPE_PTEXT;
@@ -1235,7 +1490,7 @@ void GraphicsOptions_MenuInit( void )
 
 	y = 240 - 8 * (BIGCHAR_HEIGHT + 2);	// RWA: two rows higher for Renderer and Current
 	s_graphicsoptions.list.generic.type     = MTYPE_SPINCONTROL;
-	s_graphicsoptions.list.generic.name     = "Graphics Settings:";
+	s_graphicsoptions.list.generic.name     = "Graphics Settings";	// RWA: no colon (System page style)
 	s_graphicsoptions.list.generic.flags    = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.list.generic.x        = 400;
 	s_graphicsoptions.list.generic.y        = y;
@@ -1246,7 +1501,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// RWA: references/modifies "cl_renderer"
 	s_graphicsoptions.renderer.generic.type  = MTYPE_SPINCONTROL;
-	s_graphicsoptions.renderer.generic.name  = "Renderer:";
+	s_graphicsoptions.renderer.generic.name  = "Renderer";	// RWA: no colon (System page style)
 	s_graphicsoptions.renderer.generic.flags = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.renderer.generic.x     = 400;
 	s_graphicsoptions.renderer.generic.y     = y;
@@ -1255,7 +1510,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_allowExtensions"
 	s_graphicsoptions.allow_extensions.generic.type     = MTYPE_SPINCONTROL;
-	s_graphicsoptions.allow_extensions.generic.name	    = "GL Extensions:";
+	s_graphicsoptions.allow_extensions.generic.name	    = "GL Extensions";	// RWA: no colon (System page style)
 	s_graphicsoptions.allow_extensions.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.allow_extensions.generic.x	    = 400;
 	s_graphicsoptions.allow_extensions.generic.y	    = y;
@@ -1268,10 +1523,11 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.modeitems[0]          = s_graphicsoptions.modelabel;
 	s_graphicsoptions.modeitems[1]          = NULL;
 	s_graphicsoptions.mode.generic.type     = MTYPE_SPINCONTROL;
-	s_graphicsoptions.mode.generic.name     = "Video Mode:";
+	s_graphicsoptions.mode.generic.name     = "Video Mode";	// RWA: no colon (System page style)
 	s_graphicsoptions.mode.generic.flags    = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.mode.generic.x        = 400;
 	s_graphicsoptions.mode.generic.y        = y;
+	// RWA: video settings: mode names
 	s_graphicsoptions.mode.itemnames        = s_graphicsoptions.modeitems;
 	s_graphicsoptions.mode.generic.callback = GraphicsOptions_Event;
 	s_graphicsoptions.mode.generic.id       = ID_MODE;
@@ -1283,7 +1539,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references "r_colorbits"
 	s_graphicsoptions.colordepth.generic.type     = MTYPE_SPINCONTROL;
-	s_graphicsoptions.colordepth.generic.name     = "Color Depth:";
+	s_graphicsoptions.colordepth.generic.name     = "Color Depth";	// RWA: no colon (System page style)
 	s_graphicsoptions.colordepth.generic.flags    = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.colordepth.generic.x        = 400;
 	s_graphicsoptions.colordepth.generic.y        = y;
@@ -1292,7 +1548,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_fullscreen"
 	s_graphicsoptions.fs.generic.type     = MTYPE_SPINCONTROL;
-	s_graphicsoptions.fs.generic.name	  = "Fullscreen:";
+	s_graphicsoptions.fs.generic.name	  = "Fullscreen";	// RWA: no colon (System page style)
 	s_graphicsoptions.fs.generic.flags	  = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.fs.generic.x	      = 400;
 	s_graphicsoptions.fs.generic.y	      = y;
@@ -1301,7 +1557,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_vertexLight"
 	s_graphicsoptions.lighting.generic.type  = MTYPE_SPINCONTROL;
-	s_graphicsoptions.lighting.generic.name	 = "Lighting:";
+	s_graphicsoptions.lighting.generic.name	 = "Lighting";	// RWA: no colon (System page style)
 	s_graphicsoptions.lighting.generic.flags = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.lighting.generic.x	 = 400;
 	s_graphicsoptions.lighting.generic.y	 = y;
@@ -1310,7 +1566,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_lodBias" & "subdivisions"
 	s_graphicsoptions.geometry.generic.type  = MTYPE_SPINCONTROL;
-	s_graphicsoptions.geometry.generic.name	 = "Geometric Detail:";
+	s_graphicsoptions.geometry.generic.name	 = "Geometric Detail";	// RWA: no colon (System page style)
 	s_graphicsoptions.geometry.generic.flags = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.geometry.generic.x	 = 400;
 	s_graphicsoptions.geometry.generic.y	 = y;
@@ -1319,7 +1575,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_picmip"
 	s_graphicsoptions.tq.generic.type	= MTYPE_SLIDER;
-	s_graphicsoptions.tq.generic.name	= "Texture Detail:";
+	s_graphicsoptions.tq.generic.name	= "Texture Detail";	// RWA: no colon (System page style)
 	s_graphicsoptions.tq.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.tq.generic.x		= 400;
 	s_graphicsoptions.tq.generic.y		= y;
@@ -1330,7 +1586,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_textureBits"
 	s_graphicsoptions.texturebits.generic.type  = MTYPE_SPINCONTROL;
-	s_graphicsoptions.texturebits.generic.name	= "Texture Quality:";
+	s_graphicsoptions.texturebits.generic.name	= "Texture Quality";	// RWA: no colon (System page style)
 	s_graphicsoptions.texturebits.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.texturebits.generic.x	    = 400;
 	s_graphicsoptions.texturebits.generic.y	    = y;
@@ -1339,7 +1595,7 @@ void GraphicsOptions_MenuInit( void )
 
 	// references/modifies "r_textureMode"
 	s_graphicsoptions.filter.generic.type   = MTYPE_SPINCONTROL;
-	s_graphicsoptions.filter.generic.name	= "Texture Filter:";
+	s_graphicsoptions.filter.generic.name	= "Texture Filter";	// RWA: no colon (System page style)
 	s_graphicsoptions.filter.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	s_graphicsoptions.filter.generic.x	    = 400;
 	s_graphicsoptions.filter.generic.y	    = y;
@@ -1354,6 +1610,7 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.driverinfo.generic.y        = y;
 	s_graphicsoptions.driverinfo.string           = "Driver Info";
 	s_graphicsoptions.driverinfo.style            = UI_CENTER|UI_SMALLFONT;
+	// RWA: RWA menu theme color
 	s_graphicsoptions.driverinfo.color            = color_menu;
 	y += BIGCHAR_HEIGHT+2;
 
@@ -1378,16 +1635,67 @@ void GraphicsOptions_MenuInit( void )
 	s_graphicsoptions.apply.height  		 = 64;
 	s_graphicsoptions.apply.focuspic         = GRAPHICSOPTIONS_ACCEPT1;
 
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.banner );
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.framel );
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.framer );
+	// RWA: one System page: Video | Sound | Network columns over the whole
+	// (up to 16:9) window, no Graphics / Display / Sound / Network tabs
+	{
+		menucommon_s	*video[12];
+		rwaOptionWidget_t	*w;
+		float			left, width;
+		int				i, vx, yy[3];
 
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.graphics );
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.display );
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.sound );
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.network );
+		left = UI_RWA_Left() + 4;
+		width = UI_RWA_Width() - 8;
+		s_graphicsoptions.colW = width / 3;
+		for ( i = 0; i < 3; i++ ) {
+			s_graphicsoptions.colX[i] = left + s_graphicsoptions.colW * i;
+			yy[i] = SYS_TOP;
+		}
+
+		video[0] = &s_graphicsoptions.list.generic;
+		video[1] = &s_graphicsoptions.renderer.generic;
+		video[2] = &s_graphicsoptions.allow_extensions.generic;
+		video[3] = &s_graphicsoptions.mode.generic;
+		video[4] = NULL;	// the "Current" line
+		video[5] = &s_graphicsoptions.colordepth.generic;
+		video[6] = &s_graphicsoptions.fs.generic;
+		video[7] = &s_graphicsoptions.lighting.generic;
+		video[8] = &s_graphicsoptions.geometry.generic;
+		video[9] = &s_graphicsoptions.tq.generic;
+		video[10] = &s_graphicsoptions.texturebits.generic;
+		video[11] = &s_graphicsoptions.filter.generic;
+
+		vx = s_graphicsoptions.colX[0] + 4 + SYS_LABELW + 6;
+		yy[0] += SYS_HEAD;
+		for ( i = 0; i < 12; i++ ) {
+			if ( !video[i] ) {
+				s_graphicsoptions.currentx = vx;
+				s_graphicsoptions.currenty = yy[0];
+			} else {
+				video[i]->x = vx;
+				video[i]->y = yy[0];
+			}
+			yy[0] += SYS_ROW;
+		}
+
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			w = &s_graphicsoptions.extra[i];
+			w->x = s_graphicsoptions.colX[sys_items[i].column] + 4 + SYS_LABELW + 6;
+			w->y = yy[sys_items[i].column];
+			if ( sys_items[i].type == PT_SECTION ) {
+				yy[sys_items[i].column] += SYS_HEAD;
+				continue;
+			}
+			yy[sys_items[i].column] += SYS_ROW;
+			UI_RWA_OptionSetup( &sys_items[i], w, ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
+		}
+
+		s_graphicsoptions.back.generic.x = left - 4;
+		s_graphicsoptions.apply.generic.x = left + width + 4;
+	}
+
 
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.list );
+	// RWA: renderer choice (OpenGL / Vulkan)
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.renderer );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.allow_extensions );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.mode );
@@ -1398,13 +1706,35 @@ void GraphicsOptions_MenuInit( void )
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.tq );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.texturebits );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.filter );
-	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.driverinfo );
+	// RWA: the rest of the System page, after the video controls
+	{
+		menucommon_s	*c;
+		int				i;
+
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			c = UI_RWA_OptionCommon( &sys_items[i], &s_graphicsoptions.extra[i] );
+			if ( c ) {
+				Menu_AddItem( &s_graphicsoptions.menu, c );
+			}
+		}
+	}
 
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.back );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.apply );
 
 	GraphicsOptions_SetMenuItems();
 	GraphicsOptions_GetInitialVideo();
+
+	// RWA: System page options and the driver info lines
+	{
+		int i;
+
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			UI_RWA_OptionLoad( &sys_items[i], &s_graphicsoptions.extra[i] );
+		}
+		trap_GetGlconfig( &uis.glconfig );
+		GraphicsOptions_BuildInfo( ( s_graphicsoptions.colX[2] + s_graphicsoptions.colW - s_graphicsoptions.colX[0] ) / SMALLCHAR_WIDTH - 17 );
+	}
 
 }
 
@@ -1432,6 +1762,6 @@ UI_GraphicsOptionsMenu
 void UI_GraphicsOptionsMenu( void ) {
 	GraphicsOptions_MenuInit();
 	UI_PushMenu( &s_graphicsoptions.menu );
-	Menu_SetCursorToItem( &s_graphicsoptions.menu, &s_graphicsoptions.graphics );
+	Menu_SetCursorToItem( &s_graphicsoptions.menu, &s_graphicsoptions.list );	// RWA: no Graphics tab any more
 }
 

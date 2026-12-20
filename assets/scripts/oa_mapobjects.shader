@@ -1,0 +1,54 @@
+// OpenArena 0.8.8 shaders (GNU GPL v2), imported for RWA.
+// May replace id Quake 3 shaders of the same name; RWA and Ratmod shaders are kept.
+
+models/mapobjects/torch/torchnew
+{
+ 	cull disable
+ 	
+ 	{
+ 		map models/mapobjects/torch/torchnew.tga
+	
+	
+ 		rgbGen lightingDiffuse
+ 	}
+
+ 	{
+ 	
+ 	
+ 	
+ 	
+ 	
+ 	
+ 	}
+
+ 	{
+ 		map gfx/fx/detail/d_met.tga
+ 		blendfunc gl_dst_color gl_src_color
+ 		rgbGen identity
+ 		tcMod scale 5 10
+ 		detail
+ 	}
+
+}
+
+models/mapobjects/fan/fanbroken
+{
+	{
+		map models/mapobjects/fan/fan.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map gfx/fx/detail/d_met2.tga
+		blendfunc gl_dst_color gl_src_color
+		rgbGen identity
+		tcMod scale 8 8
+		detail
+	}
+	{
+		map gfx/fx/spec/robawt.tga
+		blendfunc gl_dst_color gl_one
+		rgbGen identity
+		tcGen environment 
+		detail
+	}
+}

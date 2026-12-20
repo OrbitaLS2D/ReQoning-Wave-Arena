@@ -5,6 +5,7 @@
 
 #include "cg_local.h"
 #ifdef MISSIONPACK
+// RWA: menudef.h moved into game/ (Team Arena ui folder removed)
 #include "../game/menudef.h"	// voice chat strings (VOICECHAT_*)
 #endif
 
@@ -141,6 +142,7 @@ static void CG_ScoresUp_f( void ) {
 
 
 
+// RWA: Team Arena HUD loading removed; single player commands stay Team Arena only
 #ifdef MISSIONPACK
 static void CG_spWin_f( void) {
 	trap_Cvar_Set("cg_cameraOrbit", "2");
@@ -428,6 +430,7 @@ static consoleCommand_t	commands[] = {
 	{ "prevframe", CG_TestModelPrevFrame_f },
 	{ "nextskin", CG_TestModelNextSkin_f },
 	{ "prevskin", CG_TestModelPrevSkin_f },
+	// RWA: gt command (current gametype)
 	{ "gt", CG_GT_f },
 	{ "viewpos", CG_Viewpos_f },
 	{ "+scores", CG_ScoresDown_f },
