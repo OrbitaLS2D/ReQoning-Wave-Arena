@@ -217,15 +217,15 @@ Where the announcer comes from
       Note:    Capture medal sound (also the your-team capture call in 2.4).
       Status:  [PRESENT - OA] optional RWA re-record
   sound/feedback/first_impressive.wav
-      Line:    "Impressive!" (first time)
+      Line:    "Two hits in two seconds! Impressive!"
       Note:    First Impressive of the match. Team Arena line.
       Status:  [MISSING - needs recording]
   sound/feedback/first_excellent.wav
-      Line:    "Excellent!" (first time)
+      Line:    "Two frags in two seconds! Excellent!"
       Note:    First Excellent of the match. Team Arena line.
       Status:  [MISSING - needs recording]
   sound/feedback/first_gauntlet.wav
-      Line:    "Humiliation!" (first time)
+      Line:    "Gauntlet! Humiliation!"
       Note:    First gauntlet frag of the match. Team Arena line.
       Status:  [MISSING - needs recording]
 
