@@ -95,6 +95,12 @@ static const creditLine_t rwa_credits[] = {
 	{ CR_SUB,  "SDL2, libcurl, libogg, libvorbis, libjpeg, zlib" },
 	{ CR_GAP,  NULL },
 
+	{ CR_HEAD, "INSPIRATION" },	// RWA: design inspiration only, no code used
+	{ CR_NAME, "BrainWorks" },	// RWA: Ted Vessenes' Quake 3 bot AI mod
+	{ CR_SUB,  "Ted Vessenes: bot AI design inspiration only" },	// RWA
+	{ CR_SUB,  "RWA bots are a clean-room design, no BrainWorks code" },	// RWA
+	{ CR_GAP,  NULL },	// RWA
+
 	{ CR_HEAD, "ORIGINAL GAME" },
 	{ CR_NAME, "id Software" },
 	{ CR_SUB,  "Quake III Arena" },

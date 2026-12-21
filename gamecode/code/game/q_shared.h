@@ -11,6 +11,10 @@
 
 #define MAX_TEAMNAME 32
 
+// RWA: same value as the engine's GAMENAME_FOR_MASTER (engine/code/qcommon/q_shared.h);
+// the server sends it as "gamename" in infoResponse and the browser filters on it
+#define GAMENAME_FOR_MASTER		"ReQoningWaveArena"
+
 #ifdef _MSC_VER
 
 #pragma warning(disable : 4244)

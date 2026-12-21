@@ -655,6 +655,13 @@ static void ArenaServers_Insert( const char *adrstr, const char *info, int pingt
 		return;
 	}
 
+	// RWA: Internet and LAN lists only show RWA servers (gamename sent in
+	// infoResponse). Favorites are left alone so saved servers still appear.
+	if ( g_servertype != AS_FAVORITES
+		&& Q_stricmp( Info_ValueForKey( info, "gamename" ), GAMENAME_FOR_MASTER ) ) {
+		return;
+	}
+
 	if ( pingtime < 0 )
 		pingtime = 0;
 	else if ( pingtime > 999 )

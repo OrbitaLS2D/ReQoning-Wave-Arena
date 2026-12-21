@@ -281,6 +281,14 @@ under engine/code/libsdl/windows/mingw/lib32/; RWA's Windows build is 64-bit
 only and links libSDL264.a. The same SDL 2.0.10 zlib license covers them.
 
 
+Bot AI design inspiration: BrainWorks
+-------------------------------------
+Ted Vessenes - BrainWorks, a Quake III Arena bot AI mod.
+RWA's bot AI (game/ai_rwa_*) is inspired by the idea behind BrainWorks.
+It is a clean-room design written for RWA under the GNU GPL v2. No
+BrainWorks code is used.
+
+
 Threewave
 ---------
 RWA is an homage to Quake III Arena, Team Arena, Rocket Arena, OSP, and

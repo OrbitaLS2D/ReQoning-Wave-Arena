@@ -1254,7 +1254,7 @@ void ClientSpawn(gentity_t *ent) {
 	// gauntlet is always given. Instagib modes spawn rail + gauntlet.
 	G_GiveStartWeapons( client );
 	if ( G_Mode()->instagib ) {
-		client->ps.ammo[WP_RAILGUN] = 999;
+		client->ps.ammo[WP_RAILGUN] = -1;	// RWA: infinite ammo in instagib modes (was 999)
 	}
 
 	client->ps.ammo[WP_GAUNTLET] = -1;

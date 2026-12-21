@@ -410,7 +410,10 @@ static void CG_DrawStatusBar( void ) {
 	//
 	if ( cent->currentState.weapon ) {
 		value = ps->ammo[cent->currentState.weapon];
-		if ( value > -1 ) {
+		// RWA: -1 is infinite ammo; gauntlet and grappling hook stay blank, a ranged
+		// weapon with infinite ammo (instagib rail) shows an infinity sign instead
+		if ( value > -1 || ( value == -1 && cent->currentState.weapon != WP_GAUNTLET
+			&& cent->currentState.weapon != WP_GRAPPLING_HOOK ) ) {
 			if ( cg.predictedPlayerState.weaponstate == WEAPON_FIRING
 				&& cg.predictedPlayerState.weaponTime > 100 ) {
 				// RWA: HUD ammo color: grey when reloading, red when empty or low
@@ -422,7 +425,31 @@ static void CG_DrawStatusBar( void ) {
 			} else {
 				numColor = colorWhite;
 			}
-			CG_DrawPropString( CHAR_WIDTH*3, y + ( ICON_SIZE - HUD_NUMBER_HEIGHT ) / 2, va( "%i", value ), numColor, HUD_NUMBER_HEIGHT, DS_SHADOW | DS_RIGHT );
+			if ( value == -1 ) {
+				// RWA: infinity sign in place of the ammo count. Sized and placed to match the
+				// Michroma digits: same baseline, right edge where the digits end (x ~86.2),
+				// about 72% of the digit height as in Michroma. The texture has a little
+				// padding (content x 9..247 of 256, y 1..127 of 128), hence the fractions.
+				float	ny = y + ( ICON_SIZE - HUD_NUMBER_HEIGHT ) / 2;
+				float	infW = 42.11f, infH = 20.45f;
+				float	ix = 86.19f - infW * ( 247.0f / 256.0f );
+				float	iy = ny + 32.41f - infH * ( 127.0f / 128.0f );
+				float	ofs = HUD_NUMBER_HEIGHT / 14.0f;	// RWA: same shadow offset as CG_DrawPropString
+				vec4_t	shadow;
+
+				if ( numColor != reloadColor ) {
+					numColor = colorWhite;	// RWA: infinite ammo is never low or empty
+				}
+				shadow[0] = shadow[1] = shadow[2] = 0.0f;
+				shadow[3] = numColor[3] * 0.85f;
+				trap_R_SetColor( shadow );
+				CG_DrawPic( ix + ofs, iy + ofs, infW, infH, cgs.media.hudInfinity );
+				trap_R_SetColor( numColor );
+				CG_DrawPic( ix, iy, infW, infH, cgs.media.hudInfinity );
+				trap_R_SetColor( NULL );
+			} else {
+				CG_DrawPropString( CHAR_WIDTH*3, y + ( ICON_SIZE - HUD_NUMBER_HEIGHT ) / 2, va( "%i", value ), numColor, HUD_NUMBER_HEIGHT, DS_SHADOW | DS_RIGHT );
+			}
 
 			if ( cg_drawIcons.integer ) {
 				qhandle_t	icon;

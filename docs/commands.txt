@@ -205,6 +205,7 @@ kickall                             kick everyone
 kickbots                            kick all bots
 dumpuser <userid>                   print a player's userinfo
 forceteam <player> <team>           put a player on a team
+readyall                            ready up every playing human in warmup so the countdown starts
 addbot <botname> [skill 1-5] [team] [msec delay] [altname]
                                     add a bot (skill default 4; needs bot_enable)
 botlist                             list the bots in the bot files

@@ -1079,6 +1079,7 @@ typedef struct {
 
 	qhandle_t	propFontShader;		// RWA: menu font for HUD text (menu/art/font1_prop)
 	qhandle_t	healthIcon;			// RWA: 2D health icon on the flat status bar
+	qhandle_t	hudInfinity;			// RWA: infinity sign for infinite ammo on the status bar
 } cgMedia_t;
 
 

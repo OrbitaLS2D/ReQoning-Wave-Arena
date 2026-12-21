@@ -213,13 +213,15 @@ Skill profile
 // RWA: aim is tuned from headless same-skill bot duels toward human hit rates:
 // LG about 12 / 17 / 24 / 30 / 42 %, rail about 12 / 22 / 32 / 40 / 55 %.
 // Skill 5 is sharp pro form, still human: no snap aim, no perfect tracking.
+// RWA: reactions tightened (0.38 / 0.28 / 0.20 / 0.14 / 0.09 s, was 0.55 / 0.40 / 0.30 / 0.22 / 0.16):
+// bots answer a new target briskly; aim scatter and turn speed still keep them human.
 static const float rwaSkillTable[RWA_SKILL_MAX][18] = {
 //   react turn  stiff damp  err   settle lead  fov  hear  mem  sj    dodge mdodge itime wsense splash ftol  team
-	{ 0.55f, 220, 7.0f, 0.50f, 10.0f, 1.00f, 0.30f, 50, 0.60f, 2, 0.00f, 0.15f, 0.00f, 0.00f, 0.20f, 0.00f, 2.2f, 0.30f },
-	{ 0.40f, 360, 10.0f, 0.60f, 5.0f, 0.80f, 0.55f, 55, 0.80f, 3, 0.20f, 0.40f, 0.20f, 0.25f, 0.45f, 0.20f, 1.7f, 0.50f },
-	{ 0.30f, 520, 13.0f, 0.70f, 3.7f, 0.60f, 0.75f, 60, 1.00f, 4, 0.45f, 0.60f, 0.45f, 0.50f, 0.65f, 0.50f, 1.4f, 0.70f },
-	{ 0.22f, 720, 17.0f, 0.78f, 3.1f, 0.45f, 0.88f, 65, 1.10f, 5, 0.80f, 0.80f, 0.75f, 0.80f, 0.85f, 0.80f, 1.15f, 0.85f },
-	{ 0.16f, 900, 21.0f, 0.85f, 2.0f, 0.35f, 0.95f, 70, 1.20f, 6, 1.00f, 0.95f, 0.90f, 1.00f, 1.00f, 1.00f, 1.0f, 1.00f }
+	{ 0.38f, 220, 7.0f, 0.50f, 10.0f, 1.00f, 0.30f, 50, 0.60f, 2, 0.00f, 0.15f, 0.00f, 0.00f, 0.20f, 0.00f, 2.2f, 0.30f },
+	{ 0.28f, 360, 10.0f, 0.60f, 5.0f, 0.80f, 0.55f, 55, 0.80f, 3, 0.20f, 0.40f, 0.20f, 0.25f, 0.45f, 0.20f, 1.7f, 0.50f },
+	{ 0.20f, 520, 13.0f, 0.70f, 3.7f, 0.60f, 0.75f, 60, 1.00f, 4, 0.45f, 0.60f, 0.45f, 0.50f, 0.65f, 0.50f, 1.4f, 0.70f },
+	{ 0.14f, 720, 17.0f, 0.78f, 3.1f, 0.45f, 0.88f, 65, 1.10f, 5, 0.80f, 0.80f, 0.75f, 0.80f, 0.85f, 0.80f, 1.15f, 0.85f },
+	{ 0.09f, 900, 21.0f, 0.85f, 2.0f, 0.35f, 0.95f, 70, 1.20f, 6, 1.00f, 0.95f, 0.90f, 1.00f, 1.00f, 1.00f, 1.0f, 1.00f }
 };
 
 static float RWA_Char( rwaBot_t *bs, int index, float def ) {
@@ -697,6 +699,7 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 		if ( bs->wasAlive ) {
 			bs->wasAlive = qfalse;
 			bs->enemy = -1;
+			bs->loiterSince = 0;	// RWA: dead: the anti-loiter tracker restarts on spawn
 			RWA_ClearGoal( bs );
 			trap_BotResetMoveState( bs->ms );
 		}
@@ -735,6 +738,9 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 	VectorCopy( cl->ps.velocity, bs->velocity );
 	bs->onGround = ( cl->ps.groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
 	bs->areanum = RWA_AreaForPoint( bs->origin );
+	if ( !bs->loiterSince ) {
+		RWA_LoiterReset( bs );	// RWA: fresh spawn: start the anti-loiter tracker here
+	}
 
 	RWA_TrackAccuracy( bs );
 	RWA_SenseThink( bs );

@@ -774,6 +774,9 @@ static void SVC_Info( const netadr_t *from ) {
 	Info_SetValueForKey( infostring, "challenge", Cmd_Argv(1) );
 
 	Info_SetValueForKey( infostring, "protocol", va( "%i", com_protocol->integer ) );
+	// RWA: tag RWA servers so the server browser can tell them apart from
+	// other protocol 75 games (set early so a long hostname can't crowd it out)
+	Info_SetValueForKey( infostring, "gamename", GAMENAME_FOR_MASTER );
 	Info_SetValueForKey( infostring, "hostname", sv_hostname->string );
 	Info_SetValueForKey( infostring, "mapname", sv_mapname->string );
 	Info_SetValueForKey( infostring, "clients", va("%i", count) );

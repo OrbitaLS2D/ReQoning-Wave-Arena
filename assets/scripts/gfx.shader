@@ -1323,6 +1323,17 @@ gfx/2d/bigchars
 		rgbGen vertex
 	}
 }
+// RWA: infinity sign for infinite ammo (instagib) on the status bar
+gfx/2d/hud_infinity
+{
+	nopicmip
+	{
+		map gfx/2d/hud_infinity.tga
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen vertex
+	}
+}
+
 gfx/2d/select
 {
 	nopicmip

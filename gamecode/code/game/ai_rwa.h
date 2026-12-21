@@ -295,6 +295,13 @@ typedef struct rwaBot_s {
 	usercmd_t	lastucmd;
 	int			respawnToggle;
 	int			lastJumpFrame;
+
+	// RWA: anti-loiter tracker and goal re-check triggers
+	vec3_t		loiterPos;		// centre of the area the bot is hanging around in
+	int			loiterSince;	// level.time it entered that area
+	int			loiterUntil;	// keep the leave-this-area roam goal until this time
+	int			goalHealth;		// health + armor when the current goal was chosen / checked
+	int			seenEnemySince;	// enemySince already reacted to by the goal code
 } rwaBot_t;
 
 // RWA: shared level knowledge
@@ -366,6 +373,7 @@ void	RWA_GoalThink( rwaBot_t *bs );
 void	RWA_ClearGoal( rwaBot_t *bs );
 qboolean RWA_ItemPresent( int index );
 float	RWA_ItemValue( rwaBot_t *bs, gitem_t *item );
+void	RWA_LoiterReset( rwaBot_t *bs );	// RWA: fresh spawn / map: restart the anti-loiter tracker
 
 // ai_rwa_move.c
 void	RWA_MoveThink( rwaBot_t *bs );

@@ -47,7 +47,7 @@ static const rwaWeapon_t rwaWeapons[WP_NUM_WEAPONS] = {
 	{ 700,  qtrue,  160, 650,  0.45f, qtrue,  2.0f, 0.15f, 3 },	// WP_GRENADE_LAUNCHER
 	{ RWA_VELOCITY_RL, qfalse, 140, 1000, 0.85f, qtrue, 2.0f, 0.30f, 3 },	// WP_ROCKET_LAUNCHER
 	{ 0,    qfalse, 0,   740,  0.85f, qfalse, 1.7f, 0.30f, 25 },	// WP_LIGHTNING
-	{ 0,    qfalse, 220, 4000, 0.80f, qfalse, 0.9f, 0.45f, 2 },	// WP_RAILGUN
+	{ 0,    qfalse, 220, 4000, 0.80f, qfalse, 1.6f, 0.45f, 2 },	// WP_RAILGUN, RWA: fire tolerance 0.9 -> 1.6: shoot once near the target
 	{ 2000, qfalse, 90,  900,  0.70f, qtrue,  1.8f, 0.25f, 20 },	// WP_PLASMAGUN
 	{ 2000, qfalse, 220, 1600, 1.00f, qtrue,  2.2f, 0.40f, 2 },	// WP_BFG
 	{ 0,    qfalse, 0,   0,    0.00f, qfalse, 1.0f, 0.10f, 0 },	// WP_GRAPPLING_HOOK
@@ -179,7 +179,7 @@ static void RWA_SetEnemy( rwaBot_t *bs, int enemy ) {
 	react = bs->sk.reaction * ( 0.8f + 0.4f * RWA_Rand() );
 	// RWA: re-acquiring someone just seen is quicker than a surprise
 	if ( enemy >= 0 && enemy < MAX_CLIENTS && level.time - bs->mem[enemy].lastSeen < 1500 && since < level.time - 200 ) {
-		react *= 0.5f;
+		react *= 0.25f;	// RWA: re-acquiring someone just seen: 0.5 -> 0.25 of the reaction
 	}
 	bs->reactTime = level.time + (int)( react * 1000.0f );
 }
@@ -224,12 +224,6 @@ void RWA_SelectEnemy( rwaBot_t *bs ) {
 		}
 	}
 	if ( best >= 0 ) {
-		// RWA: the same enemy popping out again after a while still takes a moment
-		m = &bs->mem[best];
-		if ( best == bs->enemy && m->firstSeen == level.time && level.time - m->prevSeen > 1000 ) {
-			bs->reactTime = level.time + (int)( bs->sk.reaction * ( 0.4f + 0.4f * RWA_Rand() ) * 1000.0f );
-			bs->trackStart = level.time;
-		}
 		RWA_SetEnemy( bs, best );
 		bs->enemyVisible = qtrue;
 		return;
@@ -335,6 +329,9 @@ void RWA_ChooseWeapon( rwaBot_t *bs ) {
 	}
 	// RWA: commit to a weapon for a while; humans do not flick every frame
 	cooldown = 2600.0f - 1300.0f * bs->sk.weaponSense;
+	if ( bs->enemyVisible ) {
+		cooldown += 1500.0f;	// RWA: mid-fight, commit to the gun in hand instead of swapping back and forth
+	}
 	if ( bs->enemy < 0 ) {
 		cooldown += 1500.0f;
 	}
@@ -354,7 +351,7 @@ void RWA_ChooseWeapon( rwaBot_t *bs ) {
 		}
 	}
 	cur = RWA_WeaponScore( bs, bs->weapon, dist, enemyHealth );
-	if ( best != bs->weapon && ( cur <= 0 || bestScore > cur * 1.35f ) ) {
+	if ( best != bs->weapon && ( cur <= 0 || bestScore > cur * ( bs->enemyVisible ? 1.6f : 1.35f ) ) ) {	// RWA: 1.6x edge needed to switch mid-fight
 		bs->weapon = best;
 		bs->weaponTime = level.time;
 		bs->cntWeapon++;
@@ -651,8 +648,8 @@ void RWA_AimFrame( rwaBot_t *bs, float dt ) {
 				errPitch = fabs( AngleSubtract( bs->idealAngles[PITCH], bs->viewangles[PITCH] ) );
 				size = e->client ? 20.0f : 24.0f;
 				tol = atan2( size, dist + 1.0f ) * ( 180.0f / M_PI ) * rwaWeapons[wp].tolerance * bs->sk.fireTolerance;
-				if ( tol < 1.0f ) {
-					tol = 1.0f;
+				if ( tol < 2.3f ) {
+					tol = 2.3f;	// RWA: floor 1.0 -> 2.3 deg: pull the trigger once near the target, not after the wobble dies
 				}
 				if ( wp == WP_GAUNTLET && dist > 72 ) {
 					tol = 0;

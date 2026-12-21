@@ -132,6 +132,7 @@ Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak1-scri
 - [OpenArena](https://openarena.ws) (GPL v2): a layer of the hit beeps, plus textures, skyboxes, sprites, effects, map object and weapon models, sounds, shaders, and ten player models (Assassin, Beret, Grism, Liz, Major, Neko, Penguin, Sergei, Skelebot, Smarine). Includes OpenArena replacements for id Quake 3 paths while keeping RWA and Ratmod assets untouched. Details are in `docs/CREDITS.txt`.
 - Hit and kill beeps: Pew Pew Productions; rimshot by Vein_Adams (Freesound, CC0).
 - Bundled libraries: libogg, libvorbis, libjpeg, plus the Windows static SDL 2.0.10 and libcurl 8.23.0 libraries (license texts in `engine/code/` or `docs/third-party/`, and in the pak under `docs/third-party/`).
+- **Ted Vessenes** — BrainWorks (Quake III Arena bot AI mod): design inspiration for RWA's bot AI only. RWA's bots are a clean-room GPL v2 design; no BrainWorks code is used.
 - Threewave — "ThreeWave level requirements" v1.2 (Casey, threewave 2001), kept in `docs/` for reference.
 - Map authors who released pk3s for Q3 / QL
 

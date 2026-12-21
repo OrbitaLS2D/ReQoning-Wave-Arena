@@ -497,6 +497,90 @@ void Svcmd_Mode_f( void ) {
 
 /*
 =================
+Svcmd_ReadyAll_f
+
+RWA: readyall
+Admin command: ready up every playing human during a ready-up warmup, so
+CheckTournament starts the match countdown on the next frame. Bots are not
+readied and not counted (RWA_ClientReady), like /ready. Uses the same gates
+as CheckTournament: enough players (tournament: exactly 2; team modes:
+g_minTeamPlayers per team; FFA-type: g_minPlayers), and at least one
+playing human.
+=================
+*/
+void Svcmd_ReadyAll_f( void ) {	// RWA
+	int			i;
+	int			humans, counts[TEAM_NUM_TEAMS], minPlayers;
+	gclient_t	*cl;
+	qboolean	notEnough = qfalse;
+
+	if ( !G_Mode()->readyUp ) {	// RWA: mode rule (single player has no ready-up)
+		G_Printf( "readyall: this game does not use ready-up.\n" );
+		return;
+	}
+	if ( !RWA_ReadyPhase() ) {
+		G_Printf( "readyall: not in warmup.\n" );
+		return;
+	}
+	if ( level.warmupTime > 0 ) {
+		G_Printf( "readyall: the match countdown has already started.\n" );
+		return;
+	}
+
+	// RWA: count the playing humans and ready them up
+	humans = 0;
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[i];
+		if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		if ( g_entities[i].r.svFlags & SVF_BOT ) {
+			continue;	// RWA: bots are not counted
+		}
+		humans++;
+		cl->pers.ready = qtrue;
+	}
+
+	if ( humans == 0 ) {
+		G_Printf( "readyall: no human players are in the game; the countdown cannot start.\n" );
+		return;
+	}
+
+	// RWA: enough players to start? (same checks as CheckTournament)
+	if ( g_gametype.integer == GT_TOURNAMENT ) {
+		if ( level.numPlayingClients != 2 ) {
+			notEnough = qtrue;
+		}
+	} else if ( g_gametype.integer >= GT_TEAM ) {
+		counts[TEAM_BLUE] = TeamConnectedCount( -1, TEAM_BLUE );
+		counts[TEAM_RED] = TeamConnectedCount( -1, TEAM_RED );
+		if ( counts[TEAM_RED] < g_minTeamPlayers.integer || counts[TEAM_BLUE] < g_minTeamPlayers.integer
+			|| counts[TEAM_RED] < 1 || counts[TEAM_BLUE] < 1 ) {
+			notEnough = qtrue;
+		}
+	} else {
+		minPlayers = g_minPlayers.integer;
+		if ( minPlayers < 1 ) {
+			minPlayers = 1;
+		}
+		if ( level.numPlayingClients < minPlayers ) {
+			notEnough = qtrue;
+		}
+	}
+
+	G_BroadcastServerCommand( -1, "print \"Admin readied all players.\n\"" );
+	G_LogPrintf( "ReadyAll: %i human players readied\n", humans );
+
+	if ( notEnough ) {
+		G_Printf( "readyall: all human players are ready, but there are not enough players to start the countdown.\n" );
+		return;
+	}
+	G_Printf( "readyall: all human players are ready.\n" );
+}
+
+
+/*
+=================
 ConsoleCommand
 
 =================
@@ -559,6 +643,12 @@ qboolean	ConsoleCommand( void ) {
 	// RWA: mode system
 	if ( Q_stricmp( cmd, "mode" ) == 0 ) {
 		Svcmd_Mode_f();
+		return qtrue;
+	}
+
+	// RWA: admin ready-up of all playing humans in warmup
+	if ( Q_stricmp( cmd, "readyall" ) == 0 ) {
+		Svcmd_ReadyAll_f();
 		return qtrue;
 	}
 

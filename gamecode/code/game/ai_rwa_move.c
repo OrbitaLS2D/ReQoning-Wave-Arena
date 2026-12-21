@@ -535,7 +535,8 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 	// RWA: combat footwork, dodges and waiting on an item spot go back and
 	// forth on purpose: that is not being stuck
 	if ( bs->enemyVisible || level.time < bs->dodgeUntil
-		|| ( bs->goalType == RWA_GOAL_TIMED && Distance( bs->origin, bs->goal.origin ) < 160 ) ) {
+		|| ( bs->goalType == RWA_GOAL_TIMED && Distance( bs->origin, bs->goal.origin ) < 160
+			&& level.time - bs->goalPicked < 3000 ) ) {	// RWA: a timed-item spot only excuses standing still for 3 s
 		moved = 65;
 	}
 	if ( moved > 64 || bs->moveSpeed < 50 || ( bs->moveFlags & ( MOVERESULT_WAITING | MOVERESULT_ONTOPOF_ELEVATOR | MOVERESULT_ONTOPOF_FUNCBOB ) ) ) {

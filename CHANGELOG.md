@@ -8,6 +8,7 @@
 - Removed the old id bot AI files (`ai_chat`, `ai_cmd`, `ai_dmnet`, `ai_dmq3`, `ai_main`, `ai_team`, `ai_vcmd` and their headers, plus `be_ai_char.h`, `be_ai_chat.h`, `be_ai_gen.h`, `be_ai_weap.h`, `be_ea.h`, `inv.h`, `match.h`, `syn.h`). Bot chat now uses short built-in lines. Teammates can still give bots orders in team chat and voice chat.
 - Bots drown much less often: when their air runs low they swim to the nearest air they can find.
 - Ready-up is unchanged: a server with only bots stays in warmup until a human readies up.
+- Bots react and shoot sooner and keep moving: shorter reactions, no extra pause when an enemy peeks out again, a wider aim window before firing (aim stays human), faster goal re-checks (also right after taking damage or picking up a new enemy), fewer mid-fight weapon switches, more willingness to press a fight, shorter waits for timed items, and an anti-loiter check that sends a bot that stays in one small area for about 3.5 s off to a farther roam point.
 
 ### Models
 - The OpenArena items, weapons and Team Arena items that had no distance LODs (ammo boxes, red and yellow armor, quad, invisibility, teleporter, weapons, Team Arena runes and items: 43 models) now ship their own `_1.md3` and `_2.md3` (58 files), made only from the OpenArena models. They are about 60% (`_1`) and 35% (`_2`) of the triangles; small, already low-poly models are reduced less or not at all.
@@ -18,6 +19,9 @@
 - Projectiles fired through a teleporter now come out at the eye height of a player standing at the destination, so a level shot comes out level at the height it was fired from. Before, they came out at the destination point, 26 to 64 units lower on the id maps.
 - They keep the up or down angle they were fired at, and only their heading turns with the exit. Shots that went into the top of a teleporter no longer always fly off the same way whatever the exit faces.
 - Turning Blood off (`com_blood 0`) now only turns off blood effects (hit spurts, gib blood trails, blood splatter marks, the damage blood blend). Bodies and corpses can still be gibbed, Butcher is still awarded, and `cg_gibs` 1 (gibs) and 2 (sparks) still show.
+- Instagib modes now give infinite railgun ammo (was 999), and the status bar shows an infinity sign in place of the ammo count, grey while reloading like the ammo digits.
+- The Internet and LAN server browser lists no longer show servers from other games that use protocol 75. RWA servers now send `gamename` in their info reply, and the browser only lists servers with RWA's `gamename`. Favorites are unchanged.
+- Added the admin server command `readyall`, which readies every playing human during a warmup so the match countdown starts.
 
 ### Menus
 - Credits: the panel is wider (600, was 560) with 24 units of clear space on each side, and the scroll bar sits 12 units clear of the text. Lines that were wider than the panel are split (OpenArena, the Ratmod medals line and the id copyright line; the two typefaces now get one entry each), and any line that is still too wide wraps at a space, so no text reaches the panel edge or the scroll bar at any aspect ratio. More space between lines and sections.
