@@ -79,7 +79,7 @@ static const creditLine_t rwa_credits[] = {
 	{ CR_SUB,  "Team and contributors: player models, textures and sounds" },	// RWA: split to fit the panel
 	{ CR_SUB,  "Full list of authors in the credits file" },	// RWA
 	{ CR_NAME, "Ratmod" },
-	{ CR_SUB,  "Award medals and announcer:" },	// RWA: split to fit the panel
+	{ CR_SUB,  "Award medals:" },	// RWA: split to fit the panel
 	{ CR_SUB,  "Rodent Control, treb, SeiZurE, an_origamian" },	// RWA
 	{ CR_NAME, "missionpackplus" },
 	{ CR_SUB,  "Icons, skins and shaders: Kr3m" },

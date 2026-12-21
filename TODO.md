@@ -22,7 +22,7 @@ Open items. Short on purpose.
     Winner stays in `rwa` and Tourney Arena (with those modes; hook noted at G_CheckQueue).
 16. Later: death backpack (Quake 1 style): one ammo pack holding all ammo plus the last weapon.
 17. Mode defaults match the most popular settings for each mode (for xonstats/ReQWAstat).
-18. Replace remaining id sounds: announcer (`first_excellent`, `first_impressive`, `first_gauntlet`, `prepare_team`, `flagret_red`/`blu`), TA weapon sounds (nailgun, chaingun), and repoint `james`/`janet` fallback voices to OA models.
+18. Replace remaining sounds: TA weapon sounds (nailgun, chaingun) and other OpenArena sounds still in `assets/sound/`; repoint `james`/`janet` fallback voices to OA models.
 19. Headshots.
 
 ## Ideas (not planned yet)

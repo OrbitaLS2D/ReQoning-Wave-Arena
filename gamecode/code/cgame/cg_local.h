@@ -914,7 +914,7 @@ typedef struct {
 	qhandle_t	medalAssist;
 	qhandle_t	medalCapture;
 	qhandle_t	eawardMedals[EAWARD_NUM_AWARDS];	// RWA: Ratmod medals
-	sfxHandle_t	eawardSounds[EAWARD_NUM_AWARDS];	// RWA: Ratmod award voices (treb)
+	sfxHandle_t	eawardSounds[EAWARD_NUM_AWARDS];	// RWA: award voices (Pew Pew Productions)
 
 	// sounds
 	sfxHandle_t	quadSound;

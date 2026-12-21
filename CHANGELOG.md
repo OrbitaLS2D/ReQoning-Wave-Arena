@@ -34,6 +34,12 @@
 - The paks are now numbered 1 to 5: `rwapak1-scripts`, `rwapak2-media` (now also `music/`), `rwapak3-models`, `rwapak4-maps` (maps and levelshots), and `rwapak5-vm` (QVMs, renamed from `rwapak6-vm`). `make install` removes a leftover `rwapak6-vm.pk3`.
 - The 26 Ratmod award medal voices by treb moved from `sound/ratmod/medals/` into the standard `sound/feedback/` folder, and `sound/ratmod/` is gone. `cg_main.c` asks for them as `sound/feedback/*.wav`, and the engine finds the `.ogg`.
 
+### Sounds
+- The announcer, award, team, powerup and rune voices are now 81 lines recorded by Pew Pew Productions (`sound/feedback/`, `sound/teamplay/`, `sound/items/`, as .ogg). They replace the Ratmod (treb) announcer and award voices. The id lines `first_excellent`, `first_impressive`, `first_gauntlet` and `prepare_team` now have RWA recordings too.
+- Flight has its own loop, `sound/items/flight_loop.ogg` (BennettFilmTeacher, Freesound, CC0). The pickup line stays `sound/items/flight.ogg`.
+- Many OpenArena sound effects were replaced in place by Xonotic (GPL v2 or later) and Warfork free soundpack CC0 sounds: weapons, pickups, respawn, teleporter, jump pad, flag stingers, footsteps, gibs, water and movers. See `docs/CREDITS.txt`.
+- Removed `docs/voice-script.txt`.
+
 ### Source
 - The Ratmod announcer and award voices by treb moved from `sound/treb/` into the standard `sound/feedback/`, `sound/teamplay/` and `sound/ratmod/medals/` folders, and the unused OpenArena copies of those lines and other unused sound leftovers were removed from the pak.
 - Removed the 1.02 renderer check that skipped `_1`/`_2` LODs from a lower priority game folder (`FS_FileLayer`). Renderer API version is 8 again. A missing LOD now shows up in testing instead of being hidden.

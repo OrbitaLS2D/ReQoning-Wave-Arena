@@ -103,8 +103,8 @@ teleporter prediction (cg_predictTeleport), the projectile nudge
 Assets from the Ratmod assets repository ("Copyright 2017-2021 Rodent
 Control, 2018-2021 treb, 2021 SeiZurE, 2021 an_origamian"; the repository
 does not say which file is whose):
-  - announcer and award voices by treb: assets/sound/feedback/,
-    assets/sound/teamplay/ and assets/sound/feedback/
+  - announcer and award voices by treb: replaced in 1.03 by the Pew Pew
+    Productions voices (see "Sounds")
   - award medals: assets/menu/medals/ (all medals except medal_victory)
   - the missile teleport sound: assets/sound/world/teleshot.wav
 
@@ -134,9 +134,8 @@ pak6-patch088; later paks win), all GNU GPL v2:
     of the same name. Where id has a texture under another image type
     (.tga vs .jpg), the OpenArena image is also saved under id's file
     type so the OpenArena art is the one that loads.
-  - the OpenArena announcer voice (assets/sound/feedback/,
-    assets/sound/teamplay/, sound/player/announcer/): Fuzztooth
-    (mancubus.net).
+  - the OpenArena announcer voice (Fuzztooth, mancubus.net) is no longer
+    shipped; the announcer is now by Pew Pew Productions (see "Sounds").
   - ten player models and their voices:
       Assassin   models/players/assassin, sound/player/assassin
                  voice: RottKing
@@ -195,6 +194,41 @@ Kill beeps (assets/sound/feedback/killbeep_*.wav):
   - rimshot: "Musical, Percussion, Drums, Ba-Dum-Tss" by Vein_Adams,
     Freesound 713649, CC0 1.0 (trimmed and faded)
     https://freesound.org/people/Vein_Adams/sounds/713649/
+
+Voices (1.03): 81 spoken lines recorded by Pew Pew Productions, (c) Pew Pew
+Productions, shipped as .ogg:
+  - announcer, countdown, lead, vote and award lines:
+    assets/sound/feedback/
+  - team and flag lines: assets/sound/teamplay/
+  - powerup and rune pickups (quad, battle suit, haste, invisibility,
+    flight, regeneration, scout, guard, doubler, ammo regen):
+    assets/sound/items/
+These replace the earlier Ratmod (treb) and OpenArena announcer voices.
+
+Flight loop (assets/sound/items/flight_loop.ogg): a CC0 1.0 sound by
+BennettFilmTeacher, Freesound 486234. The flight pickup line stays
+assets/sound/items/flight.ogg.
+  https://freesound.org/people/BennettFilmTeacher/sounds/486234/
+
+Replacement sound effects (1.03), copied unchanged into the standard
+sound paths in place of the OpenArena sounds:
+  - Xonotic, GNU GPL v2 or later (https://xonotic.org,
+    https://gitlab.com/xonotic/xonotic-data.pk3dir): rocket flight loop,
+    plasma flight loop, BFG fire, gauntlet hit, weapon switch, weapon
+    pickup, item and powerup respawn, powerup wear-off, quad fire,
+    battle suit hit, teleporter, flag taken / captured / returned, normal
+    and metal footsteps, gib impacts, landing, and the prox mine launch,
+    stick, trigger and explosion.
+  - Warfork free soundpacks, cc0 folder only, CC0 1.0 by Caine and
+    Team Forbidden LLC
+    (https://github.com/TeamForbiddenLLC/warfork-free-soundpacks):
+    machinegun, shotgun, grenade launcher, rocket launcher, plasma gun,
+    railgun and lightning gun shots, ricochets, grenade bounces,
+    lightning gun hits and loop, no ammo, health, armor and ammo pickups,
+    holdable pickup, jump pad, water in / out, and door and platform
+    movers.
+The other sounds under assets/sound/ are still OpenArena (GPL v2) or
+Ratmod, as listed above.
 
 
 Menus: q3_ui + UI Enhanced
