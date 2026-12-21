@@ -15,8 +15,8 @@ Contents
   5. Summary
 
 Status tags used in this file:
-  [PRESENT - Ratmod/treb]      file ships in assets/sound/treb/ (Ratmod
-                               announcer and award voices by treb)
+  [PRESENT - Ratmod/treb]      file ships in assets/sound/ (Ratmod
+                               announcer and award voices by treb), as .ogg
   [PRESENT - OA]               file ships in assets/ from OpenArena 0.8.8
   [MISSING - needs recording]  the code asks for this file and it is not in
                                assets/
@@ -31,6 +31,10 @@ Format
   - .wav, PCM, 16-bit, mono. The shipped voice files are almost all 16-bit
     mono at 44100 Hz or 22050 Hz, so either rate is fine; 44100 Hz is the
     most common.
+  - Shipping format: save the finished files as .ogg (Ogg Vorbis, quality
+    5-6) for the pk3; .ogg is much smaller than .wav and sounds the same
+    for voices. Keep the raw master recordings as .wav on your own machine
+    so they can be re-edited later without losing quality.
   - .ogg (Ogg Vorbis) also works. engine/code/client/snd_codec.c loads both
     .wav and .ogg (USE_OGG_VORBIS). If the file named by the code is not
     found, the engine tries the same name with the other extension, so
@@ -72,13 +76,13 @@ The [M], [F] and [N] tags
 ==============================================================================
 
 Where the announcer comes from
-  - Most in-game announcer lines are loaded from sound/treb/ (Ratmod
-    announcer by treb), as .ogg. The older OpenArena copies of the same
-    lines are still in assets/sound/feedback/ and assets/sound/teamplay/
-    as .wav, but the game does not load those copies for these lines.
-  - Some lines are loaded from sound/feedback/ or sound/teamplay/ directly
-    (Team Arena lines, the capture medal, and the your-team/opponent flag
-    sounds). These are OpenArena files.
+  - The announcer lines are loaded from the standard sound/feedback/,
+    sound/teamplay/ and sound/ratmod/medals/ folders. Most of them are the
+    Ratmod announcer by treb, shipped as .ogg; the code asks for the .wav
+    name and the engine finds the .ogg (see section 1). A .wav recorded
+    to the listed path replaces the .ogg without code changes.
+  - Some lines are OpenArena files (Team Arena lines, the capture medal,
+    and the your-team/opponent flag sounds), shipped as .wav.
   - Target path = the exact path the code registers. Record to that path.
     Suggested line = the usual Quake III / Team Arena wording for that cue,
     or the medal name; it is a suggestion, change it if you like.
@@ -86,47 +90,47 @@ Where the announcer comes from
 
 2.1 Match flow and countdown
 ------------------------------------------------------------------------------
-  sound/treb/feedback/prepare.ogg
+  sound/feedback/prepare.wav
       Line:    "Prepare to fight!"
       Note:    Warmup ends / match is about to start.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/three.ogg
+  sound/feedback/three.wav
       Line:    "Three"
       Note:    Countdown. Short and punchy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/two.ogg
+  sound/feedback/two.wav
       Line:    "Two"
       Note:    Countdown. Short and punchy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/one.ogg
+  sound/feedback/one.wav
       Line:    "One"
       Note:    Countdown. Short and punchy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/fight.ogg
+  sound/feedback/fight.wav
       Line:    "Fight!"
       Note:    Countdown ends. Loud, energetic.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/sudden_death.ogg
+  sound/feedback/sudden_death.wav
       Line:    "Sudden death!"
       Note:    Overtime starts. Dramatic.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/5_minute.ogg
+  sound/feedback/5_minute.wav
       Line:    "Five minutes"
       Note:    Five minutes left.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/1_minute.ogg
+  sound/feedback/1_minute.wav
       Line:    "One minute"
       Note:    One minute left.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/1_frag.ogg
+  sound/feedback/1_frag.wav
       Line:    "One frag left"
       Note:    One frag from the frag limit.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/2_frags.ogg
+  sound/feedback/2_frags.wav
       Line:    "Two frags left"
       Note:    Two frags from the frag limit.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/3_frags.ogg
+  sound/feedback/3_frags.wav
       Line:    "Three frags left"
       Note:    Three frags from the frag limit.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
@@ -137,39 +141,39 @@ Where the announcer comes from
 
 2.2 Lead, win, loss and votes
 ------------------------------------------------------------------------------
-  sound/treb/feedback/takenlead.ogg
+  sound/feedback/takenlead.wav
       Line:    "You have taken the lead"
       Note:    You moved into first place.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/tiedlead.ogg
+  sound/feedback/tiedlead.wav
       Line:    "You are tied for the lead"
       Note:    You tied for first place.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/lostlead.ogg
+  sound/feedback/lostlead.wav
       Line:    "You have lost the lead"
       Note:    You dropped out of first place.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/redleads.ogg
+  sound/feedback/redleads.wav
       Line:    "Red leads"
       Note:    Red team took the lead (team games).
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/blueleads.ogg
+  sound/feedback/blueleads.wav
       Line:    "Blue leads"
       Note:    Blue team took the lead (team games).
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/teamstied.ogg
+  sound/feedback/teamstied.wav
       Line:    "Teams are tied"
       Note:    Team scores became equal.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/vote_now.ogg
+  sound/feedback/vote_now.wav
       Line:    "Vote now!"
       Note:    A vote was called.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/vote_passed.ogg
+  sound/feedback/vote_passed.wav
       Line:    "Vote passed"
       Note:    The vote passed.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/vote_failed.ogg
+  sound/feedback/vote_failed.wav
       Line:    "Vote failed"
       Note:    The vote failed.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
@@ -184,31 +188,31 @@ Where the announcer comes from
 
 2.3 Medals and awards
 ------------------------------------------------------------------------------
-  sound/treb/feedback/impressive.ogg
+  sound/feedback/impressive.wav
       Line:    "Impressive!"
       Note:    Two railgun hits in a row.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/excellent.ogg
+  sound/feedback/excellent.wav
       Line:    "Excellent!"
       Note:    Two frags within two seconds.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/humiliation.ogg
+  sound/feedback/humiliation.wav
       Line:    "Humiliation!"
       Note:    Gauntlet frag (also the gauntlet hit event).
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/denied.ogg
+  sound/feedback/denied.wav
       Line:    "Denied!"
       Note:    You stopped an enemy from scoring.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/assist.ogg
+  sound/feedback/assist.wav
       Line:    "Assist!"
       Note:    Helped a teammate score.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/defense.ogg
+  sound/feedback/defense.wav
       Line:    "Defense!"
       Note:    Defended your base or flag carrier.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/voc_holyshit.ogg
+  sound/feedback/voc_holyshit.wav
       Line:    "Holy shit!"
       Note:    A flag carrier was killed within 200 units of the flag it was carrying to.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
@@ -231,158 +235,158 @@ Where the announcer comes from
 
 2.4 Ratmod extra awards (medals)
 ------------------------------------------------------------------------------
-  sound/treb/feedback/frags.ogg
+  sound/feedback/frags.wav
       Line:    "Frags!"
       Note:    Award: 3 kills chained within the Excellent time.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/feedback/accuracy.ogg
+  sound/feedback/accuracy.wav
       Line:    "Accuracy!"
       Note:    Award: consecutive hits without a miss.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/telefrag.ogg
+  sound/ratmod/medals/telefrag.wav
       Line:    "Telefrag!"
       Note:    Award: telefrag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/interdimensional.ogg
+  sound/ratmod/medals/interdimensional.wav
       Line:    "Interdimensional!"
       Note:    Award: kill with a missile that went through a teleporter.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/rocketsniper.ogg
+  sound/ratmod/medals/rocketsniper.wav
       Line:    "Rocket sniper!"
       Note:    Award: direct rocket from 800+ units.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/pointblank.ogg
+  sound/ratmod/medals/pointblank.wav
       Line:    "Point blank!"
       Note:    Award: every pellet of a shotgun blast hit.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/immortal.ogg
+  sound/ratmod/medals/immortal.wav
       Line:    "Immortal!"
       Note:    Award: 800 enemy damage taken without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/airrocket.ogg
+  sound/ratmod/medals/airrocket.wav
       Line:    "Air rocket!"
       Note:    Award: direct rocket on an airborne enemy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/airnade.ogg
+  sound/ratmod/medals/airnade.wav
       Line:    "Air grenade!"
       Note:    Award: direct grenade on an airborne enemy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/combokill.ogg
+  sound/ratmod/medals/combokill.wav
       Line:    "Combo kill!"
       Note:    Award: rocket then rail kill on an airborne enemy; also lightning then rail kill.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/railmaster.ogg
+  sound/ratmod/medals/railmaster.wav
       Line:    "Railmaster!"
       Note:    Award: one rail shot kills two enemies.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/deadhand.ogg
+  sound/ratmod/medals/deadhand.wav
       Line:    "Dead hand!"
       Note:    Award: killed your killer while dead.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/aimbot.ogg
+  sound/ratmod/medals/aimbot.wav
       Line:    "Aimbot!"
       Note:    Award: rail kill right after a fast turn.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/showstopper.ogg
+  sound/ratmod/medals/showstopper.wav
       Line:    "Showstopper!"
       Note:    Award: killed an enemy holding a powerup.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/ambush.ogg
+  sound/ratmod/medals/ambush.wav
       Line:    "Ambush!"
       Note:    Award: kill right after the enemy teleported or spawned.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/kamikaze_medal.ogg
+  sound/ratmod/medals/kamikaze_medal.wav
       Line:    "Kamikaze!"
       Note:    Award: your explosion killed an enemy and you.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/strongman.ogg
+  sound/ratmod/medals/strongman.wav
       Line:    "Strongman!"
       Note:    Award: killed every enemy (3+) in a row.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/hero.ogg
+  sound/ratmod/medals/hero.wav
       Line:    "Hero!"
       Note:    Award: returned your flag, then captured alone.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/rat.ogg
+  sound/ratmod/medals/rat.wav
       Line:    "Rat!"
       Note:    Award: 3 kills in a row with 30 health or less.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/butcher.ogg
+  sound/ratmod/medals/butcher.wav
       Line:    "Butcher!"
       Note:    Award: gibbed a corpse with the gauntlet.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/killing_spree.ogg
+  sound/ratmod/medals/killing_spree.wav
       Line:    "Killing spree!"
       Note:    Award: 5 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/rampage.ogg
+  sound/ratmod/medals/rampage.wav
       Line:    "Rampage!"
       Note:    Award: 10 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/masacre.ogg
+  sound/ratmod/medals/masacre.wav
       Line:    "Massacre!"
       Note:    Award: 15 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/unstoppable.ogg
+  sound/ratmod/medals/unstoppable.wav
       Line:    "Unstoppable!"
       Note:    Award: 20 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/grim_reaper.ogg
+  sound/ratmod/medals/grim_reaper.wav
       Line:    "Grim reaper!"
       Note:    Award: 25 kills without dying, then every 5 more.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/revenge.ogg
+  sound/ratmod/medals/revenge.wav
       Line:    "Revenge!"
       Note:    Award: killed your killer right after respawning.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/berserker.ogg
+  sound/ratmod/medals/berserker.wav
       Line:    "Berserker!"
       Note:    Award: every 3rd gauntlet kill in a row.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/ratmod/medals/vaporized.ogg
+  sound/ratmod/medals/vaporized.wav
       Line:    "Vaporized!"
       Note:    Award: 100+ plasma damage in 800 ms, then the kill.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
 
 2.5 CTF, teamplay and objectives
 ------------------------------------------------------------------------------
-  sound/treb/teamplay/voc_red_scores.ogg
+  sound/teamplay/voc_red_scores.wav
       Line:    "Red scores!"
       Note:    Red team scored.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_blue_scores.ogg
+  sound/teamplay/voc_blue_scores.wav
       Line:    "Blue scores!"
       Note:    Blue team scored.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_red_returned.ogg
+  sound/teamplay/voc_red_returned.wav
       Line:    "Red flag returned"
       Note:    CTF: red flag returned (queued after the return sound).
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_blue_returned.ogg
+  sound/teamplay/voc_blue_returned.wav
       Line:    "Blue flag returned"
       Note:    CTF: blue flag returned (queued after the return sound).
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_enemy_flag.ogg
+  sound/teamplay/voc_enemy_flag.wav
       Line:    "The enemy has your flag"
       Note:    CTF: the enemy took your flag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_team_flag.ogg
+  sound/teamplay/voc_team_flag.wav
       Line:    "Your team has the enemy flag"
       Note:    CTF: your team took the enemy flag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_team_1flag.ogg
+  sound/teamplay/voc_team_1flag.wav
       Line:    "Your team has the flag"
       Note:    1FCTF: your team took the neutral flag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_enemy_1flag.ogg
+  sound/teamplay/voc_enemy_1flag.wav
       Line:    "The enemy has the flag"
       Note:    1FCTF: the enemy took the neutral flag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_you_flag.ogg
+  sound/teamplay/voc_you_flag.wav
       Line:    "You have the flag!"
       Note:    You picked up a flag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/treb/teamplay/voc_base_attack.ogg
+  sound/teamplay/voc_base_attack.wav
       Line:    "Your base is under attack"
       Note:    Overload: your obelisk is being attacked.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
@@ -412,7 +416,7 @@ Where the announcer comes from
   sound/player/announce/youwin.wav
       Line:    "You win"
       Note:    Postgame screen when you placed first (stock arena ladder).
-      Status:  [MISSING - needs recording] (see 2.7 for the announcer folder copy)
+      Status:  [MISSING - needs recording]
   sound/player/announce/<name>_wins.wav
       Line:    "<name> wins"
       Note:    Postgame screen when someone else placed first; <name> is the winner's model/skin name.
@@ -429,13 +433,9 @@ Where the announcer comes from
   - sound/teamplay/flagtaken_yourteam.wav, flagtaken_opponent.wav: registered
     in cg_main.c, never played (the treb voc_*_flag lines are used instead).
   - sound/feedback/excellent_a.wav, impressive_a.wav, gauntlet.wav,
-    perfect.wav, accuracy.wav, frags.wav: listed in the single player
-    postgame medal sounds (ui_sppostgame.c). All present (OA).
-  - assets/sound/player/announcer/youwin.wav: shipped (OA), but the code
-    asks for sound/player/announce/youwin.wav (folder announce).
-  - assets/sound/feedback/*.wav and assets/sound/teamplay/voc_*.wav: the
-    OpenArena copies of the treb lines. Shipped, but the game loads the
-    sound/treb/ versions.
+    perfect.wav: listed in the single player postgame medal sounds
+    (ui_sppostgame.c). All present (OA). The same list's accuracy.wav and
+    frags.wav are now the Ratmod .ogg files (see 2.4).
 
 ==============================================================================
 3. VOICE CHAT (VOCHAT) - [M] MALE, [F] FEMALE, [N] NEUTRAL / NEUTER
@@ -1215,7 +1215,6 @@ rwapak3-models.pk3), by "sex" line:
           Hard landing grunt.
       sound/player/penguin/taunt.wav           [PRESENT - OA]
           Taunt (gesture / voicetaunt).
-      not loaded by the code (extra files in the folder): fall.wav, pain_100.wav, pain_25.wav, pain_50.wav, pain_75.wav
 
   [M]  sergei   (animation.cfg: sex m)
       sound/player/sergei/death1.wav           [PRESENT - OA]
@@ -1390,8 +1389,6 @@ rwapak3-models.pk3), by "sex" line:
   - Neko's vocals ship as .ogg; the code asks for .wav and the engine finds
     the .ogg (see section 1).
   - Skelebot has no taunt sound, so its taunt falls back to sarge.
-  - Penguin's folder also has fall.wav and pain_25/50/75/100.wav. The code
-    never asks for those names.
   - Some models store the pain files as Pain25_1.wav etc. Case does not
     matter to the engine.
   - Recording per model keeps each character's voice. Recording one [M],

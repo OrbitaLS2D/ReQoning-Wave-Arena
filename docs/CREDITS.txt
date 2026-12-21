@@ -103,7 +103,8 @@ teleporter prediction (cg_predictTeleport), the projectile nudge
 Assets from the Ratmod assets repository ("Copyright 2017-2021 Rodent
 Control, 2018-2021 treb, 2021 SeiZurE, 2021 an_origamian"; the repository
 does not say which file is whose):
-  - announcer and award voices by treb: assets/sound/treb/
+  - announcer and award voices by treb: assets/sound/feedback/,
+    assets/sound/teamplay/ and assets/sound/ratmod/medals/
   - award medals: assets/menu/medals/ (all medals except medal_victory)
   - the missile teleport sound: assets/sound/world/teleshot.wav
 

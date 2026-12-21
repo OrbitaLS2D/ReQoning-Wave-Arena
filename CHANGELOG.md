@@ -30,6 +30,7 @@
 - Controls: the WEAPONS panel now lists Nailgun (`weapon 11`), Prox Launcher (`weapon 12`) and Chaingun (`weapon 13`). They are unbound by default, as in `default.cfg`.
 
 ### Source
+- The Ratmod announcer and award voices by treb moved from `sound/treb/` into the standard `sound/feedback/`, `sound/teamplay/` and `sound/ratmod/medals/` folders, and the unused OpenArena copies of those lines and other unused sound leftovers were removed from the pak.
 - Removed the 1.02 renderer check that skipped `_1`/`_2` LODs from a lower priority game folder (`FS_FileLayer`). Renderer API version is 8 again. A missing LOD now shows up in testing instead of being hidden.
 
 ## 1.02 beta — 2026-12-20
