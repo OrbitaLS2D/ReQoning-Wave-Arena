@@ -11,6 +11,7 @@
 
 ### Models
 - The OpenArena items, weapons and Team Arena items that had no distance LODs (ammo boxes, red and yellow armor, quad, invisibility, teleporter, weapons, Team Arena runes and items: 43 models) now ship their own `_1.md3` and `_2.md3` (58 files), made only from the OpenArena models. They are about 60% (`_1`) and 35% (`_2`) of the triangles; small, already low-poly models are reduced less or not at all.
+- The OpenArena `models/weaphits/bullet.md3` wall hit sparks (machinegun, shotgun, chaingun) are scaled down to about Quake 3 size, 13 x 13 units across (was about 50 x 50).
 
 ### Gameplay
 - Combo Kill is now Quake Live style: killing an enemy with a different weapon than the one you last damaged them with, within 2.5 s (direct and splash of the same gun count as one weapon). It replaces the Ratmod Rocket-Rail (airborne victim, 1.55 s) and LG-Rail (0.6 s) combos, which almost never triggered. Hits fully absorbed by armor now count as the previous damage.
