@@ -890,9 +890,9 @@ void G_RemoveQueuedBotBegin( int clientNum );
 qboolean G_BotConnect( int clientNum, qboolean restart );
 void Svcmd_AddBot_f( void );
 void Svcmd_BotList_f( void );
-void BotInterbreedEndMatch( void );
+// RWA: BotInterbreedEndMatch removed with the legacy bot AI
 
-// ai_main.c
+// ai_rwa_main.c (RWA: clean-room RWA bot AI, see ai_rwa.h)
 #define MAX_FILEPATH			144
 
 //bot settings
@@ -909,7 +909,7 @@ int BotAILoadMap( int restart );
 qboolean BotAISetupClient(int client, struct bot_settings_s *settings, qboolean restart);
 int BotAIShutdownClient( int client, qboolean restart );
 int BotAIStartFrame( int time );
-void BotTestAAS(vec3_t origin);
+// RWA: BotTestAAS (bot_testsolid debug) removed with the legacy bot AI
 
 
 // g_mappool.c

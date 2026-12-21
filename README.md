@@ -22,7 +22,7 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ## Gametypes
 
-Playable in 1.02 beta: `1v1`, `2v2`, `ffa`, `iffa`, `tdm`, `itdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). The table also has rows for `mt`, `ta`, `ca`, `rwa`, `xpctf`, `ft`, `ift`, `rft` and `rfa`; they are marked not available and cannot be selected or voted.
+Playable in 1.03 beta: `1v1`, `2v2`, `ffa`, `iffa`, `tdm`, `itdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). The table also has rows for `mt`, `ta`, `ca`, `rwa`, `xpctf`, `ft`, `ift`, `rft` and `rfa`; they are marked not available and cannot be selected or voted.
 
 | Mode | How it plays |
 |---|---|
@@ -46,7 +46,7 @@ The next map comes from `server_rotation`: 0 picks a random allowed mode and a f
 
 ## Queueing
 
-In 1.02 beta only Duel has a waiting line (the stock tournament spectator queue; the winner stays). Other modes keep extra players as spectators when `g_maxPlayers` / `g_maxTeamPlayers` is reached.
+In 1.03 beta only Duel has a waiting line (the stock tournament spectator queue; the winner stays). Other modes keep extra players as spectators when `g_maxPlayers` / `g_maxTeamPlayers` is reached.
 
 ## What you need
 
@@ -57,7 +57,7 @@ RWA does not ship id Software pak files. Use your own retail, Steam, or other le
 
 ## System requirements
 
-From the 1.02 beta binaries and source. "Recommended" values are judgment, not coded limits.
+From the 1.03 beta binaries and source. "Recommended" values are judgment, not coded limits.
 
 | | |
 |---|---|
@@ -100,15 +100,15 @@ The main menu has Practice instead of Single Player: pick a mode (Duel, 2v2, FFA
 
 ## Status
 
-1.02 beta. Open items are in `TODO.md`.
+1.03 beta. Open items are in `TODO.md`.
 
 Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → System. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux, and for 64-bit Windows (`x86_64`) via the Makefile's MinGW path. 32-bit Windows is not supported. The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **1.02 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **1.03 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 1.02 beta clients and servers speak network protocol 75, the same as 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 1.03 beta clients and servers speak network protocol 75, the same as 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`: client, server and engine), the command list ([`commands.txt`](docs/commands.txt)), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt). They are kept in this repository; an install contains no loose docs. Only the license and credit texts ship, inside `baserwa/rwapak1-scripts.pk3` (see [License](#license)).
 

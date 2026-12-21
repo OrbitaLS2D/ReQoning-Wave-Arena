@@ -2,7 +2,7 @@
 
 Open items. Short on purpose.
 
-1. In-game test of 1.02 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
+1. In-game test of 1.03 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
 2. Controller analog look: untested on real hardware.
 3. Vulkan start-failure fallback to OpenGL: untested in a real game.
 4. cnq3 help system: merge into engine and cgame/game code, plus the help panel under the console. Add RWA's own client-side cvar and command help.

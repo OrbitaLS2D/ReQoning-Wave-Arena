@@ -1774,8 +1774,7 @@ void ExitLevel( void ) {
 	int		i;
 	gclient_t *cl;
 
-	//bot interbreeding
-	BotInterbreedEndMatch();
+	// RWA: bot interbreeding (old id bot AI) removed with the legacy bot code
 
 	// if we are running a tournement map, kick the loser to spectator status,
 	// which will automatically grab the next spectator and restart

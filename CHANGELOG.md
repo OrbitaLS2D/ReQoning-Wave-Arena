@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.03 beta — 2026-12-20
+
+### Bots
+- New clean-room RWA bot AI (`ai_rwa_*`, GPL v2) replaces the id `ai_*` bot code; botlib (AAS pathing) and `g_bot.c` are kept. Bots see within a field of view, hear steps, shots and pickups, and remember enemies for a few seconds instead of knowing where everyone is. Aim uses a damped spring with lead on projectiles. Bots strafe, dodge rockets, strafe-jump and retreat when weak, and stay off ledges, lava and slime. They time major items, pick weapons by range and ammo, and decide when to fight and when to collect items. In team modes they take attack, defense and support roles in CTF, One Flag CTF, TDM and 2v2.
+- Skill 1 to 5 scales reaction time, aim, tracking, movement, item timing and teamwork, from forgiving (1) to sharp but human (5).
+- Removed the old id bot AI files (`ai_chat`, `ai_cmd`, `ai_dmnet`, `ai_dmq3`, `ai_main`, `ai_team`, `ai_vcmd` and their headers, plus `be_ai_char.h`, `be_ai_chat.h`, `be_ai_gen.h`, `be_ai_weap.h`, `be_ea.h`, `inv.h`, `match.h`, `syn.h`). Bot chat now uses short built-in lines. Teammates can still give bots orders in team chat and voice chat.
+- Bots drown much less often: when their air runs low they swim to the nearest air they can find.
+- Ready-up is unchanged: a server with only bots stays in warmup until a human readies up.
+
 ## 1.02 beta — 2026-12-20
 
 ### Movement and physics

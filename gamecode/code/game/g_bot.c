@@ -32,7 +32,7 @@ extern gentity_t	*podium1;
 extern gentity_t	*podium2;
 extern gentity_t	*podium3;
 
-extern char mapname[ MAX_QPATH ];
+// RWA: the legacy bot AI's mapname global is gone; g_mapname is used instead
 
 float trap_Cvar_VariableValue( const char *var_name ) {
 	char buf[128];
@@ -1091,7 +1091,7 @@ void G_InitBots( qboolean restart ) {
 	trap_Cvar_Register( &bot_minplayers, "bot_minplayers", "0", CVAR_SERVERINFO );
 
 	if( g_gametype.integer == GT_SINGLE_PLAYER ) {
-		arenainfo = G_GetArenaInfoByMap( mapname );
+		arenainfo = G_GetArenaInfoByMap( g_mapname.string );	// RWA: was the legacy bot AI mapname
 		if ( !arenainfo ) {
 			return;
 		}

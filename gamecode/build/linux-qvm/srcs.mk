@@ -1,8 +1,9 @@
+# RWA: ai_rwa_* is the clean-room RWA bot AI (replaces the id ai_* files)
 QA_SRC = \
  g_main $(QADIR)/g_syscalls.asm \
  bg_misc bg_lib bg_pmove bg_slidemove \
  q_math q_shared \
- ai_dmnet ai_dmq3 ai_team ai_main ai_chat ai_cmd ai_vcmd \
+ ai_rwa_main ai_rwa_sense ai_rwa_move ai_rwa_combat ai_rwa_goal ai_rwa_team ai_rwa_chat \
  g_active g_arenas g_bot g_client g_cmds g_combat g_items g_mem g_misc \
  g_mappool g_missile g_mover g_rotation g_session g_spawn g_svcmds g_target g_team \
  g_trigger g_unlagged g_utils g_weapon \
