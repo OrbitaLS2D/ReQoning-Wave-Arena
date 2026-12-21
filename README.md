@@ -67,7 +67,7 @@ From the 1.03 beta binaries and source. "Recommended" values are judgment, not c
 | **CPU** | x86_64 (SSE2 is part of the 64-bit ABI; no other SIMD requirement). |
 | **Memory** | Client: 256 MiB hunk (`com_hunkMegs`), 32 MiB sound (`com_soundMegs`), 12 MiB zone. Recommended 1 GiB of RAM or more. Dedicated server: 128 MiB hunk, 12 MiB zone, no sound buffer. Recommended 512 MiB of RAM or more. |
 | **Graphics** | OpenGL (default, `cl_renderer opengl`) starts on a core OpenGL 1.1 path; extensions such as vertex buffer objects (`r_vbo`, needs `GL_ARB_vertex_buffer_object` and `GL_ARB_multitexture`) are used when present. Vulkan (optional, `cl_renderer vulkan`) needs Vulkan 1.0 and `VK_KHR_swapchain`; if Vulkan cannot start, the client falls back to OpenGL. The dedicated server has no renderer. |
-| **Disk** | RWA itself: about 18 MiB on Linux or 22 MiB on Windows (four paks, about 14.3 MiB, plus binaries). Quake III 1.32 `pak0`–`pak8`: about 482 MiB. Team Arena: about 336 MiB more. |
+| **Disk** | RWA itself: about 350 MiB on Linux or 355 MiB on Windows (five paks, about 343 MB, plus binaries). Quake III 1.32 `pak0`–`pak8`: about 482 MiB. Team Arena: about 336 MiB more. |
 | **Network** | UDP 27960 by default (IPv4 and IPv6; `net_port` / `net_port6`). Open it inbound on a dedicated server. |
 | **Controller** | SDL game controller (Xbox-style button names in the default binds). Off by default; turn it on with `in_joystick 1`. |
 
@@ -79,7 +79,7 @@ Layout — this is the only supported path:
 
 ```
 ~/RWA/
-  baserwa/                  # this game (rwapak1-scripts, rwapak2-media, rwapak3-models, rwapak6-vm)
+  baserwa/                  # this game (rwapak1-scripts, rwapak2-media, rwapak3-models, rwapak4-maps, rwapak5-vm)
   idassets/
     baseq3/                 # copy YOUR Quake III pak0.pk3 – pak8.pk3 here
     missionpack/            # copy YOUR Team Arena pak0.pk3 here
@@ -88,7 +88,7 @@ Layout — this is the only supported path:
 
 - Id assets go in `idassets/` only. Do not put them in `baserwa/` or a root `baseq3/`.
 - Server maps download into `maps/`. User-added map pk3s go there too.
-- `vm/` files inside `idassets` are overridden by `baserwa/rwapak6-vm.pk3`.
+- `vm/` files inside `idassets` are overridden by `baserwa/rwapak5-vm.pk3`.
 - Folder layout, search order, and why `maps/` is separate: [`docs/folders.md`](docs/folders.md).
 - **No other mods.** OSP, CPMA, baseq3, missionpack, and anything else as `fs_game` will not load.
 
@@ -129,7 +129,7 @@ Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak1-scri
 - **Kr3m** — [missionpackplus](https://github.com/Kr3m/missionpackplus) gamecode, and its assets ("Created and optimized by Kr3m"). missionpackplus was based on [foundation](https://github.com/RemyTek/foundation); special thanks there to Ensiform and wiz @q3retro.
 - Menus (`gamecode/code/q3_ui`) derived from id Software's q3_ui and **UI Enhanced 1.0** — Ian Jefferies, HypoThermia, uie@planetquake.com. `assets/scripts/uie_icons.shader` is HypoThermia's, from the UIE 1.2 release. The unused UIE 1.2 `.tga` art was removed; `assets/menu/uie_art/` now holds RWA redraws of those controls. RWA is not UI Enhanced and is not endorsed by its author.
 - **Rodent Control** and contributors — [Ratmod](https://github.com/rdntcntrl/ratoa_gamecode) (GPL v2): extra awards and medals, treb's announcer voices, Unlagged additions, missiles through teleporters, `pmove_float`.
-- [OpenArena](https://openarena.ws) (GPL v2): a layer of the hit beeps, plus textures, skyboxes, sprites, effects, map object and weapon models, sounds, shaders, and ten player models (Assassin, Beret, Grism, Liz, Major, Neko, Penguin, Sergei, Skelebot, Smarine). Includes OpenArena replacements for id Quake 3 paths while keeping RWA and Ratmod assets untouched. Details are in `docs/CREDITS.txt`.
+- [OpenArena](https://openarena.ws) (GPL v2): a layer of the hit beeps, plus textures, skyboxes, sprites, effects, map object and weapon models, sounds, shaders, maps, levelshots, music, the map list, and ten player models (Assassin, Beret, Grism, Liz, Major, Neko, Penguin, Sergei, Skelebot, Smarine). Includes OpenArena replacements for id Quake 3 paths while keeping RWA and Ratmod assets untouched. Details are in `docs/CREDITS.txt`.
 - Hit and kill beeps: Pew Pew Productions; rimshot by Vein_Adams (Freesound, CC0).
 - Bundled libraries: libogg, libvorbis, libjpeg, plus the Windows static SDL 2.0.10 and libcurl 8.23.0 libraries (license texts in `engine/code/` or `docs/third-party/`, and in the pak under `docs/third-party/`).
 - **Ted Vessenes** — BrainWorks (Quake III Arena bot AI mod): design inspiration for RWA's bot AI only. RWA's bots are a clean-room GPL v2 design; no BrainWorks code is used.

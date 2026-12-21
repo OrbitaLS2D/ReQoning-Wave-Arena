@@ -104,7 +104,7 @@ Assets from the Ratmod assets repository ("Copyright 2017-2021 Rodent
 Control, 2018-2021 treb, 2021 SeiZurE, 2021 an_origamian"; the repository
 does not say which file is whose):
   - announcer and award voices by treb: assets/sound/feedback/,
-    assets/sound/teamplay/ and assets/sound/ratmod/medals/
+    assets/sound/teamplay/ and assets/sound/feedback/
   - award medals: assets/menu/medals/ (all medals except medal_victory)
   - the missile teleport sound: assets/sound/world/teleshot.wav
 
@@ -116,14 +116,20 @@ OpenArena team and contributors - OpenArena 0.8.8 (GNU GPL v2)
 Its hit.wav (baseoa/pak6-misc.pk3) is mixed in under the RWA hit beeps
 (assets/sound/feedback/hitbeep*.wav).
 
-OpenArena 0.8.8 assets imported from baseoa (pak0, pak2-players,
-pak4-textures, pak5-TA, pak6-misc, pak6-patch085, pak6-patch088; later
-paks win), all GNU GPL v2:
+OpenArena 0.8.8 assets imported from baseoa (pak0, pak1-maps,
+pak2-players, pak4-textures, pak5-TA, pak6-misc, pak6-patch085,
+pak6-patch088; later paks win), all GNU GPL v2:
   - textures (assets/textures/), skyboxes (assets/env/), sprites
     (assets/sprites/), effects art (assets/gfx/), icons (assets/icons/),
     map object, weapon, item and effect models (assets/models/), world,
     item, weapon, footstep, team and announcer sounds (assets/sound/),
     and their shaders (assets/scripts/oa_*.shader).
+  - maps (assets/maps/, .bsp and .aas), map preview images
+    (assets/levelshots/), the map list (assets/scripts/arenas.txt),
+    background music (assets/music/), map model sources
+    (assets/models/desertfactory/, the .ase files under
+    assets/models/mapobjects/) and the rocket explosion frames
+    assets/models/weaphits/rlboom/*.jpg.
   - OpenArena files and shaders replace id Quake III / Team Arena files
     of the same name. Where id has a texture under another image type
     (.tga vs .jpg), the OpenArena image is also saved under id's file
@@ -170,10 +176,12 @@ paks win), all GNU GPL v2:
     STScI (Planetary Nebula NGC 3132, Reflection Nebula NGC 1999, Spiral
     Galaxy NGC 4622).
 Left out on purpose: every other OpenArena player model (and its voices
-and shaders), OpenArena maps, levelshots, bots, menus, music, the QVMs,
-and every file or shader that RWA already has, so OpenArena art never
-replaces the imported Ratmod assets or Pew Pew Productions art and
-sounds.
+and shaders), OpenArena bots (scripts/bots.txt, botfiles/), menus, the
+QVMs, and every file or shader that RWA already has, so OpenArena art
+never replaces the imported Ratmod assets or Pew Pew Productions art and
+sounds. The OpenArena grapple sounds are not added because the same
+sounds already ship as .ogg. textures/common/mirror1.tga is not added
+because it is identical to the id Quake III file.
 
 
 Sounds

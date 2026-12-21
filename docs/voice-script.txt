@@ -76,8 +76,8 @@ The [M], [F] and [N] tags
 ==============================================================================
 
 Where the announcer comes from
-  - The announcer lines are loaded from the standard sound/feedback/,
-    sound/teamplay/ and sound/ratmod/medals/ folders. Most of them are the
+  - The announcer lines are loaded from the standard sound/feedback/ and
+    sound/teamplay/ folders. Most of them are the
     Ratmod announcer by treb, shipped as .ogg; the code asks for the .wav
     name and the engine finds the .ogg (see section 1). A .wav recorded
     to the listed path replaces the .ogg without code changes.
@@ -243,107 +243,107 @@ Where the announcer comes from
       Line:    "Accuracy!"
       Note:    Award: consecutive hits without a miss.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/telefrag.wav
+  sound/feedback/telefrag.wav
       Line:    "Telefrag!"
       Note:    Award: telefrag.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/interdimensional.wav
+  sound/feedback/interdimensional.wav
       Line:    "Interdimensional!"
       Note:    Award: kill with a missile that went through a teleporter.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/rocketsniper.wav
+  sound/feedback/rocketsniper.wav
       Line:    "Rocket sniper!"
       Note:    Award: direct rocket from 800+ units.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/pointblank.wav
+  sound/feedback/pointblank.wav
       Line:    "Point blank!"
       Note:    Award: every pellet of a shotgun blast hit.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/immortal.wav
+  sound/feedback/immortal.wav
       Line:    "Immortal!"
       Note:    Award: 800 enemy damage taken without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/airrocket.wav
+  sound/feedback/airrocket.wav
       Line:    "Air rocket!"
       Note:    Award: direct rocket on an airborne enemy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/airnade.wav
+  sound/feedback/airnade.wav
       Line:    "Air grenade!"
       Note:    Award: direct grenade on an airborne enemy.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/combokill.wav
+  sound/feedback/combokill.wav
       Line:    "Combo kill!"
       Note:    Award: rocket then rail kill on an airborne enemy; also lightning then rail kill.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/railmaster.wav
+  sound/feedback/railmaster.wav
       Line:    "Railmaster!"
       Note:    Award: one rail shot kills two enemies.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/deadhand.wav
+  sound/feedback/deadhand.wav
       Line:    "Dead hand!"
       Note:    Award: killed your killer while dead.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/aimbot.wav
+  sound/feedback/aimbot.wav
       Line:    "Aimbot!"
       Note:    Award: rail kill right after a fast turn.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/showstopper.wav
+  sound/feedback/showstopper.wav
       Line:    "Showstopper!"
       Note:    Award: killed an enemy holding a powerup.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/ambush.wav
+  sound/feedback/ambush.wav
       Line:    "Ambush!"
       Note:    Award: kill right after the enemy teleported or spawned.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/kamikaze_medal.wav
+  sound/feedback/kamikaze_medal.wav
       Line:    "Kamikaze!"
       Note:    Award: your explosion killed an enemy and you.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/strongman.wav
+  sound/feedback/strongman.wav
       Line:    "Strongman!"
       Note:    Award: killed every enemy (3+) in a row.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/hero.wav
+  sound/feedback/hero.wav
       Line:    "Hero!"
       Note:    Award: returned your flag, then captured alone.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/rat.wav
+  sound/feedback/rat.wav
       Line:    "Rat!"
       Note:    Award: 3 kills in a row with 30 health or less.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/butcher.wav
+  sound/feedback/butcher.wav
       Line:    "Butcher!"
       Note:    Award: gibbed a corpse with the gauntlet.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/killing_spree.wav
+  sound/feedback/killing_spree.wav
       Line:    "Killing spree!"
       Note:    Award: 5 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/rampage.wav
+  sound/feedback/rampage.wav
       Line:    "Rampage!"
       Note:    Award: 10 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/masacre.wav
+  sound/feedback/masacre.wav
       Line:    "Massacre!"
       Note:    Award: 15 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/unstoppable.wav
+  sound/feedback/unstoppable.wav
       Line:    "Unstoppable!"
       Note:    Award: 20 kills without dying.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/grim_reaper.wav
+  sound/feedback/grim_reaper.wav
       Line:    "Grim reaper!"
       Note:    Award: 25 kills without dying, then every 5 more.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/revenge.wav
+  sound/feedback/revenge.wav
       Line:    "Revenge!"
       Note:    Award: killed your killer right after respawning.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/berserker.wav
+  sound/feedback/berserker.wav
       Line:    "Berserker!"
       Note:    Award: every 3rd gauntlet kill in a row.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record
-  sound/ratmod/medals/vaporized.wav
+  sound/feedback/vaporized.wav
       Line:    "Vaporized!"
       Note:    Award: 100+ plasma damage in 800 ms, then the kill.
       Status:  [PRESENT - Ratmod/treb] optional RWA re-record

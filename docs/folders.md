@@ -51,22 +51,23 @@ This is the base game directory (`BASEGAME` is `"baserwa"` in
 `engine/code/qcommon/q_shared.h`). It holds RWA's own pk3s and, on disk next
 to them, the writable config.
 
-The four paks that ship, in alphabetical order (later names win; see
+The five paks that ship, in alphabetical order (later names win; see
 [Search order](#search-order)):
 
 | Pak | What it holds |
 |---|---|
-| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders), `botfiles/` when present, and the credit and license texts under `docs/` |
-| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `video/`, `env/`, `sprites/` |
+| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders, `arenas.txt`), `botfiles/` when present, and the credit and license texts under `docs/` |
+| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `video/`, `env/`, `sprites/`, `music/` |
 | `rwapak3-models.pk3` | `models/` |
-| `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
+| `rwapak4-maps.pk3` | `maps/` (OpenArena maps, `.bsp` and `.aas`) and `levelshots/` (map preview images) |
+| `rwapak5-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
 
 Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
 packed, the writable file on disk is never used (`files.c` still carries
 that warning).
 
 Id paks may also contain a `vm/` directory. Those copies stay on the search
-path but are not used, because `rwapak6-vm.pk3` is found first. Do not copy
+path but are not used, because `rwapak5-vm.pk3` is found first. Do not copy
 id `vm/` files into `baserwa/`.
 
 
@@ -130,7 +131,7 @@ RWA keeps extra and auto-downloaded maps in `maps/` and mounts that folder
 *before* `baserwa/` (the comment in `FS_Startup` is "id assets + downloaded
 maps first (low priority)"). A pk3 in `maps/` can add maps, textures, and
 `.arena` tags. It cannot replace RWA's paks: `baserwa/` is searched later,
-so `rwapak6-vm.pk3` still supplies the QVMs, `default.cfg` still comes from
+so `rwapak5-vm.pk3` still supplies the QVMs, `default.cfg` still comes from
 `rwapak1-scripts.pk3`, and our art still wins clashes.
 
 That is why user and downloaded maps belong in `maps/`.
@@ -149,11 +150,11 @@ lowest priority to highest:
 1. `idassets/baseq3/` — your Quake III paks
 2. `idassets/missionpack/` — your Team Arena paks, if present
 3. `maps/` — extra and auto-downloaded map pk3s
-4. `baserwa/` — the four RWA paks (this folder wins clashes)
+4. `baserwa/` — the five RWA paks (this folder wins clashes)
 
 Inside a single folder, pk3 names are sorted alphabetically (case
 insensitive, `FS_SortFileList` / `FS_PathCmp`) and then prepended, so a
-**later name wins**. In `baserwa/`, `rwapak6-vm.pk3` is after
+**later name wins**. In `baserwa/`, `rwapak5-vm.pk3` is after
 `rwapak1-scripts.pk3` and overrides it if both ever contained the same
 path.
 
@@ -247,7 +248,7 @@ that.
 
 | Page | What it is |
 |---|---|
-| [`BUILD.md`](BUILD.md) | How the four paks are built |
+| [`BUILD.md`](BUILD.md) | How the five paks are built |
 | [`cvars/server.txt`](cvars/server.txt) | Server cvars, `server_rotation` 0/1 and the map pool format |
 | [`rwaserver.cfg.example.txt`](rwaserver.cfg.example.txt) | Every `rwaserver.cfg` cvar with comments and defaults |
 | [`mappools/`](mappools/) | Example map pools, one per mode |

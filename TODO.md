@@ -8,9 +8,8 @@ Open items. Short on purpose.
 4. cnq3 help system: merge into engine and cgame/game code, plus the help panel under the console. Add RWA's own client-side cvar and command help.
 5. Skill-based team balance: later, balance or auto-join teams by skill, not only counts.
 6. Menu design (later): on/off settings use on/off buttons; string or number settings keep a field or slider.
-7. Build some maps; official maps go in a new `rwapak4-maps` pak.
+7. Build some maps; official maps go in `rwapak4-maps` (now holds the OpenArena maps).
 8. Create replacement textures, sounds, and similar assets for Q3/TA map compatibility. Never copy id assets.
-   Our own Team Arena-style content goes in a new `rwapak5-ta` pak.
 9. Multitourney (`mt`): port Ratmod Multitournament (several separate duels at once), always built in.
 10. Tourney Arena (`ta`): round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins.
 11. Stats tracking: everything QL, CPMA, and OSP track (pickups, per-weapon deaths/pickups/drops, returns, flag time, suicides, team kills, rounds, time frozen, OSP duel Wins/Losses). Stats panel uses server-sent stats, not a log.

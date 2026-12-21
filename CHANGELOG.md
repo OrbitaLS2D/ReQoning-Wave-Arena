@@ -29,6 +29,11 @@
 - Credits: the panel is wider (600, was 560) with 24 units of clear space on each side, and the scroll bar sits 12 units clear of the text. Lines that were wider than the panel are split (OpenArena, the Ratmod medals line and the id copyright line; the two typefaces now get one entry each), and any line that is still too wide wraps at a space, so no text reaches the panel edge or the scroll bar at any aspect ratio. More space between lines and sections.
 - Controls: the WEAPONS panel now lists Nailgun (`weapon 11`), Prox Launcher (`weapon 12`) and Chaingun (`weapon 13`). They are unbound by default, as in `default.cfg`.
 
+### Maps and paks
+- Imported the missing OpenArena 0.8.8 maps (`.bsp` and `.aas`), levelshots, `scripts/arenas.txt`, music, map model sources (`models/desertfactory/`, `.ase` files under `models/mapobjects/`) and `models/weaphits/rlboom/*.jpg`. No existing file was overwritten. The OpenArena shaders already ship as `scripts/oa_*.shader`, and `scripts/bots.txt` and the other intentionally skipped OpenArena files stay out.
+- The paks are now numbered 1 to 5: `rwapak1-scripts`, `rwapak2-media` (now also `music/`), `rwapak3-models`, `rwapak4-maps` (maps and levelshots), and `rwapak5-vm` (QVMs, renamed from `rwapak6-vm`). `make install` removes a leftover `rwapak6-vm.pk3`.
+- The 26 Ratmod award medal voices by treb moved from `sound/ratmod/medals/` into the standard `sound/feedback/` folder, and `sound/ratmod/` is gone. `cg_main.c` asks for them as `sound/feedback/*.wav`, and the engine finds the `.ogg`.
+
 ### Source
 - The Ratmod announcer and award voices by treb moved from `sound/treb/` into the standard `sound/feedback/`, `sound/teamplay/` and `sound/ratmod/medals/` folders, and the unused OpenArena copies of those lines and other unused sound leftovers were removed from the pak.
 - Removed the 1.02 renderer check that skipped `_1`/`_2` LODs from a lower priority game folder (`FS_FileLayer`). Renderer API version is 8 again. A missing LOD now shows up in testing instead of being hidden.

@@ -53,9 +53,10 @@ Do not flatten this. Names matter.
     |-- baserwa/
     |   |-- rwaserver.cfg              dedicated server settings (edit this)
     |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, licenses
-    |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound
+    |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound, music
     |   |-- rwapak3-models.pk3         models
-    |   `-- rwapak6-vm.pk3             QVMs
+    |   |-- rwapak4-maps.pk3           OpenArena maps and levelshots
+    |   `-- rwapak5-vm.pk3             QVMs
     |-- idassets/
     |   |-- baseq3/                    YOU copy Q3 paks here
     |   |   |-- pak0.pk3
@@ -124,7 +125,7 @@ Steam is usually:
 
 TA maps then work. The game still runs without the missionpack folder.
 
-Do not copy id vm/ files. This game uses the QVMs in baserwa/rwapak6-vm.pk3.
+Do not copy id vm/ files. This game uses the QVMs in baserwa/rwapak5-vm.pk3.
 OSP, CPMA, and other mods are not loaded.
 
 Linux
