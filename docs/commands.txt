@@ -81,24 +81,14 @@ nextframe / prevframe       step the test model's frame
 nextskin / prevskin         step the test model's skin
 
 Team Arena build (MISSIONPACK, built in):
-vtell_target <voice>        voice message to the player under the crosshair
-vtell_attacker <voice>      voice message to the last player who hit you
-confirmOrder                accept a team order (sends yes and the task)
-denyOrder                   refuse a team order (sends no)
-taskOffense                 set your task to offense (or get flag in CTF) and say so
-taskDefense                 set your task to defense and say so
-taskPatrol                  set your task to patrol and say so
-taskCamp                    set your task to camp and say so
-taskFollow                  set your task to follow and say so
-taskRetrieve                set your task to retrieve the flag and say so
-taskEscort                  set your task to escort the carrier and say so
-taskOwnFlag                 say you have the flag
+taskOffense                 set your task to offense (or get flag in CTF)
+taskDefense                 set your task to defense
+taskPatrol                  set your task to patrol
+taskCamp                    set your task to camp
+taskFollow                  set your task to follow
+taskRetrieve                set your task to retrieve the flag
+taskEscort                  set your task to escort the carrier
 taskSuicide                 tell the player under the crosshair "suicide" (bot order)
-tauntKillInsult             voice taunt: kill insult
-tauntPraise                 voice taunt: praise
-tauntTaunt                  voice taunt (vtaunt)
-tauntDeathInsult            voice taunt: death insult
-tauntGauntlet               voice taunt: gauntlet kill
 spWin / spLose              single player end camera, "YOU WIN!" / "YOU LOSE..."
 
 
@@ -108,10 +98,6 @@ spWin / spLose              single player end camera, "YOU WIN!" / "YOU LOSE..."
 say <text>                  chat to everyone
 say_team <text>             chat to your team
 tell <client number> <text> private message to one player
-vsay <voice> / vsay_team <voice> / vtell <client number> <voice>
-                            voice chat to all / team / one player (MISSIONPACK)
-vosay / vosay_team / votell same as vsay / vsay_team / vtell, voice only (MISSIONPACK)
-vtaunt                      voice taunt (MISSIONPACK)
 team <red|blue|free|spectator|scoreboard|follow1|follow2>
                             join a team or spectate. r, b, s also work.
                             No argument: print your team. One change per 5 s.

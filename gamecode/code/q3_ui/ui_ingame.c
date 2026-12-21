@@ -1553,7 +1553,7 @@ static char* botCommandStrings[] = {
 	// RWA: bot orders: Escort the Carrier added
 	"%s attack the enemy base",	// BC_ATTACKENEMYBASE
 	"%s harvest",	// BC_HARVEST
-	"",	// BC_ESCORT (voice command, see DM_BotEscort)
+	"%s escort the flag carrier",	// BC_ESCORT (team chat, bots escort the carrier)	// RWA: was a voice chat order
 	"%s return the flag",	// BC_RETURNFLAG
 	0
 };
@@ -1735,54 +1735,6 @@ static void DM_BotItemTarget_Event( int index)
 
 
 
-/*
-RWA: bot orders: Escort the Carrier added
-=================
-DM_BotEscort
-
-Escort the Carrier: Mission Pack voice order, the bots find the carrier
-=================
-*/
-static void DM_BotEscort( const char* botname )
-{
-	uiClientState_t	cs;
-	char	info[MAX_INFO_STRING];
-	char	name[64];
-	int		numPlayers;
-	int		n;
-
-	if (!Q_stricmp(botname, "Everyone"))
-	{
-		trap_Cmd_ExecuteText( EXEC_APPEND, "cmd vsay_team followflagcarrier\n");
-		return;
-	}
-
-	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
-	numPlayers = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
-	trap_GetClientState( &cs );
-
-	for( n = 0; n < numPlayers; n++ ) {
-		if (n == cs.clientNum)
-			continue;
-
-		trap_GetConfigString( CS_PLAYERS + n, info, MAX_INFO_STRING );
-		Q_strncpyz(name, Info_ValueForKey(info, "n"), sizeof(name));
-		Q_CleanStr(name);
-		if (!name[0])
-			continue;
-
-		if (!Q_stricmp(name, botname))
-		{
-			trap_Cmd_ExecuteText( EXEC_APPEND, va("cmd vtell %i followflagcarrier\n", n));
-			return;
-		}
-	}
-
-	// RWA: bot orders: Escort the Carrier added
-	Com_Printf("Escort the Carrier: %s not found\n", botname);
-}
-
-
 
 /*
 =================
@@ -1796,8 +1748,6 @@ static void DM_BotCommand_Event( int index )
 	int depth;
 	int bot, cmd;
 	const char* s;
-	// RWA: bot orders: Escort the Carrier added
-	char botname[64];
 
 	depth = DynamicMenu_DepthOfIndex(index);
 
@@ -1820,13 +1770,8 @@ static void DM_BotCommand_Event( int index )
 	case BC_ATTACKENEMYBASE:
 	case BC_HARVEST:
 	case BC_RETURNFLAG:
+	case BC_ESCORT:	// RWA: team chat "%s escort the flag carrier" (was a voice chat order)
 		break;
-	case BC_ESCORT:
-		bot = DynamicMenu_ActiveIndexAtDepth(depth - 1);
-		Q_strncpyz(botname, DynamicMenu_StringAtIndex(bot), sizeof(botname));
-		BotCommand_MenuClose();
-		DM_BotEscort(botname);
-		return;
 	default:
 		Com_Printf("BotCommand_Event: unknown command (%i)\n", cmd);
 		BotCommand_MenuClose();

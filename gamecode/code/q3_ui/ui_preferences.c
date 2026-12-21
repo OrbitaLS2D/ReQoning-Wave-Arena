@@ -125,8 +125,6 @@ static const rwaOption_t pref_items[] = {
 	{ PT_FIELD,		1, "Team Chat Lines",	"cg_teamChatHeight",	NULL, NULL, 0, 8, 2, 0, "Lines of team chat shown (0-8)" },
 	{ PT_FIELD,		1, "Team Chat Time",	"cg_teamChatTime",		NULL, NULL, 0, 60000, 5, 0, "How long team chat stays (milliseconds)" },
 	{ PT_RADIO,		1, "Team Chats Only",	"cg_teamChatsOnly",		NULL, NULL, 0, 0, 0, 0, "Ignore chat that is not team chat" },
-	{ PT_RADIO,		1, "Voice Chats",		"cg_noVoiceChats",		NULL, NULL, 0, 0, 0, PF_INVERT, "Play voice chat sounds" },
-	{ PT_RADIO,		1, "Voice Chat Text",	"cg_noVoiceText",		NULL, NULL, 0, 0, 0, PF_INVERT, "Show the text of voice chats" },
 	{ PT_LIST,		1, "Hit Beep",			"cg_hitBeep",			pref_hitBeepNames, NULL, 0, 0, 0, 0, "Sound when your shots hit" },
 	{ PT_LIST,		1, "Kill Beep",			"cg_killBeep",			pref_killBeepNames, NULL, 0, 0, 0, 0, "Sound when you frag someone" },
 	{ PT_RADIO,		1, "Ambient Sounds",	"s_ambient",			NULL, NULL, 0, 0, 0, 0, "Map background sounds (wind, machines)" },

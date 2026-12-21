@@ -787,7 +787,7 @@ extern void			UI_PracticeInGameMenu( void );	// RWA: ui_ingame.c, the Esc menu i
 #define PT_FIELD				4		// number field
 #define PT_CROSSHAIR			5		// crosshair picker (max = number of crosshairs)
 
-#define PF_INVERT				1		// radio: on writes 0 (e.g. cg_noVoiceChats)
+#define PF_INVERT				1		// radio: on writes 0 (e.g. r_fastsky)	// RWA: was cg_noVoiceChats
 #define PF_RESET				2		// radio: on resets the cvar to its default, off writes 0
 #define PF_KEEPSIGN				4		// list: keep a negative cvar negative (cg_drawWeaponSelect)
 #define PF_FLOAT				8		// field: allow a decimal point

@@ -123,7 +123,7 @@ typedef enum {
 	RWA_ROLE_SUPPORT		// midfield / escort
 } rwaRole_t;
 
-// orders from teammates (team chat, voice chat, Team Orders menu)
+// orders from teammates (team chat, Team Orders menu)
 typedef enum {
 	RWA_ORDER_NONE,
 	RWA_ORDER_FOLLOW,		// follow / help / escort a teammate
@@ -384,7 +384,7 @@ qboolean RWA_SafeDirection( rwaBot_t *bs, vec3_t dir, float dist );
 // ai_rwa_team.c
 void	RWA_TeamLevelInit( void );
 void	RWA_TeamThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *priority );
-void	RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text, qboolean voice );
+void	RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text );
 qboolean RWA_IsFlagCarrier( int client );
 int		RWA_ObjectiveTarget( rwaBot_t *bs );	// attackable objective entity (obelisk) or -1
 

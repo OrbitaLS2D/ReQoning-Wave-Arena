@@ -793,20 +793,8 @@ cg_teamChatsOnly <0|1>
     default: 0
     flags:   archived
 
-    1 = ignore chat and voice chat that is not team chat (no chat sound,
+    1 = ignore chat that is not team chat (no chat sound,
     nothing shown). 0 = show all chat.
-
-
-========================
-cg_noVoiceChats <0|1>
-cg_noVoiceText <0|1>
-
-    default: 0, 0
-    flags:   archived
-
-    cg_noVoiceChats 1 = do not play voice chat sounds. 0 = play them.
-    cg_noVoiceText 1 = do not show the text of voice chat. 0 = show it.
-    (Team Arena voice chat.)
 
 
 ========================

@@ -640,12 +640,6 @@ typedef struct {
 	qhandle_t	soundBuffer[MAX_SOUNDBUFFER];
 	qhandle_t	soundPlaying;
 
-	// for voice chat buffer
-#ifdef MISSIONPACK
-	int			voiceChatTime;
-	int			voiceChatBufferIn;
-	int			voiceChatBufferOut;
-#endif
 
 	// warmup countdown
 	int			warmup;
@@ -1179,11 +1173,6 @@ typedef struct {
 	int currentOrder;
 	qboolean orderPending;
 	int orderTime;
-	int currentVoiceClient;
-	int acceptOrderTime;
-	int acceptTask;
-	int acceptLeader;
-	char acceptVoice[MAX_NAME_LENGTH];
 #endif
 
 	// media
@@ -1510,11 +1499,6 @@ const char *CG_ModeDisplayName( void );		// RWA: mode title, or gametype if g_mo
 void CG_ParseSysteminfo( void );
 void CG_SetConfigValues( void );
 void CG_ShaderStateChanged(void);
-#ifdef MISSIONPACK
-void CG_LoadVoiceChats( void );
-void CG_VoiceChatLocal( int mode, qboolean voiceOnly, int clientNum, int color, const char *cmd );
-void CG_PlayBufferedVoiceChats( void );
-#endif
 
 //
 // cg_playerstate.c

@@ -605,35 +605,9 @@ static void RWA_ParseChat( rwaBot_t *bs, char *args, qboolean team ) {
 	}
 	msg = colon + 2;
 	if ( team ) {
-		RWA_TeamCommand( bs, sender, msg, qfalse );
+		RWA_TeamCommand( bs, sender, msg );
 	}
 	RWA_ChatMessage( bs, sender, msg, team );
-}
-
-// vchat / vtchat / vtell "<voiceonly> <client> <color> <id>"
-static void RWA_ParseVoice( rwaBot_t *bs, char *args, qboolean team ) {
-	char	*p;
-	int		sender;
-
-	p = strchr( args, ' ' );
-	if ( !p ) {
-		return;
-	}
-	sender = atoi( p + 1 );
-	p = strchr( p + 1, ' ' );
-	if ( !p ) {
-		return;
-	}
-	p = strchr( p + 1, ' ' );
-	if ( !p ) {
-		return;
-	}
-	if ( sender < 0 || sender >= MAX_CLIENTS || sender == bs->client ) {
-		return;
-	}
-	if ( team ) {
-		RWA_TeamCommand( bs, sender, p + 1, qtrue );
-	}
 }
 
 static void RWA_ServerCommands( rwaBot_t *bs ) {
@@ -649,8 +623,6 @@ static void RWA_ServerCommands( rwaBot_t *bs ) {
 			RWA_ParseChat( bs, args, qfalse );
 		} else if ( !Q_stricmp( buf, "tchat" ) ) {
 			RWA_ParseChat( bs, args, qtrue );
-		} else if ( !Q_stricmp( buf, "vtchat" ) || !Q_stricmp( buf, "vtell" ) ) {
-			RWA_ParseVoice( bs, args, qtrue );
 		}
 	}
 }

@@ -25,7 +25,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "g_local.h"
 #include "ai_rwa.h"
-#include "menudef.h"	// VOICECHAT_* ids
 
 #define RWA_ORDER_TIME		120000	// orders last two minutes
 #define RWA_ROLE_RECHECK	6000
@@ -645,7 +644,7 @@ static void RWA_SetOrder( rwaBot_t *bs, int order, int target, int sender, const
 	}
 }
 
-void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text, qboolean voice ) {
+void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text ) {
 	char		msg[MAX_SAY_TEXT], me[MAX_NETNAME], *cmd;
 	int			len, t;
 	static const char *roleNames[4] = { "roaming", "attacking", "defending the base", "holding the middle" };
@@ -655,27 +654,6 @@ void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text, qboolean voice
 	}
 	Q_strncpyz( msg, text, sizeof( msg ) );
 	Q_strlwr( msg );
-
-	if ( voice ) {
-		cmd = msg;
-		if ( !strcmp( cmd, VOICECHAT_GETFLAG ) || !strcmp( cmd, VOICECHAT_OFFENSE ) ) {
-			RWA_SetOrder( bs, RWA_ORDER_ATTACK, -1, sender, NULL );
-		} else if ( !strcmp( cmd, VOICECHAT_DEFEND ) || !strcmp( cmd, VOICECHAT_DEFENDFLAG ) ) {
-			RWA_SetOrder( bs, RWA_ORDER_DEFEND, -1, sender, NULL );
-		} else if ( !strcmp( cmd, VOICECHAT_PATROL ) ) {
-			RWA_SetOrder( bs, RWA_ORDER_PATROL, -1, sender, NULL );
-		} else if ( !strcmp( cmd, VOICECHAT_CAMP ) ) {
-			VectorCopy( g_entities[sender].client->ps.origin, bs->orderPos );
-			RWA_SetOrder( bs, RWA_ORDER_CAMP, -1, sender, NULL );
-		} else if ( !strcmp( cmd, VOICECHAT_FOLLOWME ) ) {
-			RWA_SetOrder( bs, RWA_ORDER_FOLLOW, sender, sender, NULL );
-		} else if ( !strcmp( cmd, VOICECHAT_RETURNFLAG ) ) {
-			RWA_SetOrder( bs, RWA_ORDER_RETURN, -1, sender, NULL );
-		} else if ( !strcmp( cmd, VOICECHAT_FOLLOWFLAGCARRIER ) ) {
-			RWA_SetOrder( bs, RWA_ORDER_ESCORT, -1, sender, NULL );
-		}
-		return;
-	}
 
 	// "<botname> <order>" (Team Orders menu) or "everyone <order>"
 	RWA_Name( bs->client, me, sizeof( me ) );
@@ -692,7 +670,9 @@ void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text, qboolean voice
 		cmd++;
 	}
 
-	if ( !Q_stricmpn( cmd, "follow ", 7 ) || !Q_stricmpn( cmd, "help ", 5 ) || !Q_stricmpn( cmd, "escort ", 7 ) ) {
+	if ( strstr( cmd, "escort the flag carrier" ) ) {
+		RWA_SetOrder( bs, RWA_ORDER_ESCORT, -1, sender, "Escorting the carrier." );
+	} else if ( !Q_stricmpn( cmd, "follow ", 7 ) || !Q_stricmpn( cmd, "help ", 5 ) || !Q_stricmpn( cmd, "escort ", 7 ) ) {
 		t = RWA_FindClient( strchr( cmd, ' ' ) + 1, sender );
 		if ( t >= 0 && RWA_SameTeam( t, bs->client ) && t != bs->client ) {
 			RWA_SetOrder( bs, RWA_ORDER_FOLLOW, t, sender, "On my way." );

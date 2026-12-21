@@ -69,8 +69,6 @@ UI_CVAR( ui_pref_chatTime, "cg_chatTime", "3000", CVAR_ARCHIVE )	// RWA: Prefere
 UI_CVAR( ui_pref_teamChatHeight, "cg_teamChatHeight", "8", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_teamChatTime, "cg_teamChatTime", "3000", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_teamChatsOnly, "cg_teamChatsOnly", "0", CVAR_ARCHIVE )	// RWA: Preferences
-UI_CVAR( ui_pref_noVoiceChats, "cg_noVoiceChats", "0", CVAR_ARCHIVE )	// RWA: Preferences
-UI_CVAR( ui_pref_noVoiceText, "cg_noVoiceText", "0", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_hitBeep, "cg_hitBeep", "2", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_killBeep, "cg_killBeep", "0", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_ambient, "s_ambient", "1", CVAR_ARCHIVE )	// RWA: Preferences
