@@ -129,16 +129,19 @@ typedef struct
 #define ID_BOTMENU		34
 #define ID_READY		35	// RWA: ready command (default F3)
 #define ID_SCREENSHOT	36	// RWA: screenshot command (default F11)
+#define ID_WEAPON11		37	// RWA: Nailgun (missionpack weapon 11)
+#define ID_WEAPON12		38	// RWA: Prox Launcher (missionpack weapon 12)
+#define ID_WEAPON13		39	// RWA: Chaingun (missionpack weapon 13)
 
-// all others (RWA: moved up one for ID_SCREENSHOT)
-#define ID_FREELOOK		37
-#define ID_INVERTMOUSE	38
-#define ID_ALWAYSRUN	39
-#define ID_AUTOSWITCH	40
-#define ID_MOUSESPEED	41
-#define ID_JOYENABLE	42
-#define ID_JOYTHRESHOLD	43
-#define ID_SMOOTHMOUSE	44
+// all others (RWA: moved up one for ID_SCREENSHOT, then three for ID_WEAPON11-13)
+#define ID_FREELOOK		40	// RWA: was 37
+#define ID_INVERTMOUSE	41	// RWA: was 38
+#define ID_ALWAYSRUN	42	// RWA: was 39
+#define ID_AUTOSWITCH	43	// RWA: was 40
+#define ID_MOUSESPEED	44	// RWA: was 41
+#define ID_JOYENABLE	45	// RWA: was 42
+#define ID_JOYTHRESHOLD	46	// RWA: was 43
+#define ID_SMOOTHMOUSE	47	// RWA: was 44
 
 
 typedef struct
@@ -164,6 +167,9 @@ typedef struct
 	menuaction_s		railgun;
 	menuaction_s		plasma;
 	menuaction_s		bfg;
+	menuaction_s		nailgun;	// RWA: weapon 11
+	menuaction_s		proxlauncher;	// RWA: weapon 12
+	menuaction_s		chaingun;	// RWA: weapon 13
 	menuaction_s		attack;
 	menuaction_s		prevweapon;
 	menuaction_s		nextweapon;
@@ -249,6 +255,9 @@ static bind_t g_bindings[] =
 	{"ui_teamorders", 	"Team Orders",		ID_BOTMENU,		-1,				-1,		-1, -1},
 	{"ready",			"Ready",			ID_READY,		K_F3,			-1,		-1, -1},	// RWA: matches default.cfg
 	{"screenshot",		"Screenshot",		ID_SCREENSHOT,		K_F11,			-1,		-1, -1},	// RWA: format from r_screenshotFormat, F11 as in default.cfg
+	{"weapon 11",		"Nailgun",			ID_WEAPON11,	-1,				-1,		-1, -1},	// RWA: missionpack weapons; unbound in default.cfg; index must equal the id
+	{"weapon 12",		"Prox Launcher",	ID_WEAPON12,	-1,				-1,		-1, -1},	// RWA: short label fits the 16-char label column
+	{"weapon 13",		"Chaingun",			ID_WEAPON13,	-1,				-1,		-1, -1},	// RWA
 	{(char*)NULL,		(char*)NULL,		0,								-1,				-1,		-1,	-1},
 };
 
@@ -330,6 +339,9 @@ static ctrlRow_t g_ctrlRows[] = {
 	{ NULL, 2, (menucommon_s *)&s_controls.railgun, 0 },
 	{ NULL, 2, (menucommon_s *)&s_controls.plasma, 0 },
 	{ NULL, 2, (menucommon_s *)&s_controls.bfg, 0 },
+	{ NULL, 2, (menucommon_s *)&s_controls.nailgun, 0 },	// RWA: weapon 11
+	{ NULL, 2, (menucommon_s *)&s_controls.proxlauncher, 0 },	// RWA: weapon 12
+	{ NULL, 2, (menucommon_s *)&s_controls.chaingun, 0 },	// RWA: weapon 13
 };
 #define NUM_CTRL_ROWS	( sizeof( g_ctrlRows ) / sizeof( g_ctrlRows[0] ) )
 
@@ -1160,6 +1172,9 @@ static void Controls_MenuInit( void )
 	Controls_InitAction( &s_controls.railgun, ID_WEAPON7 );
 	Controls_InitAction( &s_controls.plasma, ID_WEAPON8 );
 	Controls_InitAction( &s_controls.bfg, ID_WEAPON9 );
+	Controls_InitAction( &s_controls.nailgun, ID_WEAPON11 );	// RWA
+	Controls_InitAction( &s_controls.proxlauncher, ID_WEAPON12 );	// RWA
+	Controls_InitAction( &s_controls.chaingun, ID_WEAPON13 );	// RWA
 	Controls_InitAction( &s_controls.attack, ID_ATTACK );
 	Controls_InitAction( &s_controls.prevweapon, ID_WEAPPREV );
 	Controls_InitAction( &s_controls.nextweapon, ID_WEAPNEXT );

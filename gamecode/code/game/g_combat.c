@@ -267,10 +267,8 @@ void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int d
 	if ( self->health > GIB_HEALTH ) {
 		return;
 	}
-	if ( !g_blood.integer ) {
-		self->health = GIB_HEALTH+1;
-		return;
-	}
+	// RWA: corpses can be gibbed (and award Butcher) even with com_blood 0;
+	// RWA: blood only controls blood effects
 
 	// RWA: Ratmod Butcher award: gibbed a corpse with the gauntlet
 	if ( meansOfDeath == MOD_GAUNTLET && attacker && attacker->client ) {
@@ -679,7 +677,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	memset( self->client->ps.powerups, 0, sizeof(self->client->ps.powerups) );
 
 	// never gib in a nodrop
-	if ( (self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP) && g_blood.integer) || meansOfDeath == MOD_SUICIDE) {
+	if ( (self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP)) || meansOfDeath == MOD_SUICIDE) {	// RWA: gib deaths no longer need com_blood
 		// gib death
 		GibEntity( self, killer );
 	} else {
@@ -1245,7 +1243,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			lastDmgGivenEntityNum, lastDmgGivenTime, lastDmgGivenMOD );
 			
 		if ( targ->health <= 0 ) {
-			// RWA: Ratmod combo awards (rocket or lightning, then the rail kill)
+			// RWA: Combo Kill award (Quake Live style: different weapon within 2500 ms)
 			G_CheckComboAwards( targ, attacker, mod, lastDmgGivenEntityNum, lastDmgGivenTime, lastDmgGivenMOD );
 			if ( client )
 				targ->flags |= FL_NO_KNOCKBACK;
@@ -1264,6 +1262,15 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		if ( targ->client && targ->client->ps.pm_type != PM_DEAD && awardTaken > 0 ) {
 			G_CheckImmortality( targ );
 		}
+	}
+
+	// RWA: a hit fully absorbed by armor (take == 0) is still damage the
+	// RWA: attacker gave, so remember it as their last hit for the Combo Kill
+	if ( !take && asave > 0 && targ->client && targ->client->ps.pm_type != PM_DEAD
+		&& attacker->client && targ != attacker && !OnSameTeam( targ, attacker ) ) {
+		attacker->client->awardLife.lastDmgGivenEntityNum = targ->s.number;	// RWA
+		attacker->client->awardLife.lastDmgGivenTime = level.time;	// RWA
+		attacker->client->awardLife.lastDmgGivenMOD = mod;	// RWA
 	}
 
 }
@@ -1435,8 +1442,7 @@ qboolean G_RadiusDamage ( vec3_t origin, gentity_t *attacker, float damage, floa
 // RWA: differences are marked where they are made.
 // RWA: ===================================================================
 
-#define RWA_ROCKETRAIL_TIME		1550	// RWA: Ratmod ROCKETRAIL_TIME
-#define RWA_LGRAIL_TIME			600		// RWA: Ratmod LGRAIL_TIME
+#define RWA_COMBOKILL_TIME		2500	// RWA: Quake Live style Combo Kill window (was Ratmod ROCKETRAIL_TIME 1550 / LGRAIL_TIME 600)
 #define RWA_TWITCHRAIL_TIME		135		// RWA: Ratmod TWITCHRAIL_TIME
 #define RWA_TWITCHRAIL_COS		0.573576f	// RWA: cos(55 degrees), Ratmod TWITCHRAIL_ANGLE
 #define RWA_TWITCHRAIL_DISTANCE	100.0f	// RWA: Ratmod TWITCHRAIL_DISTANCE
@@ -1445,7 +1451,7 @@ qboolean G_RadiusDamage ( vec3_t origin, gentity_t *attacker, float damage, floa
 // RWA: names for the "Award:" log line
 static const char *rwaAwardNames[EAWARD_NUM_AWARDS] = {
 	"FRAGS", "ACCURACY", "TELEFRAG", "INTERDIMENSIONAL", "ROCKETSNIPER",
-	"FULLSG", "IMMORTALITY", "AIRROCKET", "AIRGRENADE", "ROCKETRAIL",
+	"FULLSG", "IMMORTALITY", "AIRROCKET", "AIRGRENADE", "COMBOKILL",	// RWA: was ROCKETRAIL
 	"LGRAIL", "RAILMASTER", "DEADHAND", "AIMBOT", "SHOWSTOPPER",
 	"AMBUSH", "KAMIKAZE", "STRONGMAN", "HERO", "RAT",
 	"BUTCHER", "KILLINGSPREE", "RAMPAGE", "MASSACRE", "UNSTOPPABLE",
@@ -1954,34 +1960,37 @@ static void G_AwardsOnHit( gentity_t *targ, gentity_t *inflictor, gentity_t *att
 ==================
 G_CheckComboAwards
 
-RWA: Ratmod: rail kill on a victim hit by your rocket (while airborne)
-within 1550 ms, or by your lightning within 600 ms
+RWA: Quake Live style Combo Kill: kill an enemy with a different weapon
+RWA: than the one you last damaged an enemy with, within 2500 ms. Direct
+RWA: and splash of the same gun are one weapon (RWA_WeaponForMOD). Was
+RWA: Ratmod's Rocket-Rail (airborne, 1550 ms) and LG-Rail (600 ms).
 ==================
 */
 static void G_CheckComboAwards( gentity_t *victim, gentity_t *attacker, int mod,
 	int lastDmgGivenEntityNum, int lastDmgGivenTime, int lastDmgGivenMOD ) {
 	int elapsed;
+	int prevWep, killWep;	// RWA
 
-	if ( mod != MOD_RAILGUN || lastDmgGivenTime == 0
+	if ( lastDmgGivenTime == 0
 		|| !victim->client || victim->client->ps.pm_type == PM_DEAD
-		|| !attacker || !attacker->client || OnSameTeam( attacker, victim )
+		|| !attacker || !attacker->client || victim == attacker	// RWA: no self kills
+		|| OnSameTeam( attacker, victim )
 		|| victim->s.number != lastDmgGivenEntityNum ) {
 		return;
 	}
 
 	elapsed = level.time - lastDmgGivenTime;
-
-	if ( lastDmgGivenMOD == MOD_ROCKET || lastDmgGivenMOD == MOD_ROCKET_SPLASH ) {
-		if ( elapsed > RWA_ROCKETRAIL_TIME || victim->client->awardLife.lastGroundTime + elapsed > level.time ) {
-			return;
-		}
-		G_AwardEAward( attacker, EAWARD_ROCKETRAIL );
-	} else if ( lastDmgGivenMOD == MOD_LIGHTNING ) {
-		if ( elapsed > RWA_LGRAIL_TIME ) {
-			return;
-		}
-		G_AwardEAward( attacker, EAWARD_LGRAIL );
+	if ( elapsed < 0 || elapsed > RWA_COMBOKILL_TIME ) {	// RWA: 2500 ms window
+		return;
 	}
+
+	prevWep = RWA_WeaponForMOD( lastDmgGivenMOD );	// RWA
+	killWep = RWA_WeaponForMOD( mod );	// RWA
+	if ( prevWep == WP_NONE || killWep == WP_NONE || prevWep == killWep ) {	// RWA: weapons only, and different
+		return;
+	}
+
+	G_AwardEAward( attacker, EAWARD_ROCKETRAIL );	// RWA: the Combo Kill voice (combokill.ogg)
 }
 
 /*

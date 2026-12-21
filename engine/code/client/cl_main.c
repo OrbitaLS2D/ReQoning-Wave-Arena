@@ -3448,8 +3448,6 @@ static void CL_InitRef( void ) {
 	rimp.VK_CreateSurface = VK_CreateSurface;
 #endif
 
-	rimp.FS_FileLayer = FS_FileLayer;	// RWA: MD3 LODs stay in the layer of LOD 0
-
 	ret = GetRefAPI( REF_API_VERSION, &rimp );
 
 	Com_Printf( "-------------------------------\n");

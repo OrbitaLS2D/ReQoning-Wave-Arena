@@ -136,6 +136,11 @@ CG_FragmentBounceMark
 void CG_FragmentBounceMark( localEntity_t *le, trace_t *trace ) {
 	int			radius;
 
+	// RWA: no blood splatter marks when com_blood is 0 (gibs still bounce)
+	if ( le->leMarkType == LEMT_BLOOD && !cg_blood.integer ) {	// RWA
+		le->leMarkType = LEMT_NONE;	// RWA
+	}	// RWA
+
 	if ( le->leMarkType == LEMT_BLOOD ) {
 
 		radius = 16 + (rand()&31);
@@ -268,7 +273,7 @@ static void CG_AddFragment( localEntity_t *le ) {
 		trap_R_AddRefEntityToScene( &le->refEntity );
 
 		// add a blood trail
-		if ( le->leBounceSoundType == LEBS_BLOOD ) {
+		if ( le->leBounceSoundType == LEBS_BLOOD && cg_blood.integer ) {	// RWA: no gib blood trails when com_blood is 0
 			CG_BloodTrail( le );
 		}
 

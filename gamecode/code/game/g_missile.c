@@ -433,6 +433,8 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 }
 
 
+#define RWA_MISSILE_EXIT_FLOOR	128	// RWA: how far under a teleporter destination its floor is looked for
+
 /*
 ================
 G_TeleportMissile
@@ -440,6 +442,9 @@ G_TeleportMissile
 RWA: Ratmod G_TeleportMissile (ratoa_gamecode, GPL v2): send a missile that
 hit a trigger_teleport to its destination, keeping its speed and turning its
 direction with the exit; the teleport sound plays at both ends
+RWA: it comes out at a standing player's eye/muzzle height over the
+destination and only its heading turns (pitch is kept), so a shot goes where
+it was aimed
 ================
 */
 static void G_TeleportMissile( gentity_t *ent, trace_t *trace, gentity_t *portal ) {
@@ -447,12 +452,10 @@ static void G_TeleportMissile( gentity_t *ent, trace_t *trace, gentity_t *portal
 	gentity_t	*tent;
 	vec3_t		velocity;
 	int			hitTime;
-	vec3_t		portalInVec;
-	vec3_t		portalInAngles;
-	vec3_t		rotationAngles;
-	vec3_t		rotationMatrix[3];
-	vec_t		lengthNorm, lengthNegNorm;
-	vec3_t		tmp;
+	float		inYaw;		// RWA: heading into the portal (radians)
+	float		turn, s, c;	// RWA: yaw turn from the entry to the exit
+	vec3_t		exitEnd;	// RWA: eye height over the destination
+	trace_t		exitTr;		// RWA: low ceiling check at the exit
 
 	dest = G_PickTarget( portal->target );
 	if ( !dest ) {
@@ -466,30 +469,57 @@ static void G_TeleportMissile( gentity_t *ent, trace_t *trace, gentity_t *portal
 	hitTime = level.previousTime + ( level.time - level.previousTime ) * trace->fraction;
 	BG_EvaluateTrajectoryDelta( &ent->s.pos, hitTime, velocity );
 
-	// which side of the portal it came in from
-	VectorAdd( trace->plane.normal, velocity, tmp );
-	lengthNorm = VectorLengthSquared( tmp );
-	VectorNegate( trace->plane.normal, portalInVec );
-	VectorAdd( portalInVec, velocity, tmp );
-	lengthNegNorm = VectorLengthSquared( tmp );
-
-	vectoangles( portalInVec, portalInAngles );
-	if ( lengthNorm > lengthNegNorm ) {
-		VectorSubtract( dest->s.angles, portalInAngles, rotationAngles );
-	} else {
-		VectorSubtract( portalInAngles, dest->s.angles, rotationAngles );
-	}
-
-	// turn the velocity with the exit
-	AngleVectors( rotationAngles, rotationMatrix[0], rotationMatrix[1], rotationMatrix[2] );
-	VectorInverse( rotationMatrix[1] );
-	VectorRotate( velocity, rotationMatrix, ent->s.pos.trDelta );
+	// RWA: was Ratmod's Euler angle difference fed to AngleVectors/VectorRotate.
+	// That is right for a level side entry, but through the top or bottom
+	// face of the trigger (portal pitch +-90) it always sent the missile
+	// along world +X whatever the destination faced, and with no plane
+	// (started inside the trigger) the zero normal gave a pitched, skewed exit.
+	// Now: heading into the portal = the side face it hit (pointing in), else
+	// the missile's own heading, else the destination's; the velocity turns
+	// about Z by (destination yaw - that heading), so level stays level and
+	// up/down keep the same pitch.
+	if ( ( trace->plane.normal[0] != 0 || trace->plane.normal[1] != 0 )	// RWA
+		&& DotProduct( trace->plane.normal, velocity ) < 0 ) {	// RWA
+		inYaw = atan2( -trace->plane.normal[1], -trace->plane.normal[0] );	// RWA
+	} else if ( velocity[0] != 0 || velocity[1] != 0 ) {	// RWA
+		inYaw = atan2( velocity[1], velocity[0] );	// RWA
+	} else {	// RWA
+		inYaw = DEG2RAD( dest->s.angles[YAW] );	// RWA: straight up/down: no turn
+	}	// RWA
+	turn = DEG2RAD( dest->s.angles[YAW] ) - inYaw;	// RWA
+	s = sin( turn );	// RWA
+	c = cos( turn );	// RWA
+	ent->s.pos.trDelta[0] = c * velocity[0] - s * velocity[1];	// RWA
+	ent->s.pos.trDelta[1] = s * velocity[0] + c * velocity[1];	// RWA
+	ent->s.pos.trDelta[2] = velocity[2];	// RWA: pitch kept
 	SnapVector( ent->s.pos.trDelta );
 
 	ent->s.eFlags ^= EF_TELEPORT_BIT;
 	ent->rwaMissileTeleported = qtrue;
 
-	VectorCopy( dest->s.origin, ent->r.currentOrigin );
+	// RWA: was dest->s.origin, where a teleported player's origin goes: at
+	// least DEFAULT_VIEWHEIGHT (26) under a standing player's eye and muzzle
+	// height (ps.origin + viewheight in CalcMuzzlePointOrigin), more where the
+	// mapper put the destination higher (24 to 88 over the floor in the id
+	// maps; the player drops), so shots came out low. Come out at the eye
+	// height of a player standing on the floor under the destination
+	// (floor - MINS_Z + DEFAULT_VIEWHEIGHT), or 26 over the destination when
+	// there is no floor within RWA_MISSILE_EXIT_FLOOR; lower under a low ceiling.
+	VectorCopy( dest->s.origin, exitEnd );	// RWA
+	exitEnd[2] -= RWA_MISSILE_EXIT_FLOOR;	// RWA
+	trap_Trace( &exitTr, dest->s.origin, NULL, NULL, exitEnd, ENTITYNUM_NONE, MASK_SOLID );	// RWA: find the floor
+	VectorCopy( dest->s.origin, exitEnd );	// RWA
+	if ( exitTr.fraction < 1 && !exitTr.startsolid ) {	// RWA
+		exitEnd[2] = exitTr.endpos[2] - MINS_Z + DEFAULT_VIEWHEIGHT;	// RWA
+	} else {	// RWA
+		exitEnd[2] += DEFAULT_VIEWHEIGHT;	// RWA
+	}	// RWA
+	trap_Trace( &exitTr, dest->s.origin, ent->r.mins, ent->r.maxs, exitEnd, ENTITYNUM_NONE, MASK_SOLID );	// RWA
+	if ( exitTr.startsolid || exitTr.allsolid ) {	// RWA
+		VectorCopy( dest->s.origin, ent->r.currentOrigin );	// RWA
+	} else {	// RWA
+		VectorCopy( exitTr.endpos, ent->r.currentOrigin );	// RWA
+	}	// RWA
 	VectorCopy( ent->r.currentOrigin, ent->s.pos.trBase );
 	ent->s.pos.trTime = level.time;
 

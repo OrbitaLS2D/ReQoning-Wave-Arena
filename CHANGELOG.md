@@ -9,6 +9,22 @@
 - Bots drown much less often: when their air runs low they swim to the nearest air they can find.
 - Ready-up is unchanged: a server with only bots stays in warmup until a human readies up.
 
+### Models
+- The OpenArena items, weapons and Team Arena items that had no distance LODs (ammo boxes, red and yellow armor, quad, invisibility, teleporter, weapons, Team Arena runes and items: 43 models) now ship their own `_1.md3` and `_2.md3` (58 files), made only from the OpenArena models. They are about 60% (`_1`) and 35% (`_2`) of the triangles; small, already low-poly models are reduced less or not at all.
+
+### Gameplay
+- Combo Kill is now Quake Live style: killing an enemy with a different weapon than the one you last damaged them with, within 2.5 s (direct and splash of the same gun count as one weapon). It replaces the Ratmod Rocket-Rail (airborne victim, 1.55 s) and LG-Rail (0.6 s) combos, which almost never triggered. Hits fully absorbed by armor now count as the previous damage.
+- Projectiles fired through a teleporter now come out at the eye height of a player standing at the destination, so a level shot comes out level at the height it was fired from. Before, they came out at the destination point, 26 to 64 units lower on the id maps.
+- They keep the up or down angle they were fired at, and only their heading turns with the exit. Shots that went into the top of a teleporter no longer always fly off the same way whatever the exit faces.
+- Turning Blood off (`com_blood 0`) now only turns off blood effects (hit spurts, gib blood trails, blood splatter marks, the damage blood blend). Bodies and corpses can still be gibbed, Butcher is still awarded, and `cg_gibs` 1 (gibs) and 2 (sparks) still show.
+
+### Menus
+- Credits: the panel is wider (600, was 560) with 24 units of clear space on each side, and the scroll bar sits 12 units clear of the text. Lines that were wider than the panel are split (OpenArena, the Ratmod medals line and the id copyright line; the two typefaces now get one entry each), and any line that is still too wide wraps at a space, so no text reaches the panel edge or the scroll bar at any aspect ratio. More space between lines and sections.
+- Controls: the WEAPONS panel now lists Nailgun (`weapon 11`), Prox Launcher (`weapon 12`) and Chaingun (`weapon 13`). They are unbound by default, as in `default.cfg`.
+
+### Source
+- Removed the 1.02 renderer check that skipped `_1`/`_2` LODs from a lower priority game folder (`FS_FileLayer`). Renderer API version is 8 again. A missing LOD now shows up in testing instead of being hidden.
+
 ## 1.02 beta — 2026-12-20
 
 ### Movement and physics

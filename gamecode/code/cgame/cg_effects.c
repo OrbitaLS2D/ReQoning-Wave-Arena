@@ -617,9 +617,7 @@ static void CG_GibSparks( const vec3_t origin ) {	// RWA
 void CG_GibPlayer( const vec3_t playerOrigin ) {
 	vec3_t	origin, velocity;
 
-	if ( !cg_blood.integer ) {
-		return;
-	}
+	// RWA: gibs and sparks no longer depend on com_blood; cg_gibs decides them
 
 	// RWA: cg_gibs 2: sparks instead of gib models
 	if ( cg_gibs.integer == 2 ) {
