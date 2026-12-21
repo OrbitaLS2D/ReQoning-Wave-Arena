@@ -2683,18 +2683,41 @@ CG_AutoAction
 RWA: cg_autoAction (QL numbering): 1 record a demo of each match, 2 take
 a screenshot of the end-of-match scoreboard, 3 both. Files are named
 YYYY_MM_DD-HH_MM_SS-<map> under demos/ and screenshots/ (the engine makes
-the folders). The demo starts once the match is live (no warmup) and stops
-3 s into the intermission; the screenshot is taken 1 s into it.
+the folders). The demo starts once the match is live (CS_WARMUP 0, after
+the ready-up warmup and its countdown) and stops 3 s into the intermission;
+the screenshot is taken 1 s into it. If the game goes back to warmup while
+the demo is still recording (for example a forfeit restart), it stops there,
+and the next match records a new demo.
 =====================
 */
 static void CG_AutoAction( void ) {	// RWA
 	qtime_t		t;
 	char		map[MAX_QPATH];
 	const char	*base;
+	int			warmup;	// RWA: CS_WARMUP from the server (-1 waiting, >0 countdown, 0 live)
 
 	if ( !cg_autoAction.integer || cg.demoPlayback || !cg.snap || cgs.gametype == GT_SINGLE_PLAYER ) {
 		return;
 	}
+	// RWA: use the server's CS_WARMUP, not cg.warmup: cg.warmup is also set to
+	// cg.time for the "Fight!" sound and is cleared by CG_WarmupEvents
+	warmup = atoi( CG_ConfigString( CS_WARMUP ) );	// RWA
+
+	// RWA: back in warmup while this match's demo is still recording (forfeit
+	// or other restart without an intermission): stop it and reset, so the
+	// next match records a new demo
+	if ( warmup != 0 && cg.autoActionRecording && cg.snap->ps.pm_type != PM_INTERMISSION ) {	// RWA
+		if ( !cg.autoActionStopped ) {	// RWA
+			trap_SendConsoleCommand( "stoprecord\n" );	// RWA
+		}	// RWA
+		cg.autoActionRecording = qfalse;	// RWA
+		cg.autoActionStopped = qfalse;	// RWA
+		cg.autoActionShot = qfalse;	// RWA
+		cg.autoActionEndTime = 0;	// RWA
+		cg.autoActionName[0] = '\0';	// RWA: new name for the next match
+		return;	// RWA
+	}	// RWA
+
 	if ( !cg.autoActionName[0] ) {
 		trap_RealTime( &t );
 		base = Q_strrchr( cgs.mapname, '/' );
@@ -2704,14 +2727,14 @@ static void CG_AutoAction( void ) {	// RWA
 	}
 
 	if ( cg.snap->ps.pm_type != PM_INTERMISSION ) {
-		if ( ( cg_autoAction.integer & 1 ) && !cg.autoActionRecording && cg.warmup == 0 ) {
+		if ( ( cg_autoAction.integer & 1 ) && !cg.autoActionRecording && warmup == 0 ) {	// RWA: was cg.warmup == 0
 			trap_SendConsoleCommand( va( "record %s\n", cg.autoActionName ) );
 			cg.autoActionRecording = qtrue;
 		}
 		return;
 	}
 
-	if ( cg.warmup != 0 ) {
+	if ( warmup != 0 ) {	// RWA: was cg.warmup != 0
 		return;
 	}
 	if ( !cg.autoActionEndTime ) {
@@ -2723,7 +2746,7 @@ static void CG_AutoAction( void ) {	// RWA
 		cg.autoActionShot = qtrue;
 	}
 	if ( cg.autoActionRecording && !cg.autoActionStopped && cg.time - cg.autoActionEndTime > 3000 ) {
-		trap_SendConsoleCommand( "stop\n" );
+		trap_SendConsoleCommand( "stoprecord\n" );	// RWA: the demo stop command is stoprecord ("stop" does nothing)
 		cg.autoActionStopped = qtrue;
 	}
 }

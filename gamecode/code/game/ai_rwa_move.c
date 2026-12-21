@@ -20,13 +20,13 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot movement: AAS navigation, strafejumping, combat strafing, projectile dodging, stuck recovery
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot movement: AAS navigation, strafejumping, combat strafing, projectile dodging, stuck recovery
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
 
-extern float	pm_airaccelerate;	// RWA: bg_pmove.c
+extern float	pm_airaccelerate;	// bg_pmove.c
 
 /*
 ==========================================================================
@@ -46,7 +46,7 @@ static qboolean RWA_FloorBelow( rwaBot_t *bs, vec3_t point ) {
 	down[2] -= 120;
 	trap_Trace( &tr, point, NULL, NULL, down, bs->client, MASK_PLAYERSOLID | CONTENTS_LAVA | CONTENTS_SLIME );
 	if ( tr.fraction >= 1.0f || tr.startsolid ) {
-		return qfalse;	// RWA: a pit, a ledge or the void
+		return qfalse;	// a pit, a ledge or the void
 	}
 	VectorCopy( tr.endpos, p );
 	p[2] += 4;
@@ -74,7 +74,7 @@ qboolean RWA_SafeDirection( rwaBot_t *bs, vec3_t dir, float dist ) {
 		return qtrue;
 	}
 	total = dist + VectorLength( bs->velocity ) * 0.3f;
-	VectorSet( mins, -15, -15, -6 );	// RWA: step height clears small ledges
+	VectorSet( mins, -15, -15, -6 );	// step height clears small ledges
 	VectorSet( maxs, 15, 15, 32 );
 	VectorMA( bs->origin, total, d, end );
 	trap_Trace( &tr, bs->origin, mins, maxs, end, bs->client, MASK_PLAYERSOLID );
@@ -93,7 +93,7 @@ qboolean RWA_SafeDirection( rwaBot_t *bs, vec3_t dir, float dist ) {
 }
 
 /*
-RWA_BlockedAhead: RWA: is there something low right in front (a step, a
+RWA_BlockedAhead: is there something low right in front (a step, a
 crate, a player) that a hop would clear?
 */
 static qboolean RWA_BlockedAhead( rwaBot_t *bs, vec3_t dir ) {
@@ -103,7 +103,7 @@ static qboolean RWA_BlockedAhead( rwaBot_t *bs, vec3_t dir ) {
 	VectorCopy( dir, d );
 	d[2] = 0;
 	if ( VectorNormalize( d ) < 0.01f ) {
-		return qtrue;	// RWA: hop in place
+		return qtrue;	// hop in place
 	}
 	VectorSet( mins, -15, -15, -6 );
 	VectorSet( maxs, 15, 15, 32 );
@@ -113,7 +113,7 @@ static qboolean RWA_BlockedAhead( rwaBot_t *bs, vec3_t dir ) {
 }
 
 /*
-RWA_FindAir: RWA: a nearby reachable spot with air above it (straight up
+RWA_FindAir: a nearby reachable spot with air above it (straight up
 first, then around), for a bot running out of breath under water.
 */
 static qboolean RWA_FindAir( rwaBot_t *bs, vec3_t out ) {
@@ -186,7 +186,7 @@ static void RWA_MissileDodge( rwaBot_t *bs ) {
 		if ( dist > 1400 ) {
 			continue;
 		}
-		// RWA: a human needs to notice the shot first
+		// a human needs to notice the shot first
 		age = ( level.time - m->s.pos.trTime ) / 1000.0f;
 		if ( age < bs->sk.reaction * 0.6f ) {
 			continue;
@@ -196,7 +196,7 @@ static void RWA_MissileDodge( rwaBot_t *bs ) {
 		}
 		danger = ( m->splashRadius > 0 ? m->splashRadius : 40 ) * 0.8f + 32;
 		if ( m->s.pos.trType == TR_GRAVITY ) {
-			// RWA: grenades / mines: just get away from them
+			// grenades / mines: just get away from them
 			if ( dist > 220 ) {
 				continue;
 			}
@@ -210,14 +210,14 @@ static void RWA_MissileDodge( rwaBot_t *bs ) {
 			}
 			t = DotProduct( rel, v ) / speed2;
 			if ( t < 0 || t > 1.2f ) {
-				continue;	// RWA: moving away or too far off in time
+				continue;	// moving away or too far off in time
 			}
 			VectorMA( m->r.currentOrigin, t, v, closest );
 			VectorSubtract( bs->origin, closest, side );
 			if ( VectorLength( side ) > danger ) {
 				continue;
 			}
-			// RWA: step out sideways, perpendicular to the flight path
+			// step out sideways, perpendicular to the flight path
 			side[2] = 0;
 			if ( VectorLength( side ) < 8 ) {
 				VectorSet( up, 0, 0, 1 );
@@ -228,7 +228,7 @@ static void RWA_MissileDodge( rwaBot_t *bs ) {
 			}
 		}
 		if ( RWA_Rand() > bs->sk.missileDodge ) {
-			bs->dodgeUntil = level.time + 300;	// RWA: missed the chance this time
+			bs->dodgeUntil = level.time + 300;	// missed the chance this time
 			VectorClear( bs->dodgeDir );
 			return;
 		}
@@ -259,7 +259,7 @@ static void RWA_StrafeJumpCheck( rwaBot_t *bs, int tfl ) {
 	float		speed, dot;
 
 		if ( bs->strafeJumping ) {
-		// RWA: keep going while the run stays straight and safe
+		// keep going while the run stays straight and safe
 		if ( level.time > bs->sjUntil || g_entities[bs->client].waterlevel >= 2 || bs->enemyVisible
 			|| bs->goalType == RWA_GOAL_NONE || ( bs->travelType != RWA_TRAVEL_WALK && bs->onGround ) ) {
 			bs->strafeJumping = qfalse;
@@ -271,7 +271,7 @@ static void RWA_StrafeJumpCheck( rwaBot_t *bs, int tfl ) {
 			if ( VectorNormalize( dir ) > 1 ) {
 				dot = DotProduct( dir, bs->sjDir );
 				if ( dot < 0.8f ) {
-					bs->strafeJumping = qfalse;	// RWA: path turns: back to running
+					bs->strafeJumping = qfalse;	// path turns: back to running
 					return;
 				}
 				VectorCopy( dir, bs->sjDir );
@@ -293,7 +293,7 @@ static void RWA_StrafeJumpCheck( rwaBot_t *bs, int tfl ) {
 	if ( RWA_Rand() > bs->sk.strafeJump ) {
 		return;
 	}
-	// RWA: only on an open straightaway toward the goal
+	// only on an open straightaway toward the goal
 	if ( !trap_BotMovementViewTarget( bs->ms, &bs->goal, tfl, 400, target ) ) {
 		return;
 	}
@@ -326,7 +326,7 @@ static void RWA_StrafeJumpCheck( rwaBot_t *bs, int tfl ) {
 		return;
 	}
 	{
-		// RWA: the weave swings sideways: floor must be there left and right too
+		// the weave swings sideways: floor must be there left and right too
 		vec3_t	side, p;
 		int		k, s2;
 		VectorSet( side, -dir[1], dir[0], 0 );
@@ -367,17 +367,17 @@ static void RWA_CombatMove( rwaBot_t *bs, vec3_t goalDir ) {
 	VectorSet( up, 0, 0, 1 );
 	CrossProduct( toEnemy, up, strafe );
 
-	// RWA: change strafe side on an irregular rhythm (harder to predict)
+	// change strafe side on an irregular rhythm (harder to predict)
 	if ( level.time >= bs->strafeChange ) {
 		interval = 300 + (int)( RWA_Rand() * ( 900 - 400 * bs->sk.dodge ) );
 		if ( RWA_Rand() < 0.3f * bs->sk.dodge ) {
-			interval /= 2;	// RWA: quick double-tap
+			interval /= 2;	// quick double-tap
 		}
 		bs->strafeChange = level.time + interval;
 		if ( RWA_Rand() < 0.75f ) {
 			bs->strafeDir = -bs->strafeDir;
 		}
-		// RWA: novices often forget to strafe at all
+		// novices often forget to strafe at all
 		if ( RWA_Rand() > bs->sk.dodge * 1.6f + 0.1f ) {
 			bs->strafeDir = 0;
 		} else if ( bs->strafeDir == 0 ) {
@@ -388,16 +388,16 @@ static void RWA_CombatMove( rwaBot_t *bs, vec3_t goalDir ) {
 
 	want = RWA_WeaponRange( bs->weapon, &lo, &hi );
 	k = RWA_Clamp( ( dist - want ) / ( want + 1.0f ), -1, 1 );
-	// RWA: weaker bots keep their distance, strong aggressive ones press
+	// weaker bots keep their distance, strong aggressive ones press
 	k += ( 0.5f - RWA_Strength( bs ) ) * -0.4f * ( 0.5f + bs->aggression );
 	if ( dist < lo ) {
-		k -= 0.6f;	// RWA: inside the weapon's comfort range: back off harder
+		k -= 0.6f;	// inside the weapon's comfort range: back off harder
 	}
 	VectorScale( toEnemy, RWA_Clamp( k, -1, 1 ), radial );
 
 	wg = ( bs->goalType == RWA_GOAL_TEAM || bs->goalType == RWA_GOAL_RETREAT ) ? 0.9f : 0.45f;
 	if ( bs->goalType == RWA_GOAL_HUNT ) {
-		wg = 0;	// RWA: the enemy is in sight: hold weapon range instead of running into them
+		wg = 0;	// the enemy is in sight: hold weapon range instead of running into them
 	}
 	ws = 1.0f * ( 0.4f + bs->sk.dodge );
 	wr = 0.6f;
@@ -408,23 +408,23 @@ static void RWA_CombatMove( rwaBot_t *bs, vec3_t goalDir ) {
 	if ( VectorNormalize( dir ) < 0.1f ) {
 		return;
 	}
-	if ( !RWA_SafeDirection( bs, dir, 128 ) ) {	// RWA: a full strafe step must stay on safe floor
-		// RWA: try the other strafe side, then fall back to the path
+	if ( !RWA_SafeDirection( bs, dir, 128 ) ) {	// a full strafe step must stay on safe floor
+		// try the other strafe side, then fall back to the path
 		VectorMA( dir, -2.0f * ws, strafe, dir );
 		dir[2] = 0;
 		VectorNormalize( dir );
 		bs->strafeDir = -bs->strafeDir;
 		if ( !RWA_SafeDirection( bs, dir, 128 ) ) {
-			bs->strafeDir = 0;	// RWA: hemmed in by drops: hold still on the path
+			bs->strafeDir = 0;	// hemmed in by drops: hold still on the path
 			return;
 		}
 	}
 	VectorCopy( dir, bs->moveDir );
 	bs->moveSpeed = 400;
-	// RWA: occasional hop (skill and personality), never at novice level
+	// occasional hop (skill and personality), never at novice level
 	if ( bs->onGround && bs->skill >= 2 && level.time >= bs->jumpTime ) {
 		bs->jumpTime = level.time + 900 + (int)( RWA_Rand() * 1800 );
-		if ( RWA_Rand() < bs->jumper * bs->sk.dodge * 0.6f && RWA_SafeDirection( bs, dir, 260 ) ) {	// RWA: a hop carries far
+		if ( RWA_Rand() < bs->jumper * bs->sk.dodge * 0.6f && RWA_SafeDirection( bs, dir, 260 ) ) {	// a hop carries far
 			bs->moveJump = qtrue;
 		}
 	}
@@ -491,7 +491,7 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 		bs->travelType = result.traveltype & RWA_TRAVELTYPE_MASK;
 		VectorCopy( bs->moveDir, goalDir );
 		if ( result.failure ) {
-			// RWA: no route right now: drop this goal for a while
+			// no route right now: drop this goal for a while
 			if ( bs->goalItem >= 0 ) {
 				bs->avoidItem[bs->goalItem] = level.time + 8000;
 			}
@@ -505,21 +505,21 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 			}
 		}
 		if ( result.flags & MOVERESULT_MOVEMENTWEAPON ) {
-			bs->weapon = result.weapon;		// RWA: rocket jump / grapple
+			bs->weapon = result.weapon;		// rocket jump / grapple
 			bs->weaponTime = level.time;
 			if ( bi.actionflags & ACTION_ATTACK ) {
 				bs->moveAttack = qtrue;
 			}
 		}
 		if ( result.blocked && result.blockentity >= 0 && result.blockentity < MAX_CLIENTS && bs->recoverUntil < level.time ) {
-			// RWA: someone in the way: step around them
+			// someone in the way: step around them
 			vec3_t	up, side;
 			VectorSet( up, 0, 0, 1 );
 			CrossProduct( goalDir, up, side );
 			if ( bs->client & 1 ) {
 				VectorNegate( side, side );
 			}
-			// RWA: never side-step off a ledge or into lava to get past someone
+			// never side-step off a ledge or into lava to get past someone
 			if ( !RWA_SafeDirection( bs, side, 96 ) ) {
 				VectorNegate( side, side );
 			}
@@ -530,13 +530,13 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 		}
 	}
 
-	// RWA: stuck watchdog
+	// stuck watchdog
 	moved = Distance( bs->origin, bs->lastPos );
-	// RWA: combat footwork, dodges and waiting on an item spot go back and
+	// combat footwork, dodges and waiting on an item spot go back and
 	// forth on purpose: that is not being stuck
 	if ( bs->enemyVisible || level.time < bs->dodgeUntil
 		|| ( bs->goalType == RWA_GOAL_TIMED && Distance( bs->origin, bs->goal.origin ) < 160
-			&& level.time - bs->goalPicked < 3000 ) ) {	// RWA: a timed-item spot only excuses standing still for 3 s
+			&& level.time - bs->goalPicked < 3000 ) ) {	// a timed-item spot only excuses standing still for 3 s
 		moved = 65;
 	}
 	if ( moved > 64 || bs->moveSpeed < 50 || ( bs->moveFlags & ( MOVERESULT_WAITING | MOVERESULT_ONTOPOF_ELEVATOR | MOVERESULT_ONTOPOF_FUNCBOB ) ) ) {
@@ -554,12 +554,12 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 		for ( tries = 0; tries < 8; tries++ ) {
 			float	a = RWA_Rand() * 2 * M_PI;
 			VectorSet( dir, cos( a ), sin( a ), 0 );
-			if ( RWA_SafeDirection( bs, dir, 128 ) ) {	// RWA: the whole recovery run must be safe
+			if ( RWA_SafeDirection( bs, dir, 128 ) ) {	// the whole recovery run must be safe
 				break;
 			}
 		}
 		if ( tries >= 8 ) {
-			VectorClear( dir );	// RWA: nowhere safe: just hop in place
+			VectorClear( dir );	// nowhere safe: just hop in place
 		}
 		VectorCopy( dir, bs->recoverDir );
 		bs->recoverUntil = level.time + 600;
@@ -575,7 +575,7 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 		}
 	}
 
-	// RWA: re-check the recovery direction every think; stop at an edge
+	// re-check the recovery direction every think; stop at an edge
 	if ( level.time < bs->recoverUntil && bs->onGround && VectorLength( bs->recoverDir ) > 0.5f
 		&& !RWA_SafeDirection( bs, bs->recoverDir, 48 ) ) {
 		bs->recoverUntil = 0;
@@ -583,7 +583,7 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 	if ( level.time < bs->recoverUntil ) {
 		VectorCopy( bs->recoverDir, bs->moveDir );
 		bs->moveSpeed = ( VectorLength( bs->recoverDir ) > 0.5f ) ? 400 : 0;
-		// RWA: hop only to clear something in the way, never toward a drop
+		// hop only to clear something in the way, never toward a drop
 		if ( bs->onGround && bs->stuckCount > 0 && RWA_BlockedAhead( bs, bs->recoverDir ) ) {
 			bs->moveJump = qtrue;
 		}
@@ -593,14 +593,14 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 	if ( bs->onGround ) {
 		RWA_MissileDodge( bs );
 	}
-	// RWA: running out of air under water: swim straight up, keep drifting toward the goal
+	// running out of air under water: swim straight up, keep drifting toward the goal
 	if ( g_entities[bs->client].waterlevel >= 3 && level.time > cl->airOutTime - 7000 ) {
 		vec3_t	air;
 		if ( RWA_FindAir( bs, air ) ) {
 			VectorSubtract( air, bs->origin, bs->moveDir );
 			VectorNormalize( bs->moveDir );
 		} else {
-			// RWA: no air spot found: the path is the best bet out
+			// no air spot found: the path is the best bet out
 			VectorCopy( goalDir, bs->moveDir );
 			bs->moveDir[2] += 0.3f;
 		}
@@ -609,7 +609,7 @@ void RWA_MoveThink( rwaBot_t *bs ) {
 		bs->strafeJumping = qfalse;
 		return;
 	}
-	// RWA: in the air the path code keeps air control (jump pads, ledges)
+	// in the air the path code keeps air control (jump pads, ledges)
 	if ( !bs->onGround ) {
 		if ( bs->strafeJumping ) {
 			RWA_StrafeJumpCheck( bs, tfl );
@@ -660,15 +660,15 @@ static void RWA_StrafeJumpFrame( rwaBot_t *bs, usercmd_t *ucmd ) {
 	if ( fabs( diff ) > 3 ) {
 		turn = diff > 0 ? 1 : -1;
 	} else {
-		turn = bs->sjSide;	// RWA: gentle weave down a straight
+		turn = bs->sjSide;	// gentle weave down a straight
 	}
-	// RWA: best air-acceleration angle for Q3 physics (wishspeed minus one frame of accel)
+	// best air-acceleration angle for Q3 physics (wishspeed minus one frame of accel)
 	accel = pm_airaccelerate * 0.05f * cl->ps.speed;
 	c = ( speed > 1 ) ? ( cl->ps.speed - accel ) / speed : 1;
 	if ( c > 1 ) {
 		c = 1;
 	}
-	theta = atan2( sqrt( 1.0f - c * c ), c ) * ( 180.0f / M_PI );	// RWA: acos (not in the QVM libc)
+	theta = atan2( sqrt( 1.0f - c * c ), c ) * ( 180.0f / M_PI );	// acos (not in the QVM libc)
 	theta *= 1.0f + RWA_CRand() * 0.2f * ( 1.0f - bs->sk.strafeJump );
 	if ( theta > fabs( diff ) + 15 && fabs( diff ) > 3 ) {
 		theta = fabs( diff ) + 15;
@@ -685,14 +685,14 @@ static void RWA_StrafeJumpFrame( rwaBot_t *bs, usercmd_t *ucmd ) {
 	bs->viewangles[PITCH] = 0;
 	bs->angVel[0] = bs->angVel[1] = 0;
 	if ( cl->ps.groundEntityNum != ENTITYNUM_NONE ) {
-		// RWA: hop on landing (release the button in the air so stock no-autohop works)
+		// hop on landing (release the button in the air so stock no-autohop works)
 		ucmd->upmove = 127;
 		bs->sjSide = -bs->sjSide;
 	} else {
 		ucmd->upmove = 0;
 	}
 	if ( speed < 250 && cl->ps.groundEntityNum != ENTITYNUM_NONE ) {
-		// RWA: build speed with a straight run first
+		// build speed with a straight run first
 		ucmd->rightmove = 0;
 		bs->viewangles[YAW] = wantYaw;
 	}
@@ -734,7 +734,7 @@ void RWA_MoveFrame( rwaBot_t *bs, usercmd_t *ucmd, float dt ) {
 		}
 	}
 	if ( bs->moveJump ) {
-		// RWA: release between hops so a held jump never blocks the next one
+		// release between hops so a held jump never blocks the next one
 		if ( bs->lastucmd.upmove > 0 && cl->ps.groundEntityNum != ENTITYNUM_NONE ) {
 			ucmd->upmove = 0;
 		} else {

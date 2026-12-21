@@ -20,13 +20,13 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot combat: target choice, human-like aim, projectile leading, weapon choice by range and own accuracy
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot combat: target choice, human-like aim, projectile leading, weapon choice by range and own accuracy
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
 
-// RWA: weapon knowledge. speed 0 = hitscan.
+// weapon knowledge. speed 0 = hitscan.
 typedef struct {
 	float	speed;			// projectile speed
 	qboolean gravity;		// lobbed (grenade / prox)
@@ -47,7 +47,7 @@ static const rwaWeapon_t rwaWeapons[WP_NUM_WEAPONS] = {
 	{ 700,  qtrue,  160, 650,  0.45f, qtrue,  2.0f, 0.15f, 3 },	// WP_GRENADE_LAUNCHER
 	{ RWA_VELOCITY_RL, qfalse, 140, 1000, 0.85f, qtrue, 2.0f, 0.30f, 3 },	// WP_ROCKET_LAUNCHER
 	{ 0,    qfalse, 0,   740,  0.85f, qfalse, 1.7f, 0.30f, 25 },	// WP_LIGHTNING
-	{ 0,    qfalse, 220, 4000, 0.80f, qfalse, 1.6f, 0.45f, 2 },	// WP_RAILGUN, RWA: fire tolerance 0.9 -> 1.6: shoot once near the target
+	{ 0,    qfalse, 220, 4000, 0.80f, qfalse, 1.6f, 0.45f, 2 },	// WP_RAILGUN, fire tolerance 1.6: shoot once near the target
 	{ 2000, qfalse, 90,  900,  0.70f, qtrue,  1.8f, 0.25f, 20 },	// WP_PLASMAGUN
 	{ 2000, qfalse, 220, 1600, 1.00f, qtrue,  2.2f, 0.40f, 2 },	// WP_BFG
 	{ 0,    qfalse, 0,   0,    0.00f, qfalse, 1.0f, 0.10f, 0 },	// WP_GRAPPLING_HOOK
@@ -87,7 +87,7 @@ float RWA_WeaponRange( int weapon, float *minRange, float *maxRange ) {
 	}
 	*minRange = rwaWeapons[weapon].minRange;
 	*maxRange = rwaWeapons[weapon].maxRange;
-	// RWA: preferred fighting distance for this weapon
+	// preferred fighting distance for this weapon
 	switch ( weapon ) {
 	case WP_GAUNTLET:	return 32;
 	case WP_SHOTGUN:	return 160;
@@ -140,12 +140,12 @@ void RWA_TrackAccuracy( rwaBot_t *bs ) {
 		bs->seenShots[w] = cl->rwaStats.shots[w];
 		bs->seenHits[w] = cl->rwaStats.hits[w];
 		if ( ds < 0 || dh < 0 || ds > 200 ) {
-			continue;	// RWA: stats were reset (match start)
+			continue;	// stats were reset (match start)
 		}
 		bs->accShots[w] += ds;
 		bs->accHits[w] += dh;
 		if ( bs->accShots[w] > 80 ) {
-			// RWA: recent form counts more than old form
+			// recent form counts more than old form
 			bs->accShots[w] *= 0.5f;
 			bs->accHits[w] *= 0.5f;
 		}
@@ -177,9 +177,9 @@ static void RWA_SetEnemy( rwaBot_t *bs, int enemy ) {
 	bs->enemySince = level.time;
 	bs->trackStart = level.time;
 	react = bs->sk.reaction * ( 0.8f + 0.4f * RWA_Rand() );
-	// RWA: re-acquiring someone just seen is quicker than a surprise
+	// re-acquiring someone just seen is quicker than a surprise
 	if ( enemy >= 0 && enemy < MAX_CLIENTS && level.time - bs->mem[enemy].lastSeen < 1500 && since < level.time - 200 ) {
-		react *= 0.25f;	// RWA: re-acquiring someone just seen: 0.5 -> 0.25 of the reaction
+		react *= 0.25f;	// re-acquiring someone just seen: 0.25 of the reaction
 	}
 	bs->reactTime = level.time + (int)( react * 1000.0f );
 }
@@ -229,14 +229,14 @@ void RWA_SelectEnemy( rwaBot_t *bs ) {
 		return;
 	}
 	bs->enemyVisible = qfalse;
-	// RWA: no one in sight: shoot the enemy obelisk when it is right there
+	// no one in sight: shoot the enemy obelisk when it is right there
 	obj = RWA_ObjectiveTarget( bs );
 	if ( obj >= 0 && RWA_CanSee( bs, &g_entities[obj], qtrue ) ) {
 		RWA_SetEnemy( bs, obj );
 		bs->enemyVisible = qtrue;
 		return;
 	}
-	// RWA: keep a remembered enemy for a while (pursuit, pre-aim)
+	// keep a remembered enemy for a while (pursuit, pre-aim)
 	if ( bs->enemy >= 0 && bs->enemy < MAX_CLIENTS ) {
 		m = &bs->mem[bs->enemy];
 		if ( RWA_IsAlive( &g_entities[bs->enemy] )
@@ -286,22 +286,22 @@ static float RWA_WeaponScore( rwaBot_t *bs, int w, float dist, int enemyHealth )
 	if ( w != WP_GAUNTLET && ammo <= rwaWeapons[w].lowAmmo ) {
 		s *= 0.6f;
 	}
-	// RWA: splash weapons up close hurt the shooter
+	// splash weapons up close hurt the shooter
 	if ( rwaWeapons[w].splash && dist < 150 && !cl->ps.powerups[PW_BATTLESUIT] && G_Mode()->selfDamage != RWA_DMG_NONE ) {
 		s *= ( w == WP_PLASMAGUN ) ? 0.7f : 0.25f;
 	}
-	// RWA: finish weakened targets with instant-hit weapons
+	// finish weakened targets with instant-hit weapons
 	if ( enemyHealth > 0 && enemyHealth < 50 && rwaWeapons[w].speed == 0 && w != WP_GAUNTLET ) {
 		s *= 1.15f;
 	}
 	if ( cl->ps.powerups[PW_QUAD] && ( w == WP_LIGHTNING || w == WP_ROCKET_LAUNCHER || w == WP_PLASMAGUN || w == WP_RAILGUN ) ) {
 		s *= 1.2f;
 	}
-	// RWA: favour what is working for this bot today
+	// favour what is working for this bot today
 	acc = RWA_Accuracy( bs, w );
 	rel = RWA_Clamp( acc / rwaWeapons[w].expected, 0.3f, 1.8f );
 	s *= 1.0f + ( rel - 1.0f ) * 0.5f * bs->sk.weaponSense;
-	// RWA: weaker players have odd favourites (rolled once per life)
+	// weaker players have odd favourites (rolled once per life)
 	s *= 1.0f + bs->weaponBias[w] * 0.35f * ( 1.0f - bs->sk.weaponSense );
 	return s;
 }
@@ -327,10 +327,10 @@ void RWA_ChooseWeapon( rwaBot_t *bs ) {
 			dist = Distance( bs->origin, e->r.currentOrigin );
 		}
 	}
-	// RWA: commit to a weapon for a while; humans do not flick every frame
+	// commit to a weapon for a while; humans do not flick every frame
 	cooldown = 2600.0f - 1300.0f * bs->sk.weaponSense;
 	if ( bs->enemyVisible ) {
-		cooldown += 1500.0f;	// RWA: mid-fight, commit to the gun in hand instead of swapping back and forth
+		cooldown += 1500.0f;	// mid-fight, commit to the gun in hand instead of swapping back and forth
 	}
 	if ( bs->enemy < 0 ) {
 		cooldown += 1500.0f;
@@ -351,7 +351,7 @@ void RWA_ChooseWeapon( rwaBot_t *bs ) {
 		}
 	}
 	cur = RWA_WeaponScore( bs, bs->weapon, dist, enemyHealth );
-	if ( best != bs->weapon && ( cur <= 0 || bestScore > cur * ( bs->enemyVisible ? 1.6f : 1.35f ) ) ) {	// RWA: 1.6x edge needed to switch mid-fight
+	if ( best != bs->weapon && ( cur <= 0 || bestScore > cur * ( bs->enemyVisible ? 1.6f : 1.35f ) ) ) {	// 1.6x edge needed to switch mid-fight
 		bs->weapon = best;
 		bs->weaponTime = level.time;
 		bs->cntWeapon++;
@@ -364,7 +364,7 @@ Aim
 ==========================================================================
 */
 
-// RWA: where to put the crosshair on this target right now (lead included)
+// where to put the crosshair on this target right now (lead included)
 static void RWA_TargetPoint( rwaBot_t *bs, gentity_t *e, vec3_t out, qboolean *feet ) {
 	vec3_t		base, vel, pred, start;
 	float		dist, t, speed, lead;
@@ -381,8 +381,8 @@ static void RWA_TargetPoint( rwaBot_t *bs, gentity_t *e, vec3_t out, qboolean *f
 	ec = e->client;
 	VectorCopy( ec->ps.origin, base );
 	VectorCopy( ec->ps.velocity, vel );
-	base[2] += 6;		// RWA: upper chest
-	// RWA: only the head or the legs showing over / under an edge: aim at what can be seen
+	base[2] += 6;		// upper chest
+	// only the head or the legs showing over / under an edge: aim at what can be seen
 	if ( !RWA_PointVisible( bs->eye, base, bs->client ) ) {
 		vec3_t	alt;
 		VectorCopy( ec->ps.origin, alt );
@@ -399,7 +399,7 @@ static void RWA_TargetPoint( rwaBot_t *bs, gentity_t *e, vec3_t out, qboolean *f
 	w = bs->weapon;
 	speed = ( w > WP_NONE && w < WP_NUM_WEAPONS ) ? rwaWeapons[w].speed : 0;
 	if ( speed <= 0 ) {
-		// RWA: hitscan still lags a little behind fast strafers at low skill
+		// hitscan still lags a little behind fast strafers at low skill
 		lead = -( 1.0f - bs->sk.lead ) * 0.06f;
 		VectorMA( base, lead, vel, out );
 		return;
@@ -414,12 +414,12 @@ static void RWA_TargetPoint( rwaBot_t *bs, gentity_t *e, vec3_t out, qboolean *f
 		}
 		t = Distance( bs->eye, pred ) / speed;
 	}
-	// RWA: do not lead into a wall
+	// do not lead into a wall
 	VectorCopy( base, start );
 	trap_Trace( &tr, start, NULL, NULL, pred, e->s.number, CONTENTS_SOLID );
 	VectorCopy( tr.endpos, pred );
 
-	// RWA: rockets at the feet of grounded targets (splash finds them)
+	// rockets at the feet of grounded targets (splash finds them)
 	if ( w == WP_ROCKET_LAUNCHER && ec->ps.groundEntityNum != ENTITYNUM_NONE
 		&& bs->sk.splashAim > 0 && pred[2] < bs->eye[2] + 40 && dist > 160
 		&& ( ( bs->client + level.time / 1500 ) % 10 ) < (int)( bs->sk.splashAim * 10.0f ) ) {
@@ -434,7 +434,7 @@ static void RWA_TargetPoint( rwaBot_t *bs, gentity_t *e, vec3_t out, qboolean *f
 	VectorCopy( pred, out );
 }
 
-// RWA: pitch for a lobbed shot (grenade, prox)
+// pitch for a lobbed shot (grenade, prox)
 static float RWA_LobPitch( rwaBot_t *bs, vec3_t target, float speed ) {
 	vec3_t	d;
 	float	x, y, g, v2, root, ang;
@@ -450,7 +450,7 @@ static float RWA_LobPitch( rwaBot_t *bs, vec3_t target, float speed ) {
 		return -30;	// out of reach: lob high
 	}
 	ang = atan2( v2 - sqrt( root ), g * x ) * ( 180.0f / M_PI );
-	// RWA: the launcher adds an upward kick (about 11 degrees)
+	// the launcher adds an upward kick (about 11 degrees)
 	ang -= 11.0f;
 	return -ang;		// Quake pitch is negative upward
 }
@@ -458,6 +458,7 @@ static float RWA_LobPitch( rwaBot_t *bs, vec3_t target, float speed ) {
 static void RWA_UpdateNoise( rwaBot_t *bs, gentity_t *e, float dist ) {
 	float	mag, settle, angSpeed;
 	vec3_t	rel;
+	float	settleGain, angGain, moveGain, beamGain;	// skill-scaled scatter growth
 	int		interval;
 
 	if ( level.time >= bs->aimNoiseTime ) {
@@ -468,14 +469,20 @@ static void RWA_UpdateNoise( rwaBot_t *bs, gentity_t *e, float dist ) {
 			VectorSubtract( e->client->ps.velocity, bs->velocity, rel );
 			angSpeed = VectorLength( rel ) / ( dist + 1.0f ) * ( 180.0f / M_PI );
 		}
-		// RWA: error grows on new targets, fast movers and while moving fast
-		// RWA: tuned for human feel (fair at 1-2, solid at 3, never a snap aimbot at 5)
-		mag = bs->sk.aimError * ( 1.0f + 1.0f * settle ) * ( 1.0f + angSpeed * 0.006f )
-			* ( 1.0f + VectorLength( bs->velocity ) / 2000.0f );
-		// RWA: holding a beam / bullet stream on a dodging player is harder than
+		// error grows on new targets, fast movers and while moving fast.
+		// that growth now shrinks with skill, so skilled bots are not blown out to
+		// 3-5 degrees of scatter just because someone is strafing (skill 5 keeps
+		// about half of the old growth, skill 1 keeps all of it)
+		settleGain = 1.0f - 0.075f * ( bs->skill - 1 );	// 1.00 .. 0.70
+		angGain = 0.006f - 0.0004f * ( bs->skill - 1 );	// 0.0060 .. 0.0044
+		moveGain = 2000.0f + 250.0f * ( bs->skill - 1 );	// 2000 .. 3000
+		mag = bs->sk.aimError * ( 1.0f + settleGain * settle ) * ( 1.0f + angSpeed * angGain )
+			* ( 1.0f + VectorLength( bs->velocity ) / moveGain );
+		// holding a beam / bullet stream on a dodging player is harder than
 		// timing one rail shot: humans lose the track on every direction change
 		if ( bs->weapon == WP_LIGHTNING || bs->weapon == WP_MACHINEGUN || bs->weapon == WP_CHAINGUN ) {
-			mag *= ( bs->skill >= RWA_SKILL_MAX ) ? 1.25f : 1.5f;
+			beamGain = 1.5f - 0.05f * ( bs->skill - 1 );	// 1.50 .. 1.30
+			mag *= beamGain;
 		}
 		bs->aimNoiseTarget[PITCH] = RWA_CRand() * mag * 0.6f;
 		bs->aimNoiseTarget[YAW] = RWA_CRand() * mag;
@@ -501,7 +508,7 @@ void RWA_AimThink( rwaBot_t *bs ) {
 		VectorCopy( bs->moveView, bs->idealAngles );
 		return;
 	}
-	// RWA: pre-aim where a lost enemy should reappear
+	// pre-aim where a lost enemy should reappear
 	if ( bs->enemy >= 0 && bs->enemy < MAX_CLIENTS ) {
 		m = &bs->mem[bs->enemy];
 		VectorMA( m->pos, 0.3f * bs->sk.lead, m->vel, look );
@@ -510,14 +517,14 @@ void RWA_AimThink( rwaBot_t *bs ) {
 		vectoangles( dir, bs->idealAngles );
 		return;
 	}
-	// RWA: turn toward a noise or a hit
+	// turn toward a noise or a hit
 	if ( bs->alertTime && level.time - bs->alertTime < 1800 ) {
 		VectorSubtract( bs->alertPos, bs->eye, dir );
 		dir[2] += 20;
 		vectoangles( dir, bs->idealAngles );
 		return;
 	}
-	// RWA: otherwise look where we are going, level with the horizon
+	// otherwise look where we are going, level with the horizon
 	VectorCopy( bs->moveDir, dir );
 	if ( VectorLength( bs->velocity ) > 120 ) {
 		VectorCopy( bs->velocity, dir );
@@ -531,7 +538,7 @@ void RWA_AimThink( rwaBot_t *bs ) {
 }
 
 /*
-RWA_ShotClear: RWA: would a shot at this point reach the target (or land
+RWA_ShotClear: would a shot at this point reach the target (or land
 close enough to splash it)? Players do not empty a gun into a ledge.
 */
 static qboolean RWA_ShotClear( rwaBot_t *bs, gentity_t *e, vec3_t target ) {
@@ -553,7 +560,7 @@ static qboolean RWA_FriendlyInLine( rwaBot_t *bs, vec3_t target ) {
 	int			i;
 	gentity_t	*ent;
 
-	// RWA: with or without team damage, never waste shots into teammates
+	// with or without team damage, never waste shots into teammates
 	if ( !RWA_IsTeamGame() ) {
 		return qfalse;
 	}
@@ -561,7 +568,7 @@ static qboolean RWA_FriendlyInLine( rwaBot_t *bs, vec3_t target ) {
 	if ( tr.entityNum < MAX_CLIENTS && tr.entityNum != bs->enemy && RWA_SameTeam( tr.entityNum, bs->client ) ) {
 		return qtrue;
 	}
-	// RWA: splash near a teammate
+	// splash near a teammate
 	if ( bs->weapon == WP_ROCKET_LAUNCHER || bs->weapon == WP_GRENADE_LAUNCHER || bs->weapon == WP_BFG ) {
 		for ( i = 0; i < MAX_CLIENTS; i++ ) {
 			ent = &g_entities[i];
@@ -620,7 +627,7 @@ void RWA_AimFrame( rwaBot_t *bs, float dt ) {
 			if ( wp == WP_GRENADE_LAUNCHER || wp == WP_PROX_LAUNCHER ) {
 				ang[PITCH] = RWA_LobPitch( bs, target, rwaWeapons[wp].speed );
 			}
-			// RWA: follow the target's angular motion (better players match it closely)
+			// follow the target's angular motion (better players match it closely)
 			ffYaw = ffPitch = 0;
 			if ( bs->lastTargetEnt == bs->enemy ) {
 				track = 0.45f + 0.55f * bs->sk.lead;
@@ -629,19 +636,19 @@ void RWA_AimFrame( rwaBot_t *bs, float dt ) {
 			}
 			VectorCopy( ang, bs->lastTargetAngles );
 			bs->lastTargetEnt = bs->enemy;
-			// RWA: smooth scatter drift (no robotic lock-on)
+			// smooth scatter drift (no robotic lock-on)
 			bs->aimNoise[PITCH] += ( bs->aimNoiseTarget[PITCH] - bs->aimNoise[PITCH] ) * RWA_Clamp( dt * 6.0f, 0, 1 );
 			bs->aimNoise[YAW] += ( bs->aimNoiseTarget[YAW] - bs->aimNoise[YAW] ) * RWA_Clamp( dt * 6.0f, 0, 1 );
 			bs->idealAngles[PITCH] = ang[PITCH] + bs->aimNoise[PITCH];
 			bs->idealAngles[YAW] = ang[YAW] + bs->aimNoise[YAW];
 			bs->idealAngles[ROLL] = 0;
-			bs->idealAngles[PITCH] = AngleNormalize180( bs->idealAngles[PITCH] );	// RWA: vectoangles pitch runs (-360, 0]
+			bs->idealAngles[PITCH] = AngleNormalize180( bs->idealAngles[PITCH] );	// vectoangles pitch runs (-360, 0]
 			bs->idealAngles[PITCH] = RWA_Clamp( bs->idealAngles[PITCH], -85, 85 );
 
 			RWA_SpringAxis( bs, PITCH, 0, bs->idealAngles[PITCH], dt, w, z, rate, ffPitch );
 			RWA_SpringAxis( bs, YAW, 1, bs->idealAngles[YAW], dt, w, z, rate, ffYaw );
 
-			// RWA: fire when the crosshair is on (what the bot believes is) the target
+			// fire when the crosshair is on (what the bot believes is) the target
 			if ( level.time >= bs->reactTime && wp > WP_NONE && wp < WP_NUM_WEAPONS
 				&& g_entities[bs->client].client->ps.weapon == wp ) {
 				errYaw = fabs( AngleSubtract( bs->idealAngles[YAW], bs->viewangles[YAW] ) );
@@ -649,31 +656,31 @@ void RWA_AimFrame( rwaBot_t *bs, float dt ) {
 				size = e->client ? 20.0f : 24.0f;
 				tol = atan2( size, dist + 1.0f ) * ( 180.0f / M_PI ) * rwaWeapons[wp].tolerance * bs->sk.fireTolerance;
 				if ( tol < 2.3f ) {
-					tol = 2.3f;	// RWA: floor 1.0 -> 2.3 deg: pull the trigger once near the target, not after the wobble dies
+					tol = 2.3f;	// floor of 2.3 deg: pull the trigger once near the target, not after the wobble dies
 				}
 				if ( wp == WP_GAUNTLET && dist > 72 ) {
 					tol = 0;
 				}
 				if ( errYaw < tol && errPitch < tol * 1.3f && dist < rwaWeapons[wp].maxRange * 1.5f + 150.0f
-					&& ( wp != WP_LIGHTNING || dist < 760.0f ) ) {	// RWA: no hopeless long-range spam; the beam stops at 768
-					if ( !RWA_FriendlyInLine( bs, target ) && RWA_ShotClear( bs, e, target ) ) {	// RWA: do not shoot walls
+					&& ( wp != WP_LIGHTNING || dist < 760.0f ) ) {	// no hopeless long-range spam; the beam stops at 768
+					if ( !RWA_FriendlyInLine( bs, target ) && RWA_ShotClear( bs, e, target ) ) {	// do not shoot walls
 						bs->wantFire = qtrue;
 						bs->fireUntil = level.time + 150;
 					}
 				} else if ( level.time < bs->fireUntil && rwaWeapons[wp].tolerance > 1.6f ) {
-					bs->wantFire = qtrue;	// RWA: short spray past the target, like a human
+					bs->wantFire = qtrue;	// short spray past the target, like a human
 				}
 			}
 			return;
 		}
 	}
-	// RWA: relaxed view when not fighting
+	// relaxed view when not fighting
 	if ( !bs->useMoveView ) {
 		w *= 0.6f;
 		rate *= 0.6f;
 		z = 0.9f;
 	}
-	bs->idealAngles[PITCH] = AngleNormalize180( bs->idealAngles[PITCH] );	// RWA: vectoangles pitch runs (-360, 0]
+	bs->idealAngles[PITCH] = AngleNormalize180( bs->idealAngles[PITCH] );	// vectoangles pitch runs (-360, 0]
 	bs->idealAngles[PITCH] = RWA_Clamp( bs->idealAngles[PITCH], -85, 85 );
 	bs->lastTargetEnt = -1;
 	RWA_SpringAxis( bs, PITCH, 0, bs->idealAngles[PITCH], dt, w, z, rate, 0 );

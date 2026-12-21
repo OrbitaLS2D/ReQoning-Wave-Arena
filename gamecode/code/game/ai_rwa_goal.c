@@ -20,18 +20,18 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot goals: utility scoring of items by need and travel time, major item respawn timing, pursuit and roaming
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot goals: utility scoring of items by need and travel time, major item respawn timing, pursuit and roaming
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
 
-#define RWA_GOAL_RECHECK	700		// RWA: ms between goal re-evaluations (was 1500)
-// RWA: anti-loiter: hanging within RWA_LOITER_RADIUS of one spot for RWA_LOITER_TIME
+#define RWA_GOAL_RECHECK	700		// ms between goal re-evaluations
+// anti-loiter: hanging within RWA_LOITER_RADIUS of one spot for RWA_LOITER_TIME
 #define RWA_LOITER_RADIUS	200
 #define RWA_LOITER_TIME		3500
-#define RWA_LOITER_LEAVE	4000	// RWA: keep the leave-this-area goal this long
-// RWA: timed items: only head out if it is back within this many seconds of arriving (was 2 + 4 * itemTiming)
+#define RWA_LOITER_LEAVE	4000	// keep the leave-this-area goal this long
+// timed items: only head out if it is back within this many seconds of arriving
 #define RWA_TIMED_SLACK_BASE	1.0f
 #define RWA_TIMED_SLACK_SKILL	1.5f
 
@@ -67,7 +67,7 @@ void RWA_LevelItemsInit( void ) {
 			continue;
 		}
 		if ( ent->item->giType == IT_TEAM ) {
-			continue;	// RWA: flags belong to the team module
+			continue;	// flags belong to the team module
 		}
 		it = &rwaLevel.items[rwaLevel.numItems];
 		it->ent = i;
@@ -76,7 +76,7 @@ void RWA_LevelItemsInit( void ) {
 		it->areanum = RWA_AreaForPoint( it->origin );
 		it->major = RWA_IsMajor( ent->item );
 		if ( it->areanum <= 0 ) {
-			continue;	// RWA: unreachable for AAS
+			continue;	// unreachable for AAS
 		}
 		rwaLevel.numItems++;
 	}
@@ -148,7 +148,7 @@ float RWA_ItemValue( rwaBot_t *bs, gitem_t *item ) {
 	switch ( item->giType ) {
 	case IT_HEALTH:
 		if ( q >= 100 ) {
-			// RWA: mega is worth taking even healthy (denies it to others)
+			// mega is worth taking even healthy (denies it to others)
 			v = 0.6f + ( 2 * maxh - health ) / 150.0f;
 		} else if ( q <= 5 ) {
 			v = ( health < 2 * maxh ) ? 0.08f : 0;
@@ -219,7 +219,7 @@ void RWA_ClearGoal( rwaBot_t *bs ) {
 	memset( &bs->goal, 0, sizeof( bs->goal ) );
 }
 
-// RWA: restart the anti-loiter tracker here
+// restart the anti-loiter tracker here
 void RWA_LoiterReset( rwaBot_t *bs ) {
 	VectorCopy( bs->origin, bs->loiterPos );
 	bs->loiterSince = level.time;
@@ -240,12 +240,12 @@ static void RWA_StartGoal( rwaBot_t *bs, int type, bot_goal_t *goal, int ent, in
 			bs->cntTimed++;
 		}
 	}
-	bs->goalExpire = level.time + RWA_GOAL_RECHECK + (int)( RWA_Rand() * 200 );	// RWA: jitter 500 -> 200 ms
-	bs->goalHealth = g_entities[bs->client].client->ps.stats[STAT_HEALTH]	// RWA: remember the stack for the damage re-check
+	bs->goalExpire = level.time + RWA_GOAL_RECHECK + (int)( RWA_Rand() * 200 );	// jitter up to 200 ms
+	bs->goalHealth = g_entities[bs->client].client->ps.stats[STAT_HEALTH]	// remember the stack for the damage re-check
 		+ g_entities[bs->client].client->ps.stats[STAT_ARMOR];
 }
 
-// RWA: a teammate that is clearly closer and needs it more gets the item
+// a teammate that is clearly closer and needs it more gets the item
 static qboolean RWA_TeammateCloser( rwaBot_t *bs, vec3_t origin, float myDist ) {
 	int			i;
 	gentity_t	*ent;
@@ -265,7 +265,7 @@ static qboolean RWA_TeammateCloser( rwaBot_t *bs, vec3_t origin, float myDist ) 
 	return qfalse;
 }
 
-// RWA: best item to go for, or -1. retreat favours health/armor away from danger
+// best item to go for, or -1. retreat favours health/armor away from danger
 static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *bestEnt, bot_goal_t *bestGoal, int *bestType ) {
 	int			i, tt, wait;
 	float		v, score, best, secs, slack, dEnemy, dMe;
@@ -279,7 +279,7 @@ static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *
 	*bestEnt = -1;
 	*bestType = RWA_GOAL_NONE;
 	enemy = ( bs->enemy >= 0 && bs->enemy < MAX_CLIENTS && bs->enemyVisible ) ? &g_entities[bs->enemy] : NULL;
-	slack = RWA_TIMED_SLACK_BASE + RWA_TIMED_SLACK_SKILL * bs->sk.itemTiming;	// RWA: 1.0..2.5 s (was 2..6 s): no early camping
+	slack = RWA_TIMED_SLACK_BASE + RWA_TIMED_SLACK_SKILL * bs->sk.itemTiming;	// 1.0..2.5 s: no early camping
 
 	for ( i = 0; i < rwaLevel.numItems; i++ ) {
 		it = &rwaLevel.items[i];
@@ -292,13 +292,13 @@ static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *
 		present = RWA_ItemPresent( i );
 		wait = 0;
 		if ( !present ) {
-			// RWA: timed major items: head there just before they come back
+			// timed major items: head there just before they come back
 			if ( !it->major || bs->itemTimer[i] <= 0 || bs->sk.itemTiming <= 0 ) {
 				continue;
 			}
 			wait = bs->itemTimer[i] - level.time;
 			if ( wait < -3000 ) {
-				bs->itemTimer[i] = 0;	// RWA: guessed wrong; forget it
+				bs->itemTimer[i] = 0;	// guessed wrong; forget it
 				continue;
 			}
 		}
@@ -318,7 +318,7 @@ static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *
 		secs = tt / 100.0f;
 		if ( !present ) {
 			if ( wait / 1000.0f > secs + slack ) {
-				continue;	// RWA: too early to go
+				continue;	// too early to go
 			}
 			v *= 1.1f;
 		}
@@ -334,7 +334,7 @@ static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *
 			}
 		}
 		if ( i == bs->goalItem ) {
-			score *= 1.2f;	// RWA: commitment
+			score *= 1.2f;	// commitment
 		}
 		if ( score > best ) {
 			best = score;
@@ -354,7 +354,7 @@ static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *
 		bestGoal->number = it->ent;
 	}
 
-	// RWA: dropped items (weapons, powerups, skulls) lying around
+	// dropped items (weapons, powerups, skulls) lying around
 	for ( i = MAX_CLIENTS; i < level.num_entities; i++ ) {
 		ent = &g_entities[i];
 		if ( !ent->inuse || !ent->item || !( ent->flags & FL_DROPPED_ITEM ) ) {
@@ -368,7 +368,7 @@ static float RWA_BestItem( rwaBot_t *bs, qboolean retreat, int *bestIndex, int *
 		}
 		v = RWA_ItemValue( bs, ent->item );
 		if ( ent->item->giType == IT_TEAM && ent->spawnflags == (int)RWA_Team( bs->client ) ) {
-			v = 0.35f;	// RWA: own skull: picking it up denies the enemy
+			v = 0.35f;	// own skull: picking it up denies the enemy
 		}
 		if ( retreat && ent->item->giType != IT_HEALTH && ent->item->giType != IT_ARMOR ) {
 			v *= 0.2f;
@@ -406,14 +406,14 @@ static qboolean RWA_RoamGoal( rwaBot_t *bs, bot_goal_t *goal ) {
 		if ( rwaLevel.numItems > 0 && ( rand() & 1 ) ) {
 			i = rand() % rwaLevel.numItems;
 			if ( tries < 6 && Distance( rwaLevel.items[i].origin, bs->origin ) < 600 ) {
-				continue;	// RWA: roam somewhere else, not a spot right next to us
+				continue;	// roam somewhere else, not a spot right next to us
 			}
 			if ( RWA_SetGoal( goal, rwaLevel.items[i].origin, -1 ) && RWA_TravelTime( bs, goal->origin, goal->areanum ) > 0 ) {
 				return qtrue;
 			}
 			continue;
 		}
-		// RWA: a random deathmatch spawn point
+		// a random deathmatch spawn point
 		n = rand() % 16;
 		spot = NULL;
 		for ( i = 0; i <= n; i++ ) {
@@ -423,7 +423,7 @@ static qboolean RWA_RoamGoal( rwaBot_t *bs, bot_goal_t *goal ) {
 			}
 		}
 		if ( spot && tries < 6 && Distance( spot->s.origin, bs->origin ) < 600 ) {
-			continue;	// RWA: roam somewhere else, not a spot right next to us
+			continue;	// roam somewhere else, not a spot right next to us
 		}
 		if ( spot && RWA_SetGoal( goal, spot->s.origin, -1 ) && RWA_TravelTime( bs, goal->origin, goal->areanum ) > 0 ) {
 			return qtrue;
@@ -449,7 +449,7 @@ static qboolean RWA_GoalValid( rwaBot_t *bs ) {
 		return qfalse;
 	case RWA_GOAL_TIMED:
 		if ( RWA_ItemPresent( bs->goalItem ) ) {
-			bs->goalType = RWA_GOAL_ITEM;	// RWA: it just came back: grab it
+			bs->goalType = RWA_GOAL_ITEM;	// it just came back: grab it
 			return qtrue;
 		}
 		return ( bs->goalItem >= 0 && bs->itemTimer[bs->goalItem] > level.time - 3000 ) ? qtrue : qfalse;
@@ -461,7 +461,7 @@ static qboolean RWA_GoalValid( rwaBot_t *bs ) {
 }
 
 /*
-RWA_FightScore: RWA: how much this bot wants to go after its enemy right
+RWA_FightScore: how much this bot wants to go after its enemy right
 now, on the same scale as RWA_BestItem. Reads the enemy's stack the way a
 player does: better players track it closely, novices guess.
 */
@@ -491,7 +491,7 @@ static float RWA_FightScore( rwaBot_t *bs, float strength ) {
 	est = ( e->client->ps.stats[STAT_HEALTH] + e->client->ps.stats[STAT_ARMOR] ) / 200.0f;
 	know = 0.3f + 0.7f * bs->sk.itemTiming;
 	est = est * know + 0.75f * ( 1.0f - know );
-	s = 0.32f + 0.5f * bs->aggression + ( strength - est ) * 0.8f;	// RWA: keener to fight (was 0.2 + 0.45 * aggression)
+	s = 0.32f + 0.5f * bs->aggression + ( strength - est ) * 0.8f;	// keener to fight
 	if ( bs->enemyVisible ) {
 		s += 0.15f;
 	}
@@ -502,9 +502,9 @@ static float RWA_FightScore( rwaBot_t *bs, float strength ) {
 void RWA_GoalThink( rwaBot_t *bs ) {
 	bot_goal_t	tgoal, igoal;
 	int			tent, iindex, ient, itype;
-	float		tprio, iscore, strength, d, fight;	// RWA: fight score
+	float		tprio, iscore, strength, d, fight;	// fight score
 	qboolean	retreat, reached;
-	qboolean	urgent;		// RWA: damage, new enemy, timed-item give-up or loitering: re-choose now
+	qboolean	urgent;		// damage, new enemy, timed-item give-up or loitering: re-choose now
 	int			health;
 	gentity_t	*e;
 	rwaMemory_t	*m;
@@ -513,7 +513,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 	cl = g_entities[bs->client].client;
 	urgent = qfalse;
 
-	// RWA: arrived?
+	// arrived?
 	reached = qfalse;
 	if ( bs->goalType != RWA_GOAL_NONE && bs->goalType != RWA_GOAL_TIMED && bs->goalType != RWA_GOAL_TEAM ) {
 		d = Distance( bs->origin, bs->goal.origin );
@@ -528,7 +528,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 		bs->itemTimer[bs->goalItem] = 0;
 		reached = qtrue;
 	}
-	// RWA: never stand around on a timed item spot: if it is still more than 2.5 s
+	// never stand around on a timed item spot: if it is still more than 2.5 s
 	// away once we are there, leave it alone for a while and go elsewhere
 	if ( bs->goalType == RWA_GOAL_TIMED && bs->goalItem >= 0 && Distance( bs->origin, bs->goal.origin ) < 160
 		&& bs->itemTimer[bs->goalItem] > level.time + 2500 ) {
@@ -536,7 +536,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 		reached = qtrue;
 	}
 
-	// RWA: taking damage or picking up a new enemy: re-think the goal promptly
+	// taking damage or picking up a new enemy: re-think the goal promptly
 	health = cl->ps.stats[STAT_HEALTH] + cl->ps.stats[STAT_ARMOR];
 	if ( health < bs->goalHealth - 10 ) {
 		urgent = qtrue;
@@ -554,7 +554,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 	if ( RWA_IsTeamGame() ) {
 		RWA_TeamThink( bs, &tgoal, &tent, &tprio );
 		if ( bs->goalType == RWA_GOAL_TEAM && tprio > 0 ) {
-			bs->goal = tgoal;	// RWA: moving objectives (carriers, teammates)
+			bs->goal = tgoal;	// moving objectives (carriers, teammates)
 			bs->goalEnt = tent;
 		}
 	}
@@ -567,21 +567,21 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 		}
 	}
 
-	// RWA: anti-loiter: track how long we stay within one small area
+	// anti-loiter: track how long we stay within one small area
 	if ( bs->loiterSince == 0 || Distance( bs->origin, bs->loiterPos ) > RWA_LOITER_RADIUS ) {
 		VectorCopy( bs->origin, bs->loiterPos );
 		bs->loiterSince = level.time;
 	}
 	if ( bs->loiterUntil && level.time < bs->loiterUntil && bs->goalType == RWA_GOAL_ROAM && !bs->enemyVisible
-		&& Distance( bs->origin, bs->goal.origin ) > 96 ) {	// RWA: until it gets there	// RWA: an enemy in sight ends the leave-early
-		return;		// RWA: on the way out of the old area: keep going
+		&& Distance( bs->origin, bs->goal.origin ) > 96 ) {	// until it gets there; an enemy in sight ends the leave-early
+		return;		// on the way out of the old area: keep going
 	}
 	bs->loiterUntil = 0;
 	if ( level.time - bs->loiterSince > RWA_LOITER_TIME && !RWA_IsFlagCarrier( bs->client )
 		&& !( bs->order == RWA_ORDER_CAMP && level.time < bs->orderUntil ) ) {
 		qboolean	closeFight;
 		closeFight = qfalse;
-		// RWA: an active close-range fight is fine; a stale standoff is not
+		// an active close-range fight is fine; a stale standoff is not
 		if ( bs->enemyVisible && bs->enemy >= 0 && bs->enemy < MAX_CLIENTS
 			&& Distance( bs->origin, g_entities[bs->enemy].client->ps.origin ) < 600
 			&& level.time - bs->enemySince < 6000 ) {
@@ -598,7 +598,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 			return;
 		}
 		if ( closeFight ) {
-			bs->loiterSince = level.time;	// RWA: fighting up close: not loitering
+			bs->loiterSince = level.time;	// fighting up close: not loitering
 		}
 	}
 
@@ -608,10 +608,10 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 	}
 
 	strength = RWA_Strength( bs );
-	retreat = ( bs->enemyVisible && bs->enemy < MAX_CLIENTS && strength < 0.18f + 0.18f * bs->caution ) ? qtrue : qfalse;	// RWA: retreat later (was 0.25 + 0.25 * caution)
+	retreat = ( bs->enemyVisible && bs->enemy < MAX_CLIENTS && strength < 0.18f + 0.18f * bs->caution ) ? qtrue : qfalse;	// retreat later
 	iscore = RWA_BestItem( bs, retreat, &iindex, &ient, &igoal, &itype );
 
-	// RWA: urgent team jobs (carry the flag home, return our flag, ...) win
+	// urgent team jobs (carry the flag home, return our flag, ...) win
 	if ( tprio >= 2.0f || ( tprio > 0 && tprio * 0.5f >= iscore ) ) {
 		RWA_StartGoal( bs, RWA_GOAL_TEAM, &tgoal, tent, -1 );
 		return;
@@ -620,7 +620,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 		RWA_StartGoal( bs, RWA_GOAL_RETREAT, &igoal, ient, iindex );
 		return;
 	}
-	// RWA: fight or collect: with the stack (or the nerve) keep pressure on
+	// fight or collect: with the stack (or the nerve) keep pressure on
 	// the enemy instead of drifting off to small items; big items still win
 	if ( !retreat && bs->enemy >= 0 && bs->enemy < MAX_CLIENTS ) {
 		fight = RWA_FightScore( bs, strength );
@@ -628,7 +628,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 			e = &g_entities[bs->enemy];
 			if ( RWA_SetGoal( &tgoal, bs->enemyVisible ? e->client->ps.origin : bs->mem[bs->enemy].pos, -1 ) ) {
 				RWA_StartGoal( bs, RWA_GOAL_HUNT, &tgoal, bs->enemy, -1 );
-				bs->cntHunt++;	// RWA: bot_report counter
+				bs->cntHunt++;	// bot_report counter
 				return;
 			}
 		}
@@ -641,7 +641,7 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 		RWA_StartGoal( bs, RWA_GOAL_TEAM, &tgoal, tent, -1 );
 		return;
 	}
-	// RWA: pursue a remembered enemy if we feel strong enough
+	// pursue a remembered enemy if we feel strong enough
 	if ( bs->enemy >= 0 && bs->enemy < MAX_CLIENTS && !bs->enemyVisible && strength > 0.45f - 0.3f * bs->aggression ) {
 		m = &bs->mem[bs->enemy];
 		if ( RWA_SetGoal( &tgoal, m->pos, -1 ) ) {
@@ -649,14 +649,14 @@ void RWA_GoalThink( rwaBot_t *bs ) {
 			return;
 		}
 	}
-	// RWA: investigate a recent noise
+	// investigate a recent noise
 	if ( bs->alertTime && level.time - bs->alertTime < 3000 && strength > 0.5f && bs->aggression > 0.3f ) {
 		if ( RWA_SetGoal( &tgoal, bs->alertPos, -1 ) ) {
 			RWA_StartGoal( bs, RWA_GOAL_ROAM, &tgoal, -1, -1 );
 			return;
 		}
 	}
-	if ( bs->goalType == RWA_GOAL_ROAM && !reached && level.time < bs->goalPicked + 8000 ) {	// RWA: roam goal kept at most 8 s (was 15 s)
+	if ( bs->goalType == RWA_GOAL_ROAM && !reached && level.time < bs->goalPicked + 8000 ) {	// roam goal kept at most 8 s
 		bs->goalExpire = level.time + RWA_GOAL_RECHECK;
 		return;
 	}

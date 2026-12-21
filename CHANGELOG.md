@@ -9,6 +9,7 @@
 - Bots drown much less often: when their air runs low they swim to the nearest air they can find.
 - Ready-up is unchanged: a server with only bots stays in warmup until a human readies up.
 - Bots react and shoot sooner and keep moving: shorter reactions, no extra pause when an enemy peeks out again, a wider aim window before firing (aim stays human), faster goal re-checks (also right after taking damage or picking up a new enemy), fewer mid-fight weapon switches, more willingness to press a fight, shorter waits for timed items, and an anti-loiter check that sends a bot that stays in one small area for about 3.5 s off to a farther roam point.
+- Raised the whole skill 1 to 5 curve: skill 1 is still approachable but no longer helpless, and each step up is clearly stronger. Reactions are now 0.35 / 0.26 / 0.18 / 0.13 / 0.08 s, aim, tracking and movement scale up faster, and skilled bots lose less aim to strafing targets. Skill 5 is pro level and still human (no snap aim, no perfect tracking), and beats skill 4 in duels.
 
 ### Models
 - The OpenArena items, weapons and Team Arena items that had no distance LODs (ammo boxes, red and yellow armor, quad, invisibility, teleporter, weapons, Team Arena runes and items: 43 models) now ship their own `_1.md3` and `_2.md3` (58 files), made only from the OpenArena models. They are about 60% (`_1`) and 35% (`_2`) of the triangles; small, already low-poly models are reduced less or not at all.
@@ -22,6 +23,7 @@
 - Instagib modes now give infinite railgun ammo (was 999), and the status bar shows an infinity sign in place of the ammo count, grey while reloading like the ammo digits.
 - The Internet and LAN server browser lists no longer show servers from other games that use protocol 75. RWA servers now send `gamename` in their info reply, and the browser only lists servers with RWA's `gamename`. Favorites are unchanged.
 - Added the admin server command `readyall`, which readies every playing human during a warmup so the match countdown starts.
+- `cg_autoAction` demos now stop 3 seconds into the end-of-match intermission (it sent `stop` instead of `stoprecord`, so recording carried on into the next warmup), and a demo still recording when the game goes back to warmup is stopped there. Recording still starts only when the match goes live.
 
 ### Menus
 - Credits: the panel is wider (600, was 560) with 24 units of clear space on each side, and the scroll bar sits 12 units clear of the text. Lines that were wider than the panel are split (OpenArena, the Ratmod medals line and the id copyright line; the two typefaces now get one entry each), and any line that is still too wide wraps at a space, so no text reaches the panel edge or the scroll bar at any aspect ratio. More space between lines and sections.

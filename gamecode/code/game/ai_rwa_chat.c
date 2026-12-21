@@ -20,8 +20,8 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot chat: short, rare, non-spammy lines for match events (respects bot_nochat / bot_fastchat)
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot chat: short, rare, non-spammy lines for match events (respects bot_nochat / bot_fastchat)
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
@@ -29,7 +29,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_CHAT_COOLDOWN		25000	// one bot: at most one line per 25 s
 #define RWA_CHAT_GLOBAL_GAP		6000	// all bots: a line per 6 s at most
 
-// RWA: original RWA lines (Pew Pew Productions). %s is the other player.
+// original RWA lines (Pew Pew Productions). %s is the other player.
 static const char *rwaChatEnter[] = {
 	"hey all", "evening", "let's go", "gl hf", "ready when you are", NULL
 };
@@ -59,7 +59,7 @@ static const char **rwaChatLines[RWA_CHAT_NUM] = {
 	rwaChatEnter, rwaChatStart, rwaChatKill, rwaChatDeath, rwaChatSuicide, rwaChatPraise, rwaChatWin, rwaChatLose
 };
 
-// RWA: base chance per event (scaled by the bot's chattiness)
+// base chance per event (scaled by the bot's chattiness)
 static const float rwaChatChance[RWA_CHAT_NUM] = {
 	0.35f, 0.25f, 0.10f, 0.10f, 0.15f, 0.30f, 0.6f, 0.6f
 };
@@ -85,7 +85,7 @@ void RWA_ChatEvent( rwaBot_t *bs, int event, int other ) {
 		return;
 	}
 	if ( g_gametype.integer == GT_SINGLE_PLAYER && event != RWA_CHAT_WIN && event != RWA_CHAT_START ) {
-		return;	// RWA: keep single player quiet
+		return;	// keep single player quiet
 	}
 	if ( bs->chatAt ) {
 		return;
@@ -102,7 +102,7 @@ void RWA_ChatEvent( rwaBot_t *bs, int event, int other ) {
 	if ( RWA_Rand() > chance ) {
 		return;
 	}
-	// RWA: end of match: losers say the losing lines
+	// end of match: losers say the losing lines
 	if ( event == RWA_CHAT_WIN && level.intermissiontime ) {
 		gclient_t *cl = g_entities[bs->client].client;
 		if ( RWA_IsTeamGame() ) {
@@ -125,7 +125,7 @@ void RWA_ChatEvent( rwaBot_t *bs, int event, int other ) {
 	} else {
 		Q_strncpyz( bs->chatText, line, sizeof( bs->chatText ) );
 	}
-	// RWA: a human needs a moment to type (unless bot_fastchat)
+	// a human needs a moment to type (unless bot_fastchat)
 	typing = bot_fastchat.integer ? 200 : 400 + (int)strlen( bs->chatText ) * 50;
 	bs->chatAt = level.time + typing;
 	bs->chatTeam = qfalse;
@@ -141,7 +141,7 @@ void RWA_ChatThink( rwaBot_t *bs ) {
 		bs->chatAt = 0;
 		return;
 	}
-	// RWA: nobody types in the middle of a fight
+	// nobody types in the middle of a fight
 	if ( bs->enemyVisible && !level.intermissiontime && bs->skill >= 2 ) {
 		bs->chatAt = 0;
 		return;
@@ -153,7 +153,7 @@ void RWA_ChatThink( rwaBot_t *bs ) {
 	RWA_Say( bs, bs->chatText, bs->chatTeam );
 }
 
-// RWA: someone said something: very rarely answer a greeting or a gg
+// someone said something: very rarely answer a greeting or a gg
 void RWA_ChatMessage( rwaBot_t *bs, int sender, const char *text, qboolean team ) {
 	char	msg[MAX_SAY_TEXT];
 
@@ -161,7 +161,7 @@ void RWA_ChatMessage( rwaBot_t *bs, int sender, const char *text, qboolean team 
 		return;
 	}
 	if ( sender < 0 || sender >= MAX_CLIENTS || ( g_entities[sender].r.svFlags & SVF_BOT ) ) {
-		return;	// RWA: bots never chat with each other (no bot chains)
+		return;	// bots never chat with each other (no bot chains)
 	}
 	if ( level.time - bs->lastChat < RWA_CHAT_COOLDOWN || RWA_Rand() > 0.25f * ( 0.5f + bs->chatty ) ) {
 		return;

@@ -20,8 +20,8 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: shared types, tuning and prototypes of the RWA bot AI
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// shared types, tuning and prototypes of the RWA bot AI
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #ifndef AI_RWA_H
 #define AI_RWA_H
@@ -32,11 +32,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "be_ai_move.h"
 #include "chars.h"
 
-// RWA: AAS presence types (same values as the engine botlib)
+// AAS presence types (same values as the engine botlib)
 #define RWA_PRESENCE_NORMAL		2
 #define RWA_PRESENCE_CROUCH		4
 
-// RWA: botlib travel types we look at (same values as the engine botlib)
+// botlib travel types we look at (same values as the engine botlib)
 #define RWA_TRAVEL_WALK			2
 #define RWA_TRAVEL_CROUCH		3
 #define RWA_TRAVEL_JUMPPAD		18
@@ -46,11 +46,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_MAX_ITEMS			256		// level items the bots know about
 #define RWA_MAX_CHATLEN			150
 
-// RWA: skill levels are always 1..5 (Practice menu, addbot, g_spSkill)
+// skill levels are always 1..5 (Practice menu, addbot, g_spSkill)
 #define RWA_SKILL_MIN			1
 #define RWA_SKILL_MAX			5
 
-// RWA: kinds of noise a bot can hear
+// kinds of noise a bot can hear
 typedef enum {
 	RWA_SND_NONE,
 	RWA_SND_STEP,
@@ -71,7 +71,7 @@ typedef struct {
 	int		item;		// level item index for pickups, or -1
 } rwaSound_t;
 
-// RWA: what a bot remembers about one opponent
+// what a bot remembers about one opponent
 typedef struct {
 	int		lastSeen;		// level.time last seen (0 = never)
 	int		lastHeard;		// level.time last heard / felt
@@ -82,7 +82,7 @@ typedef struct {
 	qboolean visible;		// visible this think
 } rwaMemory_t;
 
-// RWA: per-skill human profile (filled from the 1..5 table, nudged by personality)
+// per-skill human profile (filled from the 1..5 table, nudged by personality)
 typedef struct {
 	float	reaction;		// seconds before reacting to a new target
 	float	turnRate;		// max view turn speed (deg/s)
@@ -104,7 +104,7 @@ typedef struct {
 	float	teamSense;		// 0..1 teamplay discipline
 } rwaSkill_t;
 
-// RWA: goal kinds
+// goal kinds
 typedef enum {
 	RWA_GOAL_NONE,
 	RWA_GOAL_ITEM,			// pick up an item
@@ -115,7 +115,7 @@ typedef enum {
 	RWA_GOAL_TEAM			// objective from the team module
 } rwaGoalType_t;
 
-// RWA: team roles
+// team roles
 typedef enum {
 	RWA_ROLE_NONE,
 	RWA_ROLE_ATTACK,		// flag runner / offense
@@ -123,7 +123,7 @@ typedef enum {
 	RWA_ROLE_SUPPORT		// midfield / escort
 } rwaRole_t;
 
-// RWA: orders from teammates (team chat, voice chat, Team Orders menu)
+// orders from teammates (team chat, voice chat, Team Orders menu)
 typedef enum {
 	RWA_ORDER_NONE,
 	RWA_ORDER_FOLLOW,		// follow / help / escort a teammate
@@ -137,7 +137,7 @@ typedef enum {
 	RWA_ORDER_PATROL		// roam the map
 } rwaOrder_t;
 
-// RWA: chat events
+// chat events
 typedef enum {
 	RWA_CHAT_ENTER,
 	RWA_CHAT_START,
@@ -150,7 +150,7 @@ typedef enum {
 	RWA_CHAT_NUM
 } rwaChatEvent_t;
 
-// RWA: a level item the AI tracks
+// a level item the AI tracks
 typedef struct {
 	int		ent;			// entity number
 	gitem_t	*item;
@@ -288,15 +288,15 @@ typedef struct rwaBot_s {
 	int			cntStuck;
 	int			cntTimed;
 	int			cntWeapon;
-	int			cntHunt;		// RWA: bot_report: fight-or-collect chose the fight
-	int			cntEngaged;		// RWA: bot_report: thinks with an enemy in sight
+	int			cntHunt;		// bot_report: fight-or-collect chose the fight
+	int			cntEngaged;		// bot_report: thinks with an enemy in sight
 
 	// input
 	usercmd_t	lastucmd;
 	int			respawnToggle;
 	int			lastJumpFrame;
 
-	// RWA: anti-loiter tracker and goal re-check triggers
+	// anti-loiter tracker and goal re-check triggers
 	vec3_t		loiterPos;		// centre of the area the bot is hanging around in
 	int			loiterSince;	// level.time it entered that area
 	int			loiterUntil;	// keep the leave-this-area roam goal until this time
@@ -304,7 +304,7 @@ typedef struct rwaBot_s {
 	int			seenEnemySince;	// enemySince already reacted to by the goal code
 } rwaBot_t;
 
-// RWA: shared level knowledge
+// shared level knowledge
 typedef struct {
 	int			numItems;
 	rwaItem_t	items[RWA_MAX_ITEMS];
@@ -373,7 +373,7 @@ void	RWA_GoalThink( rwaBot_t *bs );
 void	RWA_ClearGoal( rwaBot_t *bs );
 qboolean RWA_ItemPresent( int index );
 float	RWA_ItemValue( rwaBot_t *bs, gitem_t *item );
-void	RWA_LoiterReset( rwaBot_t *bs );	// RWA: fresh spawn / map: restart the anti-loiter tracker
+void	RWA_LoiterReset( rwaBot_t *bs );	// fresh spawn / map: restart the anti-loiter tracker
 
 // ai_rwa_move.c
 void	RWA_MoveThink( rwaBot_t *bs );

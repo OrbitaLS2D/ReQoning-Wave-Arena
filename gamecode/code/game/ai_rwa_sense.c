@@ -20,8 +20,8 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot perception: field of view, line of sight, hearing, damage and enemy memory
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot perception: field of view, line of sight, hearing, damage and enemy memory
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
@@ -54,7 +54,7 @@ qboolean RWA_InFov( rwaBot_t *bs, vec3_t point, float halfFov ) {
 	vectoangles( dir, angles );
 	dy = fabs( AngleSubtract( angles[YAW], bs->viewangles[YAW] ) );
 	dp = fabs( AngleSubtract( angles[PITCH], bs->viewangles[PITCH] ) );
-	// RWA: vertical view is narrower than horizontal (4:3 to 16:9 screens)
+	// vertical view is narrower than horizontal (4:3 to 16:9 screens)
 	return ( dy <= halfFov && dp <= halfFov * 0.8f ) ? qtrue : qfalse;
 }
 
@@ -79,14 +79,14 @@ qboolean RWA_CanSee( rwaBot_t *bs, gentity_t *ent, qboolean useFov ) {
 		head[2] = ent->r.absmax[2] - 4;
 	}
 	dist = Distance( bs->eye, body );
-	// RWA: peripheral awareness up close, otherwise a real view cone
+	// peripheral awareness up close, otherwise a real view cone
 	if ( useFov && dist > 160 ) {
 		if ( !RWA_InFov( bs, body, bs->sk.fov ) && !RWA_InFov( bs, head, bs->sk.fov ) ) {
 			return qfalse;
 		}
 	}
 	if ( ent->client && ent->client->ps.powerups[PW_INVIS] ) {
-		// RWA: invisible players are only spotted close up or while shooting
+		// invisible players are only spotted close up or while shooting
 		if ( dist > 320 && !( ent->s.eFlags & EF_FIRING ) && RWA_Rand() > 0.15f ) {
 			return qfalse;
 		}
@@ -116,7 +116,7 @@ static void RWA_AddSound( vec3_t origin, int type, int source, float radius, int
 	rwaLevel.soundSeq++;
 }
 
-// RWA: the map item a pickup came from (same item kind near the spot)
+// the map item a pickup came from (same item kind near the spot)
 static int RWA_PickupItem( vec3_t origin, int itemNum ) {
 	int		i, best;
 	float	d, bestd;
@@ -229,7 +229,7 @@ void RWA_SenseFrame( void ) {
 			continue;
 		}
 		if ( ent->s.eType > ET_EVENTS ) {
-			// RWA: freestanding temp event entity
+			// freestanding temp event entity
 			if ( rwaLastEventTime[i] == ent->eventTime && rwaLastEvent[i] == ent->s.eType ) {
 				continue;
 			}
@@ -282,12 +282,12 @@ void RWA_NoteItemTaken( rwaBot_t *bs, int index, float accuracy ) {
 	if ( !ent->inuse || ent->nextthink <= level.time ) {
 		return;
 	}
-	// RWA: a human tracks the clock with some slop; worse players are further off
+	// a human tracks the clock with some slop; worse players are further off
 	err = ( 1.0f - accuracy ) * 6000.0f;
 	bs->itemTimer[index] = ent->nextthink + (int)( RWA_CRand() * err * 0.5f + err * 0.25f );
 }
 
-// RWA: a noise or a hit tells roughly where someone is
+// a noise or a hit tells roughly where someone is
 static void RWA_Alert( rwaBot_t *bs, int source, vec3_t origin, float fuzz ) {
 	rwaMemory_t	*m;
 	vec3_t		p;
@@ -363,7 +363,7 @@ static void RWA_Damage( rwaBot_t *bs ) {
 		att = cl->lasthurt_client;
 		if ( att >= 0 && att < MAX_CLIENTS && att != bs->client && !RWA_SameTeam( att, bs->client )
 			&& RWA_IsAlive( &g_entities[att] ) ) {
-			// RWA: the damage indicator points at the shooter
+			// the damage indicator points at the shooter
 			RWA_Alert( bs, att, g_entities[att].client->ps.origin, 30.0f + ( RWA_SKILL_MAX - bs->skill ) * 30.0f );
 		}
 	}
@@ -397,7 +397,7 @@ static void RWA_Sight( rwaBot_t *bs ) {
 	}
 }
 
-// RWA: look at major item spots now and then; a missing item gets a re-check time
+// look at major item spots now and then; a missing item gets a re-check time
 static void RWA_ItemSight( rwaBot_t *bs ) {
 	int			i;
 	rwaItem_t	*it;
@@ -424,7 +424,7 @@ static void RWA_ItemSight( rwaBot_t *bs ) {
 		if ( RWA_ItemPresent( i ) ) {
 			bs->itemTimer[i] = 0;
 		} else if ( ent->nextthink > level.time ) {
-			// RWA: gone, and nobody saw when: come back and check in a while
+			// gone, and nobody saw when: come back and check in a while
 			bs->itemTimer[i] = level.time + 6000 + (int)( RWA_Rand() * 10000 );
 			if ( bs->itemTimer[i] > ent->nextthink + 8000 ) {
 				bs->itemTimer[i] = ent->nextthink + 8000;

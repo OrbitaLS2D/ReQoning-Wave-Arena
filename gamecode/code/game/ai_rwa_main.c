@@ -20,8 +20,8 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot AI entry points, botlib glue, think scheduling and input
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot AI entry points, botlib glue, think scheduling and input
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
@@ -116,7 +116,7 @@ static int RWA_TravelFlags( rwaBot_t *bs ) {
 
 	flags = TFL_DEFAULT;
 	cl = g_entities[bs->client].client;
-	// RWA: rocket jumps only for skilled bots with health and rockets to spare
+	// rocket jumps only for skilled bots with health and rockets to spare
 	if ( bot_rocketjump.integer && bs->skill >= 4 && RWA_HasWeapon( bs, WP_ROCKET_LAUNCHER )
 		&& RWA_Ammo( bs, WP_ROCKET_LAUNCHER ) > 3
 		&& ( cl->ps.stats[STAT_HEALTH] > 70 || cl->ps.powerups[PW_BATTLESUIT] ) ) {
@@ -208,20 +208,19 @@ Skill profile
 ==========================================================================
 */
 
-// RWA: one row per skill level 1..5, human equivalents:
+// one row per skill level 1..5, human equivalents:
 // 1 novice, 2 casual, 3 competent, 4 skilled, 5 pro
-// RWA: aim is tuned from headless same-skill bot duels toward human hit rates:
-// LG about 12 / 17 / 24 / 30 / 42 %, rail about 12 / 22 / 32 / 40 / 55 %.
-// Skill 5 is sharp pro form, still human: no snap aim, no perfect tracking.
-// RWA: reactions tightened (0.38 / 0.28 / 0.20 / 0.14 / 0.09 s, was 0.55 / 0.40 / 0.30 / 0.22 / 0.16):
-// bots answer a new target briskly; aim scatter and turn speed still keep them human.
+// whole 1..5 curve raised: skill 1 is still approachable but no longer helpless,
+// high 3 / low 4 plays like a strong veteran, skill 5 is pro level and still human
+// (spring-smoothed aim, no snap aim, no perfect tracking).
+// reactions 0.35 / 0.26 / 0.18 / 0.13 / 0.08 s.
 static const float rwaSkillTable[RWA_SKILL_MAX][18] = {
 //   react turn  stiff damp  err   settle lead  fov  hear  mem  sj    dodge mdodge itime wsense splash ftol  team
-	{ 0.38f, 220, 7.0f, 0.50f, 10.0f, 1.00f, 0.30f, 50, 0.60f, 2, 0.00f, 0.15f, 0.00f, 0.00f, 0.20f, 0.00f, 2.2f, 0.30f },
-	{ 0.28f, 360, 10.0f, 0.60f, 5.0f, 0.80f, 0.55f, 55, 0.80f, 3, 0.20f, 0.40f, 0.20f, 0.25f, 0.45f, 0.20f, 1.7f, 0.50f },
-	{ 0.20f, 520, 13.0f, 0.70f, 3.7f, 0.60f, 0.75f, 60, 1.00f, 4, 0.45f, 0.60f, 0.45f, 0.50f, 0.65f, 0.50f, 1.4f, 0.70f },
-	{ 0.14f, 720, 17.0f, 0.78f, 3.1f, 0.45f, 0.88f, 65, 1.10f, 5, 0.80f, 0.80f, 0.75f, 0.80f, 0.85f, 0.80f, 1.15f, 0.85f },
-	{ 0.09f, 900, 21.0f, 0.85f, 2.0f, 0.35f, 0.95f, 70, 1.20f, 6, 1.00f, 0.95f, 0.90f, 1.00f, 1.00f, 1.00f, 1.0f, 1.00f }
+	{ 0.35f, 280, 8.5f, 0.54f, 7.0f, 0.90f, 0.40f, 53, 0.68f, 3, 0.08f, 0.25f, 0.10f, 0.10f, 0.30f, 0.10f, 2.2f, 0.38f },
+	{ 0.26f, 430, 12.0f, 0.64f, 4.0f, 0.70f, 0.64f, 58, 0.88f, 4, 0.32f, 0.52f, 0.32f, 0.36f, 0.55f, 0.32f, 1.7f, 0.58f },
+	{ 0.18f, 640, 15.5f, 0.74f, 2.6f, 0.50f, 0.82f, 64, 1.04f, 5, 0.60f, 0.72f, 0.58f, 0.62f, 0.75f, 0.62f, 1.4f, 0.76f },
+	{ 0.13f, 880, 20.0f, 0.82f, 1.9f, 0.34f, 0.92f, 70, 1.14f, 6, 0.88f, 0.88f, 0.84f, 0.86f, 0.90f, 0.86f, 1.15f, 0.90f },
+	{ 0.08f, 1200, 27.0f, 0.90f, 1.15f, 0.22f, 0.98f, 78, 1.25f, 7, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.00f, 1.0f, 1.00f }
 };
 
 static float RWA_Char( rwaBot_t *bs, int index, float def ) {
@@ -266,7 +265,7 @@ static void RWA_SetupSkill( rwaBot_t *bs, float skill ) {
 	sk->fireTolerance = row[16];
 	sk->teamSense = row[17];
 
-	// RWA: personality from the character file when there is one, else a
+	// personality from the character file when there is one, else a
 	// steady per-bot flavour; it only nudges the skill row
 	bs->aggression = RWA_Char( bs, CHARACTERISTIC_AGGRESSION, 0.35f + 0.3f * RWA_Rand() );
 	bs->caution = RWA_Char( bs, CHARACTERISTIC_SELFPRESERVATION, 0.35f + 0.3f * RWA_Rand() );
@@ -317,7 +316,7 @@ qboolean BotAISetupClient( int client, struct bot_settings_s *settings, qboolean
 	bs->ms = ms;
 	memcpy( &bs->settings, settings, sizeof( bot_settings_t ) );
 
-	// RWA: the character file is optional; missing botfiles fall back to defaults
+	// the character file is optional; missing botfiles fall back to defaults
 	bs->character = 0;
 	if ( settings->characterfile[0] ) {
 		bs->character = trap_BotLoadCharacter( settings->characterfile, RWA_Clamp( settings->skill, 1, 5 ) );
@@ -431,7 +430,7 @@ static int RWA_InitLibrary( void ) {
 	RWA_LibVarFromCvar( "max_levelitems", "max_levelitems", NULL );
 	RWA_LibVarFromCvar( "g_gametype", "g_gametype", "0" );
 	trap_BotLibVarSet( "bot_developer", bot_developer.string );
-	trap_BotLibVarSet( "nochat", "1" );		// RWA: chat is handled by ai_rwa_chat.c
+	trap_BotLibVarSet( "nochat", "1" );		// chat is handled by ai_rwa_chat.c
 	RWA_LibVarFromCvar( "bot_visualizejumppads", "bot_visualizejumppads", NULL );
 	RWA_LibVarFromCvar( "bot_forceclustering", "forceclustering", NULL );
 	RWA_LibVarFromCvar( "bot_forcereachability", "forcereachability", NULL );
@@ -576,7 +575,7 @@ static void RWA_StripColors( char *text ) {
 	text[l] = '\0';
 }
 
-// RWA: chat "<name>: <message>" <client>
+// chat "<name>: <message>" <client>
 static void RWA_ParseChat( rwaBot_t *bs, char *args, qboolean team ) {
 	char	*msg, *end, *colon;
 	int		sender;
@@ -588,7 +587,7 @@ static void RWA_ParseChat( rwaBot_t *bs, char *args, qboolean team ) {
 	end = NULL;
 	for ( colon = msg; *colon; colon++ ) {
 		if ( *colon == '"' ) {
-			end = colon;	// RWA: last quote (no strrchr in the QVM libc)
+			end = colon;	// last quote (no strrchr in the QVM libc)
 		}
 	}
 	if ( !end ) {
@@ -611,7 +610,7 @@ static void RWA_ParseChat( rwaBot_t *bs, char *args, qboolean team ) {
 	RWA_ChatMessage( bs, sender, msg, team );
 }
 
-// RWA: vchat / vtchat / vtell "<voiceonly> <client> <color> <id>"
+// vchat / vtchat / vtell "<voiceonly> <client> <color> <id>"
 static void RWA_ParseVoice( rwaBot_t *bs, char *args, qboolean team ) {
 	char	*p;
 	int		sender;
@@ -699,7 +698,7 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 		if ( bs->wasAlive ) {
 			bs->wasAlive = qfalse;
 			bs->enemy = -1;
-			bs->loiterSince = 0;	// RWA: dead: the anti-loiter tracker restarts on spawn
+			bs->loiterSince = 0;	// dead: the anti-loiter tracker restarts on spawn
 			RWA_ClearGoal( bs );
 			trap_BotResetMoveState( bs->ms );
 		}
@@ -707,7 +706,7 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 		return;
 	}
 	if ( !bs->wasAlive ) {
-		// RWA: fresh spawn
+		// fresh spawn
 		bs->wasAlive = qtrue;
 		bs->enemy = -1;
 		bs->lastHealth = cl->ps.stats[STAT_HEALTH];
@@ -739,14 +738,14 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 	bs->onGround = ( cl->ps.groundEntityNum != ENTITYNUM_NONE ) ? qtrue : qfalse;
 	bs->areanum = RWA_AreaForPoint( bs->origin );
 	if ( !bs->loiterSince ) {
-		RWA_LoiterReset( bs );	// RWA: fresh spawn: start the anti-loiter tracker here
+		RWA_LoiterReset( bs );	// fresh spawn: start the anti-loiter tracker here
 	}
 
 	RWA_TrackAccuracy( bs );
 	RWA_SenseThink( bs );
 	RWA_SelectEnemy( bs );
 	if ( bs->enemyVisible ) {
-		bs->cntEngaged++;	// RWA: bot_report counter
+		bs->cntEngaged++;	// bot_report counter
 	}
 	RWA_ChooseWeapon( bs );
 	RWA_GoalThink( bs );
@@ -773,13 +772,13 @@ static void RWA_BotFrame( rwaBot_t *bs, int time, float dt ) {
 
 	if ( !level.intermissiontime && cl->sess.sessionTeam != TEAM_SPECTATOR ) {
 		if ( !RWA_IsAlive( ent ) ) {
-			// RWA: tap fire to respawn
+			// tap fire to respawn
 			bs->respawnToggle ^= 1;
 			if ( bs->respawnToggle && cl->ps.pm_type == PM_DEAD ) {
 				ucmd.buttons |= BUTTON_ATTACK;
 			}
 		} else {
-			// RWA: the server's view is the truth (teleports, spawns, pitch clamps)
+			// the server's view is the truth (teleports, spawns, pitch clamps)
 			VectorCopy( cl->ps.viewangles, bs->viewangles );
 			RWA_AimFrame( bs, dt );
 			RWA_MoveFrame( bs, &ucmd, dt );
@@ -798,7 +797,7 @@ static void RWA_BotFrame( rwaBot_t *bs, int time, float dt ) {
 	}
 	if ( bs->chatAt && !bot_fastchat.integer && ( ucmd.buttons & BUTTON_ATTACK ) == 0
 		&& !bs->enemyVisible && !RWA_IsFlagCarrier( bs->client ) ) {
-		ucmd.buttons |= BUTTON_TALK;	// RWA: typing balloon while composing
+		ucmd.buttons |= BUTTON_TALK;	// typing balloon while composing
 	}
 	for ( j = 0; j < 3; j++ ) {
 		ucmd.angles[j] = ANGLE2SHORT( bs->viewangles[j] ) - cl->ps.delta_angles[j];
@@ -850,8 +849,8 @@ int BotAIStartFrame( int time ) {
 		return qtrue;
 	}
 
-	// RWA: botlib (AAS entity links, movers) runs at the think rate
-	// RWA: the botlib frame also finishes loading the AAS of a new map
+	// botlib (AAS entity links, movers) runs at the think rate
+	// the botlib frame also finishes loading the AAS of a new map
 	rwaLibResidual += elapsed;
 	if ( rwaLibResidual >= thinktime || !trap_AAS_Initialized() ) {
 		rwaLibResidual %= thinktime;
@@ -862,7 +861,7 @@ int BotAIStartFrame( int time ) {
 		RWA_UpdateBotlibEntities();
 	}
 
-	// RWA: items settle onto the floor a few frames after the map starts:
+	// items settle onto the floor a few frames after the map starts:
 	// learn the item and objective spots once they have
 	if ( !rwaLevel.lastItemRefresh && level.time > level.startTime + 1000 ) {
 		RWA_LevelItemsInit();
@@ -875,7 +874,7 @@ int BotAIStartFrame( int time ) {
 		}
 	}
 
-	// RWA: noises are collected every frame so short events are not missed
+	// noises are collected every frame so short events are not missed
 	RWA_SenseFrame();
 
 	for ( i = 0; i < MAX_CLIENTS; i++ ) {
@@ -903,7 +902,7 @@ int BotAIStartFrame( int time ) {
 			if ( !bs || !bs->inuse ) {
 				continue;
 			}
-			G_Printf( "bot %2d skill %d role %d goal %d enemy %d weapon %d speed %d sj %d dodge %d stuck %d timed %d wsw %d acc %d/%d hunt %d eng %d mg %d/%d lg %d/%d rl %d/%d rg %d/%d\n",	// RWA: + hunt / eng / per-weapon hits
+			G_Printf( "bot %2d skill %d role %d goal %d enemy %d weapon %d speed %d sj %d dodge %d stuck %d timed %d wsw %d acc %d/%d hunt %d eng %d mg %d/%d lg %d/%d rl %d/%d rg %d/%d\n",	// + hunt / eng / per-weapon hits
 				i, bs->skill, bs->role, bs->goalType, bs->enemy, bs->weapon,
 				(int)VectorLength( g_entities[i].client->ps.velocity ), bs->cntStrafeJump, bs->cntDodge,
 				bs->cntStuck, bs->cntTimed, bs->cntWeapon,
@@ -912,7 +911,7 @@ int BotAIStartFrame( int time ) {
 				g_entities[i].client->rwaStats.hits[WP_MACHINEGUN], g_entities[i].client->rwaStats.shots[WP_MACHINEGUN],
 				g_entities[i].client->rwaStats.hits[WP_LIGHTNING], g_entities[i].client->rwaStats.shots[WP_LIGHTNING],
 				g_entities[i].client->rwaStats.hits[WP_ROCKET_LAUNCHER], g_entities[i].client->rwaStats.shots[WP_ROCKET_LAUNCHER],
-				g_entities[i].client->rwaStats.hits[WP_RAILGUN], g_entities[i].client->rwaStats.shots[WP_RAILGUN] );	// RWA: engaged seconds at the 100 ms think
+				g_entities[i].client->rwaStats.hits[WP_RAILGUN], g_entities[i].client->rwaStats.shots[WP_RAILGUN] );	// engaged seconds at the 100 ms think
 		}
 	}
 	return qtrue;

@@ -20,12 +20,12 @@ along with ReQoning Wave Arena; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// RWA: bot teamplay: roles, CTF / One Flag / Overload / Harvester objectives, TDM support, team orders
-// RWA: clean-room RWA bot AI, written from first principles for RWA (GPL v2).
+// bot teamplay: roles, CTF / One Flag / Overload / Harvester objectives, TDM support, team orders
+// clean-room RWA bot AI, written from first principles for RWA (GPL v2).
 
 #include "g_local.h"
 #include "ai_rwa.h"
-#include "menudef.h"	// RWA: VOICECHAT_* ids
+#include "menudef.h"	// VOICECHAT_* ids
 
 #define RWA_ORDER_TIME		120000	// orders last two minutes
 #define RWA_ROLE_RECHECK	6000
@@ -120,7 +120,7 @@ Flag state
 ==========================================================================
 */
 
-// RWA: client carrying this team's flag, or -1
+// client carrying this team's flag, or -1
 static int RWA_FlagCarrier( int flagTeam ) {
 	int		i, pw;
 
@@ -133,7 +133,7 @@ static int RWA_FlagCarrier( int flagTeam ) {
 	return -1;
 }
 
-// RWA: dropped flag entity of this team, or -1
+// dropped flag entity of this team, or -1
 static int RWA_DroppedFlag( int flagTeam ) {
 	int			i, pw;
 	gentity_t	*ent;
@@ -221,7 +221,7 @@ static void RWA_AssignRole( rwaBot_t *bs ) {
 			bots++;
 		}
 	}
-	// RWA: about a third defends; one midfielder on bigger teams; the rest attack
+	// about a third defends; one midfielder on bigger teams; the rest attack
 	if ( n <= 1 ) {
 		defenders = 0;
 	} else if ( n <= 3 ) {
@@ -248,7 +248,7 @@ static qboolean RWA_GoalAt( bot_goal_t *goal, vec3_t origin, int ent ) {
 	return RWA_SetGoal( goal, origin, ent );
 }
 
-// RWA: a spot near our base to guard (changes now and then)
+// a spot near our base to guard (changes now and then)
 static qboolean RWA_GuardGoal( rwaBot_t *bs, int team, bot_goal_t *goal, float *prio ) {
 	int		i, tries;
 	float	d;
@@ -261,7 +261,7 @@ static qboolean RWA_GuardGoal( rwaBot_t *bs, int team, bot_goal_t *goal, float *
 		*prio = 1.2f;
 		return RWA_GoalAt( goal, rwaLevel.basePos[team], -1 );
 	}
-	// RWA: close to base: drift between nearby spots instead of standing still
+	// close to base: drift between nearby spots instead of standing still
 	*prio = 0.4f + 0.4f * bs->camper;
 	if ( bs->orderPos[0] == 0 && bs->orderPos[1] == 0 ) {
 		VectorCopy( rwaLevel.basePos[team], bs->orderPos );
@@ -289,7 +289,7 @@ static qboolean RWA_ChaseCarrier( rwaBot_t *bs, int carrier, int fallbackTeam, b
 		*prio = base;
 		return RWA_GoalAt( goal, m->visible ? g_entities[carrier].client->ps.origin : m->pos, carrier );
 	}
-	// RWA: carriers run home: cut them off there
+	// carriers run home: cut them off there
 	if ( rwaLevel.haveBase[fallbackTeam] ) {
 		*prio = base * 0.8f;
 		return RWA_GoalAt( goal, rwaLevel.basePos[fallbackTeam], -1 );
@@ -305,12 +305,12 @@ static qboolean RWA_CTFThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, floa
 	enemy = RWA_EnemyTeam( team );
 	str = RWA_Strength( bs );
 
-	// RWA: I have their flag: go home
+	// I have their flag: go home
 	if ( g_entities[bs->client].client->ps.powerups[RWA_FlagPowerup( enemy )] ) {
 		*prio = 3.0f;
 		return RWA_GoalAt( goal, rwaLevel.basePos[team], -1 );
 	}
-	// RWA: our flag is lying around: return it
+	// our flag is lying around: return it
 	dropped = RWA_DroppedFlag( team );
 	if ( dropped >= 0 && ( bs->role != RWA_ROLE_ATTACK || Distance( bs->origin, g_entities[dropped].r.currentOrigin ) < 1500
 		|| ( bs->order == RWA_ORDER_RETURN && level.time < bs->orderUntil ) ) ) {
@@ -318,7 +318,7 @@ static qboolean RWA_CTFThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, floa
 		*goalEnt = dropped;
 		return RWA_GoalAt( goal, g_entities[dropped].r.currentOrigin, dropped );
 	}
-	// RWA: our flag is being carried off: chase (attackers keep pushing)
+	// our flag is being carried off: chase (attackers keep pushing)
 	carrier = RWA_FlagCarrier( team );
 	if ( carrier >= 0 && ( bs->role != RWA_ROLE_ATTACK || ( bs->order == RWA_ORDER_RETURN && level.time < bs->orderUntil ) ) ) {
 		if ( RWA_ChaseCarrier( bs, carrier, enemy, goal, prio, 2.2f ) ) {
@@ -326,7 +326,7 @@ static qboolean RWA_CTFThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, floa
 			return qtrue;
 		}
 	}
-	// RWA: a teammate has their flag: escort
+	// a teammate has their flag: escort
 	mate = RWA_FlagCarrier( enemy );
 	if ( mate >= 0 && mate != bs->client ) {
 		if ( bs->role == RWA_ROLE_SUPPORT || ( bs->order == RWA_ORDER_ESCORT && level.time < bs->orderUntil )
@@ -339,7 +339,7 @@ static qboolean RWA_CTFThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, floa
 	if ( bs->role == RWA_ROLE_DEFEND ) {
 		return RWA_GuardGoal( bs, team, goal, prio );
 	}
-	// RWA: go get their flag
+	// go get their flag
 	dropped = RWA_DroppedFlag( enemy );
 	if ( dropped >= 0 && ( bs->role == RWA_ROLE_ATTACK || Distance( bs->origin, g_entities[dropped].r.currentOrigin ) < 1200 ) ) {
 		*prio = 2.0f;
@@ -352,7 +352,7 @@ static qboolean RWA_CTFThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, floa
 			return RWA_GoalAt( goal, rwaLevel.basePos[enemy], rwaLevel.flagBase[enemy] );
 		}
 	}
-	// RWA: support holds the middle between the bases
+	// support holds the middle between the bases
 	if ( bs->role == RWA_ROLE_SUPPORT && rwaLevel.haveBase[team] && rwaLevel.haveBase[enemy] ) {
 		vec3_t	mid;
 		VectorAdd( rwaLevel.basePos[team], rwaLevel.basePos[enemy], mid );
@@ -426,7 +426,7 @@ static qboolean RWA_HarvesterThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt
 	team = RWA_Team( bs->client );
 	enemy = RWA_EnemyTeam( team );
 	skulls = g_entities[bs->client].client->ps.generic1;
-	// RWA: bank skulls at the enemy obelisk
+	// bank skulls at the enemy obelisk
 	if ( skulls > 0 && rwaLevel.haveBase[enemy]
 		&& ( skulls >= 2 + (int)( 3 * bs->aggression ) || Distance( bs->origin, rwaLevel.basePos[enemy] ) < 1200 ) ) {
 		*prio = 2.2f;
@@ -435,7 +435,7 @@ static qboolean RWA_HarvesterThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt
 	if ( bs->role == RWA_ROLE_DEFEND ) {
 		return RWA_GuardGoal( bs, team, goal, prio );
 	}
-	// RWA: skulls appear at the center: hang around there (item goals pick them up)
+	// skulls appear at the center: hang around there (item goals pick them up)
 	if ( rwaLevel.haveCenter && Distance( bs->origin, rwaLevel.centerPos ) > 500 ) {
 		*prio = 0.9f;
 		return RWA_GoalAt( goal, rwaLevel.centerPos, -1 );
@@ -444,7 +444,7 @@ static qboolean RWA_HarvesterThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt
 	return qfalse;
 }
 
-// RWA: TDM: go help a teammate who is fighting nearby, stay loosely grouped
+// TDM: go help a teammate who is fighting nearby, stay loosely grouped
 static qboolean RWA_TDMThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *prio ) {
 	int			seq, first, best, i;
 	rwaSound_t	*s;
@@ -477,7 +477,7 @@ static qboolean RWA_TDMThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, floa
 		*goalEnt = best;
 		return RWA_GoalAt( goal, g_entities[best].client->ps.origin, best );
 	}
-	// RWA: cautious bots drift toward the nearest teammate
+	// cautious bots drift toward the nearest teammate
 	if ( bs->caution > 0.55f ) {
 		best = -1;
 		bestd = 99999;
@@ -516,7 +516,7 @@ void RWA_TeamThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *prio ) 
 	}
 	RWA_AssignRole( bs );
 
-	// RWA: personal orders first
+	// personal orders first
 	switch ( bs->order ) {
 	case RWA_ORDER_FOLLOW:
 		t = ( bs->orderTarget >= 0 && bs->orderTarget < MAX_CLIENTS ) ? &g_entities[bs->orderTarget] : NULL;
@@ -639,7 +639,7 @@ static void RWA_SetOrder( rwaBot_t *bs, int order, int target, int sender, const
 	bs->orderFrom = sender;
 	bs->orderUntil = level.time + RWA_ORDER_TIME;
 	bs->roleTime = 0;
-	bs->goalExpire = 0;		// RWA: re-plan right away
+	bs->goalExpire = 0;		// re-plan right away
 	if ( ack ) {
 		RWA_Ack( bs, ack );
 	}
@@ -677,7 +677,7 @@ void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text, qboolean voice
 		return;
 	}
 
-	// RWA: "<botname> <order>" (Team Orders menu) or "everyone <order>"
+	// "<botname> <order>" (Team Orders menu) or "everyone <order>"
 	RWA_Name( bs->client, me, sizeof( me ) );
 	Q_strlwr( me );
 	len = strlen( me );
