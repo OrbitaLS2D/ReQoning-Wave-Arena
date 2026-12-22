@@ -1,0 +1,34 @@
+# mappool_infected.txt: RWA Infected map pool (31 stock FFA maps).
+# One map|mode line per map. The Practice menu uses this file for infected.
+# A server can use it too: set server_mapPoolFile "mappool_infected.txt"
+oa_rpg3dm2|infected
+oa_minia|infected
+pul1duel-oa|infected
+slimefac|infected
+oa_dm5|infected
+oa_dm7|infected
+sleekgrinder|infected
+pxlfan|infected
+am_lavaarena|infected
+oa_dm3|infected
+am_underworks2|infected
+blitzkrieg3|infected
+czest1dm|infected
+mlca1|infected
+oa_koth2|infected
+oa_dm1|infected
+dm6ish|infected
+am_galmevish2|infected
+oa_koth1|infected
+aggressor|infected
+oa_shouse|infected
+oa_dm4|infected
+kaos2|infected
+ce1m7|infected
+wrackdm17|infected
+oa_shine|infected
+am_spacecont|infected
+suspended|infected
+czest1tourney|infected
+oa_pvomit|infected
+oa_dm2|infected

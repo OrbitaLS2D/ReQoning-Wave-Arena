@@ -378,6 +378,7 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace ) {
 		SnapVectorTowards( v, ent->s.pos.trBase );	// save net bandwidth
 
 		nent->freeAfterEvent = qtrue;
+		nent->s.weapon = ent->s.weapon;	// RWA: so clients know the impact is the hook (LG wall mark)
 		// change over to a normal entity right at the point of impact
 		nent->s.eType = ET_GENERAL;
 		ent->s.eType = ET_GRAPPLE;
@@ -901,7 +902,7 @@ gentity_t *fire_grapple (gentity_t *self, vec3_t start, vec3_t dir) {
 	VectorCopy( start, hook->s.pos.trBase );
 	SnapVector( hook->s.pos.trBase );			// save net bandwidth
 	//VectorScale( dir, 800, hook->s.pos.trDelta );
-	VectorScale( dir, RWA_GRAPPLE_SPEED, hook->s.pos.trDelta );	// RWA: was g_grappleSpeed
+	VectorScale( dir, G_GrappleSpeed(), hook->s.pos.trDelta );	// RWA: mode-scaled grapple speed (fast in rft)
 	SnapVector( hook->s.pos.trDelta );			// save net bandwidth
 	VectorCopy (start, hook->r.currentOrigin);
 

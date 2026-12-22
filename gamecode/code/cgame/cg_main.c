@@ -763,6 +763,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.quadShader = trap_R_RegisterShader("powerups/quad" );
 	cgs.media.quadWeaponShader = trap_R_RegisterShader("powerups/quadWeapon" );
 	cgs.media.battleSuitShader = trap_R_RegisterShader("powerups/battleSuit" );
+	cgs.media.frozenShader = trap_R_RegisterShader( "powerups/frozen" );	// RWA: Freeze Tag ice shell
 	cgs.media.battleWeaponShader = trap_R_RegisterShader("powerups/battleWeapon" );
 	cgs.media.invisShader = trap_R_RegisterShader("powerups/invisibility" );
 	cgs.media.regenShader = trap_R_RegisterShader("powerups/regen" );
@@ -1249,6 +1250,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 
 	CG_ParseServerinfo();
 	CG_ParseGameFx();	// RWA: CS_GAMEFX (grapple / dust / breath / obelisk)
+	CG_ParseRoundState();	// RWA: CS_ROUNDSTATE
 	CG_ParseSysteminfo();
 
 	// load the new map

@@ -51,12 +51,13 @@ G_CVAR( g_mode, "g_mode", "", CVAR_SERVERINFO, 0, qfalse, qfalse )
 G_CVAR( g_modePending, "g_modePending", "", 0, 0, qfalse, qfalse )
 // RWA: modes players may vote for; space separated names, "*" = every
 // available mode. Unavailable modes in the list are ignored.
-G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf", 0, 0, qfalse, qfalse )	// RWA: CS_AVAILMODES, not serverinfo
+G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 2v2 mt ta ca rwa ffa iffa infected tdm itdm ctf rctf 1fctf ictf ft ift rft", 0, 0, qfalse, qfalse )
+G_CVAR( g_mtGames, "g_mtGames", "4", CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA: Multitourney (mt) parallel duel arenas (1..6)	// RWA: CS_AVAILMODES, not serverinfo
 // RWA: allowed /callvote types; space- or comma-separated names, "*" = every type.
 // Default is every current /callvote type; "*" still means every type.
 // Not serverinfo (sent as CS_AVAILVOTES).
 G_CVAR( g_serverAvailableVotes, "server_availableVotes",
-	"map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit", 0, 0, qfalse, qfalse )	// RWA
+	"map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit", 0, 0, qfalse, qfalse )	// RWA
 
 G_CVAR( g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many total, including spectators
 G_CVAR( g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many active
@@ -70,6 +71,8 @@ G_CVAR( g_dmflags, "dmflags", "0", 0, 0, qfalse, qfalse )
 G_CVAR( g_fraglimit, "fraglimit", "20", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )
 G_CVAR( g_timelimit, "timelimit", "0", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )
 G_CVAR( g_capturelimit, "capturelimit", "8", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )
+G_CVAR( g_roundlimit, "roundlimit", "10", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )	// RWA: rounds to win (round-based modes)
+G_CVAR( g_roundtimelimit, "roundtimelimit", "180", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )	// RWA: seconds per round (round-based modes)
 
 G_CVAR( g_synchronousClients, "g_synchronousClients", "0", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
 
@@ -170,5 +173,8 @@ G_CVAR( server_mapPoolFile, "server_mapPoolFile", "mappool.txt", CVAR_ARCHIVE, 0
 G_CVAR( server_teleportMissiles, "server_teleportMissiles", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
 // RWA: end-of-match map vote on/off (0/1)
 G_CVAR( g_mapVote, "g_mapVote", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
+// RWA: QL g_allowSpecVote, default 0: spectators may call and cast mid-game
+// votes only when non-zero. End-of-match map votes always allow spectators.
+G_CVAR( g_allowSpecVote, "g_allowSpecVote", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
 #undef G_CVAR

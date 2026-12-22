@@ -1,0 +1,24 @@
+# ReQoning Arena (rwa) stock map pool
+oa_rpg3dm2|rwa
+oa_minia|rwa
+pul1duel-oa|rwa
+slimefac|rwa
+oa_dm5|rwa
+oa_dm7|rwa
+sleekgrinder|rwa
+pxlfan|rwa
+am_lavaarena|rwa
+oa_dm3|rwa
+am_underworks2|rwa
+blitzkrieg3|rwa
+czest1dm|rwa
+mlca1|rwa
+oa_koth2|rwa
+oa_dm1|rwa
+dm6ish|rwa
+am_galmevish2|rwa
+oa_koth1|rwa
+aggressor|rwa
+oa_shouse|rwa
+oa_dm4|rwa
+kaos2|rwa

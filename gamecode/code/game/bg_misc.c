@@ -2453,7 +2453,8 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	//   noPickups, instagib, footsteps, spawnWeapon,
 	//   railJump, grapple,
 	//   teamSize, weaponRespawn, overtime, noDrops,
-	//   readyUp, startCountdown, startTimeout
+	//   readyUp, startCountdown, startTimeout,
+	//   taWeapons, taRunes
 	// RWA: there is no team damage in any mode (TODO 41): teammates never
 	// hurt each other, so the row has no team damage rule.
 	// RWA: every mode uses the QL ready-up warmup (readyUp 1); startCountdown
@@ -2463,13 +2464,19 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	// hook comes with the freeze step.
 	// RWA: startAmmo NULL = RWA_AMMO_QL (QL g_startingAmmo_*, MG 100).
 	// RWA: spawnWeapon 0 = highest weapon the player holds (stock Q3 / QL).
-	// The arena modes (ca, ta, rwa, rfa) spawn holding the rocket launcher (TODO 27).
+	// The arena modes (ca, ta, rwa) spawn holding the rocket launcher (TODO 27).
 	// RWA: teamSize 0 = no mode cap (g_maxTeamPlayers still applies);
 	// weaponRespawn 0 = the g_tuning.h weapon respawn time; overtime 0 = stock
 	// sudden death on a tied score at the timelimit; noDrops 1 = a dead
 	// player drops no weapon.
 	// RWA: QL dmflags 28 = no self damage (health and armor) + no falling
 	// damage; here that is fallingDamage 0, selfDamage RWA_DMG_NONE.
+	// RWA: taWeapons 0 = the map's TA weapons and ammo do not spawn (nailgun,
+	// prox launcher, chaingun, nails, mines, belt). taRunes 0 = the map's TA
+	// runes and TA holdables do not spawn (scout, guard, doubler, ammo regen,
+	// kamikaze, invulnerability). ctf is pure vQ3 CTF (both 0); rctf and
+	// 1fctf are Team Arena (both 1); deathmatch modes keep TA weapons but
+	// never spawn runes or TA holdables. CTF flag spawning is not changed.
 	// RWA: the instagib modes (iffa, itdm, ictf, ift, rft) spawn no items of
 	// any kind (noPickups 1); CTF flags still spawn.
 
@@ -2483,7 +2490,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: 2v2: CPMA 2v2 rules (TODO 36): 2 per team, 100 health / 0 armor,
 	// 15 min, 300 s overtime periods, weapons respawn in 10 s, powerups in
 	// 120 s (the default), dead players drop nothing. Gauntlet + MG with
@@ -2495,29 +2505,38 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		2, 10, 300, 1,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
-	// RWA: mt: Multitourney, display name ReQ1v1 (port of Ratmod's
-	// Multitournament, several separate duels at once, TODO 21). Duel rules;
-	// GT_TOURNAMENT is a placeholder until it has its own gametype.
-	{ "mt", "ReQ1v1", "Tourney", GT_TOURNAMENT, qfalse,
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+	// RWA: mt: Multitourney, display name ReQ1v1 (clean-room port of Ratmod's
+	// Multitournament: multiple simultaneous isolated 1v1 duels on one map).
+	// Duel rules matching 1v1.
+	{ "mt", "ReQ1v1", "Tourney", GT_TOURNAMENT, qtrue,
 		10, 0, 8,
 		1, RWA_DMG_FULL,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 1 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: ta: Tourney Arena (TODO 26): round-based 1v1, all weapons, CA
 	// health/armor, ammo and damage rules; winner stays, loser specs.
 	// Needs the round system (later step).
-	{ "ta", "Tourney Arena", "Tourney", GT_TOURNAMENT, qfalse,
+	{ "ta", "Tourney Arena", "Tourney", GT_TOURNAMENT, qtrue,
 		0, 0, 8,
 		0, RWA_DMG_NONE,
 		200, 100, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
 		1, 0, 1, WP_ROCKET_LAUNCHER,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 
 	// RWA: Clan Arena. All need the round system and their own gametype
 	// (later step); GT_TEAM is a placeholder until then.
@@ -2525,24 +2544,30 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	// QL CA ammo, no pickups, dmflags 28, no match timelimit.
 	// RWA: later step: first to 10 rounds, round time 180 s, HMG stats for
 	// the chaingun, no /kill.
-	{ "ca", "Clan Arena", "Clan Arena", GT_TEAM, qfalse,
+	{ "ca", "Clan Arena", "Clan Arena", GT_TEAM, qtrue,
 		0, 0, 8,
 		0, RWA_DMG_NONE,
 		200, 100, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
 		1, 0, 1, WP_ROCKET_LAUNCHER,	// RWA: hold the RL at spawn (TODO 27)
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: rwa: ReQoning Arena, RA3 style: starts 1v1, max 3v3, die = spec.
 	// 200/200 is the user spec; weapons and ammo copy CA (TODO verify).
-	{ "rwa", "ReQoning Arena", "Clan Arena", GT_TEAM, qfalse,
+	{ "rwa", "ReQoning Arena", "Clan Arena", GT_TEAM, qtrue,
 		0, 0, 8,
 		0, RWA_DMG_NONE,	// RWA: TODO verify
 		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",	// RWA: TODO verify
 		1, 0, 1, WP_ROCKET_LAUNCHER,	// RWA: TODO verify; hold the RL at spawn, as CA
 		0, 0,	// RWA: railJump, grapple
 		3, 0, 0, 0,	// RWA: teamSize (max 3v3), weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 
 	// RWA: CTF
 	// RWA: ctf: QL stock ctf: 15 min, cap 8.
@@ -2553,7 +2578,23 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+	// RWA: rctf: ReQoning CTF, Team Arena CTF: same limits as ctf (15 min,
+	// cap 8) but keeps the TA runes, TA weapons/ammo and TA holdables.
+	{ "rctf", "ReQoning CTF", "CTF", GT_CTF, qtrue,
+		15, 0, 8,
+		1, RWA_DMG_FULL,
+		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, 1, 0,
+		0, 0,	// RWA: railJump, grapple
+		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 1,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: 1fctf: QL stock oneflag (user pick): 15 min, cap 8.
 	// RWA: this row is NOT under #ifdef MISSIONPACK: the q3_ui QVM is built
 	// without it, and a row that exists in game and cgame only gives q3_ui a
@@ -2567,7 +2608,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 1,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: ictf: QL stock ictf rules on the instagib rule: rail +
 	// gauntlet, no pickups, dmflags 28 (no fall, no self damage), 15 min,
 	// capturelimit 5 (QL stock ictf factory).
@@ -2578,7 +2622,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 1, 1, 0,
 		1, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: xpctf: Excessive Plus CTF. TODO verify all (E+ CTF not researched yet).
 	{ "xpctf", "Excessive Plus CTF", "CTF", GT_CTF, qfalse,
 		15, 0, 8,	// RWA: TODO verify
@@ -2587,7 +2634,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,	// RWA: TODO verify
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 
 	// RWA: FFA
 	// RWA: ffa: QL stock ffa: 15 min, frag 50.
@@ -2598,7 +2648,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: iffa: QL stock iffa rules on the instagib rule: rail +
 	// gauntlet, no pickups, dmflags 28, 15 min, frag 50.
 	// RWA: later step: no /kill.
@@ -2609,7 +2662,26 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 1, 1, 0,
 		1, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+	// RWA: infected: Quake Live Infected (round-based Red Rover variant on GT_TEAM):
+	// TEAM_RED = zombies (gauntlet-only 666 dmg bite, 200 HP, 1.15x speed, PQL air
+	// control + double jump, drab skelebot/default, no footsteps), TEAM_BLUE = survivors
+	// (gauntlet + MG 100 + SG 50, 150 HP, 0 AP, drab default models, no brightskins).
+	// QL infected factory: dmflags 28 (no fall/self damage), no pickups/drops.
+	{ "infected", "Infected", "FFA", GT_TEAM, qtrue,
+		15, 0, 0,
+		0, RWA_DMG_NONE,
+		150, 0, RWA_WEAPONS_INFECTED, "100,50,0,0,0,0,0,0,0,0,0",
+		1, 0, 1, WP_SHOTGUN,
+		0, 0,	// RWA: railJump, grapple
+		0, 0, 0, 1,	// RWA: teamSize, weaponRespawn, overtime, noDrops
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes (noPickups)
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 1, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 
 	// RWA: TDM
 	// RWA: tdm: QL stock tdm factory: 15 min, frag 150, self and fall
@@ -2623,7 +2695,10 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: itdm: Insta TDM: TDM teams on the instagib rule: rail + gauntlet,
 	// one hit kills, rail jump, no items, dmflags 28. QL has no stock itdm
 	// factory; limits copy tdm (15 min, frag 150, TODO verify).
@@ -2634,56 +2709,56 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 1, 1, 0,
 		1, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 
 	// RWA: Freeze. All need the freeze system and their own gametype
 	// (later step); GT_TEAM is a placeholder until then.
 	// RWA: ft: QL stock ft: 15 min, frag 0, map items (QL ft does not set
 	// dmflags).
 	// RWA: later step: thaw 2 s, autothaw 120 s.
-	{ "ft", "Freeze Tag", "Freeze", GT_TEAM, qfalse,
+	{ "ft", "Freeze Tag", "Freeze", GT_TEAM, qtrue,
 		15, 0, 8,
 		1, RWA_DMG_FULL,
 		0, 0, RWA_WEAPONS_STOCK, NULL,
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		1, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		1, 2000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: ift: QL stock ift with the instagib rule: rail + gauntlet, no pickups,
 	// dmflags 28, 15 min, frag 0.
 	// RWA: later step: freeze, thaw 1 s.
-	{ "ift", "Instagib Freeze Tag", "Freeze", GT_TEAM, qfalse,
+	{ "ift", "Instagib Freeze Tag", "Freeze", GT_TEAM, qtrue,
 		15, 0, 8,
 		0, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_INSTA, NULL,
 		1, 1, 1, 0,
 		1, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		1, 1000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: rft: ReQoning Freeze, ufreeze style: instagib rail + gauntlet,
 	// rail jump, very fast off-hand hook, no items, dmflags 28, 15 min,
 	// frag 0 (as ift).
 	// RWA: later step: freeze, thaw, the fast hook.
-	{ "rft", "ReQoning Freeze", "Freeze", GT_TEAM, qfalse,
+	{ "rft", "ReQoning Freeze", "Freeze", GT_TEAM, qtrue,
 		15, 0, 8,
 		0, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_INSTA, NULL,
 		1, 1, 1, 0,
-		1, 1,	// RWA: railJump, grapple
+		1, 2,	// RWA: railJump, grapple (2 = fast ufreeze off-hand hook)
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
-	// RWA: rfa: Freeze Arena: Clan Arena rounds, all weapons, players freeze
-	// instead of dying. CA weapons and ammo, 200/200 (user spec), no
-	// pickups, no fall/self damage.
-	// RWA: later step: CA rounds + freeze, thaw 2 s, round limits (TODO verify then).
-	{ "rfa", "Freeze Arena", "Freeze", GT_TEAM, qfalse,
-		0, 0, 8,
-		0, RWA_DMG_NONE,
-		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
-		1, 0, 1, WP_ROCKET_LAUNCHER,	// RWA: TODO verify; hold the RL at spawn, as CA
-		0, 0,	// RWA: railJump, grapple
-		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-		1, 0, 0 },	// RWA: readyUp, startCountdown, startTimeout
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		1, 1000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 };
 
 const int bg_numModes = ARRAY_LEN( bg_modeTable );	// RWA
@@ -2756,7 +2831,10 @@ const bg_mode_t bg_modeStock = {	// RWA
 	0, 0, 1, 0,
 	0, 0,	// RWA: no rail jump, no grapple (same as the old cvar defaults)
 	0, 0, 0, 0,	// RWA: no team cap, default weapon respawn, sudden death, drops on
-	1, 0, 0	// RWA: ready-up on (Overload, Harvester)
+	1, 0, 0,	// RWA: ready-up on (Overload, Harvester)
+	1, 0,	// RWA: taWeapons, taRunes: TA weapons stay, no TA runes/holdables
+	0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+	0, 0, 0, 0, 0	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 };
 
 
@@ -2777,7 +2855,10 @@ const bg_mode_t bg_modeSinglePlayer = {	// RWA
 	0, 0, 1, 0,
 	0, 0,
 	0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
-	0, 5, 15	// RWA: no ready-up; 5 s countdown after the last bot joins; 15 s safety net
+	0, 5, 15,	// RWA: no ready-up; 5 s countdown after the last bot joins; 15 s safety net
+	1, 0,	// RWA: taWeapons, taRunes: TA weapons stay, no TA runes/holdables
+	0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+	0, 0, 0, 0, 0	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 };
 
 

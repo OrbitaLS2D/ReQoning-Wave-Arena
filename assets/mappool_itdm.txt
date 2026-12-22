@@ -1,0 +1,15 @@
+# mappool_itdm.txt: RWA Instagib TDM map pool (12 stock maps tagged "team" in arenas.txt).
+# One map|mode line per map. The Practice menu uses this file for itdm.
+# A server can use it too: set server_mapPoolFile "mappool_itdm.txt"
+oa_dm5|itdm
+sleekgrinder|itdm
+pxlfan|itdm
+oa_dm3|itdm
+am_underworks2|itdm
+czest1dm|itdm
+mlca1|itdm
+oa_koth2|itdm
+oa_dm1|itdm
+oa_koth1|itdm
+oa_shouse|itdm
+kaos2|itdm

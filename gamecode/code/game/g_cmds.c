@@ -42,8 +42,12 @@ static int RWA_ScoreFlags( gclient_t *cl ) {
 	if ( cl->ps.powerups[ PW_NEUTRALFLAG ] ) {
 		flags |= RWA_SBF_NEUTRALFLAG;
 	}
-	// RWA: phase C hook: the round / freeze logic (step 4) sets
-	// RWA_SBF_DEAD and RWA_SBF_FROZEN here
+	// RWA: mark eliminated or dead players in round-based modes
+	if ( cl->rwaEliminated || ( G_Mode()->roundBased && !level.warmupTime
+		&& cl->sess.sessionTeam != TEAM_SPECTATOR
+		&& g_entities[ cl - level.clients ].health <= 0 ) ) {
+		flags |= RWA_SBF_DEAD;
+	}
 	return flags;
 }
 
@@ -752,6 +756,12 @@ void Cmd_Kill_f( gentity_t *ent ) {
 	if (ent->health <= 0) {
 		return;
 	}
+	// RWA: block /kill during countdown/active rounds when the mode forbids it
+	if ( G_Mode()->noKill && !level.warmupTime
+		&& ( level.roundState == ROUND_COUNTDOWN || level.roundState == ROUND_ACTIVE ) ) {
+		trap_SendServerCommand( ent - g_entities, "print \"Kill is not allowed during a round.\n\"" );
+		return;
+	}
 	// RWA: /kill only when g_allowKill is 1 (default 0). Same in every mode.
 	if ( !g_allowKill.integer ) {
 		trap_SendServerCommand( ent - g_entities, "print \"Kill is not allowed on this server.\n\"" );
@@ -938,7 +948,7 @@ static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 		return qfalse;
 	}
 
-	if ( g_teamForceBalance.integer  ) {
+	if ( g_teamForceBalance.integer && !G_Mode()->infected ) {	// RWA: Infected is asymmetric (1 vs N), no team balance
 		int		counts[TEAM_NUM_TEAMS];
 
 		// RWA: a human is balanced against humans only (bots are rebalanced by bot_minplayers); bots use stock counts
@@ -1030,6 +1040,9 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		team = TEAM_SPECTATOR;
 		specState = SPECTATOR_FOLLOW;
 		specClient = -2;
+	} else if ( !Q_stricmp( s, "q" ) || !Q_stricmp( s, "queue" ) ) {	// RWA: join queue alias (Ratmod /team q)
+		team = TEAM_SPECTATOR;
+		specState = SPECTATOR_NOT;
 	} else if ( !Q_stricmp( s, "spectator" ) || !Q_stricmp( s, "s" ) ) {
 		team = TEAM_SPECTATOR;
 		specState = SPECTATOR_FREE;
@@ -1059,6 +1072,12 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		team = TEAM_FREE;
 	}
 
+	// RWA: Infected: mid-round joiners start as Infected (TEAM_RED) and zombies cannot switch to Survivors mid-round
+	if ( G_Mode()->infected && !level.warmupTime && level.roundState == ROUND_ACTIVE
+		&& ( team == TEAM_RED || team == TEAM_BLUE ) ) {
+		team = TEAM_RED;
+	}
+
 	// RWA: queue (TODO 37): anything but spectator, follow1/2 or scoreboard asks to play
 	wantsToPlay = ( specState == SPECTATOR_NOT ) ? qtrue : qfalse;
 
@@ -1073,7 +1092,7 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 
 	// override decision if limiting the players
 	if ( (g_gametype.integer == GT_TOURNAMENT)
-		&& level.numNonSpectatorClients >= 2 ) {
+		&& level.numNonSpectatorClients >= ( G_Mode()->multitourney ? G_MT_MaxPlayingClients() : 2 ) ) {	// RWA
 		team = TEAM_SPECTATOR;
 	} else if ( g_maxGameClients.integer > 0 && 
 		level.numNonSpectatorClients >= g_maxGameClients.integer ) {
@@ -1239,6 +1258,12 @@ void StopFollowing( gentity_t *ent, qboolean release ) {
 
 	client = ent->client;
 
+	if ( client->rwaEliminated ) {	// RWA: stay on team as free-roaming round spectator
+		client->sess.spectatorState = SPECTATOR_FREE;
+		client->sess.spectatorClient = -1;
+		return;
+	}
+
 	client->ps.persistant[ PERS_TEAM ] = TEAM_SPECTATOR;	
 	client->sess.sessionTeam = TEAM_SPECTATOR;	
 	if ( release ) {
@@ -1347,6 +1372,10 @@ static void Cmd_Follow_f( gentity_t *ent ) {
 
 	ent->client->sess.spectatorState = SPECTATOR_FOLLOW;
 	ent->client->sess.spectatorClient = i;
+	if ( G_Mode()->multitourney ) {	// RWA: switch to followed player's arena
+		ent->client->sess.rwaGameId = level.clients[i].sess.rwaGameId;
+		G_MT_UpdateGames();
+	}
 }
 
 
@@ -1397,10 +1426,24 @@ void Cmd_FollowCycle_f( gentity_t *ent, int dir ) {
 		if ( level.clients[ clientnum ].sess.sessionTeam == TEAM_SPECTATOR ) {
 			continue;
 		}
+		// RWA: eliminated round players only follow living teammates (or living duelist)
+		if ( ent->client->rwaEliminated ) {
+			if ( !G_RoundIsAlive( clientnum ) ) {
+				continue;
+			}
+			if ( g_gametype.integer >= GT_TEAM &&
+				level.clients[ clientnum ].sess.sessionTeam != ent->client->sess.sessionTeam ) {
+				continue;
+			}
+		}
 
 		// this is good, we can use it
 		ent->client->sess.spectatorClient = clientnum;
 		ent->client->sess.spectatorState = SPECTATOR_FOLLOW;
+		if ( G_Mode()->multitourney ) {	// RWA: switch to followed player's arena
+			ent->client->sess.rwaGameId = level.clients[clientnum].sess.rwaGameId;
+			G_MT_UpdateGames();
+		}
 		return;
 	} while ( clientnum != original );
 
@@ -1617,7 +1660,8 @@ static const char *voteCommands[] = {
 	/* RWA: g_unlagged is not votable (MP+ includes it here) */
 	"timelimit",
 	"fraglimit",
-	"capturelimit"
+	"capturelimit",
+	"roundlimit"	// RWA: round-based modes
 };
 
 
@@ -1680,6 +1724,7 @@ static void G_SendVoteCommandList( int clientNum, const char *heading ) {
 	G_VoteUsageAdd( body, sizeof( body ), &line, "timelimit", "timelimit <time>" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "fraglimit", "fraglimit <frags>" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "capturelimit", "capturelimit <captures>" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "roundlimit", "roundlimit <rounds>" );	// RWA
 	if ( line ) {
 		any = qtrue;
 	}
@@ -1989,7 +2034,12 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		trap_SendServerCommand( ent-g_entities, "print \"You have called the maximum number of votes.\n\"" );
 		return;
 	}
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+	// RWA: bots never vote
+	if ( ent->r.svFlags & SVF_BOT ) {
+		return;
+	}
+	// RWA: spectators may call mid-game votes only with g_allowSpecVote 1 (QL default 0)
+	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR && !g_allowSpecVote.integer ) {
 		trap_SendServerCommand( ent-g_entities, "print \"Not allowed to call a vote as spectator.\n\"" );
 		return;
 	}
@@ -2128,12 +2178,18 @@ static void Cmd_Vote_f( gentity_t *ent ) {
 		return;
 	}
 
+	// RWA: bots never vote
+	if ( ent->r.svFlags & SVF_BOT ) {
+		return;
+	}
+
 	if ( ent->client->pers.voted != 0 ) {
 		trap_SendServerCommand( ent-g_entities, "print \"Vote already cast.\n\"" );
 		return;
 	}
 
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+	// RWA: spectators may cast mid-game votes only with g_allowSpecVote 1 (QL default 0)
+	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR && !g_allowSpecVote.integer ) {
 		trap_SendServerCommand( ent-g_entities, "print \"Not allowed to vote as spectator.\n\"" );
 		return;
 	}
@@ -2218,6 +2274,11 @@ static void Cmd_CallTeamVote_f( gentity_t *ent ) {
 	int		i, team, cs_offset;
 	char	arg1[MAX_STRING_TOKENS];
 	char	arg2[MAX_STRING_TOKENS];
+
+	// RWA: bots never vote
+	if ( ent->r.svFlags & SVF_BOT ) {
+		return;
+	}
 
 	team = ent->client->sess.sessionTeam;
 	if ( team == TEAM_RED )
@@ -2355,6 +2416,11 @@ Cmd_TeamVote_f
 static void Cmd_TeamVote_f( gentity_t *ent ) {
 	int			team, cs_offset;
 	char		msg[64];
+
+	// RWA: bots never vote
+	if ( ent->r.svFlags & SVF_BOT ) {
+		return;
+	}
 
 	team = ent->client->sess.sessionTeam;
 	if ( team == TEAM_RED )
@@ -2579,6 +2645,8 @@ void ClientCommand( int clientNum ) {
 		Cmd_FollowCycle_f (ent, -1);
 	else if (Q_stricmp (cmd, "team") == 0)
 		Cmd_Team_f (ent);
+	else if (Q_stricmp (cmd, "game") == 0 || Q_stricmp (cmd, "arena") == 0)	// RWA: Multitourney arena switch/list
+		G_MT_Cmd_Game_f (ent);
 	else if (Q_stricmp (cmd, "where") == 0)
 		Cmd_Where_f (ent);
 	else if (Q_stricmp (cmd, "callvote") == 0 || Q_stricmp (cmd, "cv") == 0) /* RWA: cv is an alias for callvote */

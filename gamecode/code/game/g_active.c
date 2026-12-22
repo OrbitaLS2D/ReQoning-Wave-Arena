@@ -717,8 +717,13 @@ void SendPendingPredictableEvents( playerState_t *ps ) {
 		t->s.eFlags |= EF_PLAYER_EVENT;
 		t->s.otherEntityNum = ps->clientNum;
 		// send to everyone except the client who generated the event
-		t->r.svFlags |= SVF_NOTSINGLECLIENT;
-		t->r.singleClient = ps->clientNum;
+		if ( G_Mode()->multitourney ) {	// RWA: SVF_CLIENTMASK shares singleClient
+			t->rwaClientExcludeMask = ( ps->clientNum < 32 ) ? ( 1 << ps->clientNum ) : 0;
+			G_MT_SetGameIdMask( t, g_entities[ps->clientNum].rwaGameId );
+		} else {
+			t->r.svFlags |= SVF_NOTSINGLECLIENT;
+			t->r.singleClient = ps->clientNum;
+		}
 		// set back external event
 		ps->externalEvent = extEvent;
 	}
@@ -798,8 +803,8 @@ void ClientThink_real( gentity_t *ent ) {
 		return;
 	}
 
-	// spectators don't do much
-	if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
+	// spectators (and eliminated players in round modes) don't do much
+	if ( client->sess.sessionTeam == TEAM_SPECTATOR || client->rwaEliminated ) {	// RWA: eliminated round spectators
 		if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
 			return;
 		}
@@ -819,8 +824,14 @@ void ClientThink_real( gentity_t *ent ) {
 
 	if ( client->noclip ) {
 		client->ps.pm_type = PM_NOCLIP;
+	} else if ( client->rwaFrozen ) {	// RWA: Freeze Tag frozen state
+		client->ps.pm_type = PM_FREEZE;
+		ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_USE_HOLDABLE );
 	} else if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
 		client->ps.pm_type = PM_DEAD;
+	} else if ( G_RoundIsCountdown() ) {	// RWA: hold players frozen during pre-round countdown
+		client->ps.pm_type = PM_FREEZE;
+		ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_USE_HOLDABLE );
 	} else {
 		client->ps.pm_type = PM_NORMAL;
 	}
@@ -838,6 +849,9 @@ void ClientThink_real( gentity_t *ent ) {
 #endif
 	if ( client->ps.powerups[PW_HASTE] ) {
 		client->ps.speed *= 1.3;
+	}
+	if ( G_Mode()->infected && client->sess.sessionTeam == TEAM_RED ) {
+		client->ps.speed = (int)( client->ps.speed * 1.15f );	// RWA: QL g_rrInfectedZombieSpeed
 	}
 
 	// Let go of the hook if we aren't firing
@@ -910,8 +924,8 @@ void ClientThink_real( gentity_t *ent ) {
 	pm.pmove_fixed = pmove_fixed.integer;
 	pm.pmove_msec = pmove_msec.integer;
 	pm.pmove_float = pmove_float.integer;	// RWA
-	pm.grapplePull = RWA_GRAPPLE_PULL;	// RWA: was g_grapplePull
-	pm.noFootsteps = !G_Mode()->footsteps;	// RWA: mode rule
+	pm.grapplePull = G_GrapplePull();	// RWA: mode-scaled grapple pull (fast in rft)
+	pm.noFootsteps = !G_Mode()->footsteps || ( G_Mode()->infected && client->sess.sessionTeam == TEAM_RED );	// RWA: no zombie footsteps in Infected
 	pm.autoHop = client->pers.autoHop && pmove_AutoHop.integer;	// RWA: cg_autoHop (bots default on); server pmove_AutoHop 0 forces it off
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
@@ -930,6 +944,15 @@ void ClientThink_real( gentity_t *ent ) {
 			}
 		}
 		Pmove (&pm);
+
+	// RWA: Freeze Tag frozen tick (handles proximity thaw and autothaw)
+	if ( client->rwaFrozen ) {
+		G_FreezeThink( ent, msec );
+		return;
+	}
+	if ( level.time > client->rwaThawHudTime ) {
+		client->ps.stats[STAT_THAW] = 0;
+	}
 
 	// save results of pmove
 	if ( ent->client->ps.eventSequence != oldEventSequence ) {
@@ -987,6 +1010,13 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// check for respawning
 	if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
+		// RWA: in round-based elimination modes, dead players spectate until next round
+		if ( G_Mode()->roundBased && !level.warmupTime ) {
+			if ( level.time > client->respawnTime ) {
+				G_RoundEliminateClient( ent );
+			}
+			return;
+		}
 		// wait for the attack button to be pressed
 		if ( level.time > client->respawnTime ) {
 			// forcerespawn is to prevent users from waiting out powerups
@@ -1066,12 +1096,31 @@ void SpectatorClientEndFrame( gentity_t *ent ) {
 		}
 		if ( (unsigned)clientNum < MAX_CLIENTS ) {
 			cl = &level.clients[ clientNum ];
-			if ( cl->pers.connected == CON_CONNECTED && cl->sess.sessionTeam != TEAM_SPECTATOR ) {
+			if ( cl->pers.connected == CON_CONNECTED && cl->sess.sessionTeam != TEAM_SPECTATOR
+				&& ( !ent->client->rwaEliminated || G_RoundIsAlive( clientNum ) ) ) {
+				int savedScore = ent->client->ps.persistant[PERS_SCORE];	// RWA: preserve own stats
+				int savedKilled = ent->client->ps.persistant[PERS_KILLED];
+				int savedTeam = ent->client->ps.persistant[PERS_TEAM];
+				int savedRank = ent->client->ps.persistant[PERS_RANK];
+				int savedSpawn = ent->client->ps.persistant[PERS_SPAWN_COUNT];
+				if ( G_Mode()->multitourney && ent->client->sess.rwaGameId != cl->sess.rwaGameId ) {	// RWA: sync spectator arena
+					ent->client->sess.rwaGameId = cl->sess.rwaGameId;
+					G_MT_UpdateGames();
+				}
 				flags = (cl->ps.eFlags & ~(EF_VOTED | EF_TEAMVOTED)) | (ent->client->ps.eFlags & (EF_VOTED | EF_TEAMVOTED));
 				ent->client->ps = cl->ps;
 				ent->client->ps.pm_flags |= PMF_FOLLOW;
 				ent->client->ps.eFlags = flags;
+				if ( ent->client->rwaEliminated ) {	// RWA: never overwrite eliminated player's score/team
+					ent->client->ps.persistant[PERS_SCORE] = savedScore;
+					ent->client->ps.persistant[PERS_KILLED] = savedKilled;
+					ent->client->ps.persistant[PERS_TEAM] = savedTeam;
+					ent->client->ps.persistant[PERS_RANK] = savedRank;
+					ent->client->ps.persistant[PERS_SPAWN_COUNT] = savedSpawn;
+				}
 				return;
+			} else if ( ent->client->rwaEliminated ) {	// RWA: re-pick another living target without respawning
+				G_RoundPickFollowTarget( ent );
 			} else {
 				// drop them to free spectators unless they are dedicated camera followers
 				if ( ent->client->sess.spectatorClient >= 0 ) {
@@ -1111,7 +1160,7 @@ void ClientEndFrame( gentity_t *ent ) {
 
 	ent->r.svFlags &= ~svf_self_portal2;
 
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR || ent->client->rwaEliminated ) {	// RWA: eliminated round spectators
 		SpectatorClientEndFrame( ent );
 		return;
 	}
@@ -1120,6 +1169,9 @@ void ClientEndFrame( gentity_t *ent ) {
 
 	// turn off any expired powerups
 	for ( i = 0 ; i < MAX_POWERUPS ; i++ ) {
+		if ( i == PW_FROZEN ) {	// RWA: managed by G_FreezeThink
+			continue;
+		}
 		if ( client->ps.powerups[ i ] < client->pers.cmd.serverTime ) {
 			client->ps.powerups[ i ] = 0;
 		}

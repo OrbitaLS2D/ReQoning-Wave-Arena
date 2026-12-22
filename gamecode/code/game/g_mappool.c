@@ -28,13 +28,14 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "g_local.h"
 #include "bg_mapfit.h"	// RWA: map-fits-gametype rule shared with the engine (sv_ccmds.c)
 
-#define RWA_POOL_MAX_LINES		256		// RWA: map lines read from server_mapPoolFile
+#define RWA_POOL_MAX_LINES		1024	// RWA: map lines read from server_mapPoolFile (was 256; QL allows 1024 rows)
 #define RWA_POOL_MAX_LINE		128
-#define RWA_POOL_FILE_MAX		( 32 * 1024 )
+#define RWA_POOL_FILE_MAX		( 64 * 1024 )	// RWA: was 32 KB; room for 1024 lines
 #define RWA_MAPLIST_BUF			( 64 * 1024 )	// RWA: maps/*.bsp name list
 #define RWA_MAPLIST_MAX			1024			// RWA: installed maps considered for random picks
 #define RWA_MAPVOTE_MAX			3
-#define RWA_MAPVOTE_MIN_MS		15000	// RWA: assumption: at least 15s to vote at intermission
+#define RWA_MAPVOTE_MS			20000	// RWA: QL-style fixed end-of-match voting window (was a 15s minimum + ready exit)
+#define RWA_MAPVOTE_LOCK_MS		3000	// RWA: result shown this long after voting closes, then the map changes
 
 // RWA: one map line of the pool. Every non-blank, non-comment line counts,
 // usable or not, so "rotate <n>" and the console messages name the same
@@ -786,6 +787,41 @@ qboolean G_RotationRotate( int line ) {
 	return qtrue;
 }
 
+// RWA: QL-style fixed timing: voting is open for 20s from the intermission
+// start, then the result shows for 3s before the map changes. Readying up
+// does not shorten it.
+static int RWA_MapVoteCloseTime( void ) {
+	return level.intermissiontime + RWA_MAPVOTE_MS;
+}
+
+static int RWA_MapVoteExitTime( void ) {
+	return level.intermissiontime + RWA_MAPVOTE_MS + RWA_MAPVOTE_LOCK_MS;
+}
+
+// RWA: display title of ballot slot (0-based): arena longname, else map name,
+// plus " (mode)" when the slot plays in another mode than the running one
+static void RWA_MapVoteSlotTitle( int slot, char *title, int titleSize ) {
+	const char *info;
+	const char *longname;
+	const bg_mode_t *sm;
+
+	title[0] = 0;
+	info = G_GetArenaInfoByMap( level.mapVoteNames[slot] );
+	longname = info ? Info_ValueForKey( info, "longname" ) : "";
+	if ( longname && longname[0] ) {
+		Q_strncpyz( title, longname, titleSize );
+		RWA_StripArenaTitle( title );
+	}
+	if ( !title[0] ) {
+		Q_strncpyz( title, level.mapVoteNames[slot], titleSize );
+	}
+	sm = ( level.mapVoteModes[slot] >= 0 && level.mapVoteModes[slot] < bg_numModes )
+		? &bg_modeTable[level.mapVoteModes[slot]] : NULL;
+	if ( sm && sm != RWA_RunningMode() ) {
+		Q_strcat( title, titleSize, va( " (%s)", sm->name ) );
+	}
+}
+
 static void RWA_MapVoteSetCS( void ) {
 	char maps[MAX_STRING_CHARS];
 	char tally[MAX_STRING_CHARS];
@@ -824,16 +860,15 @@ static void RWA_MapVoteSetCS( void ) {
 		}
 		Info_SetValueForKey( tally, va( "%i", i ), va( "%i", level.mapVoteTally[i] ) );
 	}
-	// RWA: earliest intermission exit (15s minimum). Client uses this for the countdown.
+	// RWA: "end" is when voting closes (20s after intermission start); "lock"
+	// is 1 once voting closed, while the result shows before the map changes.
+	// The client counts down to "end", so it reaches 0 exactly when voting closes.
 	endTime = 0;
 	if ( level.mapVoteActive ) {
-		if ( level.intermissiontime ) {
-			endTime = level.intermissiontime + RWA_MAPVOTE_MIN_MS;
-		} else {
-			endTime = level.time + RWA_MAPVOTE_MIN_MS;
-		}
-		if ( level.readyToExit && level.exitTime > endTime ) {
-			endTime = level.exitTime;
+		endTime = RWA_MapVoteCloseTime();
+		if ( level.time >= endTime ) {
+			Info_SetValueForKey( maps, "lock", "1" );	// RWA
+			endTime = RWA_MapVoteExitTime();
 		}
 	}
 	if ( endTime ) {
@@ -862,15 +897,10 @@ void G_MapVotePulse( void ) {
 		lastLeft = -1;
 		return;
 	}
-	// RWA: end is the 15s minimum, or the ready-to-exit timeout if that is later,
-	// so the UI countdown stays present for the whole vote
-	if ( level.intermissiontime ) {
-		endTime = level.intermissiontime + RWA_MAPVOTE_MIN_MS;
-	} else {
-		endTime = level.time + RWA_MAPVOTE_MIN_MS;
-	}
-	if ( level.readyToExit && level.exitTime > endTime ) {
-		endTime = level.exitTime;
+	// RWA: count down to the voting close, then to the map change during the lock
+	endTime = RWA_MapVoteCloseTime();
+	if ( level.time >= endTime ) {
+		endTime = RWA_MapVoteExitTime();
 	}
 	left = ( endTime - level.time + 999 ) / 1000;
 	if ( left < 0 ) {
@@ -922,57 +952,69 @@ static void RWA_AddVoteMap( const char *map, const bg_mode_t *m, int poolLine ) 
 	level.mapVoteCount++;
 }
 
-static char rwaVoteScratch[RWA_MAPVOTE_MAX][MAX_QPATH];
-
-static void RWA_ShuffleNames( char names[][MAX_QPATH], int n ) {
-	int i, j;
-	char tmp[MAX_QPATH];
-
-	for ( i = 0; i < n; i++ ) {
-		j = i + RWA_PoolRand( n - i );	// RWA: pool PRNG, unbiased
-		if ( j == i ) {
-			continue;
-		}
-		Q_strncpyz( tmp, names[i], MAX_QPATH );
-		Q_strncpyz( names[i], names[j], MAX_QPATH );
-		Q_strncpyz( names[j], tmp, MAX_QPATH );
-	}
-}
-
 /*
 ==================
-RWA_TourneyBallot
+RWA_PoolBallot
 
-RWA: duel votes only from the pool's 1v1 lines, never random folder maps
-(with any server_rotation): the next 1v1 line after the pool pointer first, then
-up to two other 1v1 lines at random. No 1v1 lines = no vote (the stock
-loser kick + map_restart stays).
+RWA: QL-style pool-only ballot. Candidates are the usable lines of
+server_mapPoolFile, never the map just played and never q3dm0, one slot per
+map name. If more than 3 candidates remain, 3 distinct ones are picked at
+random; otherwise all of them are used. The chosen lines are put on the
+ballot in pool file order, so slot 0 is the earliest pool line offered.
+Only when no other usable line exists and the current map is in the pool is
+the current map offered. Nothing is ever taken from outside the pool.
 ==================
 */
-static void RWA_TourneyBallot( const char *cur ) {
+static void RWA_PoolBallot( const char *cur ) {
 	int lines[RWA_POOL_MAX_LINES];
-	int i, j, n, tmp, first;
+	int n, i, j, k, tmp, pass;
+	qboolean dup;
 
-	first = RWA_PoolNextUsable( RWA_PoolPointer(), GT_TOURNAMENT, cur, NULL );
-	if ( !first ) {
-		return;
-	}
-	RWA_AddVoteMap( rwaPool[first - 1].map, rwaPool[first - 1].mode, first );
-	n = 0;
-	for ( i = 0; i < rwaPoolLines; i++ ) {
-		if ( !rwaPool[i].usable || rwaPool[i].mode->gametype != GT_TOURNAMENT ) {
-			continue;
+	for ( pass = 0; pass < 2; pass++ ) {
+		n = 0;
+		for ( i = 0; i < rwaPoolLines; i++ ) {
+			if ( !rwaPool[i].usable ) {
+				continue;
+			}
+			if ( !Q_stricmp( rwaPool[i].map, "q3dm0" ) ) {
+				continue;	// RWA: never on the end-of-match ballot
+			}
+			if ( pass == 0 && RWA_IsCurrentMap( rwaPool[i].map, cur ) ) {
+				continue;
+			}
+			dup = qfalse;
+			for ( k = 0; k < n; k++ ) {
+				if ( !Q_stricmp( rwaPool[lines[k] - 1].map, rwaPool[i].map ) ) {
+					dup = qtrue;
+					break;
+				}
+			}
+			if ( !dup ) {
+				lines[n++] = i + 1;
+			}
 		}
-		if ( RWA_IsCurrentMap( rwaPool[i].map, cur ) || RWA_VoteHasMap( rwaPool[i].map ) ) {
-			continue;
+		if ( n > 0 ) {
+			break;	// RWA: pass 1 only when the pool holds nothing but the current map
 		}
-		lines[n++] = i + 1;
 	}
-	for ( i = 0; i < n; i++ ) {
-		j = i + RWA_PoolRand( n - i );	// RWA: pool PRNG, unbiased
-		tmp = lines[i];
-		lines[i] = lines[j];
-		lines[j] = tmp;
+	if ( n > RWA_MAPVOTE_MAX ) {
+		// RWA: partial shuffle, then keep 3 and restore pool order
+		for ( i = 0; i < RWA_MAPVOTE_MAX; i++ ) {
+			j = i + RWA_PoolRand( n - i );	// RWA: pool PRNG, unbiased
+			tmp = lines[i];
+			lines[i] = lines[j];
+			lines[j] = tmp;
+		}
+		n = RWA_MAPVOTE_MAX;
+		for ( i = 1; i < n; i++ ) {
+			tmp = lines[i];
+			j = i - 1;
+			while ( j >= 0 && lines[j] > tmp ) {
+				lines[j + 1] = lines[j];
+				j--;
+			}
+			lines[j + 1] = tmp;
+		}
 	}
 	for ( i = 0; i < n && level.mapVoteCount < RWA_MAPVOTE_MAX; i++ ) {
 		RWA_AddVoteMap( rwaPool[lines[i] - 1].map, rwaPool[lines[i] - 1].mode, lines[i] );
@@ -983,21 +1025,17 @@ static void RWA_TourneyBallot( const char *cur ) {
 ==================
 G_StartMapVote
 
-RWA: end-of-match ballot (g_mapVote 1), never the map just played:
-- server_rotation 1 with a usable pool: the next pool map (in its pool mode),
-  plus two random installed maps that are not in the pool and fit the
-  current mode;
-- no pool (server_rotation 0, or a pool with no usable lines): three random
-  installed maps that fit the current mode;
-- duel: only the pool's 1v1 lines (RWA_TourneyBallot).
-Fewer candidates give a shorter ballot; none skips the vote.
+RWA: end-of-match ballot (g_mapVote 1), QL style: up to 3 choices picked
+only from the usable lines of server_mapPoolFile (RWA_PoolBallot), whatever
+server_rotation is. Never the map just played unless the pool holds nothing
+else, and never a random map from outside the pool.
+Fewer candidates give a shorter ballot; no usable pool skips the vote and
+the normal map exit (rotation / nextmap) runs.
 ==================
 */
 void G_StartMapVote( void ) {
-	const bg_mode_t *m;
 	const char *cur;
-	int i, n, line, botChoice;
-	gentity_t *ent;
+	int i;
 
 	memset( level.mapVoteNames, 0, sizeof( level.mapVoteNames ) );
 	memset( level.mapVoteTally, 0, sizeof( level.mapVoteTally ) );
@@ -1014,31 +1052,11 @@ void G_StartMapVote( void ) {
 		RWA_MapVoteSetCS();
 		return;
 	}
-	m = RWA_RunningMode();
-	if ( !m ) {
-		RWA_MapVoteSetCS();
-		return;
-	}
 	RWA_PoolEnsureLoaded();
 	cur = g_mapname.string;
 
-	if ( g_gametype.integer == GT_TOURNAMENT ) {
-		RWA_TourneyBallot( cur );
-	} else {
-		if ( RWA_RotationMode() == 1 && rwaPoolUsable > 0 ) {
-			line = RWA_PoolNextUsable( RWA_PoolPointer(), -1, cur, NULL );
-			if ( line ) {
-				RWA_AddVoteMap( rwaPool[line - 1].map, rwaPool[line - 1].mode, line );
-			}
-			n = RWA_PickFolderMaps( m, cur, qtrue, qtrue, rwaVoteScratch, RWA_MAPVOTE_MAX - level.mapVoteCount );
-		} else {
-			n = RWA_PickFolderMaps( m, cur, qfalse, qtrue, rwaVoteScratch, RWA_MAPVOTE_MAX );
-		}
-		RWA_ShuffleNames( rwaVoteScratch, n );
-		for ( i = 0; i < n && level.mapVoteCount < RWA_MAPVOTE_MAX; i++ ) {
-			RWA_AddVoteMap( rwaVoteScratch[i], m, 0 );
-		}
-	}
+	// RWA: every mode votes only among the loaded pool's usable lines
+	RWA_PoolBallot( cur );
 
 	if ( level.mapVoteCount <= 0 ) {
 		RWA_MapVoteSetCS();
@@ -1056,28 +1074,16 @@ void G_StartMapVote( void ) {
 	G_BroadcastServerCommand( -1,
 		va( "print \"Next-map vote: type /vote 1-%i to pick a map.\n\"",
 			level.mapVoteCount ) );
-	// RWA: bots pick immediately so a server that is mostly bots still advances
-	for ( i = 0; i < level.maxclients; i++ ) {
-		ent = &g_entities[i];
-		if ( !ent->inuse || !ent->client ) {
-			continue;
-		}
-		if ( !( ent->r.svFlags & SVF_BOT ) ) {
-			continue;
-		}
-		if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-			continue;
-		}
-		botChoice = 1 + RWA_PoolRand( level.mapVoteCount );	// RWA: pool PRNG, unbiased
-		G_CastMapVote( ent, botChoice );
-	}
+	// RWA: bots never vote
 }
 
-int G_MapVoteMinTime( void ) {
+// RWA: level.time at which the intermission ends while a map vote runs
+// (20s voting + 3s result lock), or 0 when no vote is running
+int G_MapVoteExitTime( void ) {
 	if ( !level.mapVoteActive ) {
 		return 0;
 	}
-	return RWA_MAPVOTE_MIN_MS;
+	return RWA_MapVoteExitTime();
 }
 
 // RWA: winning ballot slot (0-based), -1 = no vote
@@ -1098,10 +1104,14 @@ static int RWA_MapVoteWinnerSlot( void ) {
 			ties[nbest++] = i;
 		}
 	}
-	if ( nbest <= 0 ) {
+	// RWA: nobody voted: the first map on the ballot (slot 0) is played
+	if ( best <= 0 ) {
 		return 0;
 	}
-	// RWA: ties (including no votes) are broken at random among the tied maps
+	if ( nbest <= 1 ) {
+		return ties[0];
+	}
+	// RWA: a tie between leaders is broken at random among the tied maps
 	return ties[RWA_PoolRand( nbest )];	// RWA: pool PRNG, unbiased
 }
 
@@ -1109,8 +1119,8 @@ static int RWA_MapVoteWinnerSlot( void ) {
 ==================
 G_MapVoteFinish
 
-RWA: ExitLevel: load the vote winner in its slot's mode. A pool slot moves
-the pool pointer past its line; a random map is a one-map detour. qfalse
+RWA: ExitLevel: load the vote winner in its slot's mode. Every slot is a
+pool line, so the pool pointer moves past the winning line. qfalse
 when no vote ran.
 ==================
 */
@@ -1140,6 +1150,7 @@ qboolean G_MapVoteFinish( void ) {
 qboolean G_CastMapVote( gentity_t *ent, int choice ) {
 	int old;
 	int num;
+	char title[MAX_QPATH];
 
 	if ( !ent || !ent->client || !level.mapVoteActive ) {
 		return qfalse;
@@ -1147,15 +1158,25 @@ qboolean G_CastMapVote( gentity_t *ent, int choice ) {
 	if ( choice < 1 || choice > level.mapVoteCount ) {
 		return qfalse;
 	}
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-		trap_SendServerCommand( ent - g_entities, "print \"Not allowed to vote as spectator.\n\"" );
+	// RWA: bots never vote
+	if ( ent->r.svFlags & SVF_BOT ) {
 		return qtrue;
 	}
+	// RWA: spectators may vote at the end of the match (like QL), whatever g_allowSpecVote is
 	num = ent - g_entities;
 	if ( num < 0 || num >= MAX_CLIENTS ) {
 		return qfalse;
 	}
+	if ( level.time >= RWA_MapVoteCloseTime() ) {
+		trap_SendServerCommand( num, "print \"Voting is closed.\n\"" );
+		return qtrue;
+	}
 	old = level.mapVoteChoice[num];
+	if ( old == choice ) {
+		// RWA: same slot again: nothing changes, no repeat broadcast
+		trap_SendServerCommand( num, va( "mvp %i", choice ) );
+		return qtrue;
+	}
 	if ( old >= 1 && old <= level.mapVoteCount ) {
 		if ( level.mapVoteTally[old - 1] > 0 ) {
 			level.mapVoteTally[old - 1]--;
@@ -1164,13 +1185,15 @@ qboolean G_CastMapVote( gentity_t *ent, int choice ) {
 	level.mapVoteChoice[num] = choice;
 	level.mapVoteTally[choice - 1]++;
 	RWA_MapVoteSetCS();
-	// RWA: tell this client which slot they picked so the card can highlight
 	G_Printf( "Map vote: %s voted for %i (%s) tally %i\n",
 		ent->client->pers.netname, choice, level.mapVoteNames[choice - 1],
 		level.mapVoteTally[choice - 1] );
-	trap_SendServerCommand( ent - g_entities, va( "mvp %i", choice ) );
-	trap_SendServerCommand( ent - g_entities, va( "print \"You voted for %s.\n\"",
-		level.mapVoteNames[choice - 1] ) );
+	// RWA: tell this client which slot they picked so the card can highlight
+	trap_SendServerCommand( num, va( "mvp %i", choice ) );
+	// RWA: QL-style broadcast of who voted for which map
+	RWA_MapVoteSlotTitle( choice - 1, title, sizeof( title ) );
+	trap_SendServerCommand( -1, va( "print \"%s voted for %s.\n\"",
+		ent->client->pers.netname, title ) );
 	// RWA: QL marks you ready when you pick a map (official Pak 13 notes)
 	ent->client->readyToExit = qtrue;
 	return qtrue;

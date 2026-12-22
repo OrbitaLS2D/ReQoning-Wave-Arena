@@ -20,6 +20,9 @@ static void CG_ResetEntity( centity_t *cent ) {
 	}
 
 	cent->trailTime = cg.snap->serverTime;
+	if ( cent->currentState.eType == ET_MISSILE && cent->currentState.weapon == WP_GRAPPLING_HOOK ) {	// RWA: new hook, play its sound again
+		cent->miscTime = 0;
+	}
 
 	VectorCopy (cent->currentState.origin, cent->lerpOrigin);
 	VectorCopy (cent->currentState.angles, cent->lerpAngles);

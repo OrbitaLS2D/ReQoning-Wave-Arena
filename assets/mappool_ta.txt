@@ -1,0 +1,15 @@
+# Tourney Arena (ta) stock map pool
+oa_rpg3dm2|ta
+oa_minia|ta
+pul1duel-oa|ta
+slimefac|ta
+oa_dm7|ta
+pxlfan|ta
+am_lavaarena|ta
+blitzkrieg3|ta
+czest1dm|ta
+dm6ish|ta
+am_galmevish2|ta
+aggressor|ta
+oa_shouse|ta
+oa_dm4|ta

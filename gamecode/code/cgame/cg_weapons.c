@@ -558,31 +558,78 @@ CG_GrappleTrail
 ==========================
 */
 void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi ) {
-	vec3_t	origin;
+	vec3_t			origin, start, dir;
 	entityState_t	*es;
+	centity_t		*owner;
 	vec3_t			forward, up;
 	refEntity_t		beam;
+	float			dist;
 
 	es = &ent->currentState;
+	owner = &cg_entities[ es->otherEntityNum ];
 
 	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
 	ent->trailTime = cg.time;
 
-	memset( &beam, 0, sizeof( beam ) );
+	// RWA: UFreeze-style hook sound, played once when the hook first appears
+	if ( !ent->miscTime ) {
+		ent->miscTime = 1;
+		if ( wi->missileSound ) {
+			trap_S_StartSound( NULL, es->otherEntityNum, CHAN_WEAPON, wi->missileSound );
+		}
+	}
+
 	//FIXME adjust for muzzle position
-	VectorCopy ( cg_entities[ ent->currentState.otherEntityNum ].lerpOrigin, beam.origin );
-	beam.origin[2] += 26;
-	AngleVectors( cg_entities[ ent->currentState.otherEntityNum ].lerpAngles, forward, NULL, up );
-	VectorMA( beam.origin, -6, up, beam.origin );
-	VectorCopy( origin, beam.oldorigin );
+	VectorCopy ( owner->lerpOrigin, start );
+	start[2] += 26;
+	AngleVectors( owner->lerpAngles, forward, NULL, up );
+	VectorMA( start, -6, up, start );
 
-	if (Distance( beam.origin, beam.oldorigin ) < 64 )
+	VectorSubtract( origin, start, dir );
+	dist = VectorNormalize( dir );
+	if ( dist < 64 ) {
 		return; // Don't draw if close
+	}
 
-	beam.reType = RT_RAIL_CORE;
+	// RWA: thin stretched tube (quad-style shader), replaces the rope
+	memset( &beam, 0, sizeof( beam ) );
+	beam.reType = RT_MODEL;
+	beam.hModel = cgs.media.grappleTubeModel;
 	beam.customShader = cgs.media.grappleShader;
+	beam.renderfx = RF_NOSHADOW;
+	VectorAdd( start, origin, beam.origin );
+	VectorScale( beam.origin, 0.5f, beam.origin );
+	VectorCopy( dir, beam.axis[2] );
+	VectorScale( beam.axis[2], dist * 1.03f, beam.axis[2] );	// model is 1 unit long along Z
+	PerpendicularVector( beam.axis[0], dir );
+	CrossProduct( dir, beam.axis[0], beam.axis[1] );
+	VectorScale( beam.axis[0], 1.25f, beam.axis[0] );	// radius about 1.25
+	VectorScale( beam.axis[1], 1.25f, beam.axis[1] );
+	beam.shaderRGBA[0] = 32;
+	beam.shaderRGBA[1] = 32;
+	beam.shaderRGBA[2] = 32;
+	beam.shaderRGBA[3] = 255;
+	trap_R_AddRefEntityToScene( &beam );
 
+	// RWA: thin rail core line, pale blue-gray
+	memset( &beam, 0, sizeof( beam ) );
+	beam.reType = RT_RAIL_CORE;
+	beam.customShader = cgs.media.railCoreShader;
+	VectorCopy( start, beam.origin );
+	VectorCopy( origin, beam.oldorigin );
 	AxisClear( beam.axis );
+	beam.shaderRGBA[0] = 128;
+	beam.shaderRGBA[1] = 128;
+	beam.shaderRGBA[2] = 160;
+	beam.shaderRGBA[3] = 255;
+	trap_R_AddRefEntityToScene( &beam );
+
+	// RWA: purple-white starburst at the hook end
+	memset( &beam, 0, sizeof( beam ) );
+	beam.reType = RT_SPRITE;
+	beam.customShader = cgs.media.grappleFlareShader;
+	beam.radius = 24;
+	VectorCopy( origin, beam.origin );
 	beam.shaderRGBA[0] = 0xff;
 	beam.shaderRGBA[1] = 0xff;
 	beam.shaderRGBA[2] = 0xff;
@@ -700,16 +747,18 @@ void CG_RegisterWeapon( int weaponNum ) {
 
 	case WP_GRAPPLING_HOOK:		
 		MAKERGB( weaponInfo->flashDlightColor, 0.6f, 0.6f, 1.0f );
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/weapons2/grapple2/grapple_grip.md3" );
+		weaponInfo->missileModel = 0;	// RWA: no hook model; the beam ends in a flare (was grapple_grip.md3)
 		weaponInfo->missileTrailFunc = CG_GrappleTrail;
 		weaponInfo->missileDlight = 0;
 		weaponInfo->wiTrailTime = 2000;
 		weaponInfo->trailRadius = 64;
 		MAKERGB( weaponInfo->missileDlightColor, 1, 0.75f, 0 );
-		cgs.media.grappleShader = trap_R_RegisterShader( "grappleRope");
+		cgs.media.grappleShader = trap_R_RegisterShader( "rwaGrappleTube" );	// RWA: was grappleRope
+		cgs.media.grappleTubeModel = trap_R_RegisterModel( "models/weapons2/grapple/rwa_grapple_tube.md3" );	// RWA
+		cgs.media.grappleFlareShader = trap_R_RegisterShader( "rwaGrappleFlare" );	// RWA
 		//weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/grapple/contact.wav", qfalse );
 		//weaponInfo->firingSound = trap_S_RegisterSound( "sound/weapons/grapple/firingsound.wav", qfalse);
-		weaponInfo->missileSound = trap_S_RegisterSound( "sound/weapons/grapple/grappull.wav", qfalse );
+		weaponInfo->missileSound = trap_S_RegisterSound( "sound/weapons/grapple/grapplefire.wav", qfalse );	// RWA: UFreeze hook sound, played once (not looped)
 		weaponInfo->loopFireSound = qtrue;		
                 //cgs.media.lightningShader = trap_R_RegisterShader( "lightningBoltNew");
 		break;
@@ -1984,6 +2033,10 @@ void CG_MissileHitWall( weapon_t weapon, int clientNum, vec3_t origin, vec3_t di
 	duration = 600;
 
 	switch ( weapon ) {
+	case WP_GRAPPLING_HOOK:	// RWA: hook impact leaves the LG burn mark, no impact sound
+		mark = cgs.media.holeMarkShader;
+		radius = 12;
+		break;
 	default:
 #ifdef MISSIONPACK
 	case WP_NAILGUN:

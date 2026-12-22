@@ -22,11 +22,12 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ## Gametypes
 
-Playable in 1.03 beta: `1v1`, `2v2`, `ffa`, `iffa`, `tdm`, `itdm`, `ctf`, `1fctf`, and `ictf` (the default `server_availableModes`). The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). The table also has rows for `mt`, `ta`, `ca`, `rwa`, `xpctf`, `ft`, `ift`, `rft` and `rfa`; they are marked not available and cannot be selected or voted.
+Playable modes (default `server_availableModes`): `1v1`, `2v2`, `mt`, `ta`, `ca`, `rwa`, `ffa`, `iffa`, `infected`, `tdm`, `itdm`, `ctf`, `rctf`, `1fctf`, `ictf`, `ft`, `ift`, and `rft`. The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). Planned row (`xpctf`) is marked not available and cannot be selected or voted yet.
 
 | Mode | How it plays |
 |---|---|
 | **Duel (`1v1`)**| 1v1. 10 min, no frag limit. 125 health, no armor, gauntlet + machinegun, items on. Stock tournament waiting line; the winner stays. |
+| **ReQ1v1 (`mt`)**| Multitourney: multiple simultaneous isolated 1v1 duels on one map (`g_mtGames`, default 4, max 6). Same rules as Duel; W/L re-pairing after match end; spectators switch arenas with `\game <0..N-1>` or queue with `\team q`. |
 | **2v2 Duel (`2v2`)**| CPMA 2v2: two players per team. 15 min, no frag limit; a score tied at the timelimit adds 5 minute overtime periods. 100 health, no armor, gauntlet + machinegun (50 bullets), items on. Weapons respawn in 10 seconds; dead players drop nothing. |
 | **Free For All (`ffa`)**| No teams; player cap is the server cap (`sv_maxclients`, default 8) unless `g_maxPlayers` sets one. Items on. 15 min / 50 frags. Gauntlet + machinegun at spawn; the map decides extra guns (nailgun, chaingun). |
 | **Insta FFA (`iffa`)**| Railgun + gauntlet only, one hit kills, rail jump. No items of any kind. No fall or self damage. 15 min / 50 frags. Same player cap as FFA. |

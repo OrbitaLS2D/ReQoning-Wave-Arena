@@ -2,6 +2,17 @@
 
 ## 1.10 beta — 2026-12-21
 
+### Gameplay
+- Playable modes now include `mt` (ReQ1v1 Multitourney), `ta`, `ca`, `rwa`, `infected`, `rctf`, `ft`, `ift` and `rft`, with round flow (`g_rwa_rounds.c`), Freeze Tag freezing, thawing and ice shells (`g_rwa_freeze.c`, `scripts/rwa_freeze.shader`), Multitourney arenas (`g_rwa_mt.c`), per-mode Practice map pools (`assets/mappool_<mode>.txt`), and Infected zombie movement.
+- rFT off-hand grapple now looks like Ultra Freeze Tag: the hook model and rope are replaced by a thin stretched tube with a quad-style shader, a thin pale blue-gray rail core line, and a purple-white starburst at the hook end (RWA-made `models/weapons2/grapple/rwa_grapple_tube.md3`, `gfx/misc/rwa_grappleflare.tga` and `scripts/rwa_grapple.shader`). The hook leaves the lightning gun burn mark (`gfx/damage/hole_lg_mrk`) where it hits a wall.
+- The grapple plays Ultra Freeze Tag's grapple sound (`sound/weapons/grapple/grapplefire.wav`) once when the hook is fired, instead of the looping `grappull` sound.
+- Freeze modes (ft, ift, rft): the attacker's center message says "You froze X" instead of "You fragged X".
+- Fixed the thaw messages: a teammate thaw now prints "<helper> thawed <victim>!" and an auto-thaw prints "<victim> auto-thawed!".
+- Removed the five extra Team Arena gestures: +button6 (no), +button7 (get flag), +button8 (guard base), +button9 (patrol) and +button10 (follow me). The regular Gesture (+button3) is unchanged.
+
+### Menus
+- Setup > Controls, MISC: added Show Stats (`+wstats`), Offhand Grapple (`+button5`), Vote Yes (`vote yes`, F1) and Vote No (`vote no`, F2) next to Ready. Rows are slightly tighter so the extra rows fit inside the panel.
+
 ### Maps and paks
 - Added a clean-room Q3/Q3TA compatibility pack, `rwapak5-q3compat.pk3`, built from `q3compat/`: 1,613 textures and skybox images, 938 texture shaders, `gfx/` and `sprites/` effects, 162 mapobject skins (209 files), 147 mapobject shaders, and 7 clean-room `.md3` mapobject models. The Quake "Q" and Quake III logos are not recreated; those areas are left emblemless.
 - The repo keeps non-packaged reference material for the compat pack in `q3compat-reference/`: side-by-side comparison sheets, the GPL MD3 model sources, and `missing-audio.txt`.

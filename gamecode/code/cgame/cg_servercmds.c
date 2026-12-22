@@ -329,6 +329,7 @@ void CG_ParseServerinfo( void ) {
 	cgs.teamflags = atoi( Info_ValueForKey( info, "teamflags" ) );
 	cgs.fraglimit = atoi( Info_ValueForKey( info, "fraglimit" ) );
 	cgs.capturelimit = atoi( Info_ValueForKey( info, "capturelimit" ) );
+	cgs.roundlimit = atoi( Info_ValueForKey( info, "roundlimit" ) );	// RWA
 	cgs.timelimit = atoi( Info_ValueForKey( info, "timelimit" ) );
 	cgs.maxclients = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
 	cgs.svFps = atoi( Info_ValueForKey( info, "sv_fps" ) );	// RWA: server frame rate (projectile nudge)
@@ -371,6 +372,46 @@ void CG_ParseSysteminfo( void ) {
 	}
 
 	cgs.synchronousClients = ( atoi( Info_ValueForKey( info, "g_synchronousClients" ) ) ) ? qtrue : qfalse;
+}
+
+
+/*
+==================
+CG_ParseRoundState
+
+RWA: parse CS_ROUNDSTATE ("\s\<state>\n\<round>\t\<time>\r\<red>\b\<blue>\w\<winner>")
+==================
+*/
+void CG_ParseRoundState( void ) {
+	const char		*info;
+	rwaRoundState_t	oldState;
+
+	oldState = cgs.roundState;
+	info = CG_ConfigString( CS_ROUNDSTATE );
+	if ( !info || !info[0] ) {
+		cgs.roundState = ROUND_NONE;
+		cgs.roundNum = 0;
+		cgs.roundStateTime = 0;
+		cgs.roundAliveRed = 0;
+		cgs.roundAliveBlue = 0;
+		cgs.roundWinner = -1;
+		cgs.roundCountSound = 0;
+		return;
+	}
+
+	cgs.roundState = (rwaRoundState_t)atoi( Info_ValueForKey( info, "s" ) );
+	cgs.roundNum = atoi( Info_ValueForKey( info, "n" ) );
+	cgs.roundStateTime = atoi( Info_ValueForKey( info, "t" ) );
+	cgs.roundAliveRed = atoi( Info_ValueForKey( info, "r" ) );
+	cgs.roundAliveBlue = atoi( Info_ValueForKey( info, "b" ) );
+	cgs.roundWinner = atoi( Info_ValueForKey( info, "w" ) );
+
+	if ( cgs.roundState == ROUND_COUNTDOWN && oldState != ROUND_COUNTDOWN ) {
+		cgs.roundCountSound = 0;
+	}
+	if ( cgs.roundState == ROUND_ACTIVE && oldState == ROUND_COUNTDOWN ) {
+		trap_S_StartLocalSound( cgs.media.countFightSound, CHAN_ANNOUNCER );
+	}
 }
 
 
@@ -536,6 +577,8 @@ static void CG_ConfigStringModified( void ) {
 		CG_ParseServerinfo();
 	} else if ( num == CS_GAMEFX ) {
 		CG_ParseGameFx();	// RWA
+	} else if ( num == CS_ROUNDSTATE ) {
+		CG_ParseRoundState();	// RWA
 	} else if ( num == CS_WARMUP ) {
 		CG_ParseWarmup();
 	} else if ( num == CS_SCORES1 ) {

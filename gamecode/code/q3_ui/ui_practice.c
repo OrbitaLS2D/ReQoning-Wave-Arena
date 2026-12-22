@@ -38,13 +38,23 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define ART_RAIL			"icons/iconw_railgun"
 
 #define PRACTICE_MAXMODES	RWA_MODE_TABLE_ROWS
-#define PRACTICE_COLS		3
-#define PRACTICE_TILE_W		176
-#define PRACTICE_TILE_H		70		// picture part of a tile
-#define PRACTICE_LABEL_H	20		// name strip under the picture
-#define PRACTICE_GAP_X		16
-#define PRACTICE_GAP_Y		10
-#define PRACTICE_TOP		62
+// RWA: categorized grid: one row per category (FFA, DUEL, TEAM, CTF, FREEZE),
+// up to 4 icon tiles per row, a left-aligned category label before the tiles.
+// Sized so all 5 rows (17 Practice modes) fit between the header line and the
+// summary line; rows whose modes are all not available yet are left out and
+// the rows that are shown are centered in that space.
+#define PRACTICE_COLS		4
+#define PRACTICE_MAXROWS	5
+#define PRACTICE_TILE_W		134
+#define PRACTICE_TILE_H		34		// picture part of a tile
+#define PRACTICE_LABEL_H	18		// name strip under the picture
+#define PRACTICE_GAP_X		8
+#define PRACTICE_GAP_Y		6
+#define PRACTICE_AREA_TOP	54		// first pixel under the header line (y 47..48)
+#define PRACTICE_AREA_BOTTOM	352	// last pixel above the summary line (y 356)
+#define PRACTICE_CAT_X		10		// category labels
+#define PRACTICE_TILES_X	66		// first tile column
+#define PRACTICE_ICON		30		// mode icon inside a tile
 #define PRACTICE_SKILL_Y	378
 #define PRACTICE_SKILL_SIZE	32
 #define PRACTICE_RANDOM_W	84
@@ -57,22 +67,41 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 // RWA: tile name and bot count for each practice mode. The bot count gives
 // the mode's normal size with the human: 1v1, 2v2, 8-player FFA, 4v4 teams.
+// mt (ReQ1v1) has no Practice tile: offline it is the same as 1v1.
 typedef struct {
 	const char	*mode;		// bg_modeTable name
 	const char	*label;		// tile name
 	int			bots;
+	int			row;		// RWA: category row (practice_categories)
 } practiceMode_t;
 
+static const char *practice_categories[PRACTICE_MAXROWS] = {
+	"FFA", "DUEL", "TEAM", "CTF", "FREEZE"
+};
+
 static const practiceMode_t practice_modes[] = {
-	{ "1v1",	"DUEL",			1 },
-	{ "2v2",	"2V2",			3 },
-	{ "ffa",	"FFA",			7 },
-	{ "iffa",	"INSTA FFA",	7 },
-	{ "tdm",	"TDM",			7 },
-	{ "itdm",	"INSTA TDM",	7 },
-	{ "ctf",	"CTF",			7 },
-	{ "1fctf",	"1FCTF",		7 },
-	{ "ictf",	"INSTA CTF",	7 }
+	// RWA: FFA
+	{ "ffa",		"Free For All",			7, 0 },
+	{ "iffa",		"Instagib FFA",			7, 0 },
+	{ "infected",	"Infected",				7, 0 },
+	// RWA: DUEL
+	{ "1v1",		"Duel",					1, 1 },
+	{ "2v2",		"2v2 Duel",				3, 1 },
+	{ "ta",			"Tourney Arena",		1, 1 },
+	// RWA: TEAM
+	{ "tdm",		"Team Deathmatch",		7, 2 },
+	{ "itdm",		"Instagib TDM",			7, 2 },
+	{ "ca",			"Clan Arena",			7, 2 },
+	{ "rwa",		"ReQoning Arena",		5, 2 },
+	// RWA: CTF
+	{ "ctf",		"Capture the Flag",		7, 3 },
+	{ "rctf",		"ReQoning CTF",			7, 3 },
+	{ "1fctf",		"One Flag CTF",			7, 3 },
+	{ "ictf",		"Instagib CTF",			7, 3 },
+	// RWA: FREEZE
+	{ "ft",			"Freeze Tag",			7, 4 },
+	{ "ift",		"Insta Freeze Tag",		7, 4 },	// RWA: "Instagib Freeze Tag" is too wide for a tile
+	{ "rft",		"ReQoning Freeze",		7, 4 }
 };
 static const int practice_numModes = sizeof( practice_modes ) / sizeof( practice_modes[0] );
 
@@ -92,6 +121,7 @@ typedef struct {
 	const practiceMode_t	*tileMode[PRACTICE_MAXMODES];
 	int				tileTable[PRACTICE_MAXMODES];	// index into bg_modeTable
 	int				numTiles;
+	int				rowY[PRACTICE_MAXROWS];		// RWA: top of each shown category row, -1 = not shown
 
 	menubitmap_s	skills[MAX_SKILL + 1];	// [0] = Random
 
@@ -138,6 +168,17 @@ static void Practice_Fight( void ) {
 	trap_Cvar_Set( "ui_practiceMode", m->name );
 	trap_Cvar_SetValue( "ui_practiceSkill", s_practice.skill );
 
+	// RWA: remember the server's pool settings once, so leaving Practice can put them back
+	if ( !trap_Cvar_VariableValue( "ui_practicePoolSaved" ) ) {
+		char	saved[MAX_CVAR_VALUE_STRING];
+
+		trap_Cvar_VariableStringBuffer( "server_mapPoolFile", saved, sizeof( saved ) );
+		trap_Cvar_Set( "ui_practiceSavedPool", saved );
+		trap_Cvar_VariableStringBuffer( "server_rotation", saved, sizeof( saved ) );
+		trap_Cvar_Set( "ui_practiceSavedRotation", saved );
+		trap_Cvar_Set( "ui_practicePoolSaved", "1" );
+	}
+
 	// offline game: start from the saved Start Server data, then set
 	// everything Practice decides
 	StartServer_InitScriptData( qfalse );
@@ -155,7 +196,9 @@ static void Practice_Fight( void ) {
 	s_scriptdata.map.fragLimitType = MAP_LT_DEFAULT;
 	s_scriptdata.map.timeLimitType = MAP_LT_DEFAULT;
 	s_scriptdata.map.timeLimit = m->timelimit;
-	if ( RWA_GT_CAPTURELIMITED( m->gametype ) ) {
+	if ( m->roundBased ) {
+		s_scriptdata.map.fragLimit = m->roundLimit;
+	} else if ( RWA_GT_CAPTURELIMITED( m->gametype ) ) {
 		s_scriptdata.map.fragLimit = m->capturelimit;
 	} else {
 		s_scriptdata.map.fragLimit = m->fraglimit;
@@ -247,10 +290,15 @@ static void Practice_DrawTile( void *self ) {
 	UI_FillRect( x, y, PRACTICE_TILE_W, PRACTICE_TILE_H, rwa_panelFill );
 	icon = StartServer_MapIconFromType( bg_modeTable[ s_practice.tileTable[tile] ].gametype, qfalse );
 	if ( icon ) {
-		UI_DrawNamedPic( x + ( PRACTICE_TILE_W - 56 ) / 2, y + ( PRACTICE_TILE_H - 56 ) / 2, 56, 56, icon );
+		UI_DrawNamedPic( x + ( PRACTICE_TILE_W - PRACTICE_ICON ) / 2, y + ( PRACTICE_TILE_H - PRACTICE_ICON ) / 2,
+			PRACTICE_ICON, PRACTICE_ICON, icon );
 	}
 	if ( Practice_IsInstagib( tile ) ) {
-		UI_DrawNamedPic( x + PRACTICE_TILE_W - 30, y + 4, 26, 26, ART_RAIL );
+		UI_DrawNamedPic( x + PRACTICE_TILE_W - 18, y + 2, 16, 16, ART_RAIL );
+	}
+	// RWA: rctf shares the CTF icon, so a small "RQ" badge marks the Team Arena version
+	if ( !Q_stricmp( s_practice.tileMode[tile]->mode, "rctf" ) ) {
+		UI_DrawString( x + 3, y + 2, "RQ", UI_LEFT | UI_SMALLFONT, rwa_headerColor );
 	}
 
 	edge = rwa_panelEdge;
@@ -262,20 +310,15 @@ static void Practice_DrawTile( void *self ) {
 		UI_DrawRect( x + 1, y + 1, PRACTICE_TILE_W - 2, PRACTICE_TILE_H - 2, edge );
 	}
 
-	// name under the picture; the plain small font when the name is too wide
-	// for the tile, so it never runs past the tile edges
+	// RWA: name under the picture in the plain small font (8 px per char), so
+	// every name fits the 134 px tile; the widest is "Capture the Flag" (128 px)
 	label = s_practice.tileMode[tile]->label;
 	style = UI_CENTER | UI_SMALLFONT;
 	if ( focus ) {
 		style |= UI_PULSE;
 	}
-	if ( UI_ProportionalStringWidth( label ) * UI_ProportionalSizeScale( UI_SMALLFONT ) > PRACTICE_TILE_W - 8 ) {
-		UI_DrawString( x + PRACTICE_TILE_W / 2, y + PRACTICE_TILE_H + 2, label, style,
-			( picked || focus ) ? rwa_headerColor : color_white );
-	} else {
-		UI_DrawProportionalString( x + PRACTICE_TILE_W / 2, y + PRACTICE_TILE_H + 2, label, style,
-			( picked || focus ) ? rwa_headerColor : color_white );
-	}
+	UI_DrawString( x + PRACTICE_TILE_W / 2, y + PRACTICE_TILE_H + 1, label, style,
+		( picked || focus ) ? rwa_headerColor : color_white );
 }
 
 /*
@@ -326,7 +369,17 @@ static void Practice_MenuDraw( void ) {
 	char					limits[64];
 	int						skill;
 
+	int						r;
+
 	UI_RWA_DrawBanner( "PRACTICE" );
+
+	// RWA: category label at the left of each shown row, centered on the tile picture
+	for ( r = 0; r < PRACTICE_MAXROWS; r++ ) {
+		if ( s_practice.rowY[r] >= 0 ) {
+			UI_DrawString( PRACTICE_CAT_X, s_practice.rowY[r] + ( PRACTICE_TILE_H - SMALLCHAR_HEIGHT ) / 2,
+				practice_categories[r], UI_LEFT | UI_SMALLFONT, rwa_headerColor );
+		}
+	}
 
 	UI_DrawProportionalString( s_practice.skills[1].generic.x - 12, PRACTICE_SKILL_Y + 8, "BOT SKILL",
 		UI_RIGHT | UI_SMALLFONT, color_white );
@@ -339,7 +392,13 @@ static void Practice_MenuDraw( void ) {
 	} else if ( s_practice.selected >= 0 && s_practice.selected < s_practice.numTiles ) {
 		m = &bg_modeTable[ s_practice.tileTable[ s_practice.selected ] ];
 		p = s_practice.tileMode[ s_practice.selected ];
-		if ( RWA_GT_CAPTURELIMITED( m->gametype ) ) {
+		if ( m->roundBased ) {
+			if ( m->timelimit ) {
+				Com_sprintf( limits, sizeof( limits ), "%i min, %i rounds", m->timelimit, m->roundLimit );
+			} else {
+				Com_sprintf( limits, sizeof( limits ), "%i rounds", m->roundLimit );
+			}
+		} else if ( RWA_GT_CAPTURELIMITED( m->gametype ) ) {
 			Com_sprintf( limits, sizeof( limits ), "%i min, %i caps", m->timelimit, m->capturelimit );
 		} else if ( m->fraglimit ) {
 			Com_sprintf( limits, sizeof( limits ), "%i min, %i frags", m->timelimit, m->fraglimit );
@@ -417,8 +476,8 @@ UI_PracticeMenu
 =================
 */
 void UI_PracticeMenu( void ) {
-	int				i, n, skill;
-	float			x0, x;
+	int				i, n, skill, r, rows, pitch, y0;
+	float			x;
 	const bg_mode_t	*m;
 	char			saved[MAX_QPATH];
 
@@ -433,7 +492,8 @@ void UI_PracticeMenu( void ) {
 	trap_Cvar_VariableStringBuffer( "ui_practiceMode", saved, sizeof( saved ) );
 	s_practice.skill = (int)Com_Clamp( 0, MAX_SKILL, trap_Cvar_VariableValue( "ui_practiceSkill" ) );
 
-	// tiles: practice modes that are built (available) in this version
+	// tiles: practice modes that are built (available) in this version,
+	// in category order (practice_modes is grouped by row)
 	n = 0;
 	for ( i = 0; i < practice_numModes && n < PRACTICE_MAXMODES; i++ ) {
 		m = BG_ModeForName( practice_modes[i].mode );
@@ -449,12 +509,37 @@ void UI_PracticeMenu( void ) {
 	}
 	s_practice.numTiles = n;
 
-	x0 = ( SCREEN_WIDTH - ( PRACTICE_COLS * PRACTICE_TILE_W + ( PRACTICE_COLS - 1 ) * PRACTICE_GAP_X ) ) / 2;
-	for ( i = 0; i < n; i++ ) {
-		Practice_InitButton( &s_practice.tiles[i], ID_PRACTICE_TILE + i,
-			x0 + ( i % PRACTICE_COLS ) * ( PRACTICE_TILE_W + PRACTICE_GAP_X ),
-			PRACTICE_TOP + ( i / PRACTICE_COLS ) * ( PRACTICE_TILE_H + PRACTICE_LABEL_H + PRACTICE_GAP_Y ),
-			PRACTICE_TILE_W, PRACTICE_TILE_H + PRACTICE_LABEL_H, Practice_DrawTile );
+	// RWA: rows that have at least one available mode, centered in the grid area
+	rows = 0;
+	for ( r = 0; r < PRACTICE_MAXROWS; r++ ) {
+		s_practice.rowY[r] = -1;
+		for ( i = 0; i < n; i++ ) {
+			if ( s_practice.tileMode[i]->row == r ) {
+				rows++;
+				break;
+			}
+		}
+	}
+	pitch = PRACTICE_TILE_H + PRACTICE_LABEL_H + PRACTICE_GAP_Y;
+	y0 = PRACTICE_AREA_TOP + ( PRACTICE_AREA_BOTTOM - PRACTICE_AREA_TOP
+		- ( rows * pitch - PRACTICE_GAP_Y ) ) / 2;
+	rows = 0;
+	for ( r = 0; r < PRACTICE_MAXROWS; r++ ) {
+		int col = 0;
+
+		for ( i = 0; i < n; i++ ) {
+			if ( s_practice.tileMode[i]->row != r ) {
+				continue;
+			}
+			if ( s_practice.rowY[r] < 0 ) {
+				s_practice.rowY[r] = y0 + rows * pitch;
+				rows++;
+			}
+			Practice_InitButton( &s_practice.tiles[i], ID_PRACTICE_TILE + i,
+				PRACTICE_TILES_X + col * ( PRACTICE_TILE_W + PRACTICE_GAP_X ), s_practice.rowY[r],
+				PRACTICE_TILE_W, PRACTICE_TILE_H + PRACTICE_LABEL_H, Practice_DrawTile );
+			col++;
+		}
 	}
 
 	// skill: 1..5 then Random, under the grid (room for the label on the left)
@@ -492,4 +577,26 @@ void UI_PracticeMenu( void ) {
 
 	UI_PushMenu( &s_practice.menu );
 	Menu_SetCursorToItem( &s_practice.menu, &s_practice.tiles[ s_practice.selected ] );
+}
+
+/*
+=================
+UI_PracticeRestorePool
+
+RWA: leaving a Practice game puts server_mapPoolFile and server_rotation back
+to what they were before Practice changed them.
+=================
+*/
+void UI_PracticeRestorePool( void ) {
+	char	savedPool[MAX_CVAR_VALUE_STRING];
+	char	savedRot[MAX_CVAR_VALUE_STRING];
+
+	if ( !trap_Cvar_VariableValue( "ui_practicePoolSaved" ) ) {
+		return;
+	}
+	trap_Cvar_VariableStringBuffer( "ui_practiceSavedPool", savedPool, sizeof( savedPool ) );
+	trap_Cvar_VariableStringBuffer( "ui_practiceSavedRotation", savedRot, sizeof( savedRot ) );
+	trap_Cvar_Set( "server_mapPoolFile", savedPool[0] ? savedPool : "mappool.txt" );
+	trap_Cvar_Set( "server_rotation", savedRot[0] ? savedRot : "0" );
+	trap_Cvar_Set( "ui_practicePoolSaved", "0" );
 }

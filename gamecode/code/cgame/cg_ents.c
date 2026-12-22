@@ -449,7 +449,8 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	// add missile sound
-	if ( weapon->missileSound ) {
+	// RWA: the grappling hook plays its sound once (in CG_GrappleTrail), not looped
+	if ( weapon->missileSound && cent->currentState.weapon != WP_GRAPPLING_HOOK ) {	// RWA
 		vec3_t	velocity;
 
 		BG_EvaluateTrajectoryDelta( &cent->currentState.pos, cg.time, velocity );
@@ -475,6 +476,10 @@ static void CG_Missile( centity_t *cent ) {
 	ent.skinNum = cg.clientFrame & 1;
 	ent.hModel = weapon->missileModel;
 	ent.renderfx = weapon->missileRenderfx | RF_NOSHADOW;
+
+	if ( !ent.hModel ) {	// RWA: the flying hook has no model (beam and flare only)
+		return;
+	}
 
 #ifdef MISSIONPACK
 	if ( cent->currentState.weapon == WP_PROX_LAUNCHER ) {
@@ -552,6 +557,8 @@ static void CG_Grapple( centity_t *cent ) {
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 
+	// RWA: the stuck hook has no model; CG_GrappleTrail draws the beam and flare
+	if ( weapon->missileModel ) {	// RWA
 	// flicker between two skins
 	ent.skinNum = cg.clientFrame & 1;
 	ent.hModel = weapon->missileModel;
@@ -563,6 +570,7 @@ static void CG_Grapple( centity_t *cent ) {
 	}
 
 	trap_R_AddRefEntityToScene( &ent );
+	}	// RWA
 }
 
 /*

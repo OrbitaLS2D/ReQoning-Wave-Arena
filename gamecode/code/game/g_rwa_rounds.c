@@ -1,0 +1,864 @@
+/*
+===========================================================================
+Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
+
+This file is part of ReQoning Wave Arena source code.
+
+ReQoning Wave Arena source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+ReQoning Wave Arena source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with ReQoning Wave Arena source code; if not, write to the Free
+Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
+02110-1301 USA
+===========================================================================
+*/
+
+// Shared round state machine for round-based modes (CA, RWA, TA, Freeze, Infected).
+
+#include "g_local.h"
+
+#define RWA_ROUND_COUNTDOWN_MS	5000
+#define RWA_ROUND_OVER_MS		3500
+#define RWA_INFECTED_SPREAD_MS		40000	// QL g_rrInfectedSpreadTime (40s)
+#define RWA_INFECTED_SPREAD_WARN_MS	10000	// QL g_rrInfectedSpreadWarningTime (10s)
+#define RWA_INFECTED_SURVIVOR_BONUS	1		// QL g_rrInfectedSurvivorScoreBonus
+
+/*
+==================
+G_RoundIsAlive
+
+Returns qtrue if clientNum is a connected, non-spectator player who is
+still alive in the current round.
+==================
+*/
+qboolean G_RoundIsAlive( int clientNum ) {
+	gentity_t	*ent;
+	gclient_t	*cl;
+
+	if ( clientNum < 0 || clientNum >= level.maxclients ) {
+		return qfalse;
+	}
+	ent = &g_entities[ clientNum ];
+	cl = &level.clients[ clientNum ];
+	if ( !ent->inuse || cl->pers.connected != CON_CONNECTED ) {
+		return qfalse;
+	}
+	if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return qfalse;
+	}
+	if ( cl->rwaEliminated || cl->rwaFrozen ) {
+		return qfalse;
+	}
+	if ( ent->health <= 0 || cl->ps.pm_type == PM_DEAD ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+/*
+==================
+G_RoundIsCountdown
+==================
+*/
+qboolean G_RoundIsCountdown( void ) {
+	return ( G_Mode()->roundBased && !level.warmupTime && level.roundState == ROUND_COUNTDOWN ) ? qtrue : qfalse;
+}
+
+/*
+==================
+G_RoundBlockDamage
+
+Blocks all damage during non-active round states (countdown, waiting,
+post-round pause). Warmup keeps normal damage so players can practice.
+==================
+*/
+qboolean G_RoundBlockDamage( void ) {
+	if ( !G_Mode()->roundBased || level.warmupTime ) {
+		return qfalse;
+	}
+	return ( level.roundState != ROUND_ACTIVE ) ? qtrue : qfalse;
+}
+
+/*
+==================
+G_RoundCountSides
+
+Counts connected players, living players, and combined health+armor for
+both sides. In GT_TEAM modes side A is TEAM_RED and side B is TEAM_BLUE.
+In GT_TOURNAMENT side A and side B are the two active TEAM_FREE duelists.
+==================
+*/
+static void G_RoundCountSides( int *aliveA, int *aliveB, int *totalA, int *totalB,
+	int *hpA, int *hpB, int *duelistA, int *duelistB ) {
+	int			i;
+	gclient_t	*cl;
+	gentity_t	*ent;
+	int			aAlive = 0, bAlive = 0, aTotal = 0, bTotal = 0;
+	int			aHp = 0, bHp = 0, dA = -1, dB = -1;
+
+	if ( g_gametype.integer >= GT_TEAM ) {
+		for ( i = 0; i < level.maxclients; i++ ) {
+			cl = &level.clients[ i ];
+			ent = &g_entities[ i ];
+			if ( !ent->inuse || cl->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
+			if ( cl->sess.sessionTeam == TEAM_RED ) {
+				aTotal++;
+				if ( G_RoundIsAlive( i ) ) {
+					aAlive++;
+					aHp += cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+				}
+			} else if ( cl->sess.sessionTeam == TEAM_BLUE ) {
+				bTotal++;
+				if ( G_RoundIsAlive( i ) ) {
+					bAlive++;
+					bHp += cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+				}
+			}
+		}
+	} else {
+		for ( i = 0; i < level.maxclients; i++ ) {
+			cl = &level.clients[ i ];
+			ent = &g_entities[ i ];
+			if ( !ent->inuse || cl->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
+			if ( cl->sess.sessionTeam != TEAM_FREE ) {
+				continue;
+			}
+			if ( dA < 0 ) {
+				dA = i;
+				aTotal = 1;
+				if ( G_RoundIsAlive( i ) ) {
+					aAlive = 1;
+					aHp = cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+				}
+			} else if ( dB < 0 ) {
+				dB = i;
+				bTotal = 1;
+				if ( G_RoundIsAlive( i ) ) {
+					bAlive = 1;
+					bHp = cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+				}
+			}
+		}
+	}
+
+	if ( aliveA )	*aliveA = aAlive;
+	if ( aliveB )	*aliveB = bAlive;
+	if ( totalA )	*totalA = aTotal;
+	if ( totalB )	*totalB = bTotal;
+	if ( hpA )		*hpA = aHp;
+	if ( hpB )		*hpB = bHp;
+	if ( duelistA )	*duelistA = dA;
+	if ( duelistB )	*duelistB = dB;
+}
+
+/*
+==================
+G_RoundHasEnoughPlayers
+==================
+*/
+static qboolean G_RoundHasEnoughPlayers( void ) {
+	int	totalA, totalB;
+
+	G_RoundCountSides( NULL, NULL, &totalA, &totalB, NULL, NULL, NULL, NULL );
+	if ( G_Mode()->infected ) {
+		return ( totalA + totalB >= 2 ) ? qtrue : qfalse;
+	}
+	return ( totalA >= 1 && totalB >= 1 ) ? qtrue : qfalse;
+}
+
+/*
+==================
+G_InfectedPrepareRound
+
+Moves all playing clients to TEAM_BLUE (Survivors) and picks Patient Zero
+for TEAM_RED (Infected): the previous round's last survivor if still playing,
+otherwise a random playing client.
+==================
+*/
+static void G_InfectedPrepareRound( void ) {
+	int			i, playing[ MAX_CLIENTS ], numPlaying = 0;
+	int			patientZero = -1;
+	gentity_t	*ent;
+	gclient_t	*cl;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		ent = &g_entities[ i ];
+		cl = &level.clients[ i ];
+		if ( !ent->inuse || cl->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		playing[ numPlaying++ ] = i;
+		if ( cl->sess.sessionTeam != TEAM_BLUE ) {
+			cl->sess.sessionTeam = TEAM_BLUE;
+			ClientUserinfoChanged( i );
+		}
+	}
+	if ( numPlaying < 1 ) {
+		return;
+	}
+	if ( level.infectedLast >= 0 && level.infectedLast < level.maxclients ) {
+		for ( i = 0; i < numPlaying; i++ ) {
+			if ( playing[ i ] == level.infectedLast ) {
+				patientZero = level.infectedLast;
+				break;
+			}
+		}
+	}
+	if ( patientZero < 0 ) {
+		patientZero = playing[ rand() % numPlaying ];
+	}
+	level.clients[ patientZero ].sess.sessionTeam = TEAM_RED;
+	ClientUserinfoChanged( patientZero );
+}
+
+/*
+==================
+G_InfectedAwardSurvivalBonus
+
+Awards +1 Survival Bonus to every remaining TEAM_BLUE survivor.
+==================
+*/
+static void G_InfectedAwardSurvivalBonus( void ) {
+	int			i;
+	gclient_t	*cl;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[ i ];
+		if ( !g_entities[ i ].inuse || cl->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( cl->sess.sessionTeam != TEAM_BLUE ) {
+			continue;
+		}
+		cl->ps.persistant[ PERS_SCORE ] += RWA_INFECTED_SURVIVOR_BONUS;
+		trap_SendServerCommand( i, va( "print \"Survival Bonus! +%i\n\"", RWA_INFECTED_SURVIVOR_BONUS ) );
+	}
+	CalculateRanks();
+}
+
+/*
+==================
+G_InfectedCheckSpread
+
+If no survivor has been infected for 40s (and >1 survivor remains), warns at
+10s remaining and then automatically infects the lowest-ranked survivor.
+==================
+*/
+static void G_InfectedCheckSpread( void ) {
+	int			i, elapsed, survivors = 0;
+	int			victim = -1;
+	gclient_t	*cl;
+
+	if ( !G_Mode()->infected || level.roundState != ROUND_ACTIVE ) {
+		return;
+	}
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[ i ];
+		if ( g_entities[ i ].inuse && cl->pers.connected == CON_CONNECTED && cl->sess.sessionTeam == TEAM_BLUE ) {
+			survivors++;
+		}
+	}
+	if ( survivors <= 1 ) {
+		return;
+	}
+	elapsed = level.time - level.infectedSpreadTime;
+	if ( !level.infectedSpreadWarned && elapsed >= RWA_INFECTED_SPREAD_MS - RWA_INFECTED_SPREAD_WARN_MS ) {
+		level.infectedSpreadWarned = qtrue;
+		G_BroadcastServerCommand( -1, va( "cp \"^3Infection spreads in %i seconds!\n\"", RWA_INFECTED_SPREAD_WARN_MS / 1000 ) );
+	}
+	if ( elapsed < RWA_INFECTED_SPREAD_MS ) {
+		return;
+	}
+	// Pick the lowest-ranked survivor from sortedClients
+	for ( i = level.numPlayingClients - 1; i >= 0; i-- ) {
+		int slot = level.sortedClients[ i ];
+		if ( slot >= 0 && slot < level.maxclients && g_entities[ slot ].inuse
+			&& level.clients[ slot ].pers.connected == CON_CONNECTED
+			&& level.clients[ slot ].sess.sessionTeam == TEAM_BLUE ) {
+			victim = slot;
+			break;
+		}
+	}
+	if ( victim < 0 ) {
+		return;
+	}
+	cl = &level.clients[ victim ];
+	cl->sess.sessionTeam = TEAM_RED;
+	ClientUserinfoChanged( victim );
+	ClientSpawn( &g_entities[ victim ] );
+	G_BroadcastServerCommand( -1, va( "print \"^1%s" S_COLOR_WHITE " was infected by the spread!\n\"", cl->pers.netname ) );
+	trap_SendServerCommand( victim, "cp \"^1You are INFECTED!\n\"" );
+	level.infectedSpreadTime = level.time;
+	level.infectedSpreadWarned = qfalse;
+	G_InfectedAwardSurvivalBonus();
+	G_RoundRefreshCounts();
+}
+
+/*
+==================
+G_RoundUpdateConfigstring
+==================
+*/
+void G_RoundRefreshCounts( void ) {
+	if ( !G_Mode()->roundBased ) {
+		return;
+	}
+	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+	G_RoundUpdateConfigstring();
+}
+
+void G_RoundUpdateConfigstring( void ) {
+	if ( !G_Mode()->roundBased ) {
+		trap_SetConfigstring( CS_ROUNDSTATE, "" );
+		return;
+	}
+	trap_SetConfigstring( CS_ROUNDSTATE, va( "\\s\\%i\\n\\%i\\t\\%i\\r\\%i\\b\\%i\\w\\%i",
+		level.roundState,
+		level.roundNum,
+		level.roundStateTime,
+		level.roundAliveRed,
+		level.roundAliveBlue,
+		level.roundWinner ) );
+}
+
+/*
+==================
+G_RoundPickFollowTarget
+
+Finds a living player for an eliminated client to follow (living teammate
+in team modes, or living duelist in tournament arena). Falls back to free
+spectator if nobody eligible is alive.
+==================
+*/
+void G_RoundPickFollowTarget( gentity_t *ent ) {
+	gclient_t	*cl;
+	int			i, selfNum;
+
+	if ( !ent || !ent->client ) {
+		return;
+	}
+	cl = ent->client;
+	selfNum = ent - g_entities;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		if ( i == selfNum ) {
+			continue;
+		}
+		if ( !G_RoundIsAlive( i ) ) {
+			continue;
+		}
+		if ( g_gametype.integer >= GT_TEAM &&
+			level.clients[ i ].sess.sessionTeam != cl->sess.sessionTeam ) {
+			continue;
+		}
+		cl->sess.spectatorState = SPECTATOR_FOLLOW;
+		cl->sess.spectatorClient = i;
+		return;
+	}
+
+	cl->sess.spectatorState = SPECTATOR_FREE;
+	cl->sess.spectatorClient = -1;
+}
+
+/*
+==================
+G_RoundEliminateClient
+
+Moves a dead or mid-round-joining player into the eliminated spectator
+state for the remainder of the round without leaving their team.
+==================
+*/
+void G_RoundEliminateClient( gentity_t *ent ) {
+	gclient_t	*cl;
+
+	if ( !ent || !ent->client ) {
+		return;
+	}
+	cl = ent->client;
+	if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return;
+	}
+
+	cl->rwaEliminated = qtrue;
+	ent->takedamage = qfalse;
+	ent->r.contents = 0;
+	ent->r.svFlags |= SVF_NOCLIENT;
+	ent->s.eFlags |= EF_NODRAW;
+	ent->s.loopSound = 0;
+	trap_UnlinkEntity( ent );
+
+	cl->ps.pm_type = PM_SPECTATOR;
+	cl->ps.stats[ STAT_HEALTH ] = ent->health = 1;
+	memset( cl->ps.powerups, 0, sizeof( cl->ps.powerups ) );
+
+	G_RoundPickFollowTarget( ent );
+	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+	G_RoundUpdateConfigstring();
+}
+
+/*
+==================
+G_RoundCleanupEntities
+
+Clears corpses, projectiles, and dropped items between rounds.
+==================
+*/
+static void G_RoundCleanupEntities( void ) {
+	int			i;
+	gentity_t	*ent;
+
+	ClearBodyQue();
+
+	for ( i = MAX_CLIENTS, ent = &g_entities[ MAX_CLIENTS ]; i < level.num_entities; i++, ent++ ) {
+		if ( !ent->inuse ) {
+			continue;
+		}
+		if ( ent->s.eType == ET_MISSILE || ( ent->flags & FL_DROPPED_ITEM ) ) {
+			G_FreeEntity( ent );
+		}
+	}
+}
+
+/*
+==================
+G_RoundStartCountdown
+
+Starts a fresh round countdown: clears transient entities, respawns all
+active players with full loadout, and holds them in PM_FREEZE until Fight.
+==================
+*/
+static void G_RoundStartCountdown( int nextRoundNum ) {
+	int			i;
+	gentity_t	*ent;
+	gclient_t	*cl;
+
+	level.roundNum = nextRoundNum;
+	level.roundState = ROUND_COUNTDOWN;
+	level.roundStateTime = level.time + RWA_ROUND_COUNTDOWN_MS;
+	level.roundWinner = -1;
+
+	G_RoundCleanupEntities();
+	if ( G_Mode()->infected ) {
+		G_InfectedPrepareRound();
+	}
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		ent = &g_entities[ i ];
+		cl = &level.clients[ i ];
+		if ( !ent->inuse || cl->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		cl->rwaEliminated = qfalse;
+		G_FreezeClearClient( cl );
+		cl->sess.spectatorState = SPECTATOR_NOT;
+		cl->sess.spectatorClient = -1;
+		ClientSpawn( ent );
+		cl->ps.pm_type = PM_FREEZE;
+	}
+
+	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+	G_RoundUpdateConfigstring();
+	G_BroadcastServerCommand( -1, va( "print \"Round %i starting...\n\"", level.roundNum ) );
+	G_LogPrintf( "RoundCountdown: %i\n", level.roundNum );
+}
+
+/*
+==================
+G_RoundAwardWin
+
+Awards a round point to the winner (TEAM_RED / TEAM_BLUE in team modes,
+or clientNum in GT_TOURNAMENT; -1 for draw) and enters ROUND_OVER.
+==================
+*/
+static void G_RoundAwardWin( int winner, qboolean byTime ) {
+	const char	*suffix = byTime ? " (time)" : "";
+
+	level.roundWinner = winner;
+	level.roundState = ROUND_OVER;
+	level.roundStateTime = level.time + RWA_ROUND_OVER_MS;
+
+	if ( g_gametype.integer >= GT_TEAM ) {
+		if ( winner == TEAM_RED || winner == TEAM_BLUE ) {
+			const char *teamName = G_Mode()->infected
+				? ( winner == TEAM_RED ? S_COLOR_RED "Infected" : S_COLOR_BLUE "Survivors" )
+				: G_TeamDisplayName( (team_t)winner );
+
+			level.teamScores[ winner ]++;
+			CalculateRanks();
+			G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " wins Round %i%s! (%i - %i)\n\"",
+				teamName, level.roundNum, suffix,
+				level.teamScores[ TEAM_RED ], level.teamScores[ TEAM_BLUE ] ) );
+			G_BroadcastServerCommand( -1, va( "cp \"%s" S_COLOR_WHITE " wins Round %i\n\"",
+				teamName, level.roundNum ) );
+			G_LogPrintf( "RoundWin: %i %s (%i-%i)\n",
+				level.roundNum, winner == TEAM_RED ? "RED" : "BLUE",
+				level.teamScores[ TEAM_RED ], level.teamScores[ TEAM_BLUE ] );
+		} else {
+			G_BroadcastServerCommand( -1, va( "print \"Round %i: Draw%s!\n\"", level.roundNum, suffix ) );
+			G_BroadcastServerCommand( -1, va( "cp \"Round %i: Draw\n\"", level.roundNum ) );
+			G_LogPrintf( "RoundDraw: %i\n", level.roundNum );
+		}
+	} else {
+		if ( winner >= 0 && winner < level.maxclients &&
+			level.clients[ winner ].pers.connected == CON_CONNECTED ) {
+			gclient_t *wcl = &level.clients[ winner ];
+
+			wcl->ps.persistant[ PERS_SCORE ]++;
+			CalculateRanks();
+			G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " wins Round %i%s!\n\"",
+				wcl->pers.netname, level.roundNum, suffix ) );
+			G_BroadcastServerCommand( -1, va( "cp \"%s" S_COLOR_WHITE " wins Round %i\n\"",
+				wcl->pers.netname, level.roundNum ) );
+			G_LogPrintf( "RoundWin: %i %s (score %i)\n",
+				level.roundNum, wcl->pers.netname, wcl->ps.persistant[ PERS_SCORE ] );
+		} else {
+			G_BroadcastServerCommand( -1, va( "print \"Round %i: Draw%s!\n\"", level.roundNum, suffix ) );
+			G_BroadcastServerCommand( -1, va( "cp \"Round %i: Draw\n\"", level.roundNum ) );
+			G_LogPrintf( "RoundDraw: %i\n", level.roundNum );
+		}
+	}
+
+	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+	G_RoundUpdateConfigstring();
+}
+
+/*
+==================
+G_RoundCheckActiveEnd
+
+Checks whether the active round has been decided by elimination or by
+round timelimit expiration.
+==================
+*/
+static void G_RoundCheckActiveEnd( void ) {
+	int	aliveA, aliveB, totalA, totalB, hpA, hpB, duelistA, duelistB;
+
+	G_RoundCountSides( &aliveA, &aliveB, &totalA, &totalB, &hpA, &hpB, &duelistA, &duelistB );
+
+	if ( G_Mode()->infected ) {
+		if ( totalA != level.roundAliveRed || totalB != level.roundAliveBlue ) {
+			level.roundAliveRed = totalA;
+			level.roundAliveBlue = totalB;
+			G_RoundUpdateConfigstring();
+		}
+		if ( totalA + totalB < 2 ) {
+			level.roundState = ROUND_WAITING;
+			level.roundStateTime = 0;
+			level.roundWinner = -1;
+			G_RoundUpdateConfigstring();
+			return;
+		}
+		if ( totalB == 0 ) {
+			G_RoundAwardWin( TEAM_RED, qfalse );
+			return;
+		}
+		if ( totalA == 0 ) {
+			G_RoundAwardWin( TEAM_BLUE, qfalse );
+			return;
+		}
+		if ( level.roundStateTime > 0 && level.time >= level.roundStateTime ) {
+			if ( totalB == 1 ) {
+				int i;
+				for ( i = 0; i < level.maxclients; i++ ) {
+					if ( g_entities[ i ].inuse && level.clients[ i ].pers.connected == CON_CONNECTED
+						&& level.clients[ i ].sess.sessionTeam == TEAM_BLUE ) {
+						level.infectedLast = i;
+						break;
+					}
+				}
+			}
+			G_RoundAwardWin( TEAM_BLUE, qtrue );
+		}
+		return;
+	}
+
+	if ( aliveA != level.roundAliveRed || aliveB != level.roundAliveBlue ) {
+		level.roundAliveRed = aliveA;
+		level.roundAliveBlue = aliveB;
+		G_RoundUpdateConfigstring();
+	}
+
+	if ( totalA < 1 || totalB < 1 ) {
+		level.roundState = ROUND_WAITING;
+		level.roundStateTime = 0;
+		level.roundWinner = -1;
+		G_RoundUpdateConfigstring();
+		return;
+	}
+
+	if ( aliveA == 0 && aliveB == 0 ) {
+		G_RoundAwardWin( -1, qfalse );
+		return;
+	}
+	if ( aliveA == 0 ) {
+		G_RoundAwardWin( ( g_gametype.integer >= GT_TEAM ) ? TEAM_BLUE : duelistB, qfalse );
+		return;
+	}
+	if ( aliveB == 0 ) {
+		G_RoundAwardWin( ( g_gametype.integer >= GT_TEAM ) ? TEAM_RED : duelistA, qfalse );
+		return;
+	}
+
+	if ( level.roundStateTime > 0 && level.time >= level.roundStateTime ) {
+		if ( aliveA > aliveB ) {
+			G_RoundAwardWin( ( g_gametype.integer >= GT_TEAM ) ? TEAM_RED : duelistA, qtrue );
+		} else if ( aliveB > aliveA ) {
+			G_RoundAwardWin( ( g_gametype.integer >= GT_TEAM ) ? TEAM_BLUE : duelistB, qtrue );
+		} else if ( hpA > hpB ) {
+			G_RoundAwardWin( ( g_gametype.integer >= GT_TEAM ) ? TEAM_RED : duelistA, qtrue );
+		} else if ( hpB > hpA ) {
+			G_RoundAwardWin( ( g_gametype.integer >= GT_TEAM ) ? TEAM_BLUE : duelistB, qtrue );
+		} else {
+			G_RoundAwardWin( -1, qtrue );
+		}
+	}
+}
+
+/*
+==================
+G_RoundInit
+==================
+*/
+void G_RoundInit( void ) {
+	level.roundNum = 0;
+	level.roundStateTime = 0;
+	level.roundWinner = -1;
+	level.infectedLast = -1;
+	level.infectedSpreadTime = 0;
+	level.infectedSpreadWarned = qfalse;
+	level.roundAliveRed = 0;
+	level.roundAliveBlue = 0;
+	level.roundState = G_Mode()->roundBased ? ROUND_WAITING : ROUND_NONE;
+	G_RoundUpdateConfigstring();
+}
+
+/*
+==================
+G_RoundOnWarmupEnd
+
+Called from G_WarmupEnd() once warmup finishes and scores are reset.
+==================
+*/
+void G_RoundOnWarmupEnd( void ) {
+	if ( !G_Mode()->roundBased ) {
+		return;
+	}
+	if ( G_RoundHasEnoughPlayers() ) {
+		G_RoundStartCountdown( 1 );
+	} else {
+		level.roundState = ROUND_WAITING;
+		level.roundNum = 0;
+		level.roundStateTime = 0;
+		level.roundWinner = -1;
+		G_RoundUpdateConfigstring();
+	}
+}
+
+/*
+==================
+G_RoundOnClientSpawn
+
+Called at the end of ClientSpawn(). Players joining mid-round wait as
+eliminated spectators until the next round; players spawning during
+countdown are held frozen until Fight.
+==================
+*/
+void G_RoundOnClientSpawn( gentity_t *ent ) {
+	if ( !G_Mode()->roundBased || level.warmupTime ) {
+		return;
+	}
+	if ( !ent || !ent->client || ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return;
+	}
+	if ( ent->client->rwaThawSpawning ) {
+		ent->client->rwaThawSpawning = qfalse;
+		return;
+	}
+	if ( G_Mode()->infected ) {
+		if ( level.roundState == ROUND_COUNTDOWN ) {
+			ent->client->ps.pm_type = PM_FREEZE;
+		}
+		return;
+	}
+	if ( level.roundState == ROUND_ACTIVE || level.roundState == ROUND_OVER ) {
+		G_RoundEliminateClient( ent );
+	} else if ( level.roundState == ROUND_COUNTDOWN ) {
+		ent->client->ps.pm_type = PM_FREEZE;
+	}
+}
+
+/*
+==================
+G_RoundOnClientDeath
+
+Called from player_die() so round end triggers immediately on the
+deciding kill without waiting for the death-cam beat.
+==================
+*/
+void G_RoundOnClientDeath( gentity_t *ent ) {
+	if ( !G_Mode()->roundBased || level.warmupTime ) {
+		return;
+	}
+	if ( level.roundState != ROUND_ACTIVE ) {
+		return;
+	}
+	if ( G_Mode()->infected && ent && ent->client ) {
+		int clientNum = ent - g_entities;
+		if ( ent->client->sess.sessionTeam == TEAM_BLUE ) {
+			int remainingBlue;
+			ent->client->sess.sessionTeam = TEAM_RED;
+			ClientUserinfoChanged( clientNum );
+			G_BroadcastServerCommand( -1, va( "print \"^1%s" S_COLOR_WHITE " was infected!\n\"", ent->client->pers.netname ) );
+			trap_SendServerCommand( clientNum, "cp \"^1You are INFECTED!\n\"" );
+			level.infectedSpreadTime = level.time;
+			level.infectedSpreadWarned = qfalse;
+			G_InfectedAwardSurvivalBonus();
+			remainingBlue = TeamCount( -1, TEAM_BLUE );
+			if ( remainingBlue == 0 ) {
+				level.infectedLast = clientNum;
+			}
+		}
+	}
+	G_RoundCheckActiveEnd();
+}
+
+/*
+==================
+G_RoundOnClientDisconnect
+==================
+*/
+void G_RoundOnClientDisconnect( gentity_t *ent ) {
+	(void)ent;
+	if ( !G_Mode()->roundBased || level.warmupTime ) {
+		return;
+	}
+	if ( level.roundState == ROUND_ACTIVE ) {
+		G_RoundCheckActiveEnd();
+	}
+}
+
+/*
+==================
+G_RoundFrame
+
+Per-frame round state machine tick, called from G_RunFrame().
+==================
+*/
+void G_RoundFrame( void ) {
+	int			i;
+	gentity_t	*ent;
+	gclient_t	*cl;
+
+	if ( !G_Mode()->roundBased ) {
+		return;
+	}
+	if ( level.intermissiontime || level.intermissionQueued ) {
+		return;
+	}
+	if ( level.warmupTime != 0 ) {
+		if ( level.roundState != ROUND_WAITING ) {
+			level.roundState = ROUND_WAITING;
+			level.roundStateTime = 0;
+			level.roundWinner = -1;
+			G_RoundUpdateConfigstring();
+		}
+		return;
+	}
+
+	switch ( level.roundState ) {
+	case ROUND_WAITING:
+		if ( G_RoundHasEnoughPlayers() ) {
+			G_RoundStartCountdown( level.roundNum + 1 );
+		}
+		break;
+
+	case ROUND_COUNTDOWN:
+		if ( !G_RoundHasEnoughPlayers() ) {
+			for ( i = 0; i < level.maxclients; i++ ) {
+				ent = &g_entities[ i ];
+				cl = &level.clients[ i ];
+				if ( ent->inuse && cl->pers.connected == CON_CONNECTED &&
+					cl->sess.sessionTeam != TEAM_SPECTATOR && !cl->rwaEliminated ) {
+					cl->ps.pm_type = PM_NORMAL;
+				}
+			}
+			level.roundState = ROUND_WAITING;
+			level.roundStateTime = 0;
+			G_RoundUpdateConfigstring();
+			break;
+		}
+		if ( level.time >= level.roundStateTime ) {
+			for ( i = 0; i < level.maxclients; i++ ) {
+				ent = &g_entities[ i ];
+				cl = &level.clients[ i ];
+				if ( ent->inuse && cl->pers.connected == CON_CONNECTED &&
+					cl->sess.sessionTeam != TEAM_SPECTATOR && !cl->rwaEliminated ) {
+					cl->ps.pm_type = PM_NORMAL;
+				}
+			}
+			level.roundState = ROUND_ACTIVE;
+			level.roundStateTime = ( g_roundtimelimit.integer > 0 )
+				? ( level.time + g_roundtimelimit.integer * 1000 ) : 0;
+			if ( G_Mode()->infected ) {
+				level.infectedLast = -1;
+				level.infectedSpreadTime = level.time;
+				level.infectedSpreadWarned = qfalse;
+				G_RoundCountSides( NULL, NULL, &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL );
+				G_RoundUpdateConfigstring();
+				for ( i = 0; i < level.maxclients; i++ ) {
+					if ( g_entities[ i ].inuse && level.clients[ i ].pers.connected == CON_CONNECTED ) {
+						if ( level.clients[ i ].sess.sessionTeam == TEAM_RED ) {
+							trap_SendServerCommand( i, "cp \"^1BITE!^7 Infect the survivors!\n\"" );
+						} else if ( level.clients[ i ].sess.sessionTeam == TEAM_BLUE ) {
+							trap_SendServerCommand( i, "cp \"^4SURVIVE!^7 Avoid the infected!\n\"" );
+						}
+					}
+				}
+			} else {
+				G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+				G_RoundUpdateConfigstring();
+				G_BroadcastServerCommand( -1, va( "cp \"Round %i - Fight!\n\"", level.roundNum ) );
+			}
+			G_LogPrintf( "RoundStart: %i\n", level.roundNum );
+		}
+		break;
+
+	case ROUND_ACTIVE:
+		G_InfectedCheckSpread();
+		G_RoundCheckActiveEnd();
+		break;
+
+	case ROUND_OVER:
+		if ( level.time >= level.roundStateTime ) {
+			if ( G_RoundHasEnoughPlayers() ) {
+				G_RoundStartCountdown( level.roundNum + 1 );
+			} else {
+				level.roundState = ROUND_WAITING;
+				level.roundStateTime = 0;
+				G_RoundUpdateConfigstring();
+			}
+		}
+		break;
+
+	default:
+		break;
+	}
+}

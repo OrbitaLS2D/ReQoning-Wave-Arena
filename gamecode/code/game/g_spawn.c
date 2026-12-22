@@ -251,6 +251,43 @@ spawn_t	spawns[] = {
 
 /*
 ===============
+G_ModeBlocksTAItem
+
+RWA: mode rules taWeapons / taRunes (bg_modeTable): does the running mode
+keep this Team Arena map item from spawning? taWeapons covers the TA
+weapons and their ammo, taRunes the TA runes and the TA holdables.
+===============
+*/
+static qboolean G_ModeBlocksTAItem( const gitem_t *item ) {
+	static const char *taWeapons[] = {
+		"weapon_nailgun", "weapon_prox_launcher", "weapon_chaingun",
+		"ammo_nails", "ammo_mines", "ammo_belt"
+	};
+	static const char *taRunes[] = {
+		"item_scout", "item_guard", "item_doubler", "item_ammoregen",
+		"holdable_kamikaze", "holdable_invulnerability"
+	};
+	int		i;
+
+	if ( !G_Mode()->taWeapons ) {
+		for ( i = 0; i < ARRAY_LEN( taWeapons ); i++ ) {
+			if ( !Q_stricmp( item->classname, taWeapons[i] ) ) {
+				return qtrue;
+			}
+		}
+	}
+	if ( !G_Mode()->taRunes ) {
+		for ( i = 0; i < ARRAY_LEN( taRunes ); i++ ) {
+			if ( !Q_stricmp( item->classname, taRunes[i] ) ) {
+				return qtrue;
+			}
+		}
+	}
+	return qfalse;
+}
+
+/*
+===============
 G_CallSpawn
 
 Finds the spawn function for the entity and calls it,
@@ -276,6 +313,10 @@ qboolean G_CallSpawn( gentity_t *ent ) {
 			}
 			// RWA: mode rule noPickups: no items or weapons, flags still spawn
 			if ( G_Mode()->noPickups && item->giType != IT_TEAM ) {
+				return qfalse;
+			}
+			// RWA: mode rules taWeapons / taRunes: strip TA map items (flags untouched)
+			if ( G_ModeBlocksTAItem( item ) ) {
 				return qfalse;
 			}
 			G_SpawnItem( ent, item );
@@ -394,7 +435,7 @@ Spawn an entity and fill in all of the level fields from
 level.spawnVars[], then call the class specfic spawn function
 ===================
 */
-void G_SpawnGEntityFromSpawnVars( void ) {
+static gentity_t *G_SpawnGEntityFromSpawnVarsRet( void ) {	// RWA: returns spawned entity (or NULL if freed)
 	int			i;
 	gentity_t	*ent;
 	char		*s, *value, *gametypeName;
@@ -412,7 +453,7 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 		G_SpawnInt( "notsingle", "0", &i );
 		if ( i ) {
 			G_FreeEntity( ent );
-			return;
+			return NULL;
 		}
 	}
 	// check for "notteam" flag (GT_FFA, GT_TOURNAMENT, GT_SINGLE_PLAYER)
@@ -420,13 +461,13 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 		G_SpawnInt( "notteam", "0", &i );
 		if ( i ) {
 			G_FreeEntity( ent );
-			return;
+			return NULL;
 		}
 	} else {
 		G_SpawnInt( "notfree", "0", &i );
 		if ( i ) {
 			G_FreeEntity( ent );
-			return;
+			return NULL;
 		}
 	}
 
@@ -434,13 +475,13 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 	G_SpawnInt( "notta", "0", &i );
 	if ( i ) {
 		G_FreeEntity( ent );
-		return;
+		return NULL;
 	}
 #else
 	G_SpawnInt( "notq3a", "0", &i );
 	if ( i ) {
 		G_FreeEntity( ent );
-		return;
+		return NULL;
 	}
 #endif
 
@@ -451,7 +492,7 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 			s = strstr( value, gametypeName );
 			if( !s ) {
 				G_FreeEntity( ent );
-				return;
+				return NULL;
 			}
 		}
 	}
@@ -463,6 +504,50 @@ void G_SpawnGEntityFromSpawnVars( void ) {
 	// if we didn't get a classname, don't bother spawning anything
 	if ( !G_CallSpawn( ent ) ) {
 		G_FreeEntity( ent );
+		return NULL;
+	}
+	return ent->inuse ? ent : NULL;
+}
+
+// RWA: Multitourney: spawn map entities once per duel arena (shared static spots once)
+static qboolean G_MT_IsSharedMapEntity( const char *classname ) {
+	if ( !classname ) {
+		return qfalse;
+	}
+	return ( !strcmp( classname, "info_player_deathmatch" )
+		|| !strcmp( classname, "info_player_start" )
+		|| !strcmp( classname, "info_player_intermission" )
+		|| !strcmp( classname, "target_location" )
+		|| !strcmp( classname, "team_CTF_redspawn" )
+		|| !strcmp( classname, "team_CTF_bluespawn" )
+		|| !strcmp( classname, "team_CTF_redplayer" )
+		|| !strcmp( classname, "team_CTF_blueplayer" )
+		|| !strcmp( classname, "misc_portal_camera" ) ) ? qtrue : qfalse;
+}
+
+void G_SpawnGEntityFromSpawnVars( void ) {
+	if ( !G_Mode()->multitourney ) {
+		G_SpawnGEntityFromSpawnVarsRet();
+		return;
+	}
+	{
+		int g;
+		gentity_t *ent;
+		for ( g = 0; g < level.rwaMtNumGames; g++ ) {
+			if ( g > 0 && level.num_entities >= MAX_GENTITIES - 128 ) {
+				break;
+			}
+			level.rwaMtCurrentGame = g;
+			ent = G_SpawnGEntityFromSpawnVarsRet();
+			if ( !ent ) {
+				break;
+			}
+			if ( G_MT_IsSharedMapEntity( ent->classname ) ) {
+				G_MT_SetGameIdMask( ent, RWA_MT_GAMEID_ANY );
+				break;
+			}
+		}
+		level.rwaMtCurrentGame = RWA_MT_GAMEID_ANY;
 	}
 }
 

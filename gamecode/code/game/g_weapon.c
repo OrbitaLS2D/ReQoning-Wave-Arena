@@ -718,7 +718,7 @@ void Weapon_HookFree (gentity_t *ent)
 //qlone - grapple hook
 	//ent->parent->timestamp = level.time;
 
-	ent->parent->timestamp = level.time + RWA_GRAPPLE_DELAY_MS;	// RWA: was g_grappleDelayTime
+	ent->parent->timestamp = level.time + G_GrappleDelayMs();	// RWA: mode-scaled grapple delay (fast in rft)
 //qlone - grapple hook
 	ent->parent->client->hook = NULL;
 	ent->parent->client->ps.pm_flags &= ~PMF_GRAPPLE_PULL;

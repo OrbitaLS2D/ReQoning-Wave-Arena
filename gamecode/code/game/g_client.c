@@ -547,6 +547,11 @@ PickTeam
 team_t PickTeam( int ignoreClientNum ) {
 	int		counts[TEAM_NUM_TEAMS];
 
+	// RWA: Infected mid-round joiners start as Infected (TEAM_RED)
+	if ( G_Mode()->infected && !level.warmupTime && level.roundState == ROUND_ACTIVE ) {
+		return TEAM_RED;
+	}
+
 	counts[TEAM_BLUE] = TeamCount( ignoreClientNum, TEAM_BLUE );
 	counts[TEAM_RED] = TeamCount( ignoreClientNum, TEAM_RED );
 
@@ -1119,13 +1124,20 @@ void ClientSpawn(gentity_t *ent) {
 //	char	*savedAreaBits;
 	int		accuracy_hits, accuracy_shots;
 	rwaStats_t	rwaStats;	// RWA: scoreboard stats survive the respawn
-	rwaAwardTrack_t	awardTrack;	// RWA: Ratmod award state survives the respawn
+	rwaAwardTrack_t	awardTrack;	// RWA
+	qboolean		rwaThawSpawning;	// RWA: preserve thaw respawn flag across Com_Memset: Ratmod award state survives the respawn
 	int		eventSequence;
 	char	userinfo[MAX_INFO_STRING];
 	qboolean isSpectator;
 
 	index = ent - g_entities;
 	client = ent->client;
+
+	if ( G_Mode()->multitourney ) {	// RWA: ensure arena assignment and link before spawn
+		G_MT_UpdateGames();
+		ent->rwaGameId = client->sess.rwaGameId;
+		G_MT_LinkGameId( ent->rwaGameId );
+	}
 
 	trap_UnlinkEntity( ent );
 
@@ -1189,6 +1201,7 @@ void ClientSpawn(gentity_t *ent) {
 	accuracy_shots = client->accuracy_shots;
 	rwaStats = client->rwaStats;	// RWA
 	awardTrack = client->awardTrack;	// RWA
+	rwaThawSpawning = client->rwaThawSpawning;	// RWA
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
 		persistant[i] = client->ps.persistant[i];
 	}
@@ -1204,6 +1217,8 @@ void ClientSpawn(gentity_t *ent) {
 	client->accuracy_shots = accuracy_shots;
 	client->rwaStats = rwaStats;	// RWA
 	client->awardTrack = awardTrack;	// RWA
+	client->rwaThawSpawning = rwaThawSpawning;	// RWA
+	client->rwaThawHelper = -1;	// RWA
 	client->lastkilled_client = -1;
 
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
@@ -1276,6 +1291,29 @@ void ClientSpawn(gentity_t *ent) {
 		client->ps.stats[STAT_ARMOR] = G_Mode()->startArmor;
 		if (client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] * 2) {
 			client->ps.stats[STAT_ARMOR] = client->ps.stats[STAT_MAX_HEALTH] * 2;
+		}
+	}
+
+	// RWA: Infected zombie loadout & physics (TEAM_RED = zombie, TEAM_BLUE = survivor)
+	client->ps.pm_flags &= ~( PMF_AIR_CONTROL | PMF_DOUBLE_JUMP | PMF_DOUBLE_JUMPED );
+	if ( G_Mode()->infected ) {
+		if ( client->sess.sessionTeam == TEAM_RED ) {
+			client->ps.pm_flags |= PMF_AIR_CONTROL | PMF_DOUBLE_JUMP;
+			client->ps.stats[STAT_WEAPONS] = ( 1 << WP_GAUNTLET );
+			for ( i = WP_MACHINEGUN; i < WP_NUM_WEAPONS; i++ ) {
+				client->ps.ammo[i] = 0;
+			}
+			client->ps.ammo[WP_GAUNTLET] = -1;
+			client->pers.maxHealth = G_Mode()->startHealth + 50;	// QL g_rrInfectedZombieHealthBonus (150 + 50 = 200)
+			client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+			ent->health = client->ps.stats[STAT_HEALTH] = client->pers.maxHealth;
+			client->ps.stats[STAT_ARMOR] = 0;
+		} else {
+			// RWA: Survivors keep 150 maxHealth (QL g_startingHealth 150, g_startingHealthBonus 0, no decay)
+			client->pers.maxHealth = G_Mode()->startHealth;
+			client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+			ent->health = client->ps.stats[STAT_HEALTH] = client->pers.maxHealth;
+			client->ps.stats[STAT_ARMOR] = 0;
 		}
 	}
 
@@ -1356,6 +1394,8 @@ void ClientSpawn(gentity_t *ent) {
 
 	// clear entity state values
 	BG_PlayerStateToEntityState( &client->ps, &ent->s, qtrue );
+
+	G_RoundOnClientSpawn( ent );	// RWA: late joiners wait as eliminated spectators; countdown holds PM_FREEZE
 }
 
 
@@ -1418,6 +1458,7 @@ void ClientDisconnect( int clientNum ) {
 
 	// if we are playing in tourney mode and losing, give a win to the other player
 	if ( (g_gametype.integer == GT_TOURNAMENT )
+		&& !G_Mode()->multitourney	// RWA: mt scores per-duel
 		&& !level.intermissiontime
 		&& !level.warmupTime && level.sortedClients[1] == clientNum ) {
 		level.clients[ level.sortedClients[0] ].sess.wins++;
@@ -1427,6 +1468,8 @@ void ClientDisconnect( int clientNum ) {
 	trap_UnlinkEntity( ent );
 	ent->s.modelindex = 0;
 	ent->inuse = qfalse;
+	G_FreezeClearClient( ent->client );	// RWA
+	G_RoundOnClientDisconnect( ent );	// RWA: re-evaluate active round if a living player left
 	ent->classname = "disconnected";
 	ent->client->pers.connected = CON_DISCONNECTED;
 	ent->client->ps.persistant[PERS_TEAM] = TEAM_FREE;

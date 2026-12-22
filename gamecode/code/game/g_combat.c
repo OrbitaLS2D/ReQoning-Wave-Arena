@@ -45,11 +45,16 @@ void AddScore( gentity_t *ent, vec3_t origin, int score ) {
 	if ( level.warmupTime ) {
 		return;
 	}
+	// RWA: in round-based tournament (ta), PERS_SCORE tracks round wins, not kills
+	if ( G_Mode()->roundBased && g_gametype.integer == GT_TOURNAMENT ) {
+		return;
+	}
 	// show score plum
 	ScorePlum(ent, origin, score);
 	//
 	ent->client->ps.persistant[PERS_SCORE] += score;
-	if ( g_gametype.integer == GT_TEAM ) {
+	// RWA: in round-based team modes (ca, rwa), teamScores tracks round wins, not frags
+	if ( g_gametype.integer == GT_TEAM && !G_Mode()->roundBased ) {
 		AddTeamScore( origin, ent->client->ps.persistant[PERS_TEAM], score );
 	}
 	CalculateRanks();
@@ -103,6 +108,9 @@ void TossClientItems( gentity_t *self ) {
 	if ( g_gametype.integer != GT_TEAM ) {
 		angle = 45;
 		for ( i = 1 ; i < PW_NUM_POWERUPS ; i++ ) {
+			if ( i == PW_FROZEN ) {	// RWA: never drop frozen state as an item
+				continue;
+			}
 			if ( self->client->ps.powerups[ i ] > level.time ) {
 				item = BG_FindItemForPowerup( i );
 				if ( !item ) {
@@ -456,7 +464,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	int			rwaWeapon;	// RWA: weapon of the kill (scoreboard)
 	char		*killerName, *obit;
 
-	if ( self->client->ps.pm_type == PM_DEAD ) {
+	if ( self->client->ps.pm_type == PM_DEAD || self->client->rwaFrozen ) {	// RWA: already dead or frozen
 		return;
 	}
 
@@ -532,7 +540,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		if ( attacker == self || OnSameTeam (self, attacker ) ) {
 			AddScore( attacker, self->r.currentOrigin, -1 );
 		} else {
-			AddScore( attacker, self->r.currentOrigin, 1 );
+			// RWA: Infected survivor killing a zombie earns +2 (QL g_rrInfectedZombieFragBonus)
+			int fragPoints = ( G_Mode()->infected && self->client->sess.sessionTeam == TEAM_RED ) ? 2 : 1;
+			AddScore( attacker, self->r.currentOrigin, fragPoints );
 
 			// RWA: scoreboard kill counts (enemy kills only)
 			attacker->client->rwaStats.kills++;
@@ -541,7 +551,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				attacker->client->rwaStats.weaponKills[ rwaWeapon ]++;
 			}
 
-			if( meansOfDeath == MOD_GAUNTLET ) {
+			if( meansOfDeath == MOD_GAUNTLET && !( G_Mode()->infected && attacker->client->sess.sessionTeam == TEAM_RED ) ) {	// RWA: no humiliation award on zombie bite
 				
 				// play humiliation on player
 				attacker->client->ps.persistant[PERS_GAUNTLET_FRAG_COUNT]++;
@@ -635,6 +645,12 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	}
 #endif
 
+	// RWA: Freeze Tag freezes the player in place instead of turning them into a corpse
+	if ( G_Mode()->freeze ) {
+		G_FreezePlayer( self, inflictor, attacker, meansOfDeath );
+		return;
+	}
+
 	Cmd_Score_f( self );		// show scores
 	// send updated scores to any clients that are following this one,
 	// or they would get stale scoreboards
@@ -725,6 +741,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 	trap_LinkEntity (self);
 
+	G_RoundOnClientDeath( self );	// RWA: check round end immediately on kill
 }
 
 
@@ -937,6 +954,9 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	if (!targ->takedamage) {
 		return;
 	}
+	if ( G_RoundBlockDamage() ) {	// RWA: no damage during round countdown / pause
+		return;
+	}
 
 	// the intermission has allready been qualified for, so don't
 	// allow any extra scoring
@@ -1023,6 +1043,10 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 					case MOD_RAILGUN:
 						damage = INFINITE;
 				}
+			}
+			// RWA: Infected zombie gauntlet bite is a one-hit kill (666 damage, matching QL)
+			if ( G_Mode()->infected && attacker && attacker->client && attacker->client->sess.sessionTeam == TEAM_RED && mod == MOD_GAUNTLET ) {
+				damage = 666;
 			}
 		}
 

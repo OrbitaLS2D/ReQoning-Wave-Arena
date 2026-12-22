@@ -211,7 +211,9 @@ static void CG_Obituary( entityState_t *ent ) {
 	if ( attacker == cg.snap->ps.clientNum ) {
 		char	*s;
 
-		if ( cgs.gametype < GT_TEAM ) {
+		if ( cgs.modeRules && cgs.modeRules->freeze ) {	// RWA: Freeze Tag says "froze" (as Quake Live)
+			s = va("You froze %s", targetName );
+		} else if ( cgs.gametype < GT_TEAM ) {
 			s = va("You fragged %s\n%s place with %i", targetName, 
 				CG_PlaceString( cg.snap->ps.persistant[PERS_RANK] + 1 ),
 				cg.snap->ps.persistant[PERS_SCORE] );
@@ -586,35 +588,35 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 	// movement generated events
 	//
 	case EV_FOOTSTEP:
-		if (cg_footsteps.integer) {
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
 				cgs.media.footsteps[ ci->footsteps ][rand()&3] );
 		}
 		break;
 
 	case EV_FOOTSTEP_METAL:
-		if (cg_footsteps.integer) {
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
 				cgs.media.footsteps[ FOOTSTEP_METAL ][rand()&3] );
 		}
 		break;
 
 	case EV_FOOTSPLASH:
-		if (cg_footsteps.integer) {
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
 				cgs.media.footsteps[ FOOTSTEP_SPLASH ][rand()&3] );
 		}
 		break;
 
 	case EV_FOOTWADE:
-		if (cg_footsteps.integer) {
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
 				cgs.media.footsteps[ FOOTSTEP_SPLASH ][rand()&3] );
 		}
 		break;
 
 	case EV_SWIM:
-		if (cg_footsteps.integer) {
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
 				cgs.media.footsteps[ FOOTSTEP_SPLASH ][rand()&3] );
 		}

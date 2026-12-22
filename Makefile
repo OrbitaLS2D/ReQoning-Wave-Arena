@@ -43,8 +43,9 @@ SCRIPTS_SRC := assets/default.cfg docs/CREDITS.txt \
 	$(ENGINE)/code/libjpeg/README \
 	docs/third-party/libsdl-COPYING docs/third-party/libcurl-COPYING \
 	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) $(wildcard assets/botfiles/*/*) \
-	assets/mappool.txt
-# RWA: assets/mappool.txt above is the default server_mapPoolFile (pak root).
+	$(wildcard assets/mappool*.txt)
+# RWA: assets/mappool.txt above is the default server_mapPoolFile (pak root);
+# assets/mappool_<mode>.txt are the per-mode pools the Practice menu picks.
 # Only runtime files and license-required texts ship; every other doc
 # (README, INSTALL, cvar docs, example cfgs, pools) stays in the repo.
 
@@ -118,7 +119,7 @@ $(PK3_SCRIPTS): $(SCRIPTS_SRC)
 	@rm -f $(STAGE_SCRIPTS)/rwaconfig.cfg $(STAGE_SCRIPTS)/rwaserver.cfg $(STAGE_SCRIPTS)/rwaconfig_server.cfg $(STAGE_SCRIPTS)/server.cfg
 	@if [ -d assets/scripts ]; then cp -a assets/scripts $(STAGE_SCRIPTS)/scripts; fi
 	@if [ -d assets/botfiles ]; then cp -a assets/botfiles $(STAGE_SCRIPTS)/botfiles; fi
-	@cp -a assets/mappool.txt $(STAGE_SCRIPTS)/mappool.txt	# RWA: default server_mapPoolFile
+	@cp -a assets/mappool*.txt $(STAGE_SCRIPTS)/	# RWA: default server_mapPoolFile + per-mode Practice pools
 	$(call STAGE_DOCS,$(STAGE_SCRIPTS))
 	@$(PACK_PK3) $(STAGE_SCRIPTS) "$(CURDIR)/$(PK3_SCRIPTS)"
 	@echo "created $(PK3_SCRIPTS)"

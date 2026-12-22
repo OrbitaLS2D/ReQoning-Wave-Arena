@@ -152,6 +152,10 @@ gentity_t *G_Find (gentity_t *from, int fieldofs, const char *match)
 	{
 		if (!from->inuse)
 			continue;
+		if ( G_Mode()->multitourney && level.rwaMtCurrentGame != RWA_MT_GAMEID_ANY
+			&& !G_MT_EntityInGame( from, level.rwaMtCurrentGame ) ) {	// RWA: isolate targets per duel arena
+			continue;
+		}
 		s = *(char **) ((byte *)from + fieldofs);
 		if (!s)
 			continue;
@@ -356,6 +360,12 @@ void G_InitGentity( gentity_t *e ) {
 	e->s.number = e - g_entities;
 	e->r.ownerNum = ENTITYNUM_NONE;
 	e->tag = TAG_NONE;
+	e->rwaWasLinked = qfalse;	// RWA: Multitourney
+	e->rwaClientExcludeMask = 0;	// RWA: Multitourney
+	e->rwaGameId = G_Mode()->multitourney ? level.rwaMtCurrentGame : RWA_MT_GAMEID_ANY;	// RWA: Multitourney
+	if ( G_Mode()->multitourney ) {	// RWA
+		G_MT_SetGameIdMask( e, e->rwaGameId );
+	}
 }
 
 

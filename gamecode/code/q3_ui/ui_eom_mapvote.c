@@ -56,7 +56,7 @@ typedef struct {
 	int				tally[EOM_COUNT];
 	int				pick;		// 1-based, 0 = none
 	int				left;
-	qboolean		spectator;
+	qboolean		locked;		// RWA: voting closed, result shown before the map changes
 } eomMapVote_t;
 
 static eomMapVote_t	s_eom;
@@ -75,23 +75,6 @@ static int EOM_ShotX( int i ) {
 	total = EOM_COUNT * EOM_SHOT_W + ( EOM_COUNT - 1 ) * EOM_GUTTER;
 	left = ( SCREEN_WIDTH - total ) / 2;
 	return left + i * ( EOM_SHOT_W + EOM_GUTTER );
-}
-
-static qboolean EOM_LocalIsSpectator( void ) {
-	uiClientState_t	cs;
-	char			info[MAX_INFO_STRING];
-	const char		*team;
-
-	trap_GetClientState( &cs );
-	if ( cs.clientNum < 0 || cs.clientNum >= MAX_CLIENTS ) {
-		return qfalse;
-	}
-	trap_GetConfigString( CS_PLAYERS + cs.clientNum, info, sizeof( info ) );
-	team = Info_ValueForKey( info, "t" );
-	if ( team && team[0] && atoi( team ) == TEAM_SPECTATOR ) {
-		return qtrue;
-	}
-	return qfalse;
 }
 
 // RWA: pull options, titles, tallies, and the local pick from configstrings / cvars
@@ -130,13 +113,14 @@ static qboolean EOM_ReadState( void ) {
 		n++;
 	}
 	s_eom.nmaps = n;
+	v = Info_ValueForKey( maps, "lock" );	// RWA
+	s_eom.locked = ( v && atoi( v ) ) ? qtrue : qfalse;
 	v = Info_ValueForKey( tally, "left" );
 	if ( v && v[0] ) {
 		s_eom.left = atoi( v );
 	} else {
 		s_eom.left = (int)trap_Cvar_VariableValue( "ui_mapVoteLeft" );
 	}
-	s_eom.spectator = EOM_LocalIsSpectator();
 	s_eom.pick = (int)trap_Cvar_VariableValue( "ui_mapVotePick" );
 	if ( s_eom.pick < 0 || s_eom.pick > n ) {
 		s_eom.pick = 0;
@@ -148,7 +132,7 @@ static void EOM_ApplyShots( void ) {
 	int		i;
 	qboolean	clickable;
 
-	clickable = (qboolean)( !s_eom.spectator );
+	clickable = (qboolean)( !s_eom.locked );	// RWA: spectators may vote at the end of the match too
 	for ( i = 0; i < EOM_COUNT; i++ ) {
 		if ( i >= s_eom.nmaps || !s_eom.maps[i][0] ) {
 			s_eom.shot[i].generic.flags = QMF_LEFT_JUSTIFY | QMF_HIDDEN | QMF_INACTIVE;
@@ -176,8 +160,8 @@ static void EOM_ApplyShots( void ) {
 }
 
 static void EOM_CastVote( int choice ) {
-	if ( s_eom.spectator ) {
-		return;
+	if ( s_eom.locked ) {
+		return;	// RWA: voting closed
 	}
 	if ( choice < 1 || choice > s_eom.nmaps ) {
 		return;
@@ -231,17 +215,17 @@ static void EOM_MenuDraw( void ) {
 	if ( sec < 0 ) {
 		sec = 0;
 	}
-	// RWA: always show the countdown while the vote is up, including 0
-	if ( s_eom.spectator ) {
-		s = va( "SPECTATING — you cannot vote.  Voting ends in %i second%s.",
-			sec, sec == 1 ? "" : "s" );
+	// RWA: always show the countdown while the vote is up, including 0.
+	// Spectators can vote at the end of the match (like QL).
+	if ( s_eom.locked ) {
+		s = va( "Voting closed.  Next map in %i second%s.", sec, sec == 1 ? "" : "s" );
 	} else {
 		// RWA: 1-N matches the number of cards actually on the ballot
 		s = va( "Voting ends in %i second%s.  Click a levelshot or press 1-%i.  Esc closes.",
 			sec, sec == 1 ? "" : "s", s_eom.nmaps );
 	}
 	UI_DrawString( SCREEN_WIDTH / 2, EOM_BAND_Y + 2, s,
-		UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW, s_eom.spectator ? eom_dim : eom_text );
+		UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW, s_eom.locked ? eom_dim : eom_text );
 
 	Menu_Draw( &s_eom.menu );
 
@@ -272,7 +256,7 @@ static void EOM_MenuDraw( void ) {
 		}
 		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 4, s,	// RWA: below the 2px border
 			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
-			s_eom.spectator ? eom_dim : eom_text );
+			s_eom.locked ? eom_dim : eom_text );
 		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 20,	// RWA
 			va( "Votes: %i", s_eom.tally[i] ),
 			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
@@ -285,7 +269,7 @@ static sfxHandle_t EOM_MenuKey( int key ) {
 
 	// RWA: hit-test the levelshot rects ourselves so a click still
 	// votes if QMF_HASMOUSEFOCUS was cleared or bitmap bounds are stale
-	if ( ( key == K_MOUSE1 || key == K_MOUSE3 ) && !s_eom.spectator ) {
+	if ( ( key == K_MOUSE1 || key == K_MOUSE3 ) && !s_eom.locked ) {	// RWA: spectators may vote too
 		for ( i = 0; i < s_eom.nmaps; i++ ) {
 			x = EOM_ShotX( i );
 			y = EOM_SHOT_Y;
@@ -297,7 +281,7 @@ static sfxHandle_t EOM_MenuKey( int key ) {
 			}
 		}
 	}
-	if ( !s_eom.spectator ) {
+	if ( !s_eom.locked ) {	// RWA: spectators may vote too
 		if ( key == '1' ) {
 			EOM_CastVote( 1 );
 			return menu_move_sound;

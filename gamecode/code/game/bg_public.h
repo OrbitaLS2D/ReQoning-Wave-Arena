@@ -85,8 +85,9 @@
 #define	CS_PLAYERS				(CS_SOUNDS+MAX_SOUNDS)
 #define CS_LOCATIONS			(CS_PLAYERS+MAX_CLIENTS)
 #define CS_PARTICLES			(CS_LOCATIONS+MAX_LOCATIONS) 
+#define CS_ROUNDSTATE			(CS_PARTICLES+MAX_LOCATIONS)	// RWA: round state info string (s, n, t, r, b, w)
 
-#define CS_MAX					(CS_PARTICLES+MAX_LOCATIONS)
+#define CS_MAX					(CS_ROUNDSTATE+1)	// RWA
 
 #if (CS_MAX) > MAX_CONFIGSTRINGS
 #error overflow: (CS_MAX) > MAX_CONFIGSTRINGS
@@ -148,7 +149,27 @@ typedef struct {
 	int			readyUp;		// RWA: rule: QL ready-up warmup (g_warmup countdown once enough humans are /ready)
 	int			startCountdown;	// RWA: rule: readyUp 0 only: fixed countdown (s) once every bot has joined (not g_warmup)
 	int			startTimeout;	// RWA: rule: readyUp 0 only: start the countdown anyway after this many seconds
+	int			taWeapons;		// RWA: rule: Team Arena weapons and ammo on the map spawn (nailgun, prox launcher, chaingun, nails, mines, belt)
+	int			taRunes;		// RWA: rule: Team Arena runes and TA holdables on the map spawn (scout, guard, doubler, ammo regen, kamikaze, invulnerability)
+	int			roundBased;		// RWA: rule: round-based match flow (CA, RWA, TA, Freeze, Infected)
+	int			roundLimit;		// RWA: applied to roundlimit (rounds to win)
+	int			roundTimeLimit;	// RWA: applied to roundtimelimit (seconds per round, 0 = none)
+	int			noKill;			// RWA: rule: /kill blocked during countdown and active rounds
+	int			freeze;			// RWA: rule: Freeze Tag (killed players freeze in place and can be thawed)
+	int			thawTime;		// RWA: rule: teammate proximity thaw time (ms)
+	int			autoThawTime;	// RWA: rule: automatic thaw delay (ms, 0 = none)
+	int			infected;		// RWA: rule: QL Infected (Red = zombies, Blue = survivors)
+	int			multitourney;	// RWA: rule: Multitourney (ReQ1v1: multiple simultaneous isolated 1v1 duels)
 } bg_mode_t;
+
+// RWA: shared round state machine values (published via CS_ROUNDSTATE)
+typedef enum {
+	ROUND_NONE = 0,
+	ROUND_WAITING,
+	ROUND_COUNTDOWN,
+	ROUND_ACTIVE,
+	ROUND_OVER
+} rwaRoundState_t;
 
 // RWA: damage rule values (CPMA selfdamage scale)
 #define RWA_DMG_NONE		0	// RWA: no damage
@@ -163,6 +184,7 @@ typedef struct {
 #define RWA_WEAPONS_STOCK	3		// RWA: gauntlet + MG
 #define RWA_WEAPONS_INSTA	65		// RWA: gauntlet + railgun
 #define RWA_WEAPONS_CA		4351	// RWA: gauntlet..PG + CG (QL CA 8447 with CG for HMG)
+#define RWA_WEAPONS_INFECTED	7		// RWA: gauntlet + MG + SG (QL infected factory g_startingWeapons 7)
 
 // RWA: Quake Live default spawn ammo (g_startingAmmo_*): MG 100, SG 10, GL 10,
 // RL 5, LG 100, RG 5, PG 50, BFG 10. NG/PL/CG: QL has no NG/PL value, CG 100.
@@ -172,7 +194,7 @@ typedef struct {
 
 extern const bg_mode_t	bg_modeTable[];	// RWA
 extern const int		bg_numModes;	// RWA
-#define RWA_MODE_TABLE_ROWS	18	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
+#define RWA_MODE_TABLE_ROWS	19	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
 extern const bg_mode_t	bg_modeStock;	// RWA: rules for gametypes without a mode
 extern const bg_mode_t	bg_modeSinglePlayer;	// RWA: rules for single player (no ready-up)
 
@@ -246,6 +268,9 @@ typedef enum {
 #define PMF_FOLLOW			4096	// spectate following another player
 #define PMF_SCOREBOARD		8192	// spectate as a scoreboard
 #define PMF_INVULEXPAND		16384	// invulnerability sphere set to full size
+#define PMF_AIR_CONTROL		4		// RWA: Infected zombie PQL air control (unused 16-bit pm_flags bit)
+#define PMF_DOUBLE_JUMP		128		// RWA: Infected zombie mid-air double jump (unused 16-bit pm_flags bit)
+#define PMF_DOUBLE_JUMPED	32768	// RWA: mid-air double jump already spent until landing (16-bit pm_flags bit)
 
 #define	PMF_ALL_TIMES	(PMF_TIME_WATERJUMP|PMF_TIME_LAND|PMF_TIME_KNOCKBACK)
 
@@ -309,7 +334,8 @@ typedef enum {
 	STAT_ARMOR,				
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
-	STAT_MAX_HEALTH					// health / armor limit, changable by handicap
+	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
+	STAT_THAW						// RWA: Freeze Tag thaw progress (0..100) for frozen player or thawing helper
 } statIndex_t;
 
 
@@ -436,6 +462,7 @@ typedef enum {
 	PW_DOUBLER,
 	PW_AMMOREGEN,
 	PW_INVULNERABILITY,
+	PW_FROZEN,		// RWA: Freeze Tag frozen state (slot 15, within MAX_POWERUPS 16)
 
 	PW_NUM_POWERUPS
 

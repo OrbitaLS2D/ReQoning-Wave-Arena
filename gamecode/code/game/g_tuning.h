@@ -60,6 +60,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_GRAPPLE_SPEED			800		// RWA: hook projectile speed
 #define RWA_GRAPPLE_PULL			800		// RWA: pull speed (sent in CS_GAMEFX for prediction)
 #define RWA_GRAPPLE_DAMAGE			0		// RWA: hook hit damage
+#define RWA_GRAPPLE_FAST_DELAY_MS	100		// RWA: rft fast off-hand hook refire delay
+#define RWA_GRAPPLE_FAST_SPEED		2400	// RWA: rft fast off-hand hook projectile speed
+#define RWA_GRAPPLE_FAST_PULL		1600	// RWA: rft fast off-hand hook pull speed
+
+// RWA: Freeze Tag tuning (ft, ift, rft)
+#define RWA_FREEZE_THAW_RADIUS		96.0f	// RWA: QL g_freezeThawRadius (96 units)
+#define RWA_FREEZE_THAW_POINTS		2		// RWA: QL score bonus for thawing a teammate
 
 // RWA: rail jump radius damage (on/off is the mode-table "railJump" field)
 #define RWA_RAILJUMP_DAMAGE			100

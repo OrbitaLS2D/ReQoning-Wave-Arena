@@ -145,7 +145,7 @@ qboolean RWA_IsAlive( gentity_t *ent ) {
 	if ( ent->client->pers.connected != CON_CONNECTED ) {
 		return qfalse;
 	}
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR || ent->client->rwaEliminated || ent->client->rwaFrozen ) {
 		return qfalse;
 	}
 	if ( ent->client->ps.pm_type != PM_NORMAL ) {
@@ -716,6 +716,13 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 		RWA_LoiterReset( bs );	// fresh spawn: start the anti-loiter tracker here
 	}
 
+	if ( G_RoundIsCountdown() ) {
+		bs->wantFire = qfalse;
+		bs->moveAttack = qfalse;
+		bs->holdUse = qfalse;
+		return;
+	}
+
 	RWA_TrackAccuracy( bs );
 	RWA_SenseThink( bs );
 	RWA_SelectEnemy( bs );
@@ -748,11 +755,15 @@ static void RWA_BotFrame( rwaBot_t *bs, int time, float dt ) {
 
 	if ( !level.intermissiontime && cl->sess.sessionTeam != TEAM_SPECTATOR ) {
 		if ( !RWA_IsAlive( ent ) ) {
-			// tap fire to respawn
+			// tap fire to respawn (skip in round modes where dead players spectate)
 			bs->respawnToggle ^= 1;
-			if ( bs->respawnToggle && cl->ps.pm_type == PM_DEAD ) {
+			if ( bs->respawnToggle && cl->ps.pm_type == PM_DEAD && !cl->rwaEliminated
+				&& !( G_Mode()->roundBased && !level.warmupTime ) ) {
 				ucmd.buttons |= BUTTON_ATTACK;
 			}
+		} else if ( G_RoundIsCountdown() ) {
+			VectorCopy( cl->ps.viewangles, bs->viewangles );
+			ucmd.weapon = cl->ps.weapon;
 		} else {
 			// the server's view is the truth (teleports, spawns, pitch clamps)
 			VectorCopy( cl->ps.viewangles, bs->viewangles );
@@ -867,10 +878,13 @@ int BotAIStartFrame( int time ) {
 			if ( bs->thinkResidual > thinktime ) {
 				bs->thinkResidual = 0;
 			}
+			G_MT_LinkGameId( g_entities[i].rwaGameId );
 			RWA_BotThink( bs, (float)thinktime / 1000.0f );
 		}
+		G_MT_LinkGameId( g_entities[i].rwaGameId );
 		RWA_BotFrame( bs, time, (float)elapsed / 1000.0f );
 	}
+	G_MT_LinkGameId( RWA_MT_GAMEID_ANY );
 	if ( bot_report.integer ) {
 		trap_Cvar_Set( "bot_report", "0" );
 		for ( i = 0; i < MAX_CLIENTS; i++ ) {

@@ -183,8 +183,16 @@ static void PM_Friction( void ) {
 		if ( pml.walking && !(pml.groundTrace.surfaceFlags & SURF_SLICK) ) {
 			// if getting knocked back, no friction
 			if ( ! (pm->ps->pm_flags & PMF_TIME_KNOCKBACK) ) {
+				float friction = pm_friction;
+				// RWA: Infected zombie PQL circle-strafe friction on diagonal ground movement
+				if ( ( pm->ps->pm_flags & PMF_AIR_CONTROL ) && pm->cmd.forwardmove && pm->cmd.rightmove ) {
+					int dir = pm->ps->movementDir;
+					if ( dir == 1 || dir == 3 || dir == 5 || dir == 7 ) {
+						friction = 5.5f;
+					}
+				}
 				control = speed < pm_stopspeed ? pm_stopspeed : speed;
-				drop += control*pm_friction*pml.frametime;
+				drop += control*friction*pml.frametime;
 			}
 		}
 	}
@@ -581,6 +589,73 @@ static void PM_FlyMove( void ) {
 
 /*
 ===================
+PM_AirControl
+
+RWA: Infected zombie PQL air control (clean-room). Steering purely forward or
+backward curves horizontal velocity toward wishdir without altering speed.
+===================
+*/
+static void PM_AirControl( vec3_t wishdir, float wishspeed ) {
+	float	zspeed, speed, dot, k;
+
+	if ( ( pm->ps->movementDir != 0 && pm->ps->movementDir != 4 ) || wishspeed == 0.0f ) {
+		return;
+	}
+
+	zspeed = pm->ps->velocity[2];
+	pm->ps->velocity[2] = 0;
+	speed = VectorNormalize( pm->ps->velocity );
+
+	dot = DotProduct( pm->ps->velocity, wishdir );
+	k = 32.0f * 150.0f * dot * dot * pml.frametime;
+
+	if ( dot > 0.0f ) {
+		pm->ps->velocity[0] = pm->ps->velocity[0] * speed + wishdir[0] * k;
+		pm->ps->velocity[1] = pm->ps->velocity[1] * speed + wishdir[1] * k;
+		VectorNormalize( pm->ps->velocity );
+	}
+
+	pm->ps->velocity[0] *= speed;
+	pm->ps->velocity[1] *= speed;
+	pm->ps->velocity[2] = zspeed;
+}
+
+/*
+===================
+PM_CheckDoubleJump
+
+RWA: Infected zombie mid-air double jump (one extra jump per airtime, reset on land).
+===================
+*/
+static void PM_CheckDoubleJump( void ) {
+	if ( !( pm->ps->pm_flags & PMF_DOUBLE_JUMP ) ) {
+		return;
+	}
+	if ( pm->ps->pm_flags & ( PMF_RESPAWNED | PMF_DOUBLE_JUMPED ) ) {
+		return;
+	}
+	if ( pm->cmd.upmove < 10 ) {
+		return;
+	}
+	if ( pm->ps->pm_flags & PMF_JUMP_HELD ) {
+		pm->cmd.upmove = 0;
+		return;
+	}
+
+	pm->ps->pm_flags |= PMF_JUMP_HELD | PMF_DOUBLE_JUMPED;
+	pm->ps->velocity[2] = JUMP_VELOCITY;
+	PM_AddEvent( EV_JUMP );
+	if ( pm->cmd.forwardmove >= 0 ) {
+		PM_ForceLegsAnim( LEGS_JUMP );
+		pm->ps->pm_flags &= ~PMF_BACKWARDS_JUMP;
+	} else {
+		PM_ForceLegsAnim( LEGS_JUMPB );
+		pm->ps->pm_flags |= PMF_BACKWARDS_JUMP;
+	}
+}
+
+/*
+===================
 PM_AirMove
 
 ===================
@@ -591,6 +666,8 @@ static void PM_AirMove( void ) {
 	float		fmove, smove;
 	vec3_t		wishdir;
 	float		wishspeed;
+	float		controlSpeed;
+	float		accel;
 	float		scale;
 	usercmd_t	cmd;
 
@@ -619,9 +696,28 @@ static void PM_AirMove( void ) {
 	VectorCopy (wishvel, wishdir);
 	wishspeed = VectorNormalize(wishdir);
 	wishspeed *= scale;
+	controlSpeed = wishspeed;
+
+	// RWA: Infected zombie PQL air movement (scoped to PMF_AIR_CONTROL)
+	accel = pm_airaccelerate;
+	if ( pm->ps->pm_flags & PMF_AIR_CONTROL ) {
+		accel = 1.1f;
+		if ( DotProduct( pm->ps->velocity, wishdir ) < 0.0f ) {
+			accel = 2.5f;
+		}
+		if ( pm->ps->movementDir == 2 || pm->ps->movementDir == 6 ) {
+			if ( wishspeed > 30.0f ) {
+				wishspeed = 30.0f;
+			}
+			accel = 70.0f;
+		}
+	}
 
 	// not on ground, so little effect on velocity
-	PM_Accelerate (wishdir, wishspeed, pm_airaccelerate);
+	PM_Accelerate (wishdir, wishspeed, accel);
+	if ( pm->ps->pm_flags & PMF_AIR_CONTROL ) {
+		PM_AirControl( wishdir, controlSpeed );
+	}
 
 	// we may have a ground plane that is very steep, even
 	// though we don't have a groundentity
@@ -642,6 +738,7 @@ static void PM_AirMove( void ) {
 #endif
 
 	PM_StepSlideMove ( qtrue );
+	PM_CheckDoubleJump();	// RWA: Infected zombie mid-air jump
 }
 
 /*
@@ -1172,6 +1269,7 @@ static void PM_GroundTrace( void ) {
 		}
 		
 		PM_CrashLand();
+		pm->ps->pm_flags &= ~PMF_DOUBLE_JUMPED;	// RWA: reset Infected zombie double jump on land
 
 		// don't do landing time if we were just going down a slope
 		if ( pml.previous_velocity[2] < -200 ) {
@@ -1717,37 +1815,14 @@ static void PM_Animate( void ) {
 			PM_AddEvent( EV_TAUNT );
 		}
 #ifdef MISSIONPACK
-	} else if ( pm->cmd.buttons & BUTTON_GETFLAG ) {
-		if ( pm->ps->torsoTimer == 0 ) {
-			PM_StartTorsoAnim( TORSO_GETFLAG );
-			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
-		}
-	} else if ( pm->cmd.buttons & BUTTON_GUARDBASE ) {
-		if ( pm->ps->torsoTimer == 0 ) {
-			PM_StartTorsoAnim( TORSO_GUARDBASE );
-			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
-		}
-	} else if ( pm->cmd.buttons & BUTTON_PATROL ) {
-		if ( pm->ps->torsoTimer == 0 ) {
-			PM_StartTorsoAnim( TORSO_PATROL );
-			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
-		}
-	} else if ( pm->cmd.buttons & BUTTON_FOLLOWME ) {
-		if ( pm->ps->torsoTimer == 0 ) {
-			PM_StartTorsoAnim( TORSO_FOLLOWME );
-			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
-		}
 	} else if ( pm->cmd.buttons & BUTTON_AFFIRMATIVE ) {
 		if ( pm->ps->torsoTimer == 0 ) {
 			PM_StartTorsoAnim( TORSO_AFFIRMATIVE);
 			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
 		}
-	} else if ( pm->cmd.buttons & BUTTON_NEGATIVE ) {
-		if ( pm->ps->torsoTimer == 0 ) {
-			PM_StartTorsoAnim( TORSO_NEGATIVE );
-			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
-		}
 #endif
+	// RWA: the five extra Team Arena gestures (+button6 negative, +button7 get flag,
+	// RWA: +button8 guard base, +button9 patrol, +button10 follow me) are removed
 	}
 }
 

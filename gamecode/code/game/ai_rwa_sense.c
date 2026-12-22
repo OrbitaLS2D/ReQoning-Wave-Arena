@@ -385,7 +385,7 @@ static void RWA_Sight( rwaBot_t *bs ) {
 	for ( i = 0; i < MAX_CLIENTS; i++ ) {
 		m = &bs->mem[i];
 		ent = &g_entities[i];
-		if ( i == bs->client || !RWA_IsAlive( ent ) || RWA_SameTeam( i, bs->client ) ) {
+		if ( i == bs->client || !RWA_IsAlive( ent ) || RWA_SameTeam( i, bs->client ) || !G_MT_SameGame( i, bs->client ) ) {
 			m->visible = qfalse;
 			continue;
 		}
@@ -420,7 +420,7 @@ static void RWA_ItemSight( rwaBot_t *bs ) {
 			continue;
 		}
 		ent = &g_entities[it->ent];
-		if ( !ent->inuse ) {
+		if ( !ent->inuse || !G_MT_EntityInGame( ent, g_entities[bs->client].rwaGameId ) ) {
 			continue;
 		}
 		VectorCopy( it->origin, p );

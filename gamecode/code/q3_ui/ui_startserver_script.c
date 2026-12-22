@@ -1429,10 +1429,12 @@ static qboolean StartServer_WriteMapParams( void )
 			timelimit = 30;
 
 		// write the map limits
-		// RWA: start server script lines (capture limit by gametype)
+		// RWA: start server script lines (round/capture limit by mode/gametype)
 		AddScript(va("set timelimit %i; ", timelimit));
 
-		if (UIE_IsCaptureLimited(s_scriptdata.gametype))
+		if (s_scriptdata.mode >= 0 && s_scriptdata.mode < bg_numModes && bg_modeTable[s_scriptdata.mode].roundBased)
+			AddScript(va("set roundlimit %i; set roundtimelimit %i; set fraglimit 0; ", fraglimit, bg_modeTable[s_scriptdata.mode].roundTimeLimit));
+		else if (UIE_IsCaptureLimited(s_scriptdata.gametype))
 			AddScript(va("set capturelimit %i; ", fraglimit));
 		else
 			AddScript(va("set fraglimit %i; ", fraglimit));
@@ -1450,7 +1452,9 @@ static qboolean StartServer_WriteMapParams( void )
 		// RWA: a pending mode writes its preset limits while the map loads,
 		// so the menu's limits are written again once the map is running
 		AddScript(va("set timelimit %i; ", timelimit));
-		if (UIE_IsCaptureLimited(s_scriptdata.gametype))
+		if (s_scriptdata.mode >= 0 && s_scriptdata.mode < bg_numModes && bg_modeTable[s_scriptdata.mode].roundBased)
+			AddScript(va("set roundlimit %i; set roundtimelimit %i; set fraglimit 0; ", fraglimit, bg_modeTable[s_scriptdata.mode].roundTimeLimit));
+		else if (UIE_IsCaptureLimited(s_scriptdata.gametype))
 			AddScript(va("set capturelimit %i; ", fraglimit));
 		else
 			AddScript(va("set fraglimit %i; ", fraglimit));
@@ -1943,6 +1947,43 @@ qboolean StartServer_CreateServer(const char* scriptFile)
 
 	// RWA: tells the Esc menu whether this game came from Practice
 	trap_Cvar_SetValue("ui_practice", s_scriptdata.practice ? 1 : 0);
+
+	// RWA: Practice votes at the end of each match among this mode's stock maps
+	// (mappool_<mode>.txt in rwapak1-scripts.pk3). server_rotation 1 makes the
+	// pool the fallback when no vote runs (duel without a vote still restarts).
+	if (s_scriptdata.practice)
+	{
+		const char* pool;
+		const bg_mode_t* pm;
+
+		pool = "mappool_ffa.txt";
+		pm = (s_scriptdata.mode >= 0 && s_scriptdata.mode < bg_numModes) ? &bg_modeTable[s_scriptdata.mode] : NULL;
+		if (pm)
+		{
+			if (!Q_stricmp(pm->name, "1v1"))
+				pool = "mappool_duel.txt";
+			else if (!Q_stricmp(pm->name, "1fctf"))
+				pool = "mappool_1f.txt";
+			else
+				pool = va("mappool_%s.txt", pm->name);
+		}
+		AddScript("\n// RWA: Practice end-of-match vote from this mode's map pool\n");
+		AddScript(va("set server_mapPoolFile \"%s\"\n", pool));
+		AddScript("set server_rotation 1\n");
+		AddScript("set g_mapVote 1\n");
+	}
+	else if (trap_Cvar_VariableValue("ui_practicePoolSaved"))
+	{
+		// RWA: a game started outside Practice gets the pool settings back
+		char savedPool[MAX_CVAR_VALUE_STRING];
+		char savedRot[MAX_CVAR_VALUE_STRING];
+
+		trap_Cvar_VariableStringBuffer("ui_practiceSavedPool", savedPool, sizeof(savedPool));
+		trap_Cvar_VariableStringBuffer("ui_practiceSavedRotation", savedRot, sizeof(savedRot));
+		AddScript(va("set server_mapPoolFile \"%s\"\n", savedPool[0] ? savedPool : "mappool.txt"));
+		AddScript(va("set server_rotation \"%s\"\n", savedRot[0] ? savedRot : "0"));
+		trap_Cvar_Set("ui_practicePoolSaved", "0");
+	}
 
 	// start the map rotation running
 	AddScript("\n");

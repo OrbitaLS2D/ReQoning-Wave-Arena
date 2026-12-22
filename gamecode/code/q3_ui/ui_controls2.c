@@ -53,8 +53,8 @@ http://www.planetquake.com/uie
 #define ART_BACK1			"menu/art/back_1"
 
 // RWA: one-page layout (same look as Preferences)
-#define CTRL_TOP			62		// first row of the panels
-#define CTRL_ROW			14		// row height
+#define CTRL_TOP			54		// first row of the panels (RWA: 54, was 62, to fit the extra MISC rows)
+#define CTRL_ROW			12		// row height (RWA: 12 so MISC fits Show Stats, Offhand Grapple, Vote Yes/No)
 #define CTRL_HEAD			20		// section header height
 #define CTRL_LABELW			128		// label area (right-aligned) before the control, 16 chars
 #define CTRL_PANEL_BOTTOM	410
@@ -132,16 +132,20 @@ typedef struct
 #define ID_WEAPON11		37	// RWA: Nailgun (missionpack weapon 11)
 #define ID_WEAPON12		38	// RWA: Prox Launcher (missionpack weapon 12)
 #define ID_WEAPON13		39	// RWA: Chaingun (missionpack weapon 13)
+#define ID_SHOWSTATS	40	// RWA: +wstats stats panel
+#define ID_OFFHANDGRAPPLE	41	// RWA: +button5 off-hand grapple (BUTTON_AFFIRMATIVE)
+#define ID_VOTEYES		42	// RWA: vote yes (default F1)
+#define ID_VOTENO		43	// RWA: vote no (default F2)
 
-// all others (RWA: moved up one for ID_SCREENSHOT, then three for ID_WEAPON11-13)
-#define ID_FREELOOK		40	// RWA: was 37
-#define ID_INVERTMOUSE	41	// RWA: was 38
-#define ID_ALWAYSRUN	42	// RWA: was 39
-#define ID_AUTOSWITCH	43	// RWA: was 40
-#define ID_MOUSESPEED	44	// RWA: was 41
-#define ID_JOYENABLE	45	// RWA: was 42
-#define ID_JOYTHRESHOLD	46	// RWA: was 43
-#define ID_SMOOTHMOUSE	47	// RWA: was 44
+// all others (RWA: moved up one for ID_SCREENSHOT, then three for ID_WEAPON11-13, then four for the stats/grapple/vote binds)
+#define ID_FREELOOK		44	// RWA: was 40
+#define ID_INVERTMOUSE	45	// RWA: was 41
+#define ID_ALWAYSRUN	46	// RWA: was 42
+#define ID_AUTOSWITCH	47	// RWA: was 43
+#define ID_MOUSESPEED	48	// RWA: was 44
+#define ID_JOYENABLE	49	// RWA: was 45
+#define ID_JOYTHRESHOLD	50	// RWA: was 46
+#define ID_SMOOTHMOUSE	51	// RWA: was 47
 
 
 typedef struct
@@ -195,6 +199,10 @@ typedef struct
 	menuaction_s		botmenu;
 	menuaction_s		ready;	// RWA
 	menuaction_s		screenshot;	// RWA
+	menuaction_s		showstats;	// RWA
+	menuaction_s		offhandgrapple;	// RWA
+	menuaction_s		voteyes;	// RWA
+	menuaction_s		voteno;		// RWA
 	menuradiobutton_s	joyenable;
 	menuslider_s		joythreshold;
 	qboolean			waitingforkey;
@@ -258,6 +266,10 @@ static bind_t g_bindings[] =
 	{"weapon 11",		"Nailgun",			ID_WEAPON11,	-1,				-1,		-1, -1},	// RWA: missionpack weapons; unbound in default.cfg; index must equal the id
 	{"weapon 12",		"Prox Launcher",	ID_WEAPON12,	-1,				-1,		-1, -1},	// RWA: short label fits the 16-char label column
 	{"weapon 13",		"Chaingun",			ID_WEAPON13,	-1,				-1,		-1, -1},	// RWA
+	{"+wstats",			"Show Stats",		ID_SHOWSTATS,	-1,				-1,		-1, -1},	// RWA: stats panel, unbound in default.cfg; index must equal the id
+	{"+button5",		"Offhand Grapple",	ID_OFFHANDGRAPPLE,	-1,			-1,		-1, -1},	// RWA: off-hand grapple, unbound in default.cfg
+	{"vote yes",		"Vote Yes",			ID_VOTEYES,		K_F1,			-1,		-1, -1},	// RWA: F1 as in default.cfg
+	{"vote no",			"Vote No",			ID_VOTENO,		K_F2,			-1,		-1, -1},	// RWA: F2 as in default.cfg
 	{(char*)NULL,		(char*)NULL,		0,								-1,				-1,		-1,	-1},
 };
 
@@ -323,6 +335,10 @@ static ctrlRow_t g_ctrlRows[] = {
 	{ NULL, 1, (menucommon_s *)&s_controls.chat4, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.botmenu, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.ready, 0 },
+	{ NULL, 1, (menucommon_s *)&s_controls.showstats, 0 },	// RWA
+	{ NULL, 1, (menucommon_s *)&s_controls.offhandgrapple, 0 },	// RWA
+	{ NULL, 1, (menucommon_s *)&s_controls.voteyes, 0 },	// RWA
+	{ NULL, 1, (menucommon_s *)&s_controls.voteno, 0 },	// RWA
 	{ NULL, 1, (menucommon_s *)&s_controls.screenshot, 0 },
 
 	{ "WEAPONS",			2, NULL, 0 },
@@ -455,7 +471,7 @@ static void Controls_Layout( void ) {
 		x = cx + 4 + CTRL_LABELW + 6;	// RWA
 		if ( !r->item ) {
 			if ( y[col] > CTRL_TOP ) {
-				y[col] += 6;
+				y[col] += 4;	// RWA: was 6, to fit the extra MISC rows
 			}
 			r->y = y[col];
 			y[col] += CTRL_HEAD;
@@ -1193,6 +1209,10 @@ static void Controls_MenuInit( void )
 	Controls_InitAction( &s_controls.botmenu, ID_BOTMENU );
 	Controls_InitAction( &s_controls.ready, ID_READY );	// RWA: ready-up during warmup (default F3)
 	Controls_InitAction( &s_controls.screenshot, ID_SCREENSHOT );	// RWA: screenshot (default F11)
+	Controls_InitAction( &s_controls.showstats, ID_SHOWSTATS );	// RWA: stats panel (+wstats)
+	Controls_InitAction( &s_controls.offhandgrapple, ID_OFFHANDGRAPPLE );	// RWA: off-hand grapple (+button5)
+	Controls_InitAction( &s_controls.voteyes, ID_VOTEYES );	// RWA: vote yes (default F1)
+	Controls_InitAction( &s_controls.voteno, ID_VOTENO );	// RWA: vote no (default F2)
 
 	// cvar controls
 	s_controls.alwaysrun.generic.type      = MTYPE_RADIOBUTTON;

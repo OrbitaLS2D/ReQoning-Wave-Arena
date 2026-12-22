@@ -378,22 +378,23 @@ their values are only stored in the table.
   name   title                 gametype   time frag cap  status
   1v1    Duel                  1 tourney   10    0   8   yes
   2v2    2v2 Duel              3 team      15    0   8   yes (CPMA 2v2)
-  mt     ReQ1v1                1 tourney   10    0   8   no
+  mt     ReQ1v1                1 tourney   10    0   8   yes (Multitourney, g_mtGames)
   ta     Tourney Arena         1 tourney    0    0   8   no
   ca     Clan Arena            3 team       0    0   8   no
   rwa    ReQoning Arena        3 team       0    0   8   no
   ctf    Capture the Flag      4 ctf       15    0   8   yes
+  rctf   ReQoning CTF          4 ctf       15    0   8   yes (Team Arena CTF)
   1fctf  One Flag CTF          5 1fctf     15    0   8   yes
   ictf   Instagib CTF          4 ctf       15    0   5   yes (QL stock ictf cap 5)
   xpctf  Excessive Plus CTF    4 ctf       15    0   8   no
   ffa    Free For All          0 ffa       15   50   8   yes
   iffa   Instagib FFA          0 ffa       15   50   8   yes
+  infected Infected            3 ffa       15    0   0   yes (10 rounds, 180s; QL Infected)
   tdm    Team Deathmatch       3 team      15  150   8   yes (QL stock tdm)
   itdm   Instagib TDM          3 team      15  150   8   yes
   ft     Freeze Tag            3 team      15    0   8   no
   ift    Instagib Freeze Tag   3 team      15    0   8   no
   rft    ReQoning Freeze       3 team      15    0   8   no
-  rfa    Freeze Arena          3 team       0    0   8   no
 
 Fixed rules per mode:
 
@@ -405,17 +406,18 @@ Fixed rules per mode:
   ca      0    0    200/100  4351      CA      no      0       RL
   rwa     0    0    200/200  4351      CA      no      0       RL
   ctf     1    3    stock      3       QL      yes     0       high
+  rctf    1    3    stock      3       QL      yes     0       high
   1fctf   1    3    stock      3       QL      yes     0       high
   ictf    0    0    stock     65       QL      no      1       high
   xpctf   1    3    stock      3       QL      yes     0       high
   ffa     1    3    stock      3       QL      yes     0       high
   iffa    0    0    stock     65       QL      no      1       high
+  infected 0    0    infected   7       100,50  yes     0       SG
   tdm     1    3    stock      3       QL      yes     0       high
   itdm    0    0    stock     65       QL      no      1       high
   ft      1    3    stock      3       QL      yes     0       high
   ift     0    0    stock     65       QL      no      1       high
   rft     0    0    stock     65       QL      no      1       high
-  rfa     0    0    200/200  4351      CA      no      0       RL
 
   More rule fields:
   railJump (a rail hit does radius damage so the shooter can rail-jump):
@@ -444,7 +446,7 @@ Fixed rules per mode:
          The gauntlet is ALWAYS given in every mode, whatever the table says.
   held   weapon in hand at spawn. "high" = the highest weapon number the
          player holds (stock Q3 / QL). "RL" = rocket launcher, used by the
-         arena modes (ta, ca, rwa, rfa). If that weapon is missing, it falls
+         arena modes (ta, ca, rwa). If that weapon is missing, it falls
          back to highest held.
   ammo   spawn ammo (mg,sg,gl,rl,lg,rg,pg,bfg,ng,pl,cg):
     QL   = 100,10,10,5,100,5,50,10,20,10,100  (QL g_startingAmmo_*, MG 100)

@@ -443,6 +443,42 @@ static qboolean RWA_HarvesterThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt
 	return qfalse;
 }
 
+// Freeze Tag: seek and stand by the nearest frozen teammate to thaw them
+static qboolean RWA_FreezeThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *prio ) {
+	int			i, best;
+	float		d, bestd;
+	gentity_t	*ent;
+	qboolean	enemyClose;
+
+	best = -1;
+	bestd = 99999.0f;
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		if ( i == bs->client ) {
+			continue;
+		}
+		ent = &g_entities[i];
+		if ( !ent->inuse || !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( !ent->client->rwaFrozen || !RWA_SameTeam( i, bs->client ) ) {
+			continue;
+		}
+		d = Distance( bs->origin, ent->client->ps.origin );
+		if ( d < bestd ) {
+			bestd = d;
+			best = i;
+		}
+	}
+	if ( best < 0 ) {
+		return qfalse;
+	}
+	enemyClose = ( bs->enemyVisible && bs->enemy >= 0 && bs->enemy < MAX_CLIENTS &&
+		Distance( bs->origin, g_entities[bs->enemy].client->ps.origin ) < 450.0f ) ? qtrue : qfalse;
+	*prio = enemyClose ? 1.4f : 2.4f;
+	*goalEnt = best;
+	return RWA_GoalAt( goal, g_entities[best].client->ps.origin, best );
+}
+
 // TDM: go help a teammate who is fighting nearby, stay loosely grouped
 static qboolean RWA_TDMThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *prio ) {
 	int			seq, first, best, i;
@@ -559,6 +595,13 @@ void RWA_TeamThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *prio ) 
 	}
 	*prio = 0;
 	*goalEnt = -1;
+
+	if ( G_Mode()->freeze ) {
+		ok = RWA_FreezeThink( bs, goal, goalEnt, prio );
+		if ( ok ) {
+			return;
+		}
+	}
 
 	switch ( g_gametype.integer ) {
 	case GT_CTF:

@@ -634,6 +634,28 @@ static void IG_FragLimit_Event( int index )
 	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote fraglimit %i\n",id));
 }
 
+// RWA: roundlimit vote for round-based modes
+static void IG_RoundLimit_Event( int index )
+{
+	int id;
+
+	id = DynamicMenu_IdAtIndex(index);
+	UI_ForceMenuOff();
+
+	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote roundlimit %i\n", id));
+}
+
+static void IG_RoundLimit_SubMenu( void )
+{
+	DynamicMenu_SubMenuInit();
+	DynamicMenu_AddItem("5", 5, NULL, IG_RoundLimit_Event);
+	DynamicMenu_AddItem("8", 8, NULL, IG_RoundLimit_Event);
+	DynamicMenu_AddItem("10", 10, NULL, IG_RoundLimit_Event);
+	DynamicMenu_AddItem("15", 15, NULL, IG_RoundLimit_Event);
+	DynamicMenu_AddItem("20", 20, NULL, IG_RoundLimit_Event);
+	DynamicMenu_FinishSubMenuInit();
+}
+
 
 /*
 =================
@@ -1007,11 +1029,21 @@ static void IG_CallVoteMisc_SubMenu( void )
 	if (IG_VoteTypeAllowed("timelimit"))	// RWA
 		DynamicMenu_AddItem("Timelimit", 0, IG_TimeLimit_SubMenu, NULL);
 
-	if (RWA_GT_CAPTURELIMITED((int)trap_Cvar_VariableValue("g_gametype"))) {
-		// No CTF caplimit, callvote doesn't support it
-	}
-	else if (IG_VoteTypeAllowed("fraglimit")) {	// RWA
-		DynamicMenu_AddItem("FragLimit", 0, IG_FragLimit_SubMenu, NULL);
+	{
+		char info[MAX_INFO_STRING];
+		const bg_mode_t *cm;
+
+		trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
+		cm = BG_RulesForMode( Info_ValueForKey( info, "g_mode" ), atoi( Info_ValueForKey( info, "g_gametype" ) ) );
+		if ( cm->roundBased ) {
+			if ( IG_VoteTypeAllowed("roundlimit") ) {	// RWA
+				DynamicMenu_AddItem("RoundLimit", 0, IG_RoundLimit_SubMenu, NULL);
+			}
+		} else if (RWA_GT_CAPTURELIMITED((int)trap_Cvar_VariableValue("g_gametype"))) {
+			// No CTF caplimit, callvote doesn't support it
+		} else if (IG_VoteTypeAllowed("fraglimit")) {	// RWA
+			DynamicMenu_AddItem("FragLimit", 0, IG_FragLimit_SubMenu, NULL);
+		}
 	}
 
 	DynamicMenu_FinishSubMenuInit();
@@ -1385,6 +1417,7 @@ static void PracticeInGame_Event( void *ptr, int event ) {
 
 	case ID_LEAVEARENA:
 		trap_Cvar_Set( "ui_practice", "0" );
+		UI_PracticeRestorePool();	// RWA: put the server's pool settings back
 		InGame_EventHandler( id );
 		break;
 

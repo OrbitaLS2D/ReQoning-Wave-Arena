@@ -1,0 +1,17 @@
+# mappool_duel.txt: RWA Duel map pool (14 stock maps tagged "tourney" in arenas.txt).
+# One map|mode line per map. The Practice menu uses this file for 1v1.
+# A server can use it too: set server_mapPoolFile "mappool_duel.txt"
+oa_rpg3dm2|1v1
+oa_minia|1v1
+pul1duel-oa|1v1
+slimefac|1v1
+oa_dm7|1v1
+pxlfan|1v1
+am_lavaarena|1v1
+blitzkrieg3|1v1
+czest1dm|1v1
+dm6ish|1v1
+am_galmevish2|1v1
+aggressor|1v1
+oa_shouse|1v1
+oa_dm4|1v1

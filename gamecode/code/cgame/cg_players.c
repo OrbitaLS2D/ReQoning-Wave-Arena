@@ -309,7 +309,7 @@ static qboolean	CG_FindClientModelFile( char *filename, int length, clientInfo_t
 	char *team, *charactersFolder;
 	int i;
 
-	if ( cgs.gametype >= GT_TEAM ) {
+	if ( cgs.gametype >= GT_TEAM && !( cgs.modeRules && cgs.modeRules->infected ) ) {	// RWA: Infected uses drab default skins
 		switch ( ci->team ) {
 			case TEAM_BLUE: {
 				team = "blue";
@@ -394,7 +394,7 @@ static qboolean	CG_FindClientHeadFile( char *filename, int length, clientInfo_t 
 	char *team, *headsFolder;
 	int i;
 
-	if ( cgs.gametype >= GT_TEAM ) {
+	if ( cgs.gametype >= GT_TEAM && !( cgs.modeRules && cgs.modeRules->infected ) ) {	// RWA: Infected uses drab default skins
 		switch ( ci->team ) {
 			case TEAM_RED: {
 				team = "red";
@@ -762,7 +762,7 @@ static void CG_LoadClientInfo( clientInfo_t *ci ) {
 	}
 
 #ifdef MISSIONPACK
-	if( cgs.gametype >= GT_TEAM) {
+	if( cgs.gametype >= GT_TEAM && !( cgs.modeRules && cgs.modeRules->infected ) ) {	// RWA: Infected uses drab models
 		if( ci->team == TEAM_BLUE ) {
 			Q_strncpyz(teamname, cg_blueTeamName.string, sizeof(teamname) );
 		} else {
@@ -999,6 +999,30 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 	const char	*colors;
 	
 	team = newInfo->team;
+
+	// RWA: Infected: no brightskins for anyone (neither enemy nor team); plain drab
+	// default models for survivors and drab skelebot/default for infected zombies.
+	if ( cgs.modeRules && cgs.modeRules->infected ) {
+		if ( team == TEAM_RED ) {
+			Q_strncpyz( modelName, "skelebot", modelNameSize );
+			Q_strncpyz( skinName, "default", skinNameSize );
+		} else {
+			Q_strncpyz( modelName, infomodel, modelNameSize );
+			slash = strchr( modelName, '/' );
+			if ( slash ) {
+				*slash = '\0';
+			}
+			if ( !modelName[0] ) {
+				Q_strncpyz( modelName, DEFAULT_MODEL, modelNameSize );
+			}
+			Q_strncpyz( skinName, "default", skinNameSize );
+		}
+		if ( setColor ) {
+			newInfo->coloredSkin = qfalse;
+		}
+		return;
+	}
+
 	pm_model = ( Q_stricmp( cg_enemyModel.string, PM_SKIN ) == 0 ) ? qtrue : qfalse;
 	fb_model = ( Q_stricmp( cg_enemyModel.string, FB_SKIN ) == 0 ) ? qtrue : qfalse;
 
@@ -1266,7 +1290,7 @@ void CG_NewClientInfo( int clientNum ) {
 	newInfo.losses = atoi( v );
 
 	// always apply team colors [4] and [5] if specified, this will work in non-team games too
-	if ( cg_teamColors.string[0] && team != TEAM_SPECTATOR ) {
+	if ( !( cgs.modeRules && cgs.modeRules->infected ) && cg_teamColors.string[0] && team != TEAM_SPECTATOR ) {	// RWA: no brightskin colors in Infected
 		if ( allowNativeModel || ( ( team == TEAM_RED || team == TEAM_BLUE ) && team == myTeam && ( clientNum != myClientNum || cg.demoPlayback ) ) ) {
 			v = CG_GetTeamColors( cg_teamColors.string, team );
 			len = strlen( v );
@@ -1817,6 +1841,9 @@ static void CG_BreathPuffs( centity_t *cent, refEntity_t *head) {
 		return;
 	}
 	if ( cent->currentState.eFlags & EF_DEAD ) {
+		return;
+	}
+	if ( cent->currentState.powerups & ( 1 << PW_FROZEN ) ) {	// RWA: frozen players don't breathe
 		return;
 	}
 	contents = CG_PointContents( head->origin, 0 );
@@ -2435,6 +2462,10 @@ void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int te
 		}
 		if ( state->powerups & ( 1 << PW_BATTLESUIT ) ) {
 			ent->customShader = cgs.media.battleSuitShader;
+			trap_R_AddRefEntityToScene( ent );
+		}
+		if ( state->powerups & ( 1 << PW_FROZEN ) ) {	// RWA: Freeze Tag ice shell
+			ent->customShader = cgs.media.frozenShader;
 			trap_R_AddRefEntityToScene( ent );
 		}
 	}

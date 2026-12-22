@@ -166,6 +166,11 @@ struct gentity_s {
 	team_t		fteam;
 
 	tag_t		tag;
+
+	// RWA: Multitourney (mt / ReQ1v1) per-arena entity isolation
+	int			rwaGameId;
+	qboolean	rwaWasLinked;
+	int			rwaClientExcludeMask;
 };
 
 
@@ -224,6 +229,7 @@ typedef struct {
 	qboolean	teamLeader;			// true when this client is a team leader
 	qboolean	queued;				// RWA: spectator waiting in line to play (TODO 37); spectatorTime orders the line
 	qboolean	afk;				// RWA: away (/afk): a spectator out of line until /here
+	int			rwaGameId;			// RWA: Multitourney arena index (0..rwaMtNumGames-1)
 } clientSession_t;
 
 //
@@ -345,6 +351,13 @@ struct gclient_s {
 	qboolean	readyToExit;		// wishes to leave the intermission
 
 	qboolean	noclip;
+	qboolean	rwaEliminated;		// RWA: out until next round (round-based modes)
+	qboolean	rwaFrozen;			// RWA: frozen in place (Freeze Tag modes)
+	qboolean	rwaThawSpawning;	// RWA: thawing respawn bypasses late-joiner elimination
+	int			rwaFreezeTime;		// RWA: level.time when frozen
+	int			rwaThawTimeLeft;	// RWA: remaining thaw msec
+	int			rwaThawHelper;		// RWA: clientNum currently thawing this player (-1 = none)
+	int			rwaThawHudTime;		// RWA: level.time until helper thaw HUD bar expires
 
 	int			lastCmdTime;		// level.time of last usercmd_t, for EF_CONNECTION
 									// we can't just use pers.lastCommand.time, because
@@ -432,6 +445,15 @@ struct gclient_s {
 #define NUM_SPAWN_SPOTS MAX_GENTITIES
 #define SPAWN_SPOT_INTERMISSION NUM_SPAWN_SPOTS-1
 
+// RWA: Multitourney (mt / ReQ1v1) per-arena state
+#define RWA_MT_MAX_GAMES	6
+#define RWA_MT_GAMEID_ANY	(-1)
+typedef struct {
+	int		numPlayers;
+	int		clients[2];
+	int		clientMask;
+} rwaMtGame_t;
+
 typedef struct {
 	struct gclient_s	*clients;		// [maxclients]
 
@@ -509,6 +531,22 @@ typedef struct {
 
 	// intermission state
 	int			overtimePeriods;	// RWA: overtime periods added this match (overtime mode rule)
+
+	// RWA: shared round state machine (g_rwa_rounds.c)
+	rwaRoundState_t	roundState;
+	int			roundNum;
+	int			roundStateTime;
+	int			roundWinner;
+	int			roundAliveRed;
+	int			roundAliveBlue;
+	int			infectedLast;			// RWA: Infected: previous round's last survivor (-1 if none)
+	int			infectedSpreadTime;		// RWA: Infected: level.time of last infection or round start
+	qboolean	infectedSpreadWarned;	// RWA: Infected: 10s spread warning already sent
+
+	// RWA: Multitourney (mt / ReQ1v1) state (g_rwa_mt.c)
+	int			rwaMtNumGames;
+	int			rwaMtCurrentGame;
+	rwaMtGame_t	rwaMtGames[RWA_MT_MAX_GAMES];
 	int			intermissionQueued;		// intermission was qualified, but
 										// wait INTERMISSION_DELAY_TIME before
 										// actually going there so the last
@@ -773,6 +811,31 @@ void QDECL G_Printf( const char *fmt, ... );
 void QDECL G_Error( const char *fmt, ... );
 void G_BroadcastServerCommand( int ignoreClient, const char *command );
 
+// RWA: shared round system (g_rwa_rounds.c)
+void G_RoundInit( void );
+void G_RoundFrame( void );
+void G_RoundOnWarmupEnd( void );
+void G_RoundOnClientSpawn( gentity_t *ent );
+void G_RoundOnClientDeath( gentity_t *ent );
+void G_RoundOnClientDisconnect( gentity_t *ent );
+void G_RoundEliminateClient( gentity_t *ent );
+void G_RoundPickFollowTarget( gentity_t *ent );
+qboolean G_RoundIsAlive( int clientNum );
+qboolean G_RoundIsCountdown( void );
+qboolean G_RoundBlockDamage( void );
+void G_RoundUpdateConfigstring( void );
+void G_RoundRefreshCounts( void );
+
+// RWA: Freeze Tag & fast grapple helpers (g_rwa_freeze.c)
+void G_FreezePlayer( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int meansOfDeath );
+void G_FreezeThaw( gentity_t *ent, gentity_t *helper );
+void G_FreezeThink( gentity_t *ent, int msec );
+void G_FreezeClearClient( gclient_t *cl );
+int G_GrappleSpeed( void );
+int G_GrapplePull( void );
+int G_GrappleDelayMs( void );
+void ClearBodyQue( void );	// RWA: exported from g_main.c for round cleanup
+
 // RWA: mode system (g_main.c / g_svcmds.c)
 void G_InitMode( void );
 void G_UpdateRwaConfigstrings( void );	// RWA: CS_AVAILMODES + CS_GAMEFX
@@ -790,6 +853,20 @@ qboolean G_TeamHasRoom( team_t team, qboolean human );	// RWA: the team (or the 
 void G_CheckQueue( void );						// RWA: put the first in line in the game when a slot is free
 void G_GiveStartWeapons( gclient_t *client );	// RWA: step 2
 
+// RWA: Multitourney (mt / ReQ1v1) (g_rwa_mt.c)
+void		G_MT_Init( void );
+qboolean	G_MT_ValidGameId( int gameId );
+qboolean	G_MT_EntityInGame( const gentity_t *ent, int gameId );
+qboolean	G_MT_SameGame( int c1, int c2 );
+int			G_MT_MaxPlayingClients( void );
+void		G_MT_SetGameIdMask( gentity_t *ent, int gameId );
+void		G_MT_LinkGameId( int gameId );
+void		G_MT_UpdateGames( void );
+void		G_MT_CalculateRanks( void );
+qboolean	G_MT_ScoreIsTied( void );
+void		G_MT_AdjustScoresAndRepair( void );
+void		G_MT_Cmd_Game_f( gentity_t *ent );
+
 // RWA: map pool / rotation / mode-vote apply / end-of-match map vote (g_mappool.c)
 void G_MappoolReload( qboolean silent );	// RWA: reads server_mapPoolFile
 void G_MappoolSeedRng( void );	// RWA: seed vote/pool PRNG once per game init
@@ -804,7 +881,7 @@ qboolean RWA_ReadyPhase( void );	// RWA: warmup ready-up is running (g_main.c)
 qboolean RWA_ClientReady( const gclient_t *cl );	// RWA: counts as ready (bots always do)
 void G_ApplyModeNow( const bg_mode_t *m, const char *map );
 void G_StartMapVote( void );
-int G_MapVoteMinTime( void );
+int G_MapVoteExitTime( void );	// RWA: when the intermission ends during a map vote (0 = no vote)
 qboolean G_CastMapVote( gentity_t *ent, int choice );
 void G_MapVoteSetCS( void );
 void G_MapVotePulse( void );

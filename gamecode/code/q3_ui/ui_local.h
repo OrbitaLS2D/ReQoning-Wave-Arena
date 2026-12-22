@@ -777,6 +777,7 @@ void	UI_RWA_DrawSection( float x, float y, float w, const char *title );
 extern void			UI_CreditsMenu( void );	// RWA: Credits from the main menu (Esc goes back)
 extern void			UI_PracticeMenu( void );	// RWA: ui_practice.c, mode grid + bot skill
 extern void			UI_PracticeMenu_Cache( void );	// RWA
+extern void			UI_PracticeRestorePool( void );	// RWA: undo the Practice pool settings on Leave Arena
 extern void			UI_PracticeInGameMenu( void );	// RWA: ui_ingame.c, the Esc menu in a Practice game
 
 // RWA: option tables (ui_rwa.c), used by Preferences and System

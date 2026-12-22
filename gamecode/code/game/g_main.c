@@ -76,19 +76,28 @@ DLLEXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2 ) {
 	case GAME_CLIENT_CONNECT:
 		return (intptr_t)ClientConnect( arg0, arg1, arg2 );
 	case GAME_CLIENT_THINK:
+		if ( G_Mode()->multitourney && arg0 >= 0 && arg0 < MAX_CLIENTS ) { G_MT_LinkGameId( g_entities[arg0].rwaGameId ); }	// RWA
 		ClientThink( arg0 );
+		G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA
 		return 0;
 	case GAME_CLIENT_USERINFO_CHANGED:
 		ClientUserinfoChanged( arg0 );
+		G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA
 		return 0;
 	case GAME_CLIENT_DISCONNECT:
+		if ( G_Mode()->multitourney && arg0 >= 0 && arg0 < MAX_CLIENTS ) { G_MT_LinkGameId( g_entities[arg0].rwaGameId ); }	// RWA
 		ClientDisconnect( arg0 );
+		G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA
 		return 0;
 	case GAME_CLIENT_BEGIN:
+		if ( G_Mode()->multitourney && arg0 >= 0 && arg0 < MAX_CLIENTS ) { G_MT_LinkGameId( level.clients[arg0].sess.rwaGameId ); }	// RWA
 		ClientBegin( arg0 );
+		G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA
 		return 0;
 	case GAME_CLIENT_COMMAND:
+		if ( G_Mode()->multitourney && arg0 >= 0 && arg0 < MAX_CLIENTS ) { G_MT_LinkGameId( g_entities[arg0].rwaGameId ); }	// RWA
 		ClientCommand( arg0 );
+		G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA
 		return 0;
 	case GAME_RUN_FRAME:
 		G_RunFrame( arg0 );
@@ -177,6 +186,8 @@ void G_FindTeams( void ) {
 			if (!e2->team)
 				continue;
 			if (e2->flags & FL_TEAMSLAVE)
+				continue;
+			if ( G_Mode()->multitourney && e->rwaGameId != e2->rwaGameId )	// RWA
 				continue;
 			if (!strcmp(e->team, e2->team))
 			{
@@ -428,8 +439,15 @@ static void G_ApplyModePresets( const bg_mode_t *m ) {
 	trap_Cvar_Set( "timelimit", va( "%i", m->timelimit ) );
 	trap_Cvar_Set( "fraglimit", va( "%i", m->fraglimit ) );
 	trap_Cvar_Set( "capturelimit", va( "%i", m->capturelimit ) );
-	G_Printf( "mode %s: timelimit %i, fraglimit %i, capturelimit %i\n",
-		m->name, m->timelimit, m->fraglimit, m->capturelimit );
+	if ( m->roundBased ) {	// RWA: round-based mode limits
+		trap_Cvar_Set( "roundlimit", va( "%i", m->roundLimit ) );
+		trap_Cvar_Set( "roundtimelimit", va( "%i", m->roundTimeLimit ) );
+		G_Printf( "mode %s: roundlimit %i, roundtimelimit %i, timelimit %i\n",
+			m->name, m->roundLimit, m->roundTimeLimit, m->timelimit );
+	} else {
+		G_Printf( "mode %s: timelimit %i, fraglimit %i, capturelimit %i\n",
+			m->name, m->timelimit, m->fraglimit, m->capturelimit );
+	}
 }
 
 /*
@@ -754,9 +772,9 @@ void G_UpdateRwaConfigstrings( void ) {
 	fx[0] = 0;
 	// RWA: dust/breath come from worldspawn keys; the rest are g_tuning.h constants (no cvars)
 	Info_SetValueForKey( fx, "dust", va( "%i", level.rwaDust ) );
-	Info_SetValueForKey( fx, "breath", va( "%i", level.rwaBreath ) );
-	Info_SetValueForKey( fx, "grappleDelay", va( "%i", RWA_GRAPPLE_DELAY_MS ) );
-	Info_SetValueForKey( fx, "grapplePull", va( "%i", RWA_GRAPPLE_PULL ) );
+	Info_SetValueForKey( fx, "breath", va( "%i", ( level.rwaBreath || G_Mode()->freeze ) ? 1 : 0 ) );	// RWA: auto cold breath in Freeze modes
+	Info_SetValueForKey( fx, "grappleDelay", va( "%i", G_GrappleDelayMs() ) );
+	Info_SetValueForKey( fx, "grapplePull", va( "%i", G_GrapplePull() ) );
 	Info_SetValueForKey( fx, "obeliskRespawnDelay", va( "%i", RWA_OBELISK_RESPAWN_DELAY ) );
 	trap_SetConfigstring( CS_GAMEFX, fx );
 }
@@ -996,8 +1014,11 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	ClearRegisteredItems();
 
+	G_MT_Init();	// RWA: Multitourney arena count & state
+
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
+	G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA
 	G_SetupTeleporterPrediction();	// RWA: teleporter destinations for cg_predictTeleport
 
 	// general initialization
@@ -1035,6 +1056,7 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	trap_SetConfigstring( CS_MAPVOTE, "" );
 	trap_SetConfigstring( CS_MAPVOTE_TALLY, "" );
 	G_UpdateRwaConfigstrings();	// RWA: after worldspawn may have set dust/breath
+	G_RoundInit();	// RWA: initialize round state machine
 	G_CheckAvailableVotes();	// RWA: warn about unknown names in server_availableVotes
 
 	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
@@ -1318,7 +1340,7 @@ spectator in the game and restart
 void AddTournamentPlayer( void ) {
 	gclient_t	*nextInLine;
 
-	if ( level.numPlayingClients >= 2 ) {
+	if ( level.numPlayingClients >= ( G_Mode()->multitourney ? G_MT_MaxPlayingClients() : 2 ) ) {	// RWA
 		return;
 	}
 
@@ -1473,6 +1495,11 @@ static int QDECL SortRanks( const void *a, const void *b ) {
 		return -1;
 	}
 
+	// RWA: Multitourney: group playing clients by duel arena
+	if ( G_Mode()->multitourney && ca->sess.rwaGameId != cb->sess.rwaGameId ) {
+		return ( ca->sess.rwaGameId < cb->sess.rwaGameId ) ? -1 : 1;
+	}
+
 	// then sort by score
 	if ( ca->ps.persistant[PERS_SCORE]
 		> cb->ps.persistant[PERS_SCORE] ) {
@@ -1504,6 +1531,8 @@ void CalculateRanks( void ) {
 
 	if ( level.restarted )
 		return;
+
+	G_MT_UpdateGames();	// RWA: refresh Multitourney arena rosters & SVF_CLIENTMASK
 
 	level.follow1 = -1;
 	level.follow2 = -1;
@@ -1546,7 +1575,9 @@ void CalculateRanks( void ) {
 		sizeof(level.sortedClients[0]), SortRanks );
 
 	// set the rank value for all clients that are connected and not spectators
-	if ( g_gametype.integer >= GT_TEAM ) {
+	if ( G_Mode()->multitourney ) {	// RWA: per-duel PERS_RANK
+		G_MT_CalculateRanks();
+	} else if ( g_gametype.integer >= GT_TEAM ) {
 		// in team games, rank is just the order of the teams, 0=red, 1=blue, 2=tied
 		for ( i = 0;  i < level.numConnectedClients; i++ ) {
 			cl = &level.clients[ level.sortedClients[i] ];
@@ -1781,7 +1812,11 @@ void ExitLevel( void ) {
 	// RWA: unless a duel map vote (pool 1v1 lines) ran: then change map below
 	if ( g_gametype.integer == GT_TOURNAMENT && !level.mapVoteActive ) {
 		if ( !level.restarted ) {
-			RemoveTournamentLoser();
+			if ( G_Mode()->multitourney ) {	// RWA
+				G_MT_AdjustScoresAndRepair();
+			} else {
+				RemoveTournamentLoser();
+			}
 			// RWA: re-issue current map — only freeze once the command is queued (H1 / L1)
 			G_QueueMapCommand( "map_restart 0\n", g_mapname.string, 0 );
 			level.intermissiontime = 0;
@@ -1978,22 +2013,21 @@ void CheckIntermissionExit( void ) {
 		cl->ps.stats[STAT_CLIENTS_READY] = readyMask;
 	}
 
-	// never exit in less than five seconds
-	// RWA: keep intermission open at least 15s when a pool map vote is running
-	{
-		int minMs;
-		minMs = 5000;
-		if ( level.mapVoteActive ) {
-			int voteMs;
-			G_MapVotePulse();
-			voteMs = G_MapVoteMinTime();
-			if ( voteMs > minMs ) {
-				minMs = voteMs;
-			}
-		}
-		if ( level.time < level.intermissiontime + minMs ) {
+	// RWA: during an end-of-match map vote, wait until the fixed 20s vote + 3s lock finishes, then exit
+	if ( level.mapVoteActive ) {
+		int exitTime;
+		G_MapVotePulse();
+		exitTime = G_MapVoteExitTime();
+		if ( exitTime > 0 && level.time < exitTime ) {
 			return;
 		}
+		ExitLevel();
+		return;
+	}
+
+	// never exit in less than five seconds
+	if ( level.time < level.intermissiontime + 5000 ) {
+		return;
 	}
 
 	// if nobody wants to go, clear timer
@@ -2034,6 +2068,9 @@ static qboolean ScoreIsTied( void ) {
 
 	if ( level.numPlayingClients < 2 ) {
 		return qfalse;
+	}
+	if ( G_Mode()->multitourney ) {	// RWA
+		return G_MT_ScoreIsTied();
 	}
 	
 	if ( g_gametype.integer >= GT_TEAM ) {
@@ -2115,6 +2152,41 @@ static void CheckExitRules( void ) {
 		return;
 	}
 
+	// RWA: round-based modes end when a team or duelist reaches roundlimit
+	if ( G_Mode()->roundBased && g_roundlimit.integer ) {
+		if ( G_Mode()->infected ) {
+			if ( level.teamScores[TEAM_RED] + level.teamScores[TEAM_BLUE] >= g_roundlimit.integer ) {
+				G_BroadcastServerCommand( -1, "print \"Roundlimit hit.\n\"" );
+				LogExit( "Roundlimit hit." );
+				return;
+			}
+		} else if ( g_gametype.integer >= GT_TEAM ) {
+			if ( level.teamScores[TEAM_RED] >= g_roundlimit.integer ) {
+				G_BroadcastServerCommand( -1, "print \"Red hit the roundlimit.\n\"" );
+				LogExit( "Roundlimit hit." );
+				return;
+			}
+			if ( level.teamScores[TEAM_BLUE] >= g_roundlimit.integer ) {
+				G_BroadcastServerCommand( -1, "print \"Blue hit the roundlimit.\n\"" );
+				LogExit( "Roundlimit hit." );
+				return;
+			}
+		} else {
+			for ( i = 0 ; i < level.maxclients ; i++ ) {
+				cl = level.clients + i;
+				if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam != TEAM_FREE ) {
+					continue;
+				}
+				if ( cl->ps.persistant[PERS_SCORE] >= g_roundlimit.integer ) {
+					LogExit( "Roundlimit hit." );
+					G_BroadcastServerCommand( -1, va( "print \"%s" S_COLOR_WHITE " hit the roundlimit.\n\"",
+						cl->pers.netname ) );
+					return;
+				}
+			}
+		}
+	}
+
 	if ( g_gametype.integer < GT_CTF && g_fraglimit.integer ) {
 		if ( level.teamScores[TEAM_RED] >= g_fraglimit.integer ) {
 			G_BroadcastServerCommand( -1, "print \"Red hit the fraglimit.\n\"" );
@@ -2163,7 +2235,7 @@ static void CheckExitRules( void ) {
 }
 
 
-static void ClearBodyQue( void ) {
+void ClearBodyQue( void ) {	// RWA: exported for g_rwa_rounds.c
 	int	i;
 	gentity_t	*ent;
 
@@ -2295,6 +2367,8 @@ static void G_WarmupEnd( void )
 			G_FreeEntity( ent );
 		}
 	}
+	G_RoundOnWarmupEnd();	// RWA: begin Round 1 countdown in round-based modes
+
 }
 
 
@@ -2457,12 +2531,12 @@ static void CheckTournament( void ) {
 	if ( g_gametype.integer == GT_TOURNAMENT ) {
 
 		// pull in a spectator if needed
-		if ( level.numPlayingClients < 2 ) {
+		if ( level.numPlayingClients < ( G_Mode()->multitourney ? G_MT_MaxPlayingClients() : 2 ) ) {	// RWA
 			AddTournamentPlayer();
 		}
 
 		// if we don't have two players, go back to "waiting for players"
-		if ( level.numPlayingClients != 2 ) {
+		if ( G_Mode()->multitourney ? ( level.numPlayingClients < 2 ) : ( level.numPlayingClients != 2 ) ) {	// RWA
 			if ( level.warmupTime != -1 ) {
 				level.warmupTime = -1;
 				trap_SetConfigstring( CS_WARMUP, va("%i", level.warmupTime) );
@@ -2488,7 +2562,7 @@ static void CheckTournament( void ) {
 
 		// if all players have arrived, start the countdown
 		if ( level.warmupTime < 0 ) {
-			if ( level.numPlayingClients == 2 ) {
+			if ( G_Mode()->multitourney ? ( level.numPlayingClients >= 2 ) : ( level.numPlayingClients == 2 ) ) {	// RWA
 				if ( g_warmup.integer > 0 ) {
 					level.warmupTime = level.time + g_warmup.integer * 1000;
 				} else {
@@ -2912,11 +2986,13 @@ static void G_RunFrame( int levelTime ) {
 		}
 
 		if ( ent->s.eType == ET_ITEM || ent->physicsObject ) {
+			G_MT_LinkGameId( ent->rwaGameId );	// RWA
 			G_RunItem( ent );
 			continue;
 		}
 
 		if ( ent->s.eType == ET_MOVER ) {
+			G_MT_LinkGameId( ent->rwaGameId );	// RWA
 			G_RunMover( ent );
 			continue;
 		}
@@ -2924,11 +3000,14 @@ static void G_RunFrame( int levelTime ) {
 		if ( i < MAX_CLIENTS ) {
 			client = ent->client;
 			client->sess.spectatorTime += level.msec; 
-			if ( client->pers.connected == CON_CONNECTED )
+			if ( client->pers.connected == CON_CONNECTED ) {
+				G_MT_LinkGameId( ent->rwaGameId );	// RWA
 				G_RunClient( ent );
+			}
 			continue;
 		}
 
+		G_MT_LinkGameId( ent->rwaGameId );	// RWA
 		G_RunThink( ent );
 	}
 
@@ -2936,8 +3015,10 @@ static void G_RunFrame( int levelTime ) {
 		// unlagged
 		G_TimeShiftAllClients( level.previousTime, NULL );
 		// run missiles
-		for ( i = 0; i < numMissiles; i++ )
+		for ( i = 0; i < numMissiles; i++ ) {
+			G_MT_LinkGameId( missiles[ i ]->rwaGameId );	// RWA
 			G_RunMissile( missiles[ i ] );
+		}
 		// unlagged
 		G_UnTimeShiftAllClients( NULL );
 	}
@@ -2946,15 +3027,21 @@ static void G_RunFrame( int levelTime ) {
 	ent = &g_entities[0];
 	for (i = 0 ; i < level.maxclients ; i++, ent++ ) {
 		if ( ent->inuse ) {
+			G_MT_LinkGameId( ent->rwaGameId );	// RWA
 			ClientEndFrame( ent );
 		}
 	}
+
+	G_MT_LinkGameId( RWA_MT_GAMEID_ANY );	// RWA: relink all arenas for snapshot generation
 
 	// RWA: bots-only match: forfeit and restart the map (ready-up on)
 	RWA_CheckForfeit();
 
 	// see if it is time to do a tournement restart
 	CheckTournament();
+
+	// RWA: round state machine (CA, RWA, TA, Freeze, Infected)
+	G_RoundFrame();
 
 	// RWA: queue (TODO 37): the first in line takes a free slot
 	G_CheckQueue();

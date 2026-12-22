@@ -634,6 +634,30 @@ static float CG_DrawTimer( float y ) {
 	int			mins, seconds;
 	int			msec;
 
+	// RWA: in round-based modes show remaining round clock and round number
+	if ( cgs.roundState != ROUND_NONE && !cg.warmup ) {
+		if ( cgs.roundState == ROUND_ACTIVE && cgs.roundStateTime > 0 ) {
+			msec = cgs.roundStateTime - cg.time;
+			if ( msec < 0 ) {
+				msec = 0;
+			}
+		} else {
+			msec = 0;
+		}
+		seconds = ( msec + 999 ) / 1000;
+		mins = seconds / 60;
+		seconds -= mins * 60;
+		s = va( "%i:%02i", mins, seconds );
+		CG_DrawString( cgs.screenXmax - 4, y + 2, s, colorWhite, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_PROPORTIONAL );
+		y += BIGCHAR_HEIGHT + 4;
+		if ( cgs.roundNum > 0 ) {
+			s = va( "Round %i", cgs.roundNum );
+			CG_DrawString( cgs.screenXmax - 4, y, s, colorWhite, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_PROPORTIONAL );
+			y += SMALLCHAR_HEIGHT + 4;
+		}
+		return y;
+	}
+
 	msec = cg.time - cgs.levelStartTime;
 
 	seconds = msec / 1000;
@@ -778,6 +802,9 @@ static float CG_DrawTeamOverlay( float y, qboolean upper ) {
 			item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
 		} else {
 			for ( j = PW_QUAD; j < PW_NUM_POWERUPS; j++ ) {
+				if ( j == PW_FROZEN ) {	// RWA: not a pickup powerup icon
+					continue;
+				}
 				if ( ci->powerups & ( 1 << j ) ) {
 					item = BG_FindItemForPowerup( j );
 					if ( item ) {
@@ -1024,7 +1051,16 @@ static float CG_DrawScores( float y ) {
 			}
 		}
 #endif
-		if ( cgs.gametype >= GT_CTF ) {
+		// RWA: show living player counts above the score boxes in team round modes
+		if ( cgs.roundState != ROUND_NONE && !cg.warmup ) {
+			const char *aliveStr = va( "R: %i | B: %i", cgs.roundAliveRed, cgs.roundAliveBlue );
+			y1 = y - SMALLCHAR_HEIGHT - 8;
+			CG_DrawString( cgs.screenXmax - 4, y1, aliveStr, colorWhite, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_PROPORTIONAL );
+		}
+
+		if ( cgs.roundState != ROUND_NONE ) {	// RWA: round-based modes show roundlimit
+			v = cgs.roundlimit;
+		} else if ( cgs.gametype >= GT_CTF ) {
 			v = cgs.capturelimit;
 		} else {
 			v = cgs.fraglimit;
@@ -1142,7 +1178,7 @@ static float CG_DrawPowerups( float y ) {
 		// RWA: remaining time is ~0 and they flickered here with a "0" timer.
 		// RWA: The carried rune is drawn by CG_DrawPersistantPowerup instead.
 		if ( i == PW_SCOUT || i == PW_GUARD || i == PW_DOUBLER ||
-			i == PW_AMMOREGEN || i == PW_INVULNERABILITY ) {
+			i == PW_AMMOREGEN || i == PW_INVULNERABILITY || i == PW_FROZEN ) {	// RWA
 			continue;
 		}
 #endif
@@ -2399,6 +2435,67 @@ static void CG_DrawWarmup( void ) {
 CG_Draw2D
 =================
 */
+
+/*
+=================
+CG_DrawFreezeHUD
+
+RWA: Draws frozen status, thaw progress bar, and autothaw countdown for a
+frozen player, or a thawing progress bar for a teammate thawing someone.
+=================
+*/
+static void CG_DrawFreezeHUD( void ) {
+	playerState_t	*ps;
+	int				thawPct;
+	float			barX, barY, barW, barH;
+	static const vec4_t	iceColor = { 0.45f, 0.85f, 1.0f, 1.0f };
+	static const vec4_t	barBg = { 0.0f, 0.08f, 0.14f, 0.65f };
+	static const vec4_t	barFill = { 0.35f, 0.85f, 1.0f, 0.90f };
+	static const vec4_t	barBorder = { 0.70f, 0.95f, 1.0f, 0.85f };
+
+	ps = &cg.snap->ps;
+	if ( ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
+		return;
+	}
+	thawPct = ps->stats[STAT_THAW];
+	if ( thawPct < 0 ) {
+		thawPct = 0;
+	} else if ( thawPct > 100 ) {
+		thawPct = 100;
+	}
+
+	barW = 160.0f;
+	barH = 10.0f;
+	barX = 320.0f - barW * 0.5f;
+
+	if ( ps->powerups[PW_FROZEN] ) {
+		CG_DrawString( 320, 128, "FROZEN", iceColor, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+		if ( thawPct > 0 ) {
+			CG_DrawString( 320, 152, va( "THAWING... %i%%", thawPct ), colorWhite, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+			barY = 172.0f;
+			CG_FillRect( barX, barY, barW, barH, barBg );
+			CG_FillRect( barX + 1, barY + 1, ( barW - 2 ) * ( thawPct / 100.0f ), barH - 2, barFill );
+			CG_DrawRect( barX, barY, barW, barH, 1, barBorder );
+		} else {
+			int rem = ps->powerups[PW_FROZEN] - cg.time;
+			if ( rem > 0 && rem < 600000 ) {
+				int sec = ( rem + 999 ) / 1000;
+				CG_DrawString( 320, 152, va( "Waiting for teammate (auto-thaw in %is)", sec ),
+					colorWhite, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+			} else {
+				CG_DrawString( 320, 152, "Waiting for teammate to thaw you",
+					colorWhite, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+			}
+		}
+	} else if ( thawPct > 0 ) {
+		CG_DrawString( 320, 290, va( "THAWING TEAMMATE... %i%%", thawPct ), iceColor, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+		barY = 308.0f;
+		CG_FillRect( barX, barY, barW, barH, barBg );
+		CG_FillRect( barX + 1, barY + 1, ( barW - 2 ) * ( thawPct / 100.0f ), barH - 2, barFill );
+		CG_DrawRect( barX, barY, barW, barH, 1, barBorder );
+	}
+}
+
 static void CG_Draw2D( stereoFrame_t stereoFrame )
 {
 	// if we are taking a levelshot for the menu, don't draw anything
@@ -2465,9 +2562,33 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 	CG_DrawLowerRight();
 	CG_DrawLowerLeft();
 	CG_DrawStatsPanel();	// RWA: +wstats (TODO 12)
+	CG_DrawFreezeHUD();		// RWA: Freeze Tag frozen / thaw HUD
 
 	if ( !CG_DrawFollow() ) {
 		CG_DrawWarmup();
+	}
+	// RWA: round countdown / waiting HUD overlay and 3-2-1 announcer cues
+	if ( cgs.roundState != ROUND_NONE && !cg.warmup ) {
+		if ( cgs.roundState == ROUND_COUNTDOWN ) {
+			int sec = ( cgs.roundStateTime - cg.time + 999 ) / 1000;
+			if ( sec < 1 ) {
+				sec = 1;
+			}
+			if ( sec <= 3 && sec != cgs.roundCountSound ) {
+				cgs.roundCountSound = sec;
+				if ( sec == 3 ) {
+					trap_S_StartLocalSound( cgs.media.count3Sound, CHAN_ANNOUNCER );
+				} else if ( sec == 2 ) {
+					trap_S_StartLocalSound( cgs.media.count2Sound, CHAN_ANNOUNCER );
+				} else if ( sec == 1 ) {
+					trap_S_StartLocalSound( cgs.media.count1Sound, CHAN_ANNOUNCER );
+				}
+			}
+			CG_DrawString( 320, 60, va( "Round %i", cgs.roundNum ), colorWhite, 16, 20, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+			CG_DrawString( 320, 86, va( "Starts in %i", sec ), colorYellow, 14, 18, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+		} else if ( cgs.roundState == ROUND_WAITING ) {
+			CG_DrawString( 320, 60, "Waiting for players...", colorWhite, 12, 16, 0, DS_SHADOW | DS_CENTER | DS_PROPORTIONAL );
+		}
 	}
 
 	// don't draw center string if scoreboard is up

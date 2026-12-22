@@ -17,7 +17,7 @@ Gametypes
 ---------
 Playable in 1.01: Duel, 2v2, FFA, IFFA, TDM, ITDM, CTF, One Flag CTF and
 Instagib CTF. The mode table in the code has more rows (mt, ta, ca, rwa,
-xpctf, ft, ift, rft, rfa); they are marked not available and cannot be
+xpctf, ft, ift, rft, infected); they are marked not available and cannot be
 selected.
 
 Duel   1v1, 10 min, 125 health, gauntlet + MG, items; waiting line, winner stays

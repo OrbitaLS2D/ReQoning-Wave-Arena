@@ -825,7 +825,9 @@ typedef struct {
 	qhandle_t	plasmaBallShader;
 	qhandle_t	waterBubbleShader;
 	qhandle_t	bloodTrailShader;
-	qhandle_t	grappleShader;	// leilei - grapple hook
+	qhandle_t	grappleShader;	// leilei - grapple hook	// RWA: now the thin tube shader (rwaGrappleTube)
+	qhandle_t	grappleTubeModel;	// RWA: thin cylinder stretched along the hook beam
+	qhandle_t	grappleFlareShader;	// RWA: starburst at the hook end
 #ifdef MISSIONPACK
 	qhandle_t	nailPuffShader;
 	qhandle_t	blueProxMine;
@@ -852,6 +854,7 @@ typedef struct {
 	qhandle_t	invisShader;
 	qhandle_t	regenShader;
 	qhandle_t	battleSuitShader;
+	qhandle_t	frozenShader;		// RWA: Freeze Tag ice shell
 	qhandle_t	battleWeaponShader;
 	qhandle_t	hastePuffShader;
 #ifdef MISSIONPACK
@@ -1132,6 +1135,14 @@ typedef struct {
 	int				levelStartTime;
 
 	int				scores1, scores2;		// from configstrings
+	int				roundlimit;				// RWA: roundlimit from serverinfo
+	rwaRoundState_t	roundState;				// RWA: CS_ROUNDSTATE
+	int				roundNum;
+	int				roundStateTime;
+	int				roundAliveRed;
+	int				roundAliveBlue;
+	int				roundWinner;
+	int				roundCountSound;		// RWA: last countdown second announced
 	int				redflag, blueflag;		// flag status from configstrings
 	int				flagStatus;
 
@@ -1494,6 +1505,7 @@ void CG_InitConsoleCommands( void );
 void CG_ExecuteNewServerCommands( int latestSequence );
 void CG_ParseServerinfo( void );
 void CG_ParseGameFx( void );	// RWA: CS_GAMEFX
+void CG_ParseRoundState( void );	// RWA: CS_ROUNDSTATE
 const char *CG_GameTypeName( void );		// RWA: stock gametype title
 const char *CG_ModeDisplayName( void );		// RWA: mode title, or gametype if g_mode is empty
 

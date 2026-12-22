@@ -24,7 +24,7 @@ void G_WriteClientSessionData( gclient_t *client ) {
 	const char	*s;
 	const char	*var;
 
-	s = va("%i %i %i %i %i %i %i %i %i", 	// RWA: + queued, afk
+	s = va("%i %i %i %i %i %i %i %i %i %i", 	// RWA: + queued, afk, rwaGameId
 		client->sess.sessionTeam,
 		client->sess.spectatorTime,
 		client->sess.spectatorState,
@@ -33,7 +33,8 @@ void G_WriteClientSessionData( gclient_t *client ) {
 		client->sess.losses,
 		client->sess.teamLeader,
 		client->sess.queued,		// RWA: TODO 37
-		client->sess.afk			// RWA: /afk
+		client->sess.afk,			// RWA: /afk
+		client->sess.rwaGameId		// RWA: Multitourney arena
 		);
 
 	var = va( "session%i", client - level.clients );
@@ -57,11 +58,12 @@ void G_ReadClientSessionData( gclient_t *client ) {
 	int sessionTeam;
 	int queued = 0;	// RWA: TODO 37; older session strings have no such field
 	int afk = 0;	// RWA: /afk; older session strings have no such field
+	int rwaGameId = 0;	// RWA: Multitourney arena
 
 	var = va( "session%i", client - level.clients );
 	trap_Cvar_VariableStringBuffer( var, s, sizeof(s) );
 
-	Q_sscanf( s, "%i %i %i %i %i %i %i %i %i",	// RWA: + queued, afk
+	Q_sscanf( s, "%i %i %i %i %i %i %i %i %i %i",	// RWA: + queued, afk, rwaGameId
 		&sessionTeam,
 		&client->sess.spectatorTime,
 		&spectatorState,
@@ -70,11 +72,13 @@ void G_ReadClientSessionData( gclient_t *client ) {
 		&client->sess.losses,
 		&teamLeader,
 		&queued,
-		&afk	// RWA
+		&afk,	// RWA
+		&rwaGameId	// RWA
 		);
 
 	client->sess.queued = queued ? qtrue : qfalse;	// RWA
 	client->sess.afk = afk ? qtrue : qfalse;	// RWA: /afk
+	client->sess.rwaGameId = rwaGameId;	// RWA
 
 	client->sess.sessionTeam = (team_t)sessionTeam;
 	client->sess.spectatorState = (spectatorState_t)spectatorState;
@@ -206,7 +210,7 @@ void G_InitSessionData( gclient_t *client, const char *team, qboolean isBot ) {
 				break;
 			case GT_TOURNAMENT:
 				// if the game is full, go into a waiting mode
-				if ( level.numNonSpectatorClients >= 2 ) {
+				if ( level.numNonSpectatorClients >= ( G_Mode()->multitourney ? G_MT_MaxPlayingClients() : 2 ) ) {	// RWA
 					sess->sessionTeam = TEAM_SPECTATOR;
 					// RWA: in line if they would have played (TODO 37); others watch
 					sess->queued = ( g_autoJoin.integer || isBot ) ? qtrue : qfalse;
