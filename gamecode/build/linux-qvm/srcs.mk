@@ -25,7 +25,7 @@ UI_SRC = \
  ui_ingame ui_ingame_mapvote ui_eom_mapvote ui_loadconfig ui_menu ui_mfield ui_network \
  ui_playermodel ui_players ui_playersettings ui_preferences \
  ui_qmenu ui_removebots ui_serverinfo ui_servers2 ui_setup \
- ui_sound ui_sparena ui_specifyserver ui_splevel ui_sppostgame ui_spskill \
+ ui_sound ui_sparena ui_specifyserver ui_splevel ui_sppostgame ui_spskill ui_startserver \
  ui_startserver_bot ui_startserver_botsel ui_startserver_common \
  ui_startserver_custommaps ui_startserver_data ui_startserver_items \
  ui_startserver_map ui_startserver_mapsel ui_startserver_script \

@@ -1343,7 +1343,8 @@ void UI_BotSelect_Index( char *bot , int index) {
 UI_BotSelectMenu
 =================
 */
-void UI_BotSelectMenu( char *bot ) {
+// RWA: unused UI Enhanced bot picker entry point (classic one is static in ui_startserver.c)
+void UIE_BotSelectMenu( char *bot ) {
 	UI_BotSelect_Init( bot, -1 );
 	UI_PushMenu( &botSelectInfo.menu );
 }

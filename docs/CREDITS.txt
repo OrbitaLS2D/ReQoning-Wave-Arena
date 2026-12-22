@@ -210,6 +210,11 @@ BennettFilmTeacher, Freesound 486234. The flight pickup line stays
 assets/sound/items/flight.ogg.
   https://freesound.org/people/BennettFilmTeacher/sounds/486234/
 
+Spark zap (assets/sound/player/gibspark.wav): "Electric zap.wav" by
+michael_grinnell, Freesound 512471, CC0 1.0 (mixed to mono, trimmed,
+EQ'd and louder). Played instead of the gib splat when cg_gibs is 2.
+  https://freesound.org/people/michael_grinnell/sounds/512471/
+
 Replacement sound effects (1.03), copied unchanged into the standard
 sound paths in place of the OpenArena sounds:
   - Xonotic, GNU GPL v2 or later (https://xonotic.org,

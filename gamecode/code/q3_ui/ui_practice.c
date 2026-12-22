@@ -77,7 +77,7 @@ static const practiceMode_t practice_modes[] = {
 static const int practice_numModes = sizeof( practice_modes ) / sizeof( practice_modes[0] );
 
 static const char *practice_skillNames[] = {
-	"Random skill (1 to 4, never Nightmare)",
+	"Random skill (never Nightmare)",	// RWA: shorter so the summary line fits the screen
 	"I Can Win",
 	"Bring It On",
 	"Hurt Me Plenty",
@@ -199,11 +199,8 @@ static void Practice_Event( void *ptr, int event ) {
 
 	id = ( (menucommon_s *)ptr )->id;
 	if ( id >= ID_PRACTICE_TILE && id < ID_PRACTICE_TILE + s_practice.numTiles ) {
-		// a second click (or Enter) on the picked tile starts the game
-		if ( s_practice.selected == id - ID_PRACTICE_TILE ) {
-			Practice_Fight();
-			return;
-		}
+		// RWA: clicking (or Enter on) a mode tile only picks that mode; the
+		// match starts from the Fight button, never from the tile itself
 		s_practice.selected = id - ID_PRACTICE_TILE;
 		s_practice.error[0] = '\0';
 		return;

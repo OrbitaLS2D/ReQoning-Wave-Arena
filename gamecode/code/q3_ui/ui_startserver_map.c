@@ -1730,7 +1730,9 @@ START SERVER MENU *****
 UI_StartServerMenu
 =================
 */
-void UI_StartServerMenu( qboolean multi)
+// RWA: the classic Start Server (ui_startserver.c) is the Start Server menu again;
+// this UI Enhanced entry point is no longer used
+void UIE_StartServerMenu( qboolean multi)
 {
 	StartServer_Cache();
 	StartServer_InitScriptData(multi);

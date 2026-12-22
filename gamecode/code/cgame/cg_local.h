@@ -950,6 +950,7 @@ typedef struct {
 	sfxHandle_t	loserSound;
 #endif
 	sfxHandle_t	gibSound;
+	sfxHandle_t	gibSparkSound;	// RWA: electrical zap for cg_gibs 2 (sparks instead of gibs)
 	sfxHandle_t	gibBounce1Sound;
 	sfxHandle_t	gibBounce2Sound;
 	sfxHandle_t	gibBounce3Sound;

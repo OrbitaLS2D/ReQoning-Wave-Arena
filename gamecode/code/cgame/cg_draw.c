@@ -1135,6 +1135,17 @@ static float CG_DrawPowerups( float y ) {
 		if ( !ps->powerups[ i ] ) {
 			continue;
 		}
+#ifdef MISSIONPACK
+		// RWA: persistent TA runes (Scout/Guard/Doubler/AmmoRegen) and the
+		// RWA: invulnerability holdable have no end time: the server sets
+		// RWA: ps->powerups[i] = level.time every frame (g_active.c), so their
+		// RWA: remaining time is ~0 and they flickered here with a "0" timer.
+		// RWA: The carried rune is drawn by CG_DrawPersistantPowerup instead.
+		if ( i == PW_SCOUT || i == PW_GUARD || i == PW_DOUBLER ||
+			i == PW_AMMOREGEN || i == PW_INVULNERABILITY ) {
+			continue;
+		}
+#endif
 		t = ps->powerups[ i ] - cg.time;
 		// ZOID--don't draw if the power up has unlimited time (999 seconds)
 		// This is true of the CTF flags

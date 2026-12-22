@@ -22,6 +22,16 @@
 ### Source
 - Updated the docs (`README.md`, `INSTALL.txt`, `docs/BUILD.md`, `docs/folders.md`, `docs/CREDITS.txt`) for the six-pak layout, and `TODO.md` for the 93 remaining Q3/Q3TA compat sounds.
 
+### Menus
+- Start Server is back to the classic Quake 3 two-screen layout without the side brackets, wired to all 9 RWA modes, the One Flag CTF map list and capture limit, and the 10 shipped RWA bots.
+- Practice: clicking a mode tile only selects it, and Fight is the only way to start the match. The Random-skill summary line is shortened so it no longer runs off the screen edge.
+
+### Gameplay
+- Fixed the right-hand HUD flickering a `0` timer icon while carrying a persistent Missionpack rune (Guard, Scout, Doubler, Ammo Regen) or Invulnerability.
+
+### Sounds
+- Added a CC0 electrical zap sound (`sound/player/gibspark.wav`, Freesound 512471 by `michael_grinnell`) that plays when `cg_gibs` is set to sparks (`2`).
+
 ## 1.03 beta — 2026-12-20
 
 ### Bots

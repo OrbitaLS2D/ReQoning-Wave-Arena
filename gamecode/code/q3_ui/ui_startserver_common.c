@@ -351,7 +351,8 @@ void StartServer_CommonControls_Init(
 StartServer_Cache
 =================
 */
-void StartServer_Cache( void )
+// RWA: renamed from StartServer_Cache; the classic Start Server (ui_startserver.c) owns that name
+void UIE_StartServer_Cache( void )
 {
 	StartServer_CommonControls_Cache();
 	StartServer_ServerPage_Cache();
@@ -377,9 +378,7 @@ void StartServer_Cache( void )
 ServerOptions_Cache
 =================
 */
-void ServerOptions_Cache( void )
-{
-}
+// RWA: ServerOptions_Cache moved back to the classic Start Server (ui_startserver.c)
 
 
 

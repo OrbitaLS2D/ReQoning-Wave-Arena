@@ -1216,10 +1216,16 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 		// not be played when someone is gibbed while just carrying the kamikaze
 #ifdef MISSIONPACK
 		if ( !(es->eFlags & EF_KAMIKAZE) ) {
+#endif
+		// RWA: cg_gibs 2 (sparks instead of gibs) plays an electrical zap
+		// RWA: instead of the gib splat
+		if ( cg_gibs.integer == 2 ) {
+			trap_S_StartSound( NULL, es->number, CHAN_BODY, cgs.media.gibSparkSound );
+		} else {
 			trap_S_StartSound( NULL, es->number, CHAN_BODY, cgs.media.gibSound );
 		}
-#else
-		trap_S_StartSound( NULL, es->number, CHAN_BODY, cgs.media.gibSound );
+#ifdef MISSIONPACK
+		}
 #endif
 		CG_GibPlayer( cent->lerpOrigin );
 		break;
