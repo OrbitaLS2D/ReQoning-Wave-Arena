@@ -20,7 +20,8 @@ Open items. Short on purpose.
 15. Mode defaults match the most popular settings for each mode (for xonstats/ReQWAstat).
 16. Replace remaining sounds: TA weapon sounds (nailgun, chaingun) and other OpenArena sounds still in `assets/sound/`; repoint `james`/`janet` fallback voices to OA models.
 17. Headshots.
-18. Compare movement code to get the Quake Live feel (compare to FnQL-game, later).
+18. Kill confirmed gametype collect skulls to confirm. Replaces harvester. See Call of Duty.
+19. Compare movement code to get the Quake Live feel (compare to FnQL-game, later).
 
 ## Ideas (not planned yet)
 
