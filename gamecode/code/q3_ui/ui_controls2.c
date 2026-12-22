@@ -53,8 +53,8 @@ http://www.planetquake.com/uie
 #define ART_BACK1			"menu/art/back_1"
 
 // RWA: one-page layout (same look as Preferences)
-#define CTRL_TOP			54		// first row of the panels (RWA: 54, was 62, to fit the extra MISC rows)
-#define CTRL_ROW			12		// row height (RWA: 12 so MISC fits Show Stats, Offhand Grapple, Vote Yes/No)
+#define CTRL_TOP			56		// first row of the panels (RWA: 56, was 62, so MOVEMENT + LOOKING fit the left column)
+#define CTRL_ROW			14		// row height
 #define CTRL_HEAD			20		// section header height
 #define CTRL_LABELW			128		// label area (right-aligned) before the control, 16 chars
 #define CTRL_PANEL_BOTTOM	410
@@ -312,18 +312,18 @@ static ctrlRow_t g_ctrlRows[] = {
 	{ NULL, 0, (menucommon_s *)&s_controls.turnright, 0 },
 	{ NULL, 0, (menucommon_s *)&s_controls.sidestep, 0 },
 
-	{ "LOOKING & INPUT",	1, NULL, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.sensitivity, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.smoothmouse, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.invertmouse, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.lookup, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.lookdown, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.mouselook, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.freelook, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.centerview, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.zoomview, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.joyenable, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.joythreshold, 0 },
+	{ "LOOKING & INPUT",	0, NULL, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.sensitivity, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.smoothmouse, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.invertmouse, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.lookup, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.lookdown, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.mouselook, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.freelook, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.centerview, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.zoomview, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.joyenable, 0 },
+	{ NULL, 0, (menucommon_s *)&s_controls.joythreshold, 0 },
 
 	{ "MISC",				1, NULL, 0 },	// RWA: under LOOKING & INPUT now the model is gone
 	{ NULL, 1, (menucommon_s *)&s_controls.showscores, 0 },
@@ -454,10 +454,7 @@ static void Controls_Layout( void ) {
 	left = UI_RWA_Left() + 4;
 	width = UI_RWA_Width() - 8;
 	// RWA: three panels when they fit, otherwise two and a second page (as in Preferences)
-	s_controls.columns = CTRL_COLUMNS;
-	if ( width / CTRL_COLUMNS < CTRL_COLW_MIN ) {
-		s_controls.columns = 2;
-	}
+	s_controls.columns = CTRL_COLUMNS;	// RWA: always one page with three panels
 	s_controls.colW = width / s_controls.columns;	// RWA
 	for ( col = 0; col < CTRL_COLUMNS; col++ ) {
 		s_controls.colX[col] = left + s_controls.colW * ( col % s_controls.columns );	// RWA: column 2 goes to page 2 slot 0
@@ -484,6 +481,10 @@ static void Controls_Layout( void ) {
 		c->right  = cx + s_controls.colW - 9;	// RWA
 		c->top    = y[col];
 		c->bottom = y[col] + CTRL_ROW - 1;
+		if ( c->type == MTYPE_SLIDER ) {	// RWA: shrink sliders to fit a narrow column (4:3 with three panels)
+			float avail = c->right - c->x - SMALLCHAR_WIDTH - 2;
+			( (menuslider_s *)c )->width = ( avail < 96 ) ? (int)avail : 0;
+		}
 		y[col] += CTRL_ROW;
 	}
 }

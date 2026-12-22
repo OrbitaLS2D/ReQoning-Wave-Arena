@@ -427,6 +427,7 @@ typedef enum {
 	EAWARD_BERSERKER,			// RWA: every 3rd gauntlet kill in a row
 	EAWARD_VAPORIZED,			// RWA: 100+ plasma damage in 800 ms, then the kill
 	EAWARD_THAWBUDDY,			// RWA: thawed a teammate (not triggered yet)
+	EAWARD_PERFECT,				// RWA: round modes: won the round without taking damage
 
 	EAWARD_NUM_AWARDS
 } extAward_t;

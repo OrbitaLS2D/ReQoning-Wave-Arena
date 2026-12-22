@@ -589,6 +589,9 @@ static sfxHandle_t Slider_Key( menuslider_s *s, int key )
 	{
 		case K_MOUSE1:
 			x           = uis.cursorx - s->generic.x - 2*SMALLCHAR_WIDTH;
+			if ( s->width > 0 ) {	// RWA: custom bar width
+				s->curvalue = (x/(float)( s->width - 3*SMALLCHAR_WIDTH )) * (s->maxvalue-s->minvalue) + s->minvalue;
+			} else
 			s->curvalue = (x/(float)(SLIDER_RANGE*SMALLCHAR_WIDTH)) * (s->maxvalue-s->minvalue) + s->minvalue;
 
 			if (s->curvalue < s->minvalue)
@@ -673,7 +676,7 @@ static void Slider_Draw( menuslider_s *s ) {
 
 	// draw slider
 	UI_SetColor( color );
-	UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y, 96, 16, sliderBar );
+	UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y, s->width > 0 ? s->width : 96, 16, sliderBar );	// RWA: optional width
 	UI_SetColor( NULL );
 
 	// clamp thumb
@@ -698,6 +701,9 @@ static void Slider_Draw( menuslider_s *s ) {
 		button = sliderButton_0;
 	}
 
+	if ( s->width > 0 ) {	// RWA: thumb travel scaled to the custom bar width
+		UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + ( s->width - 3*SMALLCHAR_WIDTH ) * s->range ) - 2, y - 2, 12, 20, button );
+	} else
 	UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + (SLIDER_RANGE-1)*SMALLCHAR_WIDTH* s->range ) - 2, y - 2, 12, 20, button );
 }
 #else

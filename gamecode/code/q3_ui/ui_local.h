@@ -273,6 +273,7 @@ typedef struct
 	float curvalue;
 
 	float range;
+	int		width;		// RWA: slider bar width in virtual units; 0 = default 96
 } menuslider_s;
 
 typedef struct

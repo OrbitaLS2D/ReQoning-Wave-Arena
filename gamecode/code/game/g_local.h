@@ -295,6 +295,10 @@ typedef struct {
 // stored plus one, so zero means nobody.
 typedef struct {
 	int			counts[EAWARD_NUM_AWARDS];	// RWA: awards this match
+	int			roundShotsBase;			// RWA: accuracy_shots at the start of the round
+	int			roundHitsBase;			// RWA: accuracy_hits at the start of the round
+	int			roundTakenBase;			// RWA: rwaStats.damageTaken at the start of the round
+	qboolean	roundInRound;			// RWA: was playing when the round started
 	int			kills;					// RWA: enemy kills (Kamikaze award)
 	int			deaths;					// RWA: deaths (Kamikaze award)
 	int			lastKiller;				// RWA: client that last killed this player, plus one

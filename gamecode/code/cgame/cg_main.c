@@ -559,6 +559,7 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.eawardSounds[EAWARD_REVENGE] = trap_S_RegisterSound( "sound/feedback/revenge.wav", qtrue );
 	cgs.media.eawardSounds[EAWARD_BERSERKER] = trap_S_RegisterSound( "sound/feedback/berserker.wav", qtrue );
 	cgs.media.eawardSounds[EAWARD_VAPORIZED] = trap_S_RegisterSound( "sound/feedback/vaporized.wav", qtrue );
+	cgs.media.eawardSounds[EAWARD_PERFECT] = trap_S_RegisterSound( "sound/feedback/perfect.wav", qtrue );	// RWA: round-end Perfect
 #endif
 
 	cgs.media.watrInSound = trap_S_RegisterSound( "sound/player/watr_in.wav", qfalse);
@@ -929,6 +930,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.eawardMedals[EAWARD_REVENGE] = trap_R_RegisterShaderNoMip( "medal_revenge" );	// RWA
 	cgs.media.eawardMedals[EAWARD_BERSERKER] = trap_R_RegisterShaderNoMip( "medal_berserker" );	// RWA
 	cgs.media.eawardMedals[EAWARD_VAPORIZED] = trap_R_RegisterShaderNoMip( "medal_vaporized" );	// RWA
+	cgs.media.eawardMedals[EAWARD_PERFECT] = trap_R_RegisterShaderNoMip( "medal_perfect" );	// RWA: round-end Perfect
 
 
 	memset( cg_items, 0, sizeof( cg_items ) );

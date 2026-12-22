@@ -634,31 +634,19 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 
 
 /* advance this function on any new pm skin added */
+/* RWA: the 10 shipped player models, which all have pm and fb skins (was the id Q3 model list) */
 static qboolean CG_IsKnownModel( const char *modelName ) {
 
-	if ( Q_stricmp(modelName, "anarki") &&
-		 Q_stricmp(modelName, "biker") &&
-		 Q_stricmp(modelName, "bitterman") &&
-		 Q_stricmp(modelName, "bones") &&
-		 Q_stricmp(modelName, "crash") &&
-		 Q_stricmp(modelName, "doom") &&
-		 Q_stricmp(modelName, "grunt") &&
-		 Q_stricmp(modelName, "hunter") &&
-		 Q_stricmp(modelName, "keel") &&
-		 Q_stricmp(modelName, "klesk") &&
-		 Q_stricmp(modelName, "lucy") &&
-		 Q_stricmp(modelName, "major") &&
-		 Q_stricmp(modelName, "mynx") &&
-		 Q_stricmp(modelName, "orbb") &&
-		 Q_stricmp(modelName, "ranger") &&
-		 Q_stricmp(modelName, "razor") &&
-		 Q_stricmp(modelName, "sarge") &&
-		 Q_stricmp(modelName, "slash") &&
-		 Q_stricmp(modelName, "sorlag") &&
-		 Q_stricmp(modelName, "tankjr") &&
-		 Q_stricmp(modelName, "uriel") &&
-		 Q_stricmp(modelName, "visor") &&
-		 Q_stricmp(modelName, "xaero") )
+	if ( Q_stricmp(modelName, "assassin") &&
+		 Q_stricmp(modelName, "beret") &&
+		 Q_stricmp(modelName, "grism") &&
+		 Q_stricmp(modelName, "liz") &&
+		 Q_stricmp(modelName, "neko") &&
+		 Q_stricmp(modelName, "oamajor") &&
+		 Q_stricmp(modelName, "penguin") &&
+		 Q_stricmp(modelName, "sergei") &&
+		 Q_stricmp(modelName, "skelebot") &&
+		 Q_stricmp(modelName, "smarine") )
 		return qfalse;
 	else
 		return qtrue;
@@ -1056,7 +1044,7 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 
 				if ( ( pm_model || fb_model ) && !CG_IsKnownModel( modelName ) ) {
 					// revert to default model if specified skin is not known
-					Q_strncpyz( modelName, "sarge", modelNameSize );
+					Q_strncpyz( modelName, DEFAULT_MODEL, modelNameSize );	// RWA: was "sarge"
 				}
 				Q_strncpyz( skinName, newSkin, skinNameSize );
 
@@ -1098,7 +1086,7 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 
 				if ( ( pm_model || fb_model ) && !CG_IsKnownModel( modelName ) ) {
 					// revert to default model if specified skin is not known
-					Q_strncpyz( modelName, "sarge", modelNameSize );
+					Q_strncpyz( modelName, DEFAULT_MODEL, modelNameSize );	// RWA: was "sarge"
 				}
 				Q_strncpyz( skinName, newSkin, skinNameSize );
 
@@ -1138,7 +1126,7 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 				}
 
 				if ( !CG_IsKnownModel( modelName ) )
-					Q_strncpyz( modelName, "sarge", modelNameSize );
+					Q_strncpyz( modelName, DEFAULT_MODEL, modelNameSize );	// RWA: was "sarge"
 
 				if ( setColor ) {
 					colors = CG_GetTeamColors( cg_enemyColors.string, newInfo->team );

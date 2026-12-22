@@ -592,6 +592,14 @@ medal_vaporized
 		blendFunc blend
 	}
 }
+medal_perfect
+{
+	nopicmip
+	{
+		clampmap menu/medals/medal_perfect.tga
+		blendFunc blend
+	}
+}
 //=========================
 // weapon icons
 //=========================

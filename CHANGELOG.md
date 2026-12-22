@@ -2,6 +2,12 @@
 
 ## 1.10 beta — 2026-12-21
 
+### Follow-up fixes (unreleased)
+- Removed the remaining extra Team Arena gesture, the +button5 "yes" gesture (`TORSO_AFFIRMATIVE`). Only the regular taunt (+button3) is left. +button5 still fires the off-hand grapple.
+- The default player model is now `grism` instead of `sarge`, which is not shipped: `DEFAULT_MODEL`, `DEFAULT_TEAM_MODEL` and `DEFAULT_TEAM_HEAD` (`cg_local.h`), `DEFAULT_MODEL` (`ui_players.c`), the fallbacks in `cg_players.c`, and the `model`, `headmodel`, `team_model` and `team_headmodel` defaults (`cl_main.c`). The brightskin/fullbright model check (`CG_IsKnownModel`) now lists the 10 shipped models instead of the id Quake 3 models.
+- Setup > Controls is one page at every aspect ratio again, with MOVEMENT and LOOKING & INPUT in the left column, MISC in the middle and WEAPONS on the right. Row height is back to 14. On narrow screens the Mouse Speed and Stick Deadzone sliders shrink to stay inside their panel.
+- Round modes (Tourney Arena, Clan Arena, ReQoning Arena, Infected, Freeze Tag, Instagib Freeze Tag, ReQoning Freeze) now give Quake Live style awards when a round ends: Accuracy to any player who fired and hit with more than half of the round's shots, and Perfect to players on the winning side who took no enemy damage during the round. A draw gives no Perfect. Accuracy uses the existing Accuracy medal and sound. Perfect uses a new medal icon (`menu/medals/medal_perfect.tga`) and `sound/feedback/perfect.wav`.
+
 ### Gameplay
 - Playable modes now include `mt` (ReQ1v1 Multitourney), `ta`, `ca`, `rwa`, `infected`, `rctf`, `ft`, `ift` and `rft`, with round flow (`g_rwa_rounds.c`), Freeze Tag freezing, thawing and ice shells (`g_rwa_freeze.c`, `scripts/rwa_freeze.shader`), Multitourney arenas (`g_rwa_mt.c`), per-mode Practice map pools (`assets/mappool_<mode>.txt`), and Infected zombie movement.
 - rFT off-hand grapple now looks like Ultra Freeze Tag: the hook model and rope are replaced by a thin stretched tube with a quad-style shader, a thin pale blue-gray rail core line, and a purple-white starburst at the hook end (RWA-made `models/weapons2/grapple/rwa_grapple_tube.md3`, `gfx/misc/rwa_grappleflare.tga` and `scripts/rwa_grapple.shader`). The hook leaves the lightning gun burn mark (`gfx/damage/hole_lg_mrk`) where it hits a wall.

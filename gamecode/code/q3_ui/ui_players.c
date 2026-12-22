@@ -52,7 +52,7 @@ http://www.planetquake.com/uie
 #define SPIN_SPEED				0.9f
 #define COAST_TIME				1000
 
-#define DEFAULT_MODEL	"sarge"
+#define DEFAULT_MODEL	"grism"	// RWA: was "sarge" (not shipped)
 #define IDLE_ANIM_STARTTIME 	8000
 
 #define ANIM_SLOWDOWN 			1.7

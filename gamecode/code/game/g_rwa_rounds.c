@@ -482,6 +482,87 @@ static void G_RoundStartCountdown( int nextRoundNum ) {
 
 /*
 ==================
+G_RoundRecordAwardBases
+
+RWA: Quake Live style round-end awards: remember each playing client's
+shots, hits and damage taken when the round goes active ("Fight!").
+==================
+*/
+static void G_RoundRecordAwardBases( void ) {
+	int			i;
+	gclient_t	*cl;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[ i ];
+		cl->awardTrack.roundInRound = qfalse;
+		if ( !g_entities[ i ].inuse || cl->pers.connected != CON_CONNECTED
+			|| cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		cl->awardTrack.roundShotsBase = cl->accuracy_shots;
+		cl->awardTrack.roundHitsBase = cl->accuracy_hits;
+		cl->awardTrack.roundTakenBase = cl->rwaStats.damageTaken;
+		cl->awardTrack.roundInRound = qtrue;
+	}
+}
+
+/*
+==================
+G_RoundEndAwards
+
+RWA: Quake Live style round-end awards, given when a round ends.
+Accuracy: every connected player who was playing from the start of the
+round (not a spectator now) and fired at least one shot, if more than half
+of the round's shots hit. Uses the Ratmod Accuracy medal and sound.
+Perfect: players on the winning side who were playing from the start of
+the round and took no enemy damage during it. No Perfect on a draw.
+In GT_TOURNAMENT (Tourney Arena) the winner is a client number.
+In Infected the winning side is the team that won the round (Survivors or
+Infected), judged by the team each player is on when the round ends.
+==================
+*/
+static void G_RoundEndAwards( int winner ) {
+	int			i, shots, hits;
+	gclient_t	*cl;
+	qboolean	hasWinner, won;
+
+	if ( g_gametype.integer >= GT_TEAM ) {
+		hasWinner = ( winner == TEAM_RED || winner == TEAM_BLUE ) ? qtrue : qfalse;
+	} else {
+		hasWinner = ( winner >= 0 && winner < level.maxclients ) ? qtrue : qfalse;
+	}
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[ i ];
+		if ( !g_entities[ i ].inuse || cl->pers.connected != CON_CONNECTED
+			|| !cl->awardTrack.roundInRound ) {
+			continue;
+		}
+		cl->awardTrack.roundInRound = qfalse;
+		if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		shots = cl->accuracy_shots - cl->awardTrack.roundShotsBase;
+		hits = cl->accuracy_hits - cl->awardTrack.roundHitsBase;
+		if ( shots > 0 && hits * 100 / shots > 50 ) {
+			G_AwardEAward( &g_entities[ i ], EAWARD_ACCURACY );
+		}
+		if ( !hasWinner ) {
+			continue;
+		}
+		if ( g_gametype.integer >= GT_TEAM ) {
+			won = ( cl->sess.sessionTeam == winner ) ? qtrue : qfalse;
+		} else {
+			won = ( i == winner ) ? qtrue : qfalse;
+		}
+		if ( won && cl->rwaStats.damageTaken == cl->awardTrack.roundTakenBase ) {
+			G_AwardEAward( &g_entities[ i ], EAWARD_PERFECT );
+		}
+	}
+}
+
+/*
+==================
 G_RoundAwardWin
 
 Awards a round point to the winner (TEAM_RED / TEAM_BLUE in team modes,
@@ -535,6 +616,8 @@ static void G_RoundAwardWin( int winner, qboolean byTime ) {
 			G_LogPrintf( "RoundDraw: %i\n", level.roundNum );
 		}
 	}
+
+	G_RoundEndAwards( winner );	// RWA: round-end Accuracy and Perfect
 
 	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
 	G_RoundUpdateConfigstring();
@@ -815,6 +898,7 @@ void G_RoundFrame( void ) {
 				}
 			}
 			level.roundState = ROUND_ACTIVE;
+			G_RoundRecordAwardBases();	// RWA: round-end Accuracy and Perfect
 			level.roundStateTime = ( g_roundtimelimit.integer > 0 )
 				? ( level.time + g_roundtimelimit.integer * 1000 ) : 0;
 			if ( G_Mode()->infected ) {

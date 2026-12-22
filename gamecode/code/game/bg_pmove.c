@@ -1814,15 +1814,10 @@ static void PM_Animate( void ) {
 			pm->ps->torsoTimer = TIMER_GESTURE;
 			PM_AddEvent( EV_TAUNT );
 		}
-#ifdef MISSIONPACK
-	} else if ( pm->cmd.buttons & BUTTON_AFFIRMATIVE ) {
-		if ( pm->ps->torsoTimer == 0 ) {
-			PM_StartTorsoAnim( TORSO_AFFIRMATIVE);
-			pm->ps->torsoTimer = 600;	//TIMER_GESTURE;
-		}
-#endif
-	// RWA: the five extra Team Arena gestures (+button6 negative, +button7 get flag,
-	// RWA: +button8 guard base, +button9 patrol, +button10 follow me) are removed
+	// RWA: the extra Team Arena gestures are removed: +button5 "yes" (TORSO_AFFIRMATIVE),
+	// RWA: +button6 negative, +button7 get flag, +button8 guard base, +button9 patrol,
+	// RWA: +button10 follow me. Only the regular taunt (+button3) is left.
+	// RWA: +button5 (BUTTON_AFFIRMATIVE) still fires the off-hand grapple (Hook_Fire).
 	}
 }
 
