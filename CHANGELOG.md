@@ -16,6 +16,9 @@
 - `scripts/arenas.txt` now lists only the 10 shipped bots on its `bots` lines.
 - RWA bot chat (`ai_rwa_chat.c`) now loads and speaks from each bot's `botfiles/bots/<name>_t.c` chat file through BotLib, like stock Quake 3, and falls back to the built-in lines if a chat file cannot load. The per-bot chat files have new trash-talk lines.
 
+### Models
+- Added CPMA-style alpha-masked `pm` brightskins and `fb` fullbright skins (`*_pm.skin`, `*_fb.skin`, `icon_pm.tga`, `icon_fb.tga`, and `assets/scripts/players.shader`) for all 10 shipped player models, removed the 23 unused Q3/CPMA brightskin model folders, and fixed the `cg_teamModel` fullbright check in `cg_players.c`.
+
 ### Source
 - Updated the docs (`README.md`, `INSTALL.txt`, `docs/BUILD.md`, `docs/folders.md`, `docs/CREDITS.txt`) for the six-pak layout, and `TODO.md` for the 93 remaining Q3/Q3TA compat sounds.
 

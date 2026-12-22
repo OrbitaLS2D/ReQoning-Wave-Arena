@@ -1,811 +1,366 @@
+// RWA: CPMA-style brightskin (pm) shaders for the RWA player models.
+// Alpha >= 128: tinted bright color (rgbGen entity); alpha < 128: natural texture color (rgbGen identity).
 
-// CPM skins
-// KHB  9-Mar-01	single shader for both v and lm, all standard models now supported, and a WICKED trick...  :)
-
-models/players/anarki/pm
+models/players/beret/pm
 {
 	nopicmip
 	{
-		map models/players/anarki/color.tga
+		map models/players/beret/pm_skin1.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/anarki/color.tga
+		map models/players/beret/pm_skin1.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/anarki/pmh
+models/players/beret/pm2
 {
 	nopicmip
 	{
-		map models/players/anarki/color_h.tga
+		map models/players/beret/pm_skin2.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/anarki/color_h.tga
+		map models/players/beret/pm_skin2.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/anarki/pmg
+models/players/liz/pmh
 {
 	nopicmip
 	{
-		map models/players/anarki/color_x.tga
+		map models/players/liz/pm_head.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/anarki/color_x.tga
+		map models/players/liz/pm_head.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/biker/pm
+models/players/liz/pmu
 {
 	nopicmip
 	{
-		map models/players/biker/color.tga
+		map models/players/liz/pm_upper.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/biker/color.tga
+		map models/players/liz/pm_upper.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/biker/pmh
+models/players/liz/pml
 {
 	nopicmip
 	{
-		map models/players/biker/color_h.tga
+		map models/players/liz/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/biker/color_h.tga
+		map models/players/liz/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/bitterman/pm
+models/players/grism/pm
 {
 	nopicmip
 	{
-		map models/players/bitterman/color.tga
+		map models/players/grism/pm_enkiskin.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/bitterman/color.tga
+		map models/players/grism/pm_enkiskin.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/bitterman/pmh
+models/players/oamajor/pmh
 {
 	nopicmip
 	{
-		map models/players/bitterman/color_h.tga
+		map models/players/oamajor/pm_head.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/bitterman/color_h.tga
+		map models/players/oamajor/pm_head.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/bones/pm
+models/players/oamajor/pm
 {
 	nopicmip
 	{
-		map models/players/bones/color.tga
+		map models/players/oamajor/pm_torso.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/bones/color.tga
+		map models/players/oamajor/pm_torso.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/crash/pm
+models/players/oamajor/pml
 {
 	nopicmip
 	{
-		map models/players/crash/color.tga
+		map models/players/oamajor/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/crash/color.tga
+		map models/players/oamajor/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/crash/pmt
+models/players/assassin/pm
 {
 	nopicmip
 	{
-		map models/players/crash/color_t.tga
+		map models/players/assassin/pm_upper.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/crash/color_t.tga
+		map models/players/assassin/pm_upper.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/doom/pm
+models/players/assassin/pml
 {
 	nopicmip
 	{
-		map models/players/doom/color.tga
+		map models/players/assassin/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/doom/color.tga
+		map models/players/assassin/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/grunt/pm
+models/players/smarine/pmh
 {
 	nopicmip
 	{
-		map models/players/grunt/color.tga
+		map models/players/smarine/pm_head.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/grunt/color.tga
+		map models/players/smarine/pm_head.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/grunt/pmh
+models/players/smarine/pm
 {
 	nopicmip
 	{
-		map models/players/grunt/color_h.tga
+		map models/players/smarine/pm_upper.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/grunt/color_h.tga
+		map models/players/smarine/pm_upper.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/hunter/pm
+models/players/smarine/pml
 {
 	nopicmip
 	{
-		map models/players/hunter/color.tga
+		map models/players/smarine/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/hunter/color.tga
+		map models/players/smarine/pm_lower.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/hunter/pmh
+models/players/penguin/pm
 {
 	nopicmip
 	{
-		map models/players/hunter/color_h.tga
+		map models/players/penguin/pm_skin.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/hunter/color_h.tga
+		map models/players/penguin/pm_skin.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/hunter/pmf
+models/players/sergei/pm
 {
 	nopicmip
 	{
-		map models/players/hunter/color_x.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-//	{
-//		map models/players/hunter/color_x.tga
-//		blendFunc GL_ONE GL_ZERO
-//		alphaFunc LT128
-//		rgbGen identity
-//	}
-}
-
-
-models/players/keel/pm
-{
-	nopicmip
-	{
-		map models/players/keel/color.tga
+		map models/players/sergei/pm_skin.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/keel/color.tga
+		map models/players/sergei/pm_skin.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/keel/pmh
+models/players/sergei/pmh
 {
 	nopicmip
 	{
-		map models/players/keel/color_h.tga
+		map models/players/sergei/pm_face.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/keel/color_h.tga
+		map models/players/sergei/pm_face.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/klesk/pm
+models/players/skelebot/pm
 {
 	nopicmip
 	{
-		map models/players/klesk/color.tga
+		map models/players/skelebot/pm_skin1.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/klesk/color.tga
+		map models/players/skelebot/pm_skin1.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/klesk/pmh
+models/players/skelebot/pm2
 {
 	nopicmip
 	{
-		map models/players/klesk/color_h.tga
+		map models/players/skelebot/pm_skin2.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/klesk/color_h.tga
+		map models/players/skelebot/pm_skin2.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-
-models/players/lucy/pm
+models/players/neko/pm
 {
 	nopicmip
 	{
-		map models/players/lucy/color.tga
+		map models/players/neko/pm_neko.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/lucy/color.tga
+		map models/players/neko/pm_neko.tga
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/lucy/pmh
+// RWA: skirt texture uses alpha-cutout transparency, so one tinted pass that keeps the cutout.
+models/players/neko/pml
 {
 	nopicmip
-	{
-		map models/players/lucy/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/lucy/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/major/pm
-{
-	nopicmip
-	{
-		map models/players/major/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/major/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/major/pmh
-{
-	nopicmip
-	{
-		map models/players/major/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/major/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/mynx/pm
-{
-	nopicmip
-	{
-		map models/players/mynx/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/mynx/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/mynx/pmh
-{
-	nopicmip
-	{
-		map models/players/mynx/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/mynx/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/mynx/pmt
-{
-	nopicmip
-	{
-		map models/players/mynx/color_x.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/mynx/color_x.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/orbb/pm
-{
-	nopicmip
-	{
-		map models/players/orbb/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/orbb/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/orbb/pmh
-{
-	nopicmip
-	{
-		map models/players/orbb/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/orbb/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/ranger/pm
-{
-	nopicmip
-	{
-		map models/players/ranger/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/ranger/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/ranger/pmh
-{
-	nopicmip
-	{
-		map models/players/ranger/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/ranger/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/razor/pm
-{
-	nopicmip
-	{
-		map models/players/razor/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/razor/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/razor/pmh
-{
-	nopicmip
-	{
-		map models/players/razor/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/razor/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/sarge/pm
-{
-	nopicmip
-	{
-		map models/players/sarge/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/sarge/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/slash/pm
-{
-	nopicmip
-	{
-		map models/players/slash/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/slash/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/slash/pmh
-{
-	nopicmip
-	{
-		map models/players/slash/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/slash/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/slash/pms
-{
-	nopicmip
-	sort additive
 	cull disable
 	{
-		clampmap models/players/slash/color_skates.tga
-		blendFunc GL_ONE GL_ONE
-		tcMod stretch sin .9 0.1 0 1.1
-		rgbGen entity
-	}
-	{
-		clampmap models/players/slash/color_skates.tga
-		blendFunc GL_ONE GL_ONE
-		tcMod stretch sin .9 0.1 0 1.1
-		rgbGen identity
-	}
-}
-
-
-models/players/sorlag/pm
-{
-	nopicmip
-	{
-		map models/players/sorlag/color.tga
-		blendFunc GL_ONE GL_ZERO
+		map models/players/neko/pm_botm.tga
 		alphaFunc GE128
 		rgbGen entity
 	}
-	{
-		map models/players/sorlag/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
 }
 
-models/players/sorlag/pmt
+// RWA: Neko hair brightskin; keeps the hair's alpha-cutout transparency.
+models/players/neko/pm_hair
 {
 	nopicmip
+	cull disable
 	{
-		map models/players/sorlag/color_t.tga
-		blendFunc GL_ONE GL_ZERO
+		map models/players/neko/pm_hair.tga
 		alphaFunc GE128
 		rgbGen entity
-	}
-	{
-		map models/players/sorlag/color_t.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/tankjr/pm
-{
-	nopicmip
-	{
-		map models/players/tankjr/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/tankjr/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/uriel/pm
-{
-	nopicmip
-	{
-		map models/players/uriel/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/uriel/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/uriel/pmh
-{
-	nopicmip
-	{
-		map models/players/uriel/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/uriel/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/uriel/pmw
-{
-	nopicmip
-	{
-		map models/players/uriel/color_x.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-//	{
-//		map models/players/uriel/color_x.tga
-//		blendFunc GL_ONE GL_ZERO
-//		alphaFunc LT128
-//		rgbGen identity
-//	}
-}
-
-
-models/players/visor/pm
-{
-	nopicmip
-	{
-		map models/players/visor/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/visor/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-
-models/players/xaero/pm
-{
-	nopicmip
-	{
-		map models/players/xaero/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/xaero/color.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
-	}
-}
-
-models/players/xaero/pmh
-{
-	nopicmip
-	{
-		map models/players/xaero/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc GE128
-		rgbGen entity
-	}
-	{
-		map models/players/xaero/color_h.tga
-		blendFunc GL_ONE GL_ZERO
-		alphaFunc LT128
-		rgbGen identity
 	}
 }

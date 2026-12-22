@@ -1049,7 +1049,7 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 			} else if ( cg_teamModel.string[0] && team == myTeam && team != TEAM_SPECTATOR && clientNum != myClientNum ) {
 				// teammodel
 				pm_model = ( Q_stricmp( cg_teamModel.string, PM_SKIN ) == 0 ) ? qtrue : qfalse;
-				fb_model = ( Q_stricmp( cg_enemyModel.string, FB_SKIN ) == 0 ) ? qtrue : qfalse;
+				fb_model = ( Q_stricmp( cg_teamModel.string, FB_SKIN ) == 0 ) ? qtrue : qfalse; // RWA: check cg_teamModel for team fb
 
 				if ( pm_model || fb_model ) {
 					Q_strncpyz( modelName, infomodel, modelNameSize );
