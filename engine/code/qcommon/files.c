@@ -198,21 +198,6 @@ or configs will never get loaded from disk!
 
 */
 
-// every time a new demo pk3 file is built, this checksum must be updated.
-// the easiest way to get it is to just run the game and see what it spits out
-#define	DEMO_PAK0_CHECKSUM	2985612116u
-static const unsigned pak_checksums[] = {
-	1566731103u,
-	298122907u,
-	412165236u,
-	2991495316u,
-	1197932710u,
-	4087071573u,
-	3709064859u,
-	908855077u,
-	977125798u
-};
-
 // if this is defined, the executable positively won't work with any paks other
 // than the demo pak, even if productid is present.  This is only used for our
 // last demo release to prevent the mac and linux users from using the demo
@@ -379,7 +364,6 @@ static FILE*		missingFiles = NULL;
 #endif
 
 static int FS_GetModList( char *listbuf, int bufsize );
-static void FS_CheckIdPaks( void );
 void FS_Reload( void );
 
 
@@ -3732,6 +3716,59 @@ static qboolean FS_IsBaseGame( const char *game )
 
 
 /*
+================
+RWA: FS_IsForeignGameDir
+
+Game folders of Quake III Arena, Team Arena, the Q3 demo, OpenArena and the
+old idassets folder. ReQoning Wave Arena never mounts or selects them.
+Trailing dots and spaces are ignored (Windows strips them from folder names).
+================
+*/
+static qboolean FS_IsForeignGameDir( const char *dir )
+{
+	static const char *const foreign[] = { "baseq3", "missionpack", "demoq3", "baseoa", "idassets" };
+	char name[MAX_OSPATH];
+	int i, len;
+
+	if ( dir == NULL || *dir == '\0' ) {
+		return qfalse;
+	}
+
+	Q_strncpyz( name, dir, sizeof( name ) );
+	len = (int)strlen( name );
+	while ( len > 0 && ( name[len - 1] == '.' || name[len - 1] == ' ' ) ) {
+		name[--len] = '\0';
+	}
+
+	for ( i = 0; i < ARRAY_LEN( foreign ); i++ ) {
+		if ( Q_stricmp( name, foreign[i] ) == 0 ) {
+			return qtrue;
+		}
+	}
+
+	return qfalse;
+}
+
+
+/*
+================
+RWA: FS_IsIdStylePakName
+
+pak0.pk3 .. pakN*.pk3 (and .pk3dir) are the Quake III, Team Arena, Q3 demo and
+OpenArena data paks. ReQoning Wave Arena paks are rwapakN-*, so these are
+never loaded from any folder.
+================
+*/
+static qboolean FS_IsIdStylePakName( const char *name )
+{
+	const char *base = strrchr( name, '/' );
+
+	base = base ? base + 1 : name;
+	return ( Q_stricmpn( base, "pak", 3 ) == 0 && base[3] >= '0' && base[3] <= '9' ) ? qtrue : qfalse;
+}
+
+
+/*
 ===========
 FS_PathCmp
 
@@ -3865,6 +3902,11 @@ static int FS_GetModList( char *listbuf, int bufsize ) {
 		}
 
 		if ( FS_IsBaseGame( name ) ) {
+			continue;
+		}
+
+		// RWA: never list Quake III, Team Arena, OpenArena or Q3 demo folders as mods
+		if ( FS_IsForeignGameDir( name ) ) {
 			continue;
 		}
 
@@ -4186,6 +4228,12 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
 	int				path_len;
 	int				dir_len;
 
+	// RWA: never mount Quake III, Team Arena, OpenArena or Q3 demo folders
+	if ( FS_IsForeignGameDir( dir ) ) {
+		Com_Printf( S_COLOR_YELLOW "WARNING: not adding %s/%s, only %s is supported\n", path, dir, BASEGAME );
+		return;
+	}
+
 	for ( sp = fs_searchpaths ; sp ; sp = sp->next ) {
 		if ( sp->dir && !Q_stricmp( sp->dir->path, path ) && !Q_stricmp( sp->dir->gamedir, dir )) {
 			return;	// we've already got this one
@@ -4267,6 +4315,13 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
 
 			// The next .pk3 file is before the next .pk3dir
 			pakfile = FS_BuildOSPath( path, dir, pakfiles[pakfilesi] );
+
+			// RWA: never load Quake III / Team Arena / OpenArena data paks
+			if ( FS_IsIdStylePakName( pakfiles[pakfilesi] ) ) {
+				Com_Printf( S_COLOR_YELLOW "WARNING: ignoring %s, not a ReQoning Wave Arena pak\n", pakfile );
+				pakfilesi++;
+				continue;
+			}
 			if ( (pak = FS_LoadZipFile( pakfile ) ) == NULL ) {
 				// This isn't a .pk3! Next!
 				pakfilesi++;
@@ -4299,6 +4354,12 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
 			// But wait, this could be any directory, we're filtering to only ending with ".pk3dir" here.
 			if (!FS_IsExt(pakdirs[pakdirsi], ".pk3dir", len)) {
 				// This isn't a .pk3dir! Next!
+				pakdirsi++;
+				continue;
+			}
+
+			// RWA: never load Quake III / Team Arena / OpenArena data pak folders
+			if ( FS_IsIdStylePakName( pakdirs[pakdirsi] ) ) {
 				pakdirsi++;
 				continue;
 			}
@@ -4453,6 +4514,11 @@ qboolean FS_InvalidGameDir( const char *gamedir )
 		return qtrue;
 	}
 
+	// RWA: Quake III, Team Arena, OpenArena and Q3 demo folders are not valid game dirs
+	if ( FS_IsForeignGameDir( gamedir ) ) {
+		return qtrue;
+	}
+
 	return qfalse;
 }
 
@@ -4501,8 +4567,8 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 
 		// never autodownload any of the id paks
 		// RWA: also idassets/baseq3, idassets/missionpack, baseq3, missionpack and
-		// anything else under idassets/. Missing/mismatched TA (and Q3) paks are
-		// refused earlier by FS_CheckServerIdPaks, so they never get here as a download.
+		// anything else under idassets/. Servers referencing TA or Q3 paks are
+		// refused earlier by FS_CheckServerIdPaks (RWA: never loads them), so they never get here as a download.
 		if ( FS_NeverDownloadPak( fs_serverReferencedPakNames[i] ) ) {
 			continue;
 		}
@@ -4586,60 +4652,16 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
 ================
 FS_CheckServerIdPaks
 
-RWA: id paks can never be downloaded, so if the server references a Team
-Arena (or Quake III) pak that we do not have with the exact same checksum,
-we cannot join. Fills msg with a short, player readable reason and
-returns qtrue in that case. Only paks the server actually references
-count; extra paks on our side do not matter.
-
-missing  = no pak with that name loaded and no such file on disk
-mismatch = a pak/file with that name exists here but its checksum is not
-           the server's (and no loaded pak has the server's checksum)
+RWA: ReQoning Wave Arena never loads Quake III or Team Arena paks, so a
+server that references any of them cannot be joined. Fills msg with a short,
+player readable reason and returns qtrue in that case.
 ================
 */
-static qboolean FS_HaveIdPakName( const char *refName )
-{
-	const searchpath_t *sp;
-	char base[MAX_OSPATH];
-	const char *slash;
-	qboolean ta = FS_IsTeamArenaPak( refName );
-
-	// basename "pakN"
-	slash = strrchr( refName, '/' );
-	Q_strncpyz( base, slash ? slash + 1 : refName, sizeof( base ) );
-
-	for ( sp = fs_searchpaths ; sp ; sp = sp->next ) {
-		if ( !sp->pack )
-			continue;
-		if ( !FS_FilenameCompare( va( "%s/%s", sp->pack->pakGamename, sp->pack->pakBasename ), refName ) )
-			return qtrue;
-		// same pak number in the equivalent dir (server says missionpack/pak0, we have idassets/missionpack/pak0)
-		if ( !FS_FilenameCompare( sp->pack->pakBasename, base ) ) {
-			if ( ta ? FS_IsTeamArenaPak( va( "%s/%s", sp->pack->pakGamename, sp->pack->pakBasename ) )
-				: FS_IsQ3IdPak( va( "%s/%s", sp->pack->pakGamename, sp->pack->pakBasename ) ) )
-				return qtrue;
-		}
-	}
-
-	if ( FS_SV_FileExists( va( "%s.pk3", refName ) ) )
-		return qtrue;
-	if ( ta ) {
-		return FS_SV_FileExists( va( "idassets/missionpack/%s.pk3", base ) )
-			|| FS_SV_FileExists( va( "missionpack/%s.pk3", base ) );
-	}
-	return FS_SV_FileExists( va( "idassets/baseq3/%s.pk3", base ) )
-		|| FS_SV_FileExists( va( "baseq3/%s.pk3", base ) );
-}
-
 qboolean FS_CheckServerIdPaks( char *msg, int len )
 {
-	const searchpath_t	*sp;
-	char taMissing[1024], taBad[1024], q3Missing[1024], q3Bad[1024];
-	qboolean havepak, ta;
 	int i;
 
 	*msg = '\0';
-	taMissing[0] = taBad[0] = q3Missing[0] = q3Bad[0] = '\0';
 
 	for ( i = 0 ; i < fs_numServerReferencedPaks ; i++ ) {
 		const char *name = fs_serverReferencedPakNames[i];
@@ -4647,55 +4669,15 @@ qboolean FS_CheckServerIdPaks( char *msg, int len )
 		if ( !name || !*name )
 			continue;
 
-		ta = FS_IsTeamArenaPak( name );
-		if ( !ta && !FS_IsQ3IdPak( name ) )
-			continue;	// maps, baserwa and other paks are handled by FS_ComparePaks
-
-		havepak = qfalse;
-		for ( sp = fs_searchpaths ; sp ; sp = sp->next ) {
-			if ( sp->pack && sp->pack->checksum == fs_serverReferencedPaks[i] ) {
-				havepak = qtrue;
-				break;
-			}
-		}
-		if ( havepak )
-			continue;
-
-		if ( FS_HaveIdPakName( name ) ) {
-			Q_strcat( ta ? taBad : q3Bad, sizeof( taBad ), va( "  %s.pk3 \n", name ) );
-		} else {
-			Q_strcat( ta ? taMissing : q3Missing, sizeof( taMissing ), va( "  %s.pk3 \n", name ) );
+		if ( FS_IsTeamArenaPak( name ) || FS_IsQ3IdPak( name ) ) {
+			// trailing space before each newline: the q3_ui error box wraps on spaces and ignores '\n'
+			Q_strcat( msg, len, "Cannot join this server. \n" );
+			Q_strcat( msg, len, "It requires Quake III Arena / Team Arena data, which ReQoning Wave Arena does not use." );
+			return qtrue;
 		}
 	}
 
-	if ( !taMissing[0] && !taBad[0] && !q3Missing[0] && !q3Bad[0] )
-		return qfalse;
-
-	// trailing space before each newline: the q3_ui error box wraps on spaces and ignores '\n'
-	Q_strcat( msg, len, "Cannot join this server. \n" );
-	if ( taMissing[0] ) {
-		Q_strcat( msg, len, "Missing Team Arena pak: \n" );
-		Q_strcat( msg, len, taMissing );
-	}
-	if ( taBad[0] ) {
-		Q_strcat( msg, len, "Team Arena pak checksum mismatch: \n" );
-		Q_strcat( msg, len, taBad );
-	}
-	if ( q3Missing[0] ) {
-		Q_strcat( msg, len, "Missing Quake III pak: \n" );
-		Q_strcat( msg, len, q3Missing );
-	}
-	if ( q3Bad[0] ) {
-		Q_strcat( msg, len, "Quake III pak checksum mismatch: \n" );
-		Q_strcat( msg, len, q3Bad );
-	}
-	Q_strcat( msg, len, "These files cannot be autodownloaded." );
-	if ( taMissing[0] || taBad[0] )
-		Q_strcat( msg, len, " Copy them from your own Team Arena install into idassets/missionpack." );
-	if ( q3Missing[0] || q3Bad[0] )
-		Q_strcat( msg, len, " Copy them from your own Quake III Arena install into idassets/baseq3." );
-
-	return qtrue;
+	return qfalse;
 }
 
 
@@ -4952,26 +4934,21 @@ static void FS_Startup( void ) {
 	fs_basepath = Cvar_Get( "fs_basepath", Sys_DefaultBasePath(), CVAR_INIT | CVAR_PROTECTED | CVAR_PRIVATE );
 	Cvar_SetDescription( fs_basepath, "Write-protected CVAR specifying the path to the installation folder of the game." );
 	fs_basegame = Cvar_Get( "fs_basegame", BASEGAME, CVAR_INIT | CVAR_PROTECTED );
-	Cvar_SetDescription( fs_basegame, "Write-protected CVAR specifying the path to the base game(s) folder(s), separated by '/'." );
+	Cvar_SetDescription( fs_basegame, "Write-protected CVAR, always " BASEGAME "." );	// RWA: locked to BASEGAME
 	fs_steampath = Cvar_Get( "fs_steampath", Sys_SteamPath(), CVAR_INIT | CVAR_PROTECTED | CVAR_PRIVATE );
 
-	/* parse fs_basegame cvar */
-	if ( basegame_cnt == 0 || Q_stricmp( basegame, fs_basegame->string ) ) {
-		Q_strncpyz( basegame_str, fs_basegame->string, sizeof( basegame_str ) );
-		basegame_cnt = Com_Split( basegame_str, basegames, ARRAY_LEN( basegames ), '/' );
-		/* set up basegame on last item from the list */
-		basegame = basegames[0];
-		for ( i = 1; i < basegame_cnt; i++ ) {
-			if ( *basegames[i] != '\0' ) {
-				basegame = basegames[i];
-			}
-		}
-		/* change fs_basegame cvar to last item */
-		Cvar_Set( "fs_basegame", basegame );
+	// RWA: the base game is always BASEGAME; Quake III, Team Arena, OpenArena
+	// or any other base folder can never be selected
+	if ( strcmp( fs_basegame->string, BASEGAME ) ) {
+		if ( Q_stricmp( fs_basegame->string, BASEGAME ) )
+			Com_Printf( S_COLOR_YELLOW "WARNING: fs_basegame is locked to %s, ignoring '%s'\n", BASEGAME, fs_basegame->string );
+		Cvar_Set( "fs_basegame", BASEGAME );
 	}
-
-	if ( fs_basegame->string[0] == '\0' || *basegame == '\0' || basegame_cnt == 0 )
-		Com_Error( ERR_FATAL, "* fs_basegame is not set *" );
+	// RWA: single fixed base game, no '/' separated list
+	Q_strncpyz( basegame_str, BASEGAME, sizeof( basegame_str ) );
+	basegames[0] = basegame_str;
+	basegame = basegame_str;
+	basegame_cnt = 1;
 
 #ifndef USE_HANDLE_CACHE
 	fs_locked = Cvar_Get( "fs_locked", "0", CVAR_INIT );
@@ -4992,7 +4969,8 @@ static void FS_Startup( void ) {
 	Cvar_CheckRange( fs_gamedirvar, NULL, NULL, CV_FSPATH );
 	Cvar_SetDescription( fs_gamedirvar, "Specify an alternate mod directory and run the game with this mod." );
 
-	if ( FS_IsBaseGame( fs_gamedirvar->string ) ) {
+	// RWA: Quake III, Team Arena, OpenArena and Q3 demo folders are never a valid fs_game
+	if ( FS_IsBaseGame( fs_gamedirvar->string ) || FS_IsForeignGameDir( fs_gamedirvar->string ) ) {
 		Cvar_ForceReset( "fs_game" );
 	}
 
@@ -5017,10 +4995,8 @@ static void FS_Startup( void ) {
 		}
 	}
 
-	/* RWA: id assets + downloaded maps first (low priority) */
+	// RWA: downloaded maps first (low priority)
 	if (fs_basepath->string[0]) {
-		FS_AddGameDirectory( fs_basepath->string, "idassets/baseq3" );
-		FS_AddGameDirectory( fs_basepath->string, "idassets/missionpack" );
 		FS_AddGameDirectory( fs_basepath->string, "maps" );
 	}
 
@@ -5085,11 +5061,6 @@ static void FS_Startup( void ) {
 
 	fs_gamedirvar->modified = qfalse; // We just loaded, it's not modified
 
-	// check original q3a files
-	if ( FS_IsBaseGame( BASEGAME ) || FS_IsBaseGame( BASEDEMO ) ) {
-		FS_CheckIdPaks();
-	}
-
 #ifdef FS_MISSING
 	if (missingFiles == NULL) {
 		missingFiles = Sys_FOpen( "\\missing.txt", "ab" );
@@ -5102,129 +5073,6 @@ static void FS_Startup( void ) {
 	FS_SaveCache();
 #endif
 #endif
-}
-
-
-static void FS_PrintSearchPaths( void )
-{
-	const searchpath_t *path = fs_searchpaths;
-
-	Com_Printf( "\nSearch paths:\n" );
-
-	while ( path )
-	{
-		if ( path->dir && path->policy == DIR_STATIC )
-			Com_Printf( " * %s\n", path->dir->path );
-
-		path = path->next;
-	}
-}
-
-
-/*
-===================
-FS_CheckIdPaks
-
-Checks that pak0.pk3 is present and its checksum is correct
-Note: If you're building a game that doesn't depend on the
-Q3 media pak0.pk3, you'll want to remove this function
-===================
-*/
-static void FS_CheckIdPaks( void )
-{
-	const searchpath_t *path;
-	const char* pakBasename;
-	qboolean founddemo = qfalse;
-	unsigned foundPak = 0;
-
-	for ( path = fs_searchpaths; path; path = path->next )
-	{
-		if ( !path->pack )
-			continue;
-
-		pakBasename = path->pack->pakBasename;
-
-		if(!Q_stricmpn( path->pack->pakGamename, BASEDEMO, MAX_OSPATH )
-		   && !Q_stricmpn( pakBasename, "pak0", MAX_OSPATH ))
-		{
-			founddemo = qtrue;
-
-			if( path->pack->checksum == DEMO_PAK0_CHECKSUM )
-			{
-				Com_Printf( "\n\n"
-						"**************************************************\n"
-						"WARNING: It looks like you're using pak0.pk3\n"
-						"from the demo. This may work fine, but it is not\n"
-						"guaranteed or supported.\n"
-						"**************************************************\n\n\n" );
-			}
-		}
-
-		// RWA: id paks are also accepted from idassets/baseq3
-		else if ( ( !Q_stricmpn( path->pack->pakGamename, BASEGAME, MAX_OSPATH )
-			|| !Q_stricmpn( path->pack->pakGamename, "idassets/baseq3", MAX_OSPATH ) )
-			&& strlen(pakBasename) == 4 && !Q_stricmpn( pakBasename, "pak", 3 )
-			&& pakBasename[3] >= '0' && pakBasename[3] <= '8')
-		{
-			if( (unsigned int)path->pack->checksum != pak_checksums[pakBasename[3]-'0'] )
-			{
-				FS_PrintSearchPaths();
-
-				if(pakBasename[3] == '0')
-				{
-					Com_Printf("\n\n"
-						"**************************************************\n"
-						"ERROR: pak0.pk3 is present but its checksum (%u)\n"
-						"is not correct. Please re-copy pak0.pk3 from your\n"
-						"legitimate Q3 CDROM.\n"
-						"**************************************************\n\n\n",
-						path->pack->checksum );
-				}
-				else
-				{
-					Com_Printf("\n\n"
-						"**************************************************\n"
-						"ERROR: pak%d.pk3 is present but its checksum (%u)\n"
-						"is not correct. Please re-install Quake 3 Arena \n"
-						"Point Release v1.32 pk3 files\n"
-						"**************************************************\n\n\n",
-						pakBasename[3]-'0', path->pack->checksum );
-				}
-				Com_Error(ERR_FATAL, "\n* You need to install correct Quake III Arena files in order to play *");
-			}
-
-			foundPak |= 1<<(pakBasename[3]-'0');
-		}
-	}
-
-	if(!founddemo && (foundPak & 0x1ff) != 0x1ff )
-	{
-		FS_PrintSearchPaths();
-
-		if((foundPak&1) != 1 )
-		{
-			Com_Printf("\n\n"
-			"pak0.pk3 is missing. Please copy it\n"
-			"from your legitimate Q3 CDROM.\n");
-		}
-
-		if((foundPak&0x1fe) != 0x1fe )
-		{
-			Com_Printf("\n\n"
-			"Point Release files are missing. Please\n"
-			"re-install the 1.32 point release.\n");
-		}
-
-		Com_Printf("\n\n"
-			"Also check that your Q3 executable is in\n"
-			"the correct place and that every file\n"
-			"in the %s directory is present and readable.\n", BASEGAME);
-
-		if(!fs_gamedirvar->string[0]
-		|| !Q_stricmp( fs_gamedirvar->string, BASEGAME )
-		|| !Q_stricmp( fs_gamedirvar->string, BASETA ))
-			Com_Error(ERR_FATAL, "\n*** you need to install Quake III Arena in order to play ***");
-	}
 }
 
 

@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"1.03 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
+#define	RWA_GAMECODE_VERSION	"1.10 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40

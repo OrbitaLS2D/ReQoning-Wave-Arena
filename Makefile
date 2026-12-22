@@ -1,6 +1,6 @@
 # ReQoning Wave Arena — run inside distrobox q3dev:
 #   make          # engine + gamecode + pak + install
-#   make menus    # repack already-built QVMs into rwapak5-vm.pk3 (no compile)
+#   make menus    # repack already-built QVMs into rwapak6-vm.pk3 (no compile)
 
 PREFIX      ?= $(HOME)/RWA
 ARCH        ?= x86_64
@@ -11,21 +11,24 @@ ENGINE_OUT  := $(ENGINE)/build/release-linux-$(ARCH)
 QVMDIR      := gamecode/build/linux-qvm
 
 # RWA: game data is in numbered paks (OpenArena-style numbers). Later
-# names override earlier ones; rwapak5-vm must sort last so QVMs win.
+# names override earlier ones; rwapak6-vm must sort last so QVMs win.
 # rwapak4-maps holds the OpenArena maps and levelshots.
+# rwapak5-q3compat holds the clean-room Q3/Q3TA compatibility assets (q3compat/).
 # Never name a pak pak0.pk3..pak8.pk3 (FS_CheckIdPaks / no-download rules).
 PK3_SCRIPTS := build/rwapak1-scripts.pk3
 PK3_MEDIA   := build/rwapak2-media.pk3
 PK3_MODELS  := build/rwapak3-models.pk3
 PK3_MAPS    := build/rwapak4-maps.pk3
-PK3_VM      := build/rwapak5-vm.pk3
-PK3S        := $(PK3_SCRIPTS) $(PK3_MEDIA) $(PK3_MODELS) $(PK3_MAPS) $(PK3_VM)
+PK3_Q3COMPAT := build/rwapak5-q3compat.pk3
+PK3_VM      := build/rwapak6-vm.pk3
+PK3S        := $(PK3_SCRIPTS) $(PK3_MEDIA) $(PK3_MODELS) $(PK3_MAPS) $(PK3_Q3COMPAT) $(PK3_VM)
 
 STAGE_SCRIPTS := build/stage-rwapak1-scripts
 STAGE_MEDIA   := build/stage-rwapak2-media
 STAGE_MODELS  := build/stage-rwapak3-models
 STAGE_MAPS    := build/stage-rwapak4-maps
-STAGE_VM      := build/stage-rwapak5-vm
+STAGE_Q3COMPAT := build/stage-rwapak5-q3compat
+STAGE_VM      := build/stage-rwapak6-vm
 
 # RWA: packer writes a deflate-9 pk3. Same compression level as the old
 # `zip -r -9` single-pak rule; does not require Info-ZIP.
@@ -39,7 +42,7 @@ SCRIPTS_SRC := assets/default.cfg docs/CREDITS.txt \
 	$(ENGINE)/code/libogg/COPYING $(ENGINE)/code/libvorbis/COPYING \
 	$(ENGINE)/code/libjpeg/README \
 	docs/third-party/libsdl-COPYING docs/third-party/libcurl-COPYING \
-	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) \
+	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) $(wildcard assets/botfiles/*/*) \
 	assets/mappool.txt
 # RWA: assets/mappool.txt above is the default server_mapPoolFile (pak root).
 # Only runtime files and license-required texts ship; every other doc
@@ -74,12 +77,12 @@ all: engine gamecode pak install
 
 help:
 	@echo "make          - build everything and install to $(PREFIX)"
-	@echo "make pak      - build the five baserwa paks into build/"
-	@echo "make menus    - repack already-built QVMs into rwapak5-vm.pk3"
+	@echo "make pak      - build the six baserwa paks into build/"
+	@echo "make menus    - repack already-built QVMs into rwapak6-vm.pk3"
 	@echo "                 (also rebuilds rwapak1-scripts.pk3 if default.cfg,"
 	@echo "                 assets/scripts/, mappool.txt, or packed license/credit texts changed)"	# RWA: single pool file; no packed readme
 	@echo "make servercfg-header - regenerate the engine's default rwaserver.cfg from assets/rwaserver.cfg"	# RWA
-	@echo "make install  - copy bins, the five paks, play.sh, and rwaserver.cfg (if missing) to $(PREFIX)"	# RWA: no loose docs
+	@echo "make install  - copy bins, the six paks, play.sh, and rwaserver.cfg (if missing) to $(PREFIX)"	# RWA: no loose docs
 
 # RWA: regenerate the embedded default rwaserver.cfg first
 engine: $(SERVERCFG_H)
@@ -99,12 +102,12 @@ servercfg-check:
 gamecode:
 	$(MAKE) -C $(QVMDIR) dirs vm/qagame.qvm vm/cgame.qvm vm/ui.qvm
 
-# RWA: always rebuild the five shipping paks so `make pak` is authoritative
+# RWA: always rebuild the six shipping paks so `make pak` is authoritative
 pak: gamecode
 	@rm -f $(PK3S)
-	@# RWA: old VM pak name and leftover empty TA placeholder from older builds
-	@rm -f build/rwapak6-vm.pk3 build/rwapak5-ta.pk3
-	@rm -rf build/stage-rwapak6-vm
+	@# RWA: old VM pak name (now rwapak6-vm.pk3) and leftover empty TA placeholder from older builds
+	@rm -f build/rwapak5-vm.pk3 build/rwapak5-ta.pk3
+	@rm -rf build/stage-rwapak5-vm
 	$(MAKE) $(PK3S)
 
 $(PK3_SCRIPTS): $(SCRIPTS_SRC)
@@ -149,6 +152,16 @@ $(PK3_MAPS):
 	@$(PACK_PK3) $(STAGE_MAPS) "$(CURDIR)/$(PK3_MAPS)"
 	@echo "created $(PK3_MAPS)"
 
+# RWA: clean-room Q3/Q3TA compatibility assets (textures, env, gfx, sprites,
+# mapobject skins and MD3s, scripts/q3compat_*.shader, README-q3compat.txt).
+# q3compat-reference/ (MD3 sources, comparison sheets, provenance) is never packed.
+$(PK3_Q3COMPAT): $(shell find q3compat -type f | sort)
+	@rm -rf $(STAGE_Q3COMPAT)
+	@mkdir -p $(STAGE_Q3COMPAT)
+	@cp -a q3compat/. $(STAGE_Q3COMPAT)/
+	@$(PACK_PK3) $(STAGE_Q3COMPAT) "$(CURDIR)/$(PK3_Q3COMPAT)"
+	@echo "created $(PK3_Q3COMPAT)"
+
 $(PK3_VM): $(QVMDIR)/vm/qagame.qvm $(QVMDIR)/vm/cgame.qvm $(QVMDIR)/vm/ui.qvm
 	@rm -rf $(STAGE_VM)
 	@mkdir -p $(STAGE_VM)/vm
@@ -158,7 +171,7 @@ $(PK3_VM): $(QVMDIR)/vm/qagame.qvm $(QVMDIR)/vm/cgame.qvm $(QVMDIR)/vm/ui.qvm
 	@$(PACK_PK3) $(STAGE_VM) "$(CURDIR)/$(PK3_VM)"
 	@echo "created $(PK3_VM)"
 
-# RWA: repack only. Menus live in ui.qvm, so this always rebuilds rwapak5-vm.pk3.
+# RWA: repack only. Menus live in ui.qvm, so this always rebuilds rwapak6-vm.pk3.
 # rwapak1-scripts.pk3 is rebuilt only when default.cfg, assets/scripts/,
 # botfiles/, assets/mappool.txt, or the packed credit/license
 # texts are newer than the pak
@@ -172,7 +185,7 @@ menus:
 	@test -f $(PK3_MEDIA) && test -f $(PK3_MODELS) || { \
 		echo "run: make pak   first (media/models paks are missing)"; exit 1; }
 	@$(MAKE) install-pak
-	@echo "rwapak5-vm.pk3 updated"
+	@echo "rwapak6-vm.pk3 updated"
 
 dirs:
 	mkdir -p $(PREFIX)/baserwa \
@@ -189,7 +202,7 @@ install-bins: dirs
 		if [ -f "$(ENGINE_OUT)/$$f" ]; then cp -v "$(ENGINE_OUT)/$$f" "$(PREFIX)/"; fi; \
 	done
 
-# RWA: install the five shipping paks; drop the old single rwapak0.pk3 and earlier leftovers
+# RWA: install the six shipping paks; drop the old single rwapak0.pk3 and earlier leftovers
 install-pak: dirs $(PK3S)
 	rm -f $(PREFIX)/idassets/baseq3/q3config.cfg \
 	     $(PREFIX)/idassets/baseq3/q3configx.cfg \
@@ -202,8 +215,8 @@ install-pak: dirs $(PK3S)
 	      $(PREFIX)/baserwa/z_ta.pk3 \
 	      $(PREFIX)/baserwa/rwapak1.pk3 \
 	      $(PREFIX)/baserwa/rwapak0.pk3
-	# RWA: drop the old rwapak6-vm.pk3 name (now rwapak5-vm.pk3) and the empty TA placeholder
-	rm -f $(PREFIX)/baserwa/rwapak6-vm.pk3 $(PREFIX)/baserwa/rwapak5-ta.pk3
+	# RWA: drop the old rwapak5-vm.pk3 name (now rwapak6-vm.pk3) and the empty TA placeholder
+	rm -f $(PREFIX)/baserwa/rwapak5-vm.pk3 $(PREFIX)/baserwa/rwapak5-ta.pk3
 	cp -v $(PK3S) $(PREFIX)/baserwa/
 
 # RWA: rwaserver.cfg goes loose into baserwa/; an admin's edited copy is kept

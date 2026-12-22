@@ -588,6 +588,13 @@ static void CL_ParseGamestate( msg_t *msg ) {
 	// save old gamedir
 	Cvar_VariableStringBuffer( "fs_game", oldGame, sizeof( oldGame ) );
 
+	// RWA: ReQoning Wave Arena only: refuse servers and demos of any other game
+	// (Quake III, Team Arena, OpenArena, Q3 mods); RWA's qagame sets gamename to BASEGAME
+	s = Info_ValueForKey( cl.gameState.stringData + cl.gameState.stringOffsets[ CS_SERVERINFO ], "gamename" );
+	if ( Q_stricmp( s, BASEGAME ) ) {
+		Com_Error( ERR_DROP, "This server runs %s, not ReQoning Wave Arena.", *s ? s : "an unknown game" );
+	}
+
 	// parse useful values out of CS_SERVERINFO
 	CL_ParseServerInfo();
 

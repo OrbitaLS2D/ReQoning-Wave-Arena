@@ -2140,8 +2140,8 @@ and determine if we need to download them
 void CL_InitDownloads( void ) {
 	char idPakError[ MAXPRINTMSG ];
 
-	// RWA: Team Arena / Quake III paks the server uses but we do not have with the
-	// same checksum can never be downloaded, so refuse to join with a clear reason
+	// RWA: Team Arena / Quake III paks are never loaded or downloaded, so refuse
+	// to join a server that references any of them, with a clear reason
 	if ( FS_CheckServerIdPaks( idPakError, sizeof( idPakError ) ) ) {
 		Com_Error( ERR_DROP, "%s", idPakError );
 		return;

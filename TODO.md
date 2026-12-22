@@ -2,14 +2,14 @@
 
 Open items. Short on purpose.
 
-1. In-game test of 1.03 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
+1. In-game test of 1.10 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
 2. Controller analog look: untested on real hardware.
 3. Vulkan start-failure fallback to OpenGL: untested in a real game.
 4. cnq3 help system: merge into engine and cgame/game code, plus the help panel under the console. Add RWA's own client-side cvar and command help.
 5. Skill-based team balance: later, balance or auto-join teams by skill, not only counts.
 6. Menu design (later): on/off settings use on/off buttons; string or number settings keep a field or slider.
 7. Build some maps; official maps go in `rwapak4-maps` (now holds the OpenArena maps).
-8. Create replacement textures, sounds, and similar assets for Q3/TA map compatibility. Never copy id assets.
+8. Q3/Q3TA compat audio: 93 missing map/ambient sounds (list: `q3compat-reference/missing-audio.txt`). Never copy id assets.
 9. Multitourney (`mt`): port Ratmod Multitournament (several separate duels at once), always built in.
 10. Tourney Arena (`ta`): round-based 1v1, all weapons, CA health/armor; winner stays, loser specs, next in queue joins.
 11. Stats tracking: everything QL, CPMA, and OSP track (pickups, per-weapon deaths/pickups/drops, returns, flag time, suicides, team kills, rounds, time frozen, OSP duel Wins/Losses). Stats panel uses server-sent stats, not a log.

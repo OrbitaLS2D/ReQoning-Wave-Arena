@@ -2,28 +2,28 @@
 {
 map		"oa_rpg3dm2"
 longname	"Trial By Error"
-bots		"ayumi jenna"
+bots		"Beret Liz"
 fraglimit	"15"
 type		"single ffa lms tourney"
 }
 {
 map		"oa_minia"
 longname	"Kit's Mini Arena"
-bots		"tony penguin"
+bots		"Grism Penguin"
 fraglimit	"15"
 type		"single ffa lms tourney elimination dd"
 }
 {
 map		"pul1duel-oa"
 longname	"Five Steps Ahead"
-bots		"ayumi jenna tony penguin"
+bots		"Major Assassin Smarine Penguin"
 fraglimit	"20"
 type		"single ffa lms tourney"
 }
 {
 map		"slimefac"
 longname	"Slime Facility"
-bots		"skelebot"
+bots		"Skelebot"
 fraglimit	"10"
 type		"single ffa lms tourney"
 }
@@ -31,28 +31,28 @@ type		"single ffa lms tourney"
 {
 map		"oa_dm5"
 longname	"Inner Cistern"
-bots		"ghost merman"
+bots		"Assassin Penguin"
 fraglimit	"15"
 type		"single ffa lms team"
 }
 {
 map		"oa_dm7"
 longname	"Outer Cistern"
-bots		"broadklin morgan"
+bots		"Sergei Beret"
 fraglimit	"15"
 type		"single ffa lms tourney"
 }
 {
 map		"sleekgrinder"
 longname	"Sleek Grinder"
-bots		"ghost merman broadklin morgan assassin"
+bots		"Assassin Skelebot Neko Beret Liz"
 fraglimit	"20"
 type		"single ffa lms team dom"
 }
 {
 map		"pxlfan"
 longname	"The Fan Of Death!"
-bots		"cyber-garg"
+bots		"Grism"
 fraglimit	"10"
 type		"single ffa lms team tourney dom"
 }
@@ -60,28 +60,28 @@ type		"single ffa lms team tourney dom"
 {
 map		"am_lavaarena"
 longname	"Lava Arena"
-bots		"headcrash sergei"
+bots		"Beret Sergei"
 fraglimit	"15"
 type		"single ffa lms tourney dom"
 }
 {
 map		"oa_dm3"
 longname	"Abandoned Base"
-bots		"major beret"
+bots		"Major Beret"
 fraglimit	"15"
 type		"single ffa lms team"
 }
 {
 map		"am_underworks2"
 longname	"Under Working 2.0"
-bots		"major beret headcrash sergei assassin"
+bots		"Major Beret Sergei Assassin Smarine"
 fraglimit	"20"
 type	        "single ffa lms team elimination dom"
 }
 {
 map		"blitzkrieg3"
 longname	"Blitzkrieg Base"
-bots		"metalbot"
+bots		"Skelebot"
 fraglimit	"15"
 type		"single ffa lms tourney"
 }
@@ -89,28 +89,28 @@ type		"single ffa lms tourney"
 {
 map		"czest1dm"
 longname	"Monastery At Night"
-bots		"nekoyss arachna"
+bots		"Penguin Sergei"
 fraglimit	"15"
 type		"single ffa lms tourney team elimination dom"
 }
 {
 map		"mlca1"
 longname	"Meisterlampe's Temple"
-bots		"liz neko gargoyle"
+bots		"Liz Neko Skelebot"
 fraglimit	"15"
 type		"single ffa lms team elimination dom"
 }
 {
 map		"oa_koth2"
 longname	"Floating Tower"
-bots		"nekoyss arachna liz neko gargoyle"
+bots		"Neko Beret Liz Grism Major"
 fraglimit	"20"
 type		"single ffa lms team dom"
 }
 {
 map		"oa_dm1"
 longname	"Think Twice Or Die"
-bots		"sorceress"
+bots		"Assassin"
 fraglimit	"10"
 type		"single ffa lms team"
 }
@@ -118,28 +118,28 @@ type		"single ffa lms team"
 {
 map		"dm6ish"
 longname	"Darkest Hour"
-bots		"nekoyss tanisha"
+bots		"Smarine Penguin"
 fraglimit	"20"
 type		"single ffa lms tourney"
 }
 {
 map		"am_galmevish2"
 longname	"Galmevish Yards"
-bots		"arachna rai"
+bots		"Sergei Skelebot"
 fraglimit	"20"
 type		"single ffa lms tourney harvester dd"
 }
 {
 map		"oa_koth1"
 longname	"Repulsive Castle"
-bots		"arachna rai nekoyss tanisha"
+bots		"Neko Beret Liz Grism"
 fraglimit	"30"
 type		"single ffa lms team"
 }
 {
 map		"aggressor"
 longname	"Aggressive Tendencies"
-bots		"sorceress angelyss"
+bots		"Major Assassin"
 fraglimit	"20"
 type		"single ffa lms tourney dom"
 }
@@ -147,28 +147,28 @@ type		"single ffa lms tourney dom"
 {
 map		"oa_shouse"
 longname	"Strange House"
-bots		"dark murielle"
+bots		"Smarine Penguin"
 fraglimit	"20"
 type		"single ffa lms team elimination tourney dd dom"
 }
 {
 map		"oa_dm4"
 longname	"A Bad Place"
-bots		"tanisha rai"
+bots		"Sergei Skelebot"
 fraglimit	"20"
 type		"single ffa lms tourney"
 }
 {
 map		"kaos2"
 longname	"Khaos Everywhere!"
-bots		"dark murielle tanisha rai"
+bots		"Neko Beret Liz Grism"
 fraglimit	"30"
 type		"single ffa lms team"
 }
 {
 map		"ce1m7"
 longname	"Lava House Of Thon"
-bots		"angelyss"
+bots		"Major"
 fraglimit	"15"
 type		"single ffa lms"
 }
@@ -176,28 +176,28 @@ type		"single ffa lms"
 {
 map		"wrackdm17"
 longname	"Never Ending Yard"
-bots		"grism andriy"
+bots		"Grism Assassin"
 fraglimit	"20"
 type		"single ffa lms"
 }
 {
 map		"oa_shine"
 longname	"Shine In The Atmosphere"
-bots		"sarge grunt"
+bots		"Smarine Penguin"
 fraglimit	"20"
 type		"single ffa lms"
 }
 {
 map		"am_spacecont"
 longname	"Space Contact"
-bots		"grism andriy sarge grunt"
+bots		"Grism Sergei Skelebot Smarine"
 fraglimit	"30"
 type		"single ffa lms"
 }
 {
 map		"suspended"
 longname	"Suspended Satellite"
-bots		"s_marine"
+bots		"Smarine"
 fraglimit	"15"
 type		"single ffa lms"
 }
@@ -207,7 +207,7 @@ map		"czest1tourney"
 longname	"The Space Spire"
 special		"Final"
 fraglimit	"15"
-bots		"kyonshi"
+bots		"Neko"
 type		"single ffa lms"
 }
 //Other

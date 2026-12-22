@@ -155,6 +155,7 @@ static void RWA_Obituary( int target, int attacker, int mod ) {
 			bs->mem[target].lastHeard = 0;
 			bs->mem[target].visible = qfalse;
 		}
+		bs->chatMod = mod;
 		if ( i == attacker && target != attacker && target >= 0 && target < MAX_CLIENTS ) {
 			RWA_ChatEvent( bs, RWA_CHAT_KILL, target );
 		} else if ( i == target ) {
@@ -163,6 +164,11 @@ static void RWA_Obituary( int target, int attacker, int mod ) {
 			} else {
 				RWA_ChatEvent( bs, ( mod == MOD_RAILGUN && RWA_Rand() < 0.3f ) ? RWA_CHAT_PRAISE : RWA_CHAT_DEATH, attacker );
 			}
+		} else if ( target != attacker && ( attacker < 0 || attacker >= MAX_CLIENTS ) ) {
+			// someone else died by the world: enemy_suicide
+			RWA_ChatEvent( bs, RWA_CHAT_ENEMY_SUICIDE, target );
+		} else if ( target == attacker && target >= 0 && target < MAX_CLIENTS ) {
+			RWA_ChatEvent( bs, RWA_CHAT_ENEMY_SUICIDE, target );
 		}
 	}
 }
@@ -365,6 +371,7 @@ static void RWA_Damage( rwaBot_t *bs ) {
 			&& RWA_IsAlive( &g_entities[att] ) ) {
 			// the damage indicator points at the shooter
 			RWA_Alert( bs, att, g_entities[att].client->ps.origin, 30.0f + ( RWA_SKILL_MAX - bs->skill ) * 30.0f );
+			RWA_ChatHitTalking( bs, att, cl->lasthurt_mod );
 		}
 	}
 	bs->lastHealth = health;

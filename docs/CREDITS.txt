@@ -175,7 +175,7 @@ pak6-patch088; later paks win), all GNU GPL v2:
     STScI (Planetary Nebula NGC 3132, Reflection Nebula NGC 1999, Spiral
     Galaxy NGC 4622).
 Left out on purpose: every other OpenArena player model (and its voices
-and shaders), OpenArena bots (scripts/bots.txt, botfiles/), menus, the
+and shaders), menus, the
 QVMs, and every file or shader that RWA already has, so OpenArena art
 never replaces the imported Ratmod assets or Pew Pew Productions art and
 sounds. The OpenArena grapple sounds are not added because the same
@@ -229,6 +229,41 @@ sound paths in place of the OpenArena sounds:
     movers.
 The other sounds under assets/sound/ are still OpenArena (GPL v2) or
 Ratmod, as listed above.
+
+
+Bot files (botfiles/, scripts/bots.txt)
+--------------------------------------
+The core botfiles (weapons.c, items.c, fw_items.c, fw_weap.c, the chat
+tables and shared headers) and the character, item, weapon and chat files
+for the 10 shipped player models come from OpenArena 0.8.8 (pak6-misc.pk3
+and pak6-patch088.pk3), GNU GPL v2, based on Mr. Elusive's Quake III bot
+files. scripts/bots.txt is based on the OpenArena scripts/bots.txt and
+lists only the 10 shipped RWA bots. New trash-talk lines were added to the
+per-bot chat files (botfiles/bots/*_t.c) by Pew Pew Productions.
+
+Q3/Q3TA compatibility pack (rwapak5-q3compat.pk3)
+-------------------------------------------------
+Clean-room replacements for the Quake III Arena and Team Arena map asset
+paths (textures, skybox/env images, gfx effects, sprites, mapobject skins,
+mapobject MD3 models, and their shaders) that RWA's own assets do not cover.
+Source folder: q3compat/.
+
+Original procedural textures, skyboxes, effects, mapobject skins, shaders,
+and MD3 models: Pew Pew Productions. GPL v2 or later; CC0 where noted.
+
+Some textures are built on these freely licensed upstream texture bases:
+  - ambientCG, CC0 1.0
+    https://ambientcg.com
+  - Poly Haven, CC0 1.0
+    https://polyhaven.com
+  - Xonotic PhillipK PK01/PK02 texture sets, GPL v2 or later
+    https://xonotic.org
+  - Warfork free textures, CC0 files only, CC0 1.0
+
+Some sign plates use medal and powerup icons that RWA already ships; those
+keep the credits listed above. The Quake "Q" and Quake III logos are not
+recreated; those areas are left emblemless. No id Software image or model
+data is included.
 
 
 Menus: q3_ui + UI Enhanced

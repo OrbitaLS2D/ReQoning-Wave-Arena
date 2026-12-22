@@ -147,6 +147,9 @@ typedef enum {
 	RWA_CHAT_PRAISE,
 	RWA_CHAT_WIN,
 	RWA_CHAT_LOSE,
+	RWA_CHAT_ENEMY_SUICIDE,
+	RWA_CHAT_HIT_TALKING,
+	RWA_CHAT_RANDOM,
 	RWA_CHAT_NUM
 } rwaChatEvent_t;
 
@@ -275,6 +278,12 @@ typedef struct rwaBot_s {
 	int			lastTeamSay;
 
 	// chat
+	int			cs;				// botlib chat state (0 = none)
+	qboolean	chatLoaded;		// botfiles/bots/<name>_t.c loaded into cs
+	int			chatMod;		// means of death of the current chat event
+	qboolean	chatKeep;		// pending line is not cancelled by a visible enemy
+	int			lastRandomChat;	// last random_insult / random_misc try
+	int			lastKilled;		// last player this bot killed (-1 = none)
 	int			lastChat;
 	char		chatText[RWA_MAX_CHATLEN];
 	int			chatAt;			// send pending chat at this time (0 = none)
@@ -392,5 +401,9 @@ int		RWA_ObjectiveTarget( rwaBot_t *bs );	// attackable objective entity (obelis
 void	RWA_ChatEvent( rwaBot_t *bs, int event, int other );
 void	RWA_ChatThink( rwaBot_t *bs );
 void	RWA_ChatMessage( rwaBot_t *bs, int sender, const char *text, qboolean team );
+void	RWA_ChatSetup( rwaBot_t *bs );	// allocate cs and load the bot's _t.c chat file
+void	RWA_ChatShutdown( rwaBot_t *bs );
+void	RWA_ChatHitTalking( rwaBot_t *bs, int attacker, int mod );
+void	RWA_ChatRandom( rwaBot_t *bs );
 
 #endif

@@ -322,6 +322,7 @@ qboolean BotAISetupClient( int client, struct bot_settings_s *settings, qboolean
 		bs->character = trap_BotLoadCharacter( settings->characterfile, RWA_Clamp( settings->skill, 1, 5 ) );
 	}
 	RWA_SetupSkill( bs, settings->skill );
+	RWA_ChatSetup( bs );	// botfiles/bots/<name>_t.c through BotLib
 
 	bs->enemy = -1;
 	bs->goalEnt = -1;
@@ -356,6 +357,7 @@ int BotAIShutdownClient( int client, qboolean restart ) {
 	if ( bs->character ) {
 		trap_BotFreeCharacter( bs->character );
 	}
+	RWA_ChatShutdown( bs );
 	memset( bs, 0, sizeof( rwaBot_t ) );
 	rwaNumBots--;
 	if ( rwaNumBots < 0 ) {
@@ -383,6 +385,7 @@ static void RWA_ResetBot( rwaBot_t *bs ) {
 	bs->role = RWA_ROLE_NONE;
 	bs->roleTime = 0;
 	bs->chatAt = 0;
+	bs->chatKeep = qfalse;
 	bs->saidStart = qfalse;
 	bs->saidEnd = qfalse;
 	bs->strafeJumping = qfalse;
@@ -430,7 +433,7 @@ static int RWA_InitLibrary( void ) {
 	RWA_LibVarFromCvar( "max_levelitems", "max_levelitems", NULL );
 	RWA_LibVarFromCvar( "g_gametype", "g_gametype", "0" );
 	trap_BotLibVarSet( "bot_developer", bot_developer.string );
-	trap_BotLibVarSet( "nochat", "1" );		// chat is handled by ai_rwa_chat.c
+	trap_BotLibVarSet( "nochat", "0" );		// ai_rwa_chat.c uses BotLib chat (_t.c files)
 	RWA_LibVarFromCvar( "bot_visualizejumppads", "bot_visualizejumppads", NULL );
 	RWA_LibVarFromCvar( "bot_forceclustering", "forceclustering", NULL );
 	RWA_LibVarFromCvar( "bot_forcereachability", "forcereachability", NULL );
@@ -724,6 +727,7 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 	RWA_MoveThink( bs );
 	RWA_AimThink( bs );
 	RWA_UseHoldable( bs );
+	RWA_ChatRandom( bs );
 	RWA_ChatThink( bs );
 }
 

@@ -1,0 +1,52 @@
+// ReQoning Wave Arena bots: the 10 shipped player models only.
+// Based on OpenArena 0.8.8 scripts/bots.txt (GPL v2 or later).
+{
+name		Beret
+model		beret
+aifile	bots/beret_c.c
+}
+{
+name		Liz
+model		liz
+aifile	bots/liz_c.c
+}
+{
+name		Grism
+model		grism
+aifile	bots/grism_c.c
+}
+{
+name		Major
+model		oamajor
+aifile	bots/major_c.c
+}
+{
+name		Assassin
+model		assassin
+aifile	bots/assassin_c.c
+}
+{
+name		Smarine
+model		smarine
+aifile	bots/smarine_c.c
+}
+{
+name		Penguin
+model		penguin
+aifile	bots/penguin_c.c
+}
+{
+name		Sergei
+model		sergei
+aifile	bots/sergei_c.c
+}
+{
+name		Skelebot
+model		skelebot
+aifile	bots/skelebot_c.c
+}
+{
+name		Neko
+model		neko
+aifile	bots/neko_c.c
+}

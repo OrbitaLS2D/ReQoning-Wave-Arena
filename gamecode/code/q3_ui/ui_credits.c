@@ -89,6 +89,10 @@ static const creditLine_t rwa_credits[] = {
 	{ CR_SUB,  "Vernon Adams (SIL Open Font License)" },	// RWA
 	{ CR_NAME, "JetBrains Mono typeface" },	// RWA
 	{ CR_SUB,  "The JetBrains Mono Project Authors (SIL Open Font License)" },	// RWA
+	{ CR_NAME, "Q3/Q3TA compatibility pack" },	// RWA: clean-room Q3/Q3TA map assets (rwapak5-q3compat.pk3)
+	{ CR_SUB,  "Pew Pew Productions: clean-room textures and models" },	// RWA
+	{ CR_SUB,  "Texture bases: ambientCG (CC0), Poly Haven (CC0)" },	// RWA
+	{ CR_SUB,  "Xonotic PhillipK (GPL v2+), Warfork (CC0)" },	// RWA
 	{ CR_GAP,  NULL },
 
 	{ CR_HEAD, "LIBRARIES" },

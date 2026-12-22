@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.10 beta — 2026-12-21
+
+### Maps and paks
+- Added a clean-room Q3/Q3TA compatibility pack, `rwapak5-q3compat.pk3`, built from `q3compat/`: 1,613 textures and skybox images, 938 texture shaders, `gfx/` and `sprites/` effects, 162 mapobject skins (209 files), 147 mapobject shaders, and 7 clean-room `.md3` mapobject models. The Quake "Q" and Quake III logos are not recreated; those areas are left emblemless.
+- The repo keeps non-packaged reference material for the compat pack in `q3compat-reference/`: side-by-side comparison sheets, the GPL MD3 model sources, and `missing-audio.txt`.
+- The VM pack is renamed from `rwapak5-vm.pk3` to `rwapak6-vm.pk3`, so the paks are now numbered 1 to 6.
+
+### Menus
+- Updated the victory medal (`assets/menu/medals/medal_victory.tga`).
+- Credits: added the Q3/Q3TA compatibility pack and its texture sources (`ui_credits.c`, `docs/CREDITS.txt`).
+
+### Bots
+- Added the GPL v2 OpenArena 0.8.8 core `botfiles/` (`weapons.c`, `items.c`, chat tables and shared headers) and the character, item, weapon and chat files for the 10 shipped RWA player models, plus `scripts/bots.txt` listing those 10 bots.
+- `scripts/arenas.txt` now lists only the 10 shipped bots on its `bots` lines.
+- RWA bot chat (`ai_rwa_chat.c`) now loads and speaks from each bot's `botfiles/bots/<name>_t.c` chat file through BotLib, like stock Quake 3, and falls back to the built-in lines if a chat file cannot load. The per-bot chat files have new trash-talk lines.
+
+### Source
+- Updated the docs (`README.md`, `INSTALL.txt`, `docs/BUILD.md`, `docs/folders.md`, `docs/CREDITS.txt`) for the six-pak layout, and `TODO.md` for the 93 remaining Q3/Q3TA compat sounds.
+
 ## 1.03 beta — 2026-12-20
 
 ### Bots

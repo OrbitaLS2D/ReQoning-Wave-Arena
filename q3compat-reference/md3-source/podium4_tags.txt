@@ -1,0 +1,6 @@
+# podium4.md3 tags (MD3 tag transforms, model space, Quake units, Z up)
+# name        origin x     y        z       axis (3x3, row-major)
+tag_first    -0.9200   0.2300  50.3300   1.0000 0.0000 0.0000 0.0000 1.0000 0.0000 0.0000 0.0000 1.0000
+tag_second  -19.8400  59.9700  20.5900   1.0000 0.0000 0.0000 0.0000 1.0000 0.0000 0.0000 0.0000 1.0000
+tag_third   -10.3600 -59.7200  29.8800   1.0000 0.0000 0.0000 0.0000 1.0000 0.0000 0.0000 0.0000 1.0000
+# The same tags are listed as "# tag" comments at the top of podium4.obj.
