@@ -871,15 +871,87 @@ CG_DrawTeamMarkers
 RWA: QL-style team markers (TODO 23): a locator triangle over each living
 teammate in view, white/yellow/red by health, with the short name above
 it; drawn through walls, no distance fade. Replaces the cg_drawFriend sprite.
+RWA: now QL layout with numbers: the full player name, the health and armor
+numbers under it (health white/yellow/red, armor blue, or white at 0), then
+a drawn triangle. Teammates come from cg_entities by client number; the
+server sends teammates regardless of PVS, so the markers stay through walls.
+Dead teammates get a red skull and crossbones where they died, for 3 seconds
+(CG_DeadTeammateMark). Frozen teammates are alive and keep the living marker.
 =================
 */
+#define RWA_DEAD_MARK_MSEC	3000	// RWA: QL cg_drawDeadFriendTime default
+
+static qboolean CG_TeamMarkerPoint( const vec3_t origin, float height, float *x, float *y ) {
+	vec3_t	point;
+
+	VectorCopy( origin, point );
+	point[2] += height;
+	if ( !CG_WorldToScreen( point, x, y ) ) {
+		return qfalse;
+	}
+	if ( *x < cgs.screenXmin || *x > cgs.screenXmax || *y < cgs.screenYmin || *y > cgs.screenYmax ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+void CG_DeadTeammateMark( const entityState_t *obituary ) {
+	int				target = obituary->otherEntityNum;
+	const char		*info;
+	int				team;
+
+	if ( !cg.snap || target < 0 || target >= MAX_CLIENTS || target == cg.snap->ps.clientNum ) {
+		return;
+	}
+	info = CG_ConfigString( CS_PLAYERS + target );
+	if ( !info[0] || cgs.gametype < GT_TEAM ) {
+		return;
+	}
+	if ( cgs.modeRules && cgs.modeRules->freeze ) {
+		return;	// RWA: Freeze Tag: a killed player is frozen, not dead (QL shows no skull there)
+	}
+	team = cg.snap->ps.persistant[PERS_TEAM];
+	if ( ( team != TEAM_RED && team != TEAM_BLUE ) || cgs.clientinfo[target].team != team ) {
+		return;
+	}
+	cg.rwaDeadMarkTime[target] = cg.time ? cg.time : 1;
+	// RWA: the obituary event is placed at the dead player's origin
+	BG_EvaluateTrajectory( &obituary->pos, cg.snap->serverTime, cg.rwaDeadMarkOrigin[target] );
+}
+
+static void CG_DrawDeadTeamMarkers( int team ) {
+	int				i;
+	float			x, y, size = 20;
+	static const vec4_t skullColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		if ( !cg.rwaDeadMarkTime[i] ) {
+			continue;
+		}
+		if ( cg.time < cg.rwaDeadMarkTime[i] || cg.time - cg.rwaDeadMarkTime[i] >= RWA_DEAD_MARK_MSEC
+			|| !cgs.clientinfo[i].infoValid || cgs.clientinfo[i].team != team ) {
+			cg.rwaDeadMarkTime[i] = 0;
+			continue;
+		}
+		if ( !CG_TeamMarkerPoint( cg.rwaDeadMarkOrigin[i], 32, &x, &y ) ) {
+			continue;
+		}
+		trap_R_SetColor( skullColor );
+		CG_DrawPic( x - size * 0.5f, y - size * 0.5f, size, size, cgs.media.rwaDeadSkullShader );
+		trap_R_SetColor( NULL );
+	}
+}
+
 static void CG_DrawTeamMarkers( void ) {
-	int				i, team, health;
-	entityState_t	*es;
+	int				i, team, health, armor;
+	centity_t		*cent;
 	clientInfo_t	*ci;
-	vec3_t			origin;
 	float			x, y;
-	const float		*color;
+	const float		*healthColor;
+	const float		*armorColor;
+	static const vec4_t armorBlue = { 0.3f, 0.6f, 1.0f, 1.0f };
+	char			text[16];
+	float			tri = 12, numH = 9, nameH = 11;
 
 	if ( cgs.gametype < GT_TEAM ) {
 		return;
@@ -889,37 +961,44 @@ static void CG_DrawTeamMarkers( void ) {
 		return;
 	}
 
-	for ( i = 0; i < cg.snap->numEntities; i++ ) {
-		es = &cg.snap->entities[ i ];
-		if ( es->eType != ET_PLAYER || es->clientNum == cg.snap->ps.clientNum || ( es->eFlags & EF_DEAD ) ) {
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		cent = &cg_entities[i];
+		if ( !cent->currentValid || cent->currentState.eType != ET_PLAYER
+			|| cent->currentState.clientNum != i || i == cg.snap->ps.clientNum
+			|| ( cent->currentState.eFlags & EF_DEAD ) ) {
 			continue;
 		}
-		if ( es->clientNum < 0 || es->clientNum >= MAX_CLIENTS ) {
-			continue;
-		}
-		ci = &cgs.clientinfo[ es->clientNum ];
+		ci = &cgs.clientinfo[i];
 		if ( !ci->infoValid || ci->team != team ) {
 			continue;
 		}
-		VectorCopy( cg_entities[ es->number ].lerpOrigin, origin );
-		origin[2] += 48;
-		if ( !CG_WorldToScreen( origin, &x, &y ) ) {
-			continue;
-		}
-		if ( x < cgs.screenXmin || x > cgs.screenXmax || y < cgs.screenYmin || y > cgs.screenYmax ) {
+		if ( !CG_TeamMarkerPoint( cent->lerpOrigin, 48, &x, &y ) ) {
 			continue;
 		}
 		health = ci->health;
+		armor = ci->armor;
 		if ( health > 50 ) {
-			color = colorWhite;
+			healthColor = colorWhite;
 		} else if ( health > 25 ) {
-			color = colorYellow;
+			healthColor = colorYellow;
 		} else {
-			color = colorRed;
+			healthColor = colorRed;
 		}
-		CG_DrawString( x, y - 10, "\x86", color, 10, 10, 0, DS_SHADOW | DS_CENTER );
-		CG_DrawPropString( x, y - 19, ci->shortName, colorWhite, 7, DS_SHADOW | DS_CENTER );
+		armorColor = armor > 0 ? armorBlue : colorWhite;
+
+		// triangle at the marker point, numbers above it, name on top
+		trap_R_SetColor( healthColor );
+		CG_DrawPic( x - tri * 0.5f, y - tri, tri, tri, cgs.media.rwaMarkerTriShader );
+		trap_R_SetColor( NULL );
+
+		Com_sprintf( text, sizeof( text ), "%i", health );
+		CG_DrawString( x - 3, y - tri - numH - 1, text, healthColor, numH * 0.75f, numH, 0, DS_SHADOW | DS_RIGHT );
+		Com_sprintf( text, sizeof( text ), "%i", armor );
+		CG_DrawString( x + 3, y - tri - numH - 1, text, armorColor, numH * 0.75f, numH, 0, DS_SHADOW );
+		CG_DrawString( x, y - tri - numH - nameH - 3, ci->name, colorWhite, nameH * 0.75f, nameH, 0, DS_SHADOW | DS_CENTER );
 	}
+
+	CG_DrawDeadTeamMarkers( team );
 }
 
 
@@ -2521,6 +2600,9 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 	}
 */
 	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
+		if ( cg.snap->ps.pm_flags & PMF_FOLLOW ) {	// RWA: spectators following a player see that team's markers
+			CG_DrawTeamMarkers();	// RWA
+		}	// RWA
 		CG_DrawSpectator();
 		CG_DrawCrosshair();
 		CG_DrawCrosshairNames();

@@ -48,18 +48,29 @@ START SERVER MENU *****
 #define GAMESERVER_ARROWSL		"menu/art/gs_arrows_l"
 #define GAMESERVER_ARROWSR		"menu/art/gs_arrows_r"
 
-#define MAX_MAPROWS		2
-#define MAX_MAPCOLS		2
-#define MAX_MAPSPERPAGE	4
+#define MAX_MAPROWS		3	// RWA: was 2
+#define MAX_MAPCOLS		6	// RWA: was 2
+#define MAX_MAPSPERPAGE	( MAX_MAPROWS * MAX_MAPCOLS )	// RWA: 18 maps per page, was 4
+
+// RWA: smaller levelshot boxes for the 6 x 3 grid (drawn smaller, files unchanged)
+#define MAPPIC_W		92
+#define MAPPIC_H		69
+#define MAPLABEL_H		18	// black strip under the levelshot with the map name
+#define MAPTILE_H		( MAPPIC_H + MAPLABEL_H )
+#define MAPSTEP_X		( MAPPIC_W + 6 )
+#define MAPSTEP_Y		( MAPTILE_H + 5 )
+#define MAPGRID_X		( ( 640 - ( MAX_MAPCOLS * MAPSTEP_X - 6 ) ) / 2 )
+#define MAPGRID_Y		56
 
 #define MAX_NAMELENGTH	32	// RWA: was 16; the longest shipped map name is 16 letters (am_mckinleyish2)
 
 #define ID_GAMETYPE				10
-#define ID_PICTURES				11	// 12, 13, 14
-#define ID_PREVPAGE				15
-#define ID_NEXTPAGE				16
-#define ID_STARTSERVERBACK		17
-#define ID_STARTSERVERNEXT		18
+#define ID_PICTURES				11	// RWA: 12..28 for the 18 tiles (was 12..14)
+#define ID_PREVPAGE				40	// RWA: was 15
+#define ID_NEXTPAGE				41	// RWA: was 16
+#define ID_STARTSERVERBACK		42	// RWA: was 17
+#define ID_STARTSERVERNEXT		43	// RWA: was 18
+#define ID_RULESET				44	// RWA: ruleset spin control
 
 typedef struct {
 	menuframework_s	menu;
@@ -68,6 +79,7 @@ typedef struct {
 	// RWA: no bracket frames (frame2_l / frame1_r), like the other RWA menus
 
 	menulist_s		gametype;
+	menulist_s		ruleset;	// RWA: VQ3 / Team Arena, only for modes that follow g_ruleset
 	menubitmap_s	mappics[MAX_MAPSPERPAGE];
 	menubitmap_s	mapbuttons[MAX_MAPSPERPAGE];
 	menubitmap_s	arrows;
@@ -97,6 +109,13 @@ static int mode_remap[MAX_MODE_ITEMS];	// RWA: spin index -> bg_modeTable[] inde
 static int mode_count;
 static int s_mode = -1;					// RWA: picked mode, index into bg_modeTable[]
 
+// RWA: ruleset choices, same wording as the in-game Ruleset vote
+static const char *ruleset_items[] = {
+	"VQ3",
+	"Team Arena",
+	NULL
+};
+
 static const bg_mode_t *StartServer_Mode( void ) {
 	if ( s_mode < 0 || s_mode >= bg_numModes ) {
 		return BG_DefaultModeForGametype( GT_FFA );
@@ -116,6 +135,10 @@ static void StartServer_InitModeList( void ) {
 		if ( !bg_modeTable[i].available ) {
 			continue;
 		}
+		// RWA: Infected hidden from the Start Server mode list for now (dropped; to be rethought)
+		if ( !Q_stricmp( bg_modeTable[i].name, "infected" ) ) {
+			continue;
+		}
 		mode_remap[mode_count] = i;
 		mode_items[mode_count] = bg_modeTable[i].title;
 		mode_count++;
@@ -127,6 +150,10 @@ static void StartServer_InitModeList( void ) {
 		trap_Cvar_VariableStringBuffer( "ui_startserver_mode", name, sizeof( name ) );
 		m = BG_ModeForName( name );
 		if ( !m || !m->available ) {
+			m = BG_ModeForName( "ffa" );
+		}
+		// RWA: a saved Infected pick falls back to FFA while Infected is hidden
+		if ( m && !Q_stricmp( m->name, "infected" ) ) {
 			m = BG_ModeForName( "ffa" );
 		}
 		if ( !m || !m->available ) {
@@ -148,6 +175,35 @@ static int StartServer_ModeSpinIndex( void ) {
 }
 
 static void UI_ServerOptionsMenu( qboolean multiplayer );
+
+/*
+=================
+StartServer_RulesetEvent
+
+RWA: remember the picked ruleset
+=================
+*/
+static void StartServer_RulesetEvent( void* ptr, int event ) {
+	if( event != QM_ACTIVATED ) {
+		return;
+	}
+	UI_RWA_SetRulesetChoice( s_startserver.ruleset.curvalue );
+}
+
+/*
+=================
+StartServer_UpdateRuleset
+
+RWA: show the ruleset choice only for the modes that follow g_ruleset
+=================
+*/
+static void StartServer_UpdateRuleset( void ) {
+	if ( UI_RWA_ModeFollowsRuleset( StartServer_Mode()->name ) ) {
+		s_startserver.ruleset.generic.flags &= ~( QMF_HIDDEN | QMF_INACTIVE );
+	} else {
+		s_startserver.ruleset.generic.flags |= QMF_HIDDEN | QMF_INACTIVE;
+	}
+}
 static void UI_BotSelectMenu( char *bot );	// RWA: defined at the end of this file
 
 
@@ -280,6 +336,8 @@ static void StartServer_GametypeEvent( void* ptr, int event ) {
 		s_startserver.maplist[ s_startserver.nummaps ] = i;
 		s_startserver.nummaps++;
 	}
+	StartServer_UpdateRuleset();	// RWA
+
 	s_startserver.maxpages = (s_startserver.nummaps + MAX_MAPSPERPAGE-1)/MAX_MAPSPERPAGE;
 	s_startserver.page = 0;
 	s_startserver.currentmap = 0;
@@ -366,18 +424,19 @@ static void StartServer_LevelshotDraw( void *self ) {
 
 	x = b->generic.x;
 	y = b->generic.y + b->height;
-	UI_FillRect( x, y, b->width, 28, colorBlack );
+	UI_FillRect( x, y, b->width, MAPLABEL_H, colorBlack );	// RWA: was 28
 
 	x += b->width / 2;
-	y += 4;
+	y += 2;	// RWA: was 4
 	n = s_startserver.page * MAX_MAPSPERPAGE + b->generic.id - ID_PICTURES;
 
 	info = UI_GetArenaInfoByNumber( s_startserver.maplist[ n ]);
-	// RWA: show the arena longname when it fits the 128 wide tile, else the map name
+	// RWA: show the arena longname when it fits the tile, else the map name
+	// (measured in the Michroma small font, not 8 px per char)
 	{
 		const char	*label = Info_ValueForKey( info, "longname" );
 
-		if ( !label[0] || strlen( label ) > b->width / SMALLCHAR_WIDTH ) {
+		if ( !label[0] || UI_StringWidthN( label, -1, UI_SMALLFONT ) > b->width - 4 ) {
 			label = Info_ValueForKey( info, "map" );
 		}
 		UI_DrawString( x, y, label, UI_CENTER|UI_SMALLFONT, color_orange );
@@ -386,7 +445,7 @@ static void StartServer_LevelshotDraw( void *self ) {
 	x = b->generic.x;
 	y = b->generic.y;
 	w = b->width;
-	h =	b->height + 28;
+	h =	b->height + MAPLABEL_H;	// RWA: was + 28
 	if( b->generic.flags & QMF_HIGHLIGHT ) {	
 		UI_DrawHandlePic( x, y, w, h, b->focusshader );
 	}
@@ -433,18 +492,30 @@ static void StartServer_MenuInit( void ) {
 	s_startserver.gametype.itemnames		= mode_items;	// RWA: mode titles
 	s_startserver.gametype.curvalue			= StartServer_ModeSpinIndex();	// RWA
 
+	// RWA: ruleset choice under Game Type, shown only for modes that follow g_ruleset
+	s_startserver.ruleset.generic.type		= MTYPE_SPINCONTROL;
+	s_startserver.ruleset.generic.name		= "Ruleset:";
+	s_startserver.ruleset.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_startserver.ruleset.generic.callback	= StartServer_RulesetEvent;
+	s_startserver.ruleset.generic.id		= ID_RULESET;
+	s_startserver.ruleset.generic.x			= 320 - 24;
+	s_startserver.ruleset.generic.y			= 390;
+	s_startserver.ruleset.itemnames			= ruleset_items;
+	s_startserver.ruleset.curvalue			= UI_RWA_RulesetChoice();
+
 	for (i=0; i<MAX_MAPSPERPAGE; i++)
 	{
-		x =	(i % MAX_MAPCOLS) * (128+8) + 188;
-		y = (i / MAX_MAPROWS) * (128+8) + 96;
+		// RWA: 6 columns x 3 rows of smaller tiles (was 2 x 2 of 128 wide)
+		x =	(i % MAX_MAPCOLS) * MAPSTEP_X + MAPGRID_X;
+		y = (i / MAX_MAPCOLS) * MAPSTEP_Y + MAPGRID_Y;
 
 		s_startserver.mappics[i].generic.type   = MTYPE_BITMAP;
 		s_startserver.mappics[i].generic.flags  = QMF_LEFT_JUSTIFY|QMF_INACTIVE;
 		s_startserver.mappics[i].generic.x	    = x;
 		s_startserver.mappics[i].generic.y	    = y;
 		s_startserver.mappics[i].generic.id		= ID_PICTURES+i;
-		s_startserver.mappics[i].width  		= 128;
-		s_startserver.mappics[i].height  	    = 96;
+		s_startserver.mappics[i].width  		= MAPPIC_W;	// RWA: was 128
+		s_startserver.mappics[i].height  	    = MAPPIC_H;	// RWA: was 96
 		s_startserver.mappics[i].focuspic       = GAMESERVER_SELECTED;
 		s_startserver.mappics[i].errorpic       = GAMESERVER_UNKNOWNMAP;
 		s_startserver.mappics[i].generic.ownerdraw = StartServer_LevelshotDraw;
@@ -453,41 +524,38 @@ static void StartServer_MenuInit( void ) {
 		s_startserver.mapbuttons[i].generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS|QMF_NODEFAULTINIT;
 		s_startserver.mapbuttons[i].generic.id       = ID_PICTURES+i;
 		s_startserver.mapbuttons[i].generic.callback = StartServer_MapEvent;
-		s_startserver.mapbuttons[i].generic.x	     = x - 30;
-		s_startserver.mapbuttons[i].generic.y	     = y - 32;
-		s_startserver.mapbuttons[i].width  		     = 256;
-		s_startserver.mapbuttons[i].height  	     = 248;
+		// RWA: focus frame and mouse area sized to the smaller tile
+		s_startserver.mapbuttons[i].generic.x	     = x - 30 * MAPPIC_W / 128;
+		s_startserver.mapbuttons[i].generic.y	     = y - 32 * MAPTILE_H / 124;
+		s_startserver.mapbuttons[i].width  		     = 256 * MAPPIC_W / 128;
+		s_startserver.mapbuttons[i].height  	     = 248 * MAPTILE_H / 124;
 		s_startserver.mapbuttons[i].generic.left     = x;
 		s_startserver.mapbuttons[i].generic.top  	 = y;
-		s_startserver.mapbuttons[i].generic.right    = x + 128;
-		s_startserver.mapbuttons[i].generic.bottom   = y + 128;
+		s_startserver.mapbuttons[i].generic.right    = x + MAPPIC_W;
+		s_startserver.mapbuttons[i].generic.bottom   = y + MAPTILE_H;
 		s_startserver.mapbuttons[i].focuspic         = GAMESERVER_SELECT;
 	}
 
-	s_startserver.arrows.generic.type  = MTYPE_BITMAP;
-	s_startserver.arrows.generic.name  = GAMESERVER_ARROWS;
-	s_startserver.arrows.generic.flags = QMF_INACTIVE;
-	s_startserver.arrows.generic.x	   = 260;
-	s_startserver.arrows.generic.y	   = 400;
-	s_startserver.arrows.width  	   = 128;
-	s_startserver.arrows.height  	   = 32;
-
+	// RWA: left and right arrows moved under the map grid and above Game Type,
+	// spread apart to about half the distance from the center to each side
 	s_startserver.prevpage.generic.type	    = MTYPE_BITMAP;
+	s_startserver.prevpage.generic.name		= GAMESERVER_ARROWSL;
 	s_startserver.prevpage.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_startserver.prevpage.generic.callback = StartServer_MenuEvent;
 	s_startserver.prevpage.generic.id	    = ID_PREVPAGE;
-	s_startserver.prevpage.generic.x		= 260;
-	s_startserver.prevpage.generic.y		= 400;
+	s_startserver.prevpage.generic.x		= 160 - 32;
+	s_startserver.prevpage.generic.y		= 334;
 	s_startserver.prevpage.width  		    = 64;
 	s_startserver.prevpage.height  		    = 32;
 	s_startserver.prevpage.focuspic         = GAMESERVER_ARROWSL;
 
 	s_startserver.nextpage.generic.type	    = MTYPE_BITMAP;
+	s_startserver.nextpage.generic.name		= GAMESERVER_ARROWSR;
 	s_startserver.nextpage.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_startserver.nextpage.generic.callback = StartServer_MenuEvent;
 	s_startserver.nextpage.generic.id	    = ID_NEXTPAGE;
-	s_startserver.nextpage.generic.x		= 321;
-	s_startserver.nextpage.generic.y		= 400;
+	s_startserver.nextpage.generic.x		= 480 - 32;
+	s_startserver.nextpage.generic.y		= 334;
 	s_startserver.nextpage.width  		    = 64;
 	s_startserver.nextpage.height  		    = 32;
 	s_startserver.nextpage.focuspic         = GAMESERVER_ARROWSR;
@@ -532,13 +600,13 @@ static void StartServer_MenuInit( void ) {
 	Menu_AddItem( &s_startserver.menu, &s_startserver.banner );
 
 	Menu_AddItem( &s_startserver.menu, &s_startserver.gametype );
+	Menu_AddItem( &s_startserver.menu, &s_startserver.ruleset );	// RWA
 	for (i=0; i<MAX_MAPSPERPAGE; i++)
 	{
 		Menu_AddItem( &s_startserver.menu, &s_startserver.mappics[i] );
 		Menu_AddItem( &s_startserver.menu, &s_startserver.mapbuttons[i] );
 	}
 
-	Menu_AddItem( &s_startserver.menu, &s_startserver.arrows );
 	Menu_AddItem( &s_startserver.menu, &s_startserver.prevpage );
 	Menu_AddItem( &s_startserver.menu, &s_startserver.nextpage );
 	Menu_AddItem( &s_startserver.menu, &s_startserver.back );
@@ -786,6 +854,8 @@ static void ServerOptions_Start( void ) {
 	info = UI_GetArenaInfoByNumber( s_startserver.maplist[ s_startserver.currentmap ]);
 	// RWA: pick the mode for the first map load (mode presets and rules)
 	trap_Cvar_Set( "g_modePending", StartServer_Mode()->name );
+	// RWA: ruleset picked on the Game Server page (modes that follow g_ruleset only)
+	UI_RWA_ApplyRuleset( StartServer_Mode()->name );
 	trap_Cmd_ExecuteText( EXEC_APPEND, va( "wait ; wait ; map %s\n", Info_ValueForKey( info, "map" )));
 
 	// add bots

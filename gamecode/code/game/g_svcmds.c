@@ -581,6 +581,47 @@ void Svcmd_ReadyAll_f( void ) {	// RWA
 
 /*
 =================
+Svcmd_Abort_f
+
+RWA: abort
+Admin command (server console / rcon): abandon the running match and go
+back to warmup. The same map is restarted the way RWA_CheckForfeit does
+(map_restart 0, or a reload of the map when map_restart is not possible),
+so the fresh level starts in warmup with scores, rounds, awards and
+ready states reset like after any map change or map_restart. A passed
+/callvote abort runs this command too.
+=================
+*/
+void Svcmd_Abort_f( void ) {	// RWA
+	char	cmd[ MAX_CVAR_VALUE_STRING ];
+
+	if ( level.restarted ) {
+		G_Printf( "abort: a map change is already in progress.\n" );
+		return;
+	}
+	if ( level.intermissiontime ) {
+		G_Printf( "abort: the match is already over.\n" );
+		return;
+	}
+	if ( level.warmupTime != 0 ) {
+		G_Printf( "abort: already in warmup.\n" );
+		return;
+	}
+
+	G_LogPrintf( "Abort: match aborted, back to warmup\n" );
+	G_BroadcastServerCommand( -1, "print \"The match was aborted; back to warmup.\n\"" );
+	// RWA: same choice G_LoadMapEx / RWA_CheckForfeit make for the current map
+	if ( level.time > 12*60*60*1000 || level.denyMapRestart ) {
+		BG_sprintf( cmd, "%s \"%s\"\n", g_gametype.integer == GT_SINGLE_PLAYER ? "spmap" : "map", g_mapname.string );
+	} else {
+		Q_strcpy( cmd, "map_restart 0\n" );
+	}
+	G_QueueMapCommand( cmd, g_mapname.string, 0 );
+}
+
+
+/*
+=================
 ConsoleCommand
 
 =================
@@ -646,6 +687,12 @@ qboolean	ConsoleCommand( void ) {
 		return qtrue;
 	}
 
+	// RWA: admin abort of the running match, back to warmup
+	if ( Q_stricmp( cmd, "abort" ) == 0 ) {
+		Svcmd_Abort_f();
+		return qtrue;
+	}
+
 	// RWA: admin ready-up of all playing humans in warmup
 	if ( Q_stricmp( cmd, "readyall" ) == 0 ) {
 		Svcmd_ReadyAll_f();
@@ -661,6 +708,24 @@ qboolean	ConsoleCommand( void ) {
 	// RWA: passed callvote mode runs this (applies immediately, not on next map)
 	if ( Q_stricmp( cmd, "applymode" ) == 0 ) {
 		Svcmd_ApplyMode_f();
+		return qtrue;
+	}
+
+	// RWA: passed callvote ruleset runs this (sets g_ruleset, then map_restart)
+	if ( Q_stricmp( cmd, "applyruleset" ) == 0 ) {
+		char value[32];
+
+		if ( trap_Argc() < 2 ) {
+			G_Printf( "Usage: applyruleset <vq3|ta>\n" );
+			return qtrue;
+		}
+		trap_Argv( 1, value, sizeof( value ) );
+		if ( Q_stricmp( value, "vq3" ) && Q_stricmp( value, "ta" ) ) {
+			G_Printf( "Usage: applyruleset <vq3|ta>\n" );
+			return qtrue;
+		}
+		trap_Cvar_Set( "g_ruleset", Q_stricmp( value, "ta" ) ? "vq3" : "ta" );
+		trap_SendConsoleCommand( EXEC_APPEND, "map_restart\n" );
 		return qtrue;
 	}
 

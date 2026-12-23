@@ -358,6 +358,8 @@ struct gclient_s {
 	qboolean	rwaEliminated;		// RWA: out until next round (round-based modes)
 	qboolean	rwaFrozen;			// RWA: frozen in place (Freeze Tag modes)
 	qboolean	rwaThawSpawning;	// RWA: thawing respawn bypasses late-joiner elimination
+	int			rwaSpawnRetryTime;	// RWA: round modes: no free spawn spot yet, retry ClientSpawn at this level.time (0 = not waiting)
+	int			rwaSpawnRetries;	// RWA: spawns deferred in a row; after RWA_MAX_SPAWN_RETRIES a spot near a player is allowed
 	int			rwaFreezeTime;		// RWA: level.time when frozen
 	int			rwaThawTimeLeft;	// RWA: remaining thaw msec
 	int			rwaThawHelper;		// RWA: clientNum currently thawing this player (-1 = none)
@@ -826,6 +828,7 @@ void G_RoundEliminateClient( gentity_t *ent );
 void G_RoundPickFollowTarget( gentity_t *ent );
 qboolean G_RoundIsAlive( int clientNum );
 qboolean G_RoundIsCountdown( void );
+void G_RoundUpdateAttackLockout( gclient_t *client );	// RWA: block weapon fire during round/ready countdowns
 qboolean G_RoundBlockDamage( void );
 void G_RoundUpdateConfigstring( void );
 void G_RoundRefreshCounts( void );
@@ -1247,4 +1250,5 @@ extern int dll_com_trapGetValue;
 #endif
 
 extern	int svf_self_portal2;
+extern	int svf_rwa_teammate_pvs;	// RWA: engine SVF_RWA_TEAMMATE_PVS flag, 0 if unsupported
 

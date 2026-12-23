@@ -1,4 +1,4 @@
-# Freeze Tag (ft) stock map pool (31 stock team/ffa maps from arenas.txt)
+# Freeze Tag (ft) stock map pool (35 stock team/ffa maps from arenas.txt)
 oa_rpg3dm2|ft
 oa_minia|ft
 pul1duel-oa|ft
@@ -30,3 +30,7 @@ suspended|ft
 czest1tourney|ft
 oa_pvomit|ft
 oa_dm2|ft
+oa_bases3cl|ft
+dm4ish|ft
+islanddm|ft
+q3dm6ish|ft

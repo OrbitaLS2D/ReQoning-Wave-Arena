@@ -51,6 +51,8 @@ http://www.planetquake.com/uie
 
 #define ART_BACK0			"menu/art/back_0"
 #define ART_BACK1			"menu/art/back_1"
+#define ART_RESET0			"menu/art/reset_0"	// RWA: RESET button
+#define ART_RESET1			"menu/art/reset_1"	// RWA: RESET button
 
 // RWA: one-page layout (same look as Preferences)
 #define CTRL_TOP			56		// first row of the panels (RWA: 56, was 62, so MOVEMENT + LOOKING fit the left column)
@@ -61,6 +63,7 @@ http://www.planetquake.com/uie
 #define CTRL_STATUS_Y		( CTRL_PANEL_BOTTOM + 8 )	// hint lines under the panels
 #define CTRL_COLUMNS		3
 #define CTRL_COLW_MIN		252		// RWA: narrowest column that fits label + slider inside the panel
+#define ID_RESET			109	// RWA: RESET button
 #define ID_PAGE				108		// RWA: PAGE 1 / PAGE 2 button (two-page mode)
 
 typedef struct {
@@ -208,6 +211,7 @@ typedef struct
 	qboolean			waitingforkey;
 
 	menubitmap_s		back;
+	menubitmap_s		reset;	// RWA: RESET button
 
 	// RWA: one-page layout
 	float				colX[CTRL_COLUMNS];
@@ -1039,6 +1043,17 @@ static void Controls_MenuEvent( void* ptr, int event )
 			}
 			break;
 
+		// RWA: RESET restores only the Controls settings (bindings and the
+		// controls cvars), same as the old controls defaults, without a prompt
+		case ID_RESET:
+			if (event == QM_ACTIVATED)
+			{
+				s_controls.changesmade = qtrue;
+				Controls_SetDefaults();
+				Controls_Update();
+			}
+			break;
+
 		case ID_SAVEANDEXIT:
 			if (event == QM_ACTIVATED)
 			{
@@ -1169,6 +1184,18 @@ static void Controls_MenuInit( void )
 	s_controls.back.height  		 = 64;
 	s_controls.back.focuspic         = ART_BACK1;
 
+	// RWA: RESET button, bottom right, mirroring BACK
+	s_controls.reset.generic.type	 = MTYPE_BITMAP;
+	s_controls.reset.generic.name    = ART_RESET0;
+	s_controls.reset.generic.flags   = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_controls.reset.generic.x		 = UI_RWA_Left() + UI_RWA_Width() + 4;
+	s_controls.reset.generic.y		 = 480-64;
+	s_controls.reset.generic.id	     = ID_RESET;
+	s_controls.reset.generic.callback = Controls_MenuEvent;
+	s_controls.reset.width  		 = 128;
+	s_controls.reset.height  		 = 64;
+	s_controls.reset.focuspic        = ART_RESET1;
+
 	// RWA: key binding rows
 	Controls_InitAction( &s_controls.walkforward, ID_FORWARD );
 	Controls_InitAction( &s_controls.backpedal, ID_BACKPEDAL );
@@ -1285,6 +1312,7 @@ static void Controls_MenuInit( void )
 		}
 	}
 	Menu_AddItem( &s_controls.menu, &s_controls.back );
+	Menu_AddItem( &s_controls.menu, &s_controls.reset );	// RWA: RESET button
 
 	// RWA: page button (two-page mode only)
 	s_controls.pageButton.generic.type     = MTYPE_PTEXT;
@@ -1323,6 +1351,8 @@ Controls_Cache
 void Controls_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_BACK0 );
 	trap_R_RegisterShaderNoMip( ART_BACK1 );
+	trap_R_RegisterShaderNoMip( ART_RESET0 );	// RWA: RESET button
+	trap_R_RegisterShaderNoMip( ART_RESET1 );	// RWA: RESET button
 }
 
 

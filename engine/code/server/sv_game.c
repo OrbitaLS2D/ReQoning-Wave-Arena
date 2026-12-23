@@ -353,6 +353,12 @@ void *GVM_ArgPtr( intptr_t intValue )
 
 static qboolean SV_GetValue( char* value, int valueSize, const char* key )
 {
+	if ( !Q_stricmp( key, "SVF_RWA_TEAMMATE_PVS" ) )	// RWA: teammate through-wall snapshots
+	{
+		Com_sprintf( value, valueSize, "%i", SVF_RWA_TEAMMATE_PVS );
+		return qtrue;
+	}
+
 	if ( !Q_stricmp( key, "SVF_SELF_PORTAL2_Q3E" ) )
 	{
 		Com_sprintf( value, valueSize, "%i", SVF_SELF_PORTAL2 );

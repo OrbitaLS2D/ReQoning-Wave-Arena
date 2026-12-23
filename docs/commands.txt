@@ -144,6 +144,9 @@ callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off
     timelimit <minutes>         change timelimit
     fraglimit <n>               change fraglimit
     capturelimit <n>            change capturelimit
+    ruleset <vq3|ta>            change the item ruleset (warmup only; 1v1, 2v2, mt, ffa, tdm, ft)
+    abort                       abort the match and go back to warmup (match only; not allowed
+                                unless server_availableVotes lists abort)
 Up to four commands separated by ; are allowed in one quoted vote string.
 
 
@@ -192,6 +195,7 @@ kickbots                            kick all bots
 dumpuser <userid>                   print a player's userinfo
 forceteam <player> <team>           put a player on a team
 readyall                            ready up every playing human in warmup so the countdown starts
+abort                               abort the running match and go back to warmup (restarts the map)
 addbot <botname> [skill 1-5] [team] [msec delay] [altname]
                                     add a bot (skill default 4; needs bot_enable)
 botlist                             list the bots in the bot files

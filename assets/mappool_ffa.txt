@@ -1,4 +1,4 @@
-# mappool_ffa.txt: RWA Free For All map pool (31 stock maps tagged "ffa" in arenas.txt).
+# mappool_ffa.txt: RWA Free For All map pool (35 stock maps tagged "ffa" in arenas.txt).
 # One map|mode line per map. The Practice menu uses this file for ffa.
 # A server can use it too: set server_mapPoolFile "mappool_ffa.txt"
 oa_rpg3dm2|ffa
@@ -32,3 +32,7 @@ suspended|ffa
 czest1tourney|ffa
 oa_pvomit|ffa
 oa_dm2|ffa
+oa_bases3cl|ffa
+dm4ish|ffa
+islanddm|ffa
+q3dm6ish|ffa

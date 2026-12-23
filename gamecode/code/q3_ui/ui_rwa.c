@@ -328,3 +328,51 @@ void UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 	}
 	UI_DrawString( w->x + SMALLCHAR_WIDTH + 98, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );
 }
+
+/*
+=================
+RWA: ruleset choice for Create Server and Practice
+
+The pickup modes 1v1, 2v2, mt, ffa, tdm and ft follow g_ruleset ("vq3" or
+"ta"). Every other mode has a predefined ruleset, so those menus only offer
+the choice for these six. g_ruleset is latched, so a value set from the menu
+can sit in the latched value while g_ruleset still reads the old one; the
+choice is therefore kept in ui_rulesetChoice (archived, not latched) and
+copied to g_ruleset when a game starts.
+=================
+*/
+static vmCvar_t	ui_rulesetChoice;	// RWA
+
+qboolean UI_RWA_ModeFollowsRuleset( const char *mode ) {
+	if ( !mode ) {
+		return qfalse;
+	}
+	return (qboolean)( !Q_stricmp( mode, "1v1" ) || !Q_stricmp( mode, "2v2" ) ||
+		!Q_stricmp( mode, "mt" ) || !Q_stricmp( mode, "ffa" ) ||
+		!Q_stricmp( mode, "tdm" ) || !Q_stricmp( mode, "ft" ) );
+}
+
+int UI_RWA_RulesetChoice( void ) {
+	char	buf[MAX_CVAR_VALUE_STRING];
+
+	trap_Cvar_Register( &ui_rulesetChoice, "ui_rulesetChoice", "", CVAR_ARCHIVE );
+	trap_Cvar_Update( &ui_rulesetChoice );
+	if ( ui_rulesetChoice.string[0] ) {
+		return Q_stricmp( ui_rulesetChoice.string, "ta" ) ? 0 : 1;
+	}
+	// no saved choice yet: start from g_ruleset (default vq3)
+	trap_Cvar_VariableStringBuffer( "g_ruleset", buf, sizeof( buf ) );
+	return Q_stricmp( buf, "ta" ) ? 0 : 1;
+}
+
+void UI_RWA_SetRulesetChoice( int choice ) {
+	trap_Cvar_Register( &ui_rulesetChoice, "ui_rulesetChoice", "", CVAR_ARCHIVE );
+	trap_Cvar_Set( "ui_rulesetChoice", choice ? "ta" : "vq3" );
+}
+
+void UI_RWA_ApplyRuleset( const char *mode ) {
+	if ( !UI_RWA_ModeFollowsRuleset( mode ) ) {
+		return;
+	}
+	trap_Cvar_Set( "g_ruleset", UI_RWA_RulesetChoice() ? "ta" : "vq3" );
+}

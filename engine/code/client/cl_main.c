@@ -3160,6 +3160,8 @@ static void CL_InitRenderer( void ) {
 
 	// load character sets
 	cls.charSetShader = re.RegisterShader( "gfx/2d/bigchars" );
+	cls.consoleFontSize = 0;	// RWA: re-register TrueType console font on renderer init
+	Com_Memset( &cls.consoleFont, 0, sizeof( cls.consoleFont ) );
 	cls.whiteShader = re.RegisterShader( "white" );
 	cls.consoleShader = re.RegisterShader( "console" );
 

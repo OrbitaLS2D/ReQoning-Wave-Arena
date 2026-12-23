@@ -428,6 +428,43 @@ void G_ParseField( const char *key, const char *value, gentity_t *ent ) {
 
 
 /*
+===============
+G_SpawnUsesVQ3Flags
+
+RWA: qtrue when map entities use the Quake 3 Arena spawn flags (keep
+"notta", drop "notq3a") instead of the Team Arena ones (drop "notta").
+
+Fixed modes: ctf ("Capture the Flag", pure vQ3 CTF) always uses the Q3A
+flags; rctf and 1fctf always use the Team Arena flags, whatever g_ruleset
+is.
+
+Predefined modes (instagib, or noPickups: ta, ca, rwa, infected, rfa)
+spawn no map items, so they keep the Team Arena flags.
+
+Pickup modes that allow map pickups and are not predefined follow
+g_ruleset: 1v1, 2v2, mt, ffa, tdm and ft (Freeze Tag spawns map items).
+They use the Q3A flags unless g_ruleset is "ta".
+
+Gametypes without a mode name (single player, Overload, Harvester) keep
+the Team Arena flags, as before.
+===============
+*/
+static qboolean G_SpawnUsesVQ3Flags( void ) {	// RWA
+	const char	*mode = G_Mode()->name;	// RWA
+
+	if ( !Q_stricmp( mode, "ctf" ) ) {	// RWA
+		return qtrue;	// RWA
+	}	// RWA
+	// RWA: pickup modes follow g_ruleset (vq3 unless set to "ta")
+	if ( !Q_stricmp( mode, "1v1" ) || !Q_stricmp( mode, "2v2" ) ||	// RWA
+		!Q_stricmp( mode, "mt" ) || !Q_stricmp( mode, "ffa" ) ||	// RWA
+		!Q_stricmp( mode, "tdm" ) || !Q_stricmp( mode, "ft" ) ) {	// RWA
+		return (qboolean)( Q_stricmp( g_ruleset.string, "ta" ) != 0 );	// RWA
+	}	// RWA
+	return qfalse;	// RWA: every other mode: Team Arena flags (as before)
+}
+
+/*
 ===================
 G_SpawnGEntityFromSpawnVars
 
@@ -472,7 +509,15 @@ static gentity_t *G_SpawnGEntityFromSpawnVarsRet( void ) {	// RWA: returns spawn
 	}
 
 #ifdef MISSIONPACK
+	// RWA: the ctf mode (pure vQ3 CTF), and the pickup modes 1v1, 2v2, mt,
+	// ffa, tdm and ft unless g_ruleset is "ta", use the Q3A spawn flags:
+	// keep "notta" entities, drop "notq3a" ones. Every other mode keeps the
+	// Team Arena rule below (drop "notta"). See G_SpawnUsesVQ3Flags.
+	if ( G_SpawnUsesVQ3Flags() ) {	// RWA
+		G_SpawnInt( "notq3a", "0", &i );	// RWA
+	} else {	// RWA
 	G_SpawnInt( "notta", "0", &i );
+	}	// RWA
 	if ( i ) {
 		G_FreeEntity( ent );
 		return NULL;

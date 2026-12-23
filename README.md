@@ -22,7 +22,7 @@ If you have Quake III `pak0`–`pak8` (and optional Team Arena data), **any Quak
 
 ## Gametypes
 
-Playable modes (default `server_availableModes`): `1v1`, `2v2`, `mt`, `ta`, `ca`, `rwa`, `ffa`, `iffa`, `infected`, `tdm`, `itdm`, `ctf`, `rctf`, `1fctf`, `ictf`, `ft`, `ift`, and `rft`. The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). Planned row (`xpctf`) is marked not available and cannot be selected or voted yet.
+Playable modes (default `server_availableModes`): `1v1`, `2v2`, `mt`, `ta`, `ca`, `rwa`, `ffa`, `iffa`, `infected`, `tdm`, `itdm`, `ctf`, `rctf`, `1fctf`, `ictf`, `ft`, `ift`, `rft`, and `rfa`. The rules of each mode are hard-coded in the mode table (`bg_modeTable` in the game code); the full table is in [`docs/cvars/server.txt`](docs/cvars/server.txt). Planned row (`xpctf`) is marked not available and cannot be selected or voted yet.
 
 | Mode | How it plays |
 |---|---|
@@ -51,10 +51,7 @@ In 1.03 beta only Duel has a waiting line (the stock tournament spectator queue;
 
 ## What you need
 
-RWA does not ship id Software pak files. Use your own retail, Steam, or other legitimate copy of Quake III Arena.
-
-- **Required: Quake III Arena 1.32 point release.** Copy `pak0.pk3` through `pak8.pk3` into `idassets/baseq3/`. All nine are required and their checksums must match the 1.32 point release; if one is missing or wrong, the game exits. The Quake III demo pak is not supported. Steam keeps them under `steamapps/common/Quake 3 Arena/baseq3/`.
-- **Optional: Team Arena.** If you own it, copy its paks (`pak0.pk3` to `pak3.pk3`, whichever you have) into `idassets/missionpack/` (Steam: `steamapps/common/Quake 3 Arena/missionpack/`). The game runs without them; Team Arena maps and assets that live only in those paks will not load until you add them.
+RWA ships its own game data, including the clean-room Q3/Q3TA compatibility pack (`rwapak5-q3compat.pk3`).
 
 ## System requirements
 
@@ -81,15 +78,10 @@ Layout — this is the only supported path:
 ```
 ~/RWA/
   baserwa/                  # this game (rwapak1-scripts, rwapak2-media, rwapak3-models, rwapak4-maps, rwapak5-q3compat, rwapak6-vm)
-  idassets/
-    baseq3/                 # copy YOUR Quake III pak0.pk3 – pak8.pk3 here
-    missionpack/            # copy YOUR Team Arena pak0.pk3 here
   maps/                     # auto-downloaded and user-added map pk3s
 ```
 
-- Id assets go in `idassets/` only. Do not put them in `baserwa/` or a root `baseq3/`.
 - Server maps download into `maps/`. User-added map pk3s go there too.
-- `vm/` files inside `idassets` are overridden by `baserwa/rwapak6-vm.pk3`.
 - Folder layout, search order, and why `maps/` is separate: [`docs/folders.md`](docs/folders.md).
 - **No other mods.** OSP, CPMA, baseq3, missionpack, and anything else as `fs_game` will not load.
 
@@ -97,19 +89,19 @@ Quake III and Team Arena are sold separately. You provide those paks; they are n
 
 ## Practice and single player
 
-The main menu has Practice instead of Single Player: pick a mode (Duel, 2v2, FFA, Insta FFA, TDM, Insta TDM, CTF, 1FCTF, Insta CTF), a bot skill (1 to 5 or Random) and Fight to play it offline against bots on random maps that fit the mode. The Single Player menu entry is hidden in this version (its code is kept). The stock arena ladder still runs with `spmap` (`g_gametype 2`): there is no ready-up, the match starts with a 5 second countdown once the arena bots have joined. A dedicated server runs `g_gametype 2` as Free For All.
+The main menu has Practice instead of Single Player: pick a mode (Duel, 2v2, FFA, Insta FFA, TDM, Insta TDM, CTF, 1FCTF, Insta CTF), a bot skill (1 to 5 or Random) and Fight to play it offline against bots on random maps that fit the mode. The Single Player menu entry is removed, and so is its leftover menu code. The stock arena ladder still runs with `spmap` (`g_gametype 2`): there is no ready-up, the match starts with a 5 second countdown once the arena bots have joined. A dedicated server runs `g_gametype 2` as Free For All.
 
 ## Status
 
-1.10 beta. Open items are in `TODO.md`.
+1.11 beta. Open items are in `TODO.md`.
 
 Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is the stock Quake 3 HUD. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → System. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux, and for 64-bit Windows (`x86_64`) via the Makefile's MinGW path. 32-bit Windows is not supported. The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **1.10 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **1.11 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 1.10 beta clients and servers speak network protocol 75, the same as 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 1.11 beta clients and servers speak network protocol 75, the same as 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`: client, server and engine), the command list ([`commands.txt`](docs/commands.txt)), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt). They are kept in this repository; an install contains no loose docs. Only the license and credit texts ship, inside `baserwa/rwapak1-scripts.pk3` (see [License](#license)).
 
@@ -133,7 +125,7 @@ Full list: [`docs/CREDITS.txt`](docs/CREDITS.txt) (also in `baserwa/rwapak1-scri
 - [OpenArena](https://openarena.ws) (GPL v2): a layer of the hit beeps, plus textures, skyboxes, sprites, effects, map object and weapon models, sounds, shaders, maps, levelshots, music, the map list, and ten player models (Assassin, Beret, Grism, Liz, Major, Neko, Penguin, Sergei, Skelebot, Smarine). Includes OpenArena replacements for id Quake 3 paths while keeping RWA and Ratmod assets untouched. Details are in `docs/CREDITS.txt`.
 - Hit and kill beeps: Pew Pew Productions; rimshot by Vein_Adams (Freesound, CC0).
 - Voices (announcer, awards, powerups, runes): Pew Pew Productions. Flight loop: BennettFilmTeacher (Freesound, CC0).
-- Replacement sound effects: Xonotic (GPL v2 or later) and the Warfork free soundpacks, CC0 folder (CC0 1.0).
+- The Xonotic and Warfork replacement sound effects from 1.03, including the flag taken, captured and returned sounds (`sound/teamplay/flag*`), were changed back to the original OpenArena sounds.
 - Q3/Q3TA compatibility pack (`rwapak5-q3compat.pk3`): clean-room textures, skyboxes, effects, sprites, mapobject skins, shaders, and MD3 models by Pew Pew Productions (GPL v2 or later / CC0), some built on texture bases from ambientCG (CC0), Poly Haven (CC0), Xonotic PhillipK (GPL v2 or later), and Warfork free textures (CC0). Sources and checks: [`q3compat-reference/`](q3compat-reference/README.md).
 - Bundled libraries: libogg, libvorbis, libjpeg, plus the Windows static SDL 2.0.10 and libcurl 8.23.0 libraries (license texts in `engine/code/` or `docs/third-party/`, and in the pak under `docs/third-party/`).
 - **Ted Vessenes** — BrainWorks (Quake III Arena bot AI mod): design inspiration for RWA's bot AI only. RWA's bots are a clean-room GPL v2 design; no BrainWorks code is used.

@@ -1987,7 +1987,7 @@ static void StartServer_LoadServerScriptData(void)
 	Q_strncpyz( s_scriptdata.server.hostname, UI_Cvar_VariableString(va(s, "hostname")), MAX_HOSTNAME_LENGTH );
 
 	s_scriptdata.server.forceRespawn = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue(va(s, "ForceRespawn")));
-	// RWA: Start Server Warmup time field; default 20 matches stock g_warmup. 0 is allowed.
+	// RWA: Start Server Warmup time field; default 10 matches g_warmup (was 20). 0 is allowed.
 	s_scriptdata.server.warmupTime = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( va(s, "WarmUp") ));
 
 	// RWA: Match Start values come straight from the server cvars (registered in ui_cvar.h)
@@ -2138,6 +2138,9 @@ static void StartServer_InitModeList(void)
 	for (i = 0; i < bg_numModes && mode_count < MAX_MODE_ITEMS; i++) {
 		if (!bg_modeTable[i].available)
 			continue;
+		// RWA: Infected hidden from the Create Server mode list for now (dropped; to be rethought)
+		if (!Q_stricmp(bg_modeTable[i].name, "infected"))
+			continue;
 		mode_remap[mode_count] = i;
 		mode_items[mode_count] = bg_modeTable[i].title;
 		mode_count++;
@@ -2246,6 +2249,9 @@ void StartServer_InitScriptData(qboolean multiplayer)
 		m = BG_ModeForName(name);
 		if (!m || !m->available || m->gametype != s_scriptdata.gametype)
 			m = BG_DefaultModeForGametype(s_scriptdata.gametype);
+		// RWA: a saved Infected pick falls back while Infected is hidden
+		if (m && !Q_stricmp(m->name, "infected"))
+			m = BG_DefaultModeForGametype(GT_FFA);
 		if (!m || !m->available)
 			m = BG_DefaultModeForGametype(GT_FFA);
 		s_scriptdata.mode = m - bg_modeTable;

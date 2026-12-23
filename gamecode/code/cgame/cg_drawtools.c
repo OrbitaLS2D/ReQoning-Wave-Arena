@@ -152,6 +152,117 @@ to a fixed color.
 Coordinates are at 640 by 480 virtual resolution
 ==================
 */
+
+/*
+===============================================================================
+RWA: TrueType font helpers for cgame (Michroma HUD + JetBrains Mono labels)
+===============================================================================
+*/
+static qboolean CG_TTFReady( const fontInfo_t *f ) {
+	return ( f && f->glyphs[0].glyph != 0 && f->glyphs[0].xSkip > 0 ) ? qtrue : qfalse;
+}
+
+static float CG_TTFStringWidth( const fontInfo_t *f, const char *str, float pixelHeight, qboolean uppercase, float maxWidth ) {
+	const char *s = str;
+	float sc, width = 0.0f;
+
+	if ( !str || !CG_TTFReady( f ) ) {
+		return 0.0f;
+	}
+	sc = pixelHeight / (float)f->glyphs[0].xSkip;
+	while ( *s ) {
+		unsigned char ch;
+		float adv;
+		if ( Q_IsColorString( s ) ) {
+			s += 2;
+			continue;
+		}
+		ch = (unsigned char)*s;
+		if ( uppercase && ch >= 'a' && ch <= 'z' ) {
+			ch = ch - 'a' + 'A';
+		}
+		if ( ch >= 32 && ch <= 126 ) {
+			adv = f->glyphs[ch].xSkip * sc;
+			if ( maxWidth > 0.0f && width + adv > maxWidth ) {
+				break;
+			}
+			width += adv;
+		}
+		s++;
+	}
+	return width;
+}
+
+static void CG_DrawTTFStringInternal( const fontInfo_t *f, float x, float y, float boxH,
+	const char *str, const float *color, float pixelHeight, qboolean uppercase,
+	qboolean forceColor, float maxWidth ) {
+	const char *s = str;
+	float pt, scX, scY, ax, maxAx, baselineY, capH;
+	vec4_t c;
+
+	if ( !str || !CG_TTFReady( f ) ) {
+		return;
+	}
+	pt = (float)f->glyphs[0].xSkip;
+	scX = ( pixelHeight / pt ) * cgs.screenXScale;
+	scY = ( pixelHeight / pt ) * cgs.screenYScale;
+	capH = f->glyphs['H'].top * scY;
+	ax = x * cgs.screenXScale + cgs.screenXBias;
+	maxAx = ( maxWidth > 0.0f ) ? ( ax + maxWidth * cgs.screenXScale ) : 9999999.0f;
+	baselineY = ( y * cgs.screenYScale + cgs.screenYBias ) + ( boxH * cgs.screenYScale + capH ) * 0.5f;
+
+	Vector4Copy( color, c );
+	trap_R_SetColor( c );
+	while ( *s ) {
+		unsigned char ch;
+		if ( Q_IsColorString( s ) ) {
+			if ( !forceColor ) {
+				VectorCopy( g_color_table[ ColorIndex( s[1] ) ], c );
+				c[3] = color[3];
+				trap_R_SetColor( c );
+			}
+			s += 2;
+			continue;
+		}
+		ch = (unsigned char)*s;
+		if ( uppercase && ch >= 'a' && ch <= 'z' ) {
+			ch = ch - 'a' + 'A';
+		}
+		if ( ch >= 32 && ch <= 126 ) {
+			const glyphInfo_t *g = &f->glyphs[ch];
+			float adv = g->xSkip * scX;
+			if ( ax + adv > maxAx || ax >= cgs.glconfig.vidWidth ) {
+				break;
+			}
+			if ( ch != ' ' && g->imageWidth > 0 && g->imageHeight > 0 ) {
+				float gx = ax + g->pitch * scX;
+				float gy = baselineY - g->top * scY;
+				trap_R_DrawStretchPic( gx, gy, g->imageWidth * scX, g->imageHeight * scY,
+					g->s, g->t, g->s2, g->t2, g->glyph );
+			}
+			ax += adv;
+		}
+		s++;
+	}
+	trap_R_SetColor( NULL );
+}
+
+static float CG_TTFPixelHeight( float charWidth, float charHeight, qboolean mono ) {
+	float pxH;
+	if ( mono ) {
+		pxH = charHeight * 1.35f;
+		if ( pxH > charWidth * 2.15f ) {
+			pxH = charWidth * 2.15f;
+		}
+	} else {
+		pxH = charHeight * 1.25f;
+		if ( pxH > charWidth * 1.75f ) {
+			pxH = charWidth * 1.75f;
+		}
+	}
+	return pxH;
+}
+
 void CG_DrawStringExt( int x, int y, const char *string, const float *setColor, 
 		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
 	vec4_t		color;
@@ -161,6 +272,15 @@ void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
 
 	if (maxChars <= 0)
 		maxChars = 32767; // do them all!
+
+	// RWA: use TrueType Michroma for HUD strings
+	if ( CG_TTFReady( &cgs.media.ttfMichroma ) ) {
+		int flags = 0;
+		if ( shadow ) flags |= DS_SHADOW;
+		if ( forceColor ) flags |= DS_FORCE_COLOR;
+		CG_DrawString( (float)x, (float)y, string, setColor, (float)charWidth, (float)charHeight, maxChars, flags );
+		return;
+	}
 
 	// draw the drop shadow
 	if (shadow) {
@@ -559,6 +679,30 @@ void CG_DrawString( float x, float y, const char *string, const vec4_t setColor,
 
 	if ( !string )
 		return;
+
+	// RWA: draw with TrueType (Michroma by default, JetBrains Mono ExtraBold when DS_MONO is set)
+	{
+		const fontInfo_t *ttf = ( flags & DS_MONO ) ? &cgs.media.ttfMono : &cgs.media.ttfMichroma;
+		if ( CG_TTFReady( ttf ) ) {
+			float pxH = CG_TTFPixelHeight( charWidth, charHeight, ( flags & DS_MONO ) ? qtrue : qfalse );
+			float maxW = ( maxChars > 0 ) ? ( charWidth * maxChars ) : 0.0f;
+			float dx = x;
+			if ( flags & ( DS_CENTER | DS_RIGHT ) ) {
+				float w = CG_TTFStringWidth( ttf, string, pxH, qfalse, maxW );
+				dx -= ( flags & DS_CENTER ) ? ( w * 0.5f ) : w;
+			}
+			if ( flags & DS_SHADOW ) {
+				vec4_t shColor;
+				float ofs = charHeight * 0.09f;
+				if ( ofs < 0.75f ) ofs = 0.75f;
+				shColor[0] = shColor[1] = shColor[2] = 0.0f;
+				shColor[3] = setColor[3] * 0.75f;
+				CG_DrawTTFStringInternal( ttf, dx + ofs, y + ofs, charHeight, string, shColor, pxH, qfalse, qtrue, maxW );
+			}
+			CG_DrawTTFStringInternal( ttf, dx, y, charHeight, string, setColor, pxH, qfalse, ( flags & DS_FORCE_COLOR ) ? qtrue : qfalse, maxW );
+			return;
+		}
+	}
 
 	s = (const byte *)string;
 
@@ -1625,6 +1769,11 @@ float CG_PropStringWidth( const char *str, float height ) {
 	float	width = 0;
 	int		ch, chars = 0;
 
+	// RWA: measure TrueType Michroma width
+	if ( CG_TTFReady( &cgs.media.ttfMichroma ) ) {
+		return CG_TTFStringWidth( &cgs.media.ttfMichroma, str, height * ( 28.0f / 27.0f ), qtrue, 0.0f );
+	}
+
 	while ( str && *str ) {
 		if ( Q_IsColorString( str ) ) {
 			str += 2;
@@ -1648,6 +1797,12 @@ static void CG_DrawPropString2( float x, float y, const char *str, const float *
 	float	ax, aw, px, py, pw, ph, fcol, frow;
 	vec4_t	c;
 	int		ch;
+
+	// RWA: draw HUD proportional text with TrueType Michroma (uppercase)
+	if ( CG_TTFReady( &cgs.media.ttfMichroma ) ) {
+		CG_DrawTTFStringInternal( &cgs.media.ttfMichroma, x, y, height, str, color, height * ( 28.0f / 27.0f ), qtrue, forceColor, 0.0f );
+		return;
+	}
 
 	Vector4Copy( color, c );
 	trap_R_SetColor( c );

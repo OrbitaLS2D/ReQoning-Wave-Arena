@@ -76,16 +76,14 @@ void MField_Draw( mfield_t *edit, int x, int y, int style, vec4_t color ) {
 
 	if (style & UI_CENTER)
 	{
-		len = strlen(str);
-		x = x - len*charw/2;
+		x = x - UI_StringWidthN( str, -1, style ) / 2;	// RWA: TrueType width
 	}
 	else if (style & UI_RIGHT)
 	{
-		len = strlen(str);
-		x = x - len*charw;
+		x = x - UI_StringWidthN( str, -1, style );	// RWA: TrueType width
 	}
 	
-	UI_DrawChar( x + ( edit->cursor - prestep ) * charw, y, cursorChar, style & ~(UI_CENTER|UI_RIGHT), color );
+	UI_DrawChar( x + UI_StringWidthN( str, edit->cursor - prestep, style ), y, cursorChar, style & ~(UI_CENTER|UI_RIGHT), color );	// RWA: TrueType cursor X
 }
 
 /*

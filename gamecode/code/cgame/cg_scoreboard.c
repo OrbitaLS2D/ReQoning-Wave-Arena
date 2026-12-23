@@ -471,13 +471,13 @@ static void CG_SB_DrawColumnHeader( int x, int y, int w, int nameX, const sbColu
 
 	SB_SetColor( c, 0.7f, 0.7f, 0.7f, fade );
 	if ( rankW > 0 ) {
-		CG_DrawString( x + rankW - 2, y + 1, "#", c, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_RIGHT );
+		CG_DrawString( x + rankW - 2, y + 1, "#", c, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_RIGHT | DS_MONO );	// RWA: JetBrains Mono ExtraBold
 	}
-	CG_DrawString( nameX, y + 1, "Name", c, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, 0 );
+	CG_DrawString( nameX, y + 1, "Name", c, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_MONO );	// RWA: JetBrains Mono ExtraBold
 	cx = x + w;
 	for ( i = cols->num - 1; i >= 0; i-- ) {
-		// RWA: 6x8 labels so neighbouring labels ("Acc" "Ping") keep a gap
-		CG_DrawString( cx - SB_CELL_PAD, y + 1, sbColumnDefs[ cols->ids[ i ] ].label, c, SB_LABEL_W, TINYCHAR_HEIGHT, 0, DS_RIGHT );
+		// RWA: JetBrains Mono ExtraBold labels so neighbouring labels ("Acc" "Ping") stay sharp with a gap
+		CG_DrawString( cx - SB_CELL_PAD, y + 1, sbColumnDefs[ cols->ids[ i ] ].label, c, SB_LABEL_W, TINYCHAR_HEIGHT, 0, DS_RIGHT | DS_MONO );
 		cx -= CG_SB_ColWidth( cols->ids[ i ], cols->glyphW );
 	}
 }
@@ -1778,7 +1778,7 @@ are shown side by side (the OSP-style duel panel).
 */
 
 #define WSTATS_SLIDE_TIME	150		// RWA: slide in/out (ms)
-#define WSTATS_W			196		// RWA: one player's panel width
+#define WSTATS_W			204		// RWA: one player's panel width (fits Kills and Eff 100% cleanly)
 #define WSTATS_LINE			10		// RWA: line height
 #define WSTATS_REQUEST		2000	// RWA: live refresh while held (ms)
 
@@ -1901,7 +1901,11 @@ static void CG_WStatsDrawPlayer( float x, float y, float h, int client ) {
 	n = CG_WStatsWeaponRows( client, rows );
 	if ( n ) {
 		ws = &cg.weaponStats[ client ];
-		CG_DrawString( x + 4, yy, "Weapon  Acc  Hits/Atts  Kills", label, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW );
+		// RWA: aligned columns inside WSTATS_W using JetBrains Mono ExtraBold headers
+		CG_DrawString( x + 4, yy, "Weapon", label, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_MONO );
+		CG_DrawString( x + 92, yy, "Acc", label, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_MONO );
+		CG_DrawString( x + 158, yy, "Hits/Atts", label, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_MONO );
+		CG_DrawString( x + WSTATS_W - 6, yy, "Kills", label, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT | DS_MONO );
 		yy += WSTATS_LINE;
 		for ( i = 0; i < n; i++ ) {
 			wp = rows[ i ];
@@ -1910,9 +1914,9 @@ static void CG_WStatsDrawPlayer( float x, float y, float h, int client ) {
 				CG_DrawPic( x + 4, yy, 8, 8, cg_weapons[ wp ].weaponIcon );
 			}
 			CG_DrawString( x + 14, yy, CG_SB_WeaponAbbrev( wp ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW );
-			CG_DrawString( x + 4 + 11 * TINYCHAR_WIDTH, yy, va( "%i%%", acc ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
-			CG_DrawString( x + 4 + 22 * TINYCHAR_WIDTH, yy, va( "%i/%i", ws->hits[ wp ], ws->shots[ wp ] ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
-			CG_DrawString( x + 4 + 29 * TINYCHAR_WIDTH, yy, va( "%i", ws->kills[ wp ] ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawString( x + 92, yy, va( "%i%%", acc ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawString( x + 158, yy, va( "%i/%i", ws->hits[ wp ], ws->shots[ wp ] ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
+			CG_DrawString( x + WSTATS_W - 6, yy, va( "%i", ws->kills[ wp ] ), colorWhite, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW | DS_RIGHT );
 			yy += WSTATS_LINE;
 		}
 	}

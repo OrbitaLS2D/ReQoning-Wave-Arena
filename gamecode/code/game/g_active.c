@@ -803,6 +803,46 @@ void ClientThink_real( gentity_t *ent ) {
 		return;
 	}
 
+	// RWA: round modes: no spawn spot was free, so the player waits out of
+	// the world and flies about as a free spectator (as in QL) until the
+	// retry time has passed, then tries ClientSpawn again
+	if ( client->rwaSpawnRetryTime ) {	// RWA
+		if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {	// RWA
+			client->rwaSpawnRetryTime = 0;	// RWA: went to spectators while waiting
+			client->rwaSpawnRetries = 0;	// RWA
+		} else {	// RWA
+			if ( level.time >= client->rwaSpawnRetryTime ) {	// RWA
+				client->rwaSpawnRetryTime = 0;	// RWA
+				client->ps.pm_type = PM_NORMAL;	// RWA
+				ClientSpawn( ent );	// RWA
+				if ( client->rwaSpawnRetryTime ) {	// RWA: still no free spot
+					return;	// RWA
+				}	// RWA
+				// RWA: players move freely during the round countdown (QL style);
+				// G_RoundUpdateAttackLockout below blocks their weapon fire
+				// RWA: spawned (or eliminated as a mid-round late joiner); run this command normally
+			} else {	// RWA
+				pmove_t	spm;	// RWA
+
+				client->ps.pm_type = PM_SPECTATOR;	// RWA
+				client->ps.speed = 480;	// RWA: QL deferred spawn spectator speed
+				memset( &spm, 0, sizeof( spm ) );	// RWA
+				spm.ps = &client->ps;	// RWA
+				spm.cmd = *ucmd;	// RWA
+				spm.tracemask = MASK_PLAYERSOLID & ~CONTENTS_BODY;	// RWA: fly through bodies
+				spm.trace = trap_Trace;	// RWA
+				spm.pointcontents = trap_PointContents;	// RWA
+				spm.pmove_fixed = pmove_fixed.integer;	// RWA
+				spm.pmove_msec = pmove_msec.integer;	// RWA
+				spm.pmove_float = pmove_float.integer;	// RWA
+				Pmove( &spm );	// RWA
+				VectorCopy( client->ps.origin, ent->s.origin );	// RWA
+				trap_UnlinkEntity( ent );	// RWA: stays out of the world
+				return;	// RWA
+			}	// RWA
+		}	// RWA
+	}	// RWA
+
 	// spectators (and eliminated players in round modes) don't do much
 	if ( client->sess.sessionTeam == TEAM_SPECTATOR || client->rwaEliminated ) {	// RWA: eliminated round spectators
 		if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
@@ -829,10 +869,8 @@ void ClientThink_real( gentity_t *ent ) {
 		ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_USE_HOLDABLE );
 	} else if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
 		client->ps.pm_type = PM_DEAD;
-	} else if ( G_RoundIsCountdown() ) {	// RWA: hold players frozen during pre-round countdown
-		client->ps.pm_type = PM_FREEZE;
-		ucmd->buttons &= ~( BUTTON_ATTACK | BUTTON_USE_HOLDABLE );
 	} else {
+		// RWA: players move freely during the round countdown (QL style)
 		client->ps.pm_type = PM_NORMAL;
 	}
 
@@ -860,6 +898,7 @@ void ClientThink_real( gentity_t *ent ) {
 		Weapon_HookFree(client->hook);
 	}
 
+	G_RoundUpdateAttackLockout( client );	// RWA: before Hook_Fire and Pmove
 	Hook_Fire( ent );
 
 	// set up for pmove
@@ -870,7 +909,8 @@ void ClientThink_real( gentity_t *ent ) {
 	// check for the hit-scan gauntlet, don't let the action
 	// go through as an attack unless it actually hits something
 	if ( client->ps.weapon == WP_GAUNTLET && !( ucmd->buttons & BUTTON_TALK ) &&
-		( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0 ) {
+		( ucmd->buttons & BUTTON_ATTACK ) && client->ps.weaponTime <= 0
+		&& !( client->ps.pm_flags & PMF_ATTACK_LOCKOUT ) ) {	// RWA: no gauntlet hits during a countdown
 		pm.gauntletHit = CheckGauntletAttack( ent );
 	}
 
@@ -1159,8 +1199,10 @@ void ClientEndFrame( gentity_t *ent ) {
 		return;
 
 	ent->r.svFlags &= ~svf_self_portal2;
+	ent->r.svFlags &= ~svf_rwa_teammate_pvs;	// RWA: rebuilt below for team players
 
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR || ent->client->rwaEliminated ) {	// RWA: eliminated round spectators
+	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR || ent->client->rwaEliminated
+		|| ent->client->rwaSpawnRetryTime ) {	// RWA: eliminated round spectators; players waiting for a free spawn spot (as in QL)
 		SpectatorClientEndFrame( ent );
 		return;
 	}
@@ -1224,6 +1266,39 @@ void ClientEndFrame( gentity_t *ent ) {
 	client->ps.stats[STAT_HEALTH] = ent->health;	// FIXME: get rid of ent->health...
 
 	G_SetClientSound( ent );
+
+	// RWA: teammates (and spectators) get this player in their snapshots regardless of
+	// RWA: PVS, so team markers work through walls as in Quake Live. The viewer bits go
+	// RWA: in the shared entityState copy r.unused, which is never sent to clients.
+	if ( svf_rwa_teammate_pvs && g_gametype.integer >= GT_TEAM
+		&& ( client->sess.sessionTeam == TEAM_RED || client->sess.sessionTeam == TEAM_BLUE ) ) {
+		int	maskLow = 0, maskHigh = 0, j;
+		for ( j = 0; j < level.maxclients; j++ ) {
+			gclient_t	*other = &level.clients[j];
+			qboolean	viewerTeam = qfalse;
+			if ( other->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
+			if ( other->sess.sessionTeam == client->sess.sessionTeam
+				|| other->sess.sessionTeam == TEAM_SPECTATOR ) {
+				viewerTeam = qtrue;	// RWA: teammates, and spectators (QL shows them everyone)
+			} else if ( other->sess.spectatorState == SPECTATOR_FOLLOW
+				&& other->sess.spectatorClient >= 0 && other->sess.spectatorClient < level.maxclients
+				&& level.clients[ other->sess.spectatorClient ].sess.sessionTeam == client->sess.sessionTeam ) {
+				viewerTeam = qtrue;	// RWA: a follower's snapshot is built for the followed player
+			}
+			if ( viewerTeam ) {
+				if ( j < 32 ) {
+					maskLow |= 1 << j;
+				} else {
+					maskHigh |= 1 << ( j - 32 );
+				}
+			}
+		}
+		ent->r.unused.generic1 = maskLow;
+		ent->r.unused.loopSound = maskHigh;
+		ent->r.svFlags |= svf_rwa_teammate_pvs;
+	}
 
 	// set the latest info
 	BG_PlayerStateToEntityState( &client->ps, &ent->s, qtrue );

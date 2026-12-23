@@ -1,4 +1,4 @@
-# mappool_2v2.txt: RWA 2v2 Duel map pool (14 stock maps tagged "tourney" in arenas.txt).
+# mappool_2v2.txt: RWA 2v2 Duel map pool (18 stock maps tagged "tourney" in arenas.txt).
 # One map|mode line per map. The Practice menu uses this file for 2v2.
 # A server can use it too: set server_mapPoolFile "mappool_2v2.txt"
 oa_rpg3dm2|2v2
@@ -15,3 +15,7 @@ am_galmevish2|2v2
 aggressor|2v2
 oa_shouse|2v2
 oa_dm4|2v2
+oa_bases3cl|2v2
+dm4ish|2v2
+oa_dm6|2v2
+q3dm6ish|2v2

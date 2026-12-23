@@ -22,3 +22,7 @@ aggressor|rwa
 oa_shouse|rwa
 oa_dm4|rwa
 kaos2|rwa
+oa_bases3cl|rwa
+dm4ish|rwa
+islanddm|rwa
+q3dm6ish|rwa

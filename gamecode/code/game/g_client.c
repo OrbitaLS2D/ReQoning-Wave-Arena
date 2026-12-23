@@ -970,6 +970,8 @@ void ClientBegin( int clientNum ) {
 
 	client->pers.connected = CON_CONNECTED;
 	client->pers.enterTime = level.time;
+	client->rwaSpawnRetryTime = 0;	// RWA: a team change starts a fresh spawn
+	client->rwaSpawnRetries = 0;	// RWA
 	client->pers.teamState.state = TEAM_BEGIN;
 	spawns = client->ps.persistant[PERS_SPAWN_COUNT];
 	// RWA: a player who is already in the game and goes through ClientBegin
@@ -1110,6 +1112,149 @@ after the first ClientBegin, and after each respawn
 Initializes all non-persistant parts of playerState
 ============
 */
+/*
+================
+RWA_DropSpawnToGround
+
+RWA: spawn hop fix. The spawn point selection puts the player 9 units above
+the spawn spot, so the player drops onto the floor. That landing can trigger
+the overbounce (the ground clip leaves a small upward velocity that is then
+rescaled to the full fall speed), and with pmove_float the bounce repeats
+while the player stands still, until they move. Trace down from the spawn
+origin and put the player on the floor, so they are grounded from the first
+frame and never land. Spawns in water and spawns with no floor close below
+(for example over a drop) are left as they were.
+================
+*/
+#define RWA_SPAWN_GROUND_DIST	32.0f	// RWA: the usual spawn lift is 9 units
+
+static void RWA_DropSpawnToGround( gentity_t *ent, vec3_t spawn_origin ) {	// RWA
+	trace_t	tr;
+	vec3_t	end;
+
+	if ( trap_PointContents( spawn_origin, ent->s.number ) & MASK_WATER ) {
+		return;
+	}
+
+	VectorCopy( spawn_origin, end );
+	end[2] -= RWA_SPAWN_GROUND_DIST;
+
+	trap_Trace( &tr, spawn_origin, playerMins, playerMaxs, end, ent->s.number, MASK_PLAYERSOLID );
+	if ( tr.startsolid || tr.allsolid || tr.fraction == 1.0f ) {
+		return;
+	}
+	if ( tr.plane.normal[2] < 0.7f ) {	// RWA: MIN_WALK_NORMAL; steep surfaces are not ground
+		return;
+	}
+
+	VectorCopy( tr.endpos, spawn_origin );
+	ent->client->ps.groundEntityNum = tr.entityNum;
+	ent->s.groundEntityNum = tr.entityNum;
+}
+
+
+/*
+================
+RWA_SpawnSpotNearPlayer
+
+RWA: round modes. True when a live player (not ent itself, not a
+spectator, not eliminated, not waiting for a spawn spot) is within
+RWA_SPAWN_MIN_DISTANCE of the spot, measured on the longest axis as
+Quake Live does (g_spawnMinDistance, default 64).
+================
+*/
+#define RWA_SPAWN_MIN_DISTANCE	64		// RWA: QL g_spawnMinDistance default
+#define RWA_SPAWN_RETRY_MS		600		// RWA: QL deferred spawn retry delay
+#define RWA_MAX_SPAWN_RETRIES	4		// RWA: QL g_maxDeferredSpawns default
+
+static qboolean RWA_SpawnSpotNearPlayer( const gentity_t *spot, const gentity_t *ent ) {	// RWA
+	int			i, j;
+	gclient_t	*cl;
+	float		d, best;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[ i ];
+		if ( &g_entities[ i ] == ent || !g_entities[ i ].inuse ) {
+			continue;
+		}
+		if ( cl->pers.connected != CON_CONNECTED || cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+			continue;
+		}
+		if ( cl->rwaEliminated || cl->rwaSpawnRetryTime ) {
+			continue;
+		}
+		if ( cl->ps.stats[ STAT_HEALTH ] <= 0 || g_entities[ i ].health <= 0 ) {
+			continue;
+		}
+		best = 0.0f;
+		for ( j = 0; j < 3; j++ ) {
+			d = (float)fabs( spot->s.origin[ j ] - cl->ps.origin[ j ] );
+			if ( d > best ) {
+				best = d;
+			}
+		}
+		if ( best < RWA_SPAWN_MIN_DISTANCE ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+/*
+================
+RWA_SelectFreeRoundSpawn
+
+RWA: round modes. Picks a spawn spot that is not near a live player, so
+players never spawn on or next to each other (in round modes the countdown
+blocks damage, so a stacked spawn is not resolved by a telefrag and the
+players stay stuck). Keeps the spot the normal selection chose when it is
+free, and otherwise a random free deathmatch spot (any spot when the map
+has no deathmatch spots). Returns NULL when every spot is near a live
+player; the caller then waits and tries again.
+================
+*/
+static gentity_t *RWA_SelectFreeRoundSpawn( gentity_t *ent, gentity_t *spot, vec3_t origin, vec3_t angles ) {	// RWA
+	gentity_t	*s;
+	gentity_t	*freeSpots[ MAX_SPAWN_POINTS ];
+	int			n, numFree;
+
+	if ( spot && !RWA_SpawnSpotNearPlayer( spot, ent ) ) {
+		return spot;
+	}
+
+	numFree = 0;
+	for ( n = 0; n < level.numSpawnSpots && numFree < MAX_SPAWN_POINTS; n++ ) {
+		s = level.spawnSpots[ n ];
+		if ( !s ) {
+			continue;
+		}
+		if ( s->fteam != TEAM_FREE && level.numSpawnSpotsFFA > 0 ) {
+			continue;
+		}
+		if ( ( s->flags & FL_NO_BOTS ) && ( ent->r.svFlags & SVF_BOT ) ) {
+			continue;
+		}
+		if ( ( s->flags & FL_NO_HUMANS ) && !( ent->r.svFlags & SVF_BOT ) ) {
+			continue;
+		}
+		if ( RWA_SpawnSpotNearPlayer( s, ent ) ) {
+			continue;
+		}
+		freeSpots[ numFree++ ] = s;
+	}
+
+	if ( !numFree ) {
+		return NULL;
+	}
+
+	s = freeSpots[ (int)( random() * numFree ) % numFree ];
+	VectorCopy( s->s.angles, angles );
+	VectorCopy( s->s.origin, origin );
+	origin[ 2 ] += 9.0f;
+	return s;
+}
+
+
 void ClientSpawn(gentity_t *ent) {
 	int		index;
 	vec3_t	spawn_origin, spawn_angles;
@@ -1175,6 +1320,33 @@ void ClientSpawn(gentity_t *ent) {
 
 		} while ( 1 );
 	}
+
+	// RWA: round modes: don't spawn on or next to a live player; if every
+	// spot is taken, stay out of the world and try again shortly. After
+	// RWA_MAX_SPAWN_RETRIES waits in a row, take the normally chosen spot
+	// even if it is near a player, as QL does
+	if ( !isSpectator && G_Mode()->roundBased && !level.warmupTime ) {	// RWA
+		gentity_t *normalSpot = spawnPoint;	// RWA
+		spawnPoint = RWA_SelectFreeRoundSpawn( ent, spawnPoint, spawn_origin, spawn_angles );	// RWA
+		if ( !spawnPoint && client->rwaSpawnRetries >= RWA_MAX_SPAWN_RETRIES ) {	// RWA
+			spawnPoint = normalSpot;	// RWA
+		}	// RWA
+		if ( !spawnPoint ) {	// RWA
+			client->rwaSpawnRetryTime = level.time + RWA_SPAWN_RETRY_MS;	// RWA
+			client->rwaSpawnRetries++;	// RWA
+			client->ps.pm_type = PM_SPECTATOR;	// RWA
+			client->sess.spectatorState = SPECTATOR_FREE;	// RWA: fly freely, don't follow anyone
+			client->sess.spectatorClient = -1;	// RWA
+			if ( ent->health <= 0 ) {	// RWA: still counted as in the round while waiting
+				ent->health = client->ps.stats[ STAT_HEALTH ] = 1;	// RWA
+			}	// RWA
+			trap_UnlinkEntity( ent );	// RWA
+			return;	// RWA
+		}	// RWA
+	}	// RWA
+	client->rwaSpawnRetryTime = 0;	// RWA: spawned
+	client->rwaSpawnRetries = 0;	// RWA
+
 	client->pers.teamState.state = TEAM_ACTIVE;
 
 #ifdef MISSIONPACK
@@ -1254,6 +1426,10 @@ void ClientSpawn(gentity_t *ent) {
 		ent->takedamage = qtrue;
 		ent->r.contents = CONTENTS_BODY;
 		ent->clipmask = MASK_PLAYERSOLID;
+		// RWA: a player who was eliminated in a round mode was hidden with
+		// SVF_NOCLIENT; clear it so they are visible again after respawning
+		ent->r.svFlags &= ~SVF_NOCLIENT;	// RWA
+		ent->s.eFlags &= ~EF_NODRAW;		// RWA
 	}
 	ent->die = player_die;
 	ent->waterlevel = 0;
@@ -1315,6 +1491,10 @@ void ClientSpawn(gentity_t *ent) {
 			ent->health = client->ps.stats[STAT_HEALTH] = client->pers.maxHealth;
 			client->ps.stats[STAT_ARMOR] = 0;
 		}
+	}
+
+	if ( !isSpectator ) {	// RWA: spawn hop fix: start on the ground, not 9 units above it
+		RWA_DropSpawnToGround( ent, spawn_origin );	// RWA
 	}
 
 	G_SetOrigin( ent, spawn_origin );
@@ -1395,7 +1575,7 @@ void ClientSpawn(gentity_t *ent) {
 	// clear entity state values
 	BG_PlayerStateToEntityState( &client->ps, &ent->s, qtrue );
 
-	G_RoundOnClientSpawn( ent );	// RWA: late joiners wait as eliminated spectators; countdown holds PM_FREEZE
+	G_RoundOnClientSpawn( ent );	// RWA: late joiners wait as eliminated spectators; countdown lets players move but blocks fire
 }
 
 
@@ -1469,6 +1649,8 @@ void ClientDisconnect( int clientNum ) {
 	ent->s.modelindex = 0;
 	ent->inuse = qfalse;
 	G_FreezeClearClient( ent->client );	// RWA
+	ent->client->rwaSpawnRetryTime = 0;	// RWA
+	ent->client->rwaSpawnRetries = 0;	// RWA
 	G_RoundOnClientDisconnect( ent );	// RWA: re-evaluate active round if a living player left
 	ent->classname = "disconnected";
 	ent->client->pers.connected = CON_DISCONNECTED;

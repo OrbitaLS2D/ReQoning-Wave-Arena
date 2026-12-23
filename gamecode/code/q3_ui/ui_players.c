@@ -1059,8 +1059,12 @@ static void UI_DrawPlayer( float x, float y, float w, float h, modelAnim_t *m, i
 	//
 	legs.hModel = pi->legsModel;
 	legs.customSkin = pi->legsSkin;
-	// for colored skins
-	memset( legs.shaderRGBA, 255, sizeof( legs.shaderRGBA ) );
+	// RWA: optional custom tint for Team/Enemy model preview
+	if ( m->useCustomColor ) {
+		memcpy( legs.shaderRGBA, m->customRGBA, sizeof( legs.shaderRGBA ) );
+	} else {
+		memset( legs.shaderRGBA, 255, sizeof( legs.shaderRGBA ) );
+	}
 
 	VectorCopy( origin, legs.origin );
 
@@ -1083,8 +1087,12 @@ static void UI_DrawPlayer( float x, float y, float w, float h, modelAnim_t *m, i
 	}
 
 	torso.customSkin = pi->torsoSkin;
-	// for colored skins
-	memset( torso.shaderRGBA, 255, sizeof( torso.shaderRGBA ) );
+	// RWA: optional custom tint for Team/Enemy model preview
+	if ( m->useCustomColor ) {
+		memcpy( torso.shaderRGBA, m->customRGBA, sizeof( torso.shaderRGBA ) );
+	} else {
+		memset( torso.shaderRGBA, 255, sizeof( torso.shaderRGBA ) );
+	}
 
 	VectorCopy( origin, torso.lightingOrigin );
 
@@ -1102,8 +1110,12 @@ static void UI_DrawPlayer( float x, float y, float w, float h, modelAnim_t *m, i
 		return;
 	}
 	head.customSkin = pi->headSkin;
-	// for colored skins
-	memset( head.shaderRGBA, 255, sizeof( head.shaderRGBA ) );
+	// RWA: optional custom tint for Team/Enemy model preview
+	if ( m->useCustomColor ) {
+		memcpy( head.shaderRGBA, m->customRGBA, sizeof( head.shaderRGBA ) );
+	} else {
+		memset( head.shaderRGBA, 255, sizeof( head.shaderRGBA ) );
+	}
 
 	VectorCopy( origin, head.lightingOrigin );
 

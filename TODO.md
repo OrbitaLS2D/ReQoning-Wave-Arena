@@ -2,7 +2,7 @@
 
 Open items. Short on purpose.
 
-1. In-game test of 1.10 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
+1. In-game test of 1.11 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
 2. Controller analog look: untested on real hardware.
 3. Vulkan start-failure fallback to OpenGL: untested in a real game.
 4. cnq3 help system: merge into engine and cgame/game code, plus the help panel under the console. Add RWA's own client-side cvar and command help.
@@ -20,7 +20,10 @@ Open items. Short on purpose.
 15. Mode defaults match the most popular settings for each mode (for xonstats/ReQWAstat).
 16. Replace remaining sounds: TA weapon sounds (nailgun, chaingun) and other OpenArena sounds still in `assets/sound/`; repoint `james`/`janet` fallback voices to OA models.
 17. Headshots.
-18. Compare movement code to get the Quake Live feel (compare to FnQL-game, later).
+18. Kill confirmed gametype collect skulls to confirm. Replaces harvester. See Call of Duty.
+19. Compare movement code to get the Quake Live feel (compare to FnQL-game, later).
+20. `ctf_compromise`: removed from the pools and arenas list for now; fix it so it is playable in both VQ3 and TA rules, then add it back.
+21. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio.
 
 ## Ideas (not planned yet)
 

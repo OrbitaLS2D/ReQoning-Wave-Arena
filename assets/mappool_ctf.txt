@@ -1,4 +1,4 @@
-# mappool_ctf.txt: RWA Capture the Flag map pool (27 stock maps tagged "ctf" in arenas.txt).
+# mappool_ctf.txt: RWA Capture the Flag map pool (28 stock maps tagged "ctf" in arenas.txt).
 # One map|mode line per map. The Practice menu uses this file for ctf.
 # A server can use it too: set server_mapPoolFile "mappool_ctf.txt"
 am_lavactf|ctf
@@ -6,17 +6,18 @@ am_lavactfxl|ctf
 am_mckinleyish2|ctf
 am_thornish|ctf
 cbctf1|ctf
-ctf_compromise|ctf
 ctf_gate1|ctf
 ctf_inyard|ctf
 czest2ctf|ctf
 czest3ctf|ctf
 delta|ctf
 hydronex2|ctf
+islandctf|ctf
 mlctf1beta|ctf
 oa_bases3|ctf
 oa_bases3plus3|ctf
 oa_bases3p3ta|ctf
+oa_bases5|ctf
 oa_bases7|ctf
 oa_ctf2|ctf
 oa_ctf4ish|ctf

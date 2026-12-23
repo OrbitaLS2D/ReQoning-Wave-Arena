@@ -1,5 +1,5 @@
 # 1fctf example map pool: one flag CTF.
-# Needs the Team Arena paks (idassets/missionpack). Stock q3ctf maps carry
+# Needs the Team Arena maps. Stock q3ctf maps carry
 # only the ctf arena tag and have no white flag, so the server skips them
 # for 1fctf ("map does not fit the mode"). Every map below is tagged
 # oneflag in Team Arena's scripts/missionpack.arena.

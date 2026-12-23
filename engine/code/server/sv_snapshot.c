@@ -371,6 +371,17 @@ static void SV_AddEntitiesVisibleFromPoint( const vec3_t origin, clientSnapshot_
 			continue;
 		}
 
+		// RWA: teammates are sent to each other regardless of PVS (as in Quake Live).
+		// RWA: the game sets the viewers' client bits; the client flags above still apply.
+		if ( ( ent->r.svFlags & SVF_RWA_TEAMMATE_PVS ) && frame->ps.clientNum >= 0 && frame->ps.clientNum < MAX_CLIENTS ) {
+			int viewer = frame->ps.clientNum;
+			int mask = ( viewer < 32 ) ? ent->r.s.generic1 : ent->r.s.loopSound;
+			if ( mask & ( 1 << ( viewer & 31 ) ) ) {
+				SV_AddIndexToSnapshot( svEnt, e, eNums );
+				continue;
+			}
+		}
+
 		// broadcast entities are always sent
 		if ( ent->r.svFlags & SVF_BROADCAST ) {
 			SV_AddIndexToSnapshot( svEnt, e, eNums );

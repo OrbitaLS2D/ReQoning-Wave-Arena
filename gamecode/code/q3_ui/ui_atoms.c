@@ -348,6 +348,93 @@ static int propMapB[26][3] = {
 #define PROPB_SPACE_WIDTH	12
 #define PROPB_HEIGHT		36
 
+
+/*
+=================
+RWA: TrueType (Michroma) UI text helpers
+=================
+*/
+static qboolean UI_TTFReady( void ) {
+	return ( uis.ttfFont.glyphs[0].glyph != 0 && uis.ttfFont.glyphs[0].xSkip > 0 ) ? qtrue : qfalse;
+}
+
+static float UI_TTFStringWidth( const char *str, float pixelHeight, qboolean uppercase, qboolean skipColor ) {
+	const char *s = str;
+	float sc, width = 0.0f;
+
+	if ( !str || !UI_TTFReady() ) {
+		return 0.0f;
+	}
+	sc = pixelHeight / (float)uis.ttfFont.glyphs[0].xSkip;
+	while ( *s ) {
+		unsigned char ch;
+		if ( skipColor && Q_IsColorString( s ) ) {
+			s += 2;
+			continue;
+		}
+		ch = (unsigned char)*s;
+		if ( uppercase && ch >= 'a' && ch <= 'z' ) {
+			ch = ch - 'a' + 'A';
+		}
+		if ( ch >= 32 && ch <= 126 ) {
+			width += uis.ttfFont.glyphs[ch].xSkip * sc;
+		}
+		s++;
+	}
+	return width;
+}
+
+static void UI_DrawTTFString2( float x, float y, float boxH, const char *str, vec4_t color, float pixelHeight, qboolean uppercase, qboolean forceColor ) {
+	const char *s = str;
+	float pt, sc, ax, baselineY, capH;
+	vec4_t tempcolor;
+
+	if ( !str || !UI_TTFReady() ) {
+		return;
+	}
+	pt = (float)uis.ttfFont.glyphs[0].xSkip;
+	sc = ( pixelHeight / pt ) * uis.scale;
+	capH = uis.ttfFont.glyphs['H'].top * sc;
+	ax = x * uis.scale + uis.biasX;
+	baselineY = ( y * uis.scale + uis.biasY ) + ( boxH * uis.scale + capH ) * 0.5f;
+
+	trap_R_SetColor( color );
+	while ( *s ) {
+		unsigned char ch;
+		if ( Q_IsColorString( s ) ) {
+			if ( !forceColor ) {
+				memcpy( tempcolor, g_color_table[ColorIndex(s[1])], sizeof( tempcolor ) );
+				tempcolor[3] = color[3];
+				trap_R_SetColor( tempcolor );
+			}
+			s += 2;
+			continue;
+		}
+		ch = (unsigned char)*s;
+		if ( uppercase && ch >= 'a' && ch <= 'z' ) {
+			ch = ch - 'a' + 'A';
+		}
+		if ( ch >= 32 && ch <= 126 ) {
+			const glyphInfo_t *g = &uis.ttfFont.glyphs[ch];
+			if ( ch != ' ' && g->imageWidth > 0 && g->imageHeight > 0 ) {
+				float gx = ax + g->pitch * sc;
+				float gy = baselineY - g->top * sc;
+				trap_R_DrawStretchPic( gx, gy, g->imageWidth * sc, g->imageHeight * sc,
+					g->s, g->t, g->s2, g->t2, g->glyph );
+			}
+			ax += g->xSkip * sc;
+		}
+		s++;
+	}
+	trap_R_SetColor( NULL );
+}
+
+#define UI_BANNER_TTF_H		44.0f	// RWA: Michroma pixelHeight for UI_DrawBannerString
+#define UI_PROP_TTF_H		28.0f	// RWA: Michroma pixelHeight for UI_DrawProportionalString
+#define UI_SMALL_TTF_H		14.0f	// RWA: Michroma pixelHeight for UI_SMALLFONT
+#define UI_BIG_TTF_H		18.0f	// RWA: Michroma pixelHeight for BIGCHAR
+#define UI_GIANT_TTF_H		48.0f	// RWA: Michroma pixelHeight for UI_GIANTFONT
+
 /*
 =================
 UI_DrawBannerString
@@ -365,6 +452,12 @@ static void UI_DrawBannerString2( int x, int y, const char* str, vec4_t color )
 	float	fcol;
 	float	fwidth;
 	float	fheight;
+
+	// RWA: draw banner string with TrueType Michroma (uppercase)
+	if ( UI_TTFReady() ) {
+		UI_DrawTTFString2( (float)x, (float)y, (float)PROPB_HEIGHT, str, color, UI_BANNER_TTF_H, qtrue, qtrue );
+		return;
+	}
 
 	// draw the colored text
 	trap_R_SetColor( color );
@@ -403,19 +496,23 @@ void UI_DrawBannerString( int x, int y, const char* str, int style, vec4_t color
 	vec4_t			drawcolor;
 
 	// find the width of the drawn text
-	s = str;
-	width = 0;
-	while ( *s ) {
-		ch = *s;
-		if ( ch == ' ' ) {
-			width += PROPB_SPACE_WIDTH;
+	if ( UI_TTFReady() ) {
+		width = (int)( UI_TTFStringWidth( str, UI_BANNER_TTF_H, qtrue, qfalse ) + 0.5f );	// RWA: TrueType width
+	} else {
+		s = str;
+		width = 0;
+		while ( *s ) {
+			ch = *s;
+			if ( ch == ' ' ) {
+				width += PROPB_SPACE_WIDTH;
+			}
+			else if ( ch >= 'A' && ch <= 'Z' ) {
+				width += propMapB[ch - 'A'][2] + PROPB_GAP_WIDTH;
+			}
+			s++;
 		}
-		else if ( ch >= 'A' && ch <= 'Z' ) {
-			width += propMapB[ch - 'A'][2] + PROPB_GAP_WIDTH;
-		}
-		s++;
+		width -= PROPB_GAP_WIDTH;
 	}
-	width -= PROPB_GAP_WIDTH;
 
 	switch( style & UI_FORMATMASK ) {
 		case UI_CENTER:
@@ -447,6 +544,11 @@ int UI_ProportionalStringWidth( const char* str ) {
 	int				charWidth;
 	int				width;
 
+	// RWA: measure TrueType Michroma width
+	if ( UI_TTFReady() ) {
+		return (int)( UI_TTFStringWidth( str, UI_PROP_TTF_H, qtrue, qfalse ) + 0.5f );
+	}
+
 	s = str;
 	width = 0;
 	while ( *s ) {
@@ -475,6 +577,12 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 	float	fcol;
 	float	fwidth;
 	float	fheight;
+
+	// RWA: draw proportional menu text with TrueType Michroma (uppercase)
+	if ( UI_TTFReady() ) {
+		UI_DrawTTFString2( (float)x, (float)y, (float)PROP_HEIGHT * sizeScale, str, color, UI_PROP_TTF_H * sizeScale, qtrue, qtrue );
+		return;
+	}
 
 	// draw the colored text
 	trap_R_SetColor( color );
@@ -635,11 +743,11 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 		drawcolor[3] = color[3];
 		UI_DrawProportionalString2( x, y, str, color, sizeScale, uis.charsetProp );
 
-		drawcolor[0] = color[0];
-		drawcolor[1] = color[1];
-		drawcolor[2] = color[2];
-		// RWA: menu pulse uses a wrapped timer (float precision)
-		drawcolor[3] = 0.5 + 0.5 * sin( ( uis.realtime % TMOD_075 ) / PULSE_DIVISOR );
+		drawcolor[0] = 0.7f + 0.3f * color[0];
+		drawcolor[1] = 0.85f + 0.15f * color[1];
+		drawcolor[2] = 1.0f;
+		// RWA: menu pulse uses a wrapped timer (float precision); subtle glow pulse for TrueType
+		drawcolor[3] = 0.35f + 0.35f * sin( ( uis.realtime % TMOD_075 ) / PULSE_DIVISOR );
 		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, uis.charsetPropGlow );
 		return;
 	}
@@ -718,6 +826,8 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 	int		len;
 	int		charw;
 	int		charh;
+	float	ttfH;
+	qboolean useTTF;
 	vec4_t	newcolor;
 	vec4_t	lowlight;
 	float	*drawcolor;
@@ -734,16 +844,25 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 	{
 		charw =	SMALLCHAR_WIDTH;
 		charh =	SMALLCHAR_HEIGHT;
+		ttfH  = UI_SMALL_TTF_H;
 	}
 	else if (style & UI_GIANTFONT)
 	{
 		charw =	GIANTCHAR_WIDTH;
 		charh =	GIANTCHAR_HEIGHT;
+		ttfH  = UI_GIANT_TTF_H;
 	}
 	else
 	{
 		charw =	BIGCHAR_WIDTH;
 		charh =	BIGCHAR_HEIGHT;
+		ttfH  = UI_BIG_TTF_H;
+	}
+
+	// RWA: use TrueType Michroma for printable ASCII strings; fall back to bigchars for special glyph chars
+	useTTF = UI_TTFReady();
+	if ( useTTF && str[0] && !str[1] && ( (unsigned char)str[0] < 32 || (unsigned char)str[0] > 126 ) ) {
+		useTTF = qfalse;
 	}
 
 	if (style & UI_PULSE)
@@ -751,7 +870,7 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 		lowlight[0] = 0.8*color[0]; 
 		lowlight[1] = 0.8*color[1];
 		lowlight[2] = 0.8*color[2];
-		lowlight[3] = 0.8*color[3];
+		lowlight[3] = color[3];
 		UI_LerpColor(color,lowlight,newcolor,0.5+0.5*sin(uis.realtime/PULSE_DIVISOR));
 		drawcolor = newcolor;
 	}	
@@ -762,19 +881,37 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 	{
 		case UI_CENTER:
 			// center justify at x
-			len = strlen(str);
-			x   = x - len*charw/2;
+			if ( useTTF ) {
+				x = x - (int)( UI_TTFStringWidth( str, ttfH, qfalse, qtrue ) * 0.5f + 0.5f );
+			} else {
+				len = strlen(str);
+				x   = x - len*charw/2;
+			}
 			break;
 
 		case UI_RIGHT:
 			// right justify at x
-			len = strlen(str);
-			x   = x - len*charw;
+			if ( useTTF ) {
+				x = x - (int)( UI_TTFStringWidth( str, ttfH, qfalse, qtrue ) + 0.5f );
+			} else {
+				len = strlen(str);
+				x   = x - len*charw;
+			}
 			break;
 
 		default:
 			// left justify at x
 			break;
+	}
+
+	if ( useTTF ) {
+		if ( style & UI_DROPSHADOW ) {
+			dropcolor[0] = dropcolor[1] = dropcolor[2] = 0;
+			dropcolor[3] = drawcolor[3];
+			UI_DrawTTFString2( (float)(x+1), (float)(y+1), (float)charh, str, dropcolor, ttfH, qfalse, qtrue );
+		}
+		UI_DrawTTFString2( (float)x, (float)y, (float)charh, str, drawcolor, ttfH, qfalse, qfalse );
+		return;
 	}
 
 	if ( style & UI_DROPSHADOW )
@@ -793,6 +930,52 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 UI_DrawChar
 =================
 */
+/*
+=================
+UI_StringWidthN
+
+RWA: measure up to maxChars characters of str (or full string if maxChars < 0)
+in virtual 640x480 pixels, matching UI_DrawString sizing for edit fields.
+=================
+*/
+int UI_StringWidthN( const char *str, int maxChars, int style ) {
+	float ttfH, sc, w = 0.0f;
+	int charw, count = 0;
+
+	if ( !str ) {
+		return 0;
+	}
+	if ( style & UI_SMALLFONT ) {
+		charw = SMALLCHAR_WIDTH;
+		ttfH  = UI_SMALL_TTF_H;
+	} else if ( style & UI_GIANTFONT ) {
+		charw = GIANTCHAR_WIDTH;
+		ttfH  = UI_GIANT_TTF_H;
+	} else {
+		charw = BIGCHAR_WIDTH;
+		ttfH  = UI_BIG_TTF_H;
+	}
+
+	if ( !UI_TTFReady() ) {
+		while ( str[count] && ( maxChars < 0 || count < maxChars ) ) {
+			count++;
+		}
+		return count * charw;
+	}
+
+	sc = ttfH / (float)uis.ttfFont.glyphs[0].xSkip;
+	while ( str[count] && ( maxChars < 0 || count < maxChars ) ) {
+		unsigned char ch = (unsigned char)str[count];
+		if ( ch >= 32 && ch <= 126 ) {
+			w += uis.ttfFont.glyphs[ch].xSkip * sc;
+		} else {
+			w += charw;
+		}
+		count++;
+	}
+	return (int)( w + 0.5f );
+}
+
 void UI_DrawChar( int x, int y, int ch, int style, vec4_t color )
 {
 	char	buff[2];
@@ -981,13 +1164,12 @@ void UI_Cache_f( void ) {
 	UI_DisplayOptionsMenu_Cache();
 	UI_SoundOptionsMenu_Cache();
 	UI_NetworkOptionsMenu_Cache();
-	UI_SPLevelMenu_Cache();
-	UI_SPSkillMenu_Cache();
-	UI_SPPostgameMenu_Cache();
+	// RWA: Single Player menus removed
 	TeamMain_Cache();
 	UI_AddBots_Cache();
 	UI_RemoveBots_Cache();
 	UI_SetupMenu_Cache();
+	UI_TeamEnemyModels_Cache();	// RWA
 //	UI_LoadConfig_Cache();
 //	UI_SaveConfigMenu_Cache();
 	UI_BotSelect_Cache();
@@ -1011,15 +1193,7 @@ qboolean UI_ConsoleCommand( int realTime ) {
 	// ensure minimum menu data is available
 	Menu_Cache();
 
-	if ( Q_stricmp (cmd, "levelselect") == 0 ) {
-		UI_SPLevelMenu_f();
-		return qtrue;
-	}
-
-	if ( Q_stricmp (cmd, "postgame") == 0 ) {
-		UI_SPPostgameMenu_f();
-		return qtrue;
-	}
+	// RWA: "levelselect" and "postgame" removed with the Single Player menus
 
 	if ( Q_stricmp (cmd, "ui_cache") == 0 ) {
 		UI_Cache_f();
@@ -1036,21 +1210,7 @@ qboolean UI_ConsoleCommand( int realTime ) {
 		return qtrue;
 	}
 
-	if ( Q_stricmp (cmd, "iamacheater") == 0 ) {
-		UI_SPUnlock_f();
-		return qtrue;
-	}
-
-	if ( Q_stricmp (cmd, "iamamonkey") == 0 ) {
-		UI_SPUnlockMedals_f();
-		return qtrue;
-	}
-
-	// RWA: uie_kickdupe console command
-	if ( Q_stricmp (cmd, "uie_kickdupe") == 0 ) {
-		UI_SPKickDupe_f();
-		return qtrue;
-	}
+	// RWA: Single Player unlock cheats (iamacheater, iamamonkey) and uie_kickdupe removed
 
 	// RWA: open the end-of-match levelshot vote menu. Bare "mapvote"
 	// opens the menu; "mapvote N" is left for the game vote alias.

@@ -248,7 +248,7 @@ static controlinit_t InitControls[] = {
 	{ SRVCTRL_BLANK, 0, SCRPOS_LEFT,
 		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
 
-	// RWA: countdown seconds after ready-up (g_warmup); 0 = start immediately once ready. Default 20 matches the stock cvar. The old Allow warmup on/off radio is gone.
+	// RWA: countdown seconds after ready-up (g_warmup); 0 = start immediately once ready. Default 10 (Quake Live ready countdown), was 20. The old Allow warmup on/off radio is gone.
 	{ SRVCTRL_NUMFIELD, ID_SERVER_WARMUP, SCRPOS_LEFT,
 		"Warmup time:", &s_scriptdata.server.warmupTime, 0, 999, NULL, 4, 4, NULL },
 

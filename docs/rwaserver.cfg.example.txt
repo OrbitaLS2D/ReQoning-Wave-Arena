@@ -84,7 +84,12 @@ set com_hunkMegs "128"
     // hunk memory in MB. dedicated default 128 (the client's is 256; a server loads no renderer, sound or cgame), minimum 48. latched; rwaserver.cfg runs before the hunk is allocated, so it takes effect here at startup
 
 // ---- Modes ----
-set server_availableModes "1v1 2v2 mt ta ca rwa ffa iffa infected tdm itdm ctf rctf 1fctf ictf ft ift rft"
+// RWA: Infected hidden for now (dropped; to be rethought). Old default:
+// set server_availableModes "1v1 2v2 mt ta ca rwa ffa iffa infected tdm itdm ctf rctf 1fctf ictf ft ift rft"
+set server_availableModes "1v1 2v2 mt ta ca rwa ffa iffa tdm itdm ctf rctf 1fctf ictf ft ift rft rfa"
+// RWA: item ruleset, "vq3" or "ta". default "vq3"
+set g_ruleset "vq3"
+    // "vq3" = Quake 3 Arena spawn flags (keep map entities marked "notta", drop "notq3a"); "ta" = Team Arena spawn flags (drop "notta"). Meant for the pickup modes (which ones follow it is still being decided; for now every mode but ctf keeps the Team Arena flags); ctf always plays vq3, rctf and 1fctf always play ta, and the instagib and arena/round modes ignore it. latched: applies on the next map load or map_restart. default "vq3"
     // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 2v2 ffa iffa tdm itdm ctf rctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
 
 // ---- Rotation and map pool ----
@@ -100,7 +105,7 @@ set g_allowVote "1"
     // 1 = players may callvote; 0 = disabled. default 1
 set g_mapVote "1"
     // 1 = end-of-match map vote (next pool map + two random fitting maps, or three random fitting maps without a pool; duel: pool 1v1 lines only); 0 = no vote. default 1
-set server_availableVotes "map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit"
+set server_availableVotes "map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset"
     // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type (map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit). does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
 
 // ---- Teams and joining ----
@@ -134,8 +139,8 @@ set fraglimit "20"
     // frag limit; 0 = none. default 20 (a mode preset may change this)
 set capturelimit "8"
     // flag-capture limit; 0 = none. default 8 (a mode preset may change this)
-set g_warmup "20"
-    // countdown length in seconds after enough humans are ready. 0 = start immediately once they are ready. ready-up is on in every mode except single player (fixed 5 s start there). default 20
+set g_warmup "10"
+    // countdown length in seconds after enough humans are ready. 0 = start immediately once they are ready. ready-up is on in every mode except single player (fixed 5 s start there). default 10
 set g_allowKill "0"
     // 1 = /kill is allowed; 0 = blocked ("Kill is not allowed on this server."). not a mode rule, not latched, archived. default 0
 set g_forcerespawn "20"

@@ -13,3 +13,7 @@ am_galmevish2|ta
 aggressor|ta
 oa_shouse|ta
 oa_dm4|ta
+oa_bases3cl|ta
+dm4ish|ta
+oa_dm6|ta
+q3dm6ish|ta

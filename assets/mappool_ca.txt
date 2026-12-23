@@ -30,3 +30,7 @@ suspended|ca
 czest1tourney|ca
 oa_pvomit|ca
 oa_dm2|ca
+oa_bases3cl|ca
+dm4ish|ca
+islanddm|ca
+q3dm6ish|ca

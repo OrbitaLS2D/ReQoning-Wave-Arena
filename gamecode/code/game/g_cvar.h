@@ -49,15 +49,22 @@ G_CVAR( g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LA
 // next map change or map_restart, then it is cleared.
 G_CVAR( g_mode, "g_mode", "", CVAR_SERVERINFO, 0, qfalse, qfalse )
 G_CVAR( g_modePending, "g_modePending", "", 0, 0, qfalse, qfalse )
+// RWA: item ruleset for the pickup modes: "vq3" (Quake 3 Arena spawn flags:
+// keep "notta" entities, drop "notq3a") or "ta" (Team Arena spawn flags: drop
+// "notta"). Latched: a change applies on the next map load or map_restart.
+// Fixed modes (ctf = vq3; rctf, 1fctf = ta) and the predefined modes ignore it.
+G_CVAR( g_ruleset, "g_ruleset", "vq3", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA
 // RWA: modes players may vote for; space separated names, "*" = every
 // available mode. Unavailable modes in the list are ignored.
-G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 2v2 mt ta ca rwa ffa iffa infected tdm itdm ctf rctf 1fctf ictf ft ift rft", 0, 0, qfalse, qfalse )
+// RWA: Infected hidden for now (dropped; to be rethought). Old default:
+// G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 2v2 mt ta ca rwa ffa iffa infected tdm itdm ctf rctf 1fctf ictf ft ift rft", 0, 0, qfalse, qfalse )
+G_CVAR( g_serverAvailModes, "server_availableModes", "1v1 2v2 mt ta ca rwa ffa iffa tdm itdm ctf rctf 1fctf ictf ft ift rft rfa", 0, 0, qfalse, qfalse )
 G_CVAR( g_mtGames, "g_mtGames", "4", CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse )	// RWA: Multitourney (mt) parallel duel arenas (1..6)	// RWA: CS_AVAILMODES, not serverinfo
 // RWA: allowed /callvote types; space- or comma-separated names, "*" = every type.
 // Default is every current /callvote type; "*" still means every type.
 // Not serverinfo (sent as CS_AVAILVOTES).
 G_CVAR( g_serverAvailableVotes, "server_availableVotes",
-	"map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit", 0, 0, qfalse, qfalse )	// RWA
+	"map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset", 0, 0, qfalse, qfalse )	// RWA
 
 G_CVAR( g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many total, including spectators
 G_CVAR( g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many active
@@ -93,7 +100,8 @@ G_CVAR( g_teamAutoJoin, "g_teamAutoJoin", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 // is already 2 or more players ahead.
 G_CVAR( g_teamForceBalance, "g_teamForceBalance", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
-G_CVAR( g_warmup, "g_warmup", "20", CVAR_ARCHIVE, 0, qtrue, qfalse )
+// RWA: 10 second countdown after enough humans are ready (Quake Live); was 20
+G_CVAR( g_warmup, "g_warmup", "10", CVAR_ARCHIVE, 0, qtrue, qfalse )	// RWA: was "20"
 // RWA: QL ready-up (/ready, /readyup). The share of playing humans that must
 // be ready before the warmup countdown starts (1 = everyone). QL name, kept as is.
 // Ready-up is always on (g_doWarmup and the dowarmup vote are gone).

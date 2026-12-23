@@ -57,6 +57,7 @@ http://www.planetquake.com/uie
 #define ID_DEFAULTS				17
 #define ID_BACK					18
 #define ID_CUSTOMIZEMODEL		19
+#define ID_TEAMENEMYMODELS		20	// RWA: Team Enemy Models menu
 
 
 typedef struct {
@@ -65,6 +66,7 @@ typedef struct {
 	menutext_s		banner;
 	menutext_s		setupplayer;
 	menutext_s		setupmodel;
+	menutext_s		setupteamenemy;	// RWA: Team Enemy Models
 	menutext_s		setupcontrols;
 	menutext_s		setupsystem;
 	menutext_s		game;
@@ -120,6 +122,11 @@ static void UI_SetupMenu_Event( void *ptr, int event ) {
 
 	case ID_CUSTOMIZEMODEL:
 		UI_PlayerModelMenu();
+		break;
+
+	// RWA: Team Enemy Models screen
+	case ID_TEAMENEMYMODELS:
+		UI_TeamEnemyModelsMenu();
 		break;
 
 	case ID_CUSTOMIZECONTROLS:
@@ -198,6 +205,18 @@ static void UI_SetupMenu_Init( void ) {
 	// RWA: RWA menu theme color
 	setupMenuInfo.setupmodel.color				= color_menu;
 	setupMenuInfo.setupmodel.style				= UI_CENTER;
+
+	// RWA: Team Enemy Models entry
+	y += SETUP_MENU_VERTICAL_SPACING;
+	setupMenuInfo.setupteamenemy.generic.type	= MTYPE_PTEXT;
+	setupMenuInfo.setupteamenemy.generic.flags	= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	setupMenuInfo.setupteamenemy.generic.x		= 320;
+	setupMenuInfo.setupteamenemy.generic.y		= y;
+	setupMenuInfo.setupteamenemy.generic.id		= ID_TEAMENEMYMODELS;
+	setupMenuInfo.setupteamenemy.generic.callback = UI_SetupMenu_Event;
+	setupMenuInfo.setupteamenemy.string			= "TEAM ENEMY MODELS";
+	setupMenuInfo.setupteamenemy.color			= color_menu;
+	setupMenuInfo.setupteamenemy.style			= UI_CENTER;
 
 	y += SETUP_MENU_VERTICAL_SPACING;
 	setupMenuInfo.setupcontrols.generic.type		= MTYPE_PTEXT;
@@ -289,6 +308,7 @@ static void UI_SetupMenu_Init( void ) {
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.banner );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupplayer );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupmodel );
+	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupteamenemy );	// RWA
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupcontrols );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.setupsystem );
 	Menu_AddItem( &setupMenuInfo.menu, &setupMenuInfo.game );

@@ -109,16 +109,10 @@ extern vmCvar_t	ui_ctf_friendly;
 
 extern vmCvar_t	ui_arenasFile;
 extern vmCvar_t	ui_botsFile;
-extern vmCvar_t	ui_spScores1;
-extern vmCvar_t	ui_spScores2;
-extern vmCvar_t	ui_spScores3;
-extern vmCvar_t	ui_spScores4;
-extern vmCvar_t	ui_spScores5;
-extern vmCvar_t	ui_spAwards;
-extern vmCvar_t	ui_spVideos;
+extern vmCvar_t	ui_spVideos;	// RWA: still used by the Cinematics menu
+// RWA: ui_spScores1-5, ui_spAwards and ui_spSelection removed with the Single Player menus
 extern vmCvar_t	ui_spSkill;
 
-extern vmCvar_t	ui_spSelection;
 
 extern vmCvar_t	ui_browserMaster;
 extern vmCvar_t	ui_browserGameType;
@@ -374,9 +368,7 @@ extern vec4_t		text_color_highlight;
 extern void PText_Init( menutext_s *b );
 extern void	ScrollList_Init( menulist_s *l );
 
-extern char	*ui_medalNames[];
-extern char	*ui_medalPicNames[];
-extern char	*ui_medalSounds[];
+// RWA: ui_medalNames/ui_medalPicNames/ui_medalSounds removed with the Single Player menus
 
 //
 // ui_main.c
@@ -421,6 +413,10 @@ extern void UI_Message( const char **lines );
 //
 extern void UI_SetupMenu_Cache( void );
 extern void UI_SetupMenu(void);
+
+// RWA: ui_teamenemymodels.c
+extern void UI_TeamEnemyModels_Cache( void );
+extern void UI_TeamEnemyModelsMenu( void );
 
 //
 // ui_team.c
@@ -686,6 +682,8 @@ typedef struct {
 	qboolean bNoAutoUpdate;
 	qboolean bForceUpdate;
 	qboolean allowCursorFire;
+	qboolean useCustomColor;	// RWA: optional preview tint
+	byte customRGBA[4];		// RWA: RGBA tint when useCustomColor is set
 } modelAnim_t;
 
 
@@ -742,6 +740,7 @@ typedef struct {
 	qhandle_t			charsetProp;
 	qhandle_t			charsetPropGlow;
 	qhandle_t			charsetPropB;
+	fontInfo_t			ttfFont;		// RWA: Michroma TrueType font
 	qhandle_t			cursor;
 	qhandle_t			rb_on;
 	qhandle_t			rb_off;
@@ -780,6 +779,10 @@ extern void			UI_PracticeMenu( void );	// RWA: ui_practice.c, mode grid + bot sk
 extern void			UI_PracticeMenu_Cache( void );	// RWA
 extern void			UI_PracticeRestorePool( void );	// RWA: undo the Practice pool settings on Leave Arena
 extern void			UI_PracticeInGameMenu( void );	// RWA: ui_ingame.c, the Esc menu in a Practice game
+qboolean	UI_RWA_ModeFollowsRuleset( const char *mode );	// RWA: ui_rwa.c, modes that follow g_ruleset
+int		UI_RWA_RulesetChoice( void );			// RWA: 0 = VQ3, 1 = Team Arena
+void	UI_RWA_SetRulesetChoice( int choice );	// RWA
+void	UI_RWA_ApplyRuleset( const char *mode );	// RWA: sets g_ruleset if the mode follows it
 
 // RWA: option tables (ui_rwa.c), used by Preferences and System
 #define PT_SECTION				0		// section header
@@ -848,6 +851,7 @@ extern void			UI_DrawProportionalString_AutoWrapped( int x, int ystart, int xmax
 extern int			UI_ProportionalStringWidth( const char* str );
 extern void			UI_DrawString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawChar( int x, int y, int ch, int style, vec4_t color );
+extern int			UI_StringWidthN( const char *str, int maxChars, int style );	// RWA: TrueType edit field width
 extern qboolean 	UI_CursorInRect (int x, int y, int width, int height);
 extern void			UI_AdjustFrom640( float *x, float *y, float *w, float *h );
 extern void			UI_DrawTextBox (int x, int y, int width, int lines);
@@ -863,54 +867,7 @@ extern void			UI_StartDemoLoop( void );
 extern qboolean		m_entersound;
 extern uiStatic_t	uis;
 
-//
-// ui_spLevel.c
-//
-#define ID_AWARD1			1000
-#define ID_AWARD2			1001
-#define ID_AWARD3			1002
-#define ID_AWARD4			1003
-#define ID_AWARD5			1004
-#define ID_AWARD6			1005
-
-typedef struct {
-	menubitmap_s	item[6];
-	int				levels[6];
-	sfxHandle_t		sounds[6];
-
-	qboolean bCentre;
-	int iconOffset;
-	int iconRaise;
-	int iconCentralGap;
-} awardInfo_t;
-
-
-extern void UIE_AwardIcons_Cache(awardInfo_t* a);
-extern void UIE_AwardIcons_InitControls(menuframework_s* m, awardInfo_t* a, callbackFunc callback);
-extern void UIE_AwardIcons_PlaySound(awardInfo_t* a, menucommon_s* ptr);
-extern void UIE_AwardIcons_DrawValues(awardInfo_t* a);
-
-extern void UI_SPLevelMenu_Cache( void );
-extern void UI_SPLevelMenu( void );
-extern void UI_SPLevelMenu_f( void );
-extern void UI_SPLevelMenu_ReInit( void );
-
-//
-// ui_spArena.c
-//
-void UI_SPArena_Start( const char *arenaInfo );
-
-//
-// ui_spPostgame.c
-//
-void UI_SPPostgameMenu_Cache( void );
-void UI_SPPostgameMenu_f( void );
-
-//
-// ui_spSkill.c
-//
-void UI_SPSkillMenu( const char *arenaInfo );
-void UI_SPSkillMenu_Cache( void );
+// RWA: Single Player menus (ui_spLevel.c, ui_spArena.c, ui_spPostgame.c, ui_spSkill.c) removed
 
 //
 // ui_syscalls.c
@@ -939,6 +896,7 @@ int				trap_FS_Seek( fileHandle_t f, long offset, fsOrigin_t origin );
 qhandle_t		trap_R_RegisterModel( const char *name );
 qhandle_t		trap_R_RegisterSkin( const char *name );
 qhandle_t		trap_R_RegisterShaderNoMip( const char *name );
+void			trap_R_RegisterFont( const char *fontName, int pointSize, fontInfo_t *font );	// RWA: TrueType
 void			trap_R_ClearScene( void );
 void			trap_R_AddRefEntityToScene( const refEntity_t *re );
 void			trap_R_AddPolyToScene( qhandle_t hShader , int numVerts, const polyVert_t *verts );
@@ -1039,47 +997,20 @@ extern void UI_UpdateCvars( void );
 //
 // ui_gameinfo.c
 //
-typedef enum {
-	AWARD_ACCURACY,
-	AWARD_IMPRESSIVE,
-	AWARD_EXCELLENT,
-	AWARD_GAUNTLET,
-	AWARD_FRAGS,
-	AWARD_PERFECT
-} awardType_t;
+// RWA: awardType_t removed with the Single Player menus
 
 const char *UI_GetArenaInfoByNumber( int num );
 const char *UI_GetArenaInfoByMap( const char *map );
-const char *UI_GetSpecialArenaInfo( const char *tag );
 int UI_GetNumArenas( void );
-int UI_GetNumSPArenas( void );
-int UI_GetNumSPTiers( void );
 
 char *UI_GetBotInfoByNumber( int num );
 char *UI_GetBotInfoByName( const char *name );
 int UI_GetBotNumByName( const char *name );
 int UI_GetNumBots( void );
 
-void UI_GetBestScore( int level, int *score, int *skill );
-void UI_SetBestScore( int level, int score );
-int UI_TierCompleted( int levelWon );
-qboolean UI_ShowTierVideo( int tier );
-qboolean UI_CanShowTierVideo( int tier );
-int  UI_GetCurrentGame( void );
-void UI_NewGame( void );
-void UI_LogAwardData( int award, int data );
-int UI_GetAwardLevel( int award );
-
-void UI_SPUnlock_f( void );
-void UI_SPUnlockMedals_f( void );
+qboolean UI_CanShowTierVideo( int tier );	// RWA: still used by the Cinematics menu
 
 void UI_InitGameinfo( void );
-
-//
-// ui_sppostgame.c
-//
-void UI_SPKickDupe_f( void );
-
 
 //
 // ui_ingame_mapvote.c

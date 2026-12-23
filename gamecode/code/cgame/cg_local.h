@@ -161,6 +161,8 @@ typedef struct {
 	float			barrelAngle;
 	int				barrelTime;
 	qboolean		barrelSpinning;
+
+	qboolean		rwaPoseFrozen;		// RWA: Freeze Tag: frozen pose is held
 } playerEntity_t;
 
 //=================================================
@@ -729,6 +731,10 @@ typedef struct {
 	// RWA: end-of-match award counts of one player ("rwawards", TODO 20)
 	int				awardClient;		// RWA: whose counts these are (-1 = none)
 	int				awardCounts[RWA_AWARD_NUM];
+
+	// RWA: dead teammate skulls (from obituaries), shown for 3 seconds
+	int				rwaDeadMarkTime[MAX_CLIENTS];	// RWA: cg.time of the death, 0 = none
+	vec3_t			rwaDeadMarkOrigin[MAX_CLIENTS];	// RWA: where the teammate died
 } cg_t;
 
 
@@ -807,6 +813,8 @@ typedef struct {
 	qhandle_t	lightningShader;
 
 	qhandle_t	friendShader;
+	qhandle_t	rwaMarkerTriShader;	// RWA: team marker triangle
+	qhandle_t	rwaDeadSkullShader;	// RWA: dead teammate skull and crossbones
 
 	qhandle_t	balloonShader;
 	qhandle_t	connectionShader;
@@ -1076,6 +1084,8 @@ typedef struct {
 	sfxHandle_t	wstbactvSound;
 
 	qhandle_t	propFontShader;		// RWA: menu font for HUD text (menu/art/font1_prop)
+	fontInfo_t	ttfMichroma;		// RWA: Michroma TrueType font for HUD text
+	fontInfo_t	ttfMono;			// RWA: JetBrains Mono ExtraBold TrueType font for scoreboard labels
 	qhandle_t	healthIcon;			// RWA: 2D health icon on the flat status bar
 	qhandle_t	hudInfinity;			// RWA: infinity sign for infinite ammo on the status bar
 } cgMedia_t;
@@ -1314,12 +1324,14 @@ enum {
 	DS_FORCE_COLOR = 0x2,
 	DS_PROPORTIONAL = 0x4,
 	DS_CENTER = 0x8,	// alignment
-	DS_RIGHT  = 0x10	// alignment
+	DS_RIGHT  = 0x10,	// alignment
+	DS_MONO   = 0x20	// RWA: JetBrains Mono ExtraBold TrueType (scoreboard labels)
 };
 void CG_DrawString( float x, float y, const char *s, const vec4_t color, float charWidth, float charHeight, int maxChars, int flags );
 float CG_PropStringWidth( const char *str, float height );	// RWA: menu font (TODO 25)
 void CG_DrawPropString( float x, float y, const char *str, const float *color, float height, int flags );	// RWA
 qboolean CG_WorldToScreen( const vec3_t point, float *x, float *y );	// RWA: team markers (TODO 23)
+void CG_DeadTeammateMark( const entityState_t *obituary );	// RWA: dead teammate skull
 #ifdef USE_NEW_FONT_RENDERER
 void CG_LoadFonts( void );
 void CG_SelectFont( int index );

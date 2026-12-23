@@ -716,12 +716,8 @@ static void RWA_BotThink( rwaBot_t *bs, float thinktime ) {
 		RWA_LoiterReset( bs );	// fresh spawn: start the anti-loiter tracker here
 	}
 
-	if ( G_RoundIsCountdown() ) {
-		bs->wantFire = qfalse;
-		bs->moveAttack = qfalse;
-		bs->holdUse = qfalse;
-		return;
-	}
+	// bots move during the round countdown like players (QL style);
+	// the attack lockout stops their fire
 
 	RWA_TrackAccuracy( bs );
 	RWA_SenseThink( bs );
@@ -761,9 +757,6 @@ static void RWA_BotFrame( rwaBot_t *bs, int time, float dt ) {
 				&& !( G_Mode()->roundBased && !level.warmupTime ) ) {
 				ucmd.buttons |= BUTTON_ATTACK;
 			}
-		} else if ( G_RoundIsCountdown() ) {
-			VectorCopy( cl->ps.viewangles, bs->viewangles );
-			ucmd.weapon = cl->ps.weapon;
 		} else {
 			// the server's view is the truth (teleports, spawns, pitch clamps)
 			VectorCopy( cl->ps.viewangles, bs->viewangles );

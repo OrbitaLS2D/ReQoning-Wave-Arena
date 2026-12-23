@@ -192,12 +192,15 @@ GRAPHICS OPTIONS MENU
 #define GRAPHICSOPTIONS_BACK1	"menu/art/back_1"
 #define GRAPHICSOPTIONS_ACCEPT0	"menu/art/accept_0"
 #define GRAPHICSOPTIONS_ACCEPT1	"menu/art/accept_1"
+#define GRAPHICSOPTIONS_RESET0	"menu/art/reset_0"	// RWA: RESET button
+#define GRAPHICSOPTIONS_RESET1	"menu/art/reset_1"	// RWA: RESET button
 
 #define ID_BACK2		101
 #define ID_FULLSCREEN	102
 #define ID_LIST			103
 #define ID_MODE			104
 #define ID_DRIVERINFO	105
+#define ID_SYS_RESET	110	// RWA: RESET button
 #define ID_GRAPHICS		106
 #define ID_DISPLAY		107
 #define ID_SOUND		108
@@ -266,6 +269,7 @@ typedef struct {
 
 	menubitmap_s	apply;
 	menubitmap_s	back;
+	menubitmap_s	reset;	// RWA: RESET button
 
 	// RWA: pending resolution (applied by Accept): -2 desktop, -1 custom, else engine r_mode
 	int				vidmode;
@@ -926,6 +930,93 @@ static void UI_VidModes_Menu( void )
 GraphicsOptions_Event
 =================
 */
+static void GraphicsOptions_SetMenuItems( void );	// RWA: RESET button
+static void GraphicsOptions_CheckConfig( void );	// RWA: RESET button
+static void GraphicsOptions_UpdateMenuItems( void );	// RWA: RESET button
+
+/*
+=================
+GraphicsOptions_ResetDefaults
+
+RWA: RESET restores only the System page's own settings to their defaults:
+the video cvars the page edits and every sys_items cvar. Video changes that
+need a vid_restart stay pending, as when changed by hand, so Apply appears.
+=================
+*/
+static void GraphicsOptions_ResetDefaults( void )
+{
+	static const char *videoCvars[] = {
+		"r_mode", "r_modeFullscreen", "r_customWidth", "r_customHeight",
+		"r_fullscreen", "r_allowExtensions", "r_picmip", "r_texturebits",
+		"r_colorbits", "r_depthbits", "r_stencilbits", "r_vertexLight",
+		"r_lodBias", "r_subdivisions", "r_textureMode", "cl_renderer"
+	};
+	int			i;
+	qboolean	snd = qfalse;
+	char		before[MAX_CVAR_VALUE_STRING];
+
+	for ( i = 0; i < (int)ARRAY_LEN( videoCvars ); i++ ) {
+		trap_Cvar_Reset( videoCvars[i] );
+	}
+
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].type == PT_SECTION || !sys_items[i].cvar ) {
+			continue;
+		}
+		if ( sys_items[i].flags & PF_SNDRESTART ) {
+			trap_Cvar_VariableStringBuffer( sys_items[i].cvar, before, sizeof( before ) );
+		}
+		trap_Cvar_Reset( sys_items[i].cvar );
+		if ( sys_items[i].flags & PF_SNDRESTART ) {
+			if ( strcmp( before, UI_Cvar_VariableString( sys_items[i].cvar ) ) ) {
+				snd = qtrue;
+			}
+		}
+	}
+
+	// video widgets read the cvars back; the change stays pending until Apply
+	GraphicsOptions_SetMenuItems();
+
+	// Latched video cvars keep their current value until vid_restart, so the
+	// widgets would still show the old values. Show the defaults as pending.
+	s_graphicsoptions.vidmode = -2;			// r_mode / r_modeFullscreen default
+	s_graphicsoptions.customw = 1920;
+	s_graphicsoptions.customh = 1080;
+	s_graphicsoptions.fs.curvalue = 1;
+	s_graphicsoptions.allow_extensions.curvalue = 1;
+	s_graphicsoptions.tq.curvalue = 3;		// r_picmip 0
+	s_graphicsoptions.texturebits.curvalue = 2;	// 32 bit
+	s_graphicsoptions.colordepth.curvalue = 2;	// 32 bit
+	s_graphicsoptions.lighting.curvalue = 0;
+	s_graphicsoptions.geometry.curvalue = 2;	// High (r_lodBias -2)
+	s_graphicsoptions.filter.curvalue = 1;
+	s_graphicsoptions.renderer.curvalue = 0;
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( !( sys_items[i].flags & PF_APPLY ) || !sys_items[i].cvar ) {
+			continue;
+		}
+		if ( !Q_stricmp( sys_items[i].cvar, "r_swapInterval" ) ) {
+			s_graphicsoptions.extra[i].radio.curvalue = 0;
+		} else if ( !Q_stricmp( sys_items[i].cvar, "r_mapOverBrightBits" ) ) {
+			s_graphicsoptions.extra[i].list.curvalue = 2;
+		}
+	}
+	GraphicsOptions_CheckConfig();
+	GraphicsOptions_UpdateMenuItems();
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		int	loaded = s_graphicsoptions.extra[i].loaded;
+
+		UI_RWA_OptionLoad( &sys_items[i], &s_graphicsoptions.extra[i] );
+		if ( sys_items[i].flags & PF_APPLY ) {
+			// keep the value from when the page opened, so Apply shows if it changed
+			s_graphicsoptions.extra[i].loaded = loaded;
+		}
+	}
+	if ( snd ) {
+		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
+	}
+}
+
 static void GraphicsOptions_Event( void* ptr, int event ) {
 	InitialVideoOptions_s *ivo;
 	int		i;	// RWA
@@ -972,6 +1063,11 @@ static void GraphicsOptions_Event( void* ptr, int event ) {
 
 	case ID_BACK2:
 		UI_PopMenu();
+		break;
+
+	// RWA: RESET button
+	case ID_SYS_RESET:
+		GraphicsOptions_ResetDefaults();
 		break;
 
 	case ID_GRAPHICS:
@@ -1626,8 +1722,9 @@ void GraphicsOptions_MenuInit( void )
 			UI_RWA_OptionSetup( &sys_items[i], w, ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
 		}
 
-		s_graphicsoptions.back.generic.x = left - 4;
-		s_graphicsoptions.apply.generic.x = left + width + 4;
+		// RWA: BACK/RESET at the wide layout edges, as in Controls/Preferences
+		s_graphicsoptions.back.generic.x = left - 8;
+		s_graphicsoptions.apply.generic.x = left + width + 8;
 	}
 
 
@@ -1656,7 +1753,22 @@ void GraphicsOptions_MenuInit( void )
 		}
 	}
 
+	// RWA: RESET button, bottom right, mirroring BACK. Apply (when shown) moves
+	// left of RESET so the two do not overlap.
+	s_graphicsoptions.reset.generic.type     = MTYPE_BITMAP;
+	s_graphicsoptions.reset.generic.name     = GRAPHICSOPTIONS_RESET0;
+	s_graphicsoptions.reset.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_graphicsoptions.reset.generic.callback = GraphicsOptions_Event;
+	s_graphicsoptions.reset.generic.id       = ID_SYS_RESET;
+	s_graphicsoptions.reset.generic.x        = s_graphicsoptions.apply.generic.x;
+	s_graphicsoptions.reset.generic.y        = 480-64;
+	s_graphicsoptions.reset.width            = 128;
+	s_graphicsoptions.reset.height           = 64;
+	s_graphicsoptions.reset.focuspic         = GRAPHICSOPTIONS_RESET1;
+	s_graphicsoptions.apply.generic.x       -= 128;
+
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.back );
+	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.reset );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.apply );
 
 	GraphicsOptions_SetMenuItems();
@@ -1686,6 +1798,8 @@ void GraphicsOptions_Cache( void ) {
 	trap_R_RegisterShaderNoMip( GRAPHICSOPTIONS_BACK1 );
 	trap_R_RegisterShaderNoMip( GRAPHICSOPTIONS_ACCEPT0 );
 	trap_R_RegisterShaderNoMip( GRAPHICSOPTIONS_ACCEPT1 );
+	trap_R_RegisterShaderNoMip( GRAPHICSOPTIONS_RESET0 );	// RWA: RESET button
+	trap_R_RegisterShaderNoMip( GRAPHICSOPTIONS_RESET1 );	// RWA: RESET button
 }
 
 

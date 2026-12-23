@@ -1,4 +1,4 @@
-# ReQoning Freeze (rft) stock map pool (31 stock team/ffa maps from arenas.txt)
+# ReQoning Freeze (rft) stock map pool (35 stock team/ffa maps from arenas.txt)
 oa_rpg3dm2|rft
 oa_minia|rft
 pul1duel-oa|rft
@@ -30,3 +30,7 @@ suspended|rft
 czest1tourney|rft
 oa_pvomit|rft
 oa_dm2|rft
+oa_bases3cl|rft
+dm4ish|rft
+islanddm|rft
+q3dm6ish|rft

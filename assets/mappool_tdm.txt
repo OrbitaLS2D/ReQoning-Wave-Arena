@@ -1,4 +1,4 @@
-# mappool_tdm.txt: RWA Team Deathmatch map pool (12 stock maps tagged "team" in arenas.txt).
+# mappool_tdm.txt: RWA Team Deathmatch map pool (15 stock maps tagged "team" in arenas.txt).
 # One map|mode line per map. The Practice menu uses this file for tdm.
 # A server can use it too: set server_mapPoolFile "mappool_tdm.txt"
 oa_dm5|tdm
@@ -13,3 +13,6 @@ oa_dm1|tdm
 oa_koth1|tdm
 oa_shouse|tdm
 kaos2|tdm
+dm4ish|tdm
+islanddm|tdm
+q3dm6ish|tdm

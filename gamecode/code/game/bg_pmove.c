@@ -1639,6 +1639,12 @@ static void PM_Weapon( void ) {
 		return;
 	}
 
+	// RWA: attack lockout (round modes: ready countdown and round countdown):
+	// no weapon fire and no holdable use, but movement stays free
+	if ( pm->ps->pm_flags & PMF_ATTACK_LOCKOUT ) {
+		pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_USE_HOLDABLE );
+	}
+
 	// ignore if spectator
 	if ( pm->ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 		return;

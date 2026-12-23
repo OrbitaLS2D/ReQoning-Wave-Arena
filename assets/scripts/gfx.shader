@@ -688,7 +688,7 @@ icons/iconw_nailgun
 {
 	nopicmip
 	{
-		map icons/nailgun128.tga
+		map icons/iconw_nailgun.tga	// RWA: was icons/nailgun128.tga, which has a solid white background
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -704,7 +704,7 @@ icons/iconw_proxlauncher
 {
 	nopicmip
 	{
-		map icons/proxmine.tga
+		map icons/iconw_proxlauncher.tga	// RWA: was icons/proxmine.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -777,7 +777,7 @@ icons/icona_nailgun
 {
 	nopicmip
 	{
-		map icons/ammo_nailgun.tga
+		map icons/icona_nailgun.tga	// RWA: was icons/ammo_nailgun.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -785,7 +785,7 @@ icons/icona_chaingun
 {
 	nopicmip
 	{
-		map icons/ammo_chaingun.tga
+		map icons/icona_chaingun.tga	// RWA: HMG (chaingun) ammo; was icons/ammo_chaingun.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -793,7 +793,7 @@ icons/icona_proxlauncher
 {
 	nopicmip
 	{
-		map icons/ammo_proxmine.tga
+		map icons/icona_proxlauncher.tga	// RWA: was icons/ammo_proxmine.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }

@@ -2722,7 +2722,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	{ "ft", "Freeze Tag", "Freeze", GT_TEAM, qtrue,
 		15, 0, 8,
 		1, RWA_DMG_FULL,
-		0, 0, RWA_WEAPONS_STOCK, NULL,
+		0, 0, RWA_WEAPONS_FT, NULL,	// RWA: start with shotgun, machine gun and gauntlet (was gauntlet + MG)
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
@@ -2759,6 +2759,22 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
 		1, 1000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+	// RWA: rfa: Freeze Arena, brought back: Clan Arena with freezing.
+	// 200/200, CA weapons and ammo, no pickups, no fall/self damage, hold
+	// the RL at spawn (the old row); CA/FT round limits (first to 10 rounds,
+	// 180 s rounds). Freeze and thaw as Freeze Tag (thaw 2 s, auto-thaw
+	// 120 s). Everyone respawns at spawn points each round, like CA.
+	{ "rfa", "Freeze Arena", "Freeze", GT_TEAM, qtrue,
+		0, 0, 8,
+		0, RWA_DMG_NONE,
+		200, 200, RWA_WEAPONS_CA, "100,50,25,50,150,25,100,15,20,10,150",
+		1, 0, 1, WP_ROCKET_LAUNCHER,	// RWA: hold the RL at spawn, as CA
+		0, 0,	// RWA: railJump, grapple
+		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
+		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
+		0, 0,	// RWA: taWeapons, taRunes
+		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
+		1, 2000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 };
 
 const int bg_numModes = ARRAY_LEN( bg_modeTable );	// RWA

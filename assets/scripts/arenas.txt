@@ -248,11 +248,6 @@ longname	"Capture The Space"
 type		"ctf oneflag harvester overload elimination ctfelimination dd"
 }
 {
-map		"ctf_compromise"
-longname	"Foul Compromise"
-type		"ctf oneflag elimination ctfelimination dd dom"
-}
-{
 map		"ctf_gate1"
 longname	"Outer Gates"
 type		"ctf elimination ctfelimination dd dom"
@@ -283,6 +278,11 @@ longname	"Hydrocapture 2.0"
 type		"ctf oneflag harvester overload elimination ctfelimination dd dom"
 }
 {
+map		"islandctf"
+longname	"Island CTF"
+type		"ctf elimination ctfelimination"
+}
+{
 map		"mlctf1beta"
 longname	"Encephalomalacia"
 type		"ctf oneflag harvester overload elimination ctfelimination dd"
@@ -293,6 +293,11 @@ longname	"Some Bases"
 type		"ctf oneflag harvester overload elimination ctfelimination dd"
 }
 {
+map		"oa_bases3cl"
+longname	"Some Bases (Classic)"
+type		"single ffa tourney lms"
+}
+{
 map		"oa_bases3plus3"
 longname	"Some Bases (Improved)"
 type		"ctf oneflag harvester overload elimination ctfelimination dd dom"
@@ -301,6 +306,11 @@ type		"ctf oneflag harvester overload elimination ctfelimination dd dom"
 map		"oa_bases3p3ta"
 longname	"Some Bases (Improved TA)"
 type		"ctf oneflag harvester overload elimination ctfelimination dd dom"
+}
+{
+map		"oa_bases5"
+longname	"Some Better Bases"
+type		"ctf elimination ctfelimination"
 }
 {
 map		"oa_bases7"
@@ -357,5 +367,26 @@ map		"pul1ctf"
 longname	"Der Koberwascher"
 type		"ctf oneflag harvester overload elimination ctfelimination dd"
 }
+{
+map		"dm4ish"
+longname	"DM4ish"
+type		"single ffa tourney team elimination lms"
+}
+{
+map		"islanddm"
+longname	"IslandDM"
+type		"single ffa lms team dom"
+}
+{
+map		"oa_dm6"
+longname	"The Dark Zone"
+type		"single tourney elimination lms"
+}
+{
+map		"q3dm6ish"
+longname	"Q3DM6ish"
+type		"single ffa tourney team"
+}
+
 
 // See which maps were dummied out in the wiki.

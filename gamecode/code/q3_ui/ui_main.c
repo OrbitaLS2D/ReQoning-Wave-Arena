@@ -128,16 +128,10 @@ vmCvar_t	ui_ctf_friendly;
 
 vmCvar_t	ui_arenasFile;
 vmCvar_t	ui_botsFile;
-vmCvar_t	ui_spScores1;
-vmCvar_t	ui_spScores2;
-vmCvar_t	ui_spScores3;
-vmCvar_t	ui_spScores4;
-vmCvar_t	ui_spScores5;
-vmCvar_t	ui_spAwards;
 vmCvar_t	ui_spVideos;
+// RWA: ui_spScores1-5, ui_spAwards and ui_spSelection removed with the Single Player menus
 vmCvar_t	ui_spSkill;
 
-vmCvar_t	ui_spSelection;
 
 vmCvar_t	ui_browserMaster;
 vmCvar_t	ui_browserGameType;
@@ -443,16 +437,9 @@ static cvarTable_t		cvarTable[] = {
 
 	{ &ui_arenasFile, "g_arenasFile", "", CVAR_INIT|CVAR_ROM },
 	{ &ui_botsFile, "g_botsFile", "", CVAR_ARCHIVE|CVAR_LATCH },
-	{ &ui_spScores1, "g_spScores1", "", CVAR_ARCHIVE },
-	{ &ui_spScores2, "g_spScores2", "", CVAR_ARCHIVE },
-	{ &ui_spScores3, "g_spScores3", "", CVAR_ARCHIVE },
-	{ &ui_spScores4, "g_spScores4", "", CVAR_ARCHIVE },
-	{ &ui_spScores5, "g_spScores5", "", CVAR_ARCHIVE },
-	{ &ui_spAwards, "g_spAwards", "", CVAR_ARCHIVE },
 	{ &ui_spVideos, "g_spVideos", "", CVAR_ARCHIVE },
 	{ &ui_spSkill, "g_spSkill", "2", CVAR_ARCHIVE | CVAR_LATCH },
 
-	{ &ui_spSelection, "ui_spSelection", "", CVAR_ROM },
 
 	{ &ui_browserMaster, "ui_browserMaster", "0", CVAR_ARCHIVE },
 	{ &ui_browserGameType, "ui_browserGameType", "0", CVAR_ARCHIVE },
@@ -539,7 +526,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ffa_ForceRespawn, "uie_ffa_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_itemGroups, "uie_ffa_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ffa_itemsHidden, "uie_ffa_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ffa_WarmUp, "uie_ffa_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_ffa_WarmUp, "uie_ffa_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 	{ &uie_ffa_AutoJoin, "uie_ffa_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default off
 
 	{ &uie_tourney_fragtype, "uie_tourney_fragtype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -569,7 +556,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_tourney_ForceRespawn, "uie_tourney_ForceRespawn", "30", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_itemGroups, "uie_tourney_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_tourney_itemsHidden, "uie_tourney_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_tourney_WarmUp, "uie_tourney_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_tourney_WarmUp, "uie_tourney_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 	{ &uie_tourney_AutoJoin, "uie_tourney_AutoJoin", "0", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default off
 
 	{ &uie_team_fragtype, "uie_team_fragtype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -602,7 +589,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_team_TeamBalance, "uie_team_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_team_itemGroups, "uie_team_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_team_itemsHidden, "uie_team_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_team_WarmUp, "uie_team_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_team_WarmUp, "uie_team_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 
 	{ &uie_ctf_capturetype, "uie_ctf_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_timetype, "uie_ctf_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -632,7 +619,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ctf_TeamBalance, "uie_ctf_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_ctf_itemGroups, "uie_ctf_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ctf_itemsHidden, "uie_ctf_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ctf_WarmUp, "uie_ctf_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_ctf_WarmUp, "uie_ctf_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 // RWA: Missionpack+ team modes
 	{ &uie_1fctf_capturetype, "uie_1fctf_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_timetype, "uie_1fctf_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
@@ -662,7 +649,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_1fctf_TeamBalance, "uie_1fctf_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_1fctf_itemGroups, "uie_1fctf_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_1fctf_itemsHidden, "uie_1fctf_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_1fctf_WarmUp, "uie_1fctf_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_1fctf_WarmUp, "uie_1fctf_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 	{ &uie_ovld_capturetype, "uie_ovld_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_timetype, "uie_ovld_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_customcapturelimits, "uie_ovld_customcapturelimits", "", CVAR_ARCHIVE | CVAR_ROM },
@@ -691,7 +678,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_ovld_TeamBalance, "uie_ovld_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_ovld_itemGroups, "uie_ovld_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_ovld_itemsHidden, "uie_ovld_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_ovld_WarmUp, "uie_ovld_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_ovld_WarmUp, "uie_ovld_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 	{ &uie_harv_capturetype, "uie_harv_capturetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_timetype, "uie_harv_timetype", "0", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_customcapturelimits, "uie_harv_customcapturelimits", "", CVAR_ARCHIVE | CVAR_ROM },
@@ -720,7 +707,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_harv_TeamBalance, "uie_harv_TeamBalance", "1", CVAR_ARCHIVE | CVAR_ROM },	// RWA: default on
 	{ &uie_harv_itemGroups, "uie_harv_itemGroups", "", CVAR_ARCHIVE | CVAR_ROM },
 	{ &uie_harv_itemsHidden, "uie_harv_itemsHidden", "", CVAR_ARCHIVE | CVAR_ROM },
-	{ &uie_harv_WarmUp, "uie_harv_WarmUp", "20", CVAR_ARCHIVE | CVAR_ROM },
+	{ &uie_harv_WarmUp, "uie_harv_WarmUp", "10", CVAR_ARCHIVE | CVAR_ROM },	// RWA: 10 s ready countdown, was 20
 	{ &ui_1fctf_capturelimit, "ui_1fctf_capturelimit", "5", CVAR_ARCHIVE },
 	{ &ui_1fctf_timelimit, "ui_1fctf_timelimit", "20", CVAR_ARCHIVE },
 	{ &ui_1fctf_friendly, "ui_1fctf_friendly", "0", CVAR_ARCHIVE },

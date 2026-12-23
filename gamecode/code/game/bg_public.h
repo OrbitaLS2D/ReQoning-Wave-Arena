@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"1.10 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
+#define	RWA_GAMECODE_VERSION	"1.11 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -185,6 +185,7 @@ typedef enum {
 #define RWA_WEAPONS_INSTA	65		// RWA: gauntlet + railgun
 #define RWA_WEAPONS_CA		4351	// RWA: gauntlet..PG + CG (QL CA 8447 with CG for HMG)
 #define RWA_WEAPONS_INFECTED	7		// RWA: gauntlet + MG + SG (QL infected factory g_startingWeapons 7)
+#define RWA_WEAPONS_FT		7		// RWA: Freeze Tag (ft): gauntlet + MG + SG
 
 // RWA: Quake Live default spawn ammo (g_startingAmmo_*): MG 100, SG 10, GL 10,
 // RL 5, LG 100, RG 5, PG 50, BFG 10. NG/PL/CG: QL has no NG/PL value, CG 100.
@@ -194,7 +195,7 @@ typedef enum {
 
 extern const bg_mode_t	bg_modeTable[];	// RWA
 extern const int		bg_numModes;	// RWA
-#define RWA_MODE_TABLE_ROWS	19	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
+#define RWA_MODE_TABLE_ROWS	20	// RWA: rows in bg_modeTable[]; bg_misc.c checks it at compile time in every module
 extern const bg_mode_t	bg_modeStock;	// RWA: rules for gametypes without a mode
 extern const bg_mode_t	bg_modeSinglePlayer;	// RWA: rules for single player (no ready-up)
 
@@ -271,6 +272,7 @@ typedef enum {
 #define PMF_AIR_CONTROL		4		// RWA: Infected zombie PQL air control (unused 16-bit pm_flags bit)
 #define PMF_DOUBLE_JUMP		128		// RWA: Infected zombie mid-air double jump (unused 16-bit pm_flags bit)
 #define PMF_DOUBLE_JUMPED	32768	// RWA: mid-air double jump already spent until landing (16-bit pm_flags bit)
+#define PMF_ATTACK_LOCKOUT	65536	// RWA: no weapon fire or holdable use (round modes: ready countdown, round countdown)
 
 #define	PMF_ALL_TIMES	(PMF_TIME_WATERJUMP|PMF_TIME_LAND|PMF_TIME_KNOCKBACK)
 

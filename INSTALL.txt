@@ -58,73 +58,7 @@ Do not flatten this. Names matter.
     |   |-- rwapak4-maps.pk3           OpenArena maps and levelshots
     |   |-- rwapak5-q3compat.pk3       clean-room Q3/Q3TA compatibility assets
     |   `-- rwapak6-vm.pk3             QVMs
-    |-- idassets/
-    |   |-- baseq3/                    YOU copy Q3 paks here
-    |   |   |-- pak0.pk3
-    |   |   |-- pak1.pk3
-    |   |   |-- pak2.pk3
-    |   |   |-- pak3.pk3
-    |   |   |-- pak4.pk3
-    |   |   |-- pak5.pk3
-    |   |   |-- pak6.pk3
-    |   |   |-- pak7.pk3
-    |   |   `-- pak8.pk3
-    |   `-- missionpack/               optional: Team Arena paks
-    |       |-- pak0.pk3
-    |       |-- pak1.pk3
-    |       |-- pak2.pk3
-    |       `-- pak3.pk3
     `-- maps/                          extra map pk3s
-
-This game does not ship id art. You must own Quake III Arena.
-
-id assets
----------
-REQUIRED — Quake III Arena 1.32 point release.
-
-Copy these files from a legitimate install (Steam, CD, GOG, etc.)
-into idassets/baseq3/ :
-
-    pak0.pk3
-    pak1.pk3
-    pak2.pk3
-    pak3.pk3
-    pak4.pk3
-    pak5.pk3
-    pak6.pk3
-    pak7.pk3
-    pak8.pk3
-
-Steam is usually:
-
-    steamapps/common/Quake 3 Arena/baseq3/pak0.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak1.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak2.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak3.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak4.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak5.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak6.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak7.pk3
-    steamapps/common/Quake 3 Arena/baseq3/pak8.pk3
-
-OPTIONAL — Team Arena.
-
-If you own it, copy these from the missionpack folder
-into idassets/missionpack/ (use whichever of these you have):
-
-    pak0.pk3
-    pak1.pk3
-    pak2.pk3
-    pak3.pk3
-
-Steam is usually:
-
-    steamapps/common/Quake 3 Arena/missionpack/pak0.pk3
-    steamapps/common/Quake 3 Arena/missionpack/pak1.pk3
-    steamapps/common/Quake 3 Arena/missionpack/pak2.pk3
-    steamapps/common/Quake 3 Arena/missionpack/pak3.pk3
-
-TA maps then work. The game still runs without the missionpack folder.
 
 Do not copy id vm/ files. This game uses the QVMs in baserwa/rwapak6-vm.pk3.
 OSP, CPMA, and other mods are not loaded.
@@ -132,9 +66,7 @@ OSP, CPMA, and other mods are not loaded.
 Linux
 -----
 1. Unpack the Linux build (or run "make" from the source repo; it installs to ~/RWA).
-2. Copy pak0.pk3 through pak8.pk3 into idassets/baseq3/
-3. Optional: copy Team Arena pak0.pk3 through pak3.pk3 into idassets/missionpack/
-4. Run:
+2. Run:
 
      ~/RWA/play.sh
 
@@ -150,9 +82,7 @@ Linux
 Windows
 -------
 1. Unpack the Windows build to a folder (example C:\RWA).
-2. Copy pak0.pk3 through pak8.pk3 into idassets\baseq3\
-3. Optional: copy Team Arena pak0.pk3 through pak3.pk3 into idassets\missionpack\
-4. Run reqwa.x64.exe
+2. Run reqwa.x64.exe
 
 Same folder names as Linux.
 
@@ -199,5 +129,4 @@ server_availableVotes limits which /callvote types players may call.
 callvote nextmap advances to the next pool map (no line argument). Every
 cvar with comments: docs/rwaserver.cfg.example.txt in the source repository.
 
-Do not copy q3config.cfg from Quake 3 into idassets. Paks only.
 default.cfg in rwapak1-scripts.pk3 is the factory file; leave that name alone.

@@ -115,6 +115,64 @@ void SCR_DrawPic( float x, float y, float width, float height, qhandle_t hShader
 
 
 /*
+** SCR_EnsureConsoleFont
+** RWA: register JetBrains Mono ExtraBold at native console pixel height
+*/
+static void SCR_EnsureConsoleFont( void ) {
+	int pt = smallchar_height;
+	if ( pt < 8 ) {
+		pt = 8;
+	} else if ( pt > 96 ) {
+		pt = 96;
+	}
+	if ( cls.consoleFontSize != pt && re.RegisterFont ) {
+		Com_Memset( &cls.consoleFont, 0, sizeof( cls.consoleFont ) );
+		re.RegisterFont( "fonts/jetbrainsmono_extrabold.ttf", pt, &cls.consoleFont );
+		cls.consoleFontSize = pt;
+	}
+}
+
+/*
+** SCR_DrawTTFChar
+** RWA: draw a printable ASCII glyph from the TrueType console font;
+** returns qfalse for special/control chars so caller falls back to bigchars.
+*/
+static qboolean SCR_DrawTTFChar( float x, float y, float cellW, float cellH, int ch ) {
+	const glyphInfo_t *g;
+	float pt, sc, gx, gy, baselineY;
+
+	if ( ch < 32 || ch > 126 ) {
+		return qfalse;
+	}
+	SCR_EnsureConsoleFont();
+	if ( !cls.consoleFont.glyphs[0].glyph || cls.consoleFont.glyphs[0].xSkip <= 0 ) {
+		return qfalse;
+	}
+	if ( ch == ' ' ) {
+		return qtrue;
+	}
+
+	g = &cls.consoleFont.glyphs[ch];
+	if ( g->imageWidth <= 0 || g->imageHeight <= 0 ) {
+		return qtrue;
+	}
+
+	pt = (float)cls.consoleFont.glyphs[0].xSkip;
+	sc = cellH / pt;
+	gx = x + ( cellW - g->xSkip * sc ) * 0.5f + g->pitch * sc;
+	baselineY = y + ( cellH - cls.consoleFont.glyphs[0].height * sc ) * 0.5f + cls.consoleFont.glyphs[0].top * sc;
+	gy = baselineY - g->top * sc;
+	if ( sc > 0.99f && sc < 1.01f ) {
+		gx = floorf( gx + 0.5f );
+		gy = floorf( gy + 0.5f );
+	}
+
+	re.DrawStretchPic( gx, gy, g->imageWidth * sc, g->imageHeight * sc,
+					   g->s, g->t, g->s2, g->t2, g->glyph );
+	return qtrue;
+}
+
+/*
 ** SCR_DrawChar
 ** chars are drawn at 640*480 virtual screen size
 */
@@ -138,6 +196,11 @@ static void SCR_DrawChar( int x, int y, float size, int ch ) {
 	aw = size;
 	ah = size;
 	SCR_AdjustFrom640( &ax, &ay, &aw, &ah );
+
+	// RWA: render printable ASCII with TrueType JetBrains Mono ExtraBold
+	if ( SCR_DrawTTFChar( ax, ay, aw, ah, ch ) ) {
+		return;
+	}
 
 	row = ch>>4;
 	col = ch&15;
@@ -172,6 +235,11 @@ void SCR_DrawSmallChar( int x, int y, int ch ) {
 		return;
 	}
 
+	// RWA: render printable ASCII with native-resolution TrueType JetBrains Mono ExtraBold
+	if ( SCR_DrawTTFChar( (float)x, (float)y, (float)smallchar_width, (float)smallchar_height, ch ) ) {
+		return;
+	}
+
 	row = ch>>4;
 	col = ch&15;
 
@@ -191,28 +259,16 @@ void SCR_DrawSmallChar( int x, int y, int ch ) {
 ** small string are drawn at native screen resolution
 */
 void SCR_DrawSmallString( int x, int y, const char *s, int len ) {
-	int row, col, ch, i;
-	float frow, fcol;
-	float size;
+	int ch, i;
 
 	if ( y < -smallchar_height ) {
 		return;
 	}
 
-	size = 0.0625;
-
+	// RWA: route through SCR_DrawSmallChar so console strings use TrueType
 	for ( i = 0; i < len; i++ ) {
 		ch = *s++ & 255;
-		row = ch>>4;
-		col = ch&15;
-
-		frow = row*0.0625;
-		fcol = col*0.0625;
-
-		re.DrawStretchPic( x, y, smallchar_width, smallchar_height,
-						   fcol, frow, fcol + size, frow + size, 
-						   cls.charSetShader );
-
+		SCR_DrawSmallChar( x, y, ch );
 		x += smallchar_width;
 	}
 }

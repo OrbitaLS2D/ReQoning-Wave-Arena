@@ -74,6 +74,35 @@ qboolean G_RoundIsCountdown( void ) {
 
 /*
 ==================
+G_RoundUpdateAttackLockout
+
+Sets or clears PMF_ATTACK_LOCKOUT on a client. In round modes, weapon fire
+and holdable use are blocked during the ready (warmup) countdown and during
+the countdown before each round; players can still move. Called from
+ClientThink_real() before Hook_Fire and Pmove, so the flag is current for
+this command and is sent to the client for prediction.
+==================
+*/
+void G_RoundUpdateAttackLockout( gclient_t *client ) {
+	qboolean	locked = qfalse;
+
+	if ( !client || !G_Mode()->roundBased ) {
+		return;
+	}
+	if ( level.warmupTime > 0 ) {
+		locked = qtrue;		// ready countdown running
+	} else if ( !level.warmupTime && level.roundState == ROUND_COUNTDOWN ) {
+		locked = qtrue;		// countdown before a round
+	}
+	if ( locked ) {
+		client->ps.pm_flags |= PMF_ATTACK_LOCKOUT;
+	} else {
+		client->ps.pm_flags &= ~PMF_ATTACK_LOCKOUT;
+	}
+}
+
+/*
+==================
 G_RoundBlockDamage
 
 Blocks all damage during non-active round states (countdown, waiting,
@@ -436,20 +465,87 @@ static void G_RoundCleanupEntities( void ) {
 
 /*
 ==================
-G_RoundStartCountdown
+G_RoundResetFreezeLiving
 
-Starts a fresh round countdown: clears transient entities, respawns all
-active players with full loadout, and holds them in PM_FREEZE until Fight.
+Freeze Tag (ft, ift, rft) round reset for a living, unfrozen player:
+the player stays where they are instead of respawning at a spawn point.
+Health, armor, weapons and ammo go back to the round-start kit, the same
+values ClientSpawn() gives. Carried timed powerups (Quad, Battle Suit,
+Haste, Invisibility, Regeneration) are cut to 3 seconds left, as in
+Quake Live; one with 3 seconds or less left keeps its own time. Holdables,
+position, velocity and view are left alone.
 ==================
 */
-static void G_RoundStartCountdown( int nextRoundNum ) {
+#define RWA_FREEZE_POWERUP_KEEP_MS	3000
+
+static void G_RoundResetFreezeLiving( gentity_t *ent ) {
+	gclient_t	*client = ent->client;
+	int			i, w;
+
+	memset( client->ps.ammo, 0, sizeof( client->ps.ammo ) );
+	G_GiveStartWeapons( client );
+	if ( G_Mode()->instagib ) {
+		client->ps.ammo[WP_RAILGUN] = -1;
+	}
+	client->ps.ammo[WP_GAUNTLET] = -1;
+	client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
+
+	ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH] + 25;
+	if ( G_Mode()->startHealth > 0 ) {
+		client->ps.stats[STAT_HEALTH] = G_Mode()->startHealth;
+		if ( client->ps.stats[STAT_HEALTH] > client->ps.stats[STAT_MAX_HEALTH] * 2 ) {
+			client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH] * 2;
+		}
+		ent->health = client->ps.stats[STAT_HEALTH];
+	}
+
+	client->ps.stats[STAT_ARMOR] = 0;
+	if ( G_Mode()->startArmor > 0 ) {
+		client->ps.stats[STAT_ARMOR] = G_Mode()->startArmor;
+		if ( client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] * 2 ) {
+			client->ps.stats[STAT_ARMOR] = client->ps.stats[STAT_MAX_HEALTH] * 2;
+		}
+	}
+
+	for ( i = PW_QUAD; i <= PW_REGEN; i++ ) {
+		if ( client->ps.powerups[i] > level.time + RWA_FREEZE_POWERUP_KEEP_MS ) {
+			client->ps.powerups[i] = level.time + RWA_FREEZE_POWERUP_KEEP_MS;
+		}
+	}
+
+	// weapon in hand: the mode's spawn weapon, else the highest held, as at spawn
+	client->ps.weapon = WP_GAUNTLET;
+	w = G_Mode()->spawnWeapon;
+	if ( w > WP_NONE && w < WP_NUM_WEAPONS
+		&& ( client->ps.stats[STAT_WEAPONS] & ( 1 << w ) ) ) {
+		client->ps.weapon = w;
+	} else {
+		for ( i = WP_NUM_WEAPONS - 1; i > 0; i-- ) {
+			if ( client->ps.stats[STAT_WEAPONS] & ( 1 << i ) ) {
+				client->ps.weapon = i;
+				break;
+			}
+		}
+	}
+	client->ps.weaponstate = WEAPON_READY;
+	client->ps.weaponTime = 0;
+}
+
+/*
+==================
+G_RoundPreparePlayers
+
+Starts a fresh round: clears transient entities and respawns all active
+players with full loadout. Players can move during the countdown
+(QL style); PMF_ATTACK_LOCKOUT blocks their weapon fire until Fight.
+==================
+*/
+static void G_RoundPreparePlayers( int nextRoundNum ) {
 	int			i;
 	gentity_t	*ent;
 	gclient_t	*cl;
 
 	level.roundNum = nextRoundNum;
-	level.roundState = ROUND_COUNTDOWN;
-	level.roundStateTime = level.time + RWA_ROUND_COUNTDOWN_MS;
 	level.roundWinner = -1;
 
 	G_RoundCleanupEntities();
@@ -467,17 +563,112 @@ static void G_RoundStartCountdown( int nextRoundNum ) {
 			continue;
 		}
 		cl->rwaEliminated = qfalse;
+		// Freeze Tag: a living, unfrozen player stays where they are;
+		// only the loadout resets and carried powerups are cut to 3 s.
+		// RWA: not in Freeze Arena (rfa): everyone respawns at spawn points, like CA
+		if ( G_Mode()->freeze && Q_stricmp( G_Mode()->name, "rfa" )
+			&& !cl->rwaFrozen && !cl->rwaSpawnRetryTime
+			&& ent->health > 0 && cl->ps.pm_type != PM_SPECTATOR
+			&& cl->ps.pm_type != PM_DEAD && cl->ps.pm_type != PM_FREEZE ) {
+			G_RoundResetFreezeLiving( ent );
+			continue;
+		}
 		G_FreezeClearClient( cl );
 		cl->sess.spectatorState = SPECTATOR_NOT;
 		cl->sess.spectatorClient = -1;
 		ClientSpawn( ent );
-		cl->ps.pm_type = PM_FREEZE;
+		// RWA: no PM_FREEZE here: players move freely during the countdown
 	}
 
 	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
 	G_RoundUpdateConfigstring();
-	G_BroadcastServerCommand( -1, va( "print \"Round %i starting...\n\"", level.roundNum ) );
+}
+
+/*
+==================
+G_RoundBeginActive
+
+Makes the current round active ("Fight!"). Used when a round countdown
+ends, and for Round 1, which starts right when the ready countdown ends
+(no separate Round 1 countdown).
+==================
+*/
+static void G_RoundRecordAwardBases( void );
+
+static void G_RoundBeginActive( void ) {
+	int			i;
+	gentity_t	*ent;
+	gclient_t	*cl;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		ent = &g_entities[ i ];
+		cl = &level.clients[ i ];
+		if ( ent->inuse && cl->pers.connected == CON_CONNECTED &&
+			cl->sess.sessionTeam != TEAM_SPECTATOR && !cl->rwaEliminated ) {
+			cl->ps.pm_type = PM_NORMAL;
+		}
+	}
+	level.roundState = ROUND_ACTIVE;
+	G_RoundRecordAwardBases();	// RWA: round-end Accuracy and Perfect
+	level.roundStateTime = ( g_roundtimelimit.integer > 0 )
+		? ( level.time + g_roundtimelimit.integer * 1000 ) : 0;
+	if ( G_Mode()->infected ) {
+		level.infectedLast = -1;
+		level.infectedSpreadTime = level.time;
+		level.infectedSpreadWarned = qfalse;
+		G_RoundCountSides( NULL, NULL, &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL );
+		G_RoundUpdateConfigstring();
+		for ( i = 0; i < level.maxclients; i++ ) {
+			if ( g_entities[ i ].inuse && level.clients[ i ].pers.connected == CON_CONNECTED ) {
+				if ( level.clients[ i ].sess.sessionTeam == TEAM_RED ) {
+					trap_SendServerCommand( i, "cp \"^1BITE!^7 Infect the survivors!\n\"" );
+				} else if ( level.clients[ i ].sess.sessionTeam == TEAM_BLUE ) {
+					trap_SendServerCommand( i, "cp \"^4SURVIVE!^7 Avoid the infected!\n\"" );
+				}
+			}
+		}
+	} else {
+		G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+		G_RoundUpdateConfigstring();
+		G_BroadcastServerCommand( -1, va( "cp \"Round %i - Fight!\n\"", level.roundNum ) );
+	}
+	G_LogPrintf( "RoundStart: %i\n", level.roundNum );
+}
+
+/*
+==================
+G_RoundStartCountdown
+==================
+*/
+static void G_RoundStartCountdown( int nextRoundNum ) {
+	G_RoundPreparePlayers( nextRoundNum );
+	level.roundState = ROUND_COUNTDOWN;
+	level.roundStateTime = level.time + RWA_ROUND_COUNTDOWN_MS;
+
+	G_BroadcastServerCommand( -1, va( "print \"Round %i starting...\\n\"", level.roundNum ) );
+
+	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
+	G_RoundUpdateConfigstring();
 	G_LogPrintf( "RoundCountdown: %i\n", level.roundNum );
+}
+
+/*
+==================
+G_RoundBeginNext
+
+Begins the next round. Round 1 has no separate countdown: it goes active
+right away (when the ready countdown ends, or when enough players arrive
+if the match started waiting for players). Later rounds get the usual
+countdown.
+==================
+*/
+static void G_RoundBeginNext( int nextRoundNum ) {
+	if ( nextRoundNum <= 1 ) {
+		G_RoundPreparePlayers( 1 );
+		G_RoundBeginActive();
+	} else {
+		G_RoundStartCountdown( nextRoundNum );
+	}
 }
 
 /*
@@ -745,7 +936,7 @@ void G_RoundOnWarmupEnd( void ) {
 		return;
 	}
 	if ( G_RoundHasEnoughPlayers() ) {
-		G_RoundStartCountdown( 1 );
+		G_RoundBeginNext( 1 );	// Round 1 starts as soon as the ready countdown ends
 	} else {
 		level.roundState = ROUND_WAITING;
 		level.roundNum = 0;
@@ -761,7 +952,7 @@ G_RoundOnClientSpawn
 
 Called at the end of ClientSpawn(). Players joining mid-round wait as
 eliminated spectators until the next round; players spawning during
-countdown are held frozen until Fight.
+countdown can move but cannot fire until Fight.
 ==================
 */
 void G_RoundOnClientSpawn( gentity_t *ent ) {
@@ -776,16 +967,12 @@ void G_RoundOnClientSpawn( gentity_t *ent ) {
 		return;
 	}
 	if ( G_Mode()->infected ) {
-		if ( level.roundState == ROUND_COUNTDOWN ) {
-			ent->client->ps.pm_type = PM_FREEZE;
-		}
 		return;
 	}
 	if ( level.roundState == ROUND_ACTIVE || level.roundState == ROUND_OVER ) {
 		G_RoundEliminateClient( ent );
-	} else if ( level.roundState == ROUND_COUNTDOWN ) {
-		ent->client->ps.pm_type = PM_FREEZE;
 	}
+	// RWA: no PM_FREEZE during the countdown: players move freely (QL style)
 }
 
 /*
@@ -869,7 +1056,7 @@ void G_RoundFrame( void ) {
 	switch ( level.roundState ) {
 	case ROUND_WAITING:
 		if ( G_RoundHasEnoughPlayers() ) {
-			G_RoundStartCountdown( level.roundNum + 1 );
+			G_RoundBeginNext( level.roundNum + 1 );
 		}
 		break;
 
@@ -889,39 +1076,7 @@ void G_RoundFrame( void ) {
 			break;
 		}
 		if ( level.time >= level.roundStateTime ) {
-			for ( i = 0; i < level.maxclients; i++ ) {
-				ent = &g_entities[ i ];
-				cl = &level.clients[ i ];
-				if ( ent->inuse && cl->pers.connected == CON_CONNECTED &&
-					cl->sess.sessionTeam != TEAM_SPECTATOR && !cl->rwaEliminated ) {
-					cl->ps.pm_type = PM_NORMAL;
-				}
-			}
-			level.roundState = ROUND_ACTIVE;
-			G_RoundRecordAwardBases();	// RWA: round-end Accuracy and Perfect
-			level.roundStateTime = ( g_roundtimelimit.integer > 0 )
-				? ( level.time + g_roundtimelimit.integer * 1000 ) : 0;
-			if ( G_Mode()->infected ) {
-				level.infectedLast = -1;
-				level.infectedSpreadTime = level.time;
-				level.infectedSpreadWarned = qfalse;
-				G_RoundCountSides( NULL, NULL, &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL );
-				G_RoundUpdateConfigstring();
-				for ( i = 0; i < level.maxclients; i++ ) {
-					if ( g_entities[ i ].inuse && level.clients[ i ].pers.connected == CON_CONNECTED ) {
-						if ( level.clients[ i ].sess.sessionTeam == TEAM_RED ) {
-							trap_SendServerCommand( i, "cp \"^1BITE!^7 Infect the survivors!\n\"" );
-						} else if ( level.clients[ i ].sess.sessionTeam == TEAM_BLUE ) {
-							trap_SendServerCommand( i, "cp \"^4SURVIVE!^7 Avoid the infected!\n\"" );
-						}
-					}
-				}
-			} else {
-				G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
-				G_RoundUpdateConfigstring();
-				G_BroadcastServerCommand( -1, va( "cp \"Round %i - Fight!\n\"", level.roundNum ) );
-			}
-			G_LogPrintf( "RoundStart: %i\n", level.roundNum );
+			G_RoundBeginActive();
 		}
 		break;
 

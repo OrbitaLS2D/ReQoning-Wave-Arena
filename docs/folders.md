@@ -28,9 +28,6 @@ Do not flatten these names. They matter.
   reqwa_opengl_* / reqwa_vulkan_*
   play.sh                       Linux launcher (sets both paths to this folder)
   baserwa/                      this game's paks, rwaserver.cfg, and your config
-  idassets/
-    baseq3/                     YOUR Quake III Arena pak0.pk3 – pak8.pk3
-    missionpack/                optional: YOUR Team Arena pak0.pk3 – pak3.pk3
   maps/                         auto-downloaded maps and user-added map pk3s
 ```
 
@@ -72,36 +69,6 @@ path but are not used, because `rwapak6-vm.pk3` is found first. Do not copy
 id `vm/` files into `baserwa/`.
 
 
-## idassets/
-
-This game does not ship id art. You must own Quake III Arena and copy its
-1.32 point-release paks into `idassets/baseq3/`:
-
-`pak0.pk3` … `pak8.pk3`
-
-Team Arena is optional. If you own it, copy `pak0.pk3` … `pak3.pk3` into
-`idassets/missionpack/`. The game still runs without that folder. TA maps
-then work.
-
-These directories are mounted by name in `FS_Startup`:
-
-```
-FS_AddGameDirectory( fs_basepath->string, "idassets/baseq3" );
-FS_AddGameDirectory( fs_basepath->string, "idassets/missionpack" );
-FS_AddGameDirectory( fs_basepath->string, "maps" );
-```
-
-Nothing under `idassets/` is ever autodownloaded or served.
-`FS_NeverDownloadPak` treats any path under `idassets/`, plus stock
-`baseq3/pak0`–`pak8` and `missionpack/pak0`–`pak3` names, as forbidden
-(`FS_IsIdAssetsPath`, `FS_IsQ3IdPak`, `FS_IsTeamArenaPak`). The client
-refuses them again before a download starts. Copy them from your own
-install only.
-
-Do not copy `q3config.cfg` from Quake 3 into `idassets/`. Paks only. RWA
-writes `rwaconfig.cfg` (see [Config](#config-rwaconfigcfg)).
-
-
 ## maps/
 
 Drop extra map pk3s here. A map pk3 is a zip that usually contains
@@ -129,7 +96,7 @@ alphabetical order, and a later name wins. A download named something like
 `vm/*.qvm`.
 
 RWA keeps extra and auto-downloaded maps in `maps/` and mounts that folder
-*before* `baserwa/` (the comment in `FS_Startup` is "id assets + downloaded
+*before* `baserwa/` (the comment in `FS_Startup` is "downloaded
 maps first (low priority)"). A pk3 in `maps/` can add maps, textures, and
 `.arena` tags. It cannot replace RWA's paks: `baserwa/` is searched later,
 so `rwapak6-vm.pk3` still supplies the QVMs, `default.cfg` still comes from
@@ -148,10 +115,8 @@ not change the relative order of the paks themselves.
 For a normal `play.sh` launch (no `fs_game` mod), first match wins, from
 lowest priority to highest:
 
-1. `idassets/baseq3/` — your Quake III paks
-2. `idassets/missionpack/` — your Team Arena paks, if present
-3. `maps/` — extra and auto-downloaded map pk3s
-4. `baserwa/` — the six RWA paks (this folder wins clashes)
+1. `maps/` — extra and auto-downloaded map pk3s
+2. `baserwa/` — the six RWA paks (this folder wins clashes)
 
 Inside a single folder, pk3 names are sorted alphabetically (case
 insensitive, `FS_SortFileList` / `FS_PathCmp`) and then prepended, so a

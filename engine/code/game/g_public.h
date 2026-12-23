@@ -50,6 +50,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #define SVF_SELF_PORTAL2		0x00020000  // merge a second pvs at entity->r.s.origin2 into snapshots
 
+// RWA: player entity is sent regardless of PVS to the clients whose bits are set in
+// RWA: r.s.generic1 (clients 0-31) and r.s.loopSound (clients 32-63); used for teammates
+#define SVF_RWA_TEAMMATE_PVS	0x00040000
+
 //===============================================================
 
 

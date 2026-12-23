@@ -49,8 +49,8 @@ http://www.planetquake.com/uie
 #define ART_FX_YELLOW		"menu/art/fx_yel"
 
 #define ID_NAME			10
-#define ID_HANDICAP		11
 #define ID_EFFECTS		12
+#define ID_EFFECTS2		16	// RWA: color2 slider
 #define ID_BACK			13
 #define ID_MODEL		14
 #define ID_MODELTYPE	15
@@ -68,8 +68,8 @@ typedef struct {
 	menufield_s			shortName;	// RWA: shortName userinfo (scoreboard / HUD), empty = first 5 of the name
 	menufield_s			clan;		// RWA: clan userinfo (scoreboard tag)
 	char				autoShort[BG_SHORTNAME_SIZE];	// RWA: what an empty shortName shows
-	menulist_s			handicap;
-	menulist_s			effects;
+	menulist_s			effects;	// RWA: Effects 1 (color1)
+	menulist_s			effects2;	// RWA: Effects 2 (color2)
 
 	menubitmap_s		back;
 	menubitmap_s		model;
@@ -80,36 +80,10 @@ typedef struct {
 	qhandle_t			fxPic;
 	int					current_fx;
 	modelAnim_t			player;
-
-	awardInfo_t			awards;
 } playersettings_t;
 
 
 static playersettings_t	s_playersettings;
-
-static const char *handicap_items[] = {
-	"None",
-	"95",
-	"90",
-	"85",
-	"80",
-	"75",
-	"70",
-	"65",
-	"60",
-	"55",
-	"50",
-	"45",
-	"40",
-	"35",
-	"30",
-	"25",
-	"20",
-	"15",
-	"10",
-	"5",
-	NULL
-};
 
 
 
@@ -290,35 +264,12 @@ static void PlayerSettings_DrawField( void *self ) {
 	}
 }
 
-/*
-=================
-PlayerSettings_DrawHandicap
-=================
-*/
-static void PlayerSettings_DrawHandicap( void *self ) {
-	menulist_s		*item;
-	qboolean		focus;
-	int				style;
-	float			*color;
-
-	item = (menulist_s *)self;
-	focus = (item->generic.parent->cursor == item->generic.menuPosition);
-
-	style = UI_LEFT|UI_SMALLFONT;
-	color = text_color_normal;
-	if( focus ) {
-		style |= UI_PULSE;
-		color = text_color_highlight;
-	}
-
-	UI_DrawProportionalString( item->generic.x, item->generic.y, "Handicap", style, color );
-	UI_DrawProportionalString( item->generic.x + 64, item->generic.y + PROP_HEIGHT, handicap_items[item->curvalue], style, color );
-}
-
 
 /*
 =================
 PlayerSettings_DrawEffects
+
+RWA: shared drawer for Effects 1 (color1) and Effects 2 (color2)
 =================
 */
 static void PlayerSettings_DrawEffects( void *self ) {
@@ -339,7 +290,8 @@ static void PlayerSettings_DrawEffects( void *self ) {
 		color = text_color_highlight;
 	}
 
-	UI_DrawProportionalString( item->generic.x, item->generic.y, "Effects", style, color );
+	// RWA: use item label ("Effects 1" / "Effects 2")
+	UI_DrawProportionalString( item->generic.x, item->generic.y, item->generic.name, style, color );
 
 	UI_DrawHandlePic( item->generic.x + 64, item->generic.y + PROP_HEIGHT + 8, 128, 8, s_playersettings.fxBasePic );
 	c = item->curvalue + 1;
@@ -370,8 +322,7 @@ PlayerSettings_DrawMenu
 */
 static void PlayerSettings_MenuDraw(void)
 {
-	UIE_AwardIcons_DrawValues(&s_playersettings.awards);
-
+	// RWA: awards removed from Player Settings
 	if (uis.firstdraw)
 		PlayerSettings_SetPlayerModelType();
 
@@ -399,11 +350,9 @@ static void PlayerSettings_SaveChanges( void ) {
 	// RWA: clan tag
 	trap_Cvar_Set( "clan", s_playersettings.clan.field.buffer );
 
-	// handicap
-	trap_Cvar_SetValue( "handicap", 100 - s_playersettings.handicap.curvalue * 5 );
-
-	// effects color
+	// effects color 1 and 2
 	trap_Cvar_SetValue( "color1", s_playersettings.effects.curvalue + 1 );
+	trap_Cvar_SetValue( "color2", s_playersettings.effects2.curvalue + 1 );	// RWA
 }
 
 
@@ -426,9 +375,7 @@ PlayerSettings_SetMenuItems
 =================
 */
 static void PlayerSettings_SetMenuItems( void ) {
-	vec3_t	viewangles;
 	int		c;
-	int		h;
 
 	// name
 	Q_strncpyz( s_playersettings.name.field.buffer, UI_Cvar_VariableString("name"), sizeof(s_playersettings.name.field.buffer) );
@@ -445,37 +392,23 @@ static void PlayerSettings_SetMenuItems( void ) {
 	Q_strncpyz( s_playersettings.clan.field.buffer, UI_Cvar_VariableString( "clan" ), sizeof( s_playersettings.clan.field.buffer ) );
 	s_playersettings.clan.field.cursor = strlen( s_playersettings.clan.field.buffer );
 
-	// effects color
+	// effects color 1
 	c = trap_Cvar_VariableValue( "color1" ) - 1;
 	if ( c < 0 || c > 6 ) {
 		c = 6;
 	}
 	s_playersettings.effects.curvalue = c;
 
+	// RWA: effects color 2
+	c = trap_Cvar_VariableValue( "color2" ) - 1;
+	if ( c < 0 || c > 6 ) {
+		c = 6;
+	}
+	s_playersettings.effects2.curvalue = c;
+
 	// model/skin
 	UIE_PlayerInfo_InitModel(&s_playersettings.player);
-
-	// handicap
-	h = Com_Clamp( 5, 100, trap_Cvar_VariableValue("handicap") );
-	s_playersettings.handicap.curvalue = 20 - h / 5;
 }
-
-
-/*
-=================
-PlayerSettings_AwardEvent
-=================
-*/
-static void PlayerSettings_AwardEvent( void* ptr, int notification ) {
-	int		n;
-
-	if (notification != QM_ACTIVATED) {
-		return;
-	}
-
-	UIE_AwardIcons_PlaySound(&s_playersettings.awards, (menucommon_s*)ptr);
-}
-
 
 
 /*
@@ -489,8 +422,13 @@ static void PlayerSettings_MenuEvent( void* ptr, int event ) {
 	}
 
 	switch( ((menucommon_s*)ptr)->id ) {
-	case ID_HANDICAP:
-		trap_Cvar_Set( "handicap", va( "%i", 100 - 25 * s_playersettings.handicap.curvalue ) );
+	// RWA: apply color1 / color2 immediately on change
+	case ID_EFFECTS:
+		trap_Cvar_SetValue( "color1", s_playersettings.effects.curvalue + 1 );
+		break;
+
+	case ID_EFFECTS2:
+		trap_Cvar_SetValue( "color2", s_playersettings.effects2.curvalue + 1 );
 		break;
 
 	case ID_MODEL:
@@ -517,7 +455,6 @@ PlayerSettings_MenuInit
 */
 static void PlayerSettings_MenuInit( void ) {
 	int		y;
-	float 	sizeScale;
 
 	memset(&s_playersettings,0,sizeof(playersettings_t));
 
@@ -530,8 +467,6 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.menu.key        = PlayerSettings_MenuKey;
 	s_playersettings.menu.wrapAround = qtrue;
 	s_playersettings.menu.fullscreen = qtrue;
-
-	sizeScale = UI_ProportionalSizeScale( UI_SMALLFONT );
 
 	s_playersettings.banner.generic.type  = MTYPE_BTEXT;
 	s_playersettings.banner.generic.x     = 320;
@@ -582,31 +517,36 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.clan.generic.right			= MENUTEXT_COLUMN + 200;
 	s_playersettings.clan.generic.bottom		= y + 2 * PROP_HEIGHT;
 
-	y += 2 * PROP_HEIGHT;	// RWA: was 5 * PROP_HEIGHT / 2
-	s_playersettings.handicap.generic.type		= MTYPE_SPINCONTROL;
-	s_playersettings.handicap.generic.flags		= QMF_NODEFAULTINIT;
-	s_playersettings.handicap.generic.id		= ID_HANDICAP;
-	s_playersettings.handicap.generic.ownerdraw	= PlayerSettings_DrawHandicap;
-	s_playersettings.handicap.generic.x			= MENUTEXT_COLUMN;
-	s_playersettings.handicap.generic.y			= y;
-	s_playersettings.handicap.generic.left		= MENUTEXT_COLUMN - 8;
-	s_playersettings.handicap.generic.top		= y - 8;
-	s_playersettings.handicap.generic.right		= MENUTEXT_COLUMN + 200;
-	s_playersettings.handicap.generic.bottom	= y + 2 * PROP_HEIGHT;
-	s_playersettings.handicap.numitems			= 20;
-
-	y += 2 * PROP_HEIGHT;	// RWA: was 5 * PROP_HEIGHT / 2
+	// RWA: Effects 1 (color1) and Effects 2 (color2); Handicap and Awards dropped
+	y += 2 * PROP_HEIGHT;
 	s_playersettings.effects.generic.type		= MTYPE_SPINCONTROL;
+	s_playersettings.effects.generic.name		= "Effects 1";
 	s_playersettings.effects.generic.flags		= QMF_NODEFAULTINIT;
 	s_playersettings.effects.generic.id			= ID_EFFECTS;
+	s_playersettings.effects.generic.callback	= PlayerSettings_MenuEvent;
 	s_playersettings.effects.generic.ownerdraw	= PlayerSettings_DrawEffects;
 	s_playersettings.effects.generic.x			= MENUTEXT_COLUMN;
 	s_playersettings.effects.generic.y			= y;
 	s_playersettings.effects.generic.left		= MENUTEXT_COLUMN - 8;
 	s_playersettings.effects.generic.top		= y - 8;
 	s_playersettings.effects.generic.right		= MENUTEXT_COLUMN + 200;
-	s_playersettings.effects.generic.bottom		= y + 2* PROP_HEIGHT;
+	s_playersettings.effects.generic.bottom		= y + 2 * PROP_HEIGHT;
 	s_playersettings.effects.numitems			= 7;
+
+	y += 2 * PROP_HEIGHT;
+	s_playersettings.effects2.generic.type		= MTYPE_SPINCONTROL;
+	s_playersettings.effects2.generic.name		= "Effects 2";
+	s_playersettings.effects2.generic.flags		= QMF_NODEFAULTINIT;
+	s_playersettings.effects2.generic.id		= ID_EFFECTS2;
+	s_playersettings.effects2.generic.callback	= PlayerSettings_MenuEvent;
+	s_playersettings.effects2.generic.ownerdraw	= PlayerSettings_DrawEffects;
+	s_playersettings.effects2.generic.x			= MENUTEXT_COLUMN;
+	s_playersettings.effects2.generic.y			= y;
+	s_playersettings.effects2.generic.left		= MENUTEXT_COLUMN - 8;
+	s_playersettings.effects2.generic.top		= y - 8;
+	s_playersettings.effects2.generic.right		= MENUTEXT_COLUMN + 200;
+	s_playersettings.effects2.generic.bottom	= y + 2 * PROP_HEIGHT;
+	s_playersettings.effects2.numitems			= 7;
 
 	s_playersettings.model.generic.type			= MTYPE_BITMAP;
 	s_playersettings.model.generic.name			= ART_MODEL0;
@@ -646,28 +586,22 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.item_null.height			= 480;
 
 	s_playersettings.modeltype.generic.type			= MTYPE_PTEXT;
-	s_playersettings.modeltype.generic.flags			= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-	s_playersettings.modeltype.generic.x				= 480;
-	s_playersettings.modeltype.generic.y				= PLAYERMODEL_TEXTHEIGHT + PROP_HEIGHT*sizeScale;
-	s_playersettings.modeltype.generic.id				= ID_MODELTYPE;
+	s_playersettings.modeltype.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_playersettings.modeltype.generic.x			= 480;
+	s_playersettings.modeltype.generic.y			= 405;
+	s_playersettings.modeltype.generic.id			= ID_MODELTYPE;
 	s_playersettings.modeltype.generic.callback		= PlayerSettings_MenuEvent;
-	s_playersettings.modeltype.string					= "";
-	s_playersettings.modeltype.color					= text_color_normal;
-	s_playersettings.modeltype.style					= UI_CENTER|UI_DROPSHADOW|UI_SMALLFONT;
+	s_playersettings.modeltype.string				= "";
+	s_playersettings.modeltype.color				= text_color_normal;
+	s_playersettings.modeltype.style				= UI_CENTER|UI_DROPSHADOW|UI_SMALLFONT;
 
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.banner );
-
-	// setup and add award values
-	s_playersettings.awards.bCentre = qtrue;
-	s_playersettings.awards.iconOffset = 0;
-	s_playersettings.awards.iconRaise = 24;
-	UIE_AwardIcons_InitControls(&s_playersettings.menu, &s_playersettings.awards, PlayerSettings_AwardEvent);
 
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.name );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.shortName );	// RWA
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.clan );	// RWA
-	Menu_AddItem( &s_playersettings.menu, &s_playersettings.handicap );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.effects );
+	Menu_AddItem( &s_playersettings.menu, &s_playersettings.effects2 );	// RWA
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.model );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.back );
 	Menu_AddItem( &s_playersettings.menu, &s_playersettings.modeltype );
@@ -692,8 +626,6 @@ void PlayerSettings_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_MODEL1 );
 	trap_R_RegisterShaderNoMip( ART_BACK0 );
 	trap_R_RegisterShaderNoMip( ART_BACK1 );
-
-	UIE_AwardIcons_Cache(&s_playersettings.awards);
 
 	s_playersettings.fxBasePic = trap_R_RegisterShaderNoMip( ART_FX_BASE );
 	s_playersettings.fxPic = trap_R_RegisterShaderNoMip( ART_FX_WHITE );

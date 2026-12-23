@@ -1173,6 +1173,129 @@ static qboolean StartServer_IsBiasedMap(int idtype, int index)
 
 
 
+// RWA: Practice map pool. The chosen mode's mappool_<mode>.txt (the same file
+// Practice sets as server_mapPoolFile for the end-of-match vote and rotation),
+// so the Practice start script only lists maps from that pool.
+#define PRACTICE_POOL_MAXMAPS	512
+#define PRACTICE_POOL_MAXBYTES	( 64 * 1024 )
+static char		practicePoolFile[MAX_QPATH];
+static char		practicePoolMaps[PRACTICE_POOL_MAXMAPS][MAX_QPATH];
+static int		practicePoolCount;
+static char		practicePoolBuf[PRACTICE_POOL_MAXBYTES + 1];
+
+static const char* Practice_PoolFile( void )
+{
+	const bg_mode_t* pm;
+
+	pm = (s_scriptdata.mode >= 0 && s_scriptdata.mode < bg_numModes) ? &bg_modeTable[s_scriptdata.mode] : NULL;
+	if (!pm)
+		return "mappool_ffa.txt";
+	if (!Q_stricmp(pm->name, "1v1"))
+		return "mappool_duel.txt";
+	if (!Q_stricmp(pm->name, "1fctf"))
+		return "mappool_1f.txt";
+	return va("mappool_%s.txt", pm->name);
+}
+
+static void Practice_LoadPool( void )
+{
+	fileHandle_t fh;
+	int len, pos, n, i, j;
+	char line[256];
+	char *bar, *mode;
+	const bg_mode_t* pm;
+
+	Q_strncpyz(practicePoolFile, Practice_PoolFile(), sizeof(practicePoolFile));
+	practicePoolCount = 0;
+	pm = (s_scriptdata.mode >= 0 && s_scriptdata.mode < bg_numModes) ? &bg_modeTable[s_scriptdata.mode] : NULL;
+
+	len = trap_FS_FOpenFile(practicePoolFile, &fh, FS_READ);
+	if (len < 0 || fh == FS_INVALID_HANDLE)
+	{
+		trap_Print(va(S_COLOR_YELLOW "Practice: map pool %s not found\n", practicePoolFile));
+		return;
+	}
+	if (len > PRACTICE_POOL_MAXBYTES)
+		len = PRACTICE_POOL_MAXBYTES;
+	trap_FS_Read(practicePoolBuf, len, fh);
+	trap_FS_FCloseFile(fh);
+	practicePoolBuf[len] = '\0';
+
+	pos = 0;
+	while (pos < len && practicePoolCount < PRACTICE_POOL_MAXMAPS)
+	{
+		n = 0;
+		while (pos < len && practicePoolBuf[pos] != '\n' && practicePoolBuf[pos] != '\r')
+		{
+			if (n < (int)sizeof(line) - 1)
+				line[n++] = practicePoolBuf[pos];
+			pos++;
+		}
+		line[n] = '\0';
+		while (pos < len && (practicePoolBuf[pos] == '\n' || practicePoolBuf[pos] == '\r'))
+			pos++;
+		for (i = 0; line[i]; i++)
+		{
+			if (line[i] == '#' || (line[i] == '/' && line[i + 1] == '/'))
+			{
+				line[i] = '\0';
+				break;
+			}
+		}
+		i = 0;
+		while (line[i] == ' ' || line[i] == '\t')
+			i++;
+		if (i > 0)
+			memmove(line, line + i, strlen(line + i) + 1);
+		n = (int)strlen(line);
+		while (n > 0 && (line[n - 1] == ' ' || line[n - 1] == '\t'))
+			line[--n] = '\0';
+		if (!line[0])
+			continue;
+		bar = strchr(line, '|');
+		if (!bar)
+			continue;
+		*bar = '\0';
+		mode = bar + 1;
+		while (*mode == ' ' || *mode == '\t')
+			mode++;
+		n = (int)strlen(line);
+		while (n > 0 && (line[n - 1] == ' ' || line[n - 1] == '\t'))
+			line[--n] = '\0';
+		n = (int)strlen(mode);
+		while (n > 0 && (mode[n - 1] == ' ' || mode[n - 1] == '\t'))
+			mode[--n] = '\0';
+		if (!line[0])
+			continue;
+		// only lines for the chosen mode
+		if (pm && Q_stricmp(mode, pm->name))
+			continue;
+		for (j = 0; j < practicePoolCount; j++)
+		{
+			if (!Q_stricmp(practicePoolMaps[j], line))
+				break;
+		}
+		if (j < practicePoolCount)
+			continue;
+		Q_strncpyz(practicePoolMaps[practicePoolCount++], line, MAX_QPATH);
+	}
+}
+
+static qboolean Practice_PoolHasMap( const char* mapname )
+{
+	int i;
+	const char* file = Practice_PoolFile();
+
+	if (Q_stricmp(file, practicePoolFile))
+		Practice_LoadPool();
+	for (i = 0; i < practicePoolCount; i++)
+	{
+		if (!Q_stricmp(practicePoolMaps[i], mapname))
+			return qtrue;
+	}
+	return qfalse;
+}
+
 /*
 =================
 StartServer_ExcludeMap_callback
@@ -1200,6 +1323,10 @@ static qboolean StartServer_ExcludeMap_callback(const char* info)
 
 	mapname = Info_ValueForKey(info, "map");
 	if (!StartServer_MapSupportsBots(mapname))
+		return qfalse;
+
+	// RWA: Practice only uses maps from the chosen mode's map pool
+	if (s_scriptdata.practice && !Practice_PoolHasMap(mapname))
 		return qfalse;
 
 	idmap = StartServer_IsIdMap(mapname);
@@ -1358,8 +1485,8 @@ static qboolean StartServer_WriteMapParams( void )
 
 	source = s_scriptdata.map.listSource;
 
-	// RWA: Practice: the cycle is the whole map list for the gametype (up to
-	// MAX_NUMMAPS), so no map repeats until every map has been played
+	// RWA: Practice: the cycle is the chosen mode's map pool (installed maps
+	// with bot support only), so no map repeats until the pool has been played
 	if (s_scriptdata.practice && StartServer_IsRandomGeneratedMapList(source))
 	{
 		value = UI_BuildMapListByType(s_serverexec.map_rnd, MAX_MAPS_LIST, s_scriptdata.gametype, StartServer_ExcludeMap_callback);
@@ -1936,9 +2063,11 @@ qboolean StartServer_CreateServer(const char* scriptFile)
 			teamjoin = va("team %s", bot_teamname[StartServer_GetPlayerTeam()]);
 		}
 		else if (s_scriptdata.gametype == GT_TOURNAMENT) {
-			// RWA: bots join first, so they take the first client numbers; they wait as spectators
+			// RWA: bots join first, so they take the first client numbers; put them in the queue
+			// (not spectators, who chose to watch and are never pulled in) so the duel/Tourney
+			// Arena picks them up once the human has taken a slot
 			for (i = 0; i < s_serverexec.player_client; i++)
-				AddScript(va("forceteam %i spectator;", i));
+				AddScript(va("forceteam %i queue;", i));
 		}
 
 		AddScript(teamjoin);

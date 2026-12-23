@@ -4013,8 +4013,7 @@ void Com_Init( char *commandLine ) {
 		// if the user didn't give any commands, run default action
 		if ( !com_dedicated->integer ) {
 #ifndef DEDICATED
-			if ( !com_skipIdLogo || !com_skipIdLogo->integer )
-				Cbuf_AddText( "cinematic rwa_intro.RoQ\n" );	// RWA: own startup intro (was idlogo.RoQ); any key skips it
+			// RWA: startup intro removed for now (rwa_intro.RoQ had broken audio); restore when a final intro is ready
 			if( !com_introPlayed->integer ) {
 				Cvar_Set( com_introPlayed->name, "1" );
 				Cvar_Set( "nextmap", "cinematic intro.RoQ" );

@@ -44,7 +44,7 @@ http://www.planetquake.com/uie
 #include "ui_local.h"
 
 
-#define ID_SINGLEPLAYER			10
+// RWA: ID_SINGLEPLAYER (10) removed with the Single Player menu entry
 #define ID_MULTIPLAYER			11
 #define ID_SETUP				12
 #define ID_DEMOS				13
@@ -68,7 +68,6 @@ vec4_t color_translucent	= {1.0f, 1.0f, 1.0f, 0.2f};
 typedef struct {
 	menuframework_s	menu;
 
-	menutext_s		singleplayer;
 	menutext_s      skirmish;
 	menutext_s		multiplayer;
 	menutext_s		setup;
@@ -122,10 +121,6 @@ void Main_MenuEvent (void* ptr, int event) {
 	}
 
 	switch( ((menucommon_s*)ptr)->id ) {
-	case ID_SINGLEPLAYER:
-		UI_SPLevelMenu();
-		break;
-
     case ID_SKIRMISH:
         UI_PracticeMenu();	// RWA: was UI_StartServerMenu(qfalse) (old Skirmish pages)
         break;
@@ -337,22 +332,8 @@ void UI_MainMenu( void ) {
 	s_main.menu.wrapAround = qtrue;
 	s_main.menu.showlogo = qtrue;
 
-	// RWA: single player is off for 1.01 (code kept for later use)
+	// RWA: Single Player removed from the main menu
 	y = 134;
-	/*
-	s_main.singleplayer.generic.type		= MTYPE_PTEXT;
-	s_main.singleplayer.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-	s_main.singleplayer.generic.x			= MAIN_MENU_CENTER;
-	s_main.singleplayer.generic.y			= y;
-	s_main.singleplayer.generic.id			= ID_SINGLEPLAYER;
-	s_main.singleplayer.generic.callback	= Main_MenuEvent;
-	s_main.singleplayer.string				= "SINGLE PLAYER";
-	RWA: RWA menu theme color
-	s_main.singleplayer.color				= color_menu;
-	s_main.singleplayer.style				= style;
-
-	y += MAIN_MENU_VERTICAL_SPACING;
-	*/	// RWA: end of the single player block
 	s_main.skirmish.generic.type			= MTYPE_PTEXT;
 	s_main.skirmish.generic.flags	    	= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_main.skirmish.generic.x			    = MAIN_MENU_CENTER;
@@ -440,7 +421,6 @@ void UI_MainMenu( void ) {
 	s_main.model.bitmap.width	            = PLAYERMODEL_WIDTH;
 	s_main.model.bitmap.height            = PLAYERMODEL_HEIGHT;
 
-	// RWA: Menu_AddItem( &s_main.menu,	&s_main.singleplayer );	(single player off for 1.01)
 	Menu_AddItem( &s_main.menu,	&s_main.skirmish );
 	Menu_AddItem( &s_main.menu,	&s_main.multiplayer );
 	Menu_AddItem( &s_main.menu,	&s_main.setup );

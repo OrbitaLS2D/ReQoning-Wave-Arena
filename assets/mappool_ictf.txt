@@ -1,4 +1,4 @@
-# mappool_ictf.txt: RWA Instagib CTF map pool (27 stock maps tagged "ctf" in arenas.txt).
+# mappool_ictf.txt: RWA Instagib CTF map pool (28 stock maps tagged "ctf" in arenas.txt).
 # One map|mode line per map. The Practice menu uses this file for ictf.
 # A server can use it too: set server_mapPoolFile "mappool_ictf.txt"
 am_lavactf|ictf
@@ -6,17 +6,18 @@ am_lavactfxl|ictf
 am_mckinleyish2|ictf
 am_thornish|ictf
 cbctf1|ictf
-ctf_compromise|ictf
 ctf_gate1|ictf
 ctf_inyard|ictf
 czest2ctf|ictf
 czest3ctf|ictf
 delta|ictf
 hydronex2|ictf
+islandctf|ictf
 mlctf1beta|ictf
 oa_bases3|ictf
 oa_bases3plus3|ictf
 oa_bases3p3ta|ictf
+oa_bases5|ictf
 oa_bases7|ictf
 oa_ctf2|ictf
 oa_ctf4ish|ictf

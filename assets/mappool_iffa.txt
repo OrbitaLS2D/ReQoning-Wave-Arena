@@ -1,4 +1,4 @@
-# mappool_iffa.txt: RWA Instagib FFA map pool (31 stock maps tagged "ffa" in arenas.txt).
+# mappool_iffa.txt: RWA Instagib FFA map pool (35 stock maps tagged "ffa" in arenas.txt).
 # One map|mode line per map. The Practice menu uses this file for iffa.
 # A server can use it too: set server_mapPoolFile "mappool_iffa.txt"
 oa_rpg3dm2|iffa
@@ -32,3 +32,7 @@ suspended|iffa
 czest1tourney|iffa
 oa_pvomit|iffa
 oa_dm2|iffa
+oa_bases3cl|iffa
+dm4ish|iffa
+islanddm|iffa
+q3dm6ish|iffa

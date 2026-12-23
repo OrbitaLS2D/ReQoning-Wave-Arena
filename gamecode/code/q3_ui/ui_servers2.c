@@ -1538,6 +1538,10 @@ static void ArenaServers_MenuInit( void ) {
 		if ( !bg_modeTable[i].available ) {
 			continue;
 		}
+		// RWA: Infected hidden from the server browser Mode filter for now (dropped; to be rethought)
+		if ( !Q_stricmp( bg_modeTable[i].name, "infected" ) ) {
+			continue;
+		}
 		browser_modeItems[n] = bg_modeTable[i].title;
 		browser_modeRows[n] = i;
 		n++;

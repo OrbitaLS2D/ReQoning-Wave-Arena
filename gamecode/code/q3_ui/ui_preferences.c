@@ -48,6 +48,8 @@ http://www.planetquake.com/uie
 // RWA: art
 #define ART_BACK0				"menu/art/back_0"
 #define ART_BACK1				"menu/art/back_1"
+#define ART_RESET0				"menu/art/reset_0"	// RWA: RESET button
+#define ART_RESET1				"menu/art/reset_1"	// RWA: RESET button
 
 #define	NUM_CROSSHAIRS			10
 
@@ -62,6 +64,7 @@ http://www.planetquake.com/uie
 #define ID_PREF_BASE			100		// RWA: item ids are ID_PREF_BASE + table index
 #define ID_PREF_BACK			10
 #define ID_PREF_PAGE			11
+#define ID_PREF_RESET			12	// RWA: RESET button
 
 // RWA: choice lists
 static const char *pref_offOn[] = { "Off", "On", NULL };
@@ -157,6 +160,7 @@ typedef struct {
 	rwaOptionWidget_t	w[NUM_PREF_ITEMS];	// RWA: one widget per pref_items row
 	menutext_s			pageButton;	// RWA: PAGE 1 / PAGE 2
 	menubitmap_s		back;
+	menubitmap_s		reset;	// RWA: RESET button
 
 	int					columns;	// RWA: 3, or 2 with a second page
 	int					page;
@@ -230,6 +234,22 @@ static void Preferences_Event( void *ptr, int notification ) {
 	if ( id == ID_PREF_BACK ) {	// RWA
 		if ( notification == QM_ACTIVATED ) {
 			UI_PopMenu();
+		}
+		return;
+	}
+	// RWA: RESET restores only the Preferences cvars to their defaults
+	if ( id == ID_PREF_RESET ) {
+		if ( notification == QM_ACTIVATED ) {
+			for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+				if ( pref_items[i].type != PT_SECTION && pref_items[i].cvar ) {
+					trap_Cvar_Reset( pref_items[i].cvar );
+				}
+			}
+			for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+				if ( pref_items[i].type != PT_SECTION ) {
+					Pref_Load( i );
+				}
+			}
 		}
 		return;
 	}
@@ -514,6 +534,19 @@ static void Preferences_MenuInit( void ) {
 	s_preferences.back.focuspic         = ART_BACK1;
 	Menu_AddItem( &s_preferences.menu, &s_preferences.back );
 
+	// RWA: RESET button, bottom right, mirroring BACK
+	s_preferences.reset.generic.type     = MTYPE_BITMAP;
+	s_preferences.reset.generic.name     = ART_RESET0;
+	s_preferences.reset.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_preferences.reset.generic.callback = Preferences_Event;
+	s_preferences.reset.generic.id       = ID_PREF_RESET;
+	s_preferences.reset.generic.x        = left + width + 8;
+	s_preferences.reset.generic.y        = 480-64;
+	s_preferences.reset.width            = 128;
+	s_preferences.reset.height           = 64;
+	s_preferences.reset.focuspic         = ART_RESET1;
+	Menu_AddItem( &s_preferences.menu, &s_preferences.reset );
+
 	// RWA: fields are cleared by Menu_AddItem, so load every value again
 	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
 		if ( pref_items[i].type != PT_SECTION ) {
@@ -534,6 +567,8 @@ void Preferences_Cache( void ) {
 
 	trap_R_RegisterShaderNoMip( ART_BACK0 );
 	trap_R_RegisterShaderNoMip( ART_BACK1 );
+	trap_R_RegisterShaderNoMip( ART_RESET0 );	// RWA: RESET button
+	trap_R_RegisterShaderNoMip( ART_RESET1 );	// RWA: RESET button
 	for( n = 0; n < NUM_CROSSHAIRS; n++ ) {
 		s_preferences.crosshairShader[n] = trap_R_RegisterShaderNoMip( va("gfx/2d/crosshair%c", 'a' + n ) );
 	}

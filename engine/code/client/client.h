@@ -333,6 +333,8 @@ typedef struct {
 	qhandle_t	charSetShader;
 	qhandle_t	whiteShader;
 	qhandle_t	consoleShader;
+	fontInfo_t	consoleFont;		// RWA: JetBrains Mono ExtraBold TrueType console font
+	int			consoleFontSize;	// RWA: registered pixel height for consoleFont
 
 	int			lastVidRestart;
 	int			soundMuted;

@@ -1,4 +1,4 @@
-# mappool_mt.txt: RWA ReQ1v1 (Multitourney) map pool (14 stock tourney maps).
+# mappool_mt.txt: RWA ReQ1v1 (Multitourney) map pool (18 stock tourney maps).
 # One map|mode line per map.
 # A server can use it too: set server_mapPoolFile "mappool_mt.txt"
 oa_rpg3dm2|mt
@@ -15,3 +15,7 @@ am_galmevish2|mt
 aggressor|mt
 oa_shouse|mt
 oa_dm4|mt
+oa_bases3cl|mt
+dm4ish|mt
+oa_dm6|mt
+q3dm6ish|mt

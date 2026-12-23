@@ -698,6 +698,12 @@ void Hook_Fire( gentity_t *ent ) {
 	if ( client->ps.pm_type != PM_NORMAL ) {
 		return;
 	}
+	if ( client->ps.pm_flags & PMF_ATTACK_LOCKOUT ) {	// RWA: no off-hand grapple during a countdown
+		if ( client->hook ) {
+			Weapon_HookFree( client->hook );
+		}
+		return;
+	}
 
 	ucmd = &client->pers.cmd;
 	if ( client->hook && !( ucmd->buttons & 32 ) ) {

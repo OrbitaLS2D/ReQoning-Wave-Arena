@@ -3,7 +3,7 @@
 # One map|mode line per map, for example:
 #   q3dm6|ffa
 #   am_lavactf|ctf
-# "#" or "//" starts a comment. Modes: ffa iffa infected tdm itdm ctf rctf ictf 1fctf 1v1 2v2 mt ta ca rwa ft ift rft.
+# "#" or "//" starts a comment. Modes: ffa iffa infected tdm itdm ctf rctf ictf 1fctf 1v1 2v2 mt ta ca rwa ft ift rft rfa.
 #
 # This default lists every stock map with each mode its arenas.txt type
 # supports, grouped by mode below.
@@ -56,6 +56,10 @@ suspended|ffa
 czest1tourney|ffa
 oa_pvomit|ffa
 oa_dm2|ffa
+oa_bases3cl|ffa
+dm4ish|ffa
+islanddm|ffa
+q3dm6ish|ffa
 
 # Instagib FFA (iffa)
 oa_rpg3dm2|iffa
@@ -89,6 +93,10 @@ suspended|iffa
 czest1tourney|iffa
 oa_pvomit|iffa
 oa_dm2|iffa
+oa_bases3cl|iffa
+dm4ish|iffa
+islanddm|iffa
+q3dm6ish|iffa
 
 # Team Deathmatch (tdm)
 oa_dm5|tdm
@@ -103,6 +111,9 @@ oa_dm1|tdm
 oa_koth1|tdm
 oa_shouse|tdm
 kaos2|tdm
+dm4ish|tdm
+islanddm|tdm
+q3dm6ish|tdm
 
 # Instagib TDM (itdm)
 oa_dm5|itdm
@@ -117,6 +128,9 @@ oa_dm1|itdm
 oa_koth1|itdm
 oa_shouse|itdm
 kaos2|itdm
+dm4ish|itdm
+islanddm|itdm
+q3dm6ish|itdm
 
 # Capture the Flag (ctf)
 am_lavactf|ctf
@@ -124,17 +138,18 @@ am_lavactfxl|ctf
 am_mckinleyish2|ctf
 am_thornish|ctf
 cbctf1|ctf
-ctf_compromise|ctf
 ctf_gate1|ctf
 ctf_inyard|ctf
 czest2ctf|ctf
 czest3ctf|ctf
 delta|ctf
 hydronex2|ctf
+islandctf|ctf
 mlctf1beta|ctf
 oa_bases3|ctf
 oa_bases3plus3|ctf
 oa_bases3p3ta|ctf
+oa_bases5|ctf
 oa_bases7|ctf
 oa_ctf2|ctf
 oa_ctf4ish|ctf
@@ -153,17 +168,18 @@ am_lavactfxl|rctf
 am_mckinleyish2|rctf
 am_thornish|rctf
 cbctf1|rctf
-ctf_compromise|rctf
 ctf_gate1|rctf
 ctf_inyard|rctf
 czest2ctf|rctf
 czest3ctf|rctf
 delta|rctf
 hydronex2|rctf
+islandctf|rctf
 mlctf1beta|rctf
 oa_bases3|rctf
 oa_bases3plus3|rctf
 oa_bases3p3ta|rctf
+oa_bases5|rctf
 oa_bases7|rctf
 oa_ctf2|rctf
 oa_ctf4ish|rctf
@@ -182,17 +198,18 @@ am_lavactfxl|ictf
 am_mckinleyish2|ictf
 am_thornish|ictf
 cbctf1|ictf
-ctf_compromise|ictf
 ctf_gate1|ictf
 ctf_inyard|ictf
 czest2ctf|ictf
 czest3ctf|ictf
 delta|ictf
 hydronex2|ictf
+islandctf|ictf
 mlctf1beta|ictf
 oa_bases3|ictf
 oa_bases3plus3|ictf
 oa_bases3p3ta|ictf
+oa_bases5|ictf
 oa_bases7|ictf
 oa_ctf2|ictf
 oa_ctf4ish|ictf
@@ -211,7 +228,6 @@ am_lavactfxl|1fctf
 am_mckinleyish2|1fctf
 am_thornish|1fctf
 cbctf1|1fctf
-ctf_compromise|1fctf
 ctf_inyard|1fctf
 czest2ctf|1fctf
 czest3ctf|1fctf
@@ -248,6 +264,10 @@ am_galmevish2|1v1
 aggressor|1v1
 oa_shouse|1v1
 oa_dm4|1v1
+oa_bases3cl|1v1
+dm4ish|1v1
+oa_dm6|1v1
+q3dm6ish|1v1
 
 # ReQ1v1 / Multitourney (mt)
 oa_rpg3dm2|mt
@@ -264,6 +284,10 @@ am_galmevish2|mt
 aggressor|mt
 oa_shouse|mt
 oa_dm4|mt
+oa_bases3cl|mt
+dm4ish|mt
+oa_dm6|mt
+q3dm6ish|mt
 
 # 2v2 Duel (2v2)
 oa_rpg3dm2|2v2
@@ -280,6 +304,10 @@ am_galmevish2|2v2
 aggressor|2v2
 oa_shouse|2v2
 oa_dm4|2v2
+oa_bases3cl|2v2
+dm4ish|2v2
+oa_dm6|2v2
+q3dm6ish|2v2
 
 # Clan Arena (ca)
 oa_rpg3dm2|ca
@@ -313,6 +341,10 @@ suspended|ca
 czest1tourney|ca
 oa_pvomit|ca
 oa_dm2|ca
+oa_bases3cl|ca
+dm4ish|ca
+islanddm|ca
+q3dm6ish|ca
 
 # ReQoning Arena (rwa)
 oa_rpg3dm2|rwa
@@ -338,6 +370,10 @@ aggressor|rwa
 oa_shouse|rwa
 oa_dm4|rwa
 kaos2|rwa
+oa_bases3cl|rwa
+dm4ish|rwa
+islanddm|rwa
+q3dm6ish|rwa
 
 # Tourney Arena (ta)
 oa_rpg3dm2|ta
@@ -354,6 +390,10 @@ am_galmevish2|ta
 aggressor|ta
 oa_shouse|ta
 oa_dm4|ta
+oa_bases3cl|ta
+dm4ish|ta
+oa_dm6|ta
+q3dm6ish|ta
 
 # Freeze Tag (ft)
 oa_rpg3dm2|ft
@@ -387,6 +427,10 @@ suspended|ft
 czest1tourney|ft
 oa_pvomit|ft
 oa_dm2|ft
+oa_bases3cl|ft
+dm4ish|ft
+islanddm|ft
+q3dm6ish|ft
 
 # Instagib Freeze Tag (ift)
 oa_rpg3dm2|ift
@@ -420,6 +464,10 @@ suspended|ift
 czest1tourney|ift
 oa_pvomit|ift
 oa_dm2|ift
+oa_bases3cl|ift
+dm4ish|ift
+islanddm|ift
+q3dm6ish|ift
 
 # ReQoning Freeze (rft)
 oa_rpg3dm2|rft
@@ -453,6 +501,47 @@ suspended|rft
 czest1tourney|rft
 oa_pvomit|rft
 oa_dm2|rft
+oa_bases3cl|rft
+dm4ish|rft
+islanddm|rft
+q3dm6ish|rft
+
+# Freeze Arena (rfa)
+oa_rpg3dm2|rfa
+oa_minia|rfa
+pul1duel-oa|rfa
+slimefac|rfa
+oa_dm5|rfa
+oa_dm7|rfa
+sleekgrinder|rfa
+pxlfan|rfa
+am_lavaarena|rfa
+oa_dm3|rfa
+am_underworks2|rfa
+blitzkrieg3|rfa
+czest1dm|rfa
+mlca1|rfa
+oa_koth2|rfa
+oa_dm1|rfa
+dm6ish|rfa
+am_galmevish2|rfa
+oa_koth1|rfa
+aggressor|rfa
+oa_shouse|rfa
+oa_dm4|rfa
+kaos2|rfa
+ce1m7|rfa
+wrackdm17|rfa
+oa_shine|rfa
+am_spacecont|rfa
+suspended|rfa
+czest1tourney|rfa
+oa_pvomit|rfa
+oa_dm2|rfa
+oa_bases3cl|rfa
+dm4ish|rfa
+islanddm|rfa
+q3dm6ish|rfa
 
 # Infected (infected)
 oa_rpg3dm2|infected
@@ -486,3 +575,7 @@ suspended|infected
 czest1tourney|infected
 oa_pvomit|infected
 oa_dm2|infected
+oa_bases3cl|infected
+dm4ish|infected
+islanddm|infected
+q3dm6ish|infected

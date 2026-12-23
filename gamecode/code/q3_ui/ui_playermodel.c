@@ -37,6 +37,8 @@ http://www.planetquake.com/uie
 
 #define MODEL_BACK0			"menu/art/back_0"
 #define MODEL_BACK1			"menu/art/back_1"
+#define MODEL_RESET0			"menu/art/reset_0"	// RWA: RESET button
+#define MODEL_RESET1			"menu/art/reset_1"	// RWA: RESET button
 #define MODEL_SELECT		"menu/art/opponents_select"
 #define MODEL_SELECTED		"menu/art/opponents_selected"
 #define MODEL_ARROWSLR		"menu/art/gs_arrows_0"
@@ -59,6 +61,8 @@ static char* playermodel_artlist[] =
 {
 	MODEL_BACK0,
 	MODEL_BACK1,
+	MODEL_RESET0,	// RWA: RESET button
+	MODEL_RESET1,	// RWA: RESET button
 	MODEL_SELECT,
 	MODEL_SELECTED,
 	MODEL_ARROWSLR,
@@ -146,6 +150,7 @@ static char* playermodel_modelorder[] = {
 #define ID_MODELCHANGE		107
 #define ID_TEAMMODEL		108
 #define ID_FORCEHEADMATCH	109
+#define ID_RESET			110	// RWA: RESET button
 
 #define ANIMATION_X			200
 #define ANIMATION_DX		100
@@ -185,6 +190,7 @@ typedef struct
 	menubitmap_s	skinleft;
 	menubitmap_s	skinright;
 	menubitmap_s	animate;
+	menubitmap_s	reset;			// RWA: RESET button
 
 	menulist_s			forceHeadMatch;
 	menulist_s			modelChange;
@@ -908,6 +914,9 @@ static void PlayerModel_SwapOtherHeads( qboolean modelchange )
 PlayerModel_MenuEvent
 =================
 */
+static void PlayerModel_SetMenuItems( void );	// RWA: RESET button
+static void PlayerModel_ShowControls( void );	// RWA: RESET button
+
 static void PlayerModel_MenuEvent( void* ptr, int event )
 {
 	static qboolean tmp;
@@ -1004,6 +1013,17 @@ static void PlayerModel_MenuEvent( void* ptr, int event )
 		case ID_BACK:
 			PlayerModel_SaveChanges();
 			UI_PopMenu();
+			break;
+
+		// RWA: RESET restores only this page's model/skin cvars to their defaults
+		case ID_RESET:
+			trap_Cvar_Reset( "model" );
+			trap_Cvar_Reset( "headmodel" );
+			trap_Cvar_Reset( "team_model" );
+			trap_Cvar_Reset( "team_headmodel" );
+			UIE_PlayerInfo_InitModel( &s_playermodel.model );
+			PlayerModel_SetMenuItems();
+			PlayerModel_ShowControls();
 			break;
 	}
 }
@@ -1807,11 +1827,23 @@ static void PlayerModel_MenuInit( void )
 	s_playermodel.back.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_playermodel.back.generic.callback = PlayerModel_MenuEvent;
 	s_playermodel.back.generic.id	    = ID_BACK;
-	s_playermodel.back.generic.x		= 0;
+	s_playermodel.back.generic.x		= UI_RWA_Left() - 4;	// RWA: left edge of the wide layout, as in Controls/Preferences
 	s_playermodel.back.generic.y		= 480-64;
 	s_playermodel.back.width  		    = 128;
 	s_playermodel.back.height  		    = 64;
 	s_playermodel.back.focuspic         = MODEL_BACK1;
+
+	// RWA: RESET button, bottom right, mirroring BACK
+	s_playermodel.reset.generic.type	    = MTYPE_BITMAP;
+	s_playermodel.reset.generic.name     = MODEL_RESET0;
+	s_playermodel.reset.generic.flags    = QMF_RIGHT_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_playermodel.reset.generic.callback = PlayerModel_MenuEvent;
+	s_playermodel.reset.generic.id	    = ID_RESET;
+	s_playermodel.reset.generic.x		= UI_RWA_Left() + UI_RWA_Width() + 4;	// RWA: right edge of the wide layout, as in Controls/Preferences
+	s_playermodel.reset.generic.y		= 480-64;
+	s_playermodel.reset.width  		    = 128;
+	s_playermodel.reset.height  		    = 64;
+	s_playermodel.reset.focuspic         = MODEL_RESET1;
 
 	s_playermodel.animate.generic.type	    = MTYPE_BITMAP;
 	s_playermodel.animate.generic.flags    = QMF_LEFT_JUSTIFY|QMF_PULSEIFFOCUS;
@@ -1914,6 +1946,7 @@ static void PlayerModel_MenuInit( void )
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.skinleft);
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.skinright);
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.back );
+	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.reset );	// RWA: RESET button
 	// RWA: no Animate button / animation list (its panel covered the model
 	// grid); the preview keeps its rotate and stop controls
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.forceHeadMatch );

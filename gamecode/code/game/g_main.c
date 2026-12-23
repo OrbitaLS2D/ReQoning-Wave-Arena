@@ -56,6 +56,7 @@ int dll_com_trapGetValue;
 #endif
 
 int	svf_self_portal2;
+int	svf_rwa_teammate_pvs;	// RWA: engine flag for teammate through-wall snapshots
 
 /*
 ================
@@ -934,6 +935,12 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		} else {
 			svf_self_portal2 = 0;
 		}
+		// RWA: teammate through-wall snapshots (team markers)
+		if ( trap_GetValue( value, sizeof( value ), "SVF_RWA_TEAMMATE_PVS" ) ) {	// RWA
+			svf_rwa_teammate_pvs = atoi( value );	// RWA
+		} else {	// RWA
+			svf_rwa_teammate_pvs = 0;	// RWA
+		}	// RWA
 	}
 
 	srand( randomSeed );

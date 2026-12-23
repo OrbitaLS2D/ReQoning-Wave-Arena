@@ -194,7 +194,7 @@ g_blueteam <name>
 ========================
 g_warmup <seconds>
 
-    default: 20
+    default: 10
     flags:   archived
 
     The countdown length in seconds after enough playing humans are
@@ -395,6 +395,7 @@ their values are only stored in the table.
   ft     Freeze Tag            3 team      15    0   8   no
   ift    Instagib Freeze Tag   3 team      15    0   8   no
   rft    ReQoning Freeze       3 team      15    0   8   no
+  rfa    Freeze Arena          3 team       0    0   8   yes (10 rounds, 180s; CA with freezing)
 
 Fixed rules per mode:
 
@@ -418,6 +419,7 @@ Fixed rules per mode:
   ft      1    3    stock      3       QL      yes     0       high
   ift     0    0    stock     65       QL      no      1       high
   rft     0    0    stock     65       QL      no      1       high
+  rfa     0    0    200/200  4351      CA      no      0       RL
 
   More rule fields:
   railJump (a rail hit does radius damage so the shooter can rail-jump):
@@ -745,7 +747,10 @@ server_availableVotes <list>
     flags:   none (not serverinfo)
 
     the /callvote types players may call. The types are: map_restart, map,
-    nextmap, kick, clientkick, mode, timelimit, fraglimit, capturelimit.
+    nextmap, kick, clientkick, mode, timelimit, fraglimit, capturelimit,
+    ruleset, abort.
+    abort is not in the default list, so /callvote abort works only when
+    the server adds abort to this list.
     "*" still means every type. Sent to connected clients
     as configstring CS_AVAILVOTES (31), not in serverinfo, so the in-game
     Call Vote menu can hide disallowed types. Case-insensitive. Unknown

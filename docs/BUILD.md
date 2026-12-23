@@ -41,7 +41,7 @@ Engine binaries land in `engine/build/release-linux-x86_64/`:
     reqwa_opengl_x86_64.so
     reqwa_vulkan_x86_64.so
 
-Install somewhere else with `make PREFIX=/path/to/RWA`. See [`folders.md`](folders.md) (or `INSTALL.txt`) for the game folder layout and the root `README.md` for the id paks you must supply.
+Install somewhere else with `make PREFIX=/path/to/RWA`. See [`folders.md`](folders.md) (or `INSTALL.txt`) for the game folder layout.
 
 ## Windows / MinGW
 

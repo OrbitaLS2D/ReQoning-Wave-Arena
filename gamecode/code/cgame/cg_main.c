@@ -848,6 +848,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.healthIcon = trap_R_RegisterShaderNoMip( "icons/iconh_yellow" );	// RWA: flat status bar (TODO 25)
 	cgs.media.hudInfinity = trap_R_RegisterShaderNoMip( "gfx/2d/hud_infinity" );	// RWA: infinity sign for infinite ammo
 	cgs.media.propFontShader = trap_R_RegisterShaderNoMip( "menu/art/font1_prop" );	// RWA: menu font for HUD text
+	trap_R_RegisterFont( "fonts/michroma.ttf", 64, &cgs.media.ttfMichroma );	// RWA: Michroma TrueType HUD font
+	trap_R_RegisterFont( "fonts/jetbrainsmono_extrabold.ttf", 48, &cgs.media.ttfMono );	// RWA: JetBrains Mono ExtraBold TrueType
 
 	cgs.media.machinegunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/m_shell.md3" );
 	cgs.media.shotgunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/s_shell.md3" );
@@ -1026,6 +1028,10 @@ static void CG_RegisterGraphics( void ) {
 		}
 	}
 */
+
+	// RWA: team marker triangle and dead teammate skull
+	cgs.media.rwaMarkerTriShader = trap_R_RegisterShaderNoMip( "gfx/2d/rwa_marker_tri.tga" );	// RWA
+	cgs.media.rwaDeadSkullShader = trap_R_RegisterShaderNoMip( "icons/rwa_skull_dead.tga" );	// RWA
 }
 
 

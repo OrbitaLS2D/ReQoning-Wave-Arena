@@ -68,6 +68,9 @@ define STAGE_DOCS
 	@cp -a $(ENGINE)/code/libjpeg/README $(1)/docs/third-party/libjpeg-README
 	@cp -a docs/third-party/libsdl-COPYING $(1)/docs/third-party/libsdl-COPYING
 	@cp -a docs/third-party/libcurl-COPYING $(1)/docs/third-party/libcurl-COPYING
+	@cp -a docs/third-party/michroma-OFL.txt $(1)/docs/third-party/michroma-OFL.txt
+	@cp -a docs/third-party/jetbrainsmono-OFL.txt $(1)/docs/third-party/jetbrainsmono-OFL.txt
+	@cp -a docs/third-party/stb-LICENSE.txt $(1)/docs/third-party/stb-LICENSE.txt
 endef
 
 .PHONY: all engine gamecode pak menus dirs install clean help \
@@ -130,7 +133,7 @@ $(PK3_MEDIA):
 	@# RWA: art and sound; font metric .cfg files under gfx/ stay with the art
 	@# RWA: video/ holds the RWA startup intro (rwa_intro.RoQ)
 	@# RWA: env/ (skyboxes), sprites/ and music/ come with the OpenArena assets
-	@for d in textures team_icon menu gfx icons ui sound video env sprites music; do \
+	@for d in textures team_icon menu gfx icons ui sound video env sprites music fonts; do \
 		if [ -e assets/$$d ]; then cp -a assets/$$d $(STAGE_MEDIA)/$$d; fi; \
 	done
 	@$(PACK_PK3) $(STAGE_MEDIA) "$(CURDIR)/$(PK3_MEDIA)"
@@ -190,8 +193,6 @@ menus:
 
 dirs:
 	mkdir -p $(PREFIX)/baserwa \
-	         $(PREFIX)/idassets/baseq3 \
-	         $(PREFIX)/idassets/missionpack \
 	         $(PREFIX)/maps
 
 install: dirs engine pak install-bins install-pak play.sh install-cfg	# RWA: + install-cfg; no loose docs
@@ -205,10 +206,6 @@ install-bins: dirs
 
 # RWA: install the six shipping paks; drop the old single rwapak0.pk3 and earlier leftovers
 install-pak: dirs $(PK3S)
-	rm -f $(PREFIX)/idassets/baseq3/q3config.cfg \
-	     $(PREFIX)/idassets/baseq3/q3configx.cfg \
-	     $(PREFIX)/idassets/missionpack/q3config.cfg \
-	     $(PREFIX)/idassets/missionpack/q3configx.cfg
 	rm -f $(PREFIX)/baserwa/zz_ui.pk3 \
 	      $(PREFIX)/baserwa/zzrwa.pk3 \
 	      $(PREFIX)/baserwa/zz_rwa.pk3 \

@@ -1531,6 +1531,27 @@ static void CG_PlayerAnimation( centity_t *cent, int *legsOld, int *legs, float 
 
 	ci = &cgs.clientinfo[ clientNum ];
 
+	// RWA: Freeze Tag: a frozen player keeps the legs and torso frames it was
+	// showing when it froze, like a statue, until it thaws
+	if ( cent->currentState.powerups & ( 1 << PW_FROZEN ) ) {
+		if ( !cent->pe.rwaPoseFrozen ) {
+			if ( !cent->pe.legs.animation || !cent->pe.torso.animation ) {
+				// first seen while already frozen: start from the current animations
+				CG_RunLerpFrame( ci, &cent->pe.legs, cent->currentState.legsAnim, speedScale );
+				CG_RunLerpFrame( ci, &cent->pe.torso, cent->currentState.torsoAnim, speedScale );
+			}
+			cent->pe.rwaPoseFrozen = qtrue;
+		}
+		*legsOld = cent->pe.legs.oldFrame;
+		*legs = cent->pe.legs.frame;
+		*legsBackLerp = cent->pe.legs.backlerp;
+		*torsoOld = cent->pe.torso.oldFrame;
+		*torso = cent->pe.torso.frame;
+		*torsoBackLerp = cent->pe.torso.backlerp;
+		return;
+	}
+	cent->pe.rwaPoseFrozen = qfalse;
+
 	// do the shuffle turn frames locally
 	if ( cent->pe.legs.yawing && ( cent->currentState.legsAnim & ~ANIM_TOGGLEBIT ) == LEGS_IDLE ) {
 		CG_RunLerpFrame( ci, &cent->pe.legs, LEGS_TURN, speedScale );

@@ -1661,7 +1661,9 @@ static const char *voteCommands[] = {
 	"timelimit",
 	"fraglimit",
 	"capturelimit",
-	"roundlimit"	// RWA: round-based modes
+	"roundlimit",	// RWA: round-based modes
+	"ruleset",	// RWA: g_ruleset vq3/ta, warmup only, pickup modes only
+	"abort"	// RWA: back to warmup, match only, only if server_availableVotes lists it
 };
 
 
@@ -1725,6 +1727,8 @@ static void G_SendVoteCommandList( int clientNum, const char *heading ) {
 	G_VoteUsageAdd( body, sizeof( body ), &line, "fraglimit", "fraglimit <frags>" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "capturelimit", "capturelimit <captures>" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "roundlimit", "roundlimit <rounds>" );	// RWA
+	G_VoteUsageAdd( body, sizeof( body ), &line, "ruleset", "ruleset <vq3|ta>" );	// RWA
+	G_VoteUsageAdd( body, sizeof( body ), &line, "abort", "abort" );	// RWA
 	if ( line ) {
 		any = qtrue;
 	}
@@ -1914,6 +1918,57 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 			BG_sprintf( base, "applymode %s %s", m->name, mapName );
 		} else {
 			BG_sprintf( base, "applymode %s", m->name );
+		}
+		return qtrue;
+	}
+
+	// RWA: callvote ruleset <vq3|ta>. Only in the pickup modes that follow
+	// g_ruleset (1v1, 2v2, mt, ffa, tdm, ft), and only during warmup. A passed
+	// vote runs applyruleset, which sets g_ruleset and restarts the map.
+	if ( Q_stricmp( buf, "ruleset" ) == 0 ) {
+		const char	*mode = G_Mode()->name;
+		char		value[32];
+		const char	*p;
+		int			n;
+
+		if ( Q_stricmp( mode, "1v1" ) && Q_stricmp( mode, "2v2" ) &&
+			Q_stricmp( mode, "mt" ) && Q_stricmp( mode, "ffa" ) &&
+			Q_stricmp( mode, "tdm" ) && Q_stricmp( mode, "ft" ) ) {
+			trap_SendServerCommand( clientNum, "print \"Ruleset voting is not available in this mode.\n\"" );
+			return qfalse;
+		}
+		if ( !level.warmupTime ) {
+			trap_SendServerCommand( clientNum, "print \"Ruleset can only be voted during warmup.\n\"" );
+			return qfalse;
+		}
+		p = command;
+		n = 0;
+		while ( *p && *p != ' ' && *p != '\t' && n < (int)sizeof( value ) - 1 ) {
+			value[n++] = *p++;
+		}
+		value[n] = 0;
+		while ( *p == ' ' || *p == '\t' ) {
+			p++;
+		}
+		if ( *p || ( Q_stricmp( value, "vq3" ) && Q_stricmp( value, "ta" ) ) ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote ruleset <vq3|ta>\n\"" );
+			return qfalse;
+		}
+		BG_sprintf( base, "applyruleset %s", Q_stricmp( value, "ta" ) ? "vq3" : "ta" );
+		return qtrue;
+	}
+
+	// RWA: callvote abort. Only during a match (abort returns to warmup) and
+	// only when server_availableVotes lists abort (checked above). A passed
+	// vote runs the admin "abort" command.
+	if ( Q_stricmp( buf, "abort" ) == 0 ) {
+		if ( *command ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote abort\n\"" );
+			return qfalse;
+		}
+		if ( level.warmupTime || level.intermissiontime ) {
+			trap_SendServerCommand( clientNum, "print \"Abort can only be voted during a match.\n\"" );
+			return qfalse;
 		}
 		return qtrue;
 	}
@@ -2110,6 +2165,11 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 					"mode %s", m->title );
 			}
 		}
+	}
+	// RWA: passed ruleset votes execute "applyruleset <vq3|ta>", but the vote bar shows "ruleset <vq3|ta>"
+	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "applyruleset ", 13 ) ) {
+		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
+			"ruleset %s", level.voteString + 13 );
 	}
 	// RWA: passed nextmap votes execute "rotate", but the vote bar shows nextmap
 	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "rotate", 6 ) &&

@@ -195,7 +195,7 @@ Kill beeps (assets/sound/feedback/killbeep_*.wav):
     Freesound 713649, CC0 1.0 (trimmed and faded)
     https://freesound.org/people/Vein_Adams/sounds/713649/
 
-Voices (1.03): 81 spoken lines recorded by Pew Pew Productions, (c) Pew Pew
+Voices (1.03): 82 spoken lines recorded by Pew Pew Productions, (c) Pew Pew
 Productions, shipped as .ogg:
   - announcer, countdown, lead, vote and award lines:
     assets/sound/feedback/
@@ -215,23 +215,10 @@ michael_grinnell, Freesound 512471, CC0 1.0 (mixed to mono, trimmed,
 EQ'd and louder). Played instead of the gib splat when cg_gibs is 2.
   https://freesound.org/people/michael_grinnell/sounds/512471/
 
-Replacement sound effects (1.03), copied unchanged into the standard
-sound paths in place of the OpenArena sounds:
-  - Xonotic, GNU GPL v2 or later (https://xonotic.org,
-    https://gitlab.com/xonotic/xonotic-data.pk3dir): rocket flight loop,
-    plasma flight loop, BFG fire, gauntlet hit, weapon switch, weapon
-    pickup, item and powerup respawn, powerup wear-off, quad fire,
-    battle suit hit, teleporter, flag taken / captured / returned, normal
-    and metal footsteps, gib impacts, landing, and the prox mine launch,
-    stick, trigger and explosion.
-  - Warfork free soundpacks, cc0 folder only, CC0 1.0 by Caine and
-    Team Forbidden LLC
-    (https://github.com/TeamForbiddenLLC/warfork-free-soundpacks):
-    machinegun, shotgun, grenade launcher, rocket launcher, plasma gun,
-    railgun and lightning gun shots, ricochets, grenade bounces,
-    lightning gun hits and loop, no ammo, health, armor and ammo pickups,
-    holdable pickup, jump pad, water in / out, and door and platform
-    movers.
+Replacement sound effects (1.03): Xonotic (GPL v2 or later) and Warfork
+free soundpack CC0 sounds replaced many OpenArena sound effects in 1.03.
+They were replaced by the original OpenArena sounds again, including the
+flag taken / captured / returned sounds (assets/sound/teamplay/flag*).
 The other sounds under assets/sound/ are still OpenArena (GPL v2) or
 Ratmod, as listed above.
 
@@ -305,7 +292,9 @@ RWA in-game art (1.02) is by OrbitaLS2D. Copyright Pew Pew Productions. It
 is the RWA crests, marks and wordmarks that replace id-derived and
 OpenArena-branded art: textures/ctf2/redteam01-03 and blueteam01-03,
 team_icon/*, icons/iconf_red, iconf_blu, skull_red, skull_blue, iconh_rorb
-and iconh_borb (the skulls are OpenArena's, GPL v2), the rocket explosion
+and iconh_borb (the skulls are OpenArena's, GPL v2),
+icons/rwa_skull_dead (dead teammate marker) and gfx/2d/rwa_marker_tri
+(team marker triangle), the rocket explosion
 models/weaphits/rlboom/rlboom_1-8 (drawn over OpenArena's sparks, GPL v2),
 textures/symbols/redteam and blueteam, textures/sfx/logo256, logo512 and
 flarebox, textures/cosmo_light/oa_logo01, textures/suction/logo,
@@ -320,6 +309,12 @@ textures/cosmo_sfx/flag_oa_blue1, flag_oa_brown1 and flag_oa_red1 and
 textures/cosmo_block/ns_brick4 are RWA art on OpenArena base art (GPL v2).
 Their lettering is pre-rendered from the Orbitron typeface (Matt McInerney,
 SIL Open Font License 1.1). No font file is shipped.
+
+TrueType fonts (assets/fonts/michroma.ttf, assets/fonts/jetbrainsmono_extrabold.ttf)
+are Michroma (Vernon Adams) and JetBrains Mono ExtraBold (JetBrains s.r.o.),
+both under the SIL Open Font License 1.1 (see docs/third-party/michroma-OFL.txt
+and docs/third-party/jetbrainsmono-OFL.txt), rasterized at runtime using
+stb_truetype.h (Sean Barrett, public domain / MIT, see docs/third-party/stb-LICENSE.txt).
 
 The menu prop font atlases (assets/menu/art/font1_prop*.png, font2_prop.png)
 are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font

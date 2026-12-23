@@ -78,6 +78,8 @@ static void CG_Obituary( entityState_t *ent ) {
 	}
 	ci = &cgs.clientinfo[target];
 
+	CG_DeadTeammateMark( ent );	// RWA: dead teammate skull
+
 	if ( attacker < 0 || attacker >= MAX_CLIENTS ) {
 		attacker = ENTITYNUM_WORLD;
 		attackerInfo = NULL;
@@ -1061,6 +1063,19 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 						CG_AddBufferedSound( cgs.media.captureOpponentSound );
 					break;
 				case GTS_RED_RETURN: // CTF: blue flag returned, 1FCTF: never used
+					// RWA: freeze thaw (G_FreezeThaw sends GTS_RED_RETURN for a thawed red player):
+					// RWA: only the flag-return effect, no spoken line, as Quake Live. The thawed
+					// RWA: player's teammates hear the opponent effect, the other team hears the
+					// RWA: "your team" effect, spectators hear nothing. Uses the local client's own
+					// RWA: team, so a spectator following a player still counts as a spectator.
+					if ( cgs.modeRules && cgs.modeRules->freeze ) {
+						if ( cgs.clientinfo[cg.clientNum].team == TEAM_RED ) {
+							CG_AddBufferedSound( cgs.media.returnOpponentSound );
+						} else if ( cgs.clientinfo[cg.clientNum].team == TEAM_BLUE ) {
+							CG_AddBufferedSound( cgs.media.returnYourTeamSound );
+						}
+						break;
+					}
 					if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED )
 						CG_AddBufferedSound( cgs.media.returnYourTeamSound );
 					else
@@ -1069,6 +1084,15 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 					CG_AddBufferedSound( cgs.media.blueFlagReturnedSound );
 					break;
 				case GTS_BLUE_RETURN: // CTF red flag returned, 1FCTF: neutral flag returned
+					// RWA: freeze thaw of a blue player, see GTS_RED_RETURN above
+					if ( cgs.modeRules && cgs.modeRules->freeze ) {
+						if ( cgs.clientinfo[cg.clientNum].team == TEAM_BLUE ) {
+							CG_AddBufferedSound( cgs.media.returnOpponentSound );
+						} else if ( cgs.clientinfo[cg.clientNum].team == TEAM_RED ) {
+							CG_AddBufferedSound( cgs.media.returnYourTeamSound );
+						}
+						break;
+					}
 					if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE )
 						CG_AddBufferedSound( cgs.media.returnYourTeamSound );
 					else
