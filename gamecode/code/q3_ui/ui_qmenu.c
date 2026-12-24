@@ -899,53 +899,25 @@ static sfxHandle_t SpinControl_Key( menulist_s *s, int key )
 	return (sound);
 }
 
-// RWA: Preferences cycler sizes
-#define RWA_ARROW_W			5	// RWA: cycler arrow width
-#define RWA_CYCLER_ARROW	12	// RWA: width of each arrow zone inside the box
-
-/*
-=================
-UI_RWA_DrawArrow
-
-RWA: small filled triangle, dir < 0 points left, dir > 0 points right.
-Drawn with 1-unit columns so no extra art is needed.
-=================
-*/
-static void UI_RWA_DrawArrow( int cx, int cy, int dir, const float *color ) {
-	int		i, h;
-
-	for ( i = 0; i < RWA_ARROW_W; i++ ) {
-		h = ( dir < 0 ) ? i : ( RWA_ARROW_W - 1 - i );	// height grows away from the tip
-		h = 1 + h * 2;
-		UI_FillRect( cx + i, cy - h / 2, 1, h, color );
-	}
-}
+// RWA: Preferences multi-choice values are plain right-aligned text (no box, no arrows)
 
 /*
 =================
 UI_RWA_DrawCycler
 
-RWA: Preferences cycler. Label left at labelX, a box ending at right with a
-left arrow, the value centred, and a right arrow. boxW is the box width.
+RWA: Preferences multi-choice value. Label left at labelX, the current value
+as plain text right-justified at right, like the other right-side values.
+A click on the row steps to the next choice; the arrow keys step both ways.
+(Was a boxed left/right arrow cycler; boxW is kept for the callers and unused.)
 =================
 */
 void UI_RWA_DrawCycler( int labelX, int right, int y, const char *label, const char *value, int boxW, int style, float *color ) {
-	int		bx, bh = SMALLCHAR_HEIGHT + 2;
-	int		by = y - 1;
-
+	(void)boxW;	// RWA
 	if ( label ) {
 		UI_DrawString( labelX, y, label, style|UI_LEFT, color );
 	}
-	bx = right - boxW;
-	UI_FillRect( bx, by, boxW, bh, rwa_panelFill );
-	UI_FillRect( bx, by, boxW, 1, rwa_panelEdge );
-	UI_FillRect( bx, by + bh - 1, boxW, 1, rwa_panelEdge );
-	UI_FillRect( bx, by, 1, bh, rwa_panelEdge );
-	UI_FillRect( bx + boxW - 1, by, 1, bh, rwa_panelEdge );
-	UI_RWA_DrawArrow( bx + 4, y + SMALLCHAR_HEIGHT / 2, -1, rwa_headerColor );
-	UI_RWA_DrawArrow( right - 4 - RWA_ARROW_W, y + SMALLCHAR_HEIGHT / 2, 1, rwa_headerColor );
 	if ( value ) {
-		UI_DrawString( bx + boxW / 2, y, value, (style & ~UI_RIGHT)|UI_CENTER, color );
+		UI_DrawString( right, y, value, (style & ~UI_CENTER)|UI_RIGHT, color );
 	}
 }
 
@@ -989,7 +961,7 @@ static void SpinControl_Draw( menulist_s *s )
 		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
 	}
 
-	if ( s->generic.flags & QMF_RWA_CYCLER ) {	// RWA: Preferences: label left, boxed arrow cycler on the right
+	if ( s->generic.flags & QMF_RWA_CYCLER ) {	// RWA: Preferences: label left, plain value right-justified (no box or arrows)
 		UI_RWA_DrawCycler( s->generic.rwaLabelX, s->generic.rwaRight, y, s->generic.name,
 			s->itemnames[s->curvalue], s->generic.rwaBoxW, style, color );
 		return;

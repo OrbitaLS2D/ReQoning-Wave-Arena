@@ -198,7 +198,7 @@ qboolean UI_IsValidCvar(const char* cvar);
 #define QMF_UPPERCASE			0x00080000u	// edit field is all upper case // RWA: u suffix
 #define QMF_SILENT				0x00100000u // RWA: u suffix
 #define QMF_RWA_COLALIGN		0x00200000u	// RWA: System page: label left at rwaLabelX, option right edge at rwaRight
-#define QMF_RWA_CYCLER			0x00400000u	// RWA: Preferences: multi-choice value in a boxed left/right arrow cycler
+#define QMF_RWA_CYCLER			0x00400000u	// RWA: Preferences: multi-choice value as plain right-aligned text
 #define QMF_RWA_COLORBAR		0x00800000u	// RWA: color bar that jumps to the clicked color and follows a mouse drag
 
 // callback notifications
@@ -837,7 +837,7 @@ void	UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w );
 void	UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w );
 int		UI_RWA_OptionValue( const rwaOption_t *o, rwaOptionWidget_t *w );
 void	UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w );
-void	UI_RWA_DrawCycler( int labelX, int right, int y, const char *label, const char *value, int boxW, int style, float *color );	// RWA: Preferences cycler
+void	UI_RWA_DrawCycler( int labelX, int right, int y, const char *label, const char *value, int boxW, int style, float *color );	// RWA: Preferences multi-choice value
 
 
 extern void			UI_Init( void );

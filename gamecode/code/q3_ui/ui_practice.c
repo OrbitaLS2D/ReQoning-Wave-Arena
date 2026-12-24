@@ -219,7 +219,9 @@ static void Practice_Fight( void ) {
 	s_scriptdata.bot.skillBias = SKILLBIAS_NONE;
 	s_scriptdata.bot.teamSwapped = qfalse;
 	s_scriptdata.bot.globalSkill.range = qfalse;
-	s_scriptdata.bot.globalSkill.value = ( s_practice.skill == PRACTICE_RANDOM ) ? 3 : s_practice.skill;
+	// RWA: Start Server stores skill 0-based (0..4) and StartServer_GetBotSkill
+	// adds 1, so pass the chosen skill minus one (Practice skill 3 used to add bots at 4)
+	s_scriptdata.bot.globalSkill.value = ( ( s_practice.skill == PRACTICE_RANDOM ) ? 3 : s_practice.skill ) - 1;
 	s_scriptdata.bot.globalSkill.low = s_scriptdata.bot.globalSkill.value;
 	s_scriptdata.bot.globalSkill.high = s_scriptdata.bot.globalSkill.value;
 

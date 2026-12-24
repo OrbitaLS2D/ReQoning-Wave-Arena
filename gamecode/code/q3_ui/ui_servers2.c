@@ -1512,7 +1512,7 @@ ArenaServers_MenuInit
 =================
 ArenaServers_StyleCycler
 
-RWA: a filter spin control as a boxed arrow cycler after its label
+RWA: a filter spin control as a plain value after its label (no box or arrows)
 =================
 */
 static void ArenaServers_StyleCycler( menulist_s *s ) {

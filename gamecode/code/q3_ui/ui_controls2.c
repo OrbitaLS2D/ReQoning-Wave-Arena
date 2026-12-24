@@ -59,7 +59,7 @@ http://www.planetquake.com/uie
 #define CTRL_ROW			14		// row height
 #define CTRL_HEAD			20		// section header height
 #define CTRL_LABELW			128		// label area (right-aligned) before the control, 16 chars
-#define CTRL_PANEL_BOTTOM	410
+#define CTRL_PANEL_BOTTOM	418		// RWA: was 410; room below the Stick Deadzone knob
 #define CTRL_STATUS_Y		( CTRL_PANEL_BOTTOM + 8 )	// hint lines under the panels
 #define CTRL_COLUMNS		3
 #define CTRL_COLW_MIN		252		// RWA: narrowest column that fits label + slider inside the panel

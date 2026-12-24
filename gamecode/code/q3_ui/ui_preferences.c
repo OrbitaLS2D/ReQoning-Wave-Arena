@@ -7,7 +7,7 @@ PREFERENCES MENU
 
 RWA: rewritten as a table-driven, three-column page (HUD and Game |
 View & Weapon and Chat & Sound | Effects and Crosshair), laid out like
-the System page. Multi-choice settings use boxed left/right arrow cyclers.
+the System page. Multi-choice settings show their value as plain text.
 
 =======================================================================
 */
@@ -57,6 +57,11 @@ http://www.planetquake.com/uie
 #define PREF_TOP				62		// first row of the panels
 #define PREF_ROW				15		// row height
 #define PREF_SLIDER_BOX_GAP		3		// RWA: extra space between a slider and a boxed value below it
+#define PREF_SLIDER_SLIDER_GAP	6		// RWA: extra space between two sliders in a row
+#define PREF_FIELD_SLIDER_GAP	5		// RWA: extra space between a boxed value and a slider below it
+#define PREF_SLIDER_SECTION_GAP	4		// RWA: extra space between a slider and the next section header
+#define PREF_SLIDER_NEXT_GAP	3		// RWA: extra space between a slider and a plain value below it
+#define PREF_PREV_SLIDER_GAP	3		// RWA: extra space between a plain value and a slider below it
 #define PREF_HEAD				20		// section header height
 #define PREF_COLW_MIN			276		// narrowest column that fits label + control + slider value
 #define PREF_LABELW				128		// label area (right-aligned) before the control, 16 chars
@@ -374,13 +379,11 @@ static void Crosshair_Draw( void *self ) {
 
 	if ( s->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: Preferences: label left with the header, crosshair on the right
 		UI_DrawString( s->generic.rwaLabelX, y, s->generic.name, style|UI_LEFT, color );
-		// RWA: crosshair inside a cycler box with left/right arrows, as in the mockup
-		UI_RWA_DrawCycler( s->generic.rwaLabelX, s->generic.rwaRight, y, s->generic.name,
-			NULL, s->generic.rwaBoxW, style, color );
+		// RWA: crosshair (or "Off") plain on the right, no box or arrows
 		if( !s->curvalue ) {
-			UI_DrawString( s->generic.rwaRight - s->generic.rwaBoxW / 2, y, "Off", style|UI_CENTER, color );
+			UI_DrawString( s->generic.rwaRight, y, "Off", style|UI_RIGHT, color );
 		} else {
-			UI_DrawHandlePic( s->generic.rwaRight - s->generic.rwaBoxW / 2 - 12, y - 4, 24, 24, s_preferences.crosshairShader[s->curvalue] );
+			UI_DrawHandlePic( s->generic.rwaRight - 24, y - 4, 24, 24, s_preferences.crosshairShader[s->curvalue] );
 		}
 		return;
 	}
@@ -614,11 +617,33 @@ static void Preferences_MenuInit( void ) {
 			y[col] += PREF_HEAD;
 			continue;
 		}
+		// RWA: a slider after a boxed number field: keep its knob off the box
+		if ( p->type == PT_SLIDER && i > 0 && pref_items[i - 1].type == PT_FIELD ) {
+			y[col] += PREF_FIELD_SLIDER_GAP;
+		}
+		// RWA: a slider after a plain value row: keep its knob off that value
+		if ( p->type == PT_SLIDER && i > 0 &&
+			( pref_items[i - 1].type == PT_LIST || pref_items[i - 1].type == PT_RADIO || pref_items[i - 1].type == PT_CROSSHAIR ) ) {
+			y[col] += PREF_PREV_SLIDER_GAP;
+		}
 		w->y = y[col];
 		y[col] += ( p->type == PT_CROSSHAIR ) ? PREF_ROW + 8 : PREF_ROW;
-		// RWA: the slider thumb reaches into the next row; leave room before a boxed value
+		// RWA: and below a slider, before a plain value on the next row
+		if ( p->type == PT_SLIDER && i + 1 < NUM_PREF_ITEMS &&
+			( pref_items[i + 1].type == PT_LIST || pref_items[i + 1].type == PT_RADIO || pref_items[i + 1].type == PT_CROSSHAIR ) ) {
+			y[col] += PREF_SLIDER_NEXT_GAP;
+		}
+		// RWA: a slider knob is taller than a row; leave room before a boxed value
 		if ( p->type == PT_SLIDER && i + 1 < NUM_PREF_ITEMS && pref_items[i + 1].type == PT_FIELD ) {
 			y[col] += PREF_SLIDER_BOX_GAP;
+		}
+		// RWA: and before the next slider, so the two knobs do not touch
+		if ( p->type == PT_SLIDER && i + 1 < NUM_PREF_ITEMS && pref_items[i + 1].type == PT_SLIDER ) {
+			y[col] += PREF_SLIDER_SLIDER_GAP;
+		}
+		// RWA: and above the next section header
+		if ( p->type == PT_SLIDER && i + 1 < NUM_PREF_ITEMS && pref_items[i + 1].type == PT_SECTION ) {
+			y[col] += PREF_SLIDER_SECTION_GAP;
 		}
 
 		UI_RWA_OptionSetup( p, w, ID_PREF_BASE + i, Preferences_Event, Preferences_Statusbar );
