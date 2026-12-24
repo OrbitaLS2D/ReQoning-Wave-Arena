@@ -1270,15 +1270,17 @@ team_headmodel <model/skin>
 
 
 ========================
-color1 <1-7>
-color2 <1-7>
+color1 <0-9>
+color2 <0-9>
 
     default: 4, 5
     flags:   archived, userinfo
 
     colors of your railgun trail: color1 = the core, color2 = the rings.
-    1 red, 2 green, 3 yellow, 4 blue, 5 cyan, 6 magenta, 7 white; other
-    values = white. The Player Settings menu sets them.
+    1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white; RWA adds
+    8 orange, 9 indigo and 0 violet. Any other character = white. Setup >
+    Player offers all ten in hue order on the Effects 1 and Effects 2
+    bars.
 
 
 ========================

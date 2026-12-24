@@ -77,6 +77,10 @@ cg_enemyColors [colorstring]
 
     '?' will be replaced to white in FFA games or corresponding team color (red or blue) in team games
 
+    color digits: 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan,
+    7 white; RWA adds 8 orange, 9 indigo and 0 violet (Setup > Team
+    Enemy Models offers Auto and these ten colors in hue order)
+
     !!! will work only if cg_enemyModel is set !!!
 
 

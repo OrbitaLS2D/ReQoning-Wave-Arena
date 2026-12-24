@@ -6,8 +6,8 @@
 PREFERENCES MENU
 
 RWA: rewritten as a table-driven, three-column page (HUD and Game |
-View & Weapon and Chat & Sound | Effects and Crosshair). On windows
-narrower than about 16:10 the third column moves to a second page.
+View & Weapon and Chat & Sound | Effects and Crosshair), laid out like
+the System page. Multi-choice settings use boxed left/right arrow cyclers.
 
 =======================================================================
 */
@@ -56,6 +56,7 @@ http://www.planetquake.com/uie
 // RWA: layout
 #define PREF_TOP				62		// first row of the panels
 #define PREF_ROW				15		// row height
+#define PREF_SLIDER_BOX_GAP		3		// RWA: extra space between a slider and a boxed value below it
 #define PREF_HEAD				20		// section header height
 #define PREF_COLW_MIN			276		// narrowest column that fits label + control + slider value
 #define PREF_LABELW				128		// label area (right-aligned) before the control, 16 chars
@@ -86,67 +87,71 @@ static const char *pref_lgNames[] = { "Original", "Thin", "Really Thin", NULL };
 static const char *pref_identifyNames[] = { "Off", "All", "Teammates", NULL };
 
 // RWA: the page. Columns: 0 = HUD / Game, 1 = View & Weapon / Chat & Sound,
-// 2 = Effects / Crosshair. Defaults live in the cgame (cg_cvar.h) and are
+// 2 = Effects / Crosshair. Rows follow the approved mockup order; settings not
+// on the mockup follow their section. CROSSHAIR stays in column 2: with the
+// extra settings, column 0 has no room for it at a readable row height.
+// Defaults live in the cgame (cg_cvar.h) and are
 // registered for the UI in ui_cvar.h.
 static const rwaOption_t pref_items[] = {
+
 	{ PT_SECTION,	0, "HUD" },
 	{ PT_RADIO,		0, "Draw FPS",			"cg_drawFPS",			NULL, NULL, 0, 0, 0, 0, "Frames per second, top right" },
-	{ PT_RADIO,		0, "Timer",				"cg_drawTimer",			NULL, NULL, 0, 0, 0, 0, "Match clock, top right" },
 	{ PT_RADIO,		0, "Lagometer",			"cg_lagometer",			NULL, NULL, 0, 0, 0, 0, "Network graph, bottom right" },
+	{ PT_RADIO,		0, "Mini Scoreboard",	"cg_drawHudscore",		NULL, NULL, 0, 0, 0, 0, "Small live scoreboard, bottom right" },
+	{ PT_RADIO,		0, "Timer",				"cg_drawTimer",			NULL, NULL, 0, 0, 0, 0, "Match clock, top right" },
 	{ PT_RADIO,		0, "Ammo Warning",		"cg_drawAmmoWarning",	NULL, NULL, 0, 0, 0, 0, "LOW AMMO / OUT OF AMMO text" },
+	{ PT_RADIO,		0, "Simple Items",		"cg_simpleItems",		NULL, NULL, 0, 0, 0, 0, "Picture instead of 3d object" },
 	{ PT_LIST,		0, "Speedometer",		"cg_drawSpeed",			pref_speedNames, NULL, 0, 0, 0, 0, "Your speed in units per second" },
 	{ PT_LIST,		0, "Weapon Bar",		"cg_drawWeaponSelect",	pref_weaponBarNames, NULL, 0, 0, 0, PF_KEEPSIGN, "Weapon bar when switching weapons" },
 	{ PT_LIST,		0, "Team Overlay",		"cg_drawTeamOverlay",	pref_overlayNames, NULL, 0, 0, 0, 0, "Teammates' health, armor, weapon and place" },
-	{ PT_RADIO,		0, "Mini Scoreboard",	"cg_drawHudscore",		NULL, NULL, 0, 0, 0, 0, "Small live scoreboard, bottom right" },
 	{ PT_RADIO,		0, "Medals",			"cg_drawRewards",		NULL, NULL, 0, 0, 0, 0, "Award medals and their announcer voice" },
 	{ PT_RADIO,		0, "Center Prints",		"cg_drawCenterPrint",	NULL, NULL, 0, 0, 0, 0, "Messages in the middle of the screen" },
-	{ PT_RADIO,		0, "Simple Items",		"cg_simpleItems",		NULL, NULL, 0, 0, 0, 0, "Picture instead of 3d object" },
 
 	{ PT_SECTION,	0, "GAME" },
 	{ PT_RADIO,		0, "Predict Items",		"cg_predictItems",		NULL, NULL, 0, 0, 0, 0, "Item pickup predicted" },
-	{ PT_RADIO,		0, "Auto Hop",			"cg_autoHop",			NULL, NULL, 0, 0, 0, 0, "Hold jump to keep jumping (if the server allows it)" },
 	{ PT_RADIO,		0, "Follow Killer",		"cg_followKiller",		NULL, NULL, 0, 0, 0, 0, "Spectating: follow whoever fragged the player" },
+	{ PT_LIST,		0, "Demo Message",		"cl_drawRecording",		pref_demoMsgNames, NULL, 0, 0, 0, 0, "RECORDING text while a demo records" },
+	{ PT_LIST,		0, "Auto Action",		"cg_autoAction",		pref_autoActionNames, NULL, 0, 0, 0, 0, "Record each match / screenshot the scores" },
+	{ PT_RADIO,		0, "Auto Hop",			"cg_autoHop",			NULL, NULL, 0, 0, 0, 0, "Hold jump to keep jumping (if the server allows it)" },
 	{ PT_RADIO,		0, "Smooth Clients",	"cg_smoothClients",		NULL, NULL, 0, 0, 0, 0, "Other players movement predicted" },
 	{ PT_RADIO,		0, "Defer Players",		"cg_deferPlayers",		NULL, NULL, 0, 0, 0, 0, "Load new player models at a quiet moment" },
-	{ PT_LIST,		0, "Auto Action",		"cg_autoAction",		pref_autoActionNames, NULL, 0, 0, 0, 0, "Record each match / screenshot the scores" },
-	{ PT_LIST,		0, "Demo Message",		"cl_drawRecording",		pref_demoMsgNames, NULL, 0, 0, 0, 0, "RECORDING text while a demo records" },
 	{ PT_LIST,		0, "Screenshot Type",	"r_screenshotFormat",	pref_shotFormatNames, NULL, 0, 0, 0, 0, "Format for screenshots and Auto Action shots" },	// RWA
 
 	{ PT_SECTION,	1, "VIEW & WEAPON" },
+	{ PT_RADIO,		1, "Widescreen FOV",	"cg_fovAdjust",			NULL, NULL, 0, 0, 0, 0, "Treat the FOV as 4:3 and widen it on wide screens" },
+	{ PT_SLIDER,	1, "View Bobbing",		"cg_bob",				NULL, NULL, 0, 20, 0.05f, 0, "View bob while running (0 = none, 1 = stock)" },
+	{ PT_SLIDER,	1, "Damage Flash",		"cg_screenDamageAlpha",	NULL, NULL, 0, 51, 5, 0, "Red flash when hit (200 = stock, 0 = none)" },
+	{ PT_LIST,		1, "Gun",				"cg_drawGun",			pref_gunNames, NULL, 0, 0, 0, 0, "Your gun: hidden, swaying or held still" },
+	{ PT_LIST,		1, "LG Beam",			"cg_lightningStyle",	pref_lgNames, NULL, 0, 0, 0, 0, "Lightning gun beam" },
+	{ PT_LIST,		1, "Rail Style",		"cg_oldRail",			pref_railNames, pref_railValues, 0, 0, 0, 0, "Railgun trail: core only, or core and rings" },
 	{ PT_SLIDER,	1, "Field of View",		"cg_fov",				NULL, NULL, 60, 140, 1, 0, "Field of view angle (default 100)" },
 	{ PT_FIELD,		1, "Zoom FOV",			"cg_zoomfov",			NULL, NULL, 1, 160, 5, PF_FLOAT, "Zoomed view angle (default 22.5)" },
-	{ PT_RADIO,		1, "Widescreen FOV",	"cg_fovAdjust",			NULL, NULL, 0, 0, 0, 0, "Treat the FOV as 4:3 and widen it on wide screens" },
-	{ PT_LIST,		1, "Gun",				"cg_drawGun",			pref_gunNames, NULL, 0, 0, 0, 0, "Your gun: hidden, swaying or held still" },
-	{ PT_SLIDER,	1, "View Bobbing",		"cg_bob",				NULL, NULL, 0, 20, 0.05f, 0, "View bob while running (0 = none, 1 = stock)" },
 	{ PT_SLIDER,	1, "Weapon Kick",		"cg_kickScale",			NULL, NULL, 0, 20, 0.05f, 0, "View kick when hit (0 = none, 1 = stock)" },
-	{ PT_SLIDER,	1, "Damage Flash",		"cg_screenDamageAlpha",	NULL, NULL, 0, 51, 5, 0, "Red flash when hit (200 = stock, 0 = none)" },
 
 	{ PT_SECTION,	1, "CHAT & SOUND" },
+	{ PT_RADIO,		1, "Team Chats Only",	"cg_teamChatsOnly",		NULL, NULL, 0, 0, 0, 0, "Ignore chat that is not team chat" },
 	{ PT_LIST,		1, "Chat Position",		"cg_chatPosition",		pref_chatPosNames, NULL, 0, 0, 0, 0, "Where everyone's chat is drawn" },
-	{ PT_FIELD,		1, "Chat Lines",		"cg_chatHeight",		NULL, NULL, 0, 8, 2, 0, "Lines of chat shown (0-8)" },
-	{ PT_FIELD,		1, "Chat Time",			"cg_chatTime",			NULL, NULL, 0, 60000, 5, 0, "How long chat stays (milliseconds)" },
 	{ PT_FIELD,		1, "Team Chat Lines",	"cg_teamChatHeight",	NULL, NULL, 0, 8, 2, 0, "Lines of team chat shown (0-8)" },
 	{ PT_FIELD,		1, "Team Chat Time",	"cg_teamChatTime",		NULL, NULL, 0, 60000, 5, 0, "How long team chat stays (milliseconds)" },
-	{ PT_RADIO,		1, "Team Chats Only",	"cg_teamChatsOnly",		NULL, NULL, 0, 0, 0, 0, "Ignore chat that is not team chat" },
+	{ PT_FIELD,		1, "Chat Lines",		"cg_chatHeight",		NULL, NULL, 0, 8, 2, 0, "Lines of chat shown (0-8)" },
+	{ PT_FIELD,		1, "Chat Time",			"cg_chatTime",			NULL, NULL, 0, 60000, 5, 0, "How long chat stays (milliseconds)" },
 	{ PT_LIST,		1, "Hit Beep",			"cg_hitBeep",			pref_hitBeepNames, NULL, 0, 0, 0, 0, "Sound when your shots hit" },
 	{ PT_LIST,		1, "Kill Beep",			"cg_killBeep",			pref_killBeepNames, NULL, 0, 0, 0, 0, "Sound when you frag someone" },
 	{ PT_RADIO,		1, "Ambient Sounds",	"s_ambient",			NULL, NULL, 0, 0, 0, 0, "Map background sounds (wind, machines)" },
 
 	{ PT_SECTION,	2, "EFFECTS" },
 	{ PT_RADIO,		2, "Blood",				"com_blood",			NULL, NULL, 0, 0, 0, 0, "Blood when players are hit" },
-	{ PT_LIST,		2, "Gibs",				"cg_gibs",				pref_gibNames, NULL, 0, 0, 0, 0, "Gibs: off, on, or a spray of sparks" },
 	{ PT_RADIO,		2, "Grey Dead Bodies",	"cg_deadBodyDarken",	NULL, NULL, 0, 0, 0, 0, "Dead bodies turn grey (with an enemy model)" },
 	{ PT_RADIO,		2, "Marks On Walls",	"cg_marks",				NULL, NULL, 0, 0, 0, 0, "Bullet holes and scorch marks" },
-	{ PT_LIST,		2, "Shadows",			"cg_shadows",			pref_shadowNames, NULL, 0, 0, 0, 0, "Player shadows" },
 	{ PT_RADIO,		2, "Ejecting Brass",	"cg_brassTime",			NULL, NULL, 0, 0, 0, PF_RESET, "Shell casings from MG and SG" },
-	{ PT_RADIO,		2, "Muzzle Flash",		"cg_muzzleFlash",		NULL, NULL, 0, 0, 0, 0, "Flash at your own gun when firing" },
-	{ PT_LIST,		2, "Rail Style",		"cg_oldRail",			pref_railNames, pref_railValues, 0, 0, 0, 0, "Railgun trail: core only, or core and rings" },
-	{ PT_LIST,		2, "LG Beam",			"cg_lightningStyle",	pref_lgNames, NULL, 0, 0, 0, 0, "Lightning gun beam" },
 	{ PT_RADIO,		2, "Bubble Trails",		"cg_bubbleTrail",		NULL, NULL, 0, 0, 0, 0, "Bubbles behind shots under water" },
+	{ PT_RADIO,		2, "Muzzle Flash",		"cg_muzzleFlash",		NULL, NULL, 0, 0, 0, 0, "Flash at your own gun when firing" },
 	{ PT_RADIO,		2, "Shotgun Smoke",		"cg_smoke_SG",			NULL, NULL, 0, 0, 0, 0, "Smoke puff when a shotgun fires" },
+	{ PT_RADIO,		2, "True Shotgun",		"cg_trueShotgun",		NULL, NULL, 0, 0, 0, 0, "Draw the real shotgun pellet pattern" },
+	{ PT_LIST,		2, "Gibs",				"cg_gibs",				pref_gibNames, NULL, 0, 0, 0, 0, "Gibs: off, on, or a spray of sparks" },
+	{ PT_LIST,		2, "Shadows",			"cg_shadows",			pref_shadowNames, NULL, 0, 0, 0, 0, "Player shadows" },
 	{ PT_SLIDER,	2, "RL Smoke",			"cg_smokeRadius_RL",	NULL, NULL, 0, 16, 4, 0, "Rocket smoke trail size (0 = no trail)" },
 	{ PT_SLIDER,	2, "GL Smoke",			"cg_smokeRadius_GL",	NULL, NULL, 0, 16, 8, 0, "Grenade smoke trail size (0 = no trail)" },
-	{ PT_RADIO,		2, "True Shotgun",		"cg_trueShotgun",		NULL, NULL, 0, 0, 0, 0, "Draw the real shotgun pellet pattern" },
 
 	{ PT_SECTION,	2, "CROSSHAIR" },
 	{ PT_CROSSHAIR,	2, "Crosshair",			"cg_drawCrosshair",		NULL, NULL, 0, NUM_CROSSHAIRS, 0, 0, "Click or use the arrows to change" },
@@ -367,6 +372,18 @@ static void Crosshair_Draw( void *self ) {
 		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
 	}
 
+	if ( s->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: Preferences: label left with the header, crosshair on the right
+		UI_DrawString( s->generic.rwaLabelX, y, s->generic.name, style|UI_LEFT, color );
+		// RWA: crosshair inside a cycler box with left/right arrows, as in the mockup
+		UI_RWA_DrawCycler( s->generic.rwaLabelX, s->generic.rwaRight, y, s->generic.name,
+			NULL, s->generic.rwaBoxW, style, color );
+		if( !s->curvalue ) {
+			UI_DrawString( s->generic.rwaRight - s->generic.rwaBoxW / 2, y, "Off", style|UI_CENTER, color );
+		} else {
+			UI_DrawHandlePic( s->generic.rwaRight - s->generic.rwaBoxW / 2 - 12, y - 4, 24, 24, s_preferences.crosshairShader[s->curvalue] );
+		}
+		return;
+	}
 	UI_DrawString( x - SMALLCHAR_WIDTH, y, s->generic.name, style|UI_RIGHT, color );
 	if( !s->curvalue ) {
 		UI_DrawString( x + SMALLCHAR_WIDTH, y, "Off", style|UI_LEFT, color );	// RWA
@@ -405,9 +422,10 @@ static void Preferences_Draw( void ) {
 
 	UI_RWA_DrawBanner( "PREFERENCES" );
 
-	for ( slot = 0; slot < s_preferences.columns; slot++ ) {
-		UI_RWA_DrawPanel( s_preferences.colX[slot], PREF_TOP - 6, s_preferences.colW - 3, PREF_PANEL_BOTTOM - PREF_TOP + 6 );
-	}
+	// RWA: one outer frame around the columns, as on the System page
+	UI_RWA_DrawPanel( s_preferences.colX[0], PREF_TOP - 6,
+		s_preferences.colX[s_preferences.columns - 1] + s_preferences.colW - 3 - s_preferences.colX[0],
+		PREF_PANEL_BOTTOM - PREF_TOP + 6 );
 
 	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
 		p = &pref_items[i];
@@ -426,6 +444,125 @@ static void Preferences_Draw( void ) {
 	// RWA: slider values, right of the slider bar
 	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
 		UI_RWA_OptionDrawValue( &pref_items[i], &s_preferences.w[i] );
+	}
+}
+
+/*
+=================
+Preferences_AlignColumns
+
+RWA: same treatment as the System page. Each label starts at the left edge
+of its column header (colX + 4). Options end at the column's right inner
+edge, with a gap before the next column or the outer frame. Sliders are
+short and start after the longest label of their column. Called after
+Menu_AddItem, which sets the default bounds.
+=================
+*/
+#define PREF_RIGHT_MARGIN	6	// RWA: gap between an option and the column edge
+#define PREF_VALUE_GAP		4	// RWA: gap between a slider bar and its value
+#define PREF_LABEL_GAP		12	// RWA: gap between the longest label and a slider bar
+#define PREF_SLIDER_MAX		64	// RWA: short sliders, grouped on the right
+#define PREF_SLIDER_MIN		32	// RWA: shortest usable bar
+
+static int Preferences_Slot( int i ) {
+	return pref_items[i].column;	// RWA: one page, slot is the column
+}
+
+// RWA: longest label shown in a slot (both pages share slot 0 in two-column mode,
+// so use the longest of either page for a steady slider position)
+static int Preferences_MaxLabelWidth( int slot ) {
+	int	i, w, maxw = 0;
+
+	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+		if ( pref_items[i].type == PT_SECTION || Preferences_Slot( i ) != slot ) {
+			continue;
+		}
+		w = UI_StringWidthN( pref_items[i].label, -1, UI_SMALLFONT );
+		if ( w > maxw ) {
+			maxw = w;
+		}
+	}
+	return maxw;
+}
+
+/*
+=================
+Preferences_CyclerWidth
+
+RWA: width of a cycler box: the widest choice of this list plus both arrow
+zones, but no wider than the room left beside this row's label, and no
+wider than PREF_CYCLER_MAX.
+=================
+*/
+#define PREF_CYCLER_ARROW	12	// RWA: width of each arrow zone inside the box
+#define PREF_CYCLER_MAX		96	// RWA: widest cycler box (mockup about 93)
+#define PREF_CYCLER_MIN		56	// RWA: narrowest cycler box
+#define PREF_CYCLER_GAP		6	// RWA: gap between a label and its cycler
+
+static int Preferences_CyclerWidth( int i, int slot ) {
+	int		k, w, maxw = 0, room;
+
+	if ( pref_items[i].type == PT_CROSSHAIR ) {
+		maxw = 24;
+	} else {
+		for ( k = 0; pref_items[i].names[k]; k++ ) {
+			w = UI_StringWidthN( pref_items[i].names[k], -1, UI_SMALLFONT );
+			if ( w > maxw ) {
+				maxw = w;
+			}
+		}
+	}
+	maxw += 2 * PREF_CYCLER_ARROW + 4;
+	if ( maxw < PREF_CYCLER_MIN ) {
+		maxw = PREF_CYCLER_MIN;
+	}
+	if ( maxw > PREF_CYCLER_MAX ) {
+		maxw = PREF_CYCLER_MAX;
+	}
+	room = (int)( s_preferences.colX[slot] + s_preferences.colW - 3 - PREF_RIGHT_MARGIN )
+		- (int)( s_preferences.colX[slot] + 4 )
+		- UI_StringWidthN( pref_items[i].label, -1, UI_SMALLFONT ) - PREF_CYCLER_GAP;
+	if ( maxw > room ) {
+		maxw = room;
+	}
+	return maxw;
+}
+
+static void Preferences_AlignColumns( void ) {
+	menucommon_s	*c;
+	rwaOptionWidget_t	*w;
+	int				i, slot, barw, numw, barEnd, avail;
+
+	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+		c = Pref_Common( i );
+		if ( !c ) {
+			continue;
+		}
+		w = &s_preferences.w[i];
+		slot = Preferences_Slot( i );
+		c->flags |= QMF_RWA_COLALIGN;
+		c->rwaLabelX = (int)( s_preferences.colX[slot] + 4 );
+		c->rwaRight = (int)( s_preferences.colX[slot] + s_preferences.colW - 3 - PREF_RIGHT_MARGIN );
+		c->left = c->rwaLabelX - 2;
+		c->right = c->rwaRight + 2;
+
+		if ( pref_items[i].type == PT_SLIDER ) {
+			numw = UI_StringWidthN( pref_items[i].scale < 1.0f ? "0.00" : "255", -1, UI_SMALLFONT );
+			barEnd = c->rwaRight - PREF_VALUE_GAP - numw;
+			avail = barEnd - ( c->rwaLabelX + Preferences_MaxLabelWidth( slot ) + PREF_LABEL_GAP );
+			barw = avail < PREF_SLIDER_MAX ? avail : PREF_SLIDER_MAX;
+			if ( barw < PREF_SLIDER_MIN ) {
+				barw = PREF_SLIDER_MIN;
+			}
+			w->slider.width = barw;
+			c->x = barEnd - barw - SMALLCHAR_WIDTH;
+			w->x = c->x;
+		}
+
+		if ( pref_items[i].type == PT_LIST || pref_items[i].type == PT_CROSSHAIR ) {	// RWA: boxed arrow cycler
+			c->flags |= QMF_RWA_CYCLER;
+			c->rwaBoxW = Preferences_CyclerWidth( i, slot );
+		}
 	}
 }
 
@@ -452,13 +589,10 @@ static void Preferences_MenuInit( void ) {
 	s_preferences.menu.draw = Preferences_Draw;
 	s_preferences.menu.key = Preferences_Key;
 
-	// RWA: three columns when they fit, otherwise two columns and a second page
+	// RWA: always three columns on one page, as in the approved mockup
 	left = UI_RWA_Left() + 4;
 	width = UI_RWA_Width() - 8;
 	s_preferences.columns = 3;
-	if ( width / 3 < PREF_COLW_MIN ) {
-		s_preferences.columns = 2;
-	}
 	s_preferences.colW = width / s_preferences.columns;
 	for ( slot = 0; slot < 3; slot++ ) {
 		s_preferences.colX[slot] = left + s_preferences.colW * slot;
@@ -469,12 +603,8 @@ static void Preferences_MenuInit( void ) {
 		p = &pref_items[i];
 		w = &s_preferences.w[i];
 		col = p->column;
-		slot = col;
+		slot = col;	// RWA: one page, slot is the column
 		w->page = 0;
-		if ( s_preferences.columns == 2 && col == 2 ) {
-			slot = 0;
-			w->page = 1;
-		}
 		w->x = s_preferences.colX[slot] + 4 + PREF_LABELW + 6;
 		if ( p->type == PT_SECTION ) {
 			if ( y[col] > PREF_TOP ) {
@@ -486,6 +616,10 @@ static void Preferences_MenuInit( void ) {
 		}
 		w->y = y[col];
 		y[col] += ( p->type == PT_CROSSHAIR ) ? PREF_ROW + 8 : PREF_ROW;
+		// RWA: the slider thumb reaches into the next row; leave room before a boxed value
+		if ( p->type == PT_SLIDER && i + 1 < NUM_PREF_ITEMS && pref_items[i + 1].type == PT_FIELD ) {
+			y[col] += PREF_SLIDER_BOX_GAP;
+		}
 
 		UI_RWA_OptionSetup( p, w, ID_PREF_BASE + i, Preferences_Event, Preferences_Statusbar );
 		c = Pref_Common( i );
@@ -518,9 +652,6 @@ static void Preferences_MenuInit( void ) {
 	s_preferences.pageButton.string = "PAGE 2 >";
 	s_preferences.pageButton.style = UI_RIGHT|UI_SMALLFONT;
 	s_preferences.pageButton.color = color_menu;
-	if ( s_preferences.columns == 2 ) {
-		Menu_AddItem( &s_preferences.menu, &s_preferences.pageButton );
-	}
 
 	s_preferences.back.generic.type	    = MTYPE_BITMAP;
 	s_preferences.back.generic.name     = ART_BACK0;
@@ -553,6 +684,7 @@ static void Preferences_MenuInit( void ) {
 			Pref_Load( i );
 		}
 	}
+	Preferences_AlignColumns();	// RWA: labels left, options right, inside each column
 	Pref_ShowPage( 0 );
 }
 

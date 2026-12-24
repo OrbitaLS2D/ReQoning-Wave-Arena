@@ -480,6 +480,9 @@ static void GraphicsOptions_UpdateMenuItems( void )
 			GraphicsOptions_ModeString( s_graphicsoptions.vidmode, s_graphicsoptions.customw, s_graphicsoptions.customh ),
 			sizeof( s_graphicsoptions.modelabel ) );
 	}
+	if ( s_graphicsoptions.mode.generic.flags & QMF_RWA_COLALIGN ) {	// RWA: keep the column-wide click area
+		s_graphicsoptions.mode.generic.right = s_graphicsoptions.mode.generic.rwaRight + 2;
+	} else
 	s_graphicsoptions.mode.generic.right = s_graphicsoptions.mode.generic.x +
 		SMALLCHAR_WIDTH + UI_StringWidthN( s_graphicsoptions.modelabel, -1, UI_SMALLFONT );
 
@@ -1113,6 +1116,127 @@ static void GraphicsOptions_TQEvent( void *ptr, int event ) {
 
 /*
 ================
+GraphicsOptions_AlignColumns
+
+RWA: System page columns. Each label starts at the left edge of its column
+header (colX + 4). Each option ends at the column's right inner edge, a few
+units inside the panel border. Called after Menu_AddItem, which sets the
+default bounds.
+=================
+*/
+#define SYS_RIGHT_MARGIN	10	// RWA: gap between an option and the column border
+#define SYS_LABEL_GAP		12	// RWA: gap between the longest label and a slider bar
+#define SYS_SLIDER_MAX		64	// RWA: short sliders, grouped on the right like the mockup
+#define SYS_SLIDER_MIN		32	// RWA: shortest usable bar (thumb travel)
+#define SYS_VALUE_GAP		4	// RWA: gap between a slider bar and its value
+
+static void GraphicsOptions_ColAlign( menucommon_s *c, int slot ) {
+	c->flags |= QMF_RWA_COLALIGN;
+	c->rwaLabelX = (int)( s_graphicsoptions.colX[slot] + 4 );
+	c->rwaRight = (int)( s_graphicsoptions.colX[slot] + s_graphicsoptions.colW[slot] - 3 - SYS_RIGHT_MARGIN );
+	c->left = c->rwaLabelX - 2;
+	c->right = c->rwaRight + 2;
+}
+
+static int GraphicsOptions_SliderBarWidth( const menuslider_s *sl ) {
+	return sl->width > 0 ? sl->width : 96;
+}
+
+// RWA: longest label in each column, so every slider starts after it with a gap
+static int GraphicsOptions_MaxLabelWidth( int slot ) {
+	int			i, w, maxw = 0;
+	const char	*video[] = { "Graphics Settings", "Renderer", "GL Extensions", "Video Mode", "Current",
+		"Color Depth", "Fullscreen", "Lighting", "Geometric Detail", "Texture Detail", "Texture Quality",
+		"Texture Filter", NULL };
+
+	if ( slot == 0 ) {
+		for ( i = 0; video[i]; i++ ) {
+			w = UI_StringWidthN( video[i], -1, UI_SMALLFONT );
+			if ( w > maxw ) {
+				maxw = w;
+			}
+		}
+	}
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].column != slot || sys_items[i].type == PT_SECTION ) {
+			continue;
+		}
+		w = UI_StringWidthN( sys_items[i].label, -1, UI_SMALLFONT );
+		if ( w > maxw ) {
+			maxw = w;
+		}
+	}
+	return maxw;
+}
+
+// RWA: short bar that ends before the value area and starts after the longest label
+static int GraphicsOptions_FitSlider( menucommon_s *c, int slot, int numw ) {
+	int	barEnd, avail, barw;
+
+	barEnd = c->rwaRight - SYS_VALUE_GAP - numw;
+	avail = barEnd - ( c->rwaLabelX + GraphicsOptions_MaxLabelWidth( slot ) + SYS_LABEL_GAP );
+	barw = avail < SYS_SLIDER_MAX ? avail : SYS_SLIDER_MAX;
+	if ( barw < SYS_SLIDER_MIN ) {
+		barw = SYS_SLIDER_MIN;
+	}
+	return barw;
+}
+
+static void GraphicsOptions_AlignColumns( void ) {
+	menucommon_s	*video[11];
+	menucommon_s	*c;
+	rwaOptionWidget_t	*w;
+	int				i, slot, barw, numw;
+
+	video[0] = &s_graphicsoptions.list.generic;
+	video[1] = &s_graphicsoptions.renderer.generic;
+	video[2] = &s_graphicsoptions.allow_extensions.generic;
+	video[3] = &s_graphicsoptions.mode.generic;
+	video[4] = &s_graphicsoptions.colordepth.generic;
+	video[5] = &s_graphicsoptions.fs.generic;
+	video[6] = &s_graphicsoptions.lighting.generic;
+	video[7] = &s_graphicsoptions.geometry.generic;
+	video[8] = &s_graphicsoptions.tq.generic;
+	video[9] = &s_graphicsoptions.texturebits.generic;
+	video[10] = &s_graphicsoptions.filter.generic;
+	for ( i = 0; i < 11; i++ ) {
+		GraphicsOptions_ColAlign( video[i], 0 );
+	}
+	// RWA: Texture Detail has no number, so its bar ends where the numbered bars end
+	numw = UI_StringWidthN( "0.00", -1, UI_SMALLFONT );
+	barw = GraphicsOptions_FitSlider( &s_graphicsoptions.tq.generic, 0, numw );
+	s_graphicsoptions.tq.width = barw;
+	s_graphicsoptions.tq.generic.x = s_graphicsoptions.tq.generic.rwaRight - SYS_VALUE_GAP - numw
+		- barw - SMALLCHAR_WIDTH;
+
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		c = UI_RWA_OptionCommon( &sys_items[i], &s_graphicsoptions.extra[i] );
+		if ( !c ) {
+			continue;
+		}
+		slot = sys_items[i].column;
+		GraphicsOptions_ColAlign( c, slot );
+		w = &s_graphicsoptions.extra[i];
+		switch ( sys_items[i].type ) {
+		case PT_RADIO:
+			// RWA: the "off" text ends at the right edge; "on" keeps the same box position
+			c->x = c->rwaRight - SMALLCHAR_WIDTH - 16 - UI_StringWidthN( "off", -1, UI_SMALLFONT );
+			break;
+		case PT_SLIDER:
+			numw = UI_StringWidthN( sys_items[i].scale < 1.0f ? "0.00" : "100", -1, UI_SMALLFONT );
+			barw = GraphicsOptions_FitSlider( c, slot, numw );
+			w->slider.width = barw;
+			c->x = c->rwaRight - SYS_VALUE_GAP - numw - barw - SMALLCHAR_WIDTH;
+			w->x = c->x;
+			break;
+		default:
+			break;
+		}
+	}
+}
+
+/*
+================
 GraphicsOptions_MenuDraw
 ================
 */
@@ -1126,9 +1250,9 @@ void GraphicsOptions_MenuDraw (void)
 
 	// RWA: banner, column panels and section headers
 	UI_RWA_DrawBanner( "SYSTEM" );
-	for ( slot = 0; slot < 3; slot++ ) {
-		UI_RWA_DrawPanel( s_graphicsoptions.colX[slot], SYS_TOP - 6, s_graphicsoptions.colW[slot] - 3, SYS_PANEL_BOTTOM - SYS_TOP + 6 );
-	}
+	// RWA: one outer frame around the three columns, as in the approved mockup
+	UI_RWA_DrawPanel( s_graphicsoptions.colX[0], SYS_TOP - 6,
+		s_graphicsoptions.colX[2] + s_graphicsoptions.colW[2] - 3 - s_graphicsoptions.colX[0], SYS_PANEL_BOTTOM - SYS_TOP + 6 );
 	UI_RWA_DrawSection( s_graphicsoptions.colX[0] + 4, SYS_TOP, s_graphicsoptions.colW[0] - 12, "VIDEO" );
 	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 		if ( sys_items[i].type == PT_SECTION ) {
@@ -1161,9 +1285,10 @@ void GraphicsOptions_MenuDraw (void)
 	Menu_Draw( &s_graphicsoptions.menu );
 
 	// RWA: what the game is running at now (Video Mode above is what Accept applies)
-	UI_DrawString( s_graphicsoptions.currentx - SMALLCHAR_WIDTH, s_graphicsoptions.currenty, "Current", UI_RIGHT|UI_SMALLFONT, color_white );
-	UI_DrawString( s_graphicsoptions.currentx + SMALLCHAR_WIDTH, s_graphicsoptions.currenty,
-		GraphicsOptions_CurrentString() + 9, UI_LEFT|UI_SMALLFONT, color_white );
+	// RWA: label left with the VIDEO header, value right-justified to the column
+	UI_DrawString( (int)( s_graphicsoptions.colX[0] + 4 ), s_graphicsoptions.currenty, "Current", UI_LEFT|UI_SMALLFONT, color_white );
+	UI_DrawString( (int)( s_graphicsoptions.colX[0] + s_graphicsoptions.colW[0] - 3 - SYS_RIGHT_MARGIN ), s_graphicsoptions.currenty,
+		GraphicsOptions_CurrentString() + 9, UI_RIGHT|UI_SMALLFONT, color_white );
 
 	// RWA: slider values
 	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
@@ -1737,7 +1862,9 @@ void GraphicsOptions_MenuInit( void )
 			UI_RWA_OptionSetup( &sys_items[i], w, ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
 			// RWA: Sound sliders are shortened so the bar and its value stay inside the Sound column
 			if ( sys_items[i].type == PT_SLIDER && sys_items[i].column == 1 ) {
-				w->slider.width = 68;
+				// RWA: with the label left-justified, the Sound sliders need a shorter bar
+				// to keep a gap after "Effects Volume"
+				w->slider.width = 50;
 			}
 		}
 
@@ -1789,6 +1916,8 @@ void GraphicsOptions_MenuInit( void )
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.back );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.reset );
 	Menu_AddItem( &s_graphicsoptions.menu, ( void * ) &s_graphicsoptions.apply );
+
+	GraphicsOptions_AlignColumns();	// RWA: labels left, options right, inside each column
 
 	GraphicsOptions_SetMenuItems();
 	GraphicsOptions_GetInitialVideo();

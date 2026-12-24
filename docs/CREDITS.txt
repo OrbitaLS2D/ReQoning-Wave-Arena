@@ -76,6 +76,19 @@ In 1.02 the id-derived missionpackplus CTF team banners
 orb icons and rocket explosion frames were replaced with RWA art (see "RWA
 original art"), the flag status icons (icons/iconf_*1-3) with OpenArena's,
 and textures/common/mirror1.tga and the unused gratelamp.tga were removed.
+In 1.11 beta more missionpackplus art was replaced with new RWA art in a
+similar style (see "RWA original art"): the fallback font sheets
+gfx/2d/bigchars_16, _32 and _64, the crosshairs gfx/2d/crosshaira-j, the
+health icons icons/iconh_green, iconh_mega, iconh_red and iconh_yellow, the
+armor icons icons/iconr_red, iconr_shard and iconr_yellow, icons/noammo and
+the Effects color bar menu/art/fx_base. Unused missionpackplus files were
+removed: the numbers font (gfx/2d/numbers.cfg, numbers_32/64/128),
+icons/icont_*, iconw_grapple_hr, iconf_red4, iconf_blu4, iconr_green, the
+unused bfgboom_*_*.tga frames, models/weapons2/grapple2/ with
+scripts/grapple.shader and the grapple sounds grapfire,
+graphit and grappull (sound/weapons/grapple/grapplefire.wav stays),
+models/weapons2/lightning/sfx/crackle1-8.jpg, scripts/crosshair.shader,
+sound/misc/loop_electricity_05.ogg and textures/sfx2/detail1024.tga.
 
 Unused missionpackplus grenade-explosion frames that had lived under
 assets/models/weaphits/glboom/ were removed (including two that were
@@ -305,7 +318,12 @@ textures/cosmo_sfx/decal2, textures/mc-oa-dm04/anodm2_oalogo,
 textures/mc-oa-dm02/logo2, textures/base_wall/main_q3abanner and
 main_q3abanner_r, textures/oquartz/openquartzmirror and mapes,
 textures/khaooohs/egg and textures/pulchr/five-steps-ahead and
-five-steps-ahead-pindel. The RWA marks on models/flags/r_flag, b_flag and
+five-steps-ahead-pindel. In 1.11 beta RWA also redrew the missionpackplus
+fallback font sheets gfx/2d/bigchars_16, _32 and _64, the crosshairs
+gfx/2d/crosshaira-j, the health icons icons/iconh_green, iconh_mega,
+iconh_red and iconh_yellow, the armor icons icons/iconr_red, iconr_shard
+and iconr_yellow, icons/noammo and the Effects color bar
+menu/art/fx_base. The RWA marks on models/flags/r_flag, b_flag and
 n_flag, textures/clown/blue_banner and red_banner,
 textures/ctf2/blue_banner02 and red_banner02,
 textures/cosmo_sfx/flag_oa_blue1, flag_oa_brown1 and flag_oa_red1 and

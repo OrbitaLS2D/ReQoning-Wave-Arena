@@ -612,7 +612,8 @@ static void CG_LoadFont( font_t *fnt, const char *fontName )
 void CG_LoadFonts( void ) 
 {
 	CG_LoadFont( &bigchars, "gfx/2d/bigchars.cfg" );
-	CG_LoadFont( &numbers, "gfx/2d/numbers.cfg" );
+	// RWA: unused missionpackplus numbers font removed; nothing selects it (CG_SelectFont is never called)
+	//CG_LoadFont( &numbers, "gfx/2d/numbers.cfg" );
 }
 
 

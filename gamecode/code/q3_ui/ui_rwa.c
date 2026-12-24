@@ -326,6 +326,9 @@ void UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 	} else {
 		s = va( "%i", (int)( w->slider.curvalue * o->scale ) );
 	}
+	if ( w->slider.generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page value right-justified to the column
+		UI_DrawString( w->slider.generic.rwaRight, w->y, s, UI_RIGHT|UI_SMALLFONT, text_color_normal );
+	} else
 	// RWA: follow a shortened slider bar
 	if ( w->slider.width > 0 ) {
 		UI_DrawString( w->x + SMALLCHAR_WIDTH + w->slider.width + 2, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );

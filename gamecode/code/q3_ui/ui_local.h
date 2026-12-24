@@ -197,6 +197,9 @@ qboolean UI_IsValidCvar(const char* cvar);
 #define QMF_LOWERCASE			0x00040000u	// edit field is all lower case // RWA: u suffix
 #define QMF_UPPERCASE			0x00080000u	// edit field is all upper case // RWA: u suffix
 #define QMF_SILENT				0x00100000u // RWA: u suffix
+#define QMF_RWA_COLALIGN		0x00200000u	// RWA: System page: label left at rwaLabelX, option right edge at rwaRight
+#define QMF_RWA_CYCLER			0x00400000u	// RWA: Preferences: multi-choice value in a boxed left/right arrow cycler
+#define QMF_RWA_COLORBAR		0x00800000u	// RWA: color bar that jumps to the clicked color and follows a mouse drag
 
 // callback notifications
 #define QM_GOTFOCUS				1
@@ -241,6 +244,9 @@ typedef struct
 	void (*statusbar)( void *self );
 	void (*ownerdraw)( void *self );
 	void (*dblclick)( void *self );
+	int		rwaLabelX;		// RWA: QMF_RWA_COLALIGN label left
+	int		rwaRight;		// RWA: QMF_RWA_COLALIGN option right edge
+	int		rwaBoxW;		// RWA: QMF_RWA_CYCLER box width
 } menucommon_s;
 
 typedef struct {
@@ -326,6 +332,9 @@ extern void			Menu_AddItem( menuframework_s *menu, void *item );
 extern void			Menu_AdjustCursor( menuframework_s *menu, int dir );
 extern void			Menu_Draw( menuframework_s *menu );
 extern void			*Menu_ItemAtCursor( menuframework_s *m );
+void				UI_RWA_ColorBarDrag( void );	// RWA: follow a held mouse on a color bar
+void				UI_RWA_ColorBarPress( void );	// RWA: start a color-bar drag
+qboolean			UI_RWA_EffectsBarClick( void );	// RWA: jump an Effects bar to the clicked color
 extern sfxHandle_t	Menu_ActivateItem( menuframework_s *s, menucommon_s* item );
 extern void			Menu_SetCursor( menuframework_s *s, int cursor );
 extern void			Menu_SetCursorToItem( menuframework_s *m, void* ptr );
@@ -828,6 +837,7 @@ void	UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w );
 void	UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w );
 int		UI_RWA_OptionValue( const rwaOption_t *o, rwaOptionWidget_t *w );
 void	UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w );
+void	UI_RWA_DrawCycler( int labelX, int right, int y, const char *label, const char *value, int boxW, int style, float *color );	// RWA: Preferences cycler
 
 
 extern void			UI_Init( void );

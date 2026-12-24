@@ -535,8 +535,36 @@ static void RadioButton_Draw( menuradiobutton_s *rb )
 		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
 	}
 
-	if ( rb->generic.name )
+	if ( rb->generic.name ) {
+		if ( rb->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page label left-justified to its column
+			UI_DrawString( rb->generic.rwaLabelX, y, rb->generic.name, UI_LEFT|UI_SMALLFONT, color );
+		} else
 		UI_DrawString( x - SMALLCHAR_WIDTH, y, rb->generic.name, UI_RIGHT|UI_SMALLFONT, color );
+	}
+
+	if ( rb->generic.flags & QMF_RWA_COLALIGN )
+	{	// RWA: System page ON/OFF pill, drawn with rects, right edge at rwaRight
+		static vec4_t pillOff = { 0.10f, 0.20f, 0.30f, 0.9f };
+		static vec4_t pillOn = { 0.10f, 0.55f, 0.75f, 0.9f };
+		static vec4_t knobOff = { 0.45f, 0.55f, 0.65f, 1.0f };
+		static vec4_t knobOn = { 0.55f, 0.92f, 1.0f, 1.0f };
+		int pw = 38, ph = 14;
+		int px = rb->generic.rwaRight - pw;
+		int py = y + 1;
+
+		UI_FillRect( px + 2, py, pw - 4, ph, rwa_panelEdge );
+		UI_FillRect( px, py + 2, pw, ph - 4, rwa_panelEdge );
+		UI_FillRect( px + 3, py + 1, pw - 6, ph - 2, rb->curvalue ? pillOn : pillOff );
+		UI_FillRect( px + 1, py + 3, pw - 2, ph - 6, rb->curvalue ? pillOn : pillOff );
+		if ( rb->curvalue ) {
+			UI_DrawString( px + 5, y, "ON", UI_LEFT|UI_SMALLFONT, color );
+			UI_FillRect( px + pw - 12, py + 3, 9, ph - 6, knobOn );
+		} else {
+			UI_FillRect( px + 3, py + 3, 9, ph - 6, knobOff );
+			UI_DrawString( px + pw - 4, y, "OFF", UI_RIGHT|UI_SMALLFONT, color );
+		}
+		return;
+	}
 
 	if ( !rb->curvalue )
 	{
@@ -672,6 +700,9 @@ static void Slider_Draw( menuslider_s *s ) {
 	}
 
 	// draw label
+	if ( s->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page label left-justified to its column
+		UI_DrawString( s->generic.rwaLabelX, y, s->generic.name, UI_LEFT|style, color );
+	} else
 	UI_DrawString( x - SMALLCHAR_WIDTH, y, s->generic.name, UI_RIGHT|style, color );
 
 	// draw slider
@@ -868,6 +899,56 @@ static sfxHandle_t SpinControl_Key( menulist_s *s, int key )
 	return (sound);
 }
 
+// RWA: Preferences cycler sizes
+#define RWA_ARROW_W			5	// RWA: cycler arrow width
+#define RWA_CYCLER_ARROW	12	// RWA: width of each arrow zone inside the box
+
+/*
+=================
+UI_RWA_DrawArrow
+
+RWA: small filled triangle, dir < 0 points left, dir > 0 points right.
+Drawn with 1-unit columns so no extra art is needed.
+=================
+*/
+static void UI_RWA_DrawArrow( int cx, int cy, int dir, const float *color ) {
+	int		i, h;
+
+	for ( i = 0; i < RWA_ARROW_W; i++ ) {
+		h = ( dir < 0 ) ? i : ( RWA_ARROW_W - 1 - i );	// height grows away from the tip
+		h = 1 + h * 2;
+		UI_FillRect( cx + i, cy - h / 2, 1, h, color );
+	}
+}
+
+/*
+=================
+UI_RWA_DrawCycler
+
+RWA: Preferences cycler. Label left at labelX, a box ending at right with a
+left arrow, the value centred, and a right arrow. boxW is the box width.
+=================
+*/
+void UI_RWA_DrawCycler( int labelX, int right, int y, const char *label, const char *value, int boxW, int style, float *color ) {
+	int		bx, bh = SMALLCHAR_HEIGHT + 2;
+	int		by = y - 1;
+
+	if ( label ) {
+		UI_DrawString( labelX, y, label, style|UI_LEFT, color );
+	}
+	bx = right - boxW;
+	UI_FillRect( bx, by, boxW, bh, rwa_panelFill );
+	UI_FillRect( bx, by, boxW, 1, rwa_panelEdge );
+	UI_FillRect( bx, by + bh - 1, boxW, 1, rwa_panelEdge );
+	UI_FillRect( bx, by, 1, bh, rwa_panelEdge );
+	UI_FillRect( bx + boxW - 1, by, 1, bh, rwa_panelEdge );
+	UI_RWA_DrawArrow( bx + 4, y + SMALLCHAR_HEIGHT / 2, -1, rwa_headerColor );
+	UI_RWA_DrawArrow( right - 4 - RWA_ARROW_W, y + SMALLCHAR_HEIGHT / 2, 1, rwa_headerColor );
+	if ( value ) {
+		UI_DrawString( bx + boxW / 2, y, value, (style & ~UI_RIGHT)|UI_CENTER, color );
+	}
+}
+
 /*
 =================
 SpinControl_Draw
@@ -908,8 +989,19 @@ static void SpinControl_Draw( menulist_s *s )
 		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
 	}
 
+	if ( s->generic.flags & QMF_RWA_CYCLER ) {	// RWA: Preferences: label left, boxed arrow cycler on the right
+		UI_RWA_DrawCycler( s->generic.rwaLabelX, s->generic.rwaRight, y, s->generic.name,
+			s->itemnames[s->curvalue], s->generic.rwaBoxW, style, color );
+		return;
+	}
+	if ( s->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page: label left, value right-justified to the column
+		UI_DrawString( s->generic.rwaLabelX, y, s->generic.name, style|UI_LEFT, color );
+		UI_DrawString( s->generic.rwaRight, y, s->itemnames[s->curvalue], style|UI_RIGHT, color );
+	} else {
 	UI_DrawString( x - SMALLCHAR_WIDTH, y, s->generic.name, style|UI_RIGHT, color );
 	UI_DrawString( x + SMALLCHAR_WIDTH, y, s->itemnames[s->curvalue], style|UI_LEFT, color );
+	}
+
 }
 
 /*
@@ -1662,6 +1754,130 @@ void Menu_Draw( menuframework_s *menu )
 	itemptr = Menu_ItemAtCursor( menu );
 	if ( itemptr && itemptr->statusbar)
 		itemptr->statusbar( ( void * ) itemptr );
+}
+
+/*
+=================
+UI_RWA_ColorBarApply
+
+RWA: set a color bar from the cursor x. Effects bars are spin controls
+with 10 hue stops. Team Enemy Models color bars are sliders.
+=================
+*/
+static menucommon_s *rwa_colorDrag;
+
+static void UI_RWA_ColorBarApply( menucommon_s *item )
+{
+	int		old;
+	int		stop;
+	float	x;
+
+	if ( !item || !( item->flags & QMF_RWA_COLORBAR ) ) {
+		return;
+	}
+
+	if ( item->type == MTYPE_SPINCONTROL ) {
+		menulist_s	*list = (menulist_s *)item;
+		int			barLeft = item->x + 64;
+
+		old = list->curvalue;
+		stop = (int)( ( uis.cursorx - barLeft - 10 ) / 12.0f + 0.5f );
+		if ( stop < 0 ) {
+			stop = 0;
+		} else if ( stop > 9 ) {
+			stop = 9;
+		}
+		list->curvalue = stop;
+		if ( list->curvalue != old && item->callback ) {
+			item->callback( item, QM_ACTIVATED );
+		}
+		return;
+	}
+
+	if ( item->type == MTYPE_SLIDER ) {
+		menuslider_s	*slider = (menuslider_s *)item;
+		float			oldf = slider->curvalue;
+
+		x = uis.cursorx - slider->generic.x - 2 * SMALLCHAR_WIDTH;
+		if ( slider->width > 0 ) {
+			slider->curvalue = ( x / (float)( slider->width - 3 * SMALLCHAR_WIDTH ) ) * ( slider->maxvalue - slider->minvalue ) + slider->minvalue;
+		} else {
+			slider->curvalue = ( x / (float)( SLIDER_RANGE * SMALLCHAR_WIDTH ) ) * ( slider->maxvalue - slider->minvalue ) + slider->minvalue;
+		}
+		if ( slider->curvalue < slider->minvalue ) {
+			slider->curvalue = slider->minvalue;
+		} else if ( slider->curvalue > slider->maxvalue ) {
+			slider->curvalue = slider->maxvalue;
+		}
+		if ( slider->curvalue != oldf && item->callback ) {
+			item->callback( item, QM_ACTIVATED );
+		}
+	}
+}
+
+/*
+=================
+UI_RWA_ColorBarPress
+=================
+*/
+void UI_RWA_ColorBarPress( void )
+{
+	menucommon_s	*item;
+
+	rwa_colorDrag = NULL;
+	if ( !uis.activemenu ) {
+		return;
+	}
+	item = (menucommon_s *)Menu_ItemAtCursor( uis.activemenu );
+	if ( item && ( item->flags & QMF_RWA_COLORBAR ) && !( item->flags & ( QMF_GRAYED | QMF_INACTIVE | QMF_HIDDEN ) ) ) {
+		rwa_colorDrag = item;
+	}
+}
+
+/*
+=================
+UI_RWA_ColorBarDrag
+=================
+*/
+void UI_RWA_ColorBarDrag( void )
+{
+	if ( !rwa_colorDrag ) {
+		return;
+	}
+	if ( !trap_Key_IsDown( K_MOUSE1 ) ) {
+		rwa_colorDrag = NULL;
+		return;
+	}
+	UI_RWA_ColorBarApply( rwa_colorDrag );
+}
+
+/*
+=================
+UI_RWA_EffectsBarClick
+
+RWA: if the cursor is on an Effects color bar, jump to that color.
+Returns qtrue when the click was handled.
+=================
+*/
+qboolean UI_RWA_EffectsBarClick( void )
+{
+	menucommon_s	*item;
+	int				barLeft;
+
+	if ( !uis.activemenu ) {
+		return qfalse;
+	}
+	item = (menucommon_s *)Menu_ItemAtCursor( uis.activemenu );
+	if ( !item || !( item->flags & QMF_RWA_COLORBAR ) || item->type != MTYPE_SPINCONTROL ) {
+		return qfalse;
+	}
+	barLeft = item->x + 64;
+	if ( uis.cursorx < barLeft || uis.cursorx > barLeft + 128 ) {
+		return qfalse;
+	}
+	UI_RWA_ColorBarApply( item );
+	rwa_colorDrag = item;
+	return qtrue;
 }
 
 /*

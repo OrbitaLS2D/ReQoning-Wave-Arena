@@ -1345,7 +1345,9 @@ RWA: x of each list column for the list panel at px, width pw
 static void ArenaServers_Columns( float px, float pw, float *name, float *map, float *mode, float *players, float *ping ) {
 	*name = px + 8;
 	*ping = px + pw - 16;		// right edge
-	*players = px + pw - 84;	// centre
+	// RWA: PLAYERS centre leaves room for the PING title (they overlapped)
+	*players = *ping - UI_StringWidthN( "PING", -1, UI_SMALLFONT ) - 12
+		- UI_StringWidthN( "PLAYERS", -1, UI_SMALLFONT ) / 2;
 	*mode = px + pw - 240;
 	*map = px + pw - 340;
 }
@@ -1505,6 +1507,73 @@ static sfxHandle_t ArenaServers_MenuKey( int key ) {
 ArenaServers_MenuInit
 =================
 */
+
+/*
+=================
+ArenaServers_StyleCycler
+
+RWA: a filter spin control as a boxed arrow cycler after its label
+=================
+*/
+static void ArenaServers_StyleCycler( menulist_s *s ) {
+	int		i, w = 0, l;
+
+	s->generic.flags |= QMF_RWA_CYCLER | QMF_RWA_COLALIGN;
+	s->generic.rwaLabelX = s->generic.x - SMALLCHAR_WIDTH
+		- ( s->generic.name ? UI_StringWidthN( s->generic.name, -1, UI_SMALLFONT ) : 0 );
+	for ( i = 0; s->itemnames[i]; i++ ) {
+		l = UI_StringWidthN( s->itemnames[i], -1, UI_SMALLFONT );
+		if ( l > w ) {
+			w = l;
+		}
+	}
+	s->generic.rwaBoxW = w + 2 * 5 + 20;
+	s->generic.rwaRight = s->generic.x + s->generic.rwaBoxW;
+	s->generic.left = s->generic.rwaLabelX - 2;
+	s->generic.right = s->generic.rwaRight + 2;
+	s->generic.top = s->generic.y - 1;
+	s->generic.bottom = s->generic.y + SMALLCHAR_HEIGHT + 1;
+}
+
+/*
+=================
+ArenaServers_StylePill
+
+RWA: a Hide Full / Hide Empty radio as an ON/OFF pill; right is the pill's right edge
+=================
+*/
+static void ArenaServers_StylePill( menuradiobutton_s *rb, int right ) {
+	rb->generic.flags |= QMF_RWA_COLALIGN;
+	rb->generic.rwaRight = right;
+	rb->generic.rwaLabelX = right - 38 - 8
+		- ( rb->generic.name ? UI_StringWidthN( rb->generic.name, -1, UI_SMALLFONT ) : 0 );
+	rb->generic.left = rb->generic.rwaLabelX - 2;
+	rb->generic.right = right + 2;
+	rb->generic.top = rb->generic.y - 1;
+	rb->generic.bottom = rb->generic.y + SMALLCHAR_HEIGHT + 1;
+}
+
+static void ArenaServers_StyleControls( void ) {
+	int		right = UI_RWA_Left() + 8 + UI_RWA_Width() - 16;
+
+	ArenaServers_StyleCycler( &g_arenaservers.master );
+	ArenaServers_StyleCycler( &g_arenaservers.gametype );
+	// RWA: Sort By ends at the right edge of the layout area
+	ArenaServers_StyleCycler( &g_arenaservers.sortkey );
+	{
+		int	d = right - g_arenaservers.sortkey.generic.rwaRight;
+
+		g_arenaservers.sortkey.generic.x += d;
+		g_arenaservers.sortkey.generic.rwaLabelX += d;
+		g_arenaservers.sortkey.generic.left += d;
+		g_arenaservers.sortkey.generic.right += d;
+		g_arenaservers.sortkey.generic.rwaRight = right;
+	}
+
+	ArenaServers_StylePill( &g_arenaservers.showempty, right );
+	ArenaServers_StylePill( &g_arenaservers.showfull, g_arenaservers.showempty.generic.rwaLabelX - 24 );
+}
+
 static void ArenaServers_MenuInit( void ) {
 	int			i;
 	int			type;
@@ -1730,6 +1799,11 @@ static void ArenaServers_MenuInit( void ) {
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.specify );	// RWA: left to right order
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.create );
 	Menu_AddItem( &g_arenaservers.menu, (void*) &g_arenaservers.go );
+
+	// RWA: the filter controls use the System page look: the Servers, Mode and
+	// Sort By values in boxed arrow cyclers, Hide Full and Hide Empty as
+	// ON/OFF pills (the rest of the approved layout is unchanged)
+	ArenaServers_StyleControls();
 
 	ArenaServers_LoadFavorites();
 

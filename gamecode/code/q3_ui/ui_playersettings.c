@@ -202,6 +202,25 @@ static void PlayerSettings_DrawValue( menufield_s *f, qboolean focus, int x, int
 PlayerSettings_DrawName
 =================
 */
+
+/*
+=================
+PlayerSettings_DrawBox
+
+RWA: framed value box like the approved Player mockup, around a name field
+=================
+*/
+static void PlayerSettings_DrawBox( int x, int y ) {
+	int		bw = 200, bh = SMALLCHAR_HEIGHT + 6;
+
+	y -= 3;
+	UI_FillRect( x, y, bw, bh, rwa_panelFill );
+	UI_FillRect( x, y, bw, 1, rwa_panelEdge );
+	UI_FillRect( x, y + bh - 1, bw, 1, rwa_panelEdge );
+	UI_FillRect( x, y, 1, bh, rwa_panelEdge );
+	UI_FillRect( x + bw - 1, y, 1, bh, rwa_panelEdge );
+}
+
 static void PlayerSettings_DrawName( void *self ) {
 	menufield_s		*f;
 	qboolean		focus;
@@ -227,6 +246,7 @@ static void PlayerSettings_DrawName( void *self ) {
 	// draw the actual name
 	basex += 64;
 	y += PROP_HEIGHT;
+	PlayerSettings_DrawBox( basex - 6, y );	// RWA: boxed value
 	PlayerSettings_DrawValue( f, focus, basex, y, style );	// RWA: proportional spacing
 
 	// draw at bottom also using proportional font
@@ -266,6 +286,7 @@ static void PlayerSettings_DrawField( void *self ) {
 
 	basex += 64;
 	y += PROP_HEIGHT;
+	PlayerSettings_DrawBox( basex - 6, y );	// RWA: boxed value
 	PlayerSettings_DrawValue( f, focus, basex, y, style );	// RWA: proportional spacing
 
 	if( !focus && f == &s_playersettings.clan && !f->field.buffer[0] ) {	// RWA: cursor drawn by PlayerSettings_DrawValue
@@ -281,6 +302,48 @@ PlayerSettings_DrawEffects
 RWA: shared drawer for Effects 1 (color1) and Effects 2 (color2)
 =================
 */
+
+/*
+=================
+PlayerSettings_EffectCodeFromStop
+PlayerSettings_EffectStopFromCvar
+
+RWA: Effects stops run left to right by hue:
+red, orange, yellow, green, cyan, blue, indigo, violet, magenta, white.
+Stored codes stay the original ones: 1 red, 2 green, 3 yellow, 4 blue,
+5 magenta, 6 cyan, 7 white. Added colors are 8 orange, 9 indigo, 0 violet.
+0 is unused.
+=================
+*/
+static const char ps_effectCodes[10] = { '1', '8', '3', '2', '6', '4', '9', '0', '5', '7' };
+
+static void PlayerSettings_SetEffectCvar( const char *name, int stop ) {
+	char	buf[2];
+
+	if ( stop < 0 || stop > 9 ) {
+		stop = 9;
+	}
+	buf[0] = ps_effectCodes[stop];
+	buf[1] = '\0';
+	trap_Cvar_Set( name, buf );
+}
+
+static int PlayerSettings_EffectStopFromCvar( const char *name ) {
+	const char	*v;
+	int			i;
+
+	v = UI_Cvar_VariableString( name );
+	if ( !v[0] ) {
+		return 9;
+	}
+	for ( i = 0; i < 10; i++ ) {
+		if ( ps_effectCodes[i] == v[0] ) {
+			return i;
+		}
+	}
+	return 9;
+}
+
 static void PlayerSettings_DrawEffects( void *self ) {
 	menulist_s		*item;
 	qboolean		focus;
@@ -302,7 +365,8 @@ static void PlayerSettings_DrawEffects( void *self ) {
 
 	UI_DrawHandlePic( item->generic.x + 64, item->generic.y + PROP_HEIGHT + 8, 128, 8, s_playersettings.fxBasePic );
 	// RWA: normal slider knob (12x20), centered on the selected color stop
-	UI_DrawHandlePic( item->generic.x + 64 + item->curvalue * 16 + 10, item->generic.y + PROP_HEIGHT + 2, 12, 20, s_playersettings.fxButton[focus ? 1 : 0] );
+	// RWA: 10 hue stops across the 128-wide bar, centers at 10 + stop * 12
+	UI_DrawHandlePic( item->generic.x + 64 + 4 + item->curvalue * 12, item->generic.y + PROP_HEIGHT + 2, 12, 20, s_playersettings.fxButton[focus ? 1 : 0] );
 }
 
 
@@ -369,8 +433,8 @@ static void PlayerSettings_SaveChanges( void ) {
 	trap_Cvar_Set( "clan", s_playersettings.clan.field.buffer );
 
 	// effects color 1 and 2
-	trap_Cvar_SetValue( "color1", s_playersettings.effects.curvalue + 1 );
-	trap_Cvar_SetValue( "color2", s_playersettings.effects2.curvalue + 1 );	// RWA
+	PlayerSettings_SetEffectCvar( "color1", s_playersettings.effects.curvalue );	// RWA: hue stop to color code
+	PlayerSettings_SetEffectCvar( "color2", s_playersettings.effects2.curvalue );	// RWA
 }
 
 
@@ -382,6 +446,10 @@ PlayerSettings_MenuKey
 static sfxHandle_t PlayerSettings_MenuKey( int key ) {
 	if( key == K_MOUSE2 || key == K_ESCAPE ) {
 		PlayerSettings_SaveChanges();
+	}
+	// RWA: a click on an Effects bar selects the color under the cursor
+	if ( key == K_MOUSE1 && UI_RWA_EffectsBarClick() ) {
+		return menu_move_sound;
 	}
 	return Menu_DefaultKey( &s_playersettings.menu, key );
 }
@@ -411,17 +479,11 @@ static void PlayerSettings_SetMenuItems( void ) {
 	s_playersettings.clan.field.cursor = strlen( s_playersettings.clan.field.buffer );
 
 	// effects color 1
-	c = trap_Cvar_VariableValue( "color1" ) - 1;
-	if ( c < 0 || c > 6 ) {
-		c = 6;
-	}
+	c = PlayerSettings_EffectStopFromCvar( "color1" );	// RWA: color code to hue stop
 	s_playersettings.effects.curvalue = c;
 
 	// RWA: effects color 2
-	c = trap_Cvar_VariableValue( "color2" ) - 1;
-	if ( c < 0 || c > 6 ) {
-		c = 6;
-	}
+	c = PlayerSettings_EffectStopFromCvar( "color2" );	// RWA: color code to hue stop
 	s_playersettings.effects2.curvalue = c;
 
 	// model/skin
@@ -442,11 +504,11 @@ static void PlayerSettings_MenuEvent( void* ptr, int event ) {
 	switch( ((menucommon_s*)ptr)->id ) {
 	// RWA: apply color1 / color2 immediately on change
 	case ID_EFFECTS:
-		trap_Cvar_SetValue( "color1", s_playersettings.effects.curvalue + 1 );
+		PlayerSettings_SetEffectCvar( "color1", s_playersettings.effects.curvalue );	// RWA
 		break;
 
 	case ID_EFFECTS2:
-		trap_Cvar_SetValue( "color2", s_playersettings.effects2.curvalue + 1 );
+		PlayerSettings_SetEffectCvar( "color2", s_playersettings.effects2.curvalue );	// RWA
 		break;
 
 	case ID_MODEL:
@@ -539,7 +601,7 @@ static void PlayerSettings_MenuInit( void ) {
 	y += 2 * PROP_HEIGHT;
 	s_playersettings.effects.generic.type		= MTYPE_SPINCONTROL;
 	s_playersettings.effects.generic.name		= "Effects 1";
-	s_playersettings.effects.generic.flags		= QMF_NODEFAULTINIT;
+	s_playersettings.effects.generic.flags		= QMF_NODEFAULTINIT | QMF_RWA_COLORBAR;	// RWA: click jumps, drag follows
 	s_playersettings.effects.generic.id			= ID_EFFECTS;
 	s_playersettings.effects.generic.callback	= PlayerSettings_MenuEvent;
 	s_playersettings.effects.generic.ownerdraw	= PlayerSettings_DrawEffects;
@@ -549,12 +611,12 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.effects.generic.top		= y - 8;
 	s_playersettings.effects.generic.right		= MENUTEXT_COLUMN + 200;
 	s_playersettings.effects.generic.bottom		= y + 2 * PROP_HEIGHT;
-	s_playersettings.effects.numitems			= 7;
+	s_playersettings.effects.numitems			= 10;	// RWA: hue stops including orange, indigo, violet
 
 	y += 2 * PROP_HEIGHT;
 	s_playersettings.effects2.generic.type		= MTYPE_SPINCONTROL;
 	s_playersettings.effects2.generic.name		= "Effects 2";
-	s_playersettings.effects2.generic.flags		= QMF_NODEFAULTINIT;
+	s_playersettings.effects2.generic.flags		= QMF_NODEFAULTINIT | QMF_RWA_COLORBAR;	// RWA: click jumps, drag follows
 	s_playersettings.effects2.generic.id		= ID_EFFECTS2;
 	s_playersettings.effects2.generic.callback	= PlayerSettings_MenuEvent;
 	s_playersettings.effects2.generic.ownerdraw	= PlayerSettings_DrawEffects;
@@ -564,7 +626,7 @@ static void PlayerSettings_MenuInit( void ) {
 	s_playersettings.effects2.generic.top		= y - 8;
 	s_playersettings.effects2.generic.right		= MENUTEXT_COLUMN + 200;
 	s_playersettings.effects2.generic.bottom	= y + 2 * PROP_HEIGHT;
-	s_playersettings.effects2.numitems			= 7;
+	s_playersettings.effects2.numitems			= 10;	// RWA: hue stops including orange, indigo, violet
 
 	s_playersettings.model.generic.type			= MTYPE_BITMAP;
 	s_playersettings.model.generic.name			= ART_MODEL0;

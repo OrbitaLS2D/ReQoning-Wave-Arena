@@ -1044,6 +1044,10 @@ void UI_KeyEvent( int key, int down ) {
 		return;
 	}
 
+	if ( key == K_MOUSE1 ) {	// RWA: remember a color bar so a drag can follow the mouse
+		UI_RWA_ColorBarPress();
+	}
+
 	if (uis.activemenu->key)
 		s = uis.activemenu->key( key );
 	else
@@ -1111,6 +1115,7 @@ void UI_MouseEvent( int dx, int dy )
 		}
 
 		((menucommon_s*)(uis.activemenu->items[uis.activemenu->cursor]))->flags |= QMF_HASMOUSEFOCUS;
+		UI_RWA_ColorBarDrag();	// RWA: color bars follow a held mouse
 		return;
 	}  
 
@@ -1118,6 +1123,7 @@ void UI_MouseEvent( int dx, int dy )
 		// out of any region
 		((menucommon_s*)(uis.activemenu->items[uis.activemenu->cursor]))->flags &= ~QMF_HASMOUSEFOCUS;
 	}
+	UI_RWA_ColorBarDrag();	// RWA: keep dragging a color bar outside its box
 }
 
 

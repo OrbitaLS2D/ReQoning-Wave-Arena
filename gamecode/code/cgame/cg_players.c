@@ -663,6 +663,21 @@ static void CG_ColorFromChar( char v, vec3_t color ) {
 
 	val = v - '0';
 
+	// RWA: extra effect colors. 1-7 keep their original meanings.
+	// 8 orange, 9 indigo, 0 violet. - is unused and stays white, not black.
+	if ( v == '8' ) {
+		VectorSet( color, 1.0f, 0.5f, 0.0f );
+		return;
+	}
+	if ( v == '9' ) {
+		VectorSet( color, 0.35f, 0.0f, 0.70f );
+		return;
+	}
+	if ( v == '0' ) {
+		VectorSet( color, 0.62f, 0.0f, 0.86f );
+		return;
+	}
+
 	if ( val < 1 || val > 7 ) {
 		VectorSet( color, 1.0f, 1.0f, 1.0f );
 	} else {

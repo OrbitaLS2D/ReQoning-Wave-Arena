@@ -356,9 +356,24 @@ void MenuField_Draw( menufield_s *f )
 	}
 
 	if ( f->generic.name ) {
+		if ( f->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page label left-justified to its column
+			UI_DrawString( f->generic.rwaLabelX, y, f->generic.name, style|UI_LEFT, color );
+		} else
 		UI_DrawString( x - w, y, f->generic.name, style|UI_RIGHT, color );
 	}
 
+	if ( f->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page value in a box, right-justified to the column
+		int bw = 54, bh = SMALLCHAR_HEIGHT + 2;
+		int bx = f->generic.rwaRight - bw;
+
+		UI_FillRect( bx, y - 1, bw, bh, rwa_panelFill );
+		UI_FillRect( bx, y - 1, bw, 1, rwa_panelEdge );
+		UI_FillRect( bx, y - 2 + bh, bw, 1, rwa_panelEdge );
+		UI_FillRect( bx, y - 1, 1, bh, rwa_panelEdge );
+		UI_FillRect( bx + bw - 1, y - 1, 1, bh, rwa_panelEdge );
+		MField_Draw( &f->field, f->generic.rwaRight - 4, y, style|UI_RIGHT, color );
+		return;
+	}
 	MField_Draw( &f->field, x + w, y, style, color );
 }
 

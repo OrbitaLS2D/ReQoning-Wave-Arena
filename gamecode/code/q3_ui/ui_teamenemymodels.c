@@ -120,27 +120,37 @@ static const char *tem_skinOrder[] = {
 	"icon_red"
 };
 
-static const char *tem_colorNames[8] = {
+// RWA: slider positions, left to right. 0 is Auto, then colors by hue.
+static const char *tem_colorNames[11] = {
 	"Auto",
 	"Red",
-	"Green",
+	"Orange",
 	"Yellow",
-	"Blue",
-	"Magenta",
+	"Green",
 	"Cyan",
+	"Blue",
+	"Indigo",
+	"Violet",
+	"Magenta",
 	"White"
 };
 
-static const vec4_t tem_colorRGBA[8] = {
+static const vec4_t tem_colorRGBA[11] = {
 	{ 0.65f, 0.85f, 0.95f, 1.0f },	// Auto
-	{ 1.00f, 0.20f, 0.20f, 1.0f },	// 1 Red
-	{ 0.20f, 1.00f, 0.20f, 1.0f },	// 2 Green
-	{ 1.00f, 1.00f, 0.20f, 1.0f },	// 3 Yellow
-	{ 0.25f, 0.45f, 1.00f, 1.0f },	// 4 Blue
-	{ 1.00f, 0.25f, 1.00f, 1.0f },	// 5 Magenta
-	{ 0.20f, 1.00f, 1.00f, 1.0f },	// 6 Cyan
-	{ 1.00f, 1.00f, 1.00f, 1.0f }	// 7 White
+	{ 1.00f, 0.20f, 0.20f, 1.0f },	// Red
+	{ 1.00f, 0.50f, 0.00f, 1.0f },	// Orange
+	{ 1.00f, 1.00f, 0.20f, 1.0f },	// Yellow
+	{ 0.20f, 1.00f, 0.20f, 1.0f },	// Green
+	{ 0.20f, 1.00f, 1.00f, 1.0f },	// Cyan
+	{ 0.25f, 0.45f, 1.00f, 1.0f },	// Blue
+	{ 0.35f, 0.00f, 0.70f, 1.0f },	// Indigo
+	{ 0.62f, 0.00f, 0.86f, 1.0f },	// Violet
+	{ 1.00f, 0.25f, 1.00f, 1.0f },	// Magenta
+	{ 1.00f, 1.00f, 1.00f, 1.0f }	// White
 };
+
+// RWA: stored codes. 1-7 are the original colors. 8 orange, 9 indigo, 0 violet. - is unused.
+static const char tem_colorCodes[11] = { '?', '1', '8', '3', '2', '6', '4', '9', '0', '5', '7' };
 
 typedef struct {
 	int				sideIndex;
@@ -202,16 +212,17 @@ TEM_ColorIndexToBytes
 =================
 */
 static void TEM_ColorIndexToBytes( int idx, byte rgba[4] ) {
-	if ( idx < 1 || idx > 7 ) {
+	// RWA: idx is the slider position, not the stored color code
+	if ( idx < 1 || idx > 10 ) {
 		rgba[0] = 255;
 		rgba[1] = 255;
 		rgba[2] = 255;
 		rgba[3] = 255;
 		return;
 	}
-	rgba[0] = ( idx & 1 ) ? 255 : 0;
-	rgba[1] = ( idx & 2 ) ? 255 : 0;
-	rgba[2] = ( idx & 4 ) ? 255 : 0;
+	rgba[0] = (byte)( tem_colorRGBA[idx][0] * 255.0f );
+	rgba[1] = (byte)( tem_colorRGBA[idx][1] * 255.0f );
+	rgba[2] = (byte)( tem_colorRGBA[idx][2] * 255.0f );
 	rgba[3] = 255;
 }
 
@@ -229,11 +240,13 @@ static int TEM_ColorIndexFromCvar( const char *cvarName ) {
 	if ( !buf[0] || buf[0] == '?' ) {
 		return 0;
 	}
-	v = buf[0] - '0';
-	if ( v < 1 || v > 7 ) {
-		return 0;
+	// RWA: return the hue-ordered slider position for this stored code
+	for ( v = 1; v <= 10; v++ ) {
+		if ( tem_colorCodes[v] == buf[0] ) {
+			return v;
+		}
 	}
-	return v;
+	return 0;
 }
 
 
@@ -248,8 +261,8 @@ static void TEM_ApplyColorToPreview( temSide_t *side ) {
 	idx = (int)( side->colorSlider.curvalue + 0.5f );
 	if ( idx < 0 ) {
 		idx = 0;
-	} else if ( idx > 7 ) {
-		idx = 7;
+	} else if ( idx > 10 ) {
+		idx = 10;
 	}
 
 	if ( idx == 0 ) {
@@ -273,15 +286,15 @@ static void TEM_WriteColorCvar( temSide_t *side ) {
 	idx = (int)( side->colorSlider.curvalue + 0.5f );
 	if ( idx < 0 ) {
 		idx = 0;
-	} else if ( idx > 7 ) {
-		idx = 7;
+	} else if ( idx > 10 ) {
+		idx = 10;
 	}
 	side->colorSlider.curvalue = (float)idx;
 
 	if ( idx == 0 ) {
 		trap_Cvar_Set( side->colorCvar, "" );
 	} else {
-		Com_sprintf( val, sizeof( val ), "%i%i%i", idx, idx, idx );
+		Com_sprintf( val, sizeof( val ), "%c%c%c", tem_colorCodes[idx], tem_colorCodes[idx], tem_colorCodes[idx] );	// RWA: store the color code for this hue stop
 		trap_Cvar_Set( side->colorCvar, val );
 	}
 
@@ -812,8 +825,8 @@ static void TEM_DrawColorSlider( void *self ) {
 	val = (int)( s->curvalue + 0.5f );
 	if ( val < 0 ) {
 		val = 0;
-	} else if ( val > 7 ) {
-		val = 7;
+	} else if ( val > 10 ) {
+		val = 10;
 	}
 
 	style = UI_LEFT | UI_SMALLFONT;
@@ -827,16 +840,16 @@ static void TEM_DrawColorSlider( void *self ) {
 		UI_RIGHT | UI_SMALLFONT, (float *)tem_colorRGBA[val] );
 
 	// Align bar with Slider_Key's click region; stop 0 is Auto on the left,
-	// stops 1..7 sit directly over the 7 preset bands of fx_base
+	// RWA: stop 0 is Auto on the left; stops 1..10 sit over the hue colors of fx_base
 	barX = s->generic.x + 2 * SMALLCHAR_WIDTH;
 	barW = s->width - 3 * SMALLCHAR_WIDTH;
 	barY = TEM_COLOR_Y + 34;
 
-	tickX = barX + ( barW - 18 ) / 7;
+	tickX = barX + ( barW - 18 ) / 10;	// RWA: 10 color stops
 	UI_FillRect( barX, barY + 1, tickX - barX - 4, 8, rwa_panelEdge );
 	UI_DrawHandlePic( tickX, barY, barW - ( tickX - barX ), 10, s_tem.fxBasePic );
 
-	thumbX = barX + (int)( ( val / 7.0f ) * ( barW - 18 ) );
+	thumbX = barX + (int)( ( val / 10.0f ) * ( barW - 18 ) );	// RWA: 10 color stops
 	// normal slider knob (12x20), centered on the selected stop
 	UI_DrawHandlePic( thumbX + 3, barY - 5, 12, 20, s_tem.fxButton[focus ? 1 : 0] );
 }
@@ -1166,7 +1179,7 @@ static void TEM_InitSide( temSide_t *side, int sideIndex ) {
 
 	// Wide Effects-style color slider
 	side->colorSlider.generic.type = MTYPE_SLIDER;
-	side->colorSlider.generic.flags = QMF_NODEFAULTINIT | QMF_SMALLFONT;
+	side->colorSlider.generic.flags = QMF_NODEFAULTINIT | QMF_SMALLFONT | QMF_RWA_COLORBAR;	// RWA: drag follows the mouse
 	side->colorSlider.generic.id = colorId;
 	side->colorSlider.generic.callback = TEM_MenuEvent;
 	side->colorSlider.generic.ownerdraw = TEM_DrawColorSlider;
@@ -1178,7 +1191,7 @@ static void TEM_InitSide( temSide_t *side, int sideIndex ) {
 	side->colorSlider.generic.bottom = TEM_COLOR_Y + TEM_COLOR_H - 2;
 	side->colorSlider.width = TEM_SLIDER_W;
 	side->colorSlider.minvalue = 0;
-	side->colorSlider.maxvalue = 7;
+	side->colorSlider.maxvalue = 10;	// RWA: Auto plus 10 hue colors
 	Menu_AddItem( &s_tem.menu, &side->colorSlider );
 }
 
