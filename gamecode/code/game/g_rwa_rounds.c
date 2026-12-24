@@ -77,7 +77,8 @@ qboolean G_RoundIsCountdown( void ) {
 G_RoundUpdateAttackLockout
 
 Sets or clears PMF_ATTACK_LOCKOUT on a client. In round modes, weapon fire
-and holdable use are blocked during the ready (warmup) countdown and during
+and holdable use are blocked during warmup (waiting for ready and the ready
+countdown) and during
 the countdown before each round; players can still move. Called from
 ClientThink_real() before Hook_Fire and Pmove, so the flag is current for
 this command and is sent to the client for prediction.
@@ -89,8 +90,8 @@ void G_RoundUpdateAttackLockout( gclient_t *client ) {
 	if ( !client || !G_Mode()->roundBased ) {
 		return;
 	}
-	if ( level.warmupTime > 0 ) {
-		locked = qtrue;		// ready countdown running
+	if ( level.warmupTime ) {
+		locked = qtrue;		// RWA: warmup (waiting for ready, or ready countdown)
 	} else if ( !level.warmupTime && level.roundState == ROUND_COUNTDOWN ) {
 		locked = qtrue;		// countdown before a round
 	}
@@ -641,8 +642,12 @@ G_RoundStartCountdown
 ==================
 */
 static void G_RoundStartCountdown( int nextRoundNum ) {
-	G_RoundPreparePlayers( nextRoundNum );
+	// RWA: enter the countdown before respawning. After a round the state is
+	// still ROUND_OVER, and G_RoundOnClientSpawn() treats a spawn during
+	// ROUND_OVER as a mid-round join and eliminates it, which made every
+	// player a ghost and ended the next round in an instant draw.
 	level.roundState = ROUND_COUNTDOWN;
+	G_RoundPreparePlayers( nextRoundNum );
 	level.roundStateTime = level.time + RWA_ROUND_COUNTDOWN_MS;
 
 	G_BroadcastServerCommand( -1, va( "print \"Round %i starting...\\n\"", level.roundNum ) );

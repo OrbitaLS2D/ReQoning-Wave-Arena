@@ -548,6 +548,23 @@ void G_RegisterCvars( void ) {
 		G_RemapTeamShaders();
 	}
 
+	// RWA: one-time move of the old 20 second ready countdown to the new
+	// default of 10. A config saved before 1.11 keeps g_warmup 20, which wins
+	// over the new default. Only the exact old default is changed, and only
+	// once, so a later choice of 20 sticks. A dedicated server never saves
+	// rwa_warmup10, so there a g_warmup 20 in rwaserver.cfg is read as 10.
+	{
+		char done[8];
+		trap_Cvar_Register( NULL, "rwa_warmup10", "0", CVAR_ARCHIVE );
+		trap_Cvar_VariableStringBuffer( "rwa_warmup10", done, sizeof( done ) );
+		if ( !atoi( done ) ) {
+			if ( g_warmup.integer == 20 ) {
+				trap_Cvar_Set( "g_warmup", "10" );
+			}
+			trap_Cvar_Set( "rwa_warmup10", "1" );
+		}
+	}
+
 	// check some things
 	G_NormalizeGametype();
 

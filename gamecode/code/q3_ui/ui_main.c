@@ -739,6 +739,33 @@ void UI_RegisterCvars( void ) {
 	// we also set default values for the disable_* Cvars here,
 	// since first usage defines their default value
 	UIE_StartServer_RegisterDisableCvars(qtrue);
+
+	// RWA: one-time move of the old 20 second Start Server warmup to 10.
+	// Saved uie_*_WarmUp 20 values win over the new default, and starting a
+	// server writes that value to g_warmup. Shares the rwa_warmup10 marker
+	// with the game module.
+	{
+		static const char *warmups[] = {
+			"uie_ffa_WarmUp", "uie_tourney_WarmUp", "uie_team_WarmUp", "uie_ctf_WarmUp",
+			"uie_1fctf_WarmUp", "uie_ovld_WarmUp", "uie_harv_WarmUp"
+		};
+		char done[8], val[16];
+		int w;
+		trap_Cvar_Register( NULL, "rwa_warmup10", "0", CVAR_ARCHIVE );
+		trap_Cvar_VariableStringBuffer( "rwa_warmup10", done, sizeof( done ) );
+		if ( !atoi( done ) ) {
+			for ( w = 0; w < (int)( sizeof( warmups ) / sizeof( warmups[0] ) ); w++ ) {
+				trap_Cvar_VariableStringBuffer( warmups[w], val, sizeof( val ) );
+				if ( atoi( val ) == 20 ) {
+					trap_Cvar_Set( warmups[w], "10" );
+				}
+			}
+			if ( (int)trap_Cvar_VariableValue( "g_warmup" ) == 20 ) {
+				trap_Cvar_Set( "g_warmup", "10" );
+			}
+			trap_Cvar_Set( "rwa_warmup10", "1" );
+		}
+	}
 }
 
 /*
