@@ -303,9 +303,8 @@ void UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 	default:
 		return;
 	}
-	if ( o->flags & PF_SNDRESTART ) {
-		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
-	}
+	// RWA: PF_SNDRESTART options no longer restart the sound here; the System
+	// page shows Accept and restarts when Accept is pressed or the page is left
 }
 
 /*

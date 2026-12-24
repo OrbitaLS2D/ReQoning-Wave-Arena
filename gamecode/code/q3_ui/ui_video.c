@@ -286,6 +286,7 @@ typedef struct {
 	float			colX[3];
 	float			colW[3];
 	int				infoScroll;			// first driver info line shown
+	int				sndKhz;				// RWA: s_khz the sound is running at (Accept / leaving)
 	int				numInfo;
 	char			infoBuf[4096];
 	char			*info[160];
@@ -531,6 +532,11 @@ static void GraphicsOptions_UpdateMenuItems( void )
 		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
 	}
 
+	// RWA: Sound Quality waits for Accept instead of restarting the sound at once
+	if ( (int)trap_Cvar_VariableValue( "s_khz" ) != s_graphicsoptions.sndKhz ) {
+		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
+	}
+
 	// RWA: System page options that need Apply
 	{
 		int i;
@@ -551,10 +557,22 @@ static void GraphicsOptions_UpdateMenuItems( void )
 GraphicsOptions_ApplyChanges
 =================
 */
+static qboolean GraphicsOptions_VideoPending( void );	// RWA
 static void GraphicsOptions_ApplyChanges( void *unused, int notification )
 {
 	if (notification != QM_ACTIVATED)
 		return;
+
+	// RWA: Accept pressed: a sound-only change just restarts the sound
+	if ( unused && !GraphicsOptions_VideoPending() &&
+		(int)trap_Cvar_VariableValue( "s_khz" ) != s_graphicsoptions.sndKhz ) {
+		s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );
+		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
+		return;
+	}
+	if ( unused ) {	// RWA: Accept also applies a pending Sound Quality change
+		s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );
+	}
 
 	switch ( s_graphicsoptions.texturebits.curvalue  )
 	{
@@ -1022,8 +1040,59 @@ static void GraphicsOptions_ResetDefaults( void )
 			s_graphicsoptions.extra[i].loaded = loaded;
 		}
 	}
-	if ( snd ) {
+	// RWA: a Sound Quality change from RESET waits for Accept too (or leaving)
+	(void)snd;
+}
+
+/*
+=================
+GraphicsOptions_VideoPending
+
+RWA: a video setting differs from what the game is running (needs vid_restart)
+=================
+*/
+static qboolean GraphicsOptions_VideoPending( void ) {
+	int	i;
+
+	if ( s_ivo.mode != s_graphicsoptions.vidmode ) return qtrue;
+	if ( s_graphicsoptions.vidmode == -1 && ( s_ivo.customw != s_graphicsoptions.customw || s_ivo.customh != s_graphicsoptions.customh ) ) return qtrue;
+	if ( s_ivo.fullscreen != s_graphicsoptions.fs.curvalue ) return qtrue;
+	if ( s_ivo.extensions != s_graphicsoptions.allow_extensions.curvalue ) return qtrue;
+	if ( s_ivo.tq != s_graphicsoptions.tq.curvalue ) return qtrue;
+	if ( s_ivo.lighting != s_graphicsoptions.lighting.curvalue ) return qtrue;
+	if ( s_ivo.colordepth != s_graphicsoptions.colordepth.curvalue ) return qtrue;
+	if ( s_ivo.texturebits != s_graphicsoptions.texturebits.curvalue ) return qtrue;
+	if ( s_ivo.geometry != s_graphicsoptions.geometry.curvalue ) return qtrue;
+	if ( s_ivo.filter != s_graphicsoptions.filter.curvalue ) return qtrue;
+	if ( s_ivo.renderer != s_graphicsoptions.renderer.curvalue ) return qtrue;
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( ( sys_items[i].flags & PF_APPLY ) &&
+			UI_RWA_OptionValue( &sys_items[i], &s_graphicsoptions.extra[i] ) != s_graphicsoptions.extra[i].loaded ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+/*
+=================
+GraphicsOptions_ApplyPending
+
+RWA: run a pending restart when leaving the System page. Pending video
+changes are applied with vid_restart; if only Sound Quality changed,
+snd_restart. Both restarts reload video and sound, so one covers both.
+=================
+*/
+static void GraphicsOptions_ApplyPending( void ) {
+	qboolean	snd = ( (int)trap_Cvar_VariableValue( "s_khz" ) != s_graphicsoptions.sndKhz );
+
+	if ( GraphicsOptions_VideoPending() ) {
+		GraphicsOptions_ApplyChanges( NULL, QM_ACTIVATED );
+	} else if ( snd ) {
 		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
+	}
+	if ( snd ) {
+		s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );
 	}
 }
 
@@ -1072,6 +1141,7 @@ static void GraphicsOptions_Event( void* ptr, int event ) {
 		break;
 
 	case ID_BACK2:
+		GraphicsOptions_ApplyPending();	// RWA: leaving applies a pending restart
 		UI_PopMenu();
 		break;
 
@@ -1337,6 +1407,10 @@ static sfxHandle_t GraphicsOptions_Key( int key ) {
 	if ( ( key == K_MWHEELDOWN && overInfo ) || key == K_PGDN || key == K_KP_PGDN ) {
 		GraphicsOptions_InfoScroll( key == K_MWHEELDOWN ? 1 : SYS_INFO_LINES );
 		return 0;
+	}
+	// RWA: Escape, right mouse or controller B leaves the page: apply a pending restart
+	if ( key == K_ESCAPE || key == K_MOUSE2 || key == K_PAD0_B || key == K_PAD0_START ) {
+		GraphicsOptions_ApplyPending();
 	}
 	return Menu_DefaultKey( &s_graphicsoptions.menu, key );
 }
@@ -1921,6 +1995,7 @@ void GraphicsOptions_MenuInit( void )
 
 	GraphicsOptions_SetMenuItems();
 	GraphicsOptions_GetInitialVideo();
+	s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );	// RWA
 
 	// RWA: System page options and the driver info lines
 	{
