@@ -1251,7 +1251,7 @@ name <text>
 model <model/skin>
 headmodel <model/skin>
 
-    default: sarge, sarge
+    default: grism, grism
     flags:   archived, not in config, userinfo
 
     your player model and head model, optionally with a skin after a slash.
@@ -1262,7 +1262,7 @@ headmodel <model/skin>
 team_model <model/skin>
 team_headmodel <model/skin>
 
-    default: sarge, sarge
+    default: grism, grism
     flags:   archived, not in config, userinfo
 
     player model and head model chosen for team games in the player model
@@ -1830,10 +1830,9 @@ com_introplayed <0|1>
     default: 0, 0
     flags:   archived
 
-    com_skipIdLogo 1 = skip the RWA intro cinematic (video/rwa_intro.RoQ)
-    at startup. Any key skips it while it plays.
-    com_introplayed is set to 1 after the first start, when the intro
-    cinematic is queued.
+    com_skipIdLogo has no effect in 1.11 beta: the RWA startup intro
+    (video/rwa_intro.RoQ) is removed for now and no intro plays at startup.
+    com_introplayed is set to 1 after the first start.
 
 
 ========================

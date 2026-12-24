@@ -1,0 +1,32 @@
+# rctf example map pool: ReQoning CTF (Team Arena CTF)
+# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
+# Maps from the shipped rctf pool (assets/mappool_rctf.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+am_lavactf|rctf
+am_lavactfxl|rctf
+am_mckinleyish2|rctf
+am_thornish|rctf
+cbctf1|rctf
+ctf_gate1|rctf
+ctf_inyard|rctf
+czest2ctf|rctf
+czest3ctf|rctf
+delta|rctf
+hydronex2|rctf
+islandctf|rctf
+mlctf1beta|rctf
+oa_bases3|rctf
+oa_bases3plus3|rctf
+oa_bases3p3ta|rctf
+oa_bases5|rctf
+oa_bases7|rctf
+oa_ctf2|rctf
+oa_ctf4ish|rctf
+oa_reptctf11|rctf
+oasago1|rctf
+oasago2|rctf
+oa_spirit3|rctf
+oa_thor|rctf
+ps37ctf2|rctf
+ps9ctf|rctf
+pul1ctf|rctf

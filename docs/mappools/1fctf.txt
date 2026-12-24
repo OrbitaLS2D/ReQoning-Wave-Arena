@@ -1,22 +1,29 @@
-# 1fctf example map pool: one flag CTF.
-# Needs the Team Arena maps. Stock q3ctf maps carry
-# only the ctf arena tag and have no white flag, so the server skips them
-# for 1fctf ("map does not fit the mode"). Every map below is tagged
-# oneflag in Team Arena's scripts/missionpack.arena.
+# 1fctf example map pool: one flag CTF
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-mpteam1|1fctf
-mpteam2|1fctf
-mpteam3|1fctf
-mpteam4|1fctf
-mpteam5|1fctf
-mpteam6|1fctf
-mpteam7|1fctf
-mpteam8|1fctf
-mpterra1|1fctf
-mpterra2|1fctf
-mpterra3|1fctf
-mpq3ctf1|1fctf
-mpq3ctf2|1fctf
-mpq3ctf3|1fctf
-mpq3ctf4|1fctf
-mpq3tourney6|1fctf
+# Maps from the shipped 1fctf pool (assets/mappool_1f.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+am_lavactf|1fctf
+am_lavactfxl|1fctf
+am_mckinleyish2|1fctf
+am_thornish|1fctf
+cbctf1|1fctf
+ctf_inyard|1fctf
+czest2ctf|1fctf
+czest3ctf|1fctf
+delta|1fctf
+hydronex2|1fctf
+mlctf1beta|1fctf
+oa_bases3|1fctf
+oa_bases3plus3|1fctf
+oa_bases3p3ta|1fctf
+oa_bases7|1fctf
+oa_ctf2|1fctf
+oa_ctf4ish|1fctf
+oa_reptctf11|1fctf
+oasago1|1fctf
+oasago2|1fctf
+oa_spirit3|1fctf
+oa_thor|1fctf
+ps37ctf2|1fctf
+ps9ctf|1fctf
+pul1ctf|1fctf

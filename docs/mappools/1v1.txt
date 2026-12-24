@@ -1,8 +1,22 @@
 # 1v1 example map pool: duel maps
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3tourney2|1v1
-q3tourney4|1v1
-q3dm6|1v1
-q3dm13|1v1
-q3dm17|1v1
+# Maps from the shipped 1v1 pool (assets/mappool_duel.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+oa_rpg3dm2|1v1
+oa_minia|1v1
+pul1duel-oa|1v1
+slimefac|1v1
+oa_dm7|1v1
+pxlfan|1v1
+am_lavaarena|1v1
+blitzkrieg3|1v1
+czest1dm|1v1
+dm6ish|1v1
+am_galmevish2|1v1
+aggressor|1v1
+oa_shouse|1v1
+oa_dm4|1v1
+oa_bases3cl|1v1
+dm4ish|1v1
+oa_dm6|1v1
+q3dm6ish|1v1

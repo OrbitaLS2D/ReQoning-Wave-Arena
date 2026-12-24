@@ -89,8 +89,8 @@ set com_hunkMegs "128"
 set server_availableModes "1v1 2v2 mt ta ca rwa ffa iffa tdm itdm ctf rctf 1fctf ictf ft ift rft rfa"
 // RWA: item ruleset, "vq3" or "ta". default "vq3"
 set g_ruleset "vq3"
-    // "vq3" = Quake 3 Arena spawn flags (keep map entities marked "notta", drop "notq3a"); "ta" = Team Arena spawn flags (drop "notta"). Meant for the pickup modes (which ones follow it is still being decided; for now every mode but ctf keeps the Team Arena flags); ctf always plays vq3, rctf and 1fctf always play ta, and the instagib and arena/round modes ignore it. latched: applies on the next map load or map_restart. default "vq3"
-    // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 2v2 ffa iffa tdm itdm ctf rctf 1fctf ictf". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
+    // "vq3" = Quake 3 Arena spawn flags (keep map entities marked "notta", drop "notq3a"); "ta" = Team Arena spawn flags (drop "notta"). Used by the pickup modes 1v1, 2v2, mt, ffa, tdm and ft (vq3 unless set to "ta"); ctf always plays vq3, rctf and 1fctf always play ta, and the instagib and arena/round modes ignore it. latched: applies on the next map load or map_restart. default "vq3"
+    // modes players may vote for and the rotation may pick: space- or comma-separated names, or "*" for every available mode. default "1v1 2v2 mt ta ca rwa ffa iffa tdm itdm ctf rctf 1fctf ictf ft ift rft rfa". pool lines in other modes are skipped. not in serverinfo (sent as CS_AVAILMODES)
 
 // ---- Rotation and map pool ----
 set server_rotation "0"
@@ -104,9 +104,9 @@ set nextmap ""
 set g_allowVote "1"
     // 1 = players may callvote; 0 = disabled. default 1
 set g_mapVote "1"
-    // 1 = end-of-match map vote (next pool map + two random fitting maps, or three random fitting maps without a pool; duel: pool 1v1 lines only); 0 = no vote. default 1
+    // 1 = end-of-match map vote (up to three maps picked only from the pool lines, in every mode; no usable pool line = no vote); 0 = no vote. default 1
 set server_availableVotes "map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset"
-    // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type (map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit). does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
+    // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type except abort (map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset); abort works only when added to this list. does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
 
 // ---- Teams and joining ----
 set g_autoJoin "0"
@@ -115,10 +115,10 @@ set g_teamAutoJoin "0"
     // 0/1, team modes. 1 = humans join the smaller team; 0 = start as spectators. default 0
 set g_teamForceBalance "1"
     // 0/1. 1 = block joining a team that is already 2 or more players ahead. default 1
-set g_redteam "Stroggs"
-    // red team name in serverinfo (Team Arena). default "Stroggs"
-set g_blueteam "Pagans"
-    // blue team name in serverinfo (Team Arena). default "Pagans"
+set g_redteam ""
+    // red team name in serverinfo (Team Arena). default "" (= Red)
+set g_blueteam ""
+    // blue team name in serverinfo (Team Arena). default "" (= Blue)
 set g_minPlayers "2"
     // FFA-type modes (incl. iffa): playing players needed before the warmup can advance. below 1 counts as 1. not used in team modes, 1v1 or single player. default 2
 set g_maxPlayers "0"
@@ -162,7 +162,7 @@ set bot_fastchat "0"
 set bot_rocketjump "1"
     // 1 = bots may rocket-jump; 0 = off. default 1
 set bot_grapple "0"
-    // 1 = bots may use the hook; 0 = off. default 0 (the hook is off in every mode for now)
+    // 1 = bots may use the hook; 0 = off. default 0 (the hook is on in rft only)
 set bot_challenge "0"
     // 1 = challenging bot behavior; 0 = off. default 0
 set bot_reloadcharacters "0"

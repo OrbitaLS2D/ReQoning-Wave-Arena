@@ -19,8 +19,9 @@ g_gametype <number>
     
     0 - Free For All
     1 - 1-vs-1 Duel/Tournament
-    2 - Single Player (started with spmap from the Single Player menu;
-        a dedicated server runs it as Free For All)
+    2 - Single Player (the stock arena ladder, started with spmap; the
+        Single Player menu is removed. A dedicated server runs it as
+        Free For All)
     3 - Team Deathmatch
     4 - Capture The Flag
 
@@ -87,8 +88,8 @@ server_rotation <0|1>
     blocks have no replacement: the mode presets set timelimit,
     fraglimit and capturelimit when a mode is applied. Any value other
     than 0 or 1 warns and acts as 0. The pool file format is under
-    server_mapPoolFile; example pools for every mode are in
-    docs/mappools/.
+    server_mapPoolFile; example pools for every playable mode except
+    infected are in docs/mappools/.
 
 
 ========================
@@ -133,8 +134,8 @@ g_autoJoin <0|1>
     FFA and duel/tournament only. When 1, a connecting human is put into
     the game (TEAM_FREE). When 0 they start as a spectator until they
     join. Bots always join. Single player always auto-joins a human,
-    regardless of this setting. In duel, the waiting line is unchanged:
-    once two players are already in, later arrivals wait as spectators
+    regardless of this setting. In duel, the queue is unchanged:
+    once two players are already in, later arrivals are queued
     regardless of this setting.
 
     This used to be a bitmask (1 = non-team, 2 = team, default 1). Team
@@ -202,7 +203,7 @@ g_warmup <seconds>
     starts as soon as the ready requirement is met, with no countdown.
     Ready-up is on in every mode except single player (see "Single
     player start"); g_doWarmup and the dowarmup vote are gone. The Start Server menu's "Warmup time:" field (seconds, default
-    20, 0 allowed) writes this cvar.
+    10, 0 allowed) writes this cvar.
 
 
 ========================
@@ -337,15 +338,14 @@ Bots and ready-up
 ========================
 Single player start
 
-    Single player (g_gametype 2, started with spmap from the Single
-    Player menu) has no ready-up. The game waits until every arena bot
+    Single player (g_gametype 2, started with spmap; the Single Player
+    menu is removed) has no ready-up. The game waits until every arena bot
     has joined, then counts down a fixed 5 seconds and starts the match.
     If a bot never joins, the countdown starts 15 seconds after the map
     loaded anyway. This countdown is a rule of single player, separate
     from g_warmup, and g_minPlayers does not gate it. These values are
     fixed in the code (bg_modeSinglePlayer), not cvars. At the end of the
-    match the normal single player end screen runs (podium, awards, best
-    score saved in g_spScores).
+    match the normal single player end screen runs (podium, awards).
     A dedicated server cannot run single player: g_gametype 2 there is
     changed to Free For All with a console message.
 
@@ -359,29 +359,30 @@ files). Picking a mode sets g_gametype the normal latched way; the mode
 applies on the next map change or map_restart, the same way a Q3 g_gametype
 change does.
 
-The rules of a mode are NOT configurable. Damage rules, spawn loadout
-(including the weapon in hand at spawn), pickups, instagib and footsteps
-are fixed per mode in the mode table (game, cgame and the menus share it),
-so they have no cvars and cannot be changed by config, rcon or vote. Only
-the three match limits are ordinary cvars: when a mode is applied it sets
-timelimit, fraglimit and capturelimit, and they can be changed afterwards
-like in stock Q3. /kill is not a mode rule: it is the g_allowKill cvar
+The rules of a mode are fixed. Damage rules, spawn loadout (including
+the weapon in hand at spawn), pickups, instagib and footsteps are fixed
+per mode in the mode table (game, cgame and the menus share it), so they
+have no cvars and cannot be changed by config, rcon or vote. Two things
+can change: the item ruleset (g_ruleset, vq3 or ta; see g_ruleset) in the
+pickup modes 1v1, 2v2, mt, ffa, tdm and ft, and the match limits, which
+are ordinary cvars: when a mode is applied it sets timelimit, fraglimit
+and capturelimit (and roundlimit and roundtimelimit in round-based
+modes), and they can be changed afterwards like in stock Q3 or by vote. /kill is not a mode rule: it is the g_allowKill cvar
 (default 0, same in every mode).
 Values follow the Quake Live stock factories (factories.txt) for the modes
 Quake Live has.
 
 Rows with status "no" are in the table but cannot be picked, voted or
-rotated to: the mode command answers "not available yet". Their gametype is a
-placeholder because the code has no round, freeze or multi-duel system yet;
-their values are only stored in the table.
+rotated to: the mode command answers "not available yet". Only xpctf is
+"no" for now. Infected is available but hidden for now.
 
   name   title                 gametype   time frag cap  status
   1v1    Duel                  1 tourney   10    0   8   yes
   2v2    2v2 Duel              3 team      15    0   8   yes (CPMA 2v2)
   mt     ReQ1v1                1 tourney   10    0   8   yes (Multitourney, g_mtGames)
-  ta     Tourney Arena         1 tourney    0    0   8   no
-  ca     Clan Arena            3 team       0    0   8   no
-  rwa    ReQoning Arena        3 team       0    0   8   no
+  ta     Tourney Arena         1 tourney    0    0   8   yes (10 rounds, 180s)
+  ca     Clan Arena            3 team       0    0   8   yes (10 rounds, 180s)
+  rwa    ReQoning Arena        3 team       0    0   8   yes (10 rounds, 180s)
   ctf    Capture the Flag      4 ctf       15    0   8   yes
   rctf   ReQoning CTF          4 ctf       15    0   8   yes (Team Arena CTF)
   1fctf  One Flag CTF          5 1fctf     15    0   8   yes
@@ -389,12 +390,13 @@ their values are only stored in the table.
   xpctf  Excessive Plus CTF    4 ctf       15    0   8   no
   ffa    Free For All          0 ffa       15   50   8   yes
   iffa   Instagib FFA          0 ffa       15   50   8   yes
-  infected Infected            3 ffa       15    0   0   yes (10 rounds, 180s; QL Infected)
+  infected Infected            3 ffa       15    0   0   yes (10 rounds, 180s; QL Infected;
+                                                       hidden for now)
   tdm    Team Deathmatch       3 team      15  150   8   yes (QL stock tdm)
   itdm   Instagib TDM          3 team      15  150   8   yes
-  ft     Freeze Tag            3 team      15    0   8   no
-  ift    Instagib Freeze Tag   3 team      15    0   8   no
-  rft    ReQoning Freeze       3 team      15    0   8   no
+  ft     Freeze Tag            3 team      15    0   8   yes (10 rounds, 180s)
+  ift    Instagib Freeze Tag   3 team      15    0   8   yes (10 rounds, 180s)
+  rft    ReQoning Freeze       3 team      15    0   8   yes (10 rounds, 180s)
   rfa    Freeze Arena          3 team       0    0   8   yes (10 rounds, 180s; CA with freezing)
 
 Fixed rules per mode:
@@ -413,10 +415,10 @@ Fixed rules per mode:
   xpctf   1    3    stock      3       QL      yes     0       high
   ffa     1    3    stock      3       QL      yes     0       high
   iffa    0    0    stock     65       QL      no      1       high
-  infected 0    0    infected   7       100,50  yes     0       SG
+  infected 0    0    infected   7       100,50  no      0       SG
   tdm     1    3    stock      3       QL      yes     0       high
   itdm    0    0    stock     65       QL      no      1       high
-  ft      1    3    stock      3       QL      yes     0       high
+  ft      1    3    stock      7       QL      yes     0       high
   ift     0    0    stock     65       QL      no      1       high
   rft     0    0    stock     65       QL      no      1       high
   rfa     0    0    200/200  4351      CA      no      0       RL
@@ -424,7 +426,7 @@ Fixed rules per mode:
   More rule fields:
   railJump (a rail hit does radius damage so the shooter can rail-jump):
          on in iffa, itdm, ictf, ift and rft.
-  grapple (off-hand hook): on in rft only (not available yet).
+  grapple (off-hand hook): on in rft only.
   teamSize (most players per team; g_maxTeamPlayers can only lower it):
          2 in 2v2, 3 in rwa, no mode cap in the others.
   weaponRespawn: 10 s in 2v2; the others use the normal 5 s.
@@ -456,7 +458,7 @@ Fixed rules per mode:
     CA   = 100,50,25,50,150,25,100,15,20,10,150  (QL stock ca)
   pickups  yes = items and weapons spawn. no = none spawn and dead players
          drop no weapons; CTF flags still spawn and drop.
-  instagib  1 = railgun (999 ammo) + gauntlet; a rail or gauntlet hit on
+  instagib  1 = railgun (infinite ammo) + gauntlet; a rail or gauntlet hit on
          another player kills; only team items (flags) spawn; no weapon drops.
   footsteps are on in every mode right now; the column exists in the table
   so a mode can change them (cgame reads them from g_mode in serverinfo).
@@ -560,7 +562,8 @@ g_modePending <name>
 ========================
 server_availableModes <list>
 
-    default: "1v1 2v2 ffa iffa tdm itdm ctf 1fctf ictf"
+    default: "1v1 2v2 mt ta ca rwa ffa iffa tdm itdm ctf rctf 1fctf ictf
+             ft ift rft rfa"
     values:  mode names separated by spaces (or commas); "*" = every
              available mode
     flags:   none (not serverinfo)
@@ -600,16 +603,15 @@ server_mapPoolFile <file>
         q3tourney2|1v1
 
     Lines starting with # or // are comments; blank lines are ignored.
-    Used by server_rotation 1, by the end-of-match ballot (next pool map) and
-    by the duel vote (the pool's 1v1 lines). A line is skipped (and the
+    Used by server_rotation 1 and by the end-of-match ballot. A line is skipped (and the
     reason printed on every load) when it is not a map|mode line, the map
     name is invalid, the mode is unknown, not available yet or not in
     server_availableModes, the map is not installed, or the map does not fit
     the mode. Skipped lines keep their number. A path with ".." is
     refused. The default mappool.txt ships in rwapak1-scripts.pk3
-    (baseq3 maps only, FFA / TDM / CTF, no 1v1 lines); put your own
-    mappool.txt in baserwa/ or point this cvar at another file. Examples
-    for every mode are in docs/mappools/. A changed file name or
+    (the stock maps of rwapak4-maps.pk3, each with the modes it fits); put your own
+    mappool.txt in baserwa/ or point this cvar at another file. Example
+    pools are in docs/mappools/. A changed file name or
     server_availableModes is picked up at the next rotation step or vote.
 
     A dedicated server started with no +map loads the first installed
@@ -627,8 +629,8 @@ g_mapVote <0|1>
     flags:   archived
 
     1 = end-of-match map vote (see \vote below). 0 = no vote; the rotation
-    (server_rotation) picks the next map. In duel, 0 keeps the stock loser kick
-    + map_restart.
+    (server_rotation) picks the next map. In duel, 0 keeps the stock loser to
+    spectators + map_restart.
 
 
 ========================
@@ -654,27 +656,24 @@ applymode <name> [map]
 
     with g_mapVote 1, during the end-of-match intermission the server
     offers up to three maps. The map just completed is never on the
-    ballot, and neither is q3dm0 (the id intro map), even from a pool
-    line.
-    - server_rotation 1 (usable pool): the next pool map in its pool mode (the
-      card says the mode when it differs from the running one), plus two
-      random installed maps that are not in the pool and fit the current
-      mode.
-    - no pool (server_rotation 0, or no usable line): three random installed
-      maps that fit the current mode.
-    - duel (1v1): only the pool's 1v1 lines, never random maps, whatever
-      server_rotation is. With no usable 1v1 line there is no vote and the
-      stock loser kick + map_restart runs.
+    ballot unless the pool holds nothing else, and neither is q3dm0
+    (the id intro map), even from a pool line.
+    The ballot is QL style in every mode: up to three choices picked only
+    from the usable lines of server_mapPoolFile, each in its line's mode
+    (the card says the mode when it differs from the running one),
+    whatever server_rotation is. Never a random map from outside the pool.
+    Fewer candidates give a shorter ballot. With no usable pool line there
+    is no vote and the normal map exit (rotation / nextmap) runs; in duel
+    that keeps the stock loser to spectators + map_restart.
     Fit as in callvote mode. A map is offered only in a mode on the
-    allowed list. A pool card that wins moves the rotation on to that
-    line; a random card is a one-map detour. If nothing fits, the vote
-    is skipped and the rotation picks.
+    allowed list. The winning card moves the rotation on past that
+    line. If nobody votes, the first map on the ballot is played.
     Type /vote 1
     through /vote N (or /mapvote) to pick one, where N is the number of
-    cards. Spectators cannot vote. Ties and a vote with no human ballots
-    are broken at random among the tied maps.
-    Intermission lasts at least 15 seconds while a map vote is running
-    (stock is 5 seconds, or 10 after the first ready). Selecting a map
+    cards. Spectators may vote at the end of the match (like QL); bots
+    never vote. A tie is broken at random among the tied maps.
+    While a map vote is running the intermission lasts a fixed 20 seconds
+    of voting plus 3 seconds to show the result. Selecting a map
     also marks you ready.
 
     The vote is a q3_ui menu (ui_eom_mapvote.c), not the in-game Call
@@ -683,8 +682,8 @@ applymode <name> [map]
     title and "Votes: N" under each, and a countdown. Clicking a
     levelshot (or pressing 1-N in the menu) sends /vote N. Esc closes
     the menu; type /mapvotemenu or bare /mapvote to reopen it. /vote 1-N
-    and /mapvote 1-N still work from the console. Spectators see the
-    shots greyed and cannot vote. Levelshots are loaded at runtime from
+    and /mapvote 1-N still work from the console. Spectators can vote too.
+    Levelshots are loaded at runtime from
     levelshots/<map> in installed paks; missing shots use
     menu/art/unknownmap. The scoreboard may also show a short hint to
     reopen the menu if you closed it.
@@ -692,6 +691,41 @@ applymode <name> [map]
     /mapvotemenu
         client UI command: open or reopen the end-of-match map vote
         menu while a vote is running.
+
+
+========================
+g_ruleset <vq3|ta>
+
+    default: vq3
+    flags:   serverinfo, latched, archived
+
+    item ruleset for the pickup modes 1v1, 2v2, mt, ffa, tdm and ft.
+    "vq3" = Quake 3 Arena spawn flags: the map's Team Arena weapons,
+    ammo, runes and TA holdables do not spawn. "ta" = Team Arena spawn
+    flags. ctf always uses the Quake 3 Arena flags; rctf and 1fctf
+    always use the Team Arena flags. Modes that spawn no map items are
+    not affected. /callvote ruleset <vq3|ta> changes it during warmup
+    (a passed vote restarts the map). Latched: applies on the next map
+    load.
+
+
+========================
+roundlimit <rounds>
+roundtimelimit <seconds>
+
+    default: 10, 180
+    flags:   serverinfo, archived
+
+    round-based modes only (ta, ca, rwa, infected, ft, ift, rft, rfa).
+    When a round-based mode is applied, both are set from the mode table
+    (10 rounds, 180 seconds in every round-based mode).
+    roundlimit: rounds to win the match. A team, or a duelist in ta,
+    that reaches it wins. In infected the match ends when the rounds
+    played reach it. 0 = no round limit.
+    roundtimelimit: length of one round in seconds. 0 = no round time
+    limit.
+    /callvote roundlimit <rounds> changes roundlimit in round-based
+    modes.
 
 
 ========================
@@ -741,14 +775,14 @@ g_allowVote <0|1>
 server_availableVotes <list>
 
     default: "map_restart map nextmap kick clientkick mode
-             timelimit fraglimit capturelimit"
+             timelimit fraglimit capturelimit roundlimit ruleset"
     values:  vote type names separated by spaces (or commas); "*" = every
              type the game accepts
     flags:   none (not serverinfo)
 
     the /callvote types players may call. The types are: map_restart, map,
     nextmap, kick, clientkick, mode, timelimit, fraglimit, capturelimit,
-    ruleset, abort.
+    roundlimit, ruleset, abort.
     abort is not in the default list, so /callvote abort works only when
     the server adds abort to this list.
     "*" still means every type. Sent to connected clients
@@ -879,8 +913,8 @@ map load. Values are the old defaults unless noted.
                 g_holdableRespawn / g_holdableTeamRespawn 60
   grapple       g_grappleDelayTime 400 ms, g_grappleHoldTime 0,
                 g_grappleSpeed 800, g_grapplePull 800, g_grappleDamage 0
-  mode rules    g_grapple -> mode field grapple (off in every mode); g_railJump -> mode field railJump (on in iffa, ictf
-                and ift, off elsewhere; the old default was off
+  mode rules    g_grapple -> mode field grapple (on in rft only); g_railJump -> mode field railJump (on in iffa, itdm, ictf,
+                ift and rft, off elsewhere; the old default was off
                 everywhere); g_railJumpDamage 100
   misc          g_1FRespawn 0, g_loadCustomEnts 0, g_proxMineTimeout
                 20000 ms, g_cubeTimeout 30,
@@ -963,5 +997,5 @@ Start Server menu
     FFA and duel the same Team auto join slot is shown as Auto join
     (default off) and writes g_autoJoin; Team balance is hidden. Warmup
     time is a seconds field in the old Allow warmup radio's place (default
-    20, the stock g_warmup value); 0 starts the match as soon as enough
+    10, the g_warmup default); 0 starts the match as soon as enough
     humans are ready. It writes g_warmup.

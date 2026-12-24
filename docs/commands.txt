@@ -17,7 +17,7 @@ is sent to the server; the game answers "unknown cmd <name>" if it does not
 know it either. "cmd <text>" sends text to the server directly.
 Server and game commands in section 5 can be typed at the dedicated server
 console or sent with rcon <command> from a client that has set rconPassword
-to the server's sv_rconPassword.
+to the server's rconPassword.
 Not listed: cvars, and commands that only exist in debug builds
 (zonelog needs ZONE_DEBUG; hunklog and hunksmalllog need HUNK_DEBUG).
 
@@ -46,8 +46,8 @@ centerview                  recenter the view pitch
 +button0 .. +button15       set button bit 0..15 of the user command;
 -button0 .. -button15       the game defines the meaning. Bit 0 attack,
                             1 talk, 2 use holdable item, 3 gesture,
-                            4 walk, 5 affirmative, 6 negative, 7 get flag,
-                            8 guard base, 9 patrol, 10 follow me
+                            4 walk, 5 off-hand grapple (rft only). The extra
+                            Team Arena gestures (5 yes, 6-10) are removed
                             (BUTTON_* in q_shared.h). default.cfg binds
                             +button2 and +button3.
 
@@ -116,6 +116,8 @@ lock / unlock               team modes, players on red or blue only: lock or unl
 afk                         away: a player goes to the spectators, a spectator leaves the
                             line to play. The scoreboard tags you [AFK] and the line skips
                             you. One console line tells everyone ("X is away (AFK).").
+game [0..N-1]               ReQ1v1 (mt) only: list the duel arenas; a spectator
+                            switches the arena they watch (arena is an alias)
 here                        back from afk: asks to play, so you join (or get in line when
                             the game or team is full) and the [AFK] tag goes. Everyone sees
                             "X is back.". Joining a team any other way also clears afk.
@@ -144,6 +146,7 @@ callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off
     timelimit <minutes>         change timelimit
     fraglimit <n>               change fraglimit
     capturelimit <n>            change capturelimit
+    roundlimit <rounds>         change roundlimit (round-based modes)
     ruleset <vq3|ta>            change the item ruleset (warmup only; 1v1, 2v2, mt, ffa, tdm, ft)
     abort                       abort the match and go back to warmup (match only; not allowed
                                 unless server_availableVotes lists abort)
@@ -343,13 +346,8 @@ freeze <seconds>                    freeze the program
 ========================
 10. Menu commands (ui, client)
 
-levelselect                         open the single player level select menu
-postgame                            open the single player post-game menu
 ui_cache                            preload the main menu, in-game menu and related menus
 ui_cinematics                       open the cinematics menu
 ui_teamOrders                       open the team orders menu
 mapvotemenu                         open the end-of-match map vote menu
 mapvote                             with no number: open the end-of-match map vote menu
-iamacheater                         unlock all single player levels
-iamamonkey                          unlock all single player medals
-uie_kickdupe                        single player: kick duplicate bots (local server only)

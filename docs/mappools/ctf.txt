@@ -1,8 +1,32 @@
 # ctf example map pool: capture the flag
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3ctf1|ctf
-q3ctf2|ctf
-q3ctf3|ctf
-q3ctf4|ctf
-q3tourney6_ctf|ctf
+# Maps from the shipped ctf pool (assets/mappool_ctf.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+am_lavactf|ctf
+am_lavactfxl|ctf
+am_mckinleyish2|ctf
+am_thornish|ctf
+cbctf1|ctf
+ctf_gate1|ctf
+ctf_inyard|ctf
+czest2ctf|ctf
+czest3ctf|ctf
+delta|ctf
+hydronex2|ctf
+islandctf|ctf
+mlctf1beta|ctf
+oa_bases3|ctf
+oa_bases3plus3|ctf
+oa_bases3p3ta|ctf
+oa_bases5|ctf
+oa_bases7|ctf
+oa_ctf2|ctf
+oa_ctf4ish|ctf
+oa_reptctf11|ctf
+oasago1|ctf
+oasago2|ctf
+oa_spirit3|ctf
+oa_thor|ctf
+ps37ctf2|ctf
+ps9ctf|ctf
+pul1ctf|ctf

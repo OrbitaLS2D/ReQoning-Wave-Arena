@@ -54,7 +54,10 @@ cg_enemyModel [ pm | modelname ]
 
     "pm" means use current bright colored enemy model if model is known for mod i.e. there is possible to modify model colors
     "fb" means the same with the fullbright skin
-    if model is unknown (like "alien" or so) then it will be forced to "sarge"
+    if model is unknown (like "alien" or so) then it will be forced to "grism"
+
+    cg_enemyModel, cg_enemyColors, cg_teamModel and cg_teamColors can also be
+    set from Setup > Team Enemy Models.
 
 
 ========================    
@@ -1112,12 +1115,10 @@ g_botsFile <file>
     flags:   archived, latched
 
     an extra bot file the game loads bots from, besides the standard bot
-    files. Empty = none. Not used in single player.
+    files. Empty = none.
 
 
 ========================
-g_spScores1 .. g_spScores5
-g_spAwards
 g_spVideos
 
     default: ""

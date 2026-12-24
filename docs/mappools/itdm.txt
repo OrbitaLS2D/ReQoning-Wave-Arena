@@ -1,9 +1,19 @@
 # itdm example map pool: instagib team deathmatch
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3dm6|itdm
-q3dm7|itdm
-q3dm8|itdm
-q3dm12|itdm
-q3dm14|itdm
-q3dm17|itdm
+# Maps from the shipped itdm pool (assets/mappool_itdm.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+oa_dm5|itdm
+sleekgrinder|itdm
+pxlfan|itdm
+oa_dm3|itdm
+am_underworks2|itdm
+czest1dm|itdm
+mlca1|itdm
+oa_koth2|itdm
+oa_dm1|itdm
+oa_koth1|itdm
+oa_shouse|itdm
+kaos2|itdm
+dm4ish|itdm
+islanddm|itdm
+q3dm6ish|itdm

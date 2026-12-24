@@ -53,8 +53,8 @@ The six paks that ship, in alphabetical order (later names win; see
 
 | Pak | What it holds |
 |---|---|
-| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool), `scripts/` (shaders, `arenas.txt`), `botfiles/` when present, and the credit and license texts under `docs/` |
-| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `video/`, `env/`, `sprites/`, `music/` |
+| `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool) and the per-mode `mappool_<mode>.txt` pools (used by Practice), `scripts/` (shaders, `arenas.txt`), `botfiles/` when present, and the credit and license texts under `docs/` |
+| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `fonts/` (TrueType menu fonts), `env/`, `sprites/`, `music/` |
 | `rwapak3-models.pk3` | `models/` |
 | `rwapak4-maps.pk3` | `maps/` (OpenArena maps, `.bsp` and `.aas`) and `levelshots/` (map preview images) |
 | `rwapak5-q3compat.pk3` | Clean-room Q3/Q3TA compatibility assets from `q3compat/`: `textures/`, `env/`, `gfx/`, `sprites/`, `models/mapobjects/` skins and MD3s, `scripts/q3compat_*.shader`, and `README-q3compat.txt`. See [`../q3compat-reference/`](../q3compat-reference/README.md) |
@@ -179,20 +179,21 @@ The client also writes a random `rwakey` file in the home folder itself
 One pool file, Quake Live style: one `map|mode` line per map (for example
 `q3dm6|ffa`, `q3ctf1|ctf`); `#` or `//` starts a comment. `server_mapPoolFile`
 names it (default `mappool.txt`). The default ships at the root of
-`rwapak1-scripts.pk3` (source `assets/mappool.txt`, baseq3 maps only); a
+`rwapak1-scripts.pk3` (source `assets/mappool.txt`, the stock maps of
+`rwapak4-maps.pk3`); a
 loose `baserwa/mappool.txt` overrides it. A map in `maps/` can be listed the
 same way as a stock id map. Lines
 whose mode is not allowed, or whose map is missing or does not fit the mode,
 are skipped with a printed reason. `mappool_reload` re-reads and lists it.
-Example pools for every mode: `docs/mappools/`.
+Example pools: `docs/mappools/`.
 
 `server_rotation 1` plays the lines in order (a map or mode vote is a one-map
 detour); `server_rotation 0` picks a random allowed mode and fitting map. A
 dedicated server started with no map loads a bootstrap map and lets that
 rotation pick the first real map. At the end of a match (`g_mapVote 1`)
-the ballot is the next pool map plus two random fitting maps that are not
-in the pool (three random fitting maps without a pool; duel: only the
-pool's 1v1 lines), never the map just completed. The vote is a q3_ui menu
+the ballot is up to three maps picked only from the pool lines, in every
+mode, never the map just completed (unless the pool holds nothing else);
+with no usable pool line there is no vote. The vote is a q3_ui menu
 of clickable levelshots (`ui_eom_mapvote.c`; reopen with `/mapvotemenu`).
 See [`cvars/server.txt`](cvars/server.txt).
 
@@ -217,5 +218,5 @@ that.
 | [`BUILD.md`](BUILD.md) | How the six paks are built |
 | [`cvars/server.txt`](cvars/server.txt) | Server cvars, `server_rotation` 0/1 and the map pool format |
 | [`rwaserver.cfg.example.txt`](rwaserver.cfg.example.txt) | Every `rwaserver.cfg` cvar with comments and defaults |
-| [`mappools/`](mappools/) | Example map pools, one per mode |
+| [`mappools/`](mappools/) | Example map pools for every playable mode except infected |
 | [`CREDITS.txt`](CREDITS.txt) | Credits and licenses (also in `rwapak1-scripts.pk3` as `docs/CREDITS.txt`) |

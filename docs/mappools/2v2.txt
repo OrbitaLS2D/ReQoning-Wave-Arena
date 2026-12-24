@@ -1,7 +1,22 @@
 # 2v2 example map pool: 2v2 Duel (CPMA 2v2 rules)
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3dm6|2v2
-q3tourney4|2v2
-q3dm13|2v2
-q3dm17|2v2
+# Maps from the shipped 2v2 pool (assets/mappool_2v2.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+oa_rpg3dm2|2v2
+oa_minia|2v2
+pul1duel-oa|2v2
+slimefac|2v2
+oa_dm7|2v2
+pxlfan|2v2
+am_lavaarena|2v2
+blitzkrieg3|2v2
+czest1dm|2v2
+dm6ish|2v2
+am_galmevish2|2v2
+aggressor|2v2
+oa_shouse|2v2
+oa_dm4|2v2
+oa_bases3cl|2v2
+dm4ish|2v2
+oa_dm6|2v2
+q3dm6ish|2v2

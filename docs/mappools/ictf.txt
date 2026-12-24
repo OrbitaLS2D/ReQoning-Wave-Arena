@@ -1,8 +1,32 @@
 # ictf example map pool: instagib capture the flag
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3ctf1|ictf
-q3ctf2|ictf
-q3ctf3|ictf
-q3ctf4|ictf
-q3tourney6_ctf|ictf
+# Maps from the shipped ictf pool (assets/mappool_ictf.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+am_lavactf|ictf
+am_lavactfxl|ictf
+am_mckinleyish2|ictf
+am_thornish|ictf
+cbctf1|ictf
+ctf_gate1|ictf
+ctf_inyard|ictf
+czest2ctf|ictf
+czest3ctf|ictf
+delta|ictf
+hydronex2|ictf
+islandctf|ictf
+mlctf1beta|ictf
+oa_bases3|ictf
+oa_bases3plus3|ictf
+oa_bases3p3ta|ictf
+oa_bases5|ictf
+oa_bases7|ictf
+oa_ctf2|ictf
+oa_ctf4ish|ictf
+oa_reptctf11|ictf
+oasago1|ictf
+oasago2|ictf
+oa_spirit3|ictf
+oa_thor|ictf
+ps37ctf2|ictf
+ps9ctf|ictf
+pul1ctf|ictf

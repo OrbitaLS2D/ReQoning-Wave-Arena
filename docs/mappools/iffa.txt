@@ -1,9 +1,39 @@
 # iffa example map pool: instagib free for all
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3dm6|iffa
-q3dm8|iffa
-q3dm11|iffa
-q3dm13|iffa
-q3dm15|iffa
-q3dm17|iffa
+# Maps from the shipped iffa pool (assets/mappool_iffa.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+oa_rpg3dm2|iffa
+oa_minia|iffa
+pul1duel-oa|iffa
+slimefac|iffa
+oa_dm5|iffa
+oa_dm7|iffa
+sleekgrinder|iffa
+pxlfan|iffa
+am_lavaarena|iffa
+oa_dm3|iffa
+am_underworks2|iffa
+blitzkrieg3|iffa
+czest1dm|iffa
+mlca1|iffa
+oa_koth2|iffa
+oa_dm1|iffa
+dm6ish|iffa
+am_galmevish2|iffa
+oa_koth1|iffa
+aggressor|iffa
+oa_shouse|iffa
+oa_dm4|iffa
+kaos2|iffa
+ce1m7|iffa
+wrackdm17|iffa
+oa_shine|iffa
+am_spacecont|iffa
+suspended|iffa
+czest1tourney|iffa
+oa_pvomit|iffa
+oa_dm2|iffa
+oa_bases3cl|iffa
+dm4ish|iffa
+islanddm|iffa
+q3dm6ish|iffa

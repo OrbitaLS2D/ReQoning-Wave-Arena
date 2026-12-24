@@ -1,9 +1,39 @@
 # ffa example map pool: free for all
 # Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# baseq3 1.32 maps only; lines that do not fit are skipped at load.
-q3dm6|ffa
-q3dm7|ffa
-q3dm8|ffa
-q3dm12|ffa
-q3dm15|ffa
-q3dm17|ffa
+# Maps from the shipped ffa pool (assets/mappool_ffa.txt, in rwapak1-scripts.pk3);
+# all of them ship in rwapak4-maps.pk3.
+oa_rpg3dm2|ffa
+oa_minia|ffa
+pul1duel-oa|ffa
+slimefac|ffa
+oa_dm5|ffa
+oa_dm7|ffa
+sleekgrinder|ffa
+pxlfan|ffa
+am_lavaarena|ffa
+oa_dm3|ffa
+am_underworks2|ffa
+blitzkrieg3|ffa
+czest1dm|ffa
+mlca1|ffa
+oa_koth2|ffa
+oa_dm1|ffa
+dm6ish|ffa
+am_galmevish2|ffa
+oa_koth1|ffa
+aggressor|ffa
+oa_shouse|ffa
+oa_dm4|ffa
+kaos2|ffa
+ce1m7|ffa
+wrackdm17|ffa
+oa_shine|ffa
+am_spacecont|ffa
+suspended|ffa
+czest1tourney|ffa
+oa_pvomit|ffa
+oa_dm2|ffa
+oa_bases3cl|ffa
+dm4ish|ffa
+islanddm|ffa
+q3dm6ish|ffa

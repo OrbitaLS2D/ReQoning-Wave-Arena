@@ -205,6 +205,9 @@ Productions, shipped as .ogg:
     assets/sound/items/
 These replace the earlier Ratmod (treb) and OpenArena announcer voices.
 
+Perfect line (assets/sound/feedback/perfect.ogg, 1.11 beta): recorded by Pew
+Pew Productions, (c) Pew Pew Productions.
+
 Flight loop (assets/sound/items/flight_loop.ogg): a CC0 1.0 sound by
 BennettFilmTeacher, Freesound 486234. The flight pickup line stays
 assets/sound/items/flight.ogg.
@@ -318,17 +321,22 @@ stb_truetype.h (Sean Barrett, public domain / MIT, see docs/third-party/stb-LICE
 
 The menu prop font atlases (assets/menu/art/font1_prop*.png, font2_prop.png)
 are pre-rendered from the Michroma typeface (Vernon Adams, SIL Open Font
-License 1.1). No font file (.ttf) is shipped.
+License 1.1). The Michroma .ttf file is shipped
+(assets/fonts/michroma.ttf, see above).
 
 The console and small menu charset (assets/gfx/2d/rwa_bigchars.png,
 1024x1024) is pre-rendered from the JetBrains Mono typeface, ExtraBold
 (Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License
-1.1), with RWA-drawn cursor and arrow glyphs. No font file is shipped.
+1.1), with RWA-drawn cursor and arrow glyphs. The JetBrains Mono
+ExtraBold .ttf file is shipped (assets/fonts/jetbrainsmono_extrabold.ttf,
+see above).
 
 The startup intro (assets/video/rwa_intro.RoQ) is RWA art by OrbitaLS2D,
 Copyright Pew Pew Productions. Its sound mixes "Riser Noise Pulse 4s" by
 Qvantor (Freesound 877974, CC0 1.0) with mono832's "Pew" (Freesound
 618050, CC0 1.0), pitched up and doubled.
+In 1.11 beta the startup intro is removed for now (its audio clicks and
+pops); it is planned to return once fixed.
   https://freesound.org/people/Qvantor/sounds/877974/
   https://freesound.org/people/mono832/sounds/618050/
 
