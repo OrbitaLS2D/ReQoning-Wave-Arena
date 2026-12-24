@@ -787,8 +787,9 @@ static void SpinControl_Init( menulist_s *s ) {
 	int	l;
 	const char* str;
 
+	// RWA: measure with the drawn TrueType width so the highlight covers the whole option
 	if (s->generic.name)
-		len = strlen(s->generic.name) * SMALLCHAR_WIDTH;
+		len = UI_StringWidthN( s->generic.name, -1, UI_SMALLFONT );
 	else
 		len = 0;
 
@@ -797,7 +798,7 @@ static void SpinControl_Init( menulist_s *s ) {
 	len = s->numitems = 0;
 	while ( (str = s->itemnames[s->numitems]) != 0 )
 	{
-		l = strlen(str);
+		l = UI_StringWidthN( str, -1, UI_SMALLFONT );
 		if (l > len)
 			len = l;
 
@@ -805,7 +806,7 @@ static void SpinControl_Init( menulist_s *s ) {
 	}		
 
 	s->generic.top	  =	s->generic.y;
-	s->generic.right  =	s->generic.x + (len+1)*SMALLCHAR_WIDTH;
+	s->generic.right  =	s->generic.x + SMALLCHAR_WIDTH + len;
 	s->generic.bottom =	s->generic.y + SMALLCHAR_HEIGHT;
 }
 
@@ -858,6 +859,10 @@ static sfxHandle_t SpinControl_Key( menulist_s *s, int key )
 	// RWA: fire the callback when the value changes, not when the sound
 	// handle is non-zero (the handle is 0 when s_initsound is 0)
 	if ( s->curvalue != oldvalue && s->generic.callback )
+		s->generic.callback( s, QM_ACTIVATED );
+	// RWA: a one-item spin (Video Mode) never changes value, so a click
+	// still has to activate it and open the resolution menu
+	else if ( key == K_MOUSE1 && s->numitems <= 1 && s->generic.callback )
 		s->generic.callback( s, QM_ACTIVATED );
 
 	return (sound);

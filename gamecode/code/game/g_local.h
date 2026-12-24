@@ -828,7 +828,7 @@ void G_RoundEliminateClient( gentity_t *ent );
 void G_RoundPickFollowTarget( gentity_t *ent );
 qboolean G_RoundIsAlive( int clientNum );
 qboolean G_RoundIsCountdown( void );
-void G_RoundUpdateAttackLockout( gclient_t *client );	// RWA: block weapon fire during round/ready countdowns
+void G_RoundUpdateAttackLockout( gclient_t *client );	// RWA: block weapon fire during the countdown before each round
 qboolean G_RoundBlockDamage( void );
 void G_RoundUpdateConfigstring( void );
 void G_RoundRefreshCounts( void );

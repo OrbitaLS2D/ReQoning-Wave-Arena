@@ -272,7 +272,7 @@ typedef enum {
 #define PMF_AIR_CONTROL		4		// RWA: Infected zombie PQL air control (unused 16-bit pm_flags bit)
 #define PMF_DOUBLE_JUMP		128		// RWA: Infected zombie mid-air double jump (unused 16-bit pm_flags bit)
 #define PMF_DOUBLE_JUMPED	32768	// RWA: mid-air double jump already spent until landing (16-bit pm_flags bit)
-#define PMF_ATTACK_LOCKOUT	65536	// RWA: no weapon fire or holdable use (round modes: ready countdown, round countdown)
+#define PMF_ATTACK_LOCKOUT	65536	// RWA: no weapon fire or holdable use (round modes: countdown before each round)
 
 #define	PMF_ALL_TIMES	(PMF_TIME_WATERJUMP|PMF_TIME_LAND|PMF_TIME_KNOCKBACK)
 

@@ -211,6 +211,7 @@ GRAPHICS OPTIONS MENU
 #define SYS_ROW			15
 #define SYS_HEAD		20
 #define SYS_LABELW		136
+#define SYS_SIDE_LABELW	100	// RWA: Sound and Network labels are shorter, so their values can sit further left
 #define SYS_PANEL_BOTTOM	355
 #define SYS_INFO_TOP	360
 #define SYS_INFO_LINES	3
@@ -283,7 +284,7 @@ typedef struct {
 	// RWA: System page
 	rwaOptionWidget_t	extra[SYS_NUM_ITEMS];
 	float			colX[3];
-	float			colW;
+	float			colW[3];
 	int				infoScroll;			// first driver info line shown
 	int				numInfo;
 	char			infoBuf[4096];
@@ -470,11 +471,17 @@ static void GraphicsOptions_UpdateMenuItems( void )
 	s_graphicsoptions.apply.generic.flags |= QMF_HIDDEN|QMF_INACTIVE;
 
 	// RWA: refresh the Video Mode row text and its click area
-	Q_strncpyz( s_graphicsoptions.modelabel,
-		GraphicsOptions_ModeString( s_graphicsoptions.vidmode, s_graphicsoptions.customw, s_graphicsoptions.customh ),
-		sizeof( s_graphicsoptions.modelabel ) );
+	// RWA: the System row shows the custom size itself. "Custom 1024x768" does not fit the VIDEO column.
+	if ( s_graphicsoptions.vidmode == -1 ) {
+		Com_sprintf( s_graphicsoptions.modelabel, sizeof( s_graphicsoptions.modelabel ),
+			"%ix%i", s_graphicsoptions.customw, s_graphicsoptions.customh );
+	} else {
+		Q_strncpyz( s_graphicsoptions.modelabel,
+			GraphicsOptions_ModeString( s_graphicsoptions.vidmode, s_graphicsoptions.customw, s_graphicsoptions.customh ),
+			sizeof( s_graphicsoptions.modelabel ) );
+	}
 	s_graphicsoptions.mode.generic.right = s_graphicsoptions.mode.generic.x +
-		( strlen( s_graphicsoptions.modelabel ) + 1 ) * SMALLCHAR_WIDTH;
+		SMALLCHAR_WIDTH + UI_StringWidthN( s_graphicsoptions.modelabel, -1, UI_SMALLFONT );
 
 	if ( s_ivo.mode != s_graphicsoptions.vidmode )
 	{
@@ -1120,19 +1127,19 @@ void GraphicsOptions_MenuDraw (void)
 	// RWA: banner, column panels and section headers
 	UI_RWA_DrawBanner( "SYSTEM" );
 	for ( slot = 0; slot < 3; slot++ ) {
-		UI_RWA_DrawPanel( s_graphicsoptions.colX[slot], SYS_TOP - 6, s_graphicsoptions.colW - 3, SYS_PANEL_BOTTOM - SYS_TOP + 6 );
+		UI_RWA_DrawPanel( s_graphicsoptions.colX[slot], SYS_TOP - 6, s_graphicsoptions.colW[slot] - 3, SYS_PANEL_BOTTOM - SYS_TOP + 6 );
 	}
-	UI_RWA_DrawSection( s_graphicsoptions.colX[0] + 4, SYS_TOP, s_graphicsoptions.colW - 12, "VIDEO" );
+	UI_RWA_DrawSection( s_graphicsoptions.colX[0] + 4, SYS_TOP, s_graphicsoptions.colW[0] - 12, "VIDEO" );
 	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 		if ( sys_items[i].type == PT_SECTION ) {
 			UI_RWA_DrawSection( s_graphicsoptions.colX[sys_items[i].column] + 4, s_graphicsoptions.extra[i].y,
-				s_graphicsoptions.colW - 12, sys_items[i].label );
+				s_graphicsoptions.colW[sys_items[i].column] - 12, sys_items[i].label );
 		}
 	}
 
 	// RWA: driver info box (scrolls with the mouse wheel over it, or PgUp / PgDn)
 	x = s_graphicsoptions.colX[0];
-	w = s_graphicsoptions.colX[2] + s_graphicsoptions.colW - 3 - x;
+	w = s_graphicsoptions.colX[2] + s_graphicsoptions.colW[2] - 3 - x;
 	UI_RWA_DrawPanel( x, SYS_INFO_TOP, w, SYS_INFO_LINES * SMALLCHAR_HEIGHT + 8 );
 	UI_DrawString( x + 6, SYS_INFO_TOP + 4, "DRIVER INFO", UI_LEFT|UI_SMALLFONT, rwa_headerColor );
 	for ( i = 0; i < SYS_INFO_LINES; i++ ) {
@@ -1301,7 +1308,9 @@ static void GraphicsOptions_SetMenuItems( void )
 		s_graphicsoptions.vidmode = atoi( modeFS );
 	else
 		s_graphicsoptions.vidmode = (int)trap_Cvar_VariableValue( "r_mode" );
-	if ( s_graphicsoptions.vidmode < -2 || s_graphicsoptions.vidmode >= RWA_NUM_MODES )
+	// RWA: cast the mode count to int. ARRAY_LEN is unsigned, so -1 and -2
+	// compared as unsigned and were treated as invalid, showing 640x480.
+	if ( s_graphicsoptions.vidmode < -2 || s_graphicsoptions.vidmode >= (int)RWA_NUM_MODES )
 		s_graphicsoptions.vidmode = 3;	// the engine falls back to mode 3 for invalid values
 
 	s_graphicsoptions.customw = (int)trap_Cvar_VariableValue( "r_customWidth" );
@@ -1678,9 +1687,14 @@ void GraphicsOptions_MenuInit( void )
 
 		left = UI_RWA_Left() + 4;
 		width = UI_RWA_Width() - 8;
-		s_graphicsoptions.colW = width / 3;
+		// RWA: Video is wider so resolutions and sliders stay inside the column at 4:3
+		s_graphicsoptions.colW[0] = width * 0.42f;
+		s_graphicsoptions.colW[1] = ( width - s_graphicsoptions.colW[0] ) * 0.56f;
+		s_graphicsoptions.colW[2] = width - s_graphicsoptions.colW[0] - s_graphicsoptions.colW[1];
+		s_graphicsoptions.colX[0] = left;
+		s_graphicsoptions.colX[1] = left + s_graphicsoptions.colW[0];
+		s_graphicsoptions.colX[2] = s_graphicsoptions.colX[1] + s_graphicsoptions.colW[1];
 		for ( i = 0; i < 3; i++ ) {
-			s_graphicsoptions.colX[i] = left + s_graphicsoptions.colW * i;
 			yy[i] = SYS_TOP;
 		}
 
@@ -1712,7 +1726,8 @@ void GraphicsOptions_MenuInit( void )
 
 		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 			w = &s_graphicsoptions.extra[i];
-			w->x = s_graphicsoptions.colX[sys_items[i].column] + 4 + SYS_LABELW + 6;
+			w->x = s_graphicsoptions.colX[sys_items[i].column] + 4 + 6 +
+				( sys_items[i].column == 0 ? SYS_LABELW : SYS_SIDE_LABELW );
 			w->y = yy[sys_items[i].column];
 			if ( sys_items[i].type == PT_SECTION ) {
 				yy[sys_items[i].column] += SYS_HEAD;
@@ -1720,6 +1735,10 @@ void GraphicsOptions_MenuInit( void )
 			}
 			yy[sys_items[i].column] += SYS_ROW;
 			UI_RWA_OptionSetup( &sys_items[i], w, ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
+			// RWA: Sound sliders are shortened so the bar and its value stay inside the Sound column
+			if ( sys_items[i].type == PT_SLIDER && sys_items[i].column == 1 ) {
+				w->slider.width = 68;
+			}
 		}
 
 		// RWA: BACK/RESET at the wide layout edges, as in Controls/Preferences
@@ -1782,7 +1801,7 @@ void GraphicsOptions_MenuInit( void )
 			UI_RWA_OptionLoad( &sys_items[i], &s_graphicsoptions.extra[i] );
 		}
 		trap_GetGlconfig( &uis.glconfig );
-		GraphicsOptions_BuildInfo( ( s_graphicsoptions.colX[2] + s_graphicsoptions.colW - s_graphicsoptions.colX[0] ) / SMALLCHAR_WIDTH - 17 );
+		GraphicsOptions_BuildInfo( ( s_graphicsoptions.colX[2] + s_graphicsoptions.colW[2] - s_graphicsoptions.colX[0] ) / SMALLCHAR_WIDTH - 17 );
 	}
 
 }

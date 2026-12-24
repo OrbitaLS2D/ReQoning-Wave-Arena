@@ -202,6 +202,11 @@ static void PM_Friction( void ) {
 		drop += speed*pm_waterfriction*pm->waterlevel*pml.frametime;
 	}
 
+	// RWA: frozen bodies slide farther, matching Quake Live's 0.25 friction scale
+	if ( pm->ps->pm_type == PM_FREEZE ) {
+		drop *= 0.25f;
+	}
+
 	// apply flying friction
 	if ( pm->ps->powerups[PW_FLIGHT]) {
 		drop += speed*pm_flightfriction*pml.frametime;
@@ -1639,10 +1644,15 @@ static void PM_Weapon( void ) {
 		return;
 	}
 
-	// RWA: attack lockout (round modes: ready countdown and round countdown):
-	// no weapon fire and no holdable use, but movement stays free
+	// RWA: attack lockout (round modes: countdown before each round):
+	// no weapon fire, no fire animation, and no holdable use, but movement stays free
 	if ( pm->ps->pm_flags & PMF_ATTACK_LOCKOUT ) {
 		pm->cmd.buttons &= ~( BUTTON_ATTACK | BUTTON_USE_HOLDABLE );
+		// RWA: drop a shot that was already in progress so the fire animation stops
+		if ( pm->ps->weaponstate == WEAPON_FIRING ) {
+			pm->ps->weaponstate = WEAPON_READY;
+			pm->ps->weaponTime = 0;
+		}
 	}
 
 	// ignore if spectator
@@ -2025,8 +2035,28 @@ void PmoveSingle (pmove_t *pmove) {
 		return;
 	}
 
+	// RWA: Freeze Tag frozen players still slide from knockback and fall,
+	// but cannot move themselves (input was cleared above). They skip
+	// weapons and animation so the statue pose stays put.
 	if (pm->ps->pm_type == PM_FREEZE) {
-		return;		// no movement at all
+		PM_SetWaterLevel();
+		pml.previous_waterlevel = pmove->waterlevel;
+		PM_CheckDuck ();
+		PM_GroundTrace();
+		PM_DropTimers();
+		if ( pm->waterlevel > 1 ) {
+			PM_WaterMove();
+		} else if ( pml.walking ) {
+			PM_WalkMove();
+		} else {
+			PM_AirMove();
+		}
+		PM_GroundTrace();
+		PM_SetWaterLevel();
+		if ( !pm->pmove_float || ( pml.groundTrace.surfaceFlags & SURF_SLICK ) ) {
+			trap_SnapVector( pm->ps->velocity );
+		}
+		return;
 	}
 
 	if ( pm->ps->pm_type == PM_INTERMISSION || pm->ps->pm_type == PM_SPINTERMISSION) {

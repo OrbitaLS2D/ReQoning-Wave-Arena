@@ -327,6 +327,23 @@ static void PlayerSettings_MenuDraw(void)
 	if (uis.firstdraw)
 		PlayerSettings_SetPlayerModelType();
 
+	// RWA: while the short name is still the automatic one (or emptied), it
+	// follows the player name as it is typed. A short name the player typed
+	// is left alone. autoShort is kept current so saving compares against the
+	// name as it is now.
+	{
+		char nextAuto[BG_SHORTNAME_SIZE];
+		BG_ShortName( "", s_playersettings.name.field.buffer, nextAuto, sizeof( nextAuto ) );
+		if ( strcmp( nextAuto, s_playersettings.autoShort ) ) {
+			if ( !s_playersettings.shortName.field.buffer[0]
+				|| !Q_stricmp( s_playersettings.shortName.field.buffer, s_playersettings.autoShort ) ) {
+				Q_strncpyz( s_playersettings.shortName.field.buffer, nextAuto, sizeof( s_playersettings.shortName.field.buffer ) );
+				s_playersettings.shortName.field.cursor = strlen( s_playersettings.shortName.field.buffer );
+			}
+			Q_strncpyz( s_playersettings.autoShort, nextAuto, sizeof( s_playersettings.autoShort ) );
+		}
+	}
+
 	// standard menu drawing
 	Menu_Draw( &s_playersettings.menu );
 }

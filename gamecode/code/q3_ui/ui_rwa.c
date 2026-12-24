@@ -326,7 +326,12 @@ void UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 	} else {
 		s = va( "%i", (int)( w->slider.curvalue * o->scale ) );
 	}
-	UI_DrawString( w->x + SMALLCHAR_WIDTH + 98, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );
+	// RWA: follow a shortened slider bar
+	if ( w->slider.width > 0 ) {
+		UI_DrawString( w->x + SMALLCHAR_WIDTH + w->slider.width + 2, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );
+	} else {
+		UI_DrawString( w->x + SMALLCHAR_WIDTH + 98, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );
+	}
 }
 
 /*

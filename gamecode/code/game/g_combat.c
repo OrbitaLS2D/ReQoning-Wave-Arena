@@ -1070,6 +1070,12 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		}
 	}
 
+	// RWA: a frozen player takes no damage, but the knockback above still
+	// moves the body, so other players can shoot frozen players around
+	if ( client && client->rwaFrozen ) {
+		return;
+	}
+
 	// check for completely getting out of the damage
 	if ( !(dflags & DAMAGE_NO_PROTECTION) ) {
 
