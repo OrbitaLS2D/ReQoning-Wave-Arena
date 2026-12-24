@@ -45,7 +45,8 @@ http://www.planetquake.com/uie
 #define ART_FX_GREEN		"menu/art/fx_grn"
 #define ART_FX_RED			"menu/art/fx_red"
 #define ART_FX_TEAL			"menu/art/fx_teal"
-#define ART_FX_WHITE		"menu/art/fx_white"
+#define ART_SLIDER_BUTTON0	"menu/art/sliderbutt_0"	// RWA: normal slider knob (fx_white is not shipped)
+#define ART_SLIDER_BUTTON1	"menu/art/sliderbutt_1"	// RWA: focused slider knob
 #define ART_FX_YELLOW		"menu/art/fx_yel"
 
 #define ID_NAME			10
@@ -77,7 +78,7 @@ typedef struct {
 	menutext_s			modeltype;
 
 	qhandle_t			fxBasePic;
-	qhandle_t			fxPic;
+	qhandle_t			fxButton[2];	// RWA: normal slider knob, [1] = focused
 	int					current_fx;
 	modelAnim_t			player;
 } playersettings_t;
@@ -133,6 +134,71 @@ static void PlayerSettings_ToggleModelType( void )
 
 /*
 =================
+PlayerSettings_DrawValue
+
+RWA: draw a Name / Short Name / Clan value with the normal field text spacing
+(proportional TrueType, like MField_Draw) instead of fixed 8-pixel cells.
+Unfocused: ^ color codes are hidden and color the following text (^0 = white,
+as before). Focused: color codes are shown. The cursor uses the same widths.
+=================
+*/
+static void PlayerSettings_DrawValue( menufield_s *f, qboolean focus, int x, int y, int style ) {
+	char		*txt;
+	char		seg[MAX_EDIT_LINE];
+	char		c;
+	float		*color;
+	int			n;
+	int			len;
+
+	txt = f->field.buffer;
+	color = g_color_table[ColorIndex(COLOR_WHITE)];
+
+	if ( focus ) {
+		// show color codes as typed: draw one character at a time so '^' is not
+		// taken as a color code, placed with proportional widths
+		for ( len = 0; txt[len]; len++ ) {
+			UI_DrawChar( x + UI_StringWidthN( txt, len, style ), y, txt[len], style, color );
+		}
+	} else {
+		len = 0;
+		while ( (c = *txt) != 0 ) {
+			if ( Q_IsColorString( txt ) ) {
+				if ( len ) {
+					seg[len] = 0;
+					UI_DrawString( x, y, seg, style, color );
+					x += UI_StringWidthN( seg, -1, style );
+					len = 0;
+				}
+				n = ColorIndex( *(txt+1) );
+				if( n == 0 ) {
+					n = 7;
+				}
+				color = g_color_table[n];
+				txt += 2;
+				continue;
+			}
+			if ( len < MAX_EDIT_LINE - 1 ) {
+				seg[len++] = c;
+			}
+			txt++;
+		}
+		if ( len ) {
+			seg[len] = 0;
+			UI_DrawString( x, y, seg, style, color );
+		}
+	}
+
+	// draw cursor if we have focus
+	if( focus ) {
+		c = trap_Key_GetOverstrikeMode() ? 11 : 10;
+		style &= ~UI_PULSE;
+		style |= UI_BLINK;
+		UI_DrawChar( x + UI_StringWidthN( f->field.buffer, f->field.cursor, style ), y, c, style, color_white );
+	}
+}
+
+/*
+=================
 PlayerSettings_DrawName
 =================
 */
@@ -140,11 +206,8 @@ static void PlayerSettings_DrawName( void *self ) {
 	menufield_s		*f;
 	qboolean		focus;
 	int				style;
-	char			*txt;
-	char			c;
 	float			*color;
-	int				n;
-	int				basex, x, y;
+	int				basex, y;
 	char			name[32];
 
 	f = (menufield_s*)self;
@@ -164,37 +227,7 @@ static void PlayerSettings_DrawName( void *self ) {
 	// draw the actual name
 	basex += 64;
 	y += PROP_HEIGHT;
-	txt = f->field.buffer;
-	color = g_color_table[ColorIndex(COLOR_WHITE)];
-	x = basex;
-	while ( (c = *txt) != 0 ) {
-		if ( !focus && Q_IsColorString( txt ) ) {
-			n = ColorIndex( *(txt+1) );
-			if( n == 0 ) {
-				n = 7;
-			}
-			color = g_color_table[n];
-			txt += 2;
-			continue;
-		}
-		UI_DrawChar( x, y, c, style, color );
-		txt++;
-		x += SMALLCHAR_WIDTH;
-	}
-
-	// draw cursor if we have focus
-	if( focus ) {
-		if ( trap_Key_GetOverstrikeMode() ) {
-			c = 11;
-		} else {
-			c = 10;
-		}
-
-		style &= ~UI_PULSE;
-		style |= UI_BLINK;
-
-		UI_DrawChar( basex + f->field.cursor * SMALLCHAR_WIDTH, y, c, style, color_white );
-	}
+	PlayerSettings_DrawValue( f, focus, basex, y, style );	// RWA: proportional spacing
 
 	// draw at bottom also using proportional font
 	Q_strncpyz( name, f->field.buffer, sizeof(name) );
@@ -214,11 +247,8 @@ static void PlayerSettings_DrawField( void *self ) {
 	menufield_s		*f;
 	qboolean		focus;
 	int				style;
-	char			*txt;
-	char			c;
 	float			*color;
-	int				n;
-	int				basex, x, y;
+	int				basex, y;
 
 	f = (menufield_s*)self;
 	basex = f->generic.x;
@@ -236,30 +266,9 @@ static void PlayerSettings_DrawField( void *self ) {
 
 	basex += 64;
 	y += PROP_HEIGHT;
-	txt = f->field.buffer;
-	color = g_color_table[ColorIndex(COLOR_WHITE)];
-	x = basex;
-	while ( (c = *txt) != 0 ) {
-		if ( !focus && Q_IsColorString( txt ) ) {
-			n = ColorIndex( *(txt+1) );
-			if( n == 0 ) {
-				n = 7;
-			}
-			color = g_color_table[n];
-			txt += 2;
-			continue;
-		}
-		UI_DrawChar( x, y, c, style, color );
-		txt++;
-		x += SMALLCHAR_WIDTH;
-	}
+	PlayerSettings_DrawValue( f, focus, basex, y, style );	// RWA: proportional spacing
 
-	if( focus ) {
-		c = trap_Key_GetOverstrikeMode() ? 11 : 10;
-		style &= ~UI_PULSE;
-		style |= UI_BLINK;
-		UI_DrawChar( basex + f->field.cursor * SMALLCHAR_WIDTH, y, c, style, color_white );
-	} else if ( f == &s_playersettings.clan && !f->field.buffer[0] ) {
+	if( !focus && f == &s_playersettings.clan && !f->field.buffer[0] ) {	// RWA: cursor drawn by PlayerSettings_DrawValue
 		UI_DrawString( basex, y, "none", UI_LEFT|UI_SMALLFONT, text_color_disabled );
 	}
 }
@@ -277,8 +286,6 @@ static void PlayerSettings_DrawEffects( void *self ) {
 	qboolean		focus;
 	int				style;
 	float			*color;
-	vec4_t			colors;
-	int				c;
 
 	item = (menulist_s *)self;
 	focus = (item->generic.parent->cursor == item->generic.menuPosition);
@@ -294,14 +301,8 @@ static void PlayerSettings_DrawEffects( void *self ) {
 	UI_DrawProportionalString( item->generic.x, item->generic.y, item->generic.name, style, color );
 
 	UI_DrawHandlePic( item->generic.x + 64, item->generic.y + PROP_HEIGHT + 8, 128, 8, s_playersettings.fxBasePic );
-	c = item->curvalue + 1;
-	colors[0] = (c >> 0) & 1;
-	colors[1] = (c >> 1) & 1;
-	colors[2] = (c >> 2) & 1;
-	colors[3] = 1.0;
-	UI_SetColor( colors );
-	UI_DrawHandlePic( item->generic.x + 64 + item->curvalue * 16 + 8, item->generic.y + PROP_HEIGHT + 6, 16, 12, s_playersettings.fxPic );
-	UI_SetColor( NULL );
+	// RWA: normal slider knob (12x20), centered on the selected color stop
+	UI_DrawHandlePic( item->generic.x + 64 + item->curvalue * 16 + 10, item->generic.y + PROP_HEIGHT + 2, 12, 20, s_playersettings.fxButton[focus ? 1 : 0] );
 }
 
 
@@ -628,7 +629,8 @@ void PlayerSettings_Cache( void ) {
 	trap_R_RegisterShaderNoMip( ART_BACK1 );
 
 	s_playersettings.fxBasePic = trap_R_RegisterShaderNoMip( ART_FX_BASE );
-	s_playersettings.fxPic = trap_R_RegisterShaderNoMip( ART_FX_WHITE );
+	s_playersettings.fxButton[0] = trap_R_RegisterShaderNoMip( ART_SLIDER_BUTTON0 );	// RWA
+	s_playersettings.fxButton[1] = trap_R_RegisterShaderNoMip( ART_SLIDER_BUTTON1 );	// RWA
 }
 
 

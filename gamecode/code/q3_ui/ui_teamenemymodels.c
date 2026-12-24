@@ -43,7 +43,8 @@ and cg_enemyModel / cg_enemyColors (right).
 #define TEM_ARROWSL			"menu/art/gs_arrows_l"
 #define TEM_ARROWSR			"menu/art/gs_arrows_r"
 #define TEM_FX_BASE			"menu/art/fx_base"
-#define TEM_FX_WHITE		"menu/art/fx_white"
+#define TEM_SLIDER_BUTTON0	"menu/art/sliderbutt_0"	// normal slider knob (fx_white is not shipped)
+#define TEM_SLIDER_BUTTON1	"menu/art/sliderbutt_1"	// focused slider knob
 
 #define TEM_MODELDIR		"models/players"
 
@@ -183,7 +184,7 @@ typedef struct {
 	menubitmap_s	reset;
 
 	qhandle_t		fxBasePic;
-	qhandle_t		fxPic;
+	qhandle_t		fxButton[2];	// normal slider knob, [1] = focused
 	qhandle_t		selectPic;
 	qhandle_t		selectedPic;
 
@@ -802,7 +803,6 @@ static void TEM_DrawColorSlider( void *self ) {
 	float			*labelColor;
 	int				barX, barY, barW;
 	int				val, tickX, thumbX;
-	vec4_t			swatch;
 
 	s = (menuslider_s *)self;
 	side = ( s->generic.id == ID_TEAM_COLOR )
@@ -837,10 +837,8 @@ static void TEM_DrawColorSlider( void *self ) {
 	UI_DrawHandlePic( tickX, barY, barW - ( tickX - barX ), 10, s_tem.fxBasePic );
 
 	thumbX = barX + (int)( ( val / 7.0f ) * ( barW - 18 ) );
-	Vector4Copy( tem_colorRGBA[val], swatch );
-	UI_SetColor( swatch );
-	UI_DrawHandlePic( thumbX, barY - 4, 18, 18, s_tem.fxPic );
-	UI_SetColor( NULL );
+	// normal slider knob (12x20), centered on the selected stop
+	UI_DrawHandlePic( thumbX + 3, barY - 5, 12, 20, s_tem.fxButton[focus ? 1 : 0] );
 }
 
 
@@ -1201,7 +1199,8 @@ void UI_TeamEnemyModels_Cache( void ) {
 	s_tem.selectPic = trap_R_RegisterShaderNoMip( TEM_SELECT );
 	s_tem.selectedPic = trap_R_RegisterShaderNoMip( TEM_SELECTED );
 	s_tem.fxBasePic = trap_R_RegisterShaderNoMip( TEM_FX_BASE );
-	s_tem.fxPic = trap_R_RegisterShaderNoMip( TEM_FX_WHITE );
+	s_tem.fxButton[0] = trap_R_RegisterShaderNoMip( TEM_SLIDER_BUTTON0 );
+	s_tem.fxButton[1] = trap_R_RegisterShaderNoMip( TEM_SLIDER_BUTTON1 );
 }
 
 
