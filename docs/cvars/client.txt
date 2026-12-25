@@ -786,6 +786,11 @@ cg_wstatsTime <seconds>
     the stats panel slides in at the bottom left by itself at the end of
     the match; it goes away when you press the scoreboard key or after this
     many seconds. 0 = stays until the scoreboard key. See +wstats.
+    While the end-of-match map vote menu is open, the panel is drawn on
+    top of the vote. A click (any mouse button) or Esc then dismisses the
+    panel without voting or closing the menu. While that menu is open the
+    scoreboard key does not reach the game, so it does not dismiss the
+    panel then.
 
 
 ========================

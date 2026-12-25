@@ -810,6 +810,7 @@ void ClientThink_real( gentity_t *ent ) {
 		if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {	// RWA
 			client->rwaSpawnRetryTime = 0;	// RWA: went to spectators while waiting
 			client->rwaSpawnRetries = 0;	// RWA
+			client->rwaRoundStartSpawn = qfalse;	// RWA
 		} else {	// RWA
 			if ( level.time >= client->rwaSpawnRetryTime ) {	// RWA
 				client->rwaSpawnRetryTime = 0;	// RWA
@@ -821,6 +822,11 @@ void ClientThink_real( gentity_t *ent ) {
 				// RWA: players move freely during the round countdown (QL style);
 				// G_RoundUpdateAttackLockout below blocks their weapon fire
 				// RWA: spawned (or eliminated as a mid-round late joiner); run this command normally
+			} else if ( client->rwaRoundStartSpawn ) {	// RWA
+				// RWA: between rounds, a player waiting for a free spawn spot
+				// stays put instead of flying like a spectator
+				client->ps.pm_type = PM_FREEZE;	// RWA
+				return;	// RWA
 			} else {	// RWA
 				pmove_t	spm;	// RWA
 

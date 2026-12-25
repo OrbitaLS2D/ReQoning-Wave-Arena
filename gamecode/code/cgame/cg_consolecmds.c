@@ -384,6 +384,14 @@ qboolean CG_ConsoleCommand( void ) {
 
 	cmd = CG_Argv(0);
 
+	// RWA: run by the end-of-match map vote menu at the end of its draw, so
+	// the stats panel is drawn on top of the vote. Not in the command table,
+	// so it is not listed or completed.
+	if ( !Q_stricmp( cmd, "rwa_drawstatsoverlay" ) ) {
+		CG_DrawStatsPanelOverlay();
+		return qtrue;
+	}
+
 	for ( i = 0 ; i < ARRAY_LEN( commands ) ; i++ ) {
 		if ( !Q_stricmp( cmd, commands[i].cmd ) ) {
 			commands[i].function();

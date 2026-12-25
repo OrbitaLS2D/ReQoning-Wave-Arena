@@ -1987,13 +1987,25 @@ void CG_DrawStatsPanel( void ) {
 	score_t		*left, *right;
 	int			clients[ 2 ], num, i, lines, maxLines;
 	float		frac, x, y, h, w, bottom;
+	char		dismiss[ 8 ];	// RWA
 
 	if ( !cg.snap ) {
 		return;
 	}
 	intermission = CG_SB_Intermission();
 
-	// end of match: up by itself until Tab or cg_wstatsTime
+	// RWA: a click or Escape in the end-of-match map vote menu dismisses the
+	// end-of-match stats panel (the menu sets ui_wstatsDismiss)
+	trap_Cvar_VariableStringBuffer( "ui_wstatsDismiss", dismiss, sizeof( dismiss ) );	// RWA
+	if ( intermission && atoi( dismiss ) ) {
+		trap_Cvar_Set( "ui_wstatsDismiss", "0" );
+		if ( cg.wstatsAutoTime && !cg.wstatsAutoDone ) {
+			cg.wstatsAutoDone = qtrue;
+		}
+	}
+
+	// end of match: up by itself until Tab or cg_wstatsTime (or a click or
+	// Escape in the map vote menu, above)
 	if ( intermission ) {
 		if ( !cg.wstatsAutoTime && !cg.wstatsAutoDone ) {
 			cg.wstatsAutoTime = cg.time;
@@ -2010,6 +2022,7 @@ void CG_DrawStatsPanel( void ) {
 	} else {
 		cg.wstatsAutoTime = 0;
 		cg.wstatsAutoDone = qfalse;
+		trap_Cvar_Set( "ui_wstatsOverlay", "0" );	// RWA
 	}
 	cg.wstatsLastShowScores = cg.showScores;
 
@@ -2031,6 +2044,9 @@ void CG_DrawStatsPanel( void ) {
 		frac = 1.0f - frac;
 	}
 	if ( frac <= 0.0f ) {
+		if ( intermission ) {	// RWA: panel not drawn, so it cannot take a click or Escape
+			trap_Cvar_Set( "ui_wstatsOverlay", "0" );
+		}
 		return;
 	}
 
@@ -2051,10 +2067,16 @@ void CG_DrawStatsPanel( void ) {
 		}
 	}
 	if ( !num ) {
-		if ( cg.snap->ps.persistant[ PERS_TEAM ] == TEAM_SPECTATOR && !( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) {
+		// RWA: at the end of the match, show this player's own stats even if
+		// they are a free spectator, which is how a dead Clan Arena player
+		// can be viewing the intermission.
+		if ( intermission ) {
+			clients[ num++ ] = cg.clientNum;
+		} else if ( cg.snap->ps.persistant[ PERS_TEAM ] == TEAM_SPECTATOR && !( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) {
 			return;	// free-flying spectator: nobody to show
+		} else {
+			clients[ num++ ] = cg.snap->ps.clientNum;
 		}
-		clients[ num++ ] = cg.snap->ps.clientNum;
 	}
 
 	lines = 0;
@@ -2085,4 +2107,31 @@ void CG_DrawStatsPanel( void ) {
 	for ( i = 0; i < num; i++ ) {
 		CG_WStatsDrawPlayer( x + i * ( WSTATS_W + 4 ), y, h, clients[ i ] );
 	}
+
+	// RWA: tell the map vote menu whether the end-of-match panel is up, so a
+	// click or Escape dismisses the panel instead of using the vote
+	if ( intermission ) {
+		trap_Cvar_Set( "ui_wstatsOverlay", ( cg.wstatsAutoTime && !cg.wstatsAutoDone ) ? "1" : "0" );
+	}
+}
+
+/*
+=================
+CG_DrawStatsPanelOverlay
+
+RWA: the end-of-match map vote is a q3_ui menu, drawn after cgame, so it
+covers the bottom of the stats panel. The vote menu runs this cgame command
+at the end of its own draw, which draws the panel again on top of the vote
+(and under the menu cursor). The panel state only depends on cg.time, so
+drawing it twice in one frame changes nothing.
+=================
+*/
+void CG_DrawStatsPanelOverlay( void ) {
+	if ( !cg.snap || cg.levelShot || !cg_draw2D.integer ) {
+		return;
+	}
+	if ( cg.snap->ps.pm_type != PM_INTERMISSION ) {
+		return;
+	}
+	CG_DrawStatsPanel();
 }

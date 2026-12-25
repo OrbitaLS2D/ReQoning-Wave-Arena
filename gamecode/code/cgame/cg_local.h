@@ -1347,6 +1347,7 @@ extern	int drawTeamOverlayModificationCount;
 
 void CG_AddLagometerFrameInfo( void );
 void CG_DrawStatsPanel( void );		// RWA: cg_scoreboard.c, stats panel (TODO 12)
+void CG_DrawStatsPanelOverlay( void );	// RWA: cg_scoreboard.c, stats panel drawn again over the end-of-match map vote
 void CG_WStatsDown_f( void );		// RWA: +wstats
 void CG_WStatsUp_f( void );			// RWA: -wstats
 void CG_DrawChat( qboolean intermission );	// RWA: cg_draw.c, HUD chat (TODO 28)

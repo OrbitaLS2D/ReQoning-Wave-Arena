@@ -963,13 +963,25 @@ countdown can move but cannot fire until Fight.
 */
 void G_RoundOnClientSpawn( gentity_t *ent ) {
 	if ( !G_Mode()->roundBased || level.warmupTime ) {
+		if ( ent && ent->client ) {
+			ent->client->rwaRoundStartSpawn = qfalse;	// RWA
+		}
 		return;
 	}
 	if ( !ent || !ent->client || ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
+		if ( ent && ent->client ) {
+			ent->client->rwaRoundStartSpawn = qfalse;	// RWA
+		}
 		return;
 	}
 	if ( ent->client->rwaThawSpawning ) {
 		ent->client->rwaThawSpawning = qfalse;
+		return;
+	}
+	// RWA: this spawn was deferred while the round was being set up.
+	// Round 1 has no countdown, so the retry can happen after the round is active.
+	if ( ent->client->rwaRoundStartSpawn ) {
+		ent->client->rwaRoundStartSpawn = qfalse;
 		return;
 	}
 	if ( G_Mode()->infected ) {

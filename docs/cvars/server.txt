@@ -675,6 +675,10 @@ applymode <name> [map]
     the menu, sends /vote N. Esc closes the menu; /mapvotemenu or bare
     /mapvote reopens it. /vote 1-N and /mapvote 1-N still work from the
     console.
+    The end-of-match stats panel is drawn on top of the vote menu. While
+    that panel is up, a click (any mouse button) or Esc only dismisses
+    the panel: the click does not pick a map and Esc does not close the
+    menu. The next click or Esc then works on the vote as above.
     Levelshots are loaded at runtime from
     levelshots/<map> in installed paks; missing shots use
     menu/art/unknownmap. The scoreboard may also show a short hint to

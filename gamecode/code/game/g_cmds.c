@@ -1408,6 +1408,13 @@ void Cmd_FollowCycle_f( gentity_t *ent, int dir ) {
 
 	clientnum = client->sess.spectatorClient;
 	original = clientnum;
+	// RWA: spectatorClient is -1 for a free spectator (including an eliminated
+	// round player with no living teammate). The scan only visits 0..maxclients-1,
+	// so if nobody can be followed the loop never reaches -1 and never ends.
+	if ( original < 0 || original >= level.maxclients ) {
+		original = 0;
+		clientnum = 0;
+	}
 	do {
 		clientnum += dir;
 		if ( clientnum >= level.maxclients ) {

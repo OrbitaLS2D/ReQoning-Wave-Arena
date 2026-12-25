@@ -971,6 +971,7 @@ void ClientBegin( int clientNum ) {
 	client->pers.connected = CON_CONNECTED;
 	client->pers.enterTime = level.time;
 	client->rwaSpawnRetryTime = 0;	// RWA: a team change starts a fresh spawn
+	client->rwaRoundStartSpawn = qfalse;	// RWA
 	client->rwaSpawnRetries = 0;	// RWA
 	client->pers.teamState.state = TEAM_BEGIN;
 	spawns = client->ps.persistant[PERS_SPAWN_COUNT];
@@ -1200,6 +1201,80 @@ static qboolean RWA_SpawnSpotNearPlayer( const gentity_t *spot, const gentity_t 
 	return qfalse;
 }
 
+
+/*
+================
+RWA_UseTeamSpawns
+
+RWA: a red or blue player in a team mode (GT_TEAM: TDM, instagib TDM, 2v2,
+Clan Arena, ReQoning Arena, Infected and the Freeze modes) uses that team's
+spawn spots first. CTF modes are handled by SelectCTFSpawnPoint. FFA, duel
+and Tourney Arena players are not on red or blue.
+================
+*/
+static qboolean RWA_UseTeamSpawns( const gentity_t *ent ) {	// RWA
+	if ( !ent || !ent->client || g_gametype.integer != GT_TEAM ) {	// RWA
+		return qfalse;	// RWA
+	}	// RWA
+	return ( ent->client->sess.sessionTeam == TEAM_RED || ent->client->sess.sessionTeam == TEAM_BLUE ) ? qtrue : qfalse;	// RWA
+}	// RWA
+
+/*
+================
+RWA_TeamSpawnSpotAvailable
+
+RWA: a spot of ent's own team that this player may use, that would not
+telefrag, and that is not within RWA_SPAWN_MIN_DISTANCE of a live player.
+================
+*/
+static qboolean RWA_TeamSpawnSpotAvailable( const gentity_t *spot, const gentity_t *ent ) {	// RWA
+	if ( !spot || spot->fteam != ent->client->sess.sessionTeam ) {	// RWA
+		return qfalse;	// RWA
+	}	// RWA
+	if ( ( spot->flags & FL_NO_BOTS ) && ( ent->r.svFlags & SVF_BOT ) ) {	// RWA
+		return qfalse;	// RWA
+	}	// RWA
+	if ( ( spot->flags & FL_NO_HUMANS ) && !( ent->r.svFlags & SVF_BOT ) ) {	// RWA
+		return qfalse;	// RWA
+	}	// RWA
+	if ( SpotWouldTelefrag( (gentity_t *)spot ) || RWA_SpawnSpotNearPlayer( spot, ent ) ) {	// RWA
+		return qfalse;	// RWA
+	}	// RWA
+	return qtrue;	// RWA
+}	// RWA
+
+/*
+================
+RWA_SelectAvailableTeamSpawn
+
+RWA: a random available spot of ent's own team, or NULL when the map has
+none or every one of them is taken or too close to a live player. The
+caller then falls back to the deathmatch selection.
+================
+*/
+static gentity_t *RWA_SelectAvailableTeamSpawn( gentity_t *ent, vec3_t origin, vec3_t angles ) {	// RWA
+	gentity_t	*spots[ MAX_SPAWN_POINTS ];	// RWA
+	gentity_t	*spot;	// RWA
+	int			n, numSpots;	// RWA
+
+	numSpots = 0;	// RWA
+	for ( n = 0; n < level.numSpawnSpots && numSpots < MAX_SPAWN_POINTS; n++ ) {	// RWA
+		spot = level.spawnSpots[ n ];	// RWA
+		if ( !RWA_TeamSpawnSpotAvailable( spot, ent ) ) {	// RWA
+			continue;	// RWA
+		}	// RWA
+		spots[ numSpots++ ] = spot;	// RWA
+	}	// RWA
+	if ( !numSpots ) {	// RWA
+		return NULL;	// RWA
+	}	// RWA
+	spot = spots[ (int)( random() * numSpots ) % numSpots ];	// RWA
+	VectorCopy( spot->s.angles, angles );	// RWA
+	VectorCopy( spot->s.origin, origin );	// RWA
+	origin[ 2 ] += 9.0f;	// RWA
+	return spot;	// RWA
+}	// RWA
+
 /*
 ================
 RWA_SelectFreeRoundSpawn
@@ -1209,14 +1284,48 @@ players never spawn on or next to each other (in round modes the countdown
 blocks damage, so a stacked spawn is not resolved by a telefrag and the
 players stay stuck). Keeps the spot the normal selection chose when it is
 free, and otherwise a random free deathmatch spot (any spot when the map
-has no deathmatch spots). Returns NULL when every spot is near a live
-player; the caller then waits and tries again.
+has no deathmatch spots). A red or blue player in a team mode uses a free
+spot of that team first, even when the normal selection chose a free
+deathmatch spot, and only then a free deathmatch spot. Returns NULL when
+every usable spot is near a live player; the caller then waits and tries again.
 ================
 */
 static gentity_t *RWA_SelectFreeRoundSpawn( gentity_t *ent, gentity_t *spot, vec3_t origin, vec3_t angles ) {	// RWA
 	gentity_t	*s;
 	gentity_t	*freeSpots[ MAX_SPAWN_POINTS ];
 	int			n, numFree;
+
+	// RWA: team modes use a free spot of this player's team before any
+	// deathmatch spot. Keep the chosen spot only when it is already one of them.
+	if ( RWA_UseTeamSpawns( ent ) ) {	// RWA
+		if ( spot && spot->fteam == ent->client->sess.sessionTeam && !RWA_SpawnSpotNearPlayer( spot, ent ) ) {	// RWA
+			return spot;	// RWA
+		}	// RWA
+		numFree = 0;	// RWA
+		for ( n = 0; n < level.numSpawnSpots && numFree < MAX_SPAWN_POINTS; n++ ) {	// RWA
+			s = level.spawnSpots[ n ];	// RWA
+			if ( !s || s->fteam != ent->client->sess.sessionTeam ) {	// RWA
+				continue;	// RWA
+			}	// RWA
+			if ( ( s->flags & FL_NO_BOTS ) && ( ent->r.svFlags & SVF_BOT ) ) {	// RWA
+				continue;	// RWA
+			}	// RWA
+			if ( ( s->flags & FL_NO_HUMANS ) && !( ent->r.svFlags & SVF_BOT ) ) {	// RWA
+				continue;	// RWA
+			}	// RWA
+			if ( RWA_SpawnSpotNearPlayer( s, ent ) ) {	// RWA
+				continue;	// RWA
+			}	// RWA
+			freeSpots[ numFree++ ] = s;	// RWA
+		}	// RWA
+		if ( numFree ) {	// RWA
+			s = freeSpots[ (int)( random() * numFree ) % numFree ];	// RWA
+			VectorCopy( s->s.angles, angles );	// RWA
+			VectorCopy( s->s.origin, origin );	// RWA
+			origin[ 2 ] += 9.0f;	// RWA
+			return s;	// RWA
+		}	// RWA
+	}	// RWA
 
 	if ( spot && !RWA_SpawnSpotNearPlayer( spot, ent ) ) {
 		return spot;
@@ -1271,6 +1380,7 @@ void ClientSpawn(gentity_t *ent) {
 	rwaStats_t	rwaStats;	// RWA: scoreboard stats survive the respawn
 	rwaAwardTrack_t	awardTrack;	// RWA
 	qboolean		rwaThawSpawning;	// RWA: preserve thaw respawn flag across Com_Memset: Ratmod award state survives the respawn
+	qboolean		rwaRoundStartSpawn;	// RWA: preserve round-start deferred spawn across the respawn clear
 	int		eventSequence;
 	char	userinfo[MAX_INFO_STRING];
 	qboolean isSpectator;
@@ -1296,6 +1406,14 @@ void ClientSpawn(gentity_t *ent) {
 		// all base oriented team games use the CTF spawn points
 		spawnPoint = SelectCTFSpawnPoint( ent, client->sess.sessionTeam, client->pers.teamState.state, spawn_origin, spawn_angles );
 	} else {
+		// RWA: team modes try this team's own spots first. If the map has none
+		// for that team, or every one is taken or too close to a live player,
+		// fall back to the deathmatch selection below.
+		spawnPoint = NULL;	// RWA
+		if ( RWA_UseTeamSpawns( ent ) ) {	// RWA
+			spawnPoint = RWA_SelectAvailableTeamSpawn( ent, spawn_origin, spawn_angles );	// RWA
+		}	// RWA
+		if ( !spawnPoint ) {	// RWA
 		do {
 			// the first spawn should be at a good looking spot
 			if ( !client->pers.initialSpawn && client->pers.localClient ) {
@@ -1319,6 +1437,7 @@ void ClientSpawn(gentity_t *ent) {
 			break;
 
 		} while ( 1 );
+		}	// RWA
 	}
 
 	// RWA: round modes: don't spawn on or next to a live player; if every
@@ -1334,7 +1453,15 @@ void ClientSpawn(gentity_t *ent) {
 		if ( !spawnPoint ) {	// RWA
 			client->rwaSpawnRetryTime = level.time + RWA_SPAWN_RETRY_MS;	// RWA
 			client->rwaSpawnRetries++;	// RWA
-			client->ps.pm_type = PM_SPECTATOR;	// RWA
+			// RWA: a deferral while the round is being set up belongs to that
+			// round. Round 1 becomes active immediately, so the retry can land
+			// during ROUND_ACTIVE and must not be treated as a mid-round join.
+			if ( level.roundState == ROUND_WAITING || level.roundState == ROUND_COUNTDOWN ) {	// RWA
+				client->rwaRoundStartSpawn = qtrue;	// RWA
+				client->ps.pm_type = PM_FREEZE;	// RWA: wait in place, do not fly like a spectator
+			} else {	// RWA
+				client->ps.pm_type = PM_SPECTATOR;	// RWA
+			}	// RWA
 			client->sess.spectatorState = SPECTATOR_FREE;	// RWA: fly freely, don't follow anyone
 			client->sess.spectatorClient = -1;	// RWA
 			if ( ent->health <= 0 ) {	// RWA: still counted as in the round while waiting
@@ -1374,6 +1501,7 @@ void ClientSpawn(gentity_t *ent) {
 	rwaStats = client->rwaStats;	// RWA
 	awardTrack = client->awardTrack;	// RWA
 	rwaThawSpawning = client->rwaThawSpawning;	// RWA
+	rwaRoundStartSpawn = client->rwaRoundStartSpawn;	// RWA
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
 		persistant[i] = client->ps.persistant[i];
 	}
@@ -1390,6 +1518,7 @@ void ClientSpawn(gentity_t *ent) {
 	client->rwaStats = rwaStats;	// RWA
 	client->awardTrack = awardTrack;	// RWA
 	client->rwaThawSpawning = rwaThawSpawning;	// RWA
+	client->rwaRoundStartSpawn = rwaRoundStartSpawn;	// RWA
 	client->rwaThawHelper = -1;	// RWA
 	client->lastkilled_client = -1;
 

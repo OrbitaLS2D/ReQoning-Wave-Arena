@@ -360,6 +360,7 @@ struct gclient_s {
 	qboolean	rwaThawSpawning;	// RWA: thawing respawn bypasses late-joiner elimination
 	int			rwaSpawnRetryTime;	// RWA: round modes: no free spawn spot yet, retry ClientSpawn at this level.time (0 = not waiting)
 	int			rwaSpawnRetries;	// RWA: spawns deferred in a row; after RWA_MAX_SPAWN_RETRIES a spot near a player is allowed
+	qboolean	rwaRoundStartSpawn;	// RWA: deferred while a round was being set up, so a later retry is not a mid-round join
 	int			rwaFreezeTime;		// RWA: level.time when frozen
 	int			rwaThawTimeLeft;	// RWA: remaining thaw msec
 	int			rwaThawHelper;		// RWA: clientNum currently thawing this player (-1 = none)

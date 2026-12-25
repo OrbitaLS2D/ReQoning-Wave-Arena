@@ -262,10 +262,42 @@ static void EOM_MenuDraw( void ) {
 			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
 			s_eom.pick == i + 1 ? eom_picked : eom_text );
 	}
+
+	// RWA: draw the end-of-match stats panel again, on top of this vote.
+	// cgame draws it before the UI, so otherwise the vote covers its bottom.
+	trap_Cmd_ExecuteText( EXEC_NOW, "rwa_drawstatsoverlay\n" );
+}
+
+/*
+=================
+EOM_StatsOverlayUp
+
+RWA: true while the end-of-match stats panel is up (cgame publishes
+ui_wstatsOverlay). While it is up, a click or Esc dismisses the panel
+instead of voting or closing the menu.
+=================
+*/
+static qboolean EOM_StatsOverlayUp( void ) {
+	return trap_Cvar_VariableValue( "ui_wstatsOverlay" ) != 0 ? qtrue : qfalse;
+}
+
+static void EOM_DismissStatsOverlay( void ) {
+	trap_Cvar_Set( "ui_wstatsDismiss", "1" );
+	trap_Cvar_Set( "ui_wstatsOverlay", "0" );	// RWA: a second click or Esc reaches the vote right away
 }
 
 static sfxHandle_t EOM_MenuKey( int key ) {
 	int	i, x, y;
+
+	// RWA: while the stats panel is on top, a click (any mouse button) or Esc
+	// only dismisses the panel; it does not vote or close the menu
+	if ( EOM_StatsOverlayUp() ) {
+		if ( key == K_MOUSE1 || key == K_MOUSE2 || key == K_MOUSE3 || key == K_MOUSE4 || key == K_MOUSE5
+			|| key == K_ESCAPE ) {
+			EOM_DismissStatsOverlay();
+			return menu_out_sound;
+		}
+	}
 
 	// RWA: hit-test the levelshot rects ourselves so a click still
 	// votes if QMF_HASMOUSEFOCUS was cleared or bitmap bounds are stale
