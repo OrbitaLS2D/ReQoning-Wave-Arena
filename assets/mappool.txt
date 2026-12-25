@@ -138,6 +138,7 @@ am_lavactfxl|ctf
 am_mckinleyish2|ctf
 am_thornish|ctf
 cbctf1|ctf
+ctf_compromise|ctf
 ctf_gate1|ctf
 ctf_inyard|ctf
 czest2ctf|ctf
@@ -168,6 +169,7 @@ am_lavactfxl|rctf
 am_mckinleyish2|rctf
 am_thornish|rctf
 cbctf1|rctf
+ctf_compromise|rctf
 ctf_gate1|rctf
 ctf_inyard|rctf
 czest2ctf|rctf
@@ -198,6 +200,7 @@ am_lavactfxl|ictf
 am_mckinleyish2|ictf
 am_thornish|ictf
 cbctf1|ictf
+ctf_compromise|ictf
 ctf_gate1|ictf
 ctf_inyard|ictf
 czest2ctf|ictf
@@ -228,6 +231,7 @@ am_lavactfxl|1fctf
 am_mckinleyish2|1fctf
 am_thornish|1fctf
 cbctf1|1fctf
+ctf_compromise|1fctf
 ctf_inyard|1fctf
 czest2ctf|1fctf
 czest3ctf|1fctf

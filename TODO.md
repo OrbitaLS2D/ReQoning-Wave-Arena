@@ -18,8 +18,7 @@ Open items. Short on purpose.
 14. Headshots.
 15. Kill confirmed gametype collect skulls to confirm. Replaces harvester. See Call of Duty.
 16. Compare movement code to get the Quake Live feel (compare to FnQL-game, later).
-17. `ctf_compromise`: removed from the pools and arenas list for now; fix it so it is playable in both VQ3 and TA rules, then add it back.
-18. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio.
+17. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio.
 
 ## Ideas (not planned yet)
 

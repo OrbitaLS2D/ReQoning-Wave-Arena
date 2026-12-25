@@ -248,6 +248,11 @@ longname	"Capture The Space"
 type		"ctf oneflag harvester overload elimination ctfelimination dd"
 }
 {
+map		"ctf_compromise"
+longname	"Foul Compromise"
+type		"ctf oneflag elimination ctfelimination dd dom"
+}
+{
 map		"ctf_gate1"
 longname	"Outer Gates"
 type		"ctf elimination ctfelimination dd dom"

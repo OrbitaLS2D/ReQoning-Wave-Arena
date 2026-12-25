@@ -328,8 +328,12 @@ n_flag, textures/clown/blue_banner and red_banner,
 textures/ctf2/blue_banner02 and red_banner02,
 textures/cosmo_sfx/flag_oa_blue1, flag_oa_brown1 and flag_oa_red1 and
 textures/cosmo_block/ns_brick4 are RWA art on OpenArena base art (GPL v2).
-Their lettering is pre-rendered from the Orbitron typeface (Matt McInerney,
-SIL Open Font License 1.1). No font file is shipped.
+In 1.13 beta the lettering on models/flags/r_flag, b_flag and n_flag,
+textures/clown/blue_banner and red_banner, textures/ctf2/blue_banner02 and
+red_banner02, and textures/cosmo_sfx/flag_oa_blue1, flag_oa_brown1 and
+flag_oa_red1 was replaced by the two-line wave mark. The lettering that
+remains on textures/cosmo_block/ns_brick4 is pre-rendered from the Orbitron
+typeface (Matt McInerney, SIL Open Font License 1.1). No font file is shipped.
 
 TrueType fonts (assets/fonts/michroma.ttf, assets/fonts/jetbrainsmono_extrabold.ttf)
 are Michroma (Vernon Adams) and JetBrains Mono ExtraBold (JetBrains s.r.o.),

@@ -7,6 +7,7 @@ am_lavactfxl|ctf
 am_mckinleyish2|ctf
 am_thornish|ctf
 cbctf1|ctf
+ctf_compromise|ctf
 ctf_gate1|ctf
 ctf_inyard|ctf
 czest2ctf|ctf
