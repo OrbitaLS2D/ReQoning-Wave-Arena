@@ -1777,72 +1777,63 @@ static qboolean G_VoteLimitFitsMode( const char *type ) {
 	return qtrue;
 }
 
-// RWA: append a usage fragment for one allowed type; groups share a line
-static void G_VoteUsageAdd( char *buf, int size, qboolean *anyOnLine, const char *type, const char *usage ) {
-	if ( !G_VoteTypeAllowed( type ) || !G_VoteLimitFitsMode( type ) ) {
-		return;
-	}
-	if ( *anyOnLine ) {
-		Q_strcat( buf, size, ", " );
-	} else if ( buf[0] ) {
-		Q_strcat( buf, size, "\n " );
-	} else {
-		Q_strcat( buf, size, " " );
-	}
-	Q_strcat( buf, size, usage );
-	*anyOnLine = qtrue;
-}
-
-// RWA: print the heading plus only the types server_availableVotes allows
+// RWA: print allowed vote types in CPMA-style columns.
+// Heading: Available ^3callvote^7 commands are:
+// Underline: yellow dashes the same length as that heading.
+// Names: cyan, 17 characters per column, four columns, alphabetical.
 static void G_SendVoteCommandList( int clientNum, const char *heading ) {
-	char		head[MAX_STRING_CHARS];
+	static const char *listed[] = {
+		"abort",
+		"capturelimit",
+		"clientkick",
+		"fraglimit",
+		"kick",
+		"map",
+		"map_restart",
+		"mode",
+		"nextmap",
+		"roundlimit",
+		"ruleset",
+		"spectate",
+		"timelimit"
+	};
 	char		body[MAX_STRING_CHARS];
-	qboolean	any;
-	qboolean	line;
+	char		cell[32];
+	char		prefix[MAX_STRING_CHARS];
+	char		*cut;
+	int			i, col, count;
 
-	// RWA: copy heading; the caller may have built it with va()
-	Q_strncpyz( head, heading, sizeof( head ) );
+	Q_strncpyz( prefix, heading, sizeof( prefix ) );
+	cut = strstr( prefix, "Vote commands are:" );
+	if ( cut ) {
+		*cut = '\0';
+	}
+
 	body[0] = '\0';
-	any = qfalse;
-
-	line = qfalse;
-	G_VoteUsageAdd( body, sizeof( body ), &line, "mode", "mode <name> [map]  (/callvote mode for the list)" );
-	if ( line ) {
-		any = qtrue;
+	col = 0;
+	count = 0;
+	for ( i = 0; i < (int)ARRAY_LEN( listed ); i++ ) {
+		if ( !G_VoteTypeAllowed( listed[i] ) || !G_VoteLimitFitsMode( listed[i] ) ) {
+			continue;
+		}
+		Com_sprintf( cell, sizeof( cell ), "%-17s", listed[i] );
+		Q_strcat( body, sizeof( body ), cell );
+		count++;
+		col++;
+		if ( col == 4 ) {
+			Q_strcat( body, sizeof( body ), "\n" );
+			col = 0;
+		}
+	}
+	if ( col != 0 ) {
+		Q_strcat( body, sizeof( body ), "\n" );
 	}
 
-	line = qfalse;
-	G_VoteUsageAdd( body, sizeof( body ), &line, "map_restart", "map_restart" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "map", "map <mapname> [mode]" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "nextmap", "nextmap" );
-	if ( line ) {
-		any = qtrue;
-	}
-
-	line = qfalse;
-	G_VoteUsageAdd( body, sizeof( body ), &line, "kick", "kick <player>" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "clientkick", "clientkick <clientnum>" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "spectate", "spectate <player>" );	// RWA: spec is the same vote
-	if ( line ) {
-		any = qtrue;
-	}
-
-	line = qfalse;
-	G_VoteUsageAdd( body, sizeof( body ), &line, "timelimit", "timelimit <time>" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "fraglimit", "fraglimit <frags>" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "capturelimit", "capturelimit <captures>" );
-	G_VoteUsageAdd( body, sizeof( body ), &line, "roundlimit", "roundlimit <rounds>" );	// RWA
-	G_VoteUsageAdd( body, sizeof( body ), &line, "ruleset", "ruleset <vq3|ta>" );	// RWA
-	G_VoteUsageAdd( body, sizeof( body ), &line, "abort", "abort" );	// RWA
-	if ( line ) {
-		any = qtrue;
-	}
-
-	if ( !any ) {
-		trap_SendServerCommand( clientNum, va( "print \"%snone.\n\"", head ) );
+	if ( !count ) {
+		trap_SendServerCommand( clientNum, va( "print \"%sAvailable " S_COLOR_YELLOW "callvote" S_COLOR_WHITE " commands are:\n" S_COLOR_YELLOW "--------------------------------\n" S_COLOR_WHITE "none.\n\"", prefix ) );
 		return;
 	}
-	trap_SendServerCommand( clientNum, va( "print \"%s%s.\n\"", head, body ) );
+	trap_SendServerCommand( clientNum, va( "print \"%sAvailable " S_COLOR_YELLOW "callvote" S_COLOR_WHITE " commands are:\n" S_COLOR_YELLOW "--------------------------------\n" S_COLOR_CYAN "%s" S_COLOR_WHITE "\"", prefix, body ) );
 }
 
 /*

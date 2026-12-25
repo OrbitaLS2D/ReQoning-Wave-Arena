@@ -125,7 +125,8 @@ here                        back from afk: asks to play, so you join (or get in 
 teamtask <n>                set your team task in userinfo (bot orders)
 gc <player> <order>         send a team order to a player (used by tcmd)
 callvote <type> [args]      call a vote (cv is an alias, see below)
-                            with no type, lists the vote types this server allows
+                            with no type, lists the vote types this server allows,
+                            in columns like CPMA, under "Available callvote commands are:"
 cv <type> [args]            same as callvote
 vote <yes|no|1|0>           answer the running vote; during the end-of-match
                             map vote, vote 1-N picks map N
