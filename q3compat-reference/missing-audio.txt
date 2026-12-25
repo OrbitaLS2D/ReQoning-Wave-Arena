@@ -10,12 +10,12 @@ Source of the list: the compat audit manifest (id paks compared with RWA
 assets by path stem, .wav/.ogg-insensitive). Every file below is a .wav in
 the id pak0.pk3 of the game named.
 
-Total: 93
-  sound/world/     33  (baseq3 32, missionpack 1)
+Total: 91
+  sound/world/     31  (baseq3 30, missionpack 1)
   sound/ambient/   55  (missionpack 55)
   sound/misc/       5  (missionpack 5)
 
-sound/world/ - baseq3 (32)
+sound/world/ - baseq3 (30)
 --------------------------
   sound/world/1shot_droneboys_01.wav
   sound/world/1shot_femdrone_01.wav
@@ -24,10 +24,8 @@ sound/world/ - baseq3 (32)
   sound/world/buzzer.wav
   sound/world/drones/amb1.wav
   sound/world/evil.wav
-  sound/world/fireloud.wav
   sound/world/klaxon1.wav
   sound/world/klaxon2.wav
-  sound/world/lava1.wav
   sound/world/lava_short.wav
   sound/world/screech1.wav
   sound/world/screech5.wav

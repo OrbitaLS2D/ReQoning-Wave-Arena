@@ -2,6 +2,10 @@
 
 ## 1.13 beta — 2026-12-25
 
+- Added `sound/world/fireloud.wav`, made from our `sound/world/firesoft.wav` at about 5.24 times the volume, the same loudness step id used. `oa_shouse` asks for it on the lava fireballs, and a missing looping sound played the hit tone instead.
+- Added an original `sound/world/lava1.wav`: four short sizzle bursts with silence between them. `pxlfan` asks for it.
+- Added `sound/player/sarge/falling1.wav`, a copy of Grism's `falling1.wav`. `oa_thor` still names the old `sound/player/sarge/` path.
+
 - The clan icons (`team_icon/crusaders`, `intruders`, `pagans`, `stroggs`, and `thefallen`, red and blue) no longer have the clan letters. The two-line wave mark replaces them. The red or blue glow, the circle, and the ripple stay.
 - The one-sided RWA circles (`textures/symbols/redteam` and `blueteam`, both `.tga` and `.jpg`, `textures/mc-oa-dm04/anodm2_oalogo`, `textures/cosmo_light/oa_logo01`, `textures/suction/logo`, and `textures/sfx/logo512`) no longer have the "RWA" letters. The two-line wave mark replaces them. `textures/mc-oa-dm02/logo2` is unchanged.
 - The red and blue team banners with the RWA circle (`textures/clown/red_banner`, `textures/clown/blue_banner`, `textures/ctf2/red_banner02`, `textures/ctf2/blue_banner02`) no longer have the "RWA" letters. Those letters read backwards on the back of the cloth, because the banner shaders draw both sides. In their place is a two-line wave mark, which looks the same when mirrored. The circle and the ripple under it stay.

@@ -8,7 +8,7 @@ Open items. Short on purpose.
 4. Skill-based team balance: later, balance or auto-join teams by skill, not only counts.
 5. Menu design (later): on/off settings use on/off buttons; string or number settings keep a field or slider.
 6. Build some maps; official maps go in `rwapak4-maps` (now holds the OpenArena maps).
-7. Q3/Q3TA compat audio: 93 missing map/ambient sounds (list: `q3compat-reference/missing-audio.txt`). Never copy id assets.
+7. Q3/Q3TA compat audio: 91 missing map/ambient sounds (list: `q3compat-reference/missing-audio.txt`). Never copy id assets.
 8. Stats tracking: everything QL, CPMA, and OSP track (pickups, per-weapon deaths/pickups/drops, returns, flag time, suicides, team kills, rounds, time frozen, OSP duel Wins/Losses). Stats panel uses server-sent stats, not a log.
 9. Unlagged (credit Ratmod): projectile lag compensation on server and client, capped at default 100 ms, server setting. Keep safe-once-teleported behavior and `MISSIONPACK` ifdefs.
 10. rFT grapple: the hook attaches at the teleporter and pulls only to it.

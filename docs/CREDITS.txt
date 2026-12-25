@@ -198,6 +198,16 @@ because it is identical to the id Quake III file.
 
 Sounds
 ------
+
+Map sounds (1.13 beta):
+  - assets/sound/world/fireloud.wav: made from our OpenArena
+    firesoft.wav by raising the volume, the same way id's fireloud is a
+    louder firesoft. Not copied from id.
+  - assets/sound/world/lava1.wav: original sizzle bursts by Pew Pew
+    Productions. Not copied from id.
+  - assets/sound/player/sarge/falling1.wav: copy of Grism's
+    falling1.wav, for maps that still use the old sarge path.
+
 Hit beeps (assets/sound/feedback/hitbeep1-4.wav): made by Pew Pew
 Productions, with the OpenArena layer above; hitbeep.wav is the same sound
 tuned to a single tone.

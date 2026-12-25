@@ -24,7 +24,7 @@ Contents of the pak (from `q3compat/`):
 | `scripts/q3compat_*.shader` | shaders for the paths above |
 | `README-q3compat.txt` | short notice shipped at the pak root |
 
-Audio replacements are not part of this pak yet. The 93 sound paths still
+Audio replacements are not part of this pak yet. The 91 sound paths still
 missing are listed in [`missing-audio.txt`](missing-audio.txt).
 
 ## Why the comparison sheets exist
