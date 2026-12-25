@@ -1757,11 +1757,17 @@ extern  qboolean linearLight;
 #ifdef Q3_VM
 extern void (*trap_R_AddRefEntityToScene2)( const refEntity_t *re );
 extern void	(*trap_R_AddLinearLightToScene)( const vec3_t start, const vec3_t end, float intensity, float r, float g, float b );
+extern void	(*trap_Cvar_SetHelp)( const char *var_name, const char *help );	// RWA
+extern void	(*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );	// RWA
 #else
 qboolean trap_GetValue( char *value, int valueSize, const char *key );
 void trap_R_AddRefEntityToScene2( const refEntity_t *re );
 void trap_R_AddLinearLightToScene( const vec3_t start, const vec3_t end, float intensity, float r, float g, float b );
+void trap_Cvar_SetHelp( const char *var_name, const char *help );	// RWA
+void trap_Cmd_SetHelp( const char *cmd_name, const char *help );	// RWA
 extern int dll_com_trapGetValue;
+extern int dll_trap_Cvar_SetHelp;	// RWA
+extern int dll_trap_Cmd_SetHelp;	// RWA
 extern int dll_trap_R_AddRefEntityToScene2;
 extern int dll_trap_R_AddLinearLightToScene;
 #endif

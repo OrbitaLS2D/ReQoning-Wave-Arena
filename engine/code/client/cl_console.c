@@ -22,6 +22,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // console.c
 
 #include "client.h"
+#include "cl_help.h"	// RWA: cnq3-style console/client help text
 
 #define  DEFAULT_CONSOLE_WIDTH 78
 #define  MAX_CONSOLE_WIDTH 120
@@ -62,7 +63,26 @@ typedef struct {
 
 	qboolean newline;
 
+	// RWA: cnq3-style help panel state
+	char		helpText[MAXPRINTMSG];
+	int			helpX;
+	int			helpY;
+	int			helpWidth;
+	int			helpMaxCols;
+	int			helpLines;
+	int			helpMaxLines;
+	int			helpColorIndex;
+	float		helpXAdjust;
+	qboolean	helpDraw;
+
 } console_t;
+
+// RWA: con_drawHelp bitmask flags (matching cnq3)
+#define DRAWHELP_ENABLE_BIT		1
+#define DRAWHELP_NOTFOUND_BIT	2
+#define DRAWHELP_MODULES_BIT	4
+#define DRAWHELP_ATTRIBS_BIT	8
+#define DRAWHELP_MAX			15
 
 extern  qboolean    chat_team;
 extern  int         chat_playerNum;
@@ -74,6 +94,68 @@ cvar_t		*con_autoclear;
 cvar_t		*con_notifytime;
 cvar_t		*con_hideNotify;	// RWA: cgame sets it while its scoreboard is up
 cvar_t		*con_scale;
+cvar_t		*con_drawHelp;	// RWA: cnq3-style help panel under the console
+
+// RWA: cnq3-style con_col* console & help color cvars
+#define CON_COLOR_LIST(X) \
+	X(BG,     "101013F6", qtrue,  help_con_colBG) \
+	X(Border, "4778B2FF", qtrue,  help_con_colBorder) \
+	X(Arrow,  "4778B2FF", qtrue,  help_con_colArrow) \
+	X(Shadow, "000000FF", qtrue,  help_con_colShadow) \
+	X(Text,   "E2E2E2",   qfalse, help_con_colText) \
+	X(CVar,   "4778B2",   qfalse, help_con_colCVar) \
+	X(Cmd,    "4FA7BD",   qfalse, help_con_colCmd) \
+	X(Value,  "E5BC39",   qfalse, help_con_colValue) \
+	X(Help,   "ABC1C6",   qfalse, help_con_colHelp)
+
+#define CON_COLOR_DECL(Name, Default, HasAlpha, Help) \
+	static cvar_t *con_col##Name; \
+	static vec4_t col##Name;
+CON_COLOR_LIST(CON_COLOR_DECL)
+#undef CON_COLOR_DECL
+
+static int Con_HexDigit( char c ) {
+	if ( c >= '0' && c <= '9' ) return c - '0';
+	if ( c >= 'a' && c <= 'f' ) return 10 + ( c - 'a' );
+	if ( c >= 'A' && c <= 'F' ) return 10 + ( c - 'A' );
+	return -1;
+}
+
+static qboolean Con_ParseHexColor( const char *str, qboolean hasAlpha, vec4_t out ) {
+	int expected = hasAlpha ? 8 : 6;
+	int i, digits[8];
+	if ( !str || (int)strlen( str ) != expected ) return qfalse;
+	for ( i = 0; i < expected; i++ ) {
+		digits[i] = Con_HexDigit( str[i] );
+		if ( digits[i] < 0 ) return qfalse;
+	}
+	out[0] = ( ( digits[0] << 4 ) | digits[1] ) / 255.0f;
+	out[1] = ( ( digits[2] << 4 ) | digits[3] ) / 255.0f;
+	out[2] = ( ( digits[4] << 4 ) | digits[5] ) / 255.0f;
+	out[3] = hasAlpha ? ( ( ( digits[6] << 4 ) | digits[7] ) / 255.0f ) : 1.0f;
+	return qtrue;
+}
+
+static void Con_UpdateColors( void ) {
+#define CON_COLOR_UPDATE(Name, Default, HasAlpha, Help) \
+	if ( con_col##Name && con_col##Name->modified ) { \
+		if ( !Con_ParseHexColor( con_col##Name->string, HasAlpha, col##Name ) ) { \
+			Con_ParseHexColor( Default, HasAlpha, col##Name ); \
+		} \
+		con_col##Name->modified = qfalse; \
+	}
+	CON_COLOR_LIST(CON_COLOR_UPDATE)
+#undef CON_COLOR_UPDATE
+}
+
+static const float *Con_ColorFromIndex( int colorIndex ) {
+	if ( colorIndex == ColorIndex( COLOR_WHITE ) && con_colText ) return colText;
+	if ( colorIndex == 36 && con_colCVar ) return colCVar;
+	if ( colorIndex == 37 && con_colCmd ) return colCmd;
+	if ( colorIndex == 38 && con_colValue ) return colValue;
+	if ( colorIndex == 39 && con_colHelp ) return colHelp;
+	return g_color_table[ colorIndex & 63 ];
+}
 
 int			g_console_field_width;
 
@@ -407,7 +489,24 @@ void Con_Init( void )
 	Cvar_SetDescription( con_autoclear, "Enable/disable clearing console input text when console is closed." );
 	con_scale = Cvar_Get( "con_scale", "1", CVAR_ARCHIVE_ND );
 	Cvar_CheckRange( con_scale, "0.5", "8", CV_FLOAT );
-	Cvar_SetDescription( con_scale, "Console font size scale." );
+	Cvar_SetHelp( "con_scale", help_con_scale );	// RWA
+	Cvar_SetModule( "con_scale", HELP_MOD_CONSOLE );	// RWA
+	con_drawHelp = Cvar_Get( "con_drawHelp", "1", CVAR_ARCHIVE_ND );	// RWA: cnq3 help panel
+	Cvar_CheckRange( con_drawHelp, "0", XSTRING(DRAWHELP_MAX), CV_BITMASK );	// RWA
+	Cvar_SetHelp( "con_drawHelp", help_con_drawHelp );	// RWA
+	Cvar_SetModule( "con_drawHelp", HELP_MOD_CONSOLE );	// RWA
+	Cvar_SetHelp( "con_notifytime", help_con_notifytime ); Cvar_SetModule( "con_notifytime", HELP_MOD_CONSOLE );	// RWA
+	Cvar_SetHelp( "con_autoclear", help_con_autoclear ); Cvar_SetModule( "con_autoclear", HELP_MOD_CONSOLE );	// RWA
+
+	// RWA: register cnq3-style con_col* color cvars
+#define CON_COLOR_INIT(Name, Default, HasAlpha, Help) \
+	con_col##Name = Cvar_Get( "con_col" #Name, Default, CVAR_ARCHIVE_ND ); \
+	Cvar_SetHelp( "con_col" #Name, Help ); \
+	Cvar_SetModule( "con_col" #Name, HELP_MOD_CONSOLE ); \
+	con_col##Name->modified = qtrue;
+	CON_COLOR_LIST(CON_COLOR_INIT)
+#undef CON_COLOR_INIT
+	Con_UpdateColors();
 
 	Field_Clear( &g_consoleField );
 	g_consoleField.widthInChars = g_console_field_width;
@@ -420,6 +519,15 @@ void Con_Init( void )
 	Cmd_AddCommand( "messagemode2", Con_MessageMode2_f );
 	Cmd_AddCommand( "messagemode3", Con_MessageMode3_f );
 	Cmd_AddCommand( "messagemode4", Con_MessageMode4_f );
+
+	// RWA: register console command help
+	Cmd_SetHelp( "clear", help_clear ); Cmd_SetModule( "clear", HELP_MOD_CONSOLE );
+	Cmd_SetHelp( "condump", help_condump ); Cmd_SetModule( "condump", HELP_MOD_CONSOLE );
+	Cmd_SetHelp( "toggleconsole", help_toggleconsole ); Cmd_SetModule( "toggleconsole", HELP_MOD_CONSOLE );
+	Cmd_SetHelp( "messagemode", "opens chat input to message everyone" ); Cmd_SetModule( "messagemode", HELP_MOD_CONSOLE );
+	Cmd_SetHelp( "messagemode2", "opens team chat input" ); Cmd_SetModule( "messagemode2", HELP_MOD_CONSOLE );
+	Cmd_SetHelp( "messagemode3", "opens chat input to message the aimed-at player" ); Cmd_SetModule( "messagemode3", HELP_MOD_CONSOLE );
+	Cmd_SetHelp( "messagemode4", "opens chat input to message the last attacker" ); Cmd_SetModule( "messagemode4", HELP_MOD_CONSOLE );
 }
 
 
@@ -740,6 +848,157 @@ static void Con_DrawNotify( void )
 
 /*
 ================
+RWA: Con_HelpPrintf & Con_DrawHelp (cnq3-style help panel below the console)
+================
+*/
+static void QDECL FORMAT_PRINTF(1, 2) Con_HelpPrintf( const char *fmt, ... ) {
+	va_list argptr;
+	const char *c;
+
+	va_start( argptr, fmt );
+	Q_vsnprintf( con.helpText, sizeof( con.helpText ), fmt, argptr );
+	va_end( argptr );
+
+	c = con.helpText;
+	while ( *c != '\0' ) {
+		int wl = 0;
+		const char *p = c;
+		qboolean wordBreak, forcedBreak;
+
+		if ( Q_IsColorString( c ) ) {
+			con.helpColorIndex = ColorIndexFromChar( c[1] );
+			c += 2;
+			continue;
+		}
+
+		if ( *c == '\n' ) {
+			c++;
+			if ( con.helpX > con.helpWidth ) con.helpWidth = con.helpX;
+			con.helpX = 0;
+			con.helpY += smallchar_height;
+			con.helpLines++;
+			continue;
+		}
+
+		// measure printable length of current word for clean wrapping
+		while ( *p != '\0' && *p > ' ' ) {
+			if ( Q_IsColorString( p ) ) {
+				p += 2;
+				continue;
+			}
+			wl++;
+			p++;
+		}
+
+		wordBreak = ( wl > 0 ) && ( con.helpX > 0 ) && ( con.helpX + wl > con.helpMaxCols ) && ( wl < con.helpMaxCols );
+		forcedBreak = ( con.helpX >= con.helpMaxCols );
+		if ( forcedBreak || wordBreak ) {
+			if ( con.helpX > con.helpWidth ) con.helpWidth = con.helpX;
+			con.helpX = 0;
+			con.helpY += smallchar_height;
+			con.helpLines++;
+			continue;
+		}
+
+		if ( con.helpDraw && con.helpLines < con.helpMaxLines ) {
+			int cx = (int)( con.helpXAdjust + con.helpX * smallchar_width );
+			if ( con_colShadow && colShadow[3] > 0.0f ) {	// RWA: con_colShadow
+				re.SetColor( colShadow );
+				SCR_DrawSmallChar( cx + 1, con.helpY + 1, *c );
+			}
+			re.SetColor( Con_ColorFromIndex( con.helpColorIndex ) );	// RWA: con_col* live colors
+			SCR_DrawSmallChar( cx, con.helpY, *c );
+		}
+		c++;
+		con.helpX++;
+	}
+}
+
+static void Con_DrawHelp( int conBottomY ) {
+	const char *name;
+	qboolean printAlways, printModules, printAttribs;
+	printHelpResult_t result;
+	int availH, maxLines, drawLines;
+	float x, y, w, h;
+
+	if ( !con_drawHelp || !( con_drawHelp->integer & DRAWHELP_ENABLE_BIT ) )
+		return;
+
+	if ( !( Key_GetCatcher() & KEYCATCH_CONSOLE ) )
+		return;
+
+	if ( g_consoleField.buffer[0] == '\0' )
+		return;
+
+	if ( con.displayFrac <= 0.0f || con.displayFrac < con.finalFrac )
+		return;
+
+	availH = cls.glconfig.vidHeight - conBottomY - smallchar_height * 2;
+	if ( availH < smallchar_height * 2 )
+		return;
+
+	Cmd_TokenizeString( g_consoleField.buffer );
+	if ( Cmd_Argc() < 1 )
+		return;
+
+	name = Cmd_Argv( 0 );
+	if ( *name == '/' || *name == '\\' )
+		name++;
+	if ( *name == '\0' )
+		return;
+
+	printAlways  = ( con_drawHelp->integer & DRAWHELP_NOTFOUND_BIT ) != 0;
+	printModules = ( con_drawHelp->integer & DRAWHELP_MODULES_BIT ) != 0;
+	printAttribs = ( con_drawHelp->integer & DRAWHELP_ATTRIBS_BIT ) != 0;
+
+	con.helpMaxCols = con.linewidth - 4;
+	if ( con.helpMaxCols > DEFAULT_CONSOLE_WIDTH )
+		con.helpMaxCols = DEFAULT_CONSOLE_WIDTH;
+	if ( con.helpMaxCols < 24 )
+		return;
+
+	maxLines = availH / smallchar_height;
+	con.helpDraw = qfalse;
+	con.helpX = 0;
+	con.helpY = 0;
+	con.helpWidth = 0;
+	con.helpLines = 0;
+	con.helpMaxLines = maxLines;
+	con.helpColorIndex = ColorIndex( COLOR_WHITE );
+	con.helpXAdjust = con.xadjust + 2 * smallchar_width;
+
+	result = Com_PrintHelp( name, Con_HelpPrintf, qfalse, printModules, printAttribs );
+	if ( result == PHR_NOTFOUND || ( result == PHR_NOHELP && !printAlways ) )
+		return;
+	if ( con.helpX > con.helpWidth ) con.helpWidth = con.helpX;
+	if ( con.helpLines <= 0 || con.helpWidth <= 0 )
+		return;
+
+	drawLines = con.helpLines < maxLines ? con.helpLines : maxLines;
+	x = con.helpXAdjust - smallchar_width;
+	y = (float)( conBottomY + 2 );
+	w = (float)( ( con.helpWidth + 2 ) * smallchar_width );
+	h = (float)( ( drawLines + 1 ) * smallchar_height );
+
+	re.SetColor( colBG );	// RWA: con_colBG
+	re.DrawStretchPic( x, y, w, h, 0, 0, 1, 1, cls.whiteShader );
+	re.SetColor( colBorder );	// RWA: con_colBorder
+	re.DrawStretchPic( x, y + h, w + 2, 2, 0, 0, 1, 1, cls.whiteShader );
+	re.DrawStretchPic( x + w, y, 2, h, 0, 0, 1, 1, cls.whiteShader );
+	re.DrawStretchPic( x - 2, y, 2, h + 2, 0, 0, 1, 1, cls.whiteShader );
+
+	con.helpDraw = qtrue;
+	con.helpX = 0;
+	con.helpY = (int)( y + smallchar_height / 2 );
+	con.helpLines = 0;
+	con.helpMaxLines = drawLines;
+	con.helpColorIndex = ColorIndex( COLOR_WHITE );
+	Com_PrintHelp( name, Con_HelpPrintf, qfalse, printModules, printAttribs );
+	re.SetColor( NULL );
+}
+
+/*
+================
 Con_DrawSolidConsole
 
 Draws the console with the solid background
@@ -764,6 +1023,8 @@ static void Con_DrawSolidConsole( float frac ) {
 	lines = cls.glconfig.vidHeight * frac;
 	if ( lines <= 0 )
 		return;
+
+	Con_UpdateColors();	// RWA: refresh con_col* cvars when modified
 
 	if ( re.FinishBloom )
 		re.FinishBloom();
@@ -809,14 +1070,41 @@ static void Con_DrawSolidConsole( float frac ) {
 
 	}
 
-	re.SetColor( g_color_table[ ColorIndex( COLOR_RED ) ] );
+	// RWA: blue line under the console, matching the menu accent cyan (was red)
+	{
+		static const vec4_t conLineColor = { 0.00f, 0.69f, 0.86f, 1.00f };
+		re.SetColor( conLineColor );
+	}
 	re.DrawStretchPic( 0, yf, wf, 2, 0, 0, 1, 1, cls.whiteShader );
 
 	//y = yf;
 
 	// draw the version number
-	SCR_DrawSmallString( cls.glconfig.vidWidth - ( ARRAY_LEN( Q3_VERSION ) ) * smallchar_width,
-		lines - smallchar_height, Q3_VERSION, ARRAY_LEN( Q3_VERSION ) - 1 );
+	// RWA: "RWA" and "beta" in white, the version number in red (Q3_VERSION itself is unchanged)
+	{
+		const char *ver = Q3_VERSION;
+		const int verLen = (int)strlen( ver );
+		const char *num = ver;
+		int vx = cls.glconfig.vidWidth - ( verLen + 1 ) * smallchar_width;
+		int vy = lines - smallchar_height;
+		int i, start;
+
+		while ( *num && ( *num < '0' || *num > '9' ) ) {
+			num++;
+		}
+		start = (int)( num - ver );
+		i = start;
+		while ( ver[i] && ( ( ver[i] >= '0' && ver[i] <= '9' ) || ver[i] == '.' ) ) {
+			i++;
+		}
+
+		re.SetColor( g_color_table[ ColorIndex( COLOR_WHITE ) ] );
+		SCR_DrawSmallString( vx, vy, ver, start );
+		re.SetColor( g_color_table[ ColorIndex( COLOR_RED ) ] );
+		SCR_DrawSmallString( vx + start * smallchar_width, vy, ver + start, i - start );
+		re.SetColor( g_color_table[ ColorIndex( COLOR_WHITE ) ] );
+		SCR_DrawSmallString( vx + i * smallchar_width, vy, ver + i, verLen - i );
+	}
 
 	// draw the text
 	con.vislines = lines;
@@ -830,7 +1118,7 @@ static void Con_DrawSolidConsole( float frac ) {
 	if ( con.display != con.current )
 	{
 		// draw arrows to show the buffer is backscrolled
-		re.SetColor( g_color_table[ ColorIndex( COLOR_RED ) ] );
+		re.SetColor( con_colArrow ? colArrow : g_color_table[ ColorIndex( COLOR_RED ) ] );	// RWA: con_colArrow
 		for ( x = 0 ; x < con.linewidth ; x += 4 )
 			SCR_DrawSmallChar( con.xadjust + (x+1)*smallchar_width, y, '^' );
 		y -= smallchar_height;
@@ -853,7 +1141,7 @@ static void Con_DrawSolidConsole( float frac ) {
 #endif
 
 	currentColorIndex = ColorIndex( COLOR_WHITE );
-	re.SetColor( g_color_table[ currentColorIndex ] );
+	re.SetColor( Con_ColorFromIndex( currentColorIndex ) );	// RWA: con_col* colors
 
 	for ( i = 0 ; i < rows ; i++, y -= smallchar_height, row-- )
 	{
@@ -876,7 +1164,7 @@ static void Con_DrawSolidConsole( float frac ) {
 			colorIndex = ( text[ x ] >> 8 ) & 63;
 			if ( currentColorIndex != colorIndex ) {
 				currentColorIndex = colorIndex;
-				re.SetColor( g_color_table[ colorIndex ] );
+				re.SetColor( Con_ColorFromIndex( colorIndex ) );	// RWA: con_col* colors
 			}
 			SCR_DrawSmallChar( con.xadjust + (x + 1) * smallchar_width, y, text[x] & 0xff );
 		}
@@ -884,6 +1172,9 @@ static void Con_DrawSolidConsole( float frac ) {
 
 	// draw the input prompt, user text, and cursor if desired
 	Con_DrawInput();
+
+	// RWA: draw cnq3-style help panel below the console when typing a cvar/command
+	Con_DrawHelp( lines );
 
 	re.SetColor( NULL );
 }

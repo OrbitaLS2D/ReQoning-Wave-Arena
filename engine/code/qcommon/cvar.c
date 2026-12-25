@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "q_shared.h"
 #include "qcommon.h"
+#include "common_help.h"	// RWA: cnq3-style help text
 
 static cvar_t	*cvar_vars = NULL;
 static cvar_t	*cvar_cheats;
@@ -93,7 +94,7 @@ static qboolean Cvar_ValidateName( const char *name ) {
 Cvar_FindVar
 ============
 */
-static cvar_t *Cvar_FindVar( const char *var_name ) {
+cvar_t *Cvar_FindVar( const char *var_name ) {	// RWA: non-static for help system
 	cvar_t	*var;
 	long hash;
 
@@ -267,13 +268,13 @@ static const char *Cvar_Validate( cvar_t *var, const char *value, qboolean warn 
 
 	limit = NULL;
 
-	if ( var->validator == CV_INTEGER || var->validator == CV_FLOAT ) {
+	if ( var->validator == CV_INTEGER || var->validator == CV_BITMASK || var->validator == CV_FLOAT ) {	// RWA: CV_BITMASK
 		if ( !Q_isanumber( value ) ) {
 			if ( warn )
 				Com_Printf( "WARNING: cvar '%s' must be numeric", var->name );
 			limit = var->resetString;
 		} else {
-			if ( var->validator == CV_INTEGER ) {
+			if ( var->validator == CV_INTEGER || var->validator == CV_BITMASK ) {	// RWA: CV_BITMASK
 				if ( !Cvar_IsIntegral( value ) ) {
 					if ( warn )
 						Com_Printf( "WARNING: cvar '%s' must be integral", var->name );
@@ -618,21 +619,21 @@ static void Cvar_Print( const cvar_t *v ) {
 	if ( !Q_stricmp( v->name, "g_gametype" ) ) {
 		int cur = atoi( v->string );
 		int def = atoi( v->resetString );
-		Com_Printf( "\"g_gametype\" is:\"%s" S_COLOR_WHITE "\" (%s)  default:\"%s" S_COLOR_WHITE "\" (%s)\n",
+		Com_Printf( "\"g_gametype\" is:\"^5%s" S_COLOR_WHITE "\" (%s)  default:\"%s\" (%s)\n",	// RWA: stored value cyan, quotes/default/acronyms white
 			v->string, Cvar_GTAcronym( cur ), v->resetString, Cvar_GTAcronym( def ) );
 		Com_Printf( "^7  %s\n", Cvar_GTDesc( cur ) );
 		if ( v->latchedString ) {
-			Com_Printf( "^3latched:^7 ^2\"%s\"^7 (^5%s^7)\n", v->latchedString,
+			Com_Printf( "latched: \"^3%s^7\" (%s)\n", v->latchedString,	// RWA: pending latched value yellow, rest white
 				Cvar_GTAcronym( atoi( v->latchedString ) ) );
 		}
 		return;
 	}
 
-	Com_Printf ("^5%s^7 is:^2\"%s" S_COLOR_WHITE "\"",
+	Com_Printf ("\"%s\" is:\"^5%s" S_COLOR_WHITE "\"",	// RWA: quoted name white, stored value cyan
 		v->name, v->string ); /* RWA-VER: osp-style cvar dump, never ^0 */
 
 	if ( !( v->flags & CVAR_ROM ) ) {
-		Com_Printf (" default:^3\"%s" S_COLOR_WHITE "\"",
+		Com_Printf (" default:\"%s\"",	// RWA: default stays white
 			v->resetString );
 	}
 #ifdef _DEBUG
@@ -643,7 +644,7 @@ static void Cvar_Print( const cvar_t *v ) {
 	Com_Printf ("\n");
 
 	if ( v->latchedString ) {
-		Com_Printf( "latched: \"%s\"\n", v->latchedString );
+		Com_Printf( "latched: \"^3%s^7\"\n", v->latchedString );	// RWA: pending latched value yellow, quotes white
 	}
 
 	if ( v->description ) {
@@ -1480,11 +1481,13 @@ static void Cvar_List_f( void ) {
 		}
 		if (var->flags & CVAR_USER_CREATED) {
 			Com_Printf("?");
+		} else if (var->help) {	// RWA: cnq3 'h' flag indicates full help is available
+			Com_Printf("h");
 		} else {
 			Com_Printf(" ");
 		}
 
-		Com_Printf (" %s \"%s\"\n", var->name, var->string);
+		Com_Printf (" %s \"^5%s^7\"\n", var->name, var->string);	// RWA: stored value cyan, quotes white
 	}
 
 	Com_Printf ("\n%i total cvars\n", i);
@@ -1570,7 +1573,9 @@ static void Cvar_ListModified_f( void ) {
 			Com_Printf(" ");
 		}
 
-		Com_Printf (" %s \"%s\", default \"%s\"\n", var->name, value, var->resetString);
+		/* RWA: stored value cyan, pending latched value yellow, quotes and default white */
+		Com_Printf (" %s \"%s%s^7\", default \"%s\"\n", var->name,
+			value == var->latchedString ? S_COLOR_YELLOW : S_COLOR_CYAN, value, var->resetString);
 	}
 
 	Com_Printf ("\n%i total modified cvars\n", totalModified);
@@ -1601,6 +1606,8 @@ static cvar_t *Cvar_Unset( cvar_t *cv )
 		Z_Free( cv->resetString );
 	if ( cv->description )
 		Z_Free( cv->description );
+	if ( cv->help )	// RWA: free full help string
+		Z_Free( cv->help );
 	if ( cv->mins )
 		Z_Free( cv->mins );
 	if ( cv->maxs )
@@ -1972,6 +1979,185 @@ void Cvar_SetDescription2( const char *var_name, const char* var_description )
 
 /*
 =====================
+RWA: cnq3-style cvar help, module ownership, type/range, and flags
+=====================
+*/
+static helpModule_t Cvar_InferModule( const cvar_t *var ) {
+	if ( !var || !var->name ) return HELP_MOD_NONE;
+	if ( var->group == CVG_RENDERER ) return HELP_MOD_RENDERER;
+	if ( var->group == CVG_SERVER ) return HELP_MOD_SERVER;
+	if ( !Q_stricmpn( var->name, "r_", 2 ) ) return HELP_MOD_RENDERER;
+	if ( !Q_stricmpn( var->name, "s_", 2 ) ) return HELP_MOD_SOUND;
+	if ( !Q_stricmpn( var->name, "con_", 4 ) || !Q_stricmp( var->name, "scr_conspeed" ) ) return HELP_MOD_CONSOLE;
+	if ( !Q_stricmpn( var->name, "in_", 3 ) || !Q_stricmpn( var->name, "m_", 2 ) || !Q_stricmp( var->name, "sensitivity" ) ) return HELP_MOD_INPUT;
+	if ( !Q_stricmpn( var->name, "fs_", 3 ) ) return HELP_MOD_FILES;
+	if ( !Q_stricmpn( var->name, "net_", 4 ) || !Q_stricmp( var->name, "rate" ) || !Q_stricmp( var->name, "snaps" ) ) return HELP_MOD_NETWORK;
+	if ( !Q_stricmpn( var->name, "cl_", 3 ) ) return HELP_MOD_CLIENT;
+	if ( !Q_stricmpn( var->name, "sv_", 3 ) || !Q_stricmpn( var->name, "server_", 7 ) ) return HELP_MOD_SERVER;
+	if ( !Q_stricmpn( var->name, "cg_", 3 ) ) return HELP_MOD_CGAME;
+	if ( !Q_stricmpn( var->name, "ui_", 3 ) ) return HELP_MOD_UI;
+	if ( !Q_stricmpn( var->name, "g_", 2 ) || !Q_stricmpn( var->name, "bot_", 4 ) ) return HELP_MOD_GAME;
+	if ( !Q_stricmpn( var->name, "com_", 4 ) || !Q_stricmpn( var->name, "vm_", 3 ) || !Q_stricmp( var->name, "developer" ) || !Q_stricmp( var->name, "timescale" ) ) return HELP_MOD_COMMON;
+	return HELP_MOD_NONE;
+}
+
+void Cvar_SetHelp( const char *var_name, const char *help ) {
+	cvar_t *var = Cvar_FindVar( var_name );
+	if ( !var || !help || !help[0] ) return;
+	Help_AllocSplitText( &var->description, &var->help, help );
+}
+
+qboolean Cvar_GetHelp( const char **desc, const char **help, const char *var_name ) {
+	const cvar_t *var = Cvar_FindVar( var_name );
+	if ( !var ) {
+		*desc = NULL;
+		*help = NULL;
+		return qfalse;
+	}
+	*desc = var->description;
+	*help = var->help;
+	return qtrue;
+}
+
+void Cvar_SetModule( const char *var_name, helpModule_t module ) {
+	cvar_t *var = Cvar_FindVar( var_name );
+	if ( !var || module <= HELP_MOD_NONE || module >= HELP_MOD_COUNT ) return;
+	var->moduleMask |= ( 1 << (int)module );
+	if ( var->firstModule == HELP_MOD_NONE ) {
+		var->firstModule = (int)module;
+	}
+}
+
+void Cvar_GetModuleInfo( helpModule_t *firstModule, int *moduleMask, const char *var_name ) {
+	const cvar_t *var = Cvar_FindVar( var_name );
+	if ( !var ) {
+		*firstModule = HELP_MOD_NONE;
+		*moduleMask = 0;
+		return;
+	}
+	if ( var->firstModule != HELP_MOD_NONE && var->moduleMask != 0 ) {
+		*firstModule = (helpModule_t)var->firstModule;
+		*moduleMask = var->moduleMask;
+		return;
+	}
+	{
+		helpModule_t inferred = Cvar_InferModule( var );
+		*firstModule = inferred;
+		*moduleMask = inferred != HELP_MOD_NONE ? ( 1 << (int)inferred ) : 0;
+	}
+}
+
+const char *Cvar_GetRegisteredName( const char *var_name ) {
+	const cvar_t *var = Cvar_FindVar( var_name );
+	return var ? var->name : NULL;
+}
+
+void Cvar_PrintTypeAndRange( const char *var_name, helpPrintf_t print ) {
+	const cvar_t *var = Cvar_FindVar( var_name );
+	if ( !var ) return;
+	if ( var->validator == CV_BITMASK ) {
+		if ( var->mins && var->maxs ) {
+			print( "bitmask " S_COLOR_VAL "%s^7.." S_COLOR_VAL "%s", var->mins, var->maxs );
+		} else {
+			print( "bitmask" );
+		}
+	} else if ( var->validator == CV_INTEGER ) {
+		if ( var->mins && var->maxs ) {
+			int minV = atoi( var->mins );
+			int maxV = atoi( var->maxs );
+			int diff = maxV - minV;
+			if ( diff == 0 ) {
+				print( S_COLOR_VAL "%d", minV );
+			} else if ( diff == 1 ) {
+				print( S_COLOR_VAL "%d^7|" S_COLOR_VAL "%d", minV, minV + 1 );
+			} else if ( diff == 2 ) {
+				print( S_COLOR_VAL "%d^7|" S_COLOR_VAL "%d^7|" S_COLOR_VAL "%d", minV, minV + 1, minV + 2 );
+			} else if ( diff == 3 ) {
+				print( S_COLOR_VAL "%d^7|" S_COLOR_VAL "%d^7|" S_COLOR_VAL "%d^7|" S_COLOR_VAL "%d", minV, minV + 1, minV + 2, minV + 3 );
+			} else {
+				print( S_COLOR_VAL "%s ^7to " S_COLOR_VAL "%s", var->mins, var->maxs );
+			}
+		} else if ( var->mins || var->maxs ) {
+			print( S_COLOR_VAL "%s ^7to " S_COLOR_VAL "%s", var->mins ? var->mins : "-inf", var->maxs ? var->maxs : "+inf" );
+		} else {
+			print( "integer" );
+		}
+	} else if ( var->validator == CV_FLOAT ) {
+		if ( var->mins || var->maxs ) {
+			print( S_COLOR_VAL "%s ^7to " S_COLOR_VAL "%s", var->mins ? var->mins : "-inf", var->maxs ? var->maxs : "+inf" );
+		} else {
+			print( "float" );
+		}
+	} else if ( var->validator == CV_FSPATH ) {
+		print( "path" );
+	} else {
+		print( "string" );
+	}
+}
+
+void Cvar_PrintFirstHelpLine( const char *var_name, helpPrintf_t print ) {
+	const cvar_t *var = Cvar_FindVar( var_name );
+	const char *q;
+	if ( !var ) return;
+	q = ( var->validator == CV_NONE || var->validator == CV_FSPATH ) ? "\"" : "";
+	print( S_COLOR_CVAR "%s ^7<", var->name );
+	Cvar_PrintTypeAndRange( var->name, print );
+	print( "^7> (default: %s" S_COLOR_VAL "%s^7%s)\n", q, var->resetString, q );
+}
+
+void Cvar_PrintFlags( const char *var_name, helpPrintf_t print ) {
+	static const struct { int bit; const char *name; } flagNames[] = {
+		{ CVAR_ARCHIVE, "Archived" },
+		{ CVAR_USERINFO, "User Info" },
+		{ CVAR_SERVERINFO, "Server Info" },
+		{ CVAR_SYSTEMINFO, "System Info" },
+		{ CVAR_INIT, "Init" },
+		{ CVAR_LATCH, "Latched" },
+		{ CVAR_ROM, "Read-only" },
+		{ CVAR_USER_CREATED, "User-created" },
+		{ CVAR_TEMP, "Temporary" },
+		{ CVAR_CHEAT, "Cheat-protected" },
+		{ CVAR_NORESTART, "No Reset" },
+		{ CVAR_SERVER_CREATED, "Server-created" },
+		{ CVAR_VM_CREATED, "Mod-created" },
+		{ CVAR_PROTECTED, "Protected" },
+		{ CVAR_DEVELOPER, "Developer" }
+	};
+	const cvar_t *var = Cvar_FindVar( var_name );
+	int i, count = 0, printed = 0;
+	if ( !var ) return;
+	for ( i = 0; i < (int)ARRAY_LEN( flagNames ); i++ ) {
+		if ( var->flags & flagNames[i].bit ) count++;
+	}
+	print( count != 1 ? "Attributes: " : "Attribute: " );
+	if ( count == 0 ) {
+		print( "None\n" );
+		return;
+	}
+	for ( i = 0; i < (int)ARRAY_LEN( flagNames ); i++ ) {
+		if ( !( var->flags & flagNames[i].bit ) ) continue;
+		if ( printed ) print( ", " );
+		print( "%s", flagNames[i].name );
+		printed++;
+	}
+	print( "\n" );
+}
+
+void Cvar_EnumHelp( helpSearchCallback_t callback, const char *pattern ) {
+	const cvar_t *var;
+	if ( !callback || !pattern || !pattern[0] ) return;
+	if ( cvar_sort ) {
+		cvar_sort = qfalse;
+		Cvar_Sort();
+	}
+	for ( var = cvar_vars; var; var = var->next ) {
+		if ( !var->name ) continue;
+		callback( var->name, var->description, var->help, pattern, qtrue );
+	}
+}
+
+/*
+=====================
 Cvar_SetGroup
 =====================
 */
@@ -2172,4 +2358,19 @@ void Cvar_Init (void)
 	Cmd_AddCommand ("cvar_modified", Cvar_ListModified_f);
 	Cmd_AddCommand ("cvar_restart", Cvar_Restart_f);
 	Cmd_AddCommand ("cvar_trim", Cvar_Trim_f);
+
+	// RWA: register cnq3-style help for cvar commands and core cvars
+	Cvar_SetHelp( "developer", help_developer );
+	Cvar_SetModule( "developer", HELP_MOD_COMMON );
+	Cvar_SetModule( "sv_cheats", HELP_MOD_SERVER );
+	Cmd_SetHelp( "toggle", help_toggle ); Cmd_SetModule( "toggle", HELP_MOD_COMMON );
+	Cmd_SetHelp( "set", help_set ); Cmd_SetModule( "set", HELP_MOD_COMMON );
+	Cmd_SetHelp( "sets", help_set ); Cmd_SetModule( "sets", HELP_MOD_COMMON );
+	Cmd_SetHelp( "setu", help_set ); Cmd_SetModule( "setu", HELP_MOD_COMMON );
+	Cmd_SetHelp( "seta", help_set ); Cmd_SetModule( "seta", HELP_MOD_COMMON );
+	Cmd_SetHelp( "reset", help_reset ); Cmd_SetModule( "reset", HELP_MOD_COMMON );
+	Cmd_SetHelp( "unset", help_unset ); Cmd_SetModule( "unset", HELP_MOD_COMMON );
+	Cmd_SetHelp( "cvarlist", help_cvarlist ); Cmd_SetModule( "cvarlist", HELP_MOD_COMMON );
+	Cmd_SetHelp( "cvar_modified", help_cvar_modified ); Cmd_SetModule( "cvar_modified", HELP_MOD_COMMON );
+	Cmd_SetHelp( "cvar_restart", help_cvar_restart ); Cmd_SetModule( "cvar_restart", HELP_MOD_COMMON );
 }

@@ -132,6 +132,8 @@ typedef enum {
 	UI_R_ADDREFENTITYTOSCENE2,
 	UI_R_ADDLINEARLIGHTTOSCENE,
 	UI_CVAR_SETDESCRIPTION,
+	UI_CVAR_SETHELP,	// RWA: cnq3-style cvar help extension
+	UI_CMD_SETHELP,		// RWA: cnq3-style command help extension
 	UI_TRAP_GETVALUE = COM_TRAP_GETVALUE,
 
 } uiImport_t;

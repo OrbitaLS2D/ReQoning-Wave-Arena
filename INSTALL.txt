@@ -18,7 +18,7 @@ have the files.
 
 Gametypes
 ---------
-Playable in 1.11 beta (default server_availableModes): Duel (1v1), 2v2,
+Playable in 1.12 beta (default server_availableModes): Duel (1v1), 2v2,
 ReQ1v1 (mt), Tourney Arena (ta), Clan Arena (ca), ReQoning Arena (rwa),
 FFA, IFFA, TDM, ITDM, CTF, ReQoning CTF (rctf), One Flag CTF, ICTF,
 Freeze Tag (ft), Instagib Freeze Tag (ift), ReQoning Freeze (rft) and
@@ -96,8 +96,8 @@ The Windows client has SDL and zlib built in. It does not need
 SDL264.dll or zlib1.dll next to the exe. The OpenGL and Vulkan renderers
 stay separate DLLs.
 
-RWA 1.11 beta clients and servers speak network protocol 75, the same as
-1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each
+RWA 1.12 beta clients and servers speak network protocol 75, the same as
+1.11 beta, 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each
 other. Older RWA, Quake 3,
 ioquake3, and Quake3e will not connect.
 

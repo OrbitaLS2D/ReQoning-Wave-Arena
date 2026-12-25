@@ -142,6 +142,8 @@ cg_killBeep <0-4>
     sound when you (or the player you follow) frag another player; not for
     suicides or teammates. 0 = off, 1 = ding, 2 = cha-ching, 3 = gong,
     4 = rimshot (sound/feedback/killbeep_*.wav).
+    The cha-ching, gong, and rimshot recordings are matched to the ding's
+    momentary loudness.
 
 
 ========================
@@ -1503,6 +1505,54 @@ cl_showMouseRate <0|1>
     cl_showSend 1 = print information about packets sent to the server
     cl_debugMove 1 = graph of yaw changes, 2 = graph of pitch changes
     cl_showMouseRate 1 = print mouse acceleration info
+
+
+========================
+con_drawHelp <bitmask>
+
+    default: 1
+    flags:   archived, not in config
+
+    help panel drawn under the console for the cvar or command being
+    typed. Bitmask, add the values together:
+    1 = enable the help panel
+    2 = draw the panel even when no help text is available
+    4 = show owning modules
+    8 = show cvar attributes (archived, latched, and so on)
+    0 turns the panel off. /help, /man and /searchhelp are in
+    docs/commands.txt.
+
+
+========================
+con_colBG <RRGGBBAA>
+con_colBorder <RRGGBBAA>
+con_colArrow <RRGGBBAA>
+con_colShadow <RRGGBBAA>
+con_colText <RRGGBB>
+con_colCVar <RRGGBB>
+con_colCmd <RRGGBB>
+con_colValue <RRGGBB>
+con_colHelp <RRGGBB>
+
+    default: con_colBG 101013F6, con_colBorder 4778B2FF,
+             con_colArrow 4778B2FF, con_colShadow 000000FF,
+             con_colText E2E2E2, con_colCVar 4778B2,
+             con_colCmd 4FA7BD, con_colValue E5BC39,
+             con_colHelp ABC1C6
+    flags:   archived, not in config
+
+    console and help panel colors, as hex (cnq3 defaults).
+    con_colBG, con_colBorder, con_colArrow and con_colShadow are
+    RRGGBBAA. con_colText, con_colCVar, con_colCmd, con_colValue and
+    con_colHelp are RRGGBB. con_colBG is the help panel background.
+    con_colBorder is the help panel border. con_colArrow is the console
+    backscroll arrows. con_colShadow is the help panel text shadow; alpha
+    00 turns the shadow off. con_colText is the default console and help
+    panel text. con_colCVar is cvar names in help and searchhelp output.
+    con_colCmd is command names in help and searchhelp output.
+    con_colValue is values and ranges in help output. con_colHelp is help
+    descriptions and body text. A value that is not the expected hex
+    length is drawn as the default color.
 
 
 ========================

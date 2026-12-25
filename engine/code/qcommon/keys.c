@@ -508,7 +508,7 @@ static void Key_Bind_f( void )
 	if ( c == 2 )
 	{
 		if ( keys[b].binding && keys[b].binding[0] )
-			Com_Printf( "\"%s\" = \"%s\"\n", Cmd_Argv( 1 ), keys[b].binding );
+			Com_Printf( "\"%s\" = \"^5%s^7\"\n", Cmd_Argv( 1 ), keys[b].binding );	// RWA: binding cyan, key name and quotes white
 		else
 			Com_Printf( "\"%s\" is not bound\n", Cmd_Argv( 1 ) );
 		return;
@@ -550,7 +550,7 @@ static void Key_Bindlist_f( void ) {
 
 	for ( i = 0 ; i < MAX_KEYS ; i++ ) {
 		if ( keys[i].binding && keys[i].binding[0] ) {
-			Com_Printf( "%s \"%s\"\n", Key_KeynumToString(i), keys[i].binding );
+			Com_Printf( "%s \"^5%s^7\"\n", Key_KeynumToString(i), keys[i].binding );	// RWA: binding cyan, key name and quotes white
 		}
 	}
 }

@@ -41,6 +41,18 @@ http://www.planetquake.com/uie
 */
 
 #include "ui_local.h"
+#include "ui_help.h"	// RWA: cnq3-style UI help text
+
+// RWA: extension interface for help hooks
+#ifdef Q3_VM
+qboolean (*trap_GetValue)( char *value, int valueSize, const char *key );
+void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );
+void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );
+#else
+int dll_com_trapGetValue;
+int dll_trap_Cvar_SetHelp;
+int dll_trap_Cmd_SetHelp;
+#endif
 
 
 /*
@@ -732,8 +744,66 @@ void UI_RegisterCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
 
+	// RWA: discover engine help extension syscalls via trap_GetValue
+	{
+		char value[MAX_CVAR_VALUE_STRING];
+		trap_Cvar_VariableStringBuffer( "//trap_GetValue", value, sizeof( value ) );
+		if ( value[0] ) {
+#ifdef Q3_VM
+			trap_GetValue = (qboolean (*)( char *, int, const char * ))~atoi( value );
+			if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {
+				trap_Cvar_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
+			}
+			if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {
+				trap_Cmd_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
+			}
+#else
+			dll_com_trapGetValue = atoi( value );
+			if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {
+				dll_trap_Cvar_SetHelp = atoi( value );
+			}
+			if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {
+				dll_trap_Cmd_SetHelp = atoi( value );
+			}
+#endif
+		}
+	}
+
 	for ( i = 0, cv = cvarTable ; i < cvarTableSize ; i++, cv++ ) {
 		trap_Cvar_Register( cv->vmCvar, cv->cvarName, cv->defaultString, cv->cvarFlags );
+	}
+
+	// RWA: register UI cvar help via engine hook
+	if ( trap_Cvar_SetHelp ) {
+		static const struct { const char *name; const char *help; } uiCvarHelp[] = {
+			{ "ui_browserMaster", help_ui_browserMaster },
+			{ "ui_browserGameType", help_ui_browserGameType },
+			{ "ui_browserSortKey", help_ui_browserSortKey },
+			{ "ui_browserShowFull", help_ui_browserShowFull },
+			{ "ui_browserShowEmpty", help_ui_browserShowEmpty },
+			{ "g_spSkill", help_g_spSkill },
+			{ "g_arenasFile", help_g_arenasFile },
+			{ "g_botsFile", help_g_botsFile },
+			{ "ui_ffa_fraglimit", help_ui_ffa_fraglimit },
+			{ "ui_ffa_timelimit", help_ui_ffa_timelimit },
+			{ "ui_tourney_fraglimit", help_ui_tourney_fraglimit },
+			{ "ui_tourney_timelimit", help_ui_tourney_timelimit },
+			{ "ui_team_fraglimit", help_ui_team_fraglimit },
+			{ "ui_team_timelimit", help_ui_team_timelimit },
+			{ "ui_team_friendly", help_ui_team_friendly },
+			{ "ui_ctf_capturelimit", help_ui_ctf_capturelimit },
+			{ "ui_ctf_timelimit", help_ui_ctf_timelimit },
+			{ "ui_ctf_friendly", help_ui_ctf_friendly },
+			{ "ui_1fctf_capturelimit", help_ui_1fctf_capturelimit },
+			{ "ui_1fctf_timelimit", help_ui_1fctf_timelimit },
+			{ "ui_1fctf_friendly", help_ui_1fctf_friendly }
+		};
+		for ( i = 0; i < (int)( sizeof( uiCvarHelp ) / sizeof( uiCvarHelp[0] ) ); i++ ) {
+			trap_Cvar_SetHelp( uiCvarHelp[i].name, uiCvarHelp[i].help );
+		}
+		for ( i = 1; i <= 16; i++ ) {
+			trap_Cvar_SetHelp( va( "server%i", i ), help_ui_favorite_server );
+		}
 	}
 
 	// we also set default values for the disable_* Cvars here,

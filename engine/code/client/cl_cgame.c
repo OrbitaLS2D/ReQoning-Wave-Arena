@@ -447,6 +447,14 @@ static qboolean CL_GetValue( char* value, int valueSize, const char* key ) {
 		Com_sprintf( value, valueSize, "%i", CG_CVAR_SETDESCRIPTION );
 		return qtrue;
 	}
+	if ( !Q_stricmp( key, "trap_Cvar_SetHelp" ) ) {	// RWA: cnq3-style help extension
+		Com_sprintf( value, valueSize, "%i", CG_CVAR_SETHELP );
+		return qtrue;
+	}
+	if ( !Q_stricmp( key, "trap_Cmd_SetHelp" ) ) {	// RWA: cnq3-style help extension
+		Com_sprintf( value, valueSize, "%i", CG_CMD_SETHELP );
+		return qtrue;
+	}
 
 	if ( !Q_stricmp( key, "trap_Key_CapsLockOn_Q3E" ) ) {
 		Com_sprintf( value, valueSize, "%i", CG_KEY_CAPSLOCK_ON );
@@ -486,6 +494,7 @@ static intptr_t CL_CgameSystemCalls( intptr_t *args ) {
 		return Sys_Milliseconds();
 	case CG_CVAR_REGISTER:
 		Cvar_Register( VMA(1), VMA(2), VMA(3), args[4], cgvm->privateFlag );
+		Cvar_SetModule( (const char*)VMA(2), HELP_MOD_CGAME );	// RWA
 		return 0;
 	case CG_CVAR_UPDATE:
 		Cvar_Update( VMA(1), cgvm->privateFlag );
@@ -531,6 +540,7 @@ static intptr_t CL_CgameSystemCalls( intptr_t *args ) {
 	}
 	case CG_ADDCOMMAND:
 		CL_AddCgameCommand( VMA(1) );
+		Cmd_SetModule( (const char*)VMA(1), HELP_MOD_CGAME );	// RWA
 		return 0;
 	case CG_REMOVECOMMAND:
 		Cmd_RemoveCommandSafe( VMA(1) );
@@ -801,6 +811,18 @@ static intptr_t CL_CgameSystemCalls( intptr_t *args ) {
 
 	case CG_CVAR_SETDESCRIPTION:
 		Cvar_SetDescription2( (const char*)VMA(1), (const char*)VMA(2) );
+		return 0;
+
+	case CG_CVAR_SETHELP:	// RWA: cnq3-style cvar help from cgame
+		Cvar_SetHelp( (const char*)VMA(1), (const char*)VMA(2) );
+		Cvar_SetModule( (const char*)VMA(1), HELP_MOD_CGAME );
+		return 0;
+
+	case CG_CMD_SETHELP:	// RWA: cnq3-style command help from cgame
+		if ( VMA(1) && !Cmd_GetRegisteredName( (const char*)VMA(1) ) )
+			Cmd_AddCommand( (const char*)VMA(1), NULL );
+		Cmd_SetHelp( (const char*)VMA(1), (const char*)VMA(2) );
+		Cmd_SetModule( (const char*)VMA(1), HELP_MOD_CGAME );
 		return 0;
 
 	case CG_KEY_CAPSLOCK_ON:

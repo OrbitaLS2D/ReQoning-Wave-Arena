@@ -4,6 +4,7 @@
 // executed by a key binding
 
 #include "cg_local.h"
+#include "cg_help.h"	// RWA: cnq3-style cgame command help
 
 /*
 =================
@@ -71,16 +72,16 @@ static void CG_GT_f( void ) { /* RWA-GT: client can always see mode */
 	};
 	int gt = cgs.gametype;
 	if ( gt < 0 || gt > 7 ) {
-		CG_Printf( "gametype is: ^1\"%d\"^7 (?)\n", gt );
+		CG_Printf( "gametype is: \"^5%d^7\" (?)\n", gt );	// RWA: stored number cyan, quotes white
 		return;
 	}
-	CG_Printf( "gametype is: ^2\"%d\"^7 (^5%s^7) - %s\n", gt, n[gt], d[gt] );
+	CG_Printf( "gametype is: \"^5%d^7\" (%s) - %s\n", gt, n[gt], d[gt] );	// RWA: stored number cyan, quotes and acronym white
 	// RWA: and the mode the server runs on top of it
 	{
 		const char *mode = Info_ValueForKey( CG_ConfigString( CS_SERVERINFO ), "g_mode" );
 		const bg_mode_t *m = BG_ModeForName( mode );
 		if ( m ) {
-			CG_Printf( "mode is: ^5%s^7 - %s\n", m->name, m->title );
+			CG_Printf( "mode is: %s - %s\n", m->name, m->title );	// RWA: mode name white
 		} else {
 			CG_Printf( "mode is: none\n" );
 		}
@@ -436,4 +437,36 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("loaddefered");	// spelled wrong, but not changing for demo
 	trap_AddCommand ("lock");	// RWA: team lock (TODO 10)
 	trap_AddCommand ("unlock");	// RWA
+	trap_AddCommand ("ready");	// RWA: warmup ready-up
+	trap_AddCommand ("readyup");	// RWA
+	trap_AddCommand ("notready");	// RWA
+	trap_AddCommand ("wstats");	// RWA
+	trap_AddCommand ("mapvote");	// RWA
+	trap_AddCommand ("arena");	// RWA: Multitourney arena switch
+
+	// RWA: register cgame command help via engine hook
+	if ( trap_Cmd_SetHelp ) {
+		static const struct { const char *name; const char *help; } cgCmdHelp[] = {
+			{ "gt", help_gt },
+			{ "+scores", help_scores },
+			{ "-scores", help_scores },
+			{ "+wstats", help_wstats },
+			{ "-wstats", help_wstats },
+			{ "+zoom", help_zoom },
+			{ "-zoom", help_zoom },
+			{ "weapnext", help_weapnext },
+			{ "weapprev", help_weapprev },
+			{ "weapon", help_weapon },
+			{ "lastweapon", help_lastweapon },
+			{ "viewpos", help_viewpos },
+			{ "sizeup", help_sizeup },
+			{ "sizedown", help_sizedown },
+			{ "tell_target", help_tell_target },
+			{ "tell_attacker", help_tell_attacker },
+			{ "loaddefered", help_loaddefered }
+		};
+		for ( i = 0; i < (int)ARRAY_LEN( cgCmdHelp ); i++ ) {
+			trap_Cmd_SetHelp( cgCmdHelp[i].name, cgCmdHelp[i].help );
+		}
+	}
 }

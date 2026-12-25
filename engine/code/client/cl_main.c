@@ -22,6 +22,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // cl_main.c  -- client main loop
 
 #include "client.h"
+#include "cl_help.h"	// RWA: cnq3-style client help text
+#include "../renderercommon/tr_help.h"	// RWA: cnq3-style renderer help text
 #include <limits.h>
 
 cvar_t	*cl_noprint;
@@ -3184,6 +3186,29 @@ static void CL_InitRenderer( void ) {
 	}
 
 	SCR_Init();
+
+	// RWA: register renderer cvar help from renderercommon/tr_help.h
+	Cvar_SetHelp( "r_mode", help_r_mode ); Cvar_SetModule( "r_mode", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_fullscreen", help_r_fullscreen ); Cvar_SetModule( "r_fullscreen", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_noborder", help_r_noborder ); Cvar_SetModule( "r_noborder", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_swapInterval", help_r_swapInterval ); Cvar_SetModule( "r_swapInterval", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_picmip", help_r_picmip ); Cvar_SetModule( "r_picmip", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_gamma", help_r_gamma ); Cvar_SetModule( "r_gamma", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_overBrightBits", help_r_overBrightBits ); Cvar_SetModule( "r_overBrightBits", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_mapOverBrightBits", help_r_mapOverBrightBits ); Cvar_SetModule( "r_mapOverBrightBits", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_intensity", help_r_intensity ); Cvar_SetModule( "r_intensity", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_vertexLight", help_r_vertexLight ); Cvar_SetModule( "r_vertexLight", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_dynamiclight", help_r_dynamiclight ); Cvar_SetModule( "r_dynamiclight", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_fastsky", help_r_fastsky ); Cvar_SetModule( "r_fastsky", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_ext_multisample", help_r_ext_multisample ); Cvar_SetModule( "r_ext_multisample", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_ext_max_anisotropy", help_r_ext_max_anisotropy ); Cvar_SetModule( "r_ext_max_anisotropy", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_textureMode", help_r_textureMode ); Cvar_SetModule( "r_textureMode", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_bloom", help_r_bloom ); Cvar_SetModule( "r_bloom", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_fbo", help_r_fbo ); Cvar_SetModule( "r_fbo", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_flares", help_r_flares ); Cvar_SetModule( "r_flares", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_lodbias", help_r_lodbias ); Cvar_SetModule( "r_lodbias", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_subdivisions", help_r_subdivisions ); Cvar_SetModule( "r_subdivisions", HELP_MOD_RENDERER );
+	Cvar_SetHelp( "r_drawSun", help_r_drawSun ); Cvar_SetModule( "r_drawSun", HELP_MOD_RENDERER );
 }
 
 
@@ -4047,6 +4072,40 @@ void CL_Init( void ) {
 #endif
 	Cvar_Get( "cl_guid", "", CVAR_USERINFO | CVAR_ROM | CVAR_PROTECTED );
 	CL_UpdateGUID( NULL, 0 );
+
+	// RWA: register client, input, sound, and key command help from client/cl_help.h
+	Cvar_SetHelp( "cl_conColor", help_cl_conColor ); Cvar_SetModule( "cl_conColor", HELP_MOD_CONSOLE );
+	Cvar_SetHelp( "cl_renderer", help_cl_renderer ); Cvar_SetModule( "cl_renderer", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "cl_maxpackets", help_cl_maxpackets ); Cvar_SetModule( "cl_maxpackets", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "cl_packetdup", help_cl_packetdup ); Cvar_SetModule( "cl_packetdup", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "snaps", help_snaps ); Cvar_SetModule( "snaps", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "rate", help_rate ); Cvar_SetModule( "rate", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "cl_allowDownload", help_cl_allowDownload ); Cvar_SetModule( "cl_allowDownload", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "cl_autoRecordDemo", help_cl_autoRecordDemo ); Cvar_SetModule( "cl_autoRecordDemo", HELP_MOD_CLIENT );
+	Cvar_SetHelp( "sensitivity", help_sensitivity ); Cvar_SetModule( "sensitivity", HELP_MOD_INPUT );
+	Cvar_SetHelp( "m_pitch", help_m_pitch ); Cvar_SetModule( "m_pitch", HELP_MOD_INPUT );
+	Cvar_SetHelp( "m_yaw", help_m_yaw ); Cvar_SetModule( "m_yaw", HELP_MOD_INPUT );
+	Cvar_SetHelp( "m_filter", help_m_filter ); Cvar_SetModule( "m_filter", HELP_MOD_INPUT );
+	Cvar_SetHelp( "in_mouse", help_in_mouse ); Cvar_SetModule( "in_mouse", HELP_MOD_INPUT );
+	Cvar_SetHelp( "s_volume", help_s_volume ); Cvar_SetModule( "s_volume", HELP_MOD_SOUND );
+	Cvar_SetHelp( "s_musicvolume", help_s_musicvolume ); Cvar_SetModule( "s_musicvolume", HELP_MOD_SOUND );
+	Cvar_SetHelp( "s_muteWhenUnfocused", help_s_muteWhenUnfocused ); Cvar_SetModule( "s_muteWhenUnfocused", HELP_MOD_SOUND );
+	Cvar_SetHelp( "s_muteWhenMinimized", help_s_muteWhenMinimized ); Cvar_SetModule( "s_muteWhenMinimized", HELP_MOD_SOUND );
+	Cmd_SetHelp( "bind", help_bind ); Cmd_SetModule( "bind", HELP_MOD_INPUT );
+	Cmd_SetHelp( "unbind", help_unbind ); Cmd_SetModule( "unbind", HELP_MOD_INPUT );
+	Cmd_SetHelp( "unbindall", help_unbindall ); Cmd_SetModule( "unbindall", HELP_MOD_INPUT );
+	Cmd_SetHelp( "bindlist", help_bindlist ); Cmd_SetModule( "bindlist", HELP_MOD_INPUT );
+	Cmd_SetHelp( "connect", help_connect ); Cmd_SetModule( "connect", HELP_MOD_CLIENT );
+	Cmd_SetHelp( "reconnect", help_reconnect ); Cmd_SetModule( "reconnect", HELP_MOD_CLIENT );
+	Cmd_SetHelp( "disconnect", help_disconnect ); Cmd_SetModule( "disconnect", HELP_MOD_CLIENT );
+	Cmd_SetHelp( "record", help_record ); Cmd_SetModule( "record", HELP_MOD_CLIENT );
+	Cmd_SetHelp( "stoprecord", help_stoprecord ); Cmd_SetModule( "stoprecord", HELP_MOD_CLIENT );
+	Cmd_SetHelp( "demo", help_demo ); Cmd_SetModule( "demo", HELP_MOD_CLIENT );
+	Cmd_SetHelp( "screenshot", help_screenshot ); Cmd_SetModule( "screenshot", HELP_MOD_RENDERER );
+	Cmd_SetHelp( "screenshotJPEG", help_screenshot ); Cmd_SetModule( "screenshotJPEG", HELP_MOD_RENDERER );
+	Cmd_SetHelp( "screenshotPNG", help_screenshot ); Cmd_SetModule( "screenshotPNG", HELP_MOD_RENDERER );
+	Cmd_SetHelp( "vid_restart", help_vid_restart ); Cmd_SetModule( "vid_restart", HELP_MOD_RENDERER );
+	Cmd_SetHelp( "snd_restart", help_snd_restart ); Cmd_SetModule( "snd_restart", HELP_MOD_SOUND );
 
 	Com_Printf( "----- Client Initialization Complete -----\n" );
 }

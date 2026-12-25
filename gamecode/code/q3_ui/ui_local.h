@@ -1004,6 +1004,20 @@ extern void UI_MainMenu(void);
 extern void UI_RegisterCvars( void );
 extern void UI_UpdateCvars( void );
 
+// RWA: cnq3-style help extension syscalls
+#ifdef Q3_VM
+extern qboolean (*trap_GetValue)( char *value, int valueSize, const char *key );
+extern void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );
+extern void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );
+#else
+qboolean trap_GetValue( char *value, int valueSize, const char *key );
+void trap_Cvar_SetHelp( const char *var_name, const char *help );
+void trap_Cmd_SetHelp( const char *cmd_name, const char *help );
+extern int dll_com_trapGetValue;
+extern int dll_trap_Cvar_SetHelp;
+extern int dll_trap_Cmd_SetHelp;
+#endif
+
 //
 // ui_gameinfo.c
 //

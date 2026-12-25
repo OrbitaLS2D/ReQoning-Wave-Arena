@@ -345,6 +345,12 @@ extern	vec4_t		colorPink;
 #define S_COLOR_MAGENTA	"^6"
 #define S_COLOR_WHITE	"^7"
 
+// RWA: cnq3-style console help color macros (must match engine q_shared.h)
+#define S_COLOR_CVAR	"^\x20"
+#define S_COLOR_CMD		"^\x21"
+#define S_COLOR_VAL		"^\x22"
+#define S_COLOR_HELP	"^\x23"
+
 #define S_COLOR_STRIP	S_COLOR_WHITE
 
 extern vec4_t	g_color_table[10];

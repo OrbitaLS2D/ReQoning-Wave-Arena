@@ -2,6 +2,7 @@
 //
 
 #include "g_local.h"
+#include "g_help.h"	// RWA: cnq3-style game help text
 
 level_locals_t	level;
 
@@ -51,8 +52,12 @@ static void SendScoreboardMessageToAllClients( void );
 // extension interface
 #ifdef Q3_VM
 qboolean (*trap_GetValue)( char *value, int valueSize, const char *key );
+void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );	// RWA
+void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );	// RWA
 #else
 int dll_com_trapGetValue;
+int dll_trap_Cvar_SetHelp;	// RWA
+int dll_trap_Cmd_SetHelp;	// RWA
 #endif
 
 int	svf_self_portal2;
@@ -582,6 +587,112 @@ void G_RegisterCvars( void ) {
 	if ( g_noSelfDamage.integer ) {
 		G_Printf( S_COLOR_YELLOW "g_noSelfDamage is ignored in RWA. Rules are set by the mode.\n" );
 	}
+
+	// RWA: register game cvar and command help via engine hooks
+	if ( trap_Cvar_SetHelp ) {
+		static const struct { const char *name; const char *help; } gCvarHelp[] = {
+			{ "g_gametype", help_g_gametype },
+			{ "g_mode", help_g_mode },
+			{ "g_ruleset", help_g_ruleset },
+			{ "server_availableModes", help_server_availableModes },
+			{ "g_mtGames", help_g_mtGames },
+			{ "server_availableVotes", help_server_availableVotes },
+			{ "g_maxGameClients", help_g_maxGameClients },
+			{ "fraglimit", help_fraglimit },
+			{ "timelimit", help_timelimit },
+			{ "capturelimit", help_capturelimit },
+			{ "roundlimit", help_roundlimit },
+			{ "roundtimelimit", help_roundtimelimit },
+			{ "dmflags", help_dmflags },
+			{ "g_noSelfDamage", help_g_noSelfDamage },
+			{ "g_warmup", help_g_warmup },
+			{ "sv_warmupReadyPercentage", help_sv_warmupReadyPercentage },
+			{ "g_minPlayers", help_g_minPlayers },
+			{ "g_maxPlayers", help_g_maxPlayers },
+			{ "g_minTeamPlayers", help_g_minTeamPlayers },
+			{ "g_maxTeamPlayers", help_g_maxTeamPlayers },
+			{ "g_autoJoin", help_g_autoJoin },
+			{ "g_teamAutoJoin", help_g_teamAutoJoin },
+			{ "g_teamForceBalance", help_g_teamForceBalance },
+			{ "g_allowKill", help_g_allowKill },
+			{ "g_tossWeapon", help_g_tossWeapon },
+			{ "g_forcerespawn", help_g_forcerespawn },
+			{ "g_inactivity", help_g_inactivity },
+			{ "g_redteam", help_g_redteam },
+			{ "g_blueteam", help_g_blueteam },
+			{ "pmove_fixed", help_pmove_fixed },
+			{ "pmove_msec", help_pmove_msec },
+			{ "pmove_float", help_pmove_float },
+			{ "pmove_AutoHop", help_pmove_AutoHop },
+			{ "g_predictPVS", help_g_predictPVS },
+			{ "g_smoothClients", help_g_smoothClients },
+			{ "g_synchronousClients", help_g_synchronousClients },
+			{ "server_teleportMissiles", help_server_teleportMissiles },
+			{ "g_allowVote", help_g_allowVote },
+			{ "g_allowSpecVote", help_g_allowSpecVote },
+			{ "g_mapVote", help_g_mapVote },
+			{ "server_rotation", help_server_rotation },
+			{ "server_mapPoolFile", help_server_mapPoolFile },
+			{ "g_motd", help_g_motd },
+			{ "g_password", help_g_password },
+			{ "g_needpass", help_g_needpass },
+			{ "g_banIPs", help_g_banIPs },
+			{ "g_filterBan", help_g_filterBan },
+			{ "g_log", help_g_log },
+			{ "g_logSync", help_g_logSync }
+		};
+		for ( i = 0; i < (int)ARRAY_LEN( gCvarHelp ); i++ ) {
+			trap_Cvar_SetHelp( gCvarHelp[i].name, gCvarHelp[i].help );
+		}
+	}
+	if ( trap_Cmd_SetHelp ) {
+		static const struct { const char *name; const char *help; } gCmdHelp[] = {
+			{ "callvote", help_callvote },
+			{ "cv", help_callvote },
+			{ "vote", help_vote },
+			{ "mapvote", help_mapvote },
+			{ "callteamvote", help_callteamvote },
+			{ "teamvote", help_teamvote },
+			{ "ready", help_ready },
+			{ "readyup", help_ready },
+			{ "notready", help_notready },
+			{ "wstats", help_cmd_wstats },
+			{ "lock", help_lock },
+			{ "unlock", help_unlock },
+			{ "team", help_team },
+			{ "follow", help_follow },
+			{ "follownext", help_follownext },
+			{ "followprev", help_followprev },
+			{ "arena", help_arena },
+			{ "game", help_arena },
+			{ "kill", help_kill },
+			{ "say", help_say },
+			{ "say_team", help_say_team },
+			{ "tell", help_tell },
+			{ "give", help_give },
+			{ "loaded", help_loaded },
+			{ "god", help_god },
+			{ "notarget", help_notarget },
+			{ "noclip", help_noclip },
+			{ "where", help_where },
+			{ "setviewpos", help_setviewpos },
+			{ "mode", help_mode },
+			{ "abort", help_abort },
+			{ "readyall", help_readyall },
+			{ "rotate", help_rotate },
+			{ "mappool_reload", help_mappool_reload },
+			{ "addbot", help_addbot },
+			{ "botlist", help_botlist },
+			{ "forceteam", help_forceteam },
+			{ "entitylist", help_entitylist },
+			{ "addip", help_addip },
+			{ "removeip", help_removeip },
+			{ "listip", help_listip }
+		};
+		for ( i = 0; i < (int)ARRAY_LEN( gCmdHelp ); i++ ) {
+			trap_Cmd_SetHelp( gCmdHelp[i].name, gCmdHelp[i].help );
+		}
+	}
 	{
 		static const char *retired[] = {
 			"g_fallingDamage", "g_selfDamage", "g_teamDamage", "g_fixedFov", "g_footsteps",
@@ -958,6 +1069,21 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		} else {	// RWA
 			svf_rwa_teammate_pvs = 0;	// RWA
 		}	// RWA
+#ifdef Q3_VM
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {	// RWA
+			trap_Cvar_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
+		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {	// RWA
+			trap_Cmd_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
+		}
+#else
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {	// RWA
+			dll_trap_Cvar_SetHelp = atoi( value );
+		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {	// RWA
+			dll_trap_Cmd_SetHelp = atoi( value );
+		}
+#endif
 	}
 
 	srand( randomSeed );

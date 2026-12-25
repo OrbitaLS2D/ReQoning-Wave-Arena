@@ -21,6 +21,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
 #include "server.h"
+#include "sv_help.h"	// RWA: cnq3-style server help text
 
 
 /*
@@ -856,6 +857,24 @@ void SV_Init( void )
 	SV_TrackCvarChanges();
 
 	SV_InitChallenger();
+
+	// RWA: register server cvar and command help from server/sv_help.h
+	Cvar_SetHelp( "sv_maxclients", help_sv_maxclients ); Cvar_SetModule( "sv_maxclients", HELP_MOD_SERVER );
+	Cvar_SetHelp( "sv_fps", help_sv_fps ); Cvar_SetModule( "sv_fps", HELP_MOD_SERVER );
+	Cvar_SetHelp( "sv_pure", help_sv_pure ); Cvar_SetModule( "sv_pure", HELP_MOD_SERVER );
+	Cvar_SetHelp( "sv_cheats", help_sv_cheats ); Cvar_SetModule( "sv_cheats", HELP_MOD_SERVER );
+	Cvar_SetHelp( "sv_hostname", help_sv_hostname ); Cvar_SetModule( "sv_hostname", HELP_MOD_SERVER );
+	Cvar_SetHelp( "sv_floodProtect", help_sv_floodProtect ); Cvar_SetModule( "sv_floodProtect", HELP_MOD_SERVER );
+	Cvar_SetHelp( "sv_allowDownload", help_sv_allowDownload ); Cvar_SetModule( "sv_allowDownload", HELP_MOD_SERVER );
+	Cmd_SetHelp( "map", help_map ); Cmd_SetModule( "map", HELP_MOD_SERVER );
+	Cmd_SetHelp( "devmap", help_devmap ); Cmd_SetModule( "devmap", HELP_MOD_SERVER );
+	Cmd_SetHelp( "map_restart", help_map_restart ); Cmd_SetModule( "map_restart", HELP_MOD_SERVER );
+	Cmd_SetHelp( "kick", help_kick ); Cmd_SetModule( "kick", HELP_MOD_SERVER );
+	Cmd_SetHelp( "clientkick", help_clientkick ); Cmd_SetModule( "clientkick", HELP_MOD_SERVER );
+	Cmd_SetHelp( "status", help_status ); Cmd_SetModule( "status", HELP_MOD_SERVER );
+	Cmd_SetHelp( "serverinfo", help_serverinfo ); Cmd_SetModule( "serverinfo", HELP_MOD_SERVER );
+	Cmd_SetHelp( "systeminfo", help_systeminfo ); Cmd_SetModule( "systeminfo", HELP_MOD_SERVER );
+	Cmd_SetHelp( "killserver", help_killserver ); Cmd_SetModule( "killserver", HELP_MOD_SERVER );
 }
 
 

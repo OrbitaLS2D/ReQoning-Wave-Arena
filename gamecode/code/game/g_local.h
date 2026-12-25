@@ -1243,10 +1243,15 @@ void G_RailgunRadiusDamage (vec3_t origin, gentity_t *ent);
 // extension interface
 
 #ifdef Q3_VM
-//
+extern void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );	// RWA
+extern void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );	// RWA
 #else
 qboolean trap_GetValue( char *value, int valueSize, const char *key );
+void trap_Cvar_SetHelp( const char *var_name, const char *help );	// RWA
+void trap_Cmd_SetHelp( const char *cmd_name, const char *help );	// RWA
 extern int dll_com_trapGetValue;
+extern int dll_trap_Cvar_SetHelp;	// RWA
+extern int dll_trap_Cmd_SetHelp;	// RWA
 #endif
 
 extern	int svf_self_portal2;

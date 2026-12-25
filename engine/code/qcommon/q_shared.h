@@ -27,7 +27,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // A user mod should never modify this file
 
 /* RWA-VER */
-#define Q3_VERSION            "RWA 1.11 beta"	// RWA: 1.11 beta version string
+#define Q3_VERSION            "RWA 1.12 beta"	// RWA: 1.12 beta version string
 #ifndef SVN_VERSION
   #define SVN_VERSION Q3_VERSION
 #endif
@@ -484,6 +484,16 @@ extern	vec4_t		colorDkGrey;
 #define S_COLOR_CYAN	"^5"
 #define S_COLOR_MAGENTA	"^6"
 #define S_COLOR_WHITE	"^7"
+
+// RWA: cnq3-style console help colors
+#define COLOR_CVAR		'\x20'
+#define COLOR_CMD		'\x21'
+#define COLOR_VAL		'\x22'
+#define COLOR_HELP		'\x23'
+#define S_COLOR_CVAR	"^\x20"
+#define S_COLOR_CMD		"^\x21"
+#define S_COLOR_VAL		"^\x22"
+#define S_COLOR_HELP	"^\x23"
 
 #define S_COLOR_DEVEL	S_COLOR_CYAN
 #define S_COLOR_WARNING	S_COLOR_YELLOW
@@ -968,6 +978,7 @@ typedef enum {
 	CV_FLOAT,
 	CV_INTEGER,
 	CV_FSPATH,
+	CV_BITMASK,		// RWA: cnq3-style bitmask cvar type
 	CV_MAX,
 } cvarValidator_t;
 
@@ -995,6 +1006,9 @@ struct cvar_s {
 	char		*mins;
 	char		*maxs;
 	char		*description;
+	char		*help;				// RWA: cnq3-style full multi-line help text
+	int			firstModule;		// RWA: primary owning helpModule_t
+	int			moduleMask;			// RWA: bitmask of owning helpModule_t modules
 
 	cvar_t		*next;
 	cvar_t		*prev;

@@ -546,12 +546,16 @@ int UI_ProportionalStringWidth( const char* str ) {
 
 	// RWA: measure TrueType Michroma width
 	if ( UI_TTFReady() ) {
-		return (int)( UI_TTFStringWidth( str, UI_PROP_TTF_H, qtrue, qfalse ) + 0.5f );
+		return (int)( UI_TTFStringWidth( str, UI_PROP_TTF_H, qtrue, qtrue ) + 0.5f );	// RWA: skip color codes so colored text stays centered
 	}
 
 	s = str;
 	width = 0;
 	while ( *s ) {
+		if ( Q_IsColorString( s ) ) {	// RWA: color codes take no width
+			s += 2;
+			continue;
+		}
 		ch = *s & 127;
 		charWidth = propMap[ch][2];
 		if ( charWidth != -1 ) {
@@ -565,7 +569,8 @@ int UI_ProportionalStringWidth( const char* str ) {
 	return width;
 }
 
-static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t color, float sizeScale, qhandle_t charset )
+// RWA: forceColor added so color codes can be honored (shadow pass still forces its color)
+static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t color, float sizeScale, qhandle_t charset, qboolean forceColor )
 {
 	const char* s;
 	unsigned char	ch; // bk001204 - unsigned
@@ -577,10 +582,11 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 	float	fcol;
 	float	fwidth;
 	float	fheight;
+	vec4_t	tempcolor;	// RWA: color from a color code
 
 	// RWA: draw proportional menu text with TrueType Michroma (uppercase)
 	if ( UI_TTFReady() ) {
-		UI_DrawTTFString2( (float)x, (float)y, (float)PROP_HEIGHT * sizeScale, str, color, UI_PROP_TTF_H * sizeScale, qtrue, qtrue );
+		UI_DrawTTFString2( (float)x, (float)y, (float)PROP_HEIGHT * sizeScale, str, color, UI_PROP_TTF_H * sizeScale, qtrue, forceColor );	// RWA: was qtrue, honor color codes unless forced
 		return;
 	}
 
@@ -593,6 +599,16 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 	s = str;
 	while ( *s )
 	{
+		// RWA: honor color codes (skip them, switch color unless forced)
+		if ( Q_IsColorString( s ) ) {
+			if ( !forceColor ) {
+				memcpy( tempcolor, g_color_table[ColorIndex(s[1])], sizeof( tempcolor ) );
+				tempcolor[3] = color[3];
+				trap_R_SetColor( tempcolor );
+			}
+			s += 2;
+			continue;
+		}
 		ch = *s & 127;
 		if ( ch == ' ' ) {
 			aw = (float)PROP_SPACE_WIDTH * uis.scale * sizeScale;
@@ -723,7 +739,7 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 	if ( style & UI_DROPSHADOW ) {
 		drawcolor[0] = drawcolor[1] = drawcolor[2] = 0;
 		drawcolor[3] = color[3];
-		UI_DrawProportionalString2( x+2, y+2, str, drawcolor, sizeScale, uis.charsetProp );
+		UI_DrawProportionalString2( x+2, y+2, str, drawcolor, sizeScale, uis.charsetProp, qtrue );	// RWA: shadow stays dark
 	}
 
 	if ( style & UI_INVERSE ) {
@@ -732,7 +748,7 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 		drawcolor[1] = color[1] * 0.88;
 		drawcolor[2] = color[2] * 0.88;
 		drawcolor[3] = color[3];
-		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, uis.charsetProp );
+		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, uis.charsetProp, qfalse );	// RWA: honor color codes
 		return;
 	}
 
@@ -741,18 +757,18 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 		drawcolor[1] = color[1] * 0.7;
 		drawcolor[2] = color[2] * 0.7;
 		drawcolor[3] = color[3];
-		UI_DrawProportionalString2( x, y, str, color, sizeScale, uis.charsetProp );
+		UI_DrawProportionalString2( x, y, str, color, sizeScale, uis.charsetProp, qfalse );	// RWA: honor color codes
 
 		drawcolor[0] = 0.7f + 0.3f * color[0];
 		drawcolor[1] = 0.85f + 0.15f * color[1];
 		drawcolor[2] = 1.0f;
 		// RWA: menu pulse uses a wrapped timer (float precision); subtle glow pulse for TrueType
 		drawcolor[3] = 0.35f + 0.35f * sin( ( uis.realtime % TMOD_075 ) / PULSE_DIVISOR );
-		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, uis.charsetPropGlow );
+		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, uis.charsetPropGlow, qfalse );	// RWA: honor color codes
 		return;
 	}
 
-	UI_DrawProportionalString2( x, y, str, color, sizeScale, uis.charsetProp );
+	UI_DrawProportionalString2( x, y, str, color, sizeScale, uis.charsetProp, qfalse );	// RWA: honor color codes
 }
 
 /*

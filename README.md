@@ -101,15 +101,15 @@ The main menu has Practice instead of Single Player: pick a mode (Free For All, 
 
 ## Status
 
-1.11 beta. Open items are in `TODO.md`.
+1.12 beta. Open items are in `TODO.md`.
 
 Menus are id `q3_ui` plus UI Enhanced 1.0 (no Mods or Team Arena button) in an original RWA steel/cyan theme. The in-game HUD is based on the stock Quake 3 HUD, with changes such as a flat 2D status bar, a team overlay, team markers and chat boxes. The Team Arena scripted UI (`gamecode/code/ui` and `assets/ui/*.menu`) is removed. There is no CD key check.
 
 The client loads two renderer libraries: classic OpenGL (`reqwa_opengl_*`, the default) and Vulkan (`reqwa_vulkan_*`), picked in Setup → System. If Vulkan cannot start, the client falls back to OpenGL. The ioquake3 OpenGL2 renderer and the macOS build were removed in 0.3.3; RWA builds for Linux, and for 64-bit Windows (`x86_64`) via the Makefile's MinGW path. 32-bit Windows is not supported. The dedicated server `reqwa.ded` has no renderer.
 
-Current version is **1.11 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
+Current version is **1.12 beta**. See `CHANGELOG.md` and the open items in [`TODO.md`](TODO.md).
 
-RWA 1.11 beta clients and servers speak network protocol 75, the same as 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
+RWA 1.12 beta clients and servers speak network protocol 75, the same as 1.11 beta, 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each other. Older RWA, Quake 3, ioquake3, and Quake3e builds will not connect.
 
 Docs live in [`docs/`](docs/README.md): build instructions ([`BUILD.md`](docs/BUILD.md)), cvar references (`docs/cvars/`: client, server and engine), the command list ([`commands.txt`](docs/commands.txt)), the `sv_filter` file format (`filter.txt`), the Threewave level requirements PDF, and [`CREDITS.txt`](docs/CREDITS.txt). They are kept in this repository; an install contains no loose docs. Only the license and credit texts ship, inside `baserwa/rwapak1-scripts.pk3` (see [License](#license)).
 

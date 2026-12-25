@@ -153,6 +153,36 @@ void Main_MenuEvent (void* ptr, int event) {
 
 
 /*
+=================
+MainMenu_CleanNameKeepColors
+
+RWA: like Q_CleanStr, but keeps Quake color codes so the main menu
+player name can be drawn with its colors
+=================
+*/
+static void MainMenu_CleanNameKeepColors( char *string ) {
+	char	*d;
+	char	*s;
+	int		c;
+
+	s = string;
+	d = string;
+	while ( ( c = *s ) != 0 ) {
+		if ( Q_IsColorString( s ) ) {
+			*d++ = *s++;
+			*d++ = *s++;
+			continue;
+		}
+		if ( c >= ' ' && c <= '~' ) {
+			*d++ = c;
+		}
+		s++;
+	}
+	*d = '\0';
+}
+
+
+/*
 ===============
 MainMenu_Cache
 ===============
@@ -257,7 +287,7 @@ skipBanner:
 		// change the players name if different to control
 
 		trap_Cvar_VariableStringBuffer( "name", buffer, MAX_NAME_LENGTH);
-		Q_CleanStr(buffer);
+		MainMenu_CleanNameKeepColors(buffer);	// RWA: keep color codes so the name is drawn colorized
 		if (strcmp(s_main.playername, buffer)) {
 			strcpy(s_main.playername, buffer);
 			PText_Init(&s_main.name);

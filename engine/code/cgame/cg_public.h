@@ -184,6 +184,8 @@ typedef enum {
 	CG_IS_RECORDING_DEMO,
 	CG_CVAR_SETDESCRIPTION,
 	CG_KEY_CAPSLOCK_ON,
+	CG_CVAR_SETHELP,	// RWA: cnq3-style cvar help extension
+	CG_CMD_SETHELP,		// RWA: cnq3-style command help extension
 	CG_TRAP_GETVALUE = COM_TRAP_GETVALUE,
 
 } cgameImport_t;

@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "q_shared.h"
 #include "qcommon.h"
+#include "common_help.h"	// RWA: cnq3-style help text
 
 #define MAX_CMD_BUFFER  65536
 
@@ -465,6 +466,10 @@ typedef struct cmd_function_s
 	char					*name;
 	xcommand_t				function;
 	completionFunc_t	complete;
+	char					*description;	// RWA: cnq3-style short description
+	char					*help;			// RWA: cnq3-style full help text
+	int						firstModule;	// RWA: primary owning helpModule_t
+	int						moduleMask;		// RWA: owning helpModule_t bitmask
 } cmd_function_t;
 
 
@@ -776,6 +781,10 @@ void Cmd_AddCommand( const char *cmd_name, xcommand_t function ) {
 	cmd->name = CopyString( cmd_name );
 	cmd->function = function;
 	cmd->complete = NULL;
+	cmd->description = NULL;	// RWA
+	cmd->help = NULL;			// RWA
+	cmd->firstModule = HELP_MOD_NONE;	// RWA
+	cmd->moduleMask = 0;		// RWA
 	cmd->next = cmd_functions;
 	cmd_functions = cmd;
 }
@@ -817,6 +826,12 @@ void Cmd_RemoveCommand( const char *cmd_name ) {
 			*back = cmd->next;
 			if (cmd->name) {
 				Z_Free(cmd->name);
+			}
+			if (cmd->description) {	// RWA
+				Z_Free(cmd->description);
+			}
+			if (cmd->help) {	// RWA
+				Z_Free(cmd->help);
 			}
 			Z_Free (cmd);
 			return;
@@ -998,7 +1013,7 @@ static void Cmd_List_f( void )
 	for ( cmd = cmd_functions ; cmd ; cmd=cmd->next ) {
 		if ( match && !Com_Filter( match, cmd->name ) )
 			continue;
-		Com_Printf( "%s\n", cmd->name );
+		Com_Printf( "%c %s\n", cmd->help ? 'h' : ' ', cmd->name );	// RWA: cnq3 'h' flag
 		i++;
 	}
 	Com_Printf( "%i commands\n", i );
@@ -1031,6 +1046,109 @@ void Cmd_CompleteWriteCfgName( const char *args, int argNum ) {
 
 /*
 ============
+RWA: cnq3-style command help, help/man, and searchhelp
+============
+*/
+void Cmd_SetHelp( const char *cmd_name, const char *cmd_help ) {
+	cmd_function_t *cmd = Cmd_FindCommand( cmd_name );
+	if ( !cmd || !cmd_help || !cmd_help[0] ) return;
+	Help_AllocSplitText( &cmd->description, &cmd->help, cmd_help );
+}
+
+qboolean Cmd_GetHelp( const char **desc, const char **help, const char *cmd_name ) {
+	const cmd_function_t *cmd = Cmd_FindCommand( cmd_name );
+	if ( !cmd ) {
+		*desc = NULL;
+		*help = NULL;
+		return qfalse;
+	}
+	*desc = cmd->description;
+	*help = cmd->help;
+	return qtrue;
+}
+
+void Cmd_SetModule( const char *cmd_name, helpModule_t module ) {
+	cmd_function_t *cmd = Cmd_FindCommand( cmd_name );
+	if ( !cmd || module <= HELP_MOD_NONE || module >= HELP_MOD_COUNT ) return;
+	cmd->moduleMask |= ( 1 << (int)module );
+	if ( cmd->firstModule == HELP_MOD_NONE ) {
+		cmd->firstModule = (int)module;
+	}
+}
+
+void Cmd_GetModuleInfo( helpModule_t *firstModule, int *moduleMask, const char *cmd_name ) {
+	const cmd_function_t *cmd = Cmd_FindCommand( cmd_name );
+	if ( !cmd ) {
+		*firstModule = HELP_MOD_NONE;
+		*moduleMask = 0;
+		return;
+	}
+	*firstModule = (helpModule_t)cmd->firstModule;
+	*moduleMask = cmd->moduleMask;
+}
+
+const char *Cmd_GetRegisteredName( const char *cmd_name ) {
+	const cmd_function_t *cmd = Cmd_FindCommand( cmd_name );
+	return cmd ? cmd->name : NULL;
+}
+
+void Cmd_EnumHelp( helpSearchCallback_t callback, const char *pattern ) {
+	const cmd_function_t *cmd;
+	if ( !callback || !pattern || !pattern[0] ) return;
+	for ( cmd = cmd_functions; cmd; cmd = cmd->next ) {
+		callback( cmd->name, cmd->description, cmd->help, pattern, qfalse );
+	}
+}
+
+static void Cmd_Help_f( void ) {
+	const char *arg0 = Cmd_Argv( 0 );
+	if ( Cmd_Argc() != 2 ) {
+		Com_Printf( "usage: %s <cvar|cmd>\n", arg0 );
+		return;
+	}
+	Com_PrintHelp( Cmd_Argv( 1 ), Com_Printf, qtrue, qtrue, qtrue );
+}
+
+static int helpSearchMatches;
+
+static void Cmd_PrintSearchResult( const char *name, const char *desc, const char *help, const char *pattern, qboolean isCvar ) {
+	const char *color = isCvar ? S_COLOR_CVAR : S_COLOR_CMD;
+	if ( Q_stristr( name, pattern ) || ( desc && Q_stristr( desc, pattern ) ) || ( help && Q_stristr( help, pattern ) ) ) {
+		helpSearchMatches++;
+		if ( desc ) {
+			Com_Printf( "  %c %s%s ^7- " S_COLOR_HELP "%s\n", help ? 'h' : ' ', color, name, desc );
+		} else {
+			Com_Printf( "    %s%s\n", color, name );
+		}
+	}
+}
+
+static void Cmd_SearchHelp_f( void ) {
+	const char *pattern;
+	if ( Cmd_Argc() != 2 ) {
+		Com_Printf( "usage: %s <text>\n", Cmd_Argv( 0 ) );
+		return;
+	}
+	pattern = Cmd_Argv( 1 );
+	helpSearchMatches = 0;
+	Cmd_EnumHelp( Cmd_PrintSearchResult, pattern );
+	Cvar_EnumHelp( Cmd_PrintSearchResult, pattern );
+	if ( helpSearchMatches == 0 ) {
+		Com_Printf( "No cvars or commands matched '%s'.\n", pattern );
+	}
+}
+
+static void Cmd_CompleteHelp_f( const char *args, int argNum ) {
+	if ( argNum == 2 ) {
+		const char *p = Com_SkipTokens( args, 1, " " );
+		if ( p > args ) {
+			Field_CompleteCommand( p, qtrue, qtrue );
+		}
+	}
+}
+
+/*
+============
 Cmd_Init
 ============
 */
@@ -1044,4 +1162,21 @@ void Cmd_Init( void ) {
 	Cmd_SetCommandCompletionFunc( "vstr", Cvar_CompleteCvarName );
 	Cmd_AddCommand ("echo",Cmd_Echo_f);
 	Cmd_AddCommand ("wait", Cmd_Wait_f);
+
+	// RWA: cnq3-style help commands
+	Cmd_AddCommand( "help", Cmd_Help_f );
+	Cmd_SetCommandCompletionFunc( "help", Cmd_CompleteHelp_f );
+	Cmd_AddCommand( "man", Cmd_Help_f );
+	Cmd_SetCommandCompletionFunc( "man", Cmd_CompleteHelp_f );
+	Cmd_AddCommand( "searchhelp", Cmd_SearchHelp_f );
+
+	Cmd_SetHelp( "help", help_help ); Cmd_SetModule( "help", HELP_MOD_COMMON );
+	Cmd_SetHelp( "man", help_help ); Cmd_SetModule( "man", HELP_MOD_COMMON );
+	Cmd_SetHelp( "searchhelp", help_searchhelp ); Cmd_SetModule( "searchhelp", HELP_MOD_COMMON );
+	Cmd_SetHelp( "cmdlist", help_cmdlist ); Cmd_SetModule( "cmdlist", HELP_MOD_COMMON );
+	Cmd_SetHelp( "exec", help_exec ); Cmd_SetModule( "exec", HELP_MOD_COMMON );
+	Cmd_SetHelp( "execq", help_exec ); Cmd_SetModule( "execq", HELP_MOD_COMMON );
+	Cmd_SetHelp( "vstr", help_vstr ); Cmd_SetModule( "vstr", HELP_MOD_COMMON );
+	Cmd_SetHelp( "echo", "prints text to the console" ); Cmd_SetModule( "echo", HELP_MOD_COMMON );
+	Cmd_SetHelp( "wait", "delays command execution by N frames" ); Cmd_SetModule( "wait", HELP_MOD_COMMON );
 }

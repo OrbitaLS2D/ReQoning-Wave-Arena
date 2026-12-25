@@ -520,6 +520,44 @@ void	Cmd_SetCommandCompletionFunc( const char *command, completionFunc_t complet
 qboolean Cmd_CompleteArgument( const char *command, const char *args, int argNum );
 void	Cmd_CompleteWriteCfgName( const char *args, int argNum );
 
+// RWA: cnq3-style help system (module ownership, help/man, searchhelp, help panel)
+typedef enum {
+	HELP_MOD_NONE = 0,
+	HELP_MOD_COMMON,
+	HELP_MOD_CLIENT,
+	HELP_MOD_SERVER,
+	HELP_MOD_CONSOLE,
+	HELP_MOD_RENDERER,
+	HELP_MOD_SOUND,
+	HELP_MOD_INPUT,
+	HELP_MOD_FILES,
+	HELP_MOD_NETWORK,
+	HELP_MOD_CGAME,
+	HELP_MOD_GAME,
+	HELP_MOD_UI,
+	HELP_MOD_COUNT
+} helpModule_t;
+
+typedef void (QDECL *helpPrintf_t)( const char *fmt, ... ) FORMAT_PRINTF(1, 2);
+typedef void (*helpSearchCallback_t)( const char *name, const char *desc, const char *help, const char *pattern, qboolean isCvar );
+
+typedef enum {
+	PHR_NOTFOUND = 0,
+	PHR_NOHELP,
+	PHR_HADHELP
+} printHelpResult_t;
+
+void	Help_AllocSplitText( char **desc, char **help, const char *combined );
+printHelpResult_t Com_PrintHelp( const char *name, helpPrintf_t print, qboolean printNotFound, qboolean printModules, qboolean printFlags );
+void	Field_CompleteHelpArg( void );
+
+void	Cmd_SetHelp( const char *cmd_name, const char *cmd_help );
+qboolean Cmd_GetHelp( const char **desc, const char **help, const char *cmd_name );
+void	Cmd_SetModule( const char *cmd_name, helpModule_t module );
+void	Cmd_GetModuleInfo( helpModule_t *firstModule, int *moduleMask, const char *cmd_name );
+const char *Cmd_GetRegisteredName( const char *cmd_name );
+void	Cmd_EnumHelp( helpSearchCallback_t callback, const char *pattern );
+
 int		Cmd_Argc( void );
 void	Cmd_Clear( void );
 const char	*Cmd_Argv( int arg );
@@ -568,6 +606,17 @@ They are also occasionally used to communicate information between different
 modules of the program.
 
 */
+
+cvar_t *Cvar_FindVar( const char *var_name );	// RWA: exposed for help system
+void	Cvar_SetHelp( const char *var_name, const char *help );	// RWA
+qboolean Cvar_GetHelp( const char **desc, const char **help, const char *var_name );	// RWA
+void	Cvar_SetModule( const char *var_name, helpModule_t module );	// RWA
+void	Cvar_GetModuleInfo( helpModule_t *firstModule, int *moduleMask, const char *var_name );	// RWA
+const char *Cvar_GetRegisteredName( const char *var_name );	// RWA
+void	Cvar_PrintTypeAndRange( const char *var_name, helpPrintf_t print );	// RWA
+void	Cvar_PrintFirstHelpLine( const char *var_name, helpPrintf_t print );	// RWA
+void	Cvar_PrintFlags( const char *var_name, helpPrintf_t print );	// RWA
+void	Cvar_EnumHelp( helpSearchCallback_t callback, const char *pattern );	// RWA
 
 cvar_t *Cvar_Get( const char *var_name, const char *value, int flags );
 // creates the variable if it doesn't exist, or returns the existing one

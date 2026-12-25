@@ -772,3 +772,11 @@ int trap_PC_SourceFileAndLine( int handle, char *filename, int *line ) {
 qboolean trap_GetValue( char *value, int valueSize, const char *key ) {
 	return syscall( dll_com_trapGetValue, value, valueSize, key );
 }
+
+void trap_Cvar_SetHelp( const char *var_name, const char *help ) {	// RWA
+	if ( dll_trap_Cvar_SetHelp ) syscall( dll_trap_Cvar_SetHelp, var_name, help );
+}
+
+void trap_Cmd_SetHelp( const char *cmd_name, const char *help ) {	// RWA
+	if ( dll_trap_Cmd_SetHelp ) syscall( dll_trap_Cmd_SetHelp, cmd_name, help );
+}

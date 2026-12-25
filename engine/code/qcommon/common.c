@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "q_shared.h"
 #include "qcommon.h"
+#include "common_help.h"	// RWA: cnq3-style help text
 #include <setjmp.h>
 #ifndef _WIN32
 #include <netinet/in.h>
@@ -4046,6 +4047,21 @@ void Com_Init( char *commandLine ) {
 
 	NET_Init();
 
+	// RWA: register common engine help strings
+	Cvar_SetHelp( "com_maxfps", help_com_maxfps ); Cvar_SetModule( "com_maxfps", HELP_MOD_COMMON );
+	Cvar_SetHelp( "com_yieldCPU", help_com_yieldCPU ); Cvar_SetModule( "com_yieldCPU", HELP_MOD_COMMON );
+	Cvar_SetHelp( "logfile", help_com_logfile ); Cvar_SetModule( "logfile", HELP_MOD_COMMON );
+	Cvar_SetHelp( "com_hunkMegs", help_com_hunkMegs ); Cvar_SetModule( "com_hunkMegs", HELP_MOD_COMMON );
+	Cvar_SetHelp( "com_zoneMegs", help_com_zoneMegs ); Cvar_SetModule( "com_zoneMegs", HELP_MOD_COMMON );
+	Cvar_SetHelp( "com_soundMegs", help_com_soundMegs ); Cvar_SetModule( "com_soundMegs", HELP_MOD_COMMON );
+	Cvar_SetHelp( "timescale", help_timescale ); Cvar_SetModule( "timescale", HELP_MOD_COMMON );
+	Cvar_SetHelp( "vm_cgame", help_vm_load ); Cvar_SetModule( "vm_cgame", HELP_MOD_COMMON );
+	Cvar_SetHelp( "vm_game", help_vm_load ); Cvar_SetModule( "vm_game", HELP_MOD_COMMON );
+	Cvar_SetHelp( "vm_ui", help_vm_load ); Cvar_SetModule( "vm_ui", HELP_MOD_COMMON );
+	Cvar_SetHelp( "fs_game", help_fs_game ); Cvar_SetModule( "fs_game", HELP_MOD_FILES );
+	Cvar_SetHelp( "net_qport", help_net_qport ); Cvar_SetModule( "net_qport", HELP_MOD_NETWORK );
+	Cmd_SetHelp( "writeconfig", help_writeconfig ); Cmd_SetModule( "writeconfig", HELP_MOD_COMMON );
+
 	Com_Printf( "Working directory: %s\n", Sys_Pwd() );
 }
 
@@ -4558,6 +4574,40 @@ static void PrintMatches( const char *s ) {
 
 /*
 ===============
+RWA: PrintCmdMatches (cnq3-style 'h' indicator and short description)
+===============
+*/
+static void Com_TruncateHelpDesc( char *buffer, size_t size, const char *s ) {
+	size_t len = strlen( s );
+	if ( len < size ) {
+		Com_Memcpy( buffer, s, len + 1 );
+		return;
+	}
+	if ( size > 4 ) {
+		Com_Memcpy( buffer, s, size - 4 );
+		Com_Memcpy( buffer + size - 4, "...", 4 );
+	} else if ( size > 0 ) {
+		buffer[0] = '\0';
+	}
+}
+
+static void PrintCmdMatches( const char *s ) {
+	if ( !Q_stricmpn( s, shortestMatch, strlen( shortestMatch ) ) ) {
+		const char *desc = NULL, *help = NULL;
+		char shortDesc[ 72 ];
+		Cmd_GetHelp( &desc, &help, s );
+		if ( desc && desc[0] ) {
+			Com_TruncateHelpDesc( shortDesc, sizeof( shortDesc ), desc );
+			Com_Printf( "  %c %s ^7- " S_COLOR_HELP "%s\n", help ? 'h' : ' ', s, shortDesc );
+		} else {
+			Com_Printf( "  %c %s\n", help ? 'h' : ' ', s );
+		}
+	}
+}
+
+
+/*
+===============
 PrintCvarMatches
 ===============
 */
@@ -4565,8 +4615,16 @@ static void PrintCvarMatches( const char *s ) {
 	char value[ TRUNCATE_LENGTH ];
 
 	if ( !Q_stricmpn( s, shortestMatch, strlen( shortestMatch ) ) ) {
+		const char *desc = NULL, *help = NULL;
+		char shortDesc[ 72 ];
+		Cvar_GetHelp( &desc, &help, s );
 		Com_TruncateLongString( value, Cvar_VariableString( s ) );
-		Com_Printf( "    %s = \"%s\"\n", s, value );
+		if ( desc && desc[0] ) {	// RWA: keep approved cyan value, add cnq3 'h' flag + short description
+			Com_TruncateHelpDesc( shortDesc, sizeof( shortDesc ), desc );
+			Com_Printf( "  %c %s = \"^5%s^7\" - " S_COLOR_HELP "%s\n", help ? 'h' : ' ', s, value, shortDesc );
+		} else {
+			Com_Printf( "  %c %s = \"^5%s^7\"\n", help ? 'h' : ' ', s, value );	// RWA: current value cyan, name and quotes white
+		}
 	}
 }
 
@@ -4879,7 +4937,7 @@ void Field_CompleteCommand( const char *cmd, qboolean doCommands, qboolean doCva
 		{
 			// run through again, printing matches
 			if ( doCommands )
-				Cmd_CommandCompletion( PrintMatches );
+				Cmd_CommandCompletion( PrintCmdMatches );	// RWA: show 'h' flag + short description
 
 			if ( doCvars )
 				Cvar_CommandCompletion( PrintCvarMatches );
@@ -4902,6 +4960,148 @@ void Field_AutoComplete( field_t *field )
 	Field_CompleteCommand( completionField->buffer, qtrue, qtrue );
 }
 
+
+/*
+==================
+RWA: cnq3-style Help_AllocSplitText, Com_PrintModules, Com_PrintHelp
+==================
+*/
+void Help_AllocSplitText( char **desc, char **help, const char *combined ) {
+	const char *newLine;
+	size_t srcLen, descLen, helpLen;
+	if ( !combined || !combined[0] ) return;
+	if ( *desc ) {
+		Z_Free( *desc );
+		*desc = NULL;
+	}
+	if ( *help ) {
+		Z_Free( *help );
+		*help = NULL;
+	}
+	newLine = strchr( combined, '\n' );
+	if ( !newLine ) {
+		*desc = CopyString( combined );
+		return;
+	}
+	srcLen = strlen( combined );
+	descLen = (size_t)( newLine - combined );
+	helpLen = srcLen - descLen - 1;
+	*desc = (char *)S_Malloc( (int)( descLen + 1 ) );
+	Com_Memcpy( *desc, combined, descLen );
+	(*desc)[descLen] = '\0';
+	if ( helpLen > 0 ) {
+		*help = (char *)S_Malloc( (int)( helpLen + 1 ) );
+		Com_Memcpy( *help, newLine + 1, helpLen );
+		(*help)[helpLen] = '\0';
+	}
+}
+
+static void Com_PrintModules( helpModule_t firstModule, int moduleMask, helpPrintf_t print ) {
+	static const char *const moduleNames[HELP_MOD_COUNT] = {
+		"",
+		"Common",
+		"Client",
+		"Server",
+		"Console",
+		"Renderer",
+		"Sound",
+		"Input",
+		"Filesystem",
+		"Network",
+		"CGame",
+		"Game",
+		"UI"
+	};
+	int otherModules, i;
+	if ( firstModule <= HELP_MOD_NONE || firstModule >= HELP_MOD_COUNT || moduleMask == 0 ) {
+		print( "Module: Unknown\n" );
+		return;
+	}
+	otherModules = moduleMask & ( ~( 1 << (int)firstModule ) );
+	print( otherModules ? "Modules: %s" : "Module: %s", moduleNames[firstModule] );
+	for ( i = 1; i < HELP_MOD_COUNT; i++ ) {
+		if ( ( otherModules >> i ) & 1 ) {
+			print( ", %s", moduleNames[i] );
+		}
+	}
+	print( "\n" );
+}
+
+printHelpResult_t Com_PrintHelp( const char *name, helpPrintf_t print, qboolean printNotFound, qboolean printModules, qboolean printFlags ) {
+	qboolean isCvar = qfalse;
+	const char *desc = NULL;
+	const char *help = NULL;
+	const char *registeredName = NULL;
+	helpModule_t firstModule = HELP_MOD_NONE;
+	int moduleMask = 0;
+	const cvar_t *cvar;
+
+	if ( !name || !name[0] ) return PHR_NOTFOUND;
+
+	if ( Cvar_GetHelp( &desc, &help, name ) ) {
+		isCvar = qtrue;
+		Cvar_GetModuleInfo( &firstModule, &moduleMask, name );
+		registeredName = Cvar_GetRegisteredName( name );
+	} else if ( Cmd_GetHelp( &desc, &help, name ) ) {
+		Cmd_GetModuleInfo( &firstModule, &moduleMask, name );
+		registeredName = Cmd_GetRegisteredName( name );
+	} else {
+		if ( printNotFound ) {
+			print( "Found no cvar or command named '%s'.\n", name );
+		}
+		return PHR_NOTFOUND;
+	}
+
+	if ( registeredName ) {
+		name = registeredName;
+	}
+
+	if ( isCvar ) {
+		Cvar_PrintFirstHelpLine( name, print );
+	} else {
+		print( S_COLOR_CMD "%s^7\n", name );
+	}
+
+	cvar = isCvar ? Cvar_FindVar( name ) : NULL;
+	if ( cvar ) {
+		const char *q = ( cvar->validator == CV_NONE || cvar->validator == CV_FSPATH ) ? "\"" : "";
+		if ( cvar->latchedString ) {
+			print( "Current: %s" S_COLOR_VAL "%s^7%s (Latched: %s" S_COLOR_VAL "%s^7%s)\n",
+				q, cvar->string, q, q, cvar->latchedString, q );
+		} else {
+			print( "Current: %s" S_COLOR_VAL "%s^7%s\n", q, cvar->string, q );
+		}
+	}
+
+	if ( printModules ) {
+		Com_PrintModules( firstModule, moduleMask, print );
+	}
+
+	if ( isCvar && printFlags ) {
+		Cvar_PrintFlags( name, print );
+	}
+
+	if ( !desc || !desc[0] ) {
+		if ( printNotFound ) {
+			print( "No help text found for %s %s%s^7.\n",
+				isCvar ? "cvar" : "command", isCvar ? S_COLOR_CVAR : S_COLOR_CMD, name );
+		}
+		return PHR_NOHELP;
+	}
+
+	{
+		size_t dlen = strlen( desc );
+		char first = (char)toupper( (unsigned char)desc[0] );
+		const char *dot = ( dlen > 0 && ( desc[dlen - 1] == '.' || desc[dlen - 1] == '!' || desc[dlen - 1] == '?' ) ) ? "" : ".";
+		print( S_COLOR_HELP "%c%s%s^7\n", first, desc + 1, dot );
+	}
+
+	if ( help && help[0] ) {
+		print( S_COLOR_HELP "%s^7\n", help );
+	}
+
+	return PHR_HADHELP;
+}
 
 /*
 ==================

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12 beta — 2026-12-24
+
+- Console cvar replies keep the quotes around the cvar name. The name, the quotes, "is:", "default:", and the default value are white. The stored value is cyan, and a pending latched value is yellow. The same colors are used by `cvarlist`, `cvar_modified`, `g_gametype`, the cgame `gt` command, `bind`, `bindlist`, and tab-completion cvar matches. `bind` has no default.
+- cnq3-style help. `/help` and `/man` show help for a cvar or command. `/searchhelp <text>` finds cvars and commands whose name, short description, or help text contains that text. It is a literal substring search, not a wildcard search. While the console is open, a help panel under the console shows help for the cvar or command being typed (`con_drawHelp`, default 1). The help text is compiled into the engine from editable headers for the engine, cgame, game, and ui. `cvarlist` and `cmdlist` mark an entry that has full help with `h`.
+- New `con_col*` cvars, at the cnq3 defaults, as hex colors: `con_colBG` `101013F6`, `con_colBorder` `4778B2FF`, `con_colArrow` `4778B2FF`, `con_colShadow` `000000FF`, `con_colText` `E2E2E2`, `con_colCVar` `4778B2`, `con_colCmd` `4FA7BD`, `con_colValue` `E5BC39`, and `con_colHelp` `ABC1C6`.
+- The console background textures (`q3compat/gfx/misc/console01.tga` and `console02.jpg`) and the line under the console are blue. The console version string draws "RWA" and "beta" in white and the version number in red.
+- The main menu player name now shows its color codes (`^0` through `^7`), the same as names elsewhere in the game.
+- The cha-ching, gong, and rimshot kill beeps were raised in the recordings to match the ding's momentary loudness. The ding is unchanged. The rimshot was quiet because its hits are short, even though its peaks were already near full scale.
+
 ## 1.11 beta — 2026-12-23
 
 - Setup > System: changing Sound Quality no longer restarts the sound right away. The Accept button to the left of Reset appears for a Sound Quality change, the same as for a video change, and pressing it runs one restart. If video and Sound Quality both changed, that one restart applies both. Leaving the page with Accept showing applies the change then.

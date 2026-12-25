@@ -90,6 +90,12 @@ const vec4_t g_color_table[ 64 ] = {
 	{ 1.00000f, 0.00000f, 0.26795f, 1.00000f },	// x
 	{ 1.0, 1.0, 1.0, 1.0 }, // y, white, duped so all colors can be expressed with this palette
 	{ 0.5, 0.5, 0.5, 1.0 }, // z, grey
+
+	// RWA: cnq3-style console help colors (indices 36..39)
+	{ 0.27843f, 0.47059f, 0.69804f, 1.00000f },	// 36: COLOR_CVAR (#4778B2)
+	{ 0.30980f, 0.65490f, 0.74118f, 1.00000f },	// 37: COLOR_CMD  (#4FA7BD)
+	{ 0.89804f, 0.73725f, 0.22353f, 1.00000f },	// 38: COLOR_VAL  (#E5BC39)
+	{ 0.67059f, 0.75686f, 0.77647f, 1.00000f },	// 39: COLOR_HELP (#ABC1C6)
 };
 
 
@@ -103,6 +109,19 @@ int ColorIndexFromChar( char ccode )
 	}
 	else if ( ccode >= 'A' && ccode <= 'Z' ) {
 		return ( ccode - 'A' + 10 );
+	}
+	// RWA: cnq3-style console help color codes
+	else if ( ccode == COLOR_CVAR ) {
+		return 36;
+	}
+	else if ( ccode == COLOR_CMD ) {
+		return 37;
+	}
+	else if ( ccode == COLOR_VAL ) {
+		return 38;
+	}
+	else if ( ccode == COLOR_HELP ) {
+		return 39;
 	}
 	else {
 		return  ColorIndex( COLOR_WHITE );

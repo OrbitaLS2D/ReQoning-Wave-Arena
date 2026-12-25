@@ -286,9 +286,24 @@ net_restart                         restart the network sockets
 ========================
 8. Console, keys and cvars (engine)
 
+Printing a cvar keeps the quotes around its name. The name, the quotes,
+"is:", "default:", and the default value are white. The stored value is
+cyan. A pending latched value is yellow. cvarlist, cvar_modified,
+g_gametype, the cgame gt command, bind, bindlist, and tab-completion cvar
+matches use the same colors. bind has no default.
+
+While the console is open, a help panel under the console shows help for
+the cvar or command being typed (con_drawHelp). Help text is compiled in
+from editable headers for the engine, cgame, game, and ui.
+
 clear                               clear the console
 condump <filename>                  save the console text to a file
 toggleconsole                       open or close the console
+help <cvar|command>                 show help for a cvar or command
+man <cvar|command>                  same as help
+searchhelp <text>                   find cvars and commands whose name, short
+                                    description, or help text contains <text>.
+                                    Literal substring search, not wildcards
 messagemode                         type a chat message to everyone
 messagemode2                        type a team chat message
 messagemode3                        type a private message to the player under the crosshair
@@ -307,11 +322,11 @@ reset <cvar>                        reset a cvar to its default
 unset <cvar>                        remove a user-created cvar
 varfunc <add|sub|mul|div|mod|sin|cos> <cvar> <value> [lo cap] [hi cap]
 varfunc rand <cvar> [base] [modulus] do arithmetic on a cvar
-cvarlist                            list cvars
+cvarlist                            list cvars (h = full help is available)
 cvar_modified                       list modified cvars
 cvar_restart                        reset all cvars to their hard-coded values
 cvar_trim                           remove all user-created cvars
-cmdlist                             list commands
+cmdlist                             list commands (h = full help is available)
 exec <file>                         run a config file
 execq <file>                        run a config file without printing its commands
 vstr <cvar>                         run the text in a cvar as commands

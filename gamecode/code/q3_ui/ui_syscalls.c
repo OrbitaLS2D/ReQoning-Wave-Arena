@@ -363,3 +363,16 @@ void trap_CIN_SetExtents (int handle, int x, int y, int w, int h) {
 void	trap_R_RemapShader( const char *oldShader, const char *newShader, const char *timeOffset ) {
 	syscall( UI_R_REMAP_SHADER, oldShader, newShader, timeOffset );
 }
+
+// RWA: cnq3-style help extension interface
+qboolean trap_GetValue( char *value, int valueSize, const char *key ) {
+	return dll_com_trapGetValue ? syscall( dll_com_trapGetValue, value, valueSize, key ) : qfalse;
+}
+
+void trap_Cvar_SetHelp( const char *var_name, const char *help ) {
+	if ( dll_trap_Cvar_SetHelp ) syscall( dll_trap_Cvar_SetHelp, var_name, help );
+}
+
+void trap_Cmd_SetHelp( const char *cmd_name, const char *help ) {
+	if ( dll_trap_Cmd_SetHelp ) syscall( dll_trap_Cmd_SetHelp, cmd_name, help );
+}

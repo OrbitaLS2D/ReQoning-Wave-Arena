@@ -2,6 +2,7 @@
 //
 // cg_main.c -- initialization and primary entry point for cgame
 #include "cg_local.h"
+#include "cg_help.h"	// RWA: cnq3-style cgame help text
 
 
 int enemyModelModificationCount  = -1;
@@ -22,10 +23,14 @@ qboolean linearLight = qfalse;
 qboolean (*trap_GetValue)( char *value, int valueSize, const char *key );
 void (*trap_R_AddRefEntityToScene2)( const refEntity_t *re );
 void (*trap_R_AddLinearLightToScene)( const vec3_t start, const vec3_t end, float intensity, float r, float g, float b );
+void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );	// RWA
+void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );	// RWA
 #else
 int dll_com_trapGetValue;
 int dll_trap_R_AddRefEntityToScene2;
 int dll_trap_R_AddLinearLightToScene;
+int dll_trap_Cvar_SetHelp;	// RWA
+int dll_trap_Cmd_SetHelp;	// RWA
 #endif
 
 /*
@@ -126,6 +131,98 @@ void CG_RegisterCvars( void ) {
 	trap_Cvar_Register(NULL, "headmodel", DEFAULT_MODEL, CVAR_USERINFO | CVAR_ARCHIVE );
 	//trap_Cvar_Register(NULL, "team_model", DEFAULT_TEAM_MODEL, CVAR_USERINFO | CVAR_ARCHIVE );
 	//trap_Cvar_Register(NULL, "team_headmodel", DEFAULT_TEAM_HEAD, CVAR_USERINFO | CVAR_ARCHIVE );
+
+	// RWA: register cgame cvar help via engine hook
+	if ( trap_Cvar_SetHelp ) {
+		static const struct { const char *name; const char *help; } cgCvarHelp[] = {
+			{ "cg_fov", help_cg_fov },
+			{ "cg_fovAdjust", help_cg_fovAdjust },
+			{ "cg_zoomfov", help_cg_zoomfov },
+			{ "cg_drawGun", help_cg_drawGun },
+			{ "cg_autoswitch", help_cg_autoswitch },
+			{ "cg_trueShotgun", help_cg_trueShotgun },
+			{ "cg_muzzleFlash", help_cg_muzzleFlash },
+			{ "cg_lightningStyle", help_cg_lightningStyle },
+			{ "cg_bubbleTrail", help_cg_bubbleTrail },
+			{ "cg_smoke_SG", help_cg_smoke_SG },
+			{ "cg_smokeRadius_RL", help_cg_smokeRadius_RL },
+			{ "cg_smokeRadius_GL", help_cg_smokeRadius_GL },
+			{ "cg_railTrailTime", help_cg_railTrailTime },
+			{ "cg_railTrailRadius", help_cg_railTrailRadius },
+			{ "cg_oldRail", help_cg_oldRail },
+			{ "cg_oldRocket", help_cg_oldRocket },
+			{ "cg_oldPlasma", help_cg_oldPlasma },
+			{ "cg_trueLightning", help_cg_trueLightning },
+			{ "cg_gunX", help_cg_gunX },
+			{ "cg_gunY", help_cg_gunY },
+			{ "cg_gunZ", help_cg_gunZ },
+			{ "cg_brassTime", help_cg_brassTime },
+			{ "cg_bob", help_cg_bob },
+			{ "cg_kickScale", help_cg_kickScale },
+			{ "cg_screenDamageAlpha", help_cg_screenDamageAlpha },
+			{ "cg_screenDamageAlphaTeam", help_cg_screenDamageAlphaTeam },
+			{ "cg_draw2D", help_cg_draw2D },
+			{ "cg_drawStatus", help_cg_drawStatus },
+			{ "cg_drawTimer", help_cg_drawTimer },
+			{ "cg_drawFPS", help_cg_drawFPS },
+			{ "cg_drawSpeed", help_cg_drawSpeed },
+			{ "cg_drawSnapshot", help_cg_drawSnapshot },
+			{ "cg_draw3dIcons", help_cg_draw3dIcons },
+			{ "cg_drawIcons", help_cg_drawIcons },
+			{ "cg_drawAmmoWarning", help_cg_drawAmmoWarning },
+			{ "cg_drawWeaponSelect", help_cg_drawWeaponSelect },
+			{ "cg_drawCrosshair", help_cg_drawCrosshair },
+			{ "cg_drawCrosshairNames", help_cg_drawCrosshairNames },
+			{ "cg_crosshairColor", help_cg_crosshairColor },
+			{ "cg_crosshairSize", help_cg_crosshairSize },
+			{ "cg_crosshairHealth", help_cg_crosshairHealth },
+			{ "cg_crosshairX", help_cg_crosshairX },
+			{ "cg_crosshairY", help_cg_crosshairY },
+			{ "cg_drawRewards", help_cg_drawRewards },
+			{ "cg_drawRewardsRowSize", help_cg_drawRewardsRowSize },
+			{ "cg_wstatsTime", help_cg_wstatsTime },
+			{ "cg_lagometer", help_cg_lagometer },
+			{ "cg_drawTeamOverlay", help_cg_drawTeamOverlay },
+			{ "cg_drawHudscore", help_cg_drawHudscore },
+			{ "cg_drawCenterPrint", help_cg_drawCenterPrint },
+			{ "cg_chatTime", help_cg_chatTime },
+			{ "cg_chatHeight", help_cg_chatHeight },
+			{ "cg_chatPosition", help_cg_chatPosition },
+			{ "cg_teamChatTime", help_cg_teamChatTime },
+			{ "cg_teamChatHeight", help_cg_teamChatHeight },
+			{ "cg_teamChatsOnly", help_cg_teamChatsOnly },
+			{ "cg_scorePlums", help_cg_scorePlums },
+			{ "cg_autoHop", help_cg_autoHop },
+			{ "shortName", help_shortName },
+			{ "clan", help_clan },
+			{ "cg_hitBeep", help_cg_hitBeep },
+			{ "cg_killBeep", help_cg_killBeep },
+			{ "s_ambient", help_s_ambient },
+			{ "cg_enemyModel", help_cg_enemyModel },
+			{ "cg_enemyColors", help_cg_enemyColors },
+			{ "cg_teamModel", help_cg_teamModel },
+			{ "cg_teamColors", help_cg_teamColors },
+			{ "cg_deadBodyDarken", help_cg_deadBodyDarken },
+			{ "cg_simpleItems", help_cg_simpleItems },
+			{ "cg_marks", help_cg_marks },
+			{ "cg_gibs", help_cg_gibs },
+			{ "cg_shadows", help_cg_shadows },
+			{ "cg_noTaunt", help_cg_noTaunt },
+			{ "cg_noProjectileTrail", help_cg_noProjectileTrail },
+			{ "cg_autoAction", help_cg_autoAction },
+			{ "cg_followKiller", help_cg_followKiller },
+			{ "cg_deferPlayers", help_cg_deferPlayers },
+			{ "cg_predictItems", help_cg_predictItems },
+			{ "cg_predictTeleport", help_cg_predictTeleport },
+			{ "cg_delag", help_cg_delag },
+			{ "cg_projectileNudge", help_cg_projectileNudge },
+			{ "cg_smoothClients", help_cg_smoothClients },
+			{ "cg_thirdPerson", help_cg_thirdPerson }
+		};
+		for ( i = 0; i < (int)ARRAY_LEN( cgCvarHelp ); i++ ) {
+			trap_Cvar_SetHelp( cgCvarHelp[i].name, cgCvarHelp[i].help );
+		}
+	}
 }
 
 
@@ -1172,6 +1269,12 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 			trap_R_AddLinearLightToScene = (void (*)( const vec3_t, const vec3_t, float, float, float, float ))~atoi( value ); // RWA: cast straight to the function pointer type (same value)
 			linearLight = qtrue;
 		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {	// RWA
+			trap_Cvar_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
+		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {	// RWA
+			trap_Cmd_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
+		}
 #else
 		dll_com_trapGetValue = atoi( value );
 		if ( trap_GetValue( value, sizeof( value ), "trap_R_AddRefEntityToScene2" ) ) {
@@ -1181,6 +1284,12 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		if ( trap_GetValue( value, sizeof( value ), "trap_R_AddLinearLightToScene_Q3E" ) ) {
 			dll_trap_R_AddLinearLightToScene = atoi( value );
 			linearLight = qtrue;
+		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {	// RWA
+			dll_trap_Cvar_SetHelp = atoi( value );
+		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {	// RWA
+			dll_trap_Cmd_SetHelp = atoi( value );
 		}
 #endif
 	}

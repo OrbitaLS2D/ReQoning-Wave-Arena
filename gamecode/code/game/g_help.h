@@ -1,0 +1,353 @@
+/*
+===========================================================================
+ReQoning Wave Arena - g_help.h
+Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
+
+This file is part of ReQoning Wave Arena.
+
+ReQoning Wave Arena is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+ReQoning Wave Arena is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with ReQoning Wave Arena; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+// Editable server game (qagame) help text for RWA cvars and commands.
+// Format: first line is the short description; remaining lines are full help.
+
+#ifndef G_HELP_H
+#define G_HELP_H
+
+// --- Game Modes, Rulesets & Limits ---
+
+#define help_g_gametype \
+"active gametype index (prefer " S_COLOR_CVAR "g_mode " S_COLOR_HELP "or " S_COLOR_CMD "mode " S_COLOR_HELP "in RWA)\n" \
+"Latched; takes effect on map load."
+
+#define help_g_mode \
+"active RWA game mode name\n" \
+"Examples: " S_COLOR_VAL "ffa, 1v1, 2v2, mt, tdm, ctf, rctf, 1fctf, ca, ft, ift, rft, rfa, ta, rwa" S_COLOR_HELP "\n" \
+"Use " S_COLOR_CMD "mode " S_COLOR_HELP "or " S_COLOR_CMD "callvote mode <name> " S_COLOR_HELP "to switch modes."
+
+#define help_g_ruleset \
+"gameplay ruleset preset\n" \
+S_COLOR_VAL "    vq3 " S_COLOR_HELP "= Vanilla Quake 3 weapons and items\n" \
+S_COLOR_VAL "    ta  " S_COLOR_HELP "= Team Arena weapons and holdables\n" \
+"Latched; use " S_COLOR_CMD "callvote ruleset <vq3|ta> " S_COLOR_HELP "to change mid-match."
+
+#define help_server_availableModes \
+"space-separated list of modes allowed for voting and mode switching"
+
+#define help_g_mtGames \
+"number of parallel duel arenas in Multitourney (" S_COLOR_VAL "mt" S_COLOR_HELP ") mode (1-6)\n" \
+"Default is " S_COLOR_VAL "4" S_COLOR_HELP ". Latched; applies on next map load."
+
+#define help_server_availableVotes \
+"space-separated list of vote types enabled for " S_COLOR_CMD "callvote"
+
+#define help_g_maxGameClients \
+"maximum number of active playing clients (0 = unlimited up to " S_COLOR_CVAR "sv_maxclients" S_COLOR_HELP ")\n" \
+"Extra connected players stay as spectators."
+
+#define help_fraglimit \
+"score/frag limit to win a match (0 = no frag limit)"
+
+#define help_timelimit \
+"match time limit in minutes (0 = no time limit)"
+
+#define help_capturelimit \
+"flag captures required to win a CTF match (0 = no capture limit)"
+
+#define help_roundlimit \
+"rounds required to win in round-based modes (CA, Freeze Tag, etc.)\n" \
+"Default is " S_COLOR_VAL "10" S_COLOR_HELP "."
+
+#define help_roundtimelimit \
+"maximum duration of a single round in seconds (round-based modes)\n" \
+"Default is " S_COLOR_VAL "180" S_COLOR_HELP "."
+
+#define help_dmflags \
+"retired in RWA (ignored; gameplay rules are set by the active mode)"
+
+#define help_g_noSelfDamage \
+"retired in RWA (ignored; self-damage is controlled by the active mode)"
+
+// --- Match Flow, Teams & Warmup ---
+
+#define help_g_warmup \
+"warmup countdown duration in seconds once players are ready\n" \
+"Default is " S_COLOR_VAL "10" S_COLOR_HELP "; set to " S_COLOR_VAL "0 " S_COLOR_HELP "to skip warmup."
+
+#define help_sv_warmupReadyPercentage \
+"fraction of playing humans who must " S_COLOR_CMD "ready " S_COLOR_HELP "to start the warmup countdown\n" \
+"Default is " S_COLOR_VAL "0.51 " S_COLOR_HELP "(simple majority)."
+
+#define help_g_minPlayers \
+"minimum players required to start a non-team match (default: " S_COLOR_VAL "2" S_COLOR_HELP ")"
+
+#define help_g_maxPlayers \
+"maximum active players allowed in non-team modes (0 = unlimited)"
+
+#define help_g_minTeamPlayers \
+"minimum players per team required to start a team match (default: " S_COLOR_VAL "1" S_COLOR_HELP ")"
+
+#define help_g_maxTeamPlayers \
+"maximum players per team in team modes (0 = unlimited)"
+
+#define help_g_autoJoin \
+"automatically places connecting players into FFA/Duel instead of spectators\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Join as spectator\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Auto-join active game"
+
+#define help_g_teamAutoJoin \
+"automatically assigns connecting players to a team in team modes\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Join as spectator\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Auto-join a team"
+
+#define help_g_teamForceBalance \
+"prevents players from joining the team that already has more players\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Unbalanced teams allowed\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Enforce team balance"
+
+#define help_g_allowKill \
+"controls whether players may use the " S_COLOR_CMD "kill " S_COLOR_HELP "suicide command\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled (default in RWA)\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Allowed"
+
+#define help_g_tossWeapon \
+"drops your active weapon when fragged\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
+
+#define help_g_forcerespawn \
+"seconds before a dead player is forced to respawn (0 = disabled)"
+
+#define help_g_inactivity \
+"seconds of inactivity before a player is kicked (0 = disabled)"
+
+#define help_g_redteam \
+"custom display name for the Red team (empty uses Red)"
+
+#define help_g_blueteam \
+"custom display name for the Blue team (empty uses Blue)"
+
+// --- Physics, Movement & Network ---
+
+#define help_pmove_fixed \
+"runs player movement physics at a fixed " S_COLOR_CVAR "pmove_msec " S_COLOR_HELP "timestep\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled (use " S_COLOR_CVAR "pmove_float 1" S_COLOR_HELP ")\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Fixed integer timestep"
+
+#define help_pmove_msec \
+"timestep in milliseconds used when " S_COLOR_CVAR "pmove_fixed " S_COLOR_HELP "is 1 (default: " S_COLOR_VAL "8" S_COLOR_HELP ")"
+
+#define help_pmove_float \
+"framerate-independent floating-point player movement physics\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Classic integer rounding\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Smooth framerate-independent physics (default)"
+
+#define help_pmove_AutoHop \
+"server-side toggle allowing players to hold jump to auto-hop (" S_COLOR_CVAR "cg_autoHop" S_COLOR_HELP ")\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Force auto-hop off for all players\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Allow client " S_COLOR_CVAR "cg_autoHop"
+
+#define help_g_predictPVS \
+"enables server PVS prediction for smoother player visibility around corners"
+
+#define help_g_smoothClients \
+"allows client-side extrapolation/smoothing of player movement"
+
+#define help_g_synchronousClients \
+"locks client updates to server frames (needed for certain server-side demos)"
+
+#define help_server_teleportMissiles \
+"allows rockets, grenades, and plasma projectiles to travel through teleporters\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Projectiles stop at teleporters\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Projectiles pass through teleporters"
+
+// --- Voting, Rotation, Logging & Admin ---
+
+#define help_g_allowVote \
+"enables mid-match player voting via " S_COLOR_CMD "callvote" S_COLOR_HELP " / " S_COLOR_CMD "cv\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
+
+#define help_g_allowSpecVote \
+"allows spectators to call and cast mid-game votes\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Players only (default)\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Spectators may also vote"
+
+#define help_g_mapVote \
+"enables the end-of-match map vote screen during intermission\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
+
+#define help_server_rotation \
+"enables automatic map rotation from " S_COLOR_CVAR "server_mapPoolFile\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
+
+#define help_server_mapPoolFile \
+"map pool file containing QL-style " S_COLOR_VAL "map|mode " S_COLOR_HELP "lines\n" \
+"Default is " S_COLOR_VAL "mappool.txt" S_COLOR_HELP ". Used by rotation, end-of-match voting, and dedicated autostart."
+
+#define help_g_motd \
+"message of the day displayed to players when connecting"
+
+#define help_g_password \
+"server join password (leave empty for an open server)"
+
+#define help_g_needpass \
+"read-only flag indicating whether the server requires a password"
+
+#define help_g_banIPs \
+"space-separated list of banned IP addresses/masks"
+
+#define help_g_filterBan \
+"enables IP ban filtering using " S_COLOR_CVAR "g_banIPs"
+
+#define help_g_log \
+"filename for server match logs (default: " S_COLOR_VAL "games.log" S_COLOR_HELP "; empty disables)"
+
+#define help_g_logSync \
+"flushes " S_COLOR_CVAR "g_log " S_COLOR_HELP "after every line when set to 1"
+
+// --- Player & Server Game Commands ---
+
+#define help_callvote \
+"calls a server vote (alias: " S_COLOR_CMD "cv" S_COLOR_HELP ")\n" \
+"Usage: " S_COLOR_CMD "callvote " S_COLOR_VAL "<vote> [args]" S_COLOR_HELP "\n" \
+"Examples: " S_COLOR_CMD "cv " S_COLOR_VAL "mode ca" S_COLOR_HELP ", " S_COLOR_CMD "cv " S_COLOR_VAL "map oa_dm3" S_COLOR_HELP ", " S_COLOR_CMD "cv " S_COLOR_VAL "map_restart"
+
+#define help_vote \
+"casts a vote on an active callvote or intermission map vote\n" \
+"Usage: " S_COLOR_CMD "vote " S_COLOR_VAL "<yes|no|1-N>"
+
+#define help_mapvote \
+"casts a vote during the end-of-match map vote screen\n" \
+"Usage: " S_COLOR_CMD "mapvote " S_COLOR_VAL "<1-N>"
+
+#define help_callteamvote \
+"calls a team-only vote (e.g. " S_COLOR_VAL "leader" S_COLOR_HELP ")"
+
+#define help_teamvote \
+"casts a vote on an active team vote (" S_COLOR_VAL "yes " S_COLOR_HELP "or " S_COLOR_VAL "no" S_COLOR_HELP ")"
+
+#define help_ready \
+"marks you ready during warmup to start the match (alias: " S_COLOR_CMD "readyup" S_COLOR_HELP ")"
+
+#define help_notready \
+"clears your ready status during warmup"
+
+#define help_cmd_wstats \
+"requests weapon accuracy and match stats from the server"
+
+#define help_lock \
+"locks your team so other players cannot join it"
+
+#define help_unlock \
+"unlocks your team so players can join again"
+
+#define help_team \
+"joins a team or switches to spectator\n" \
+"Usage: " S_COLOR_CMD "team " S_COLOR_VAL "<red|blue|free|spectator|s>"
+
+#define help_follow \
+"spectates a specific player by name or client number\n" \
+"Usage: " S_COLOR_CMD "follow " S_COLOR_VAL "<player|clientnum>"
+
+#define help_follownext \
+"cycles the spectator camera to the next player"
+
+#define help_followprev \
+"cycles the spectator camera to the previous player"
+
+#define help_arena \
+"lists or switches arenas in Multitourney (" S_COLOR_VAL "mt" S_COLOR_HELP ") mode (alias: " S_COLOR_CMD "game" S_COLOR_HELP ")\n" \
+"Usage: " S_COLOR_CMD "arena " S_COLOR_VAL "[1-6]"
+
+#define help_kill \
+"suicides your player (only works when " S_COLOR_CVAR "g_allowKill " S_COLOR_HELP "is 1)"
+
+#define help_say \
+"sends a chat message to all players\n" \
+"Usage: " S_COLOR_CMD "say " S_COLOR_VAL "<message>"
+
+#define help_say_team \
+"sends a chat message to your teammates only\n" \
+"Usage: " S_COLOR_CMD "say_team " S_COLOR_VAL "<message>"
+
+#define help_tell \
+"sends a private chat message to one player\n" \
+"Usage: " S_COLOR_CMD "tell " S_COLOR_VAL "<clientnum> <message>"
+
+#define help_give \
+"cheat command: gives health, armor, weapons, ammo, or powerups\n" \
+"Usage: " S_COLOR_CMD "give " S_COLOR_VAL "<all|weapons|ammo|health|armor|itemname>"
+
+#define help_loaded \
+"cheat command: gives all weapons with full ammo"
+
+#define help_god \
+"cheat command: toggles invulnerability"
+
+#define help_notarget \
+"cheat command: toggles invisibility to bots and AI"
+
+#define help_noclip \
+"cheat command: toggles flying through walls"
+
+#define help_where \
+"prints your current map coordinates"
+
+#define help_setviewpos \
+"cheat command: teleports you to coordinates " S_COLOR_VAL "<x> <y> <z> <yaw>"
+
+#define help_mode \
+"server command: prints or changes the active RWA game mode\n" \
+"Usage: " S_COLOR_CMD "mode " S_COLOR_VAL "[modename] [mapname]"
+
+#define help_abort \
+"server command: aborts the running match and returns to warmup"
+
+#define help_readyall \
+"server command: forces all playing humans ready during warmup"
+
+#define help_rotate \
+"server command: advances to the next map/mode in the map pool rotation"
+
+#define help_mappool_reload \
+"server command: reloads and prints entries from " S_COLOR_CVAR "server_mapPoolFile"
+
+#define help_addbot \
+"server command: adds an AI bot to the match\n" \
+"Usage: " S_COLOR_CMD "addbot " S_COLOR_VAL "<botname> [skill 1-5] [team] [delay] [altname]"
+
+#define help_botlist \
+"server command: lists all available bot characters"
+
+#define help_forceteam \
+"server command: moves a player to a specific team or spectator\n" \
+"Usage: " S_COLOR_CMD "forceteam " S_COLOR_VAL "<player|clientnum> <red|blue|free|spectator>"
+
+#define help_entitylist \
+"server command: dumps all active game entities for debugging"
+
+#define help_addip \
+"server command: adds an IP address or mask to " S_COLOR_CVAR "g_banIPs"
+
+#define help_removeip \
+"server command: removes an IP address or mask from " S_COLOR_CVAR "g_banIPs"
+
+#define help_listip \
+"server command: prints currently banned IP addresses"
+
+#endif // G_HELP_H
