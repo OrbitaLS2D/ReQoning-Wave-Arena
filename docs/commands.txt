@@ -3,8 +3,8 @@
 ****************************************************
 
 Console commands a player or admin can use. Cvars are in docs/cvars/client.txt,
-docs/cvars/server.txt and docs/cvars/engine.txt; this file does not list them. Each line is
-"name <arguments>  description", taken from the handler in the code.
+docs/cvars/server.txt and docs/cvars/engine.txt. Each line is
+"name <arguments>  description".
 
 Where a command lives:
     engine  - registered by the engine (client, dedicated server or both)
@@ -12,14 +12,13 @@ Where a command lives:
     ui      - handled by the menu module (q3_ui)
     game    - handled by the server game module
 
-A command typed in the client console that the engine and cgame do not know
-is sent to the server; the game answers "unknown cmd <name>" if it does not
-know it either. "cmd <text>" sends text to the server directly.
-Server and game commands in section 5 can be typed at the dedicated server
-console or sent with rcon <command> from a client that has set rconPassword
-to the server's rconPassword.
-Not listed: cvars, and commands that only exist in debug builds
-(zonelog needs ZONE_DEBUG; hunklog and hunksmalllog need HUNK_DEBUG).
+A client console command that the engine and cgame do not know is sent to
+the server. The game answers "unknown cmd <name>" if it does not know it.
+"cmd <text>" sends text to the server directly.
+Section 5 commands can be typed at the dedicated server console, or sent
+with rcon <command> from a client whose rconPassword matches the server's.
+Not listed: debug-build commands (zonelog needs ZONE_DEBUG; hunklog and
+hunksmalllog need HUNK_DEBUG).
 
 
 ========================
@@ -108,6 +107,8 @@ follow <player>             spectate a player (names or number). No argument sto
 follownext / followprev     follow the next / previous player
 kill                        suicide; blocked unless g_allowKill is 1
 where                       print your position
+players                     list client number, team (f, r, b, s) and name. For everyone.
+                            Does not show addresses.
 ready / readyup             toggle ready during warmup (also clears when you change team)
 notready                    clear your ready state
 lock / unlock               team modes, players on red or blue only: lock or unlock your
@@ -124,6 +125,7 @@ here                        back from afk: asks to play, so you join (or get in 
 teamtask <n>                set your team task in userinfo (bot orders)
 gc <player> <order>         send a team order to a player (used by tcmd)
 callvote <type> [args]      call a vote (cv is an alias, see below)
+                            with no type, lists the vote types this server allows
 cv <type> [args]            same as callvote
 vote <yes|no|1|0>           answer the running vote; during the end-of-match
                             map vote, vote 1-N picks map N
@@ -142,14 +144,18 @@ callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off
     nextmap                     next map from the map pool (needs server_rotation 1)
     kick <player name>          kick a player
     clientkick <client number>  kick a player by number
+    spectate <player>           move a player to spectator (alias: spec)
     mode <name> [map]           switch mode (without a name, lists votable modes)
-    timelimit <minutes>         change timelimit
-    fraglimit <n>               change fraglimit
-    capturelimit <n>            change capturelimit
-    roundlimit <rounds>         change roundlimit (round-based modes)
+    timelimit <minutes>         change timelimit for this map
+    fraglimit <n>               change fraglimit for this map (FFA, TDM, duel and other frag-scored modes)
+    capturelimit <n>            change capturelimit for this map (CTF modes)
+    roundlimit <rounds>         change roundlimit for this map (round-based modes such as CA and Freeze)
     ruleset <vq3|ta>            change the item ruleset (warmup only; 1v1, 2v2, mt, ffa, tdm, ft)
     abort                       abort the match and go back to warmup (match only; not allowed
                                 unless server_availableVotes lists abort)
+A passed timelimit, fraglimit, capturelimit, or roundlimit vote lasts for the current map only.
+map_restart keeps it. The next map restores that mode's default, unless the server
+admin set that limit in the config or with rcon.
 Up to four commands separated by ; are allowed in one quoted vote string.
 
 

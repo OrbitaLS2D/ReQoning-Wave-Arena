@@ -105,7 +105,7 @@ set g_allowVote "1"
     // 1 = players may callvote; 0 = disabled. default 1
 set g_mapVote "1"
     // 1 = end-of-match map vote (up to three maps picked only from the pool lines, in every mode; no usable pool line = no vote); 0 = no vote. default 1
-set server_availableVotes "map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset"
+set server_availableVotes "map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit ruleset"
     // space- or comma-separated /callvote types that players may call, or "*" for every type. default is every current type except abort (map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset); abort works only when added to this list. does not affect the end-of-match ballot (g_mapVote) or callteamvote. g_allowVote 0 still disables all call votes
 
 // ---- Teams and joining ----

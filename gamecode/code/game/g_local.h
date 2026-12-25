@@ -850,6 +850,13 @@ const char *G_CurrentModeName( void );
 void G_ModeList( char *buf, int bufSize, qboolean votableOnly );
 void Svcmd_Mode_f( void );
 const bg_mode_t *G_Mode( void );				// RWA: rules of the running mode, never NULL
+void G_CaptureLimitAdmin( void );			// RWA: remember admin score-limit overrides from config
+void G_ApplyLimitBaseline( int restart );	// RWA: next map restores mode default unless admin override
+void G_ShutdownLimitVotes( int restart );	// RWA: drop current-map score-limit votes on map change
+qboolean G_ConsoleMapLimit( void );			// RWA: rwa_maplimit, used by a passed score-limit vote
+void G_NoteLimitCvarChanges( void );		// RWA: an admin change to a score limit becomes the override
+void G_MakeScoreLimitVotesTemporary( void );	// RWA: passed score-limit votes last for this map only
+void G_MakeSpectateVotesExecute( void );	// RWA: passed spectate vote runs forceteam <client> spectator
 int G_MaxTeamPlayers( void );					// RWA: g_maxTeamPlayers and the mode's teamSize rule, 0 = no limit
 qboolean G_TeamLocked( team_t team );			// RWA: red / blue locked with /lock (an empty team unlocks itself)
 qboolean G_QueueEligible( const gclient_t *client );	// RWA: g_main.c, spectator in line to play (TODO 37)

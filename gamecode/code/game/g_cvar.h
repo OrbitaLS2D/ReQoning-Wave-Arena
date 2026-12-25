@@ -49,6 +49,8 @@ G_CVAR( g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LA
 // next map change or map_restart, then it is cleared.
 G_CVAR( g_mode, "g_mode", "", CVAR_SERVERINFO, 0, qfalse, qfalse )
 G_CVAR( g_modePending, "g_modePending", "", 0, 0, qfalse, qfalse )
+// RWA: score-limit vote state across map changes: seen adminFrag adminCap adminRound voteBits restoreBits
+G_CVAR( g_limitState, "rwa_limitState", "", 0, 0, qfalse, qfalse )
 // RWA: item ruleset for the pickup modes: "vq3" (Quake 3 Arena spawn flags:
 // keep "notta" entities, drop "notq3a") or "ta" (Team Arena spawn flags: drop
 // "notta"). Latched: a change applies on the next map load or map_restart.
@@ -64,7 +66,7 @@ G_CVAR( g_mtGames, "g_mtGames", "4", CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfals
 // Default is every current /callvote type; "*" still means every type.
 // Not serverinfo (sent as CS_AVAILVOTES).
 G_CVAR( g_serverAvailableVotes, "server_availableVotes",
-	"map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset", 0, 0, qfalse, qfalse )	// RWA
+	"map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit ruleset", 0, 0, qfalse, qfalse )	// RWA
 
 G_CVAR( g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many total, including spectators
 G_CVAR( g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse, qfalse ) // allow this many active

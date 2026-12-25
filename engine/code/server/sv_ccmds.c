@@ -833,7 +833,7 @@ static void SV_Status_f( void ) {
 		if ( cl->state == CS_FREE )
 			continue;
 
-		Com_Printf( "%2i ", i ); // id
+		Com_Printf( S_COLOR_WHITE "%2i ", i ); // id	// RWA: white client number
 		ps = SV_GameClientNum( i );
 		Com_Printf( "%5i ", ps->persistant[PERS_SCORE] );
 
@@ -849,7 +849,7 @@ static void SV_Status_f( void ) {
 	
 		// variable-length name field
 		s = np[ i ];
-		Com_Printf( "%s", s );
+		Com_Printf( S_COLOR_WHITE "%s", s );	// RWA: name keeps the player's colors
 		l = max_namelength - nl[ i ];
 		for ( j = 0; j < l; j++ )
 			Com_Printf( " " );

@@ -1158,6 +1158,18 @@ void CG_PredictPlayerState( void ) {
 		// when it actually inflicts damage
 		cg_pmove.gauntletHit = qfalse;
 
+		// RWA: PMF_ATTACK_LOCKOUT is bit 16, and pm_flags is sent as 16 bits,
+		// so the client never receives the server's lockout. Apply the same
+		// rule here from the round state the client already has: in round
+		// modes, no weapon fire and no fire animation during the countdown
+		// before each round. Warmup, including the ready countdown, can fire.
+		if ( cgs.modeRules && cgs.modeRules->roundBased
+			&& !cg.warmup && cgs.roundState == ROUND_COUNTDOWN ) {
+			cg.predictedPlayerState.pm_flags |= PMF_ATTACK_LOCKOUT;
+		} else {
+			cg.predictedPlayerState.pm_flags &= ~PMF_ATTACK_LOCKOUT;
+		}
+
 		if ( cg_pmove.pmove_fixed ) {
 			cg_pmove.cmd.serverTime = ((cg_pmove.cmd.serverTime + cg_pmove.pmove_msec-1) / cg_pmove.pmove_msec) * cg_pmove.pmove_msec;
 		}
@@ -1190,6 +1202,12 @@ void CG_PredictPlayerState( void ) {
 		} else {
 			*cg_pmove.ps = cg.savedPmoveStates[ stateIndex ];
 			stateIndex = ( stateIndex + 1 ) % NUM_SAVED_STATES;
+			// RWA: a saved state can still be mid-shot from before the countdown
+			if ( ( cg.predictedPlayerState.pm_flags & PMF_ATTACK_LOCKOUT )
+				&& cg.predictedPlayerState.weaponstate == WEAPON_FIRING ) {
+				cg.predictedPlayerState.weaponstate = WEAPON_READY;
+				cg.predictedPlayerState.weaponTime = 0;
+			}
 		}
 
 		moved = qtrue;

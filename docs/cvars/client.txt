@@ -52,9 +52,9 @@ cg_enemyModel [ pm | modelname ]
 
     sets model for enemies
 
-    "pm" means use current bright colored enemy model if model is known for mod i.e. there is possible to modify model colors
-    "fb" means the same with the fullbright skin
-    if model is unknown (like "alien" or so) then it will be forced to "grism"
+    "pm" uses the bright colored enemy model when that model can be recolored.
+    "fb" uses the fullbright skin.
+    An unknown model (such as "alien") is forced to "grism".
 
     cg_enemyModel, cg_enemyColors, cg_teamModel and cg_teamColors can also be
     set from Setup > Team Enemy Models.
@@ -1185,11 +1185,15 @@ ui_practiceSkill <0-5>
     flags:   none, archived, archived
 
     the Practice menu (main menu > Practice): a grid of the modes that
-    can be played offline against bots (Duel, 2v2, FFA, Insta FFA, TDM,
-    Insta TDM, CTF, 1FCTF, Insta CTF), a bot skill (1 to 5, or Random)
-    and Fight. Fight starts a local game of that mode on random maps that
-    fit it (no repeat until every map was played), with the mode's limits
-    and its normal number of bots: 1 in Duel, 3 in 2v2, 7 in the others.
+    can be played offline against bots (Free For All, Instagib FFA, Duel,
+    2v2 Duel, Tourney Arena, Team Deathmatch, Instagib TDM, Clan Arena,
+    ReQoning Arena, Capture the Flag, ReQoning CTF, One Flag CTF,
+    Instagib CTF, Freeze Tag, Insta Freeze Tag, ReQoning Freeze, Freeze
+    Arena), a bot skill (1 to 5, or Random) and Fight. Fight starts a
+    local game of that mode on random maps that fit it (no repeat until
+    every map was played), with the mode's limits and its normal number
+    of bots: 1 in Duel and Tourney Arena, 3 in 2v2, 5 in ReQoning Arena,
+    7 in the others.
     Random gives each bot a skill from 1 to 4; in team modes bots come in
     pairs, one per team, with the same skill, so both teams get the same
     total.

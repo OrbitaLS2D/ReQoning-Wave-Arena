@@ -8,7 +8,7 @@ All paths are relative to the repository root.
   - `reqwa_opengl_*` (`.so` / `.dll`): classic OpenGL 1.1 renderer. **This is the default** (`cl_renderer opengl`).
   - `reqwa_vulkan_*`: Vulkan renderer, chosen in Setup → System. If Vulkan fails to start, the client falls back to OpenGL 1.1 and saves `cl_renderer opengl`.
 - `reqwa.ded` dedicated server. Separate binary, no renderer.
-- QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and six `rwapak*.pk3` files (`rwapak1-scripts`, `rwapak2-media`, `rwapak3-models`, `rwapak4-maps`, `rwapak5-q3compat`, and `rwapak6-vm`: assets, the default map pool, credit/license texts, the OpenArena maps, and the QVMs). The license and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
+- QVMs (`qagame.qvm`, `cgame.qvm`, `ui.qvm`) and six `rwapak*.pk3` files: `rwapak1-scripts`, `rwapak2-media`, `rwapak3-models`, `rwapak4-maps`, `rwapak5-q3compat`, and `rwapak6-vm`. Together they hold the assets, default map pool, credit and license texts, OpenArena maps, and QVMs. `rwapak6-vm.pk3` ships the three QVMs as version 2, with the switch jump targets inside each `.qvm` and no separate `.jts` files. License and credit texts are the only docs that ship; README, INSTALL, the cvar docs and the example config stay in the repository.
 
 There is no macOS build. The ioquake3 OpenGL2 renderer was removed in 0.3.3.
 
@@ -20,7 +20,7 @@ Install the build dependencies (Ubuntu example):
 * `sudo apt install libxxf86dga-dev libxrandr-dev libxxf86vm-dev libasound-dev`
 * `sudo apt install libsdl2-dev`
 
-The root `Makefile` notes that the project is built inside a `q3dev` distrobox; any Linux box with the packages above should work the same way.
+The root `Makefile` notes that the project is built inside a `q3dev` distrobox. Any Linux box with the packages above should work.
 
 From the repository root:
 
@@ -51,7 +51,7 @@ Cross-compile or build natively with the engine Makefile:
 
 `make -C engine PLATFORM=mingw32 ARCH=x86_64`
 
-Windows is 64-bit (`x86_64`) only; `PLATFORM=mingw32 ARCH=x86` stops with an error. Binaries land in `engine/build/release-mingw32-x86_64/` (`reqwa.x64.exe`, `reqwa.ded.x64.exe`, `reqwa_opengl_x86_64.dll`, `reqwa_vulkan_x86_64.dll`). The client links SDL 2.0.10 and zlib into the exe from the vendored static `engine/code/libsdl/windows/mingw/lib64/libSDL264.a` and the MinGW `libz.a`, so it does not copy `SDL264.dll` or `zlib1.dll`. The renderer DLLs stay separate. The dedicated server does not use SDL, curl, or zlib.
+Windows is 64-bit (`x86_64`) only; `PLATFORM=mingw32 ARCH=x86` stops with an error. Binaries land in `engine/build/release-mingw32-x86_64/` (`reqwa.x64.exe`, `reqwa.ded.x64.exe`, `reqwa_opengl_x86_64.dll`, `reqwa_vulkan_x86_64.dll`). The client links SDL 2.0.10 and zlib into the exe from the vendored static `engine/code/libsdl/windows/mingw/lib64/libSDL264.a` and the MinGW `libz.a`, so it does not need `SDL264.dll` or `zlib1.dll`. The renderer DLLs stay separate. The dedicated server does not use SDL, curl, or zlib.
 
 A cross-compile on Linux needs a 64-bit MinGW-w64 toolchain and a MinGW zlib (`gcc-mingw-w64-x86-64`, `binutils-mingw-w64-x86-64`, `libz-mingw-w64-dev` on Debian/Ubuntu).
 
@@ -90,7 +90,7 @@ To rebuild (from a curl 8.23.0 source tree, with a MinGW-w64 cross toolchain and
 
 Then copy `PREFIX64/lib/libcurl.a` to `engine/code/libcurl/windows/mingw/lib64/libcurl.a`, and `PREFIX64/include/curl/*` over `engine/code/libcurl/windows/include/curl/`. Refresh this Windows copy now and then for curl security fixes.
 
-The engine Makefile already links `-lcrypt32 -lbcrypt -lsecur32 -ladvapi32` plus the MinGW `libz.a` (and `ws2_32` / `iphlpapi` from the common Windows `LDFLAGS`). There is no Visual Studio / MSVC libcurl copy; RWA builds Windows only through MinGW (`x86_64`).
+The engine Makefile already links `-lcrypt32 -lbcrypt -lsecur32 -ladvapi32` plus the MinGW `libz.a` (and `ws2_32` / `iphlpapi` from the common Windows `LDFLAGS`). There is no Visual Studio / MSVC libcurl copy. Windows builds use MinGW (`x86_64`) only.
 
 ## Makefile options
 
@@ -106,7 +106,7 @@ Options for the engine Makefile (`make -C engine ...`, or put them in `engine/Ma
 
 `USE_OPENGL=1` - build the OpenGL renderer library, enabled by default
 
-`USE_RENDERER_DLOPEN=1` - build every enabled renderer as a separate library and load the one named by `\cl_renderer` at runtime. Enabled by default and how RWA ships. (The Makefile still has the `0` setting that links a single renderer into the client; RWA does not use it.)
+`USE_RENDERER_DLOPEN=1` - build every enabled renderer as a separate library and load the one named by `\cl_renderer` at runtime. Enabled by default, and how RWA ships. The Makefile still has `0`, which links a single renderer into the client; RWA does not use it.
 
 `RENDERER_DEFAULT=opengl` - default value of `\cl_renderer`; valid options are `opengl` and `vulkan`
 

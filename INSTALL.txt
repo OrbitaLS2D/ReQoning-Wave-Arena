@@ -6,24 +6,24 @@ Homage to Quake III Arena, Team Arena, Rocket Arena, OSP, and Threewave.
 
 Not affiliated with id Software, Bethesda, Quake Live, or those mods.
 
-This file is in the source repository only. An install has no loose docs;
-the license and credit texts ship inside baserwa/rwapak1-scripts.pk3.
+Source repository only. An install has no loose docs; license and credit
+texts ship inside baserwa/rwapak1-scripts.pk3.
 
 Gametype rules are fixed per mode (the popular Q3 / Quake Live rules):
 weapons, health and armor stay as the mode sets them. The item ruleset
 (g_ruleset, VQ3 or TA) can be set or voted in 1v1, 2v2, mt, ffa, tdm and
-ft, and timelimit, fraglimit, capturelimit and roundlimit can be voted.
-Fullbright and bright enemy skins: cg_enemyModel fb / pm. Q3 / QL / TA maps load if you
-have the files.
+ft. Timelimit, fraglimit, capturelimit and roundlimit can be voted.
+Fullbright and bright enemy skins: cg_enemyModel fb / pm. Q3 / QL / TA maps
+load if you have the files.
 
 Gametypes
 ---------
-Playable in 1.12 beta (default server_availableModes): Duel (1v1), 2v2,
+Playable in 1.13 beta (default server_availableModes): Duel (1v1), 2v2,
 ReQ1v1 (mt), Tourney Arena (ta), Clan Arena (ca), ReQoning Arena (rwa),
 FFA, IFFA, TDM, ITDM, CTF, ReQoning CTF (rctf), One Flag CTF, ICTF,
 Freeze Tag (ft), Instagib Freeze Tag (ift), ReQoning Freeze (rft) and
-Freeze Arena (rfa). Infected is hidden for now. The planned row xpctf is
-marked not available and cannot be selected.
+Freeze Arena (rfa). Infected is hidden. xpctf is not available and cannot
+be selected.
 
 Duel   1v1, 10 min, 125 health, gauntlet + MG, items; waiting line, winner stays
 2v2    CPMA 2v2, 2 per team, 15 min, 5 min overtime periods on a tie,
@@ -43,7 +43,7 @@ Warmup uses that mode's weapons (CTF has no Team Arena guns).
 
 Folder layout (required)
 ------------------------
-Do not flatten this. Names matter.
+Do not flatten this. The names matter.
 
     RWA/
     |-- reqwa.x64                      Linux client
@@ -81,8 +81,8 @@ Linux
      ./reqwa.x64 +set fs_basepath "$HOME/RWA" +set fs_homepath "$HOME/RWA"
 
    Without +set fs_homepath, the engine's default home on Linux is also ~/RWA.
-   The client writes a random "rwakey" file in the home folder on first launch;
-   it is hashed into cl_guid. On Windows it goes in the install folder.
+   On first launch the client writes a random "rwakey" file in the home folder
+   (on Windows, the install folder). It is hashed into cl_guid.
 
 Windows
 -------
@@ -91,28 +91,26 @@ Windows
 
 Same folder names as Linux.
 
-Windows is 64-bit (`x86_64`) only; there is no 32-bit Windows build.
-The Windows client has SDL and zlib built in. It does not need
-SDL264.dll or zlib1.dll next to the exe. The OpenGL and Vulkan renderers
-stay separate DLLs.
+Windows is 64-bit (`x86_64`) only. The Windows client has SDL and zlib
+built in, so it does not need SDL264.dll or zlib1.dll next to the exe.
+The OpenGL and Vulkan renderers stay separate DLLs.
 
-RWA 1.12 beta clients and servers speak network protocol 75, the same as
-1.11 beta, 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each
+RWA 1.13 beta clients and servers speak network protocol 75, the same as
+1.12 beta, 1.11 beta, 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and 0.3.3b, so they connect to each
 other. Older RWA, Quake 3,
 ioquake3, and Quake3e will not connect.
 
 Maps
 ----
-Drop extra map pk3s in maps/. Servers can autodownload there too.
-Folder layout, search order, and why maps/ is a separate folder: docs/folders.md
-in the source repository.
+Drop extra map pk3s in maps/. Server autodownloads go there too.
+Layout, search order, and why maps/ is separate: docs/folders.md.
 
 Credits
 -------
 Engine: Quake3e
 Gamecode: missionpackplus
 Menus: id Software q3_ui + UI Enhanced 1.0 - Ian Jefferies, HypoThermia, uie@planetquake.com
-      (RWA is not UI Enhanced; unused UIE 1.2 .tga art was removed)
+      (RWA is not UI Enhanced)
 Original games: id Software — Quake III Arena / Team Arena
 Full list: docs/CREDITS.txt in the source repository, and inside
 baserwa/rwapak1-scripts.pk3 as docs/CREDITS.txt.
@@ -124,14 +122,14 @@ Dedicated server
 ----------------
 Edit baserwa/rwaserver.cfg (host name, rates, modes, rotation, votes, bots,
 rcon). This is the only dedicated config; the server does not write archived
-cvars over it. Delete it to get the default back: the server writes it once
+cvars over it. Delete it to restore the default: the server writes it once
 on the next start if it is missing. Anything not set in the file stays at
 its default. Map rotation: set server_rotation 1 and list map|mode lines
 (for example q3dm6|ffa) in baserwa/mappool.txt; the default pool is inside
 rwapak1-scripts.pk3. Start with no +map and the rotation picks the first
-map. At the end of a match players vote on the next map (g_mapVote), and
+map. At the end of a match players vote on the next map (g_mapVote).
 server_availableVotes limits which /callvote types players may call.
 callvote nextmap advances to the next pool map (no line argument). Every
-cvar with comments: docs/rwaserver.cfg.example.txt in the source repository.
+cvar, with comments: docs/rwaserver.cfg.example.txt.
 
 default.cfg in rwapak1-scripts.pk3 is the factory file; leave that name alone.

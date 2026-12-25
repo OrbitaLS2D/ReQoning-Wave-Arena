@@ -350,4 +350,8 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 #define help_listip \
 "server command: prints currently banned IP addresses"
 
+#define help_players \
+"lists connected players: client number, team (f, r, b, s) and name"
+
 #endif // G_HELP_H
+

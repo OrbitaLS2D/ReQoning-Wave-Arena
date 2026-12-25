@@ -1,14 +1,9 @@
-NOTE (RWA): the g_gametype list below is the original Missionpack+ set (0-4).
-RWA adds more modes; see the root README.md for the RWA gametypes.
-RWA modes (mode, g_mode, server_availableModes, callvote mode) are documented
-in the "RWA modes" section below. The map pool and
-rotation (server_rotation, server_mapPoolFile, mappool_reload, callvote nextmap /
-mode / map, the end-of-match vote g_mapVote, server_availableVotes) are in
-that section too.
-The dedicated server config (baserwa/rwaserver.cfg) is described in
-"Dedicated server config" below; every cvar it sets, with defaults, is in
-docs/rwaserver.cfg.example.txt. Tuning values that used to be cvars are listed
-under "Locked tuning" near the end.
+The g_gametype list below is the original Missionpack+ set (0-4).
+RWA modes are in "RWA modes" below, with the map pool, rotation, the
+end-of-match vote and server_availableVotes. The dedicated server config
+(baserwa/rwaserver.cfg) is in "Dedicated server config"; every cvar it sets,
+with defaults, is in docs/rwaserver.cfg.example.txt. Former tuning cvars are
+under "Locked tuning".
 
 ****************************************************
 *********** server variables and commands **********
@@ -95,15 +90,12 @@ server_rotation <0|1>
 ========================
 \callvote <votestring>
 
-  semicolons in vote strings now allowed
-  so you can issue up to 4 commands in single vote
-  just don't forget to quote such strings, for example:
+  Up to 4 commands, separated by semicolons, can go in one quoted vote:
 
   \callvote "mode 1v1"
 
-  RWA: the g_gametype vote is replaced by the mode vote. A passed
-  callvote mode applies immediately (see "RWA modes"); you do not
-  need to add map_restart. Examples:
+  The g_gametype vote is replaced by the mode vote. A passed callvote mode
+  applies immediately (see "RWA modes"); map_restart is not needed. Examples:
 
   \callvote mode tdm
   \callvote mode ctf q3ctf1
@@ -677,12 +669,12 @@ applymode <name> [map]
     also marks you ready.
 
     The vote is a q3_ui menu (ui_eom_mapvote.c), not the in-game Call
-    Vote Map menu (ui_ingame_mapvote.c). At intermission the menu opens
-    automatically with the levelshots as the clickable buttons, the map
-    title and "Votes: N" under each, and a countdown. Clicking a
-    levelshot (or pressing 1-N in the menu) sends /vote N. Esc closes
-    the menu; type /mapvotemenu or bare /mapvote to reopen it. /vote 1-N
-    and /mapvote 1-N still work from the console. Spectators can vote too.
+    Vote Map menu (ui_ingame_mapvote.c). At intermission it opens
+    automatically with clickable levelshots, the map title and "Votes: N"
+    under each, and a countdown. Clicking a levelshot, or pressing 1-N in
+    the menu, sends /vote N. Esc closes the menu; /mapvotemenu or bare
+    /mapvote reopens it. /vote 1-N and /mapvote 1-N still work from the
+    console.
     Levelshots are loaded at runtime from
     levelshots/<map> in installed paks; missing shots use
     menu/art/unknownmap. The scoreboard may also show a short hint to

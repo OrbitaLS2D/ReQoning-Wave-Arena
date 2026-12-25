@@ -86,7 +86,7 @@ static const char rwa_defaultServerCfg[] =
 	"// ---- Voting ----\n"
 	"set g_allowVote \"1\"\n"
 	"set g_mapVote \"1\"\n"
-	"set server_availableVotes \"map_restart map nextmap kick clientkick mode timelimit fraglimit capturelimit roundlimit ruleset\"\n"
+	"set server_availableVotes \"map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit ruleset\"\n"
 	"\n"
 	"// ---- Teams and joining ----\n"
 	"set g_autoJoin \"0\"\n"

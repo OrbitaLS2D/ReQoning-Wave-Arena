@@ -1641,6 +1641,90 @@ void Cmd_GameCommand_f( gentity_t *ent ) {
 }
 
 
+
+/*
+==================
+Cmd_Players_f
+
+RWA: list client number, team letter and name. No addresses.
+Team letters: f free, r red, b blue, s spectator.
+==================
+*/
+static void Cmd_Players_f( gentity_t *ent ) {
+	int i, j, len, maxName;
+	gclient_t *cl;
+	char team;
+	const char *teamColor;
+	char name[MAX_NETNAME];
+	char line[MAX_STRING_CHARS];
+	char pad[MAX_NETNAME];
+
+	maxName = 4;	// strlen( "name" )
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[i];
+		if ( cl->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		len = Q_PrintStrlen( cl->pers.netname );
+		if ( len > maxName ) {
+			maxName = len;
+		}
+	}
+
+	trap_SendServerCommand( ent - g_entities, "print \"cl team name\n\"" );
+	Q_strncpyz( line, "-- ---- ", sizeof( line ) );
+	for ( j = 0; j < maxName; j++ ) {
+		Q_strcat( line, sizeof( line ), "-" );
+	}
+	Q_strcat( line, sizeof( line ), "\n" );
+	trap_SendServerCommand( ent - g_entities, va( "print \"%s\"", line ) );
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		cl = &level.clients[i];
+		if ( cl->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		switch ( cl->sess.sessionTeam ) {
+		case TEAM_RED:
+			team = 'r';
+			teamColor = S_COLOR_RED;	// RWA
+			break;
+		case TEAM_BLUE:
+			team = 'b';
+			teamColor = S_COLOR_BLUE;	// RWA
+			break;
+		case TEAM_SPECTATOR:
+			team = 's';
+			teamColor = S_COLOR_YELLOW;	// RWA
+			break;
+		default:
+			team = 'f';
+			teamColor = S_COLOR_GREEN;	// RWA
+			break;
+		}
+		Q_strncpyz( name, cl->pers.netname, sizeof( name ) );
+		for ( j = 0; name[j]; j++ ) {
+			if ( name[j] == '"' || name[j] == '%' || name[j] == '\\' ) {
+				name[j] = '.';
+			}
+		}
+		len = maxName - Q_PrintStrlen( name );
+		if ( len < 0 ) {
+			len = 0;
+		}
+		if ( len >= (int)sizeof( pad ) ) {
+			len = (int)sizeof( pad ) - 1;
+		}
+		for ( j = 0; j < len; j++ ) {
+			pad[j] = ' ';
+		}
+		pad[len] = '\0';
+		// RWA: white client number, team letter in team color, name keeps the player's colors
+		Com_sprintf( line, sizeof( line ), S_COLOR_WHITE "%2i %s%c    " S_COLOR_WHITE "%s%s\n", i, teamColor, team, name, pad );
+		trap_SendServerCommand( ent - g_entities, va( "print \"%s\"", line ) );
+	}
+}
+
 /*
 ==================
 Cmd_Where_f
@@ -1663,7 +1747,9 @@ static const char *voteCommands[] = {
 	"capturelimit",
 	"roundlimit",	// RWA: round-based modes
 	"ruleset",	// RWA: g_ruleset vq3/ta, warmup only, pickup modes only
-	"abort"	// RWA: back to warmup, match only, only if server_availableVotes lists it
+	"abort",	// RWA: back to warmup, match only, only if server_availableVotes lists it
+	"spectate",	// RWA: move a player to spectator
+	"spec"		// RWA: alias of spectate
 };
 
 
@@ -1673,9 +1759,27 @@ static qboolean G_VoteTypeAllowed( const char *type ) {
 	return BG_ModeListHas( g_serverAvailableVotes.string, type );
 }
 
+// RWA: fraglimit, roundlimit and capturelimit only belong in the list when
+// the running mode scores with that limit. Round modes use roundlimit,
+// CTF modes use capturelimit, and the other modes (FFA, TDM, duel) use fraglimit.
+static qboolean G_VoteLimitFitsMode( const char *type ) {
+	const bg_mode_t *m = G_Mode();
+
+	if ( !Q_stricmp( type, "roundlimit" ) ) {
+		return m->roundBased ? qtrue : qfalse;
+	}
+	if ( !Q_stricmp( type, "capturelimit" ) ) {
+		return ( !m->roundBased && m->gametype >= GT_CTF ) ? qtrue : qfalse;
+	}
+	if ( !Q_stricmp( type, "fraglimit" ) ) {
+		return ( !m->roundBased && m->gametype < GT_CTF ) ? qtrue : qfalse;
+	}
+	return qtrue;
+}
+
 // RWA: append a usage fragment for one allowed type; groups share a line
 static void G_VoteUsageAdd( char *buf, int size, qboolean *anyOnLine, const char *type, const char *usage ) {
-	if ( !G_VoteTypeAllowed( type ) ) {
+	if ( !G_VoteTypeAllowed( type ) || !G_VoteLimitFitsMode( type ) ) {
 		return;
 	}
 	if ( *anyOnLine ) {
@@ -1718,6 +1822,7 @@ static void G_SendVoteCommandList( int clientNum, const char *heading ) {
 	line = qfalse;
 	G_VoteUsageAdd( body, sizeof( body ), &line, "kick", "kick <player>" );
 	G_VoteUsageAdd( body, sizeof( body ), &line, "clientkick", "clientkick <clientnum>" );
+	G_VoteUsageAdd( body, sizeof( body ), &line, "spectate", "spectate <player>" );	// RWA: spec is the same vote
 	if ( line ) {
 		any = qtrue;
 	}
@@ -1844,10 +1949,22 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		return qfalse;
 	}
 
+	// RWA: spec is an alias of spectate
+	if ( !Q_stricmp( buf, "spec" ) ) {
+		Q_strncpyz( buf, "spectate", sizeof( buf ) );
+	}
+
 	// RWA: a known type can still be turned off by server_availableVotes
 	if ( !G_VoteTypeAllowed( buf ) ) {
 		G_SendVoteCommandList( clientNum,
 			va( "Vote %s is not allowed on this server.\nVote commands are: \n", buf ) );
+		return qfalse;
+	}
+
+	// RWA: a score limit vote only applies when this mode scores with it
+	if ( !G_VoteLimitFitsMode( buf ) ) {
+		G_SendVoteCommandList( clientNum,
+			va( "Vote %s is not used by this mode.\nVote commands are: \n", buf ) );
 		return qfalse;
 	}
 
@@ -1958,6 +2075,33 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		return qtrue;
 	}
 
+	// RWA: callvote spectate <player> (alias spec). Moves that player to spectator.
+	if ( Q_stricmp( buf, "spectate" ) == 0 ) {
+		char	who[MAX_STRING_CHARS];
+		int		id;
+		int		n;
+
+		Q_strncpyz( who, command, sizeof( who ) );
+		n = strlen( who );
+		while ( n > 0 && ( who[n - 1] == ' ' || who[n - 1] == '\t' ) ) {
+			who[--n] = '\0';
+		}
+		if ( !who[0] ) {
+			trap_SendServerCommand( clientNum, "print \"Usage: callvote spectate <player>\n\"" );
+			return qfalse;
+		}
+		id = ClientNumberFromString( &g_entities[clientNum], who );
+		if ( id < 0 ) {
+			return qfalse;
+		}
+		if ( level.clients[id].sess.sessionTeam == TEAM_SPECTATOR ) {
+			trap_SendServerCommand( clientNum, "print \"That player is already a spectator.\n\"" );
+			return qfalse;
+		}
+		BG_sprintf( base, "spectate %i", id );
+		return qtrue;
+	}
+
 	// RWA: callvote abort. Only during a match (abort returns to warmup) and
 	// only when server_availableVotes lists abort (checked above). A passed
 	// vote runs the admin "abort" command.
@@ -2053,6 +2197,45 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 }
 
 
+
+// RWA: a passed spectate vote is stored as "spectate <clientnum>".
+// Run it as forceteam, which moves that client to spectator.
+void G_MakeSpectateVotesExecute( void ) {
+	char src[MAX_CVAR_VALUE_STRING];
+	char out[MAX_CVAR_VALUE_STRING];
+	char *part;
+	char *next;
+	char *word;
+
+	Q_strncpyz( src, level.voteString, sizeof( src ) );
+	out[0] = '\0';
+	part = src;
+	while ( part ) {
+		next = strchr( part, ';' );
+		if ( next ) {
+			*next++ = '\0';
+		}
+		if ( out[0] ) {
+			Q_strcat( out, sizeof( out ), ";" );
+		}
+		word = part;
+		while ( *word == ' ' ) {
+			word++;
+		}
+		if ( !Q_stricmpn( word, "spectate ", 9 ) ) {
+			Q_strcat( out, sizeof( out ), "forceteam " );
+			Q_strcat( out, sizeof( out ), word + 9 );
+			Q_strcat( out, sizeof( out ), " spectator" );
+		} else {
+			Q_strcat( out, sizeof( out ), part );
+		}
+		part = next;
+	}
+	if ( strlen( out ) < sizeof( level.voteString ) ) {
+		Q_strncpyz( level.voteString, out, sizeof( level.voteString ) );
+	}
+}
+
 /*
 ==================
 Cmd_CallVote_f
@@ -2110,8 +2293,11 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 	// split by ';' seperators
 	n = Com_Split( arg, argn, ARRAY_LEN( argn ), ';' );
-	if ( n == 0 || *argn[0] == '\0' )
-		return; // empty callvote command?
+	if ( n == 0 || *argn[0] == '\0' ) {
+		// RWA: bare /callvote or /cv lists the votes this server allows, like Q3 and CPMA
+		G_SendVoteCommandList( ent - g_entities, "Vote commands are: \n" );
+		return;
+	}
 
 	// validate all split commands
 	for ( i = 0; i < n; i++ ) {
@@ -2131,6 +2317,8 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	// RWA: cmd is client text, never a format string (%s%n in a kick argument crashed Com_sprintf)
 	Com_sprintf( level.voteString, sizeof( level.voteString ), "%s", cmd );
 	Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s", level.voteString );
+	G_MakeScoreLimitVotesTemporary();	// RWA: fraglimit/capturelimit/roundlimit/timelimit votes last for this map only
+	G_MakeSpectateVotesExecute();	// RWA: passed spectate vote moves the player with forceteam
 	// RWA: show the mode's display name on the vote bar (like Q3 1.32 did for g_gametype)
 	if ( !strchr( level.voteString, ';' ) &&
 		( !Q_strncmp( level.voteString, "mode ", 5 ) || !Q_strncmp( level.voteString, "applymode ", 10 ) ) ) {
@@ -2674,6 +2862,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_MapVote_f (ent);
 		return;
 	}
+	if (Q_stricmp (cmd, "players") == 0) {	// RWA: everyone, including intermission
+		Cmd_Players_f (ent);
+		return;
+	}
 
 	// ignore all other commands when at intermission
 	if (level.intermissiontime) {
@@ -2709,6 +2901,8 @@ void ClientCommand( int clientNum ) {
 		G_MT_Cmd_Game_f (ent);
 	else if (Q_stricmp (cmd, "where") == 0)
 		Cmd_Where_f (ent);
+	else if (Q_stricmp (cmd, "players") == 0)	// RWA: client number, team, name
+		Cmd_Players_f (ent);
 	else if (Q_stricmp (cmd, "callvote") == 0 || Q_stricmp (cmd, "cv") == 0) /* RWA: cv is an alias for callvote */
 		Cmd_CallVote_f (ent);
 	else if (Q_stricmp (cmd, "vote") == 0)

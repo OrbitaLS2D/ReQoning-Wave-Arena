@@ -1,25 +1,19 @@
 # Game folders
 
-This page describes the RWA install layout, what each folder is for, and the
-order the engine searches them. It is written from the engine's filesystem
-code (`engine/code/qcommon/files.c`, especially `FS_Startup` around line 5020,
-and the `FS_*` id-asset helpers) so it can be copied into the GitHub wiki.
-
-The short version is also in the root [`README.md`](../README.md) and
-[`INSTALL.txt`](../INSTALL.txt). If this page and a cvar or code comment
-disagree, the running engine wins — and this page should be corrected.
+Install layout, what each folder is for, and the order the engine searches
+them. A short version is in [`README.md`](../README.md) and
+[`INSTALL.txt`](../INSTALL.txt). If this page disagrees with the engine, the
+engine is right.
 
 ## Install layout
 
-The only supported layout is a single game folder. `make` installs it to
+The only supported layout is one game folder. `make` installs it to
 `~/RWA` on Linux (`PREFIX=~/RWA`). `play.sh` starts the client with both
 `fs_basepath` and `fs_homepath` set to that folder. On Linux, the engine's
-default home is also `~/RWA` (`$HOME/RWA` from `Sys_DefaultHomePath` in
-`engine/code/unix/unix_shared.c`). On Windows, unless you set the cvars
-yourself, home falls back to the install folder (the same place as
-`fs_basepath`).
+default home is also `~/RWA`. On Windows, unless you set the cvars yourself,
+home falls back to the install folder (the same place as `fs_basepath`).
 
-Do not flatten these names. They matter.
+Do not flatten these names.
 
 ```
 ~/RWA/                          (or C:\RWA, or any PREFIX)
@@ -37,16 +31,14 @@ the engine writes config, the `rwakey` file, and incoming downloads. With
 this page assumes. If you point them at different places, see
 [When the two paths differ](#when-the-two-paths-differ).
 
-An install has no loose README or other docs. The only texts that ship are
-the license and credit files inside `rwapak1-scripts.pk3` (under `docs/`);
-everything else stays in the source repository.
+An install has no loose docs. Only the license and credit files ship, inside
+`rwapak1-scripts.pk3` under `docs/`.
 
 
 ## baserwa/
 
-This is the base game directory (`BASEGAME` is `"baserwa"` in
-`engine/code/qcommon/q_shared.h`). It holds RWA's own pk3s and, on disk next
-to them, the writable config.
+The base game directory (`BASEGAME` is `"baserwa"`). It holds RWA's pk3s
+and, next to them on disk, the writable config.
 
 The six paks that ship, in alphabetical order (later names win; see
 [Search order](#search-order)):
@@ -61,8 +53,7 @@ The six paks that ship, in alphabetical order (later names win; see
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm`, built as QVM version 2, which stores the switch jump targets inside each `.qvm`, so no separate `.jts` files are packed. This name sorts last on purpose so our QVMs always win. |
 
 Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
-packed, the writable file on disk is never used (`files.c` still carries
-that warning).
+packed, the writable file on disk is never used.
 
 Id paks may also contain a `vm/` directory. Those copies stay on the search
 path but are not used, because `rwapak6-vm.pk3` is found first. Do not copy
@@ -75,11 +66,9 @@ Drop extra map pk3s here. A map pk3 is a zip that usually contains
 `maps/<name>.bsp` (and often `maps/<name>.aas`, a levelshot, and a
 `scripts/<name>.arena` file).
 
-When a server references a pak that lives in its `maps/` folder, a client
-that is allowed to autodownload saves it as `maps/<name>.pk3` under
-`fs_homepath` (the local name on the download list is `maps/<name>.pk3`;
-the write goes through `FS_SV_FOpenFileWrite`). With `play.sh`, that is the
-same `maps/` folder you drop files into.
+When a server references a pak in its `maps/` folder, a client that may
+autodownload saves it as `maps/<name>.pk3` under `fs_homepath`. With
+`play.sh`, that is the same `maps/` folder you drop files into.
 
 This is not the same as the `\dlmap` / `cl_mapAutoDownload` HTTP helper,
 which writes into the current game directory or into `baserwa/` depending
@@ -96,21 +85,16 @@ alphabetical order, and a later name wins. A download named something like
 `vm/*.qvm`.
 
 RWA keeps extra and auto-downloaded maps in `maps/` and mounts that folder
-*before* `baserwa/` (the comment in `FS_Startup` is "downloaded
-maps first (low priority)"). A pk3 in `maps/` can add maps, textures, and
+*before* `baserwa/`. A pk3 in `maps/` can add maps, textures, and
 `.arena` tags. It cannot replace RWA's paks: `baserwa/` is searched later,
 so `rwapak6-vm.pk3` still supplies the QVMs, `default.cfg` still comes from
-`rwapak1-scripts.pk3`, and our art still wins clashes.
-
-That is why user and downloaded maps belong in `maps/`.
+`rwapak1-scripts.pk3`, and RWA art still wins clashes.
 
 
 ## Search order
 
-`FS_AddGameDirectory` prepends each folder it adds. `FS_Startup` therefore
-adds folders from lowest priority to highest. After that,
-`FS_ReorderSearchPaths` puts every pk3 ahead of loose files, but it does
-not change the relative order of the paks themselves.
+The engine adds folders from lowest priority to highest, then puts every
+pk3 ahead of loose files without changing the relative order of the paks.
 
 For a normal `play.sh` launch (no `fs_game` mod), first match wins, from
 lowest priority to highest:
@@ -118,11 +102,9 @@ lowest priority to highest:
 1. `maps/` — extra and auto-downloaded map pk3s
 2. `baserwa/` — the six RWA paks (this folder wins clashes)
 
-Inside a single folder, pk3 names are sorted alphabetically (case
-insensitive, `FS_SortFileList` / `FS_PathCmp`) and then prepended, so a
-**later name wins**. In `baserwa/`, `rwapak6-vm.pk3` is after
-`rwapak1-scripts.pk3` and overrides it if both ever contained the same
-path.
+Inside one folder, pk3 names are sorted alphabetically (case insensitive),
+so a **later name wins**. In `baserwa/`, `rwapak6-vm.pk3` comes after
+`rwapak1-scripts.pk3` and overrides it if both contain the same path.
 
 A later folder's pk3 also beats an earlier folder's pk3, regardless of the
 file's name. `maps/zzz-foo.pk3` still loses to `baserwa/rwapak1-scripts.pk3`
@@ -139,15 +121,13 @@ similar folders are not part of this layout.
 ## Config (`rwaconfig.cfg` / `rwaserver.cfg`)
 
 Writes go under `fs_homepath` plus the current game directory (`fs_gamedir`,
-which is `baserwa` in the supported layout).
+`baserwa` in the supported layout).
 
-The client saves `baserwa/rwaconfig.cfg` (`Q3CONFIG_CFG` in
-`engine/code/qcommon/qcommon.h`). `Com_WriteConfiguration` writes that file;
-`FS_FOpenFileWrite` builds the path. `default.cfg` is exec'd first (it starts
-with `unbindall` and the factory binds). If `rwaconfig.cfg` is missing
+The client saves `baserwa/rwaconfig.cfg`. `default.cfg` is exec'd first (it
+starts with `unbindall` and the factory binds). If `rwaconfig.cfg` is missing
 (a fresh install, or you deleted it), those factory binds are what you get.
-If the file exists, it starts with `unbindall` and then your binds, and those
-are not overwritten on the next launch.
+If the file exists, it starts with `unbindall` and then your binds, which are
+not overwritten on the next launch.
 
 The dedicated server does not save a config. Its only file is
 `baserwa/rwaserver.cfg`, which admins edit as they like. If it is missing,
@@ -158,8 +138,7 @@ in the file stays at its default. Commented version (source repository only):
 copies `assets/rwaserver.cfg` there unless one already exists. Leftover
 dedicated config files from earlier versions are not exec'd.
 
-On startup the engine execs, in order (`Com_ExecuteCfg` in
-`engine/code/qcommon/common.c`):
+On startup the engine execs, in order:
 
 1. `default.cfg` — the factory file from `rwapak1-scripts.pk3`
 2. `rwaconfig.cfg` (client) or `rwaserver.cfg` (dedicated), if present
@@ -167,8 +146,7 @@ On startup the engine execs, in order (`Com_ExecuteCfg` in
 3. `autoexec.cfg` — optional, if you place one where the filesystem can see it
    (usually loose in `baserwa/`)
 
-`+set safe` (safe mode) skips all but the first. The factory file is not a
-replacement for your saved client config; do not pack a `rwaconfig.cfg`.
+`+set safe` (safe mode) skips all but the first. Do not pack a `rwaconfig.cfg`.
 
 The client also writes a random `rwakey` file in the home folder itself
 (not inside `baserwa/`) on first launch; it is hashed into `cl_guid`.
@@ -189,13 +167,12 @@ Example pools: `docs/mappools/`.
 
 `server_rotation 1` plays the lines in order (a map or mode vote is a one-map
 detour); `server_rotation 0` picks a random allowed mode and fitting map. A
-dedicated server started with no map loads a bootstrap map and lets that
-rotation pick the first real map. At the end of a match (`g_mapVote 1`)
-the ballot is up to three maps picked only from the pool lines, in every
-mode, never the map just completed (unless the pool holds nothing else);
-with no usable pool line there is no vote. The vote is a q3_ui menu
-of clickable levelshots (`ui_eom_mapvote.c`; reopen with `/mapvotemenu`).
-See [`cvars/server.txt`](cvars/server.txt).
+dedicated server started with no map loads a bootstrap map, and the rotation
+picks the first real map. At the end of a match (`g_mapVote 1`) the ballot is
+up to three maps from the pool lines, in every mode, never the map just
+completed unless the pool holds nothing else. With no usable pool line there
+is no vote. The vote is a q3_ui menu of clickable levelshots (reopen with
+`/mapvotemenu`). See [`cvars/server.txt`](cvars/server.txt).
 
 The per-mode `<mode>pool.txt` files, `sv_mapPoolDir` and the old
 `server_rotation` script file format are gone (see `server_rotation` in [`cvars/server.txt`](cvars/server.txt)).

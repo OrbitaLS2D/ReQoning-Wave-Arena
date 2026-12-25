@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.13 beta — 2026-12-25
 
+- `/players` and `status` print the client number in white. Names keep the colors the player chose. On `/players`, the team letter is red for `r`, blue for `b`, green for `f`, and yellow for `s`. The `status` address is white.
+- `/players` lists each connected player's client number, team (`f`, `r`, `b`, or `s`) and name. Everyone can use it. It does not show addresses.
+- `/callvote spectate <player>` (`/cv spec <player>` also works) moves that player to spectator if the vote passes.
+- Bare `/callvote` or `/cv` now prints the vote types this server allows. It used to print nothing.
+- A passed `timelimit`, `fraglimit`, `capturelimit`, or `roundlimit` vote changes that limit for the current map only. `map_restart` keeps it. The next map restores the mode default, unless the server admin set that limit in the config or with rcon.
+- The `/callvote` list shows `fraglimit`, `roundlimit`, or `capturelimit` only when the current mode scores with that limit. Frag-scored modes such as FFA, TDM and duel show `fraglimit`, round modes such as CA and Freeze show `roundlimit`, and CTF modes show `capturelimit`. Voting a limit the current mode does not use is rejected.
+- Round modes: during the countdown before each round, pressing fire no longer plays the weapon fire animation. The server already blocked the shot, but the lockout flag is bit 16 and `pm_flags` is sent as 16 bits, so the client never received it and still predicted the animation. Client prediction now applies the same rule from the round state. Warmup, including the ready countdown, still allows firing.
 - The QVM build no longer uses q3asm's `-vq3` flag, so `qagame.qvm`, `cgame.qvm` and `ui.qvm` are QVM version 2, with the switch jump targets stored inside each `.qvm`. `rwapak6-vm.pk3` ships those three files and no separate `.jts` jump tables.
 - Clan tags (`/clan`, Setup > Player "Clan") keep letters, digits and symbols such as `!`, `-`, `_`, `.`, `[` and `]`, so a tag like `^1WARP!` is no longer cut to `^1WARP`. `\`, `"`, `;` and control characters are still dropped. Color codes are kept and do not count toward the 5 characters, and a tag made only of symbols is kept. On the scoreboard rows and duel cards, including compact rows, the clan tag is drawn at size 8 when the player name is 14. The spectator strip keeps the clan at the strip's own text size.
 

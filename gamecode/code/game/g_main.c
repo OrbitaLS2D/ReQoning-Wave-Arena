@@ -501,6 +501,421 @@ void G_InitMode( void ) {
 	G_Printf( "mode: %s\n", m ? m->title : "none" );
 }
 
+/*
+=================
+RWA: score-limit and timelimit votes last for the current map only.
+
+rwa_limitState:
+  seen adminFrag adminCap adminRound voteBits restoreBits voteFrag voteCap voteRound adminTime voteTime
+An admin or vote field is "-" when unset.
+Bits: 1 fraglimit, 2 capturelimit, 4 roundlimit, 8 timelimit.
+=================
+*/
+#define RWA_LIM_FRAG	1
+#define RWA_LIM_CAP		2
+#define RWA_LIM_ROUND	4
+#define RWA_LIM_TIME	8
+
+static int limitIgnoreChanges;
+static int limitRestart;
+
+static void G_LimitStateRead( int *seen, char *adminF, char *adminC, char *adminR, int *votes, int *restore, char *voteF, char *voteC, char *voteR, char *adminT, char *voteT ) {
+	char buf[MAX_CVAR_VALUE_STRING];
+	char *tok[11];
+	int n, i;
+	char *p;
+
+	trap_Cvar_Update( &g_limitState );
+	Q_strncpyz( buf, g_limitState.string, sizeof( buf ) );
+	for ( i = 0; i < 11; i++ ) {
+		tok[i] = "-";
+	}
+	n = 0;
+	p = buf;
+	while ( *p && n < 11 ) {
+		while ( *p == ' ' ) {
+			p++;
+		}
+		if ( !*p ) {
+			break;
+		}
+		tok[n++] = p;
+		while ( *p && *p != ' ' ) {
+			p++;
+		}
+		if ( *p ) {
+			*p++ = '\0';
+		}
+	}
+	*seen = atoi( tok[0] );
+	Q_strncpyz( adminF, tok[1], 16 );
+	Q_strncpyz( adminC, tok[2], 16 );
+	Q_strncpyz( adminR, tok[3], 16 );
+	*votes = atoi( tok[4] );
+	*restore = atoi( tok[5] );
+	Q_strncpyz( voteF, tok[6], 16 );
+	Q_strncpyz( voteC, tok[7], 16 );
+	Q_strncpyz( voteR, tok[8], 16 );
+	Q_strncpyz( adminT, tok[9], 16 );
+	Q_strncpyz( voteT, tok[10], 16 );
+}
+
+static void G_LimitStateWrite( int seen, const char *adminF, const char *adminC, const char *adminR, int votes, int restore, const char *voteF, const char *voteC, const char *voteR, const char *adminT, const char *voteT ) {
+	trap_Cvar_Set( "rwa_limitState", va( "%i %s %s %s %i %i %s %s %s %s %s", seen, adminF, adminC, adminR, votes, restore, voteF, voteC, voteR, adminT, voteT ) );
+	trap_Cvar_Update( &g_limitState );
+}
+
+static void G_SyncLimitCount( vmCvar_t *cv ) {
+	int i;
+	cvarTable_t *row;
+
+	trap_Cvar_Update( cv );
+	for ( i = 0, row = gameCvarTable; i < (int)ARRAY_LEN( gameCvarTable ); i++, row++ ) {
+		if ( row->vmCvar == cv ) {
+			row->modificationCount = cv->modificationCount;
+			return;
+		}
+	}
+}
+
+static void G_SetLimitCvar( const char *name, vmCvar_t *cv, const char *value ) {
+	limitIgnoreChanges++;
+	trap_Cvar_Set( name, value );
+	G_SyncLimitCount( cv );
+	limitIgnoreChanges--;
+}
+
+static int G_ModeDefaultLimit( int bit ) {
+	const bg_mode_t *m = G_Mode();
+
+	if ( bit == RWA_LIM_FRAG ) {
+		return m->fraglimit;
+	}
+	if ( bit == RWA_LIM_CAP ) {
+		return m->capturelimit;
+	}
+	if ( bit == RWA_LIM_TIME ) {
+		return m->timelimit;
+	}
+	return m->roundLimit;
+}
+
+static const char *G_RegisteredLimit( int bit ) {
+	if ( bit == RWA_LIM_FRAG ) {
+		return "20";
+	}
+	if ( bit == RWA_LIM_CAP ) {
+		return "8";
+	}
+	if ( bit == RWA_LIM_TIME ) {
+		return "0";
+	}
+	return "10";
+}
+
+static void G_LimitTarget( int bit, const char **name, vmCvar_t **cv ) {
+	if ( bit == RWA_LIM_FRAG ) {
+		*name = "fraglimit";
+		*cv = &g_fraglimit;
+	} else if ( bit == RWA_LIM_CAP ) {
+		*name = "capturelimit";
+		*cv = &g_capturelimit;
+	} else if ( bit == RWA_LIM_TIME ) {
+		*name = "timelimit";
+		*cv = &g_timelimit;
+	} else {
+		*name = "roundlimit";
+		*cv = &g_roundlimit;
+	}
+}
+
+static const char *G_AdminLimit( int bit, const char *adminF, const char *adminC, const char *adminR, const char *adminT ) {
+	const char *a = adminF;
+
+	if ( bit == RWA_LIM_CAP ) {
+		a = adminC;
+	}
+	if ( bit == RWA_LIM_ROUND ) {
+		a = adminR;
+	}
+	if ( bit == RWA_LIM_TIME ) {
+		a = adminT;
+	}
+	if ( !a[0] || !strcmp( a, "-" ) ) {
+		return NULL;
+	}
+	return a;
+}
+
+static const char *G_VotedLimit( int bit, const char *voteF, const char *voteC, const char *voteR, const char *voteT ) {
+	const char *a = voteF;
+
+	if ( bit == RWA_LIM_CAP ) {
+		a = voteC;
+	}
+	if ( bit == RWA_LIM_ROUND ) {
+		a = voteR;
+	}
+	if ( bit == RWA_LIM_TIME ) {
+		a = voteT;
+	}
+	if ( !a[0] || !strcmp( a, "-" ) ) {
+		return NULL;
+	}
+	return a;
+}
+
+void G_CaptureLimitAdmin( void ) {
+	int seen, votes, restore;
+	char adminF[16], adminC[16], adminR[16];
+	char voteF[16], voteC[16], voteR[16], adminT[16], voteT[16];
+
+	G_LimitStateRead( &seen, adminF, adminC, adminR, &votes, &restore, voteF, voteC, voteR, adminT, voteT );
+	if ( seen ) {
+		return;
+	}
+	Q_strncpyz( adminF, "-", sizeof( adminF ) );
+	Q_strncpyz( adminC, "-", sizeof( adminC ) );
+	Q_strncpyz( adminR, "-", sizeof( adminR ) );
+	// RWA: a config value other than the registered default is an admin override
+	if ( g_fraglimit.integer != 20 ) {
+		Com_sprintf( adminF, sizeof( adminF ), "%i", g_fraglimit.integer );
+	}
+	if ( g_capturelimit.integer != 8 ) {
+		Com_sprintf( adminC, sizeof( adminC ), "%i", g_capturelimit.integer );
+	}
+	if ( g_roundlimit.integer != 10 ) {
+		Com_sprintf( adminR, sizeof( adminR ), "%i", g_roundlimit.integer );
+	}
+	Q_strncpyz( adminT, "-", sizeof( adminT ) );
+	if ( g_timelimit.integer != 0 ) {
+		Com_sprintf( adminT, sizeof( adminT ), "%i", g_timelimit.integer );
+	}
+	G_LimitStateWrite( 1, adminF, adminC, adminR, 0, 0, "-", "-", "-", adminT, "-" );
+}
+
+void G_ApplyLimitBaseline( int restart ) {
+	int seen, votes, restore;
+	char adminF[16], adminC[16], adminR[16];
+	char voteF[16], voteC[16], voteR[16], adminT[16], voteT[16];
+	int bit;
+	const char *admin;
+	const char *voted;
+	const char *name;
+	vmCvar_t *cv;
+
+	G_LimitStateRead( &seen, adminF, adminC, adminR, &votes, &restore, voteF, voteC, voteR, adminT, voteT );
+	if ( !seen ) {
+		return;
+	}
+
+	for ( bit = 1; bit <= 8; bit <<= 1 ) {
+		G_LimitTarget( bit, &name, &cv );
+		admin = G_AdminLimit( bit, adminF, adminC, adminR, adminT );
+		voted = G_VotedLimit( bit, voteF, voteC, voteR, voteT );
+
+		// RWA: map_restart is still this map, so a voted limit stays
+		if ( restart && ( votes & bit ) && voted ) {
+			G_SetLimitCvar( name, cv, voted );
+			continue;
+		}
+		if ( admin ) {
+			G_SetLimitCvar( name, cv, admin );
+		} else if ( !restart && ( restore & bit ) ) {
+			G_SetLimitCvar( name, cv, va( "%i", G_ModeDefaultLimit( bit ) ) );
+		}
+	}
+
+	// RWA: mode presets during init are not admin changes
+	G_SyncLimitCount( &g_fraglimit );
+	G_SyncLimitCount( &g_capturelimit );
+	G_SyncLimitCount( &g_roundlimit );
+	G_SyncLimitCount( &g_timelimit );
+
+	if ( !restart ) {
+		G_LimitStateWrite( seen, adminF, adminC, adminR, 0, 0, "-", "-", "-", adminT, "-" );
+	}
+}
+
+void G_ShutdownLimitVotes( int restart ) {
+	int seen, votes, restore;
+	char adminF[16], adminC[16], adminR[16];
+	char voteF[16], voteC[16], voteR[16], adminT[16], voteT[16];
+	int bit;
+	const char *admin;
+	const char *name;
+	vmCvar_t *cv;
+
+	if ( restart ) {
+		return;
+	}
+	G_LimitStateRead( &seen, adminF, adminC, adminR, &votes, &restore, voteF, voteC, voteR, adminT, voteT );
+	if ( !seen || !votes ) {
+		return;
+	}
+	for ( bit = 1; bit <= 8; bit <<= 1 ) {
+		if ( !( votes & bit ) ) {
+			continue;
+		}
+		G_LimitTarget( bit, &name, &cv );
+		admin = G_AdminLimit( bit, adminF, adminC, adminR, adminT );
+		// RWA: put back the admin value, or the registered default, before a
+		// config write. The next map then applies the mode default if needed.
+		if ( admin ) {
+			G_SetLimitCvar( name, cv, admin );
+		} else {
+			G_SetLimitCvar( name, cv, G_RegisteredLimit( bit ) );
+		}
+		restore |= bit;
+	}
+	G_LimitStateWrite( seen, adminF, adminC, adminR, 0, restore, voteF, voteC, voteR, adminT, voteT );
+}
+
+qboolean G_ConsoleMapLimit( void ) {
+	char cmd[MAX_TOKEN_CHARS];
+	char name[32];
+	char value[32];
+	int seen, votes, restore;
+	char adminF[16], adminC[16], adminR[16];
+	char voteF[16], voteC[16], voteR[16], adminT[16], voteT[16];
+	int bit;
+	vmCvar_t *cv;
+	const char *cvarName;
+
+	trap_Argv( 0, cmd, sizeof( cmd ) );
+	if ( Q_stricmp( cmd, "rwa_maplimit" ) ) {
+		return qfalse;
+	}
+	if ( trap_Argc() < 3 ) {
+		return qtrue;
+	}
+	trap_Argv( 1, name, sizeof( name ) );
+	trap_Argv( 2, value, sizeof( value ) );
+	if ( !Q_stricmp( name, "fraglimit" ) ) {
+		bit = RWA_LIM_FRAG;
+	} else if ( !Q_stricmp( name, "capturelimit" ) ) {
+		bit = RWA_LIM_CAP;
+	} else if ( !Q_stricmp( name, "roundlimit" ) ) {
+		bit = RWA_LIM_ROUND;
+	} else if ( !Q_stricmp( name, "timelimit" ) ) {
+		bit = RWA_LIM_TIME;
+	} else {
+		return qtrue;
+	}
+	G_LimitTarget( bit, &cvarName, &cv );
+	G_SetLimitCvar( cvarName, cv, value );
+	G_LimitStateRead( &seen, adminF, adminC, adminR, &votes, &restore, voteF, voteC, voteR, adminT, voteT );
+	votes |= bit;
+	if ( bit == RWA_LIM_FRAG ) {
+		Q_strncpyz( voteF, value, sizeof( voteF ) );
+	} else if ( bit == RWA_LIM_CAP ) {
+		Q_strncpyz( voteC, value, sizeof( voteC ) );
+	} else if ( bit == RWA_LIM_ROUND ) {
+		Q_strncpyz( voteR, value, sizeof( voteR ) );
+	} else {
+		Q_strncpyz( voteT, value, sizeof( voteT ) );
+	}
+	G_LimitStateWrite( seen ? seen : 1, adminF[0] ? adminF : "-", adminC[0] ? adminC : "-", adminR[0] ? adminR : "-", votes, restore, voteF, voteC, voteR, adminT[0] ? adminT : "-", voteT );
+	return qtrue;
+}
+
+static qboolean G_LimitRowChanged( vmCvar_t *cv ) {
+	int i;
+	cvarTable_t *row;
+
+	for ( i = 0, row = gameCvarTable; i < (int)ARRAY_LEN( gameCvarTable ); i++, row++ ) {
+		if ( row->vmCvar == cv ) {
+			return row->modificationCount != cv->modificationCount;
+		}
+	}
+	return qfalse;
+}
+
+void G_NoteLimitCvarChanges( void ) {
+	int seen, votes, restore;
+	char adminF[16], adminC[16], adminR[16];
+	char voteF[16], voteC[16], voteR[16], adminT[16], voteT[16];
+	qboolean changed = qfalse;
+
+	if ( limitIgnoreChanges ) {
+		return;
+	}
+	G_LimitStateRead( &seen, adminF, adminC, adminR, &votes, &restore, voteF, voteC, voteR, adminT, voteT );
+	if ( !seen ) {
+		return;
+	}
+	if ( G_LimitRowChanged( &g_fraglimit ) ) {
+		Com_sprintf( adminF, sizeof( adminF ), "%i", g_fraglimit.integer );
+		votes &= ~RWA_LIM_FRAG;
+		restore &= ~RWA_LIM_FRAG;
+		changed = qtrue;
+	}
+	if ( G_LimitRowChanged( &g_capturelimit ) ) {
+		Com_sprintf( adminC, sizeof( adminC ), "%i", g_capturelimit.integer );
+		votes &= ~RWA_LIM_CAP;
+		restore &= ~RWA_LIM_CAP;
+		changed = qtrue;
+	}
+	if ( G_LimitRowChanged( &g_roundlimit ) ) {
+		Com_sprintf( adminR, sizeof( adminR ), "%i", g_roundlimit.integer );
+		votes &= ~RWA_LIM_ROUND;
+		restore &= ~RWA_LIM_ROUND;
+		changed = qtrue;
+	}
+	if ( G_LimitRowChanged( &g_timelimit ) ) {
+		Com_sprintf( adminT, sizeof( adminT ), "%i", g_timelimit.integer );
+		votes &= ~RWA_LIM_TIME;
+		restore &= ~RWA_LIM_TIME;
+		changed = qtrue;
+	}
+	if ( changed ) {
+		G_LimitStateWrite( seen, adminF, adminC, adminR, votes, restore, voteF, voteC, voteR, adminT, voteT );
+	}
+}
+
+static qboolean G_IsScoreLimitVote( const char *part ) {
+	while ( *part == ' ' ) {
+		part++;
+	}
+	if ( ( !Q_stricmpn( part, "fraglimit", 9 ) && ( part[9] == ' ' || part[9] == '\0' ) ) ||
+		( !Q_stricmpn( part, "capturelimit", 12 ) && ( part[12] == ' ' || part[12] == '\0' ) ) ||
+		( !Q_stricmpn( part, "roundlimit", 10 ) && ( part[10] == ' ' || part[10] == '\0' ) ) ||
+		( !Q_stricmpn( part, "timelimit", 9 ) && ( part[9] == ' ' || part[9] == '\0' ) ) ) {
+		return qtrue;
+	}
+	return qfalse;
+}
+
+void G_MakeScoreLimitVotesTemporary( void ) {
+	char src[MAX_CVAR_VALUE_STRING];
+	char out[MAX_CVAR_VALUE_STRING];
+	char *part;
+	char *next;
+	int len;
+
+	Q_strncpyz( src, level.voteString, sizeof( src ) );
+	out[0] = '\0';
+	part = src;
+	while ( part ) {
+		next = strchr( part, ';' );
+		if ( next ) {
+			*next++ = '\0';
+		}
+		if ( out[0] ) {
+			Q_strcat( out, sizeof( out ), ";" );
+		}
+		if ( G_IsScoreLimitVote( part ) ) {
+			Q_strcat( out, sizeof( out ), "rwa_maplimit " );
+		}
+		Q_strcat( out, sizeof( out ), part );
+		part = next;
+	}
+	len = strlen( out );
+	if ( len < (int)sizeof( level.voteString ) ) {
+		Q_strncpyz( level.voteString, out, sizeof( level.voteString ) );
+	}
+}
+
 // RWA: called at the end of G_InitGame, after arenas and pools are loaded.
 // If g_modePending still needs a different g_gametype (a first-load
 // "map <name> <mode>" the engine only stored in the cvar), latch and
@@ -573,8 +988,14 @@ void G_RegisterCvars( void ) {
 	// check some things
 	G_NormalizeGametype();
 
+	// RWA: remember admin score-limit overrides before mode presets change them
+	G_CaptureLimitAdmin();
+
 	// RWA: mode presets go in before anything reads the limits
 	G_InitMode();
+
+	// RWA: a score-limit vote lasts only for the map it passed on
+	G_ApplyLimitBaseline( limitRestart );
 
 	// RWA: retired settings (step 2 and its follow-up). Rules are hard-coded
 	// per mode now. dmflags and g_noSelfDamage stay registered (the engine
@@ -675,6 +1096,7 @@ void G_RegisterCvars( void ) {
 			{ "notarget", help_notarget },
 			{ "noclip", help_noclip },
 			{ "where", help_where },
+			{ "players", help_players },
 			{ "setviewpos", help_setviewpos },
 			{ "mode", help_mode },
 			{ "abort", help_abort },
@@ -920,6 +1342,13 @@ static void G_UpdateCvars( void ) {
 	// RWA: RWA configstrings update flag
 	qboolean rwaCs = qfalse;
 
+	// RWA: an admin change to a score limit becomes the override for later maps
+	trap_Cvar_Update( &g_fraglimit );
+	trap_Cvar_Update( &g_capturelimit );
+	trap_Cvar_Update( &g_roundlimit );
+	trap_Cvar_Update( &g_timelimit );
+	G_NoteLimitCvarChanges();
+
 	for ( i = 0, cv = gameCvarTable ; i < ARRAY_LEN( gameCvarTable ) ; i++, cv++ ) {
 		if ( cv->vmCvar ) {
 			trap_Cvar_Update( cv->vmCvar );
@@ -1044,6 +1473,8 @@ G_InitGame
 static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	char value[ MAX_CVAR_VALUE_STRING ];
 	int	i;
+
+	limitRestart = restart;	// RWA: score-limit votes survive map_restart only
 
 	G_Printf ("------- Game Initialization -------\n");
 	G_Printf ("gamename: %s\n", GAMEVERSION);
@@ -1241,6 +1672,9 @@ static void G_ShutdownGame( int restart )
 		trap_FS_FCloseFile( level.logFile );
 		level.logFile = FS_INVALID_HANDLE;
 	}
+
+	// RWA: drop a current-map score-limit vote when leaving this map
+	G_ShutdownLimitVotes( restart );
 
 	// write all the client session data so we can get it back
 	G_WriteSessionData();

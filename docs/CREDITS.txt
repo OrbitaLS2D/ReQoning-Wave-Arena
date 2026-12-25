@@ -13,8 +13,8 @@ Engine and gamecode: GNU General Public License v2.
                                             COPYING.txt, identical)
   id-readme.txt   id Software source notes  (source: engine/id-readme.txt)
 
-Both are in this folder in the pak (docs/). In the source tree the GPL text
-is COPYING.txt at the repository root and the same file is engine/COPYING.txt.
+In the pak, both are in docs/. In the source tree, the GPL text is
+COPYING.txt at the repository root, identical to engine/COPYING.txt.
 The pak copy is taken from engine/COPYING.txt.
 
 

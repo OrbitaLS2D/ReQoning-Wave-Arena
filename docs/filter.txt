@@ -1,11 +1,6 @@
-NOTE (RWA): this documents the format of the file named by the sv_filter
-server cvar (default "filter.txt"). The server reads it at runtime from
-<fs_homepath>/<current game dir>, e.g. RWA/baserwa/filter.txt. The server
-does not load this repository copy.
-
-=================================================
-
-This section describes format of userinfo filter files pointed by \sv_filter server cvar.
+Format of the file named by the sv_filter server cvar (default "filter.txt").
+The server reads it from <fs_homepath>/<current game dir>, for example
+RWA/baserwa/filter.txt. This repository copy is not loaded.
 
 =================================================
 
