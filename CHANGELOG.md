@@ -2,6 +2,7 @@
 
 ## 1.13 beta — 2026-12-25
 
+- Round modes: during the countdown before each round, holding fire no longer shows the lightning gun beam, spins the gauntlet blades, or plays the lightning gun and gauntlet firing sounds. The firing flag used for those was set from the attack button before the lockout cleared it, so it stayed on even though no shot was fired. The machinegun, BFG and chaingun barrels, and the grapple, use the same flag and are covered too. Warmup, including the ready countdown, still allows firing.
 - Setting `s_ambient` to 0 after it had been 1 now stops looping map speakers. Those loops kept playing because a speaker loop stays on until it is stopped.
 - Added `sound/world/fireloud.wav`, made from our `sound/world/firesoft.wav` at about 5.24 times the volume, the same loudness step id used. `oa_shouse` asks for it on the lava fireballs, and a missing looping sound played the hit tone instead.
 - Added an original `sound/world/lava1.wav`: four short sizzle bursts with silence between them. `pxlfan` asks for it.

@@ -1208,6 +1208,10 @@ void CG_PredictPlayerState( void ) {
 				cg.predictedPlayerState.weaponstate = WEAPON_READY;
 				cg.predictedPlayerState.weaponTime = 0;
 			}
+			// RWA: and it can still carry the firing flag (lightning beam, gauntlet blades)
+			if ( cg.predictedPlayerState.pm_flags & PMF_ATTACK_LOCKOUT ) {
+				cg.predictedPlayerState.eFlags &= ~EF_FIRING;
+			}
 		}
 
 		moved = qtrue;
