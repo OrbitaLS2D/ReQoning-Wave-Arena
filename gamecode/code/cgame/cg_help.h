@@ -279,7 +279,8 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Holding jump keeps hopping automatically"
 "Leave empty to use the first 5 characters of " S_COLOR_CVAR "name" S_COLOR_HELP "."
 
 #define help_clan \
-"clan tag (up to 5 characters) displayed next to your name on the scoreboard"
+"clan tag (up to 5 characters) displayed next to your name on the scoreboard\n" \
+"Letters, digits and symbols are kept; color codes are kept and not counted."
 
 #define help_cg_hitBeep \
 "hit confirmation sound mode when damaging enemies\n" \

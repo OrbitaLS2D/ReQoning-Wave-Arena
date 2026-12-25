@@ -58,7 +58,7 @@ The six paks that ship, in alphabetical order (later names win; see
 | `rwapak3-models.pk3` | `models/` |
 | `rwapak4-maps.pk3` | `maps/` (OpenArena maps, `.bsp` and `.aas`) and `levelshots/` (map preview images) |
 | `rwapak5-q3compat.pk3` | Clean-room Q3/Q3TA compatibility assets from `q3compat/`: `textures/`, `env/`, `gfx/`, `sprites/`, `models/mapobjects/` skins and MD3s, `scripts/q3compat_*.shader`, and `README-q3compat.txt`. See [`../q3compat-reference/`](../q3compat-reference/README.md) |
-| `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (and `.jts` jump tables when the build ships them). This name sorts last on purpose so our QVMs always win. |
+| `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm`, built as QVM version 2, which stores the switch jump targets inside each `.qvm`, so no separate `.jts` files are packed. This name sorts last on purpose so our QVMs always win. |
 
 Do not put a `rwaconfig.cfg` or `rwaserver.cfg` inside any pak. If one is
 packed, the writable file on disk is never used (`files.c` still carries

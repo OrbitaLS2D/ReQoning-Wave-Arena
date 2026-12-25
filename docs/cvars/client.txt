@@ -715,9 +715,11 @@ clan <tag>
     default: ""
     flags:   archived, userinfo
 
-    your clan tag (/clan <tag>): at most 5 letters or digits; color codes
-    are kept and not counted, other characters are dropped. Shown in
-    front of your name on the scoreboard only.
+    your clan tag (/clan <tag>): at most 5 visible characters. Letters,
+    digits and symbols such as ! - _ . [ ] ( ) are kept; color codes are
+    kept and not counted. \ " and ; are dropped, and so are control
+    characters. One space between characters is kept. Shown in front of
+    your name on the scoreboard only, drawn at size 8 when the name is 14.
     Setup > Player: "Clan".
 
 

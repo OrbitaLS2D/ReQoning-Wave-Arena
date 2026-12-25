@@ -170,8 +170,6 @@ $(PK3_VM): $(QVMDIR)/vm/qagame.qvm $(QVMDIR)/vm/cgame.qvm $(QVMDIR)/vm/ui.qvm
 	@rm -rf $(STAGE_VM)
 	@mkdir -p $(STAGE_VM)/vm
 	@cp -a $(QVMDIR)/vm/*.qvm $(STAGE_VM)/vm/
-	@# RWA: pack .jts jump tables when the QVM build produced them
-	@cp -a $(QVMDIR)/vm/*.jts $(STAGE_VM)/vm/ 2>/dev/null || true
 	@$(PACK_PK3) $(STAGE_VM) "$(CURDIR)/$(PK3_VM)"
 	@echo "created $(PK3_VM)"
 

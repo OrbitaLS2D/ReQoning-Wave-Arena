@@ -3317,14 +3317,70 @@ void BG_ShortName( const char *in, const char *name, char *out, int outSize ) {
 =================
 BG_ClanTag
 
-RWA: clan tag (/clan): at most BG_SHORTNAME_CHARS letters or digits from
-"in", color codes kept as typed and not counted, anything else dropped.
-Empty when "in" has no letter or digit.
+RWA: clan tag (/clan): at most BG_SHORTNAME_CHARS visible characters from
+"in". Letters, digits and printable symbols are kept, so tags such as
+"WARP!" or "[x]" survive. Color codes (^ and the next character) are kept
+as typed and do not count. Dropped: control characters, bytes outside
+printable ASCII, and the characters that break userinfo or configstrings
+(\ " ;). A single space between visible characters is kept and counts;
+leading, trailing and repeated spaces are dropped. A tag of only symbols
+is kept. Empty when "in" has no visible character. Short names still use
+BG_ShortName and stay letters and digits only.
 =================
 */
-void BG_ClanTag( const char *in, char *out, int outSize ) {	// RWA
-	BG_ShortName( in, "", out, outSize );
-	if ( !strcmp( out, "?" ) ) {
-		out[0] = '\0';	// RWA: BG_ShortName's "no letter or digit" mark; '?' is never kept
+static qboolean BG_ClanTagChar( int c ) {	// RWA
+	if ( c <= ' ' || c >= 127 ) {
+		return qfalse;	// RWA: controls, space, DEL and high bytes
 	}
+	if ( c == '\\' || c == '"' || c == ';' ) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
+void BG_ClanTag( const char *in, char *out, int outSize ) {	// RWA
+	int len, count;
+	qboolean pendingSpace;
+	const char *s;
+
+	len = count = 0;
+	pendingSpace = qfalse;
+	for ( s = in; s && *s && count < BG_SHORTNAME_CHARS && len < outSize - 1; s++ ) {
+		int c = (unsigned char)*s;
+
+		if ( c == Q_COLOR_ESCAPE && s[1] && s[1] != Q_COLOR_ESCAPE
+			&& BG_ClanTagChar( (unsigned char)s[1] ) ) {
+			if ( len + 2 > outSize - 1 ) {
+				break;
+			}
+			out[ len++ ] = s[0];
+			out[ len++ ] = s[1];
+			s++;
+			continue;
+		}
+		if ( c == ' ' ) {
+			if ( count > 0 ) {
+				pendingSpace = qtrue;	// RWA: leading spaces are skipped
+			}
+			continue;
+		}
+		if ( !BG_ClanTagChar( c ) ) {
+			continue;
+		}
+		if ( pendingSpace ) {
+			// RWA: one internal space, only when another character follows and fits
+			if ( count + 1 >= BG_SHORTNAME_CHARS || len + 1 >= outSize - 1 ) {
+				break;
+			}
+			out[ len++ ] = ' ';
+			count++;
+			pendingSpace = qfalse;
+		}
+		out[ len++ ] = (char)c;
+		count++;
+	}
+	while ( len >= 2 && out[ len - 2 ] == Q_COLOR_ESCAPE && out[ len - 1 ] != Q_COLOR_ESCAPE ) {
+		len -= 2;	// RWA: trailing color code
+	}
+	out[ len ] = '\0';
 }

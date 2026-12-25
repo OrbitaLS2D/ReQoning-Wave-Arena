@@ -1328,6 +1328,7 @@ enum {
 	DS_MONO   = 0x20	// RWA: JetBrains Mono ExtraBold TrueType (scoreboard labels)
 };
 void CG_DrawString( float x, float y, const char *s, const vec4_t color, float charWidth, float charHeight, int maxChars, int flags );
+float CG_DrawStringWidth( const char *string, float charWidth, float charHeight, int flags );	// RWA: width CG_DrawString would draw
 float CG_PropStringWidth( const char *str, float height );	// RWA: menu font (TODO 25)
 void CG_DrawPropString( float x, float y, const char *str, const float *color, float height, int flags );	// RWA
 qboolean CG_WorldToScreen( const vec3_t point, float *x, float *y );	// RWA: team markers (TODO 23)

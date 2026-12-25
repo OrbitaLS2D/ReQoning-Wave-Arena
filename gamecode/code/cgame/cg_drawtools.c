@@ -824,6 +824,31 @@ void CG_DrawString( float x, float y, const char *string, const vec4_t setColor,
 
 	//trap_R_SetColor( NULL );
 }
+
+/*
+=================
+CG_DrawStringWidth
+
+RWA: width of "string" in 640x480 units, as CG_DrawString draws it with
+the same charWidth, charHeight and flags (color codes not counted).
+=================
+*/
+float CG_DrawStringWidth( const char *string, float charWidth, float charHeight, int flags ) {	// RWA
+	const fontInfo_t *ttf;
+
+	if ( !string ) {
+		return 0.0f;
+	}
+	ttf = ( flags & DS_MONO ) ? &cgs.media.ttfMono : &cgs.media.ttfMichroma;
+	if ( CG_TTFReady( ttf ) ) {
+		float pxH = CG_TTFPixelHeight( charWidth, charHeight, ( flags & DS_MONO ) ? qtrue : qfalse );
+		return CG_TTFStringWidth( ttf, string, pxH, qfalse, 0.0f );	// RWA: already in 640x480 units
+	}
+	if ( cgs.screenXScale <= 0.0f ) {
+		return 0.0f;
+	}
+	return DrawStringLength( string, 0.0f, charWidth * cgs.screenXScale, 9999999.0f, flags & DS_PROPORTIONAL ) / cgs.screenXScale;
+}
 #else
 
 

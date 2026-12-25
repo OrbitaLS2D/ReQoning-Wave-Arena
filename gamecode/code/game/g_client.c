@@ -761,7 +761,7 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 
 	// RWA: short name (TODO 30): the shortName userinfo, or made from the name (bots too)
 	BG_ShortName( Info_ValueForKey( userinfo, "shortName" ), client->pers.netname, shortName, sizeof( shortName ) );
-	// RWA: clan tag (/clan), up to 5 letters, shown on the scoreboard only
+	// RWA: clan tag (/clan), up to 5 letters, digits or symbols, shown on the scoreboard only
 	BG_ClanTag( Info_ValueForKey( userinfo, "clan" ), clan, sizeof( clan ) );
 
 	// colors

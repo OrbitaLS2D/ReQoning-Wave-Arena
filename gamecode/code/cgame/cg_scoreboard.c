@@ -4,6 +4,7 @@
 #include "cg_local.h"
 
 static const char *CG_SB_Name( int client );	// RWA: name with the clan tag, below
+static void CG_SB_DrawName( float x, float y, int client, const vec4_t color, float fontW, float fontH, float maxW, int flags );	// RWA: clan tag drawn at size 8
 
 // RWA: scoreboard redesign (rwa-notes/scoreboard-design.md). Written from
 // scratch on the id Q3 source; layout ideas only (side-by-side teams from
@@ -563,7 +564,7 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 		if ( st->h >= 20 ) {
 			nameFlags |= DS_SHADOW;
 		}
-		CG_DrawString( nameX, ty, CG_SB_Name( score->client ), c, st->fontW, st->fontH, nameW / st->fontW, nameFlags );	// RWA: + clan tag
+		CG_SB_DrawName( nameX, ty, score->client, c, st->fontW, st->fontH, nameW, nameFlags );	// RWA: + clan tag, one step smaller
 	}
 
 	// RWA: ready marker on the end screen and during warmup ready-up
@@ -733,6 +734,55 @@ static const char *CG_SB_Name( int client ) {	// RWA
 		return va( "%s" S_COLOR_WHITE " %s", ci->clan, ci->name );
 	}
 	return ci->name;
+}
+
+
+/*
+=================
+CG_SB_DrawName
+
+RWA: draw the clan tag (/clan) and then the name, the clan drawn at
+size 8 (cell 8x6.4) when the name is 14, and centered on the name's
+height. maxW is the room in 640x480 units. Compact rows draw the name
+at about size 10, so size 8 is still smaller there. The spectator strip
+draws the clan and name as one string, so it keeps CG_SB_Name at its
+own size.
+=================
+*/
+static void CG_SB_DrawName( float x, float y, int client, const vec4_t color, float fontW, float fontH, float maxW, int flags ) {	// RWA
+	const clientInfo_t *ci = &cgs.clientinfo[ client ];
+	float clanW, clanH, used;
+	int maxChars;
+
+	if ( maxW <= 0 ) {
+		return;
+	}
+	if ( !ci->clan[0] ) {
+		CG_DrawString( x, y, ci->name, color, fontW, fontH, (int)( maxW / fontW ), flags );
+		return;
+	}
+
+	// RWA: proportional TrueType height is the cell height * 1.25 (capped by
+	// the cell width), so an 8x6.4 cell draws the clan at size 8 next to a
+	// 14 size name. Compact rows (8x8, about size 10) use it too.
+	clanW = TINYCHAR_WIDTH;
+	clanH = 6.4f;
+	if ( clanH >= fontH ) {	// RWA: never as tall as the name's cell
+		clanW = fontW;
+		clanH = fontH;
+	}
+
+	CG_DrawString( x, y + ( fontH - clanH ) * 0.5f, ci->clan, color, clanW, clanH,
+		(int)( maxW / clanW ), flags );
+	used = CG_DrawStringWidth( ci->clan, clanW, clanH, flags );
+	used += CG_DrawStringWidth( " ", fontW, fontH, flags );
+	if ( used >= maxW ) {
+		return;
+	}
+	maxChars = (int)( ( maxW - used ) / fontW );
+	if ( maxChars > 0 ) {
+		CG_DrawString( x + used, y, ci->name, color, fontW, fontH, maxChars, flags );
+	}
 }
 
 
@@ -1204,8 +1254,8 @@ static void CG_SB_DuelCard( int x, score_t *score, float fade ) {
 	CG_DrawHead( x + 4, SB_DUEL_CARD_Y + 4, SB_DUEL_CARD_H - 8, SB_DUEL_CARD_H - 8, score->client, headAngles );
 
 	// RWA: name, clipped left of the score
-	CG_DrawString( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 6, CG_SB_Name( score->client ), c, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT,	// RWA: + clan tag
-		( w - SB_DUEL_CARD_H - 2 - 80 ) / SMALLCHAR_WIDTH, DS_SHADOW | DS_PROPORTIONAL );
+	CG_SB_DrawName( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 6, score->client, c, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT,	// RWA: + clan tag, one step smaller
+		w - SB_DUEL_CARD_H - 2 - 80, DS_SHADOW | DS_PROPORTIONAL );
 
 	// RWA: wins / losses (tourney session counts), ready on the end screen
 	s = va( "W %i  L %i", ci->wins, ci->losses );

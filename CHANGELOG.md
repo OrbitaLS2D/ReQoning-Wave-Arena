@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The QVM build no longer uses q3asm's `-vq3` flag, so `qagame.qvm`, `cgame.qvm` and `ui.qvm` are QVM version 2, with the switch jump targets stored inside each `.qvm`. `rwapak6-vm.pk3` ships those three files and no separate `.jts` jump tables.
+- Clan tags (`/clan`, Setup > Player "Clan") keep letters, digits and symbols such as `!`, `-`, `_`, `.`, `[` and `]`, so a tag like `^1WARP!` is no longer cut to `^1WARP`. `\`, `"`, `;` and control characters are still dropped. Color codes are kept and do not count toward the 5 characters, and a tag made only of symbols is kept. On the scoreboard rows and duel cards, including compact rows, the clan tag is drawn at size 8 when the player name is 14. The spectator strip keeps the clan at the strip's own text size.
+
 ## 1.12 beta — 2026-12-24
 
 - Console cvar replies keep the quotes around the cvar name. The name, the quotes, "is:", "default:", and the default value are white. The stored value is cyan, and a pending latched value is yellow. The same colors are used by `cvarlist`, `cvar_modified`, `g_gametype`, the cgame `gt` command, `bind`, `bindlist`, and tab-completion cvar matches. `bind` has no default.
