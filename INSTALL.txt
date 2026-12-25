@@ -58,7 +58,7 @@ Do not flatten this. The names matter.
     |-- baserwa/
     |   |-- rwaserver.cfg              dedicated server settings (edit this)
     |   |-- rwapak1-scripts.pk3        default.cfg, mappool.txt, shaders, licenses
-    |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound, music
+    |   |-- rwapak2-media.pk3          textures, menu, gfx, icons, ui, sound, music, misc
     |   |-- rwapak3-models.pk3         models
     |   |-- rwapak4-maps.pk3           OpenArena maps and levelshots
     |   |-- rwapak5-q3compat.pk3       clean-room Q3/Q3TA compatibility assets

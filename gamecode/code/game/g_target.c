@@ -181,6 +181,7 @@ void Use_Target_Speaker (gentity_t *ent, gentity_t *other, gentity_t *activator)
 void SP_target_speaker( gentity_t *ent ) {
 	char	buffer[MAX_QPATH];
 	char	*s;
+	int		len;	// RWA: length of the noise name, to keep a trailing .ogg
 
 	G_SpawnFloat( "wait", "0", &ent->wait );
 	G_SpawnFloat( "random", "0", &ent->random );
@@ -195,7 +196,13 @@ void SP_target_speaker( gentity_t *ent ) {
 		ent->spawnflags |= 8;
 	}
 
-	if (!strstr( s, ".wav" )) {
+	// RWA: a noise that already ends in .ogg keeps that name. Adding .wav
+	// RWA: registered sound/ambient/sparks.ogg as sparks.ogg.wav, and the
+	// RWA: loader then tried sparks.ogg.ogg, so the .ogg file was never found.
+	len = strlen( s );
+	if ( len >= 4 && !Q_stricmp( s + len - 4, ".ogg" ) ) {
+		Q_strncpyz( buffer, s, sizeof(buffer) );
+	} else if (!strstr( s, ".wav" )) {
 		Com_sprintf (buffer, sizeof(buffer), "%s.wav", s );
 	} else {
 		Q_strncpyz( buffer, s, sizeof(buffer) );

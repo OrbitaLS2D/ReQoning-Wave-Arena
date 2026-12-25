@@ -2,9 +2,13 @@
 
 ## 1.13 beta — 2026-12-25
 
+- Setting `s_ambient` to 0 after it had been 1 now stops looping map speakers. Those loops kept playing because a speaker loop stays on until it is stopped.
 - Added `sound/world/fireloud.wav`, made from our `sound/world/firesoft.wav` at about 5.24 times the volume, the same loudness step id used. `oa_shouse` asks for it on the lava fireballs, and a missing looping sound played the hit tone instead.
 - Added an original `sound/world/lava1.wav`: four short sizzle bursts with silence between them. `pxlfan` asks for it.
 - Added `sound/player/sarge/falling1.wav`, a copy of Grism's `falling1.wav`. `oa_thor` still names the old `sound/player/sarge/` path.
+- Added `sound/ambient/sparks.ogg`, Xonotic's sparks sound with the loop seam fixed and the volume about 3 dB lower. The looping speaker on `am_underworks2` asks for it.
+- A `target_speaker` whose noise already ends in `.ogg` now keeps that name. The speaker code added `.wav` to it, so the game looked for `sparks.ogg.wav` and then `sparks.ogg.ogg`, and never loaded `sound/ambient/sparks.ogg`.
+- Added `misc/medplat2.wav`, Xonotic's `sound/plats/medplat2.ogg` saved as a wav. `ce1m7` names `misc/medplat2.wav` on its doors and a button. `rwapak2-media.pk3` now packs `assets/misc/`. Doors still do not play that sound key.
 
 - The clan icons (`team_icon/crusaders`, `intruders`, `pagans`, `stroggs`, and `thefallen`, red and blue) no longer have the clan letters. The two-line wave mark replaces them. The red or blue glow, the circle, and the ripple stay.
 - The one-sided RWA circles (`textures/symbols/redteam` and `blueteam`, both `.tga` and `.jpg`, `textures/mc-oa-dm04/anodm2_oalogo`, `textures/cosmo_light/oa_logo01`, `textures/suction/logo`, and `textures/sfx/logo512`) no longer have the "RWA" letters. The two-line wave mark replaces them. `textures/mc-oa-dm02/logo2` is unchanged.

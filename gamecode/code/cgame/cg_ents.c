@@ -114,6 +114,10 @@ static void CG_EntityEffects( const centity_t *cent ) {
 		} else if ( s_ambient.integer ) {	// RWA: s_ambient 0 mutes speaker loops
 			trap_S_AddRealLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, 
 				cgs.gameSounds[ cent->currentState.loopSound ] );
+		} else {	// RWA: speaker loops are real looping sounds, which stay playing
+			// RWA: until they are stopped. Dropping the add alone left them audible
+			// RWA: after s_ambient went from 1 back to 0.
+			trap_S_StopLoopingSound( cent->currentState.number );
 		}
 	}
 

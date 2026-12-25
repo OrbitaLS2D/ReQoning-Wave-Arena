@@ -207,6 +207,11 @@ Map sounds (1.13 beta):
     Productions. Not copied from id.
   - assets/sound/player/sarge/falling1.wav: copy of Grism's
     falling1.wav, for maps that still use the old sarge path.
+  - assets/sound/ambient/sparks.ogg: Xonotic's sound/ambient/sparks.ogg
+    (GPL v2 or later), with the loop seam fixed and the volume lowered
+    about 3 dB. https://xonotic.org
+  - assets/misc/medplat2.wav: Xonotic's sound/plats/medplat2.ogg
+    (GPL v2 or later), converted to wav. https://xonotic.org
 
 Hit beeps (assets/sound/feedback/hitbeep1-4.wav): made by Pew Pew
 Productions, with the OpenArena layer above; hitbeep.wav is the same sound

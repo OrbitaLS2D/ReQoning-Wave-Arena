@@ -46,7 +46,7 @@ The six paks that ship, in alphabetical order (later names win; see
 | Pak | What it holds |
 |---|---|
 | `rwapak1-scripts.pk3` | `default.cfg` (factory settings; leave this name alone), `mappool.txt` (the default map pool) and the per-mode `mappool_<mode>.txt` pools (used by Practice), `scripts/` (shaders, `arenas.txt`), `botfiles/` when present, and the credit and license texts under `docs/` |
-| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `fonts/` (TrueType menu fonts), `env/`, `sprites/`, `music/` |
+| `rwapak2-media.pk3` | `textures/`, `team_icon/`, `menu/`, `gfx/`, `icons/`, `ui/`, `sound/`, `fonts/` (TrueType menu fonts), `env/`, `sprites/`, `music/`, `misc/` |
 | `rwapak3-models.pk3` | `models/` |
 | `rwapak4-maps.pk3` | `maps/` (OpenArena maps, `.bsp` and `.aas`) and `levelshots/` (map preview images) |
 | `rwapak5-q3compat.pk3` | Clean-room Q3/Q3TA compatibility assets from `q3compat/`: `textures/`, `env/`, `gfx/`, `sprites/`, `models/mapobjects/` skins and MD3s, `scripts/q3compat_*.shader`, and `README-q3compat.txt`. See [`../q3compat-reference/`](../q3compat-reference/README.md) |
