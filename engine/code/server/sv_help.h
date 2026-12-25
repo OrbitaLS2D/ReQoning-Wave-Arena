@@ -59,12 +59,13 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 
 #define help_map \
 "loads a map and starts a local or dedicated server\n" \
-"Usage: " S_COLOR_CMD "map " S_COLOR_VAL "<mapname>" S_COLOR_HELP "\n" \
-"Use " S_COLOR_CMD "devmap " S_COLOR_HELP "to load the map with cheats enabled."
+"Usage: " S_COLOR_CMD "map " S_COLOR_VAL "<mapname> [mode|gametype]" S_COLOR_HELP "\n" \
+"The mode or gametype is optional. Use " S_COLOR_CMD "devmap " S_COLOR_HELP "to load the map with cheats enabled."
 
 #define help_devmap \
 "loads a map with cheats enabled (" S_COLOR_CVAR "sv_cheats 1" S_COLOR_HELP ")\n" \
-"Usage: " S_COLOR_CMD "devmap " S_COLOR_VAL "<mapname>"
+"Usage: " S_COLOR_CMD "devmap " S_COLOR_VAL "<mapname> [mode|gametype]" S_COLOR_HELP "\n" \
+"The mode or gametype is optional. Loads any installed map, even if it is not marked for that mode or gametype."
 
 #define help_map_restart \
 "restarts the current map after an optional warmup delay\n" \

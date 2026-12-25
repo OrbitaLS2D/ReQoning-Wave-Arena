@@ -185,6 +185,11 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Mute while minimized"
 #define help_bindlist \
 "lists all currently bound keys and their commands"
 
+#define help_rcon \
+"sends a command to the server with the rcon password\n" \
+"Usage: " S_COLOR_CMD "rcon " S_COLOR_VAL "<command> [args]" S_COLOR_HELP "\n" \
+"Needs " S_COLOR_CVAR "rconPassword" S_COLOR_HELP ". The server runs the command as if typed on its console."
+
 #define help_connect \
 "connects to a multiplayer server\n" \
 "Usage: " S_COLOR_CMD "connect " S_COLOR_VAL "<address[:port]>"

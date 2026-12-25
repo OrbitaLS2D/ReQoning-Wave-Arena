@@ -4095,6 +4095,7 @@ void CL_Init( void ) {
 	Cmd_SetHelp( "unbind", help_unbind ); Cmd_SetModule( "unbind", HELP_MOD_INPUT );
 	Cmd_SetHelp( "unbindall", help_unbindall ); Cmd_SetModule( "unbindall", HELP_MOD_INPUT );
 	Cmd_SetHelp( "bindlist", help_bindlist ); Cmd_SetModule( "bindlist", HELP_MOD_INPUT );
+	Cmd_SetHelp( "rcon", help_rcon ); Cmd_SetModule( "rcon", HELP_MOD_CLIENT );	// RWA: rcon had no help text
 	Cmd_SetHelp( "connect", help_connect ); Cmd_SetModule( "connect", HELP_MOD_CLIENT );
 	Cmd_SetHelp( "reconnect", help_reconnect ); Cmd_SetModule( "reconnect", HELP_MOD_CLIENT );
 	Cmd_SetHelp( "disconnect", help_disconnect ); Cmd_SetModule( "disconnect", HELP_MOD_CLIENT );

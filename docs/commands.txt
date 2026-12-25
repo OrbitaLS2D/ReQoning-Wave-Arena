@@ -182,7 +182,8 @@ setviewpos <x> <y> <z> <yaw> teleport to a position
 
 Maps and modes
 map <mapname> [mode|gametype]       load a map, optionally in a mode or gametype
-devmap <mapname> [mode|gametype]    same, with cheats on
+devmap <mapname> [mode|gametype]    same, with cheats on, and loads any installed map
+                                    even if it is not marked for that mode or gametype
 spmap <mapname>                     load a map as a single player game
 spdevmap <mapname>                  single player map with cheats on
 map_restart [seconds]               restart the map (default delay 5)
@@ -300,8 +301,15 @@ g_gametype, the cgame gt command, bind, bindlist, and tab-completion cvar
 matches use the same colors. bind has no default.
 
 While the console is open, a help panel under the console shows help for
-the cvar or command being typed (con_drawHelp). Help text is compiled in
-from editable headers for the engine, cgame, game, and ui.
+the command about to run (con_drawHelp). After rcon, set, sets, seta,
+setu, toggle, reset, unset, help, man, or cmd, the panel shows help for
+the next word, so /rcon map shows map help and /rcon timelimit shows
+timelimit help. Other arguments are values and do not change the panel:
+/map oa_dm1, /kick Bob, and /cv timelimit keep the first command's help.
+Help text is compiled in from editable headers for the engine, cgame,
+game, and ui. cgame also registers the game help, so a client connected
+to a dedicated server sees help for game commands and cvars such as cv
+and timelimit. UI help stays separate.
 
 clear                               clear the console
 condump <filename>                  save the console text to a file

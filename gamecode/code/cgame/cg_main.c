@@ -3,6 +3,7 @@
 // cg_main.c -- initialization and primary entry point for cgame
 #include "cg_local.h"
 #include "cg_help.h"	// RWA: cnq3-style cgame help text
+#include "../game/bg_help.h"	// RWA: game help, shared so dedicated-server clients see it
 
 
 int enemyModelModificationCount  = -1;
@@ -221,6 +222,14 @@ void CG_RegisterCvars( void ) {
 		};
 		for ( i = 0; i < (int)ARRAY_LEN( cgCvarHelp ); i++ ) {
 			trap_Cvar_SetHelp( cgCvarHelp[i].name, cgCvarHelp[i].help );
+		}
+	}
+
+	// RWA: game cvar help is registered by the game module, which a client on a
+	// dedicated server does not run. Register the same table here.
+	if ( trap_Cvar_SetHelp ) {
+		for ( i = 0; i < (int)ARRAY_LEN( rwaGameCvarHelp ); i++ ) {
+			trap_Cvar_SetHelp( rwaGameCvarHelp[i].name, rwaGameCvarHelp[i].help );
 		}
 	}
 }

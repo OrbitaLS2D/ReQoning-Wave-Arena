@@ -2,6 +2,9 @@
 
 ## 1.13 beta — 2026-12-25
 
+- The console help panel describes the command about to run. `/rcon` shows rcon help, and `/rcon map`, `/rcon kick`, and `/rcon timelimit` show help for that command or cvar. The same applies after `set`, `sets`, `seta`, `setu`, `toggle`, `reset`, `unset`, `help`, `man`, and `cmd`. Other arguments are values, so `/map oa_dm1`, `/kick Bob`, and `/cv timelimit` keep the first command's help. `rcon` now has its own help text. The map and devmap help show the usage `map <mapname> [mode|gametype]` and `devmap <mapname> [mode|gametype]`, and the devmap help says it loads any installed map even if that map is not marked for the mode or gametype.
+- cgame registers the game command and cvar help, so a client connected to a dedicated server sees help for game commands and cvars such as `cv` and `timelimit`. UI help stays separate.
+- `devmap` loads any installed map, even when that map is not marked for the current mode or gametype, or for the mode or gametype named on the command. The named mode or gametype is still applied. `map` still refuses a map that is not marked for the mode or gametype. `spdevmap` does the same as `devmap`.
 - `/players` and `status` print the client number in white. Names keep the colors the player chose. On `/players`, the team letter is red for `r`, blue for `b`, green for `f`, and yellow for `s`. The `status` address is white.
 - `/players` lists each connected player's client number, team (`f`, `r`, `b`, or `s`) and name. Everyone can use it. It does not show addresses.
 - `/callvote spectate <player>` (`/cv spec <player>` also works) moves that player to spectator if the vote passes.

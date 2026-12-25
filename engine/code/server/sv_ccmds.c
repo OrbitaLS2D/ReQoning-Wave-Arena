@@ -325,6 +325,12 @@ static void SV_Map_f( void ) {
 		return;
 	}
 
+	// RWA: devmap is for development and loads any map that exists,
+	// even when that map is not marked for the current mode or gametype.
+	{
+		const char *devcmd = Cmd_Argv( 0 );
+		qboolean devmap = ( !Q_stricmp( devcmd, "devmap" ) || !Q_stricmp( devcmd, "spdevmap" ) ) ? qtrue : qfalse;
+
 	/* RWA: optional 2nd arg. Generic gametype names/numbers are handled here
 	   (arena check, latch g_gametype). A mode name is not resolved in the
 	   engine (the mode list lives in the game, so other mods can run). If
@@ -339,7 +345,7 @@ static void SV_Map_f( void ) {
 			word = Cmd_Argv( 2 );
 			gtnow = SV_GametypeForName( word );
 			if ( gtnow >= 0 ) {
-				if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
+				if ( !devmap && !SV_ArenaAllowsGametype( map, gtnow ) ) {	// RWA: devmap ignores the gametype list
 					Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
 					return;
 				}
@@ -349,7 +355,10 @@ static void SV_Map_f( void ) {
 			} else {
 				// RWA: pass the mode word through; do not resolve it here
 				Cvar_Set( "g_modePending", word );
-				if ( com_sv_running && com_sv_running->integer && sv.state == SS_GAME ) {
+				// RWA: applymode checks that the map fits and then runs "map",
+				// which would refuse a devmap and turn cheats off. devmap loads
+				// the map itself and lets the game apply the pending mode.
+				if ( !devmap && com_sv_running && com_sv_running->integer && sv.state == SS_GAME ) {
 					Cbuf_ExecuteText( EXEC_NOW, va( "applymode %s %s\n", word, map ) );
 					return;
 				}
@@ -358,13 +367,13 @@ static void SV_Map_f( void ) {
 		} else if ( sv_gametype->latchedString ) {
 			// RWA: a voted mode/gametype is latched; check the map against that
 			gtnow = atoi( sv_gametype->latchedString );
-			if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
+			if ( !devmap && !SV_ArenaAllowsGametype( map, gtnow ) ) {	// RWA: devmap ignores the gametype list
 				Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
 				return;
 			}
 		} else {
 			gtnow = Cvar_VariableIntegerValue( "g_gametype" );
-			if ( !SV_ArenaAllowsGametype( map, gtnow ) ) {
+			if ( !devmap && !SV_ArenaAllowsGametype( map, gtnow ) ) {	// RWA: devmap ignores the gametype list
 				Com_Printf( "^1%s is not marked for that gametype.^7\n", map ); /* RWA-GT */
 				return;
 			}
@@ -380,6 +389,10 @@ static void SV_Map_f( void ) {
 	if ( len == -1 ) {
 		Com_Printf( "Can't find map %s\n", expanded );
 		return;
+	}
+	// RWA: tell the game this load came from devmap, so a pending mode is
+	// applied even when the map is not marked for it. Cleared on a normal map.
+	Cvar_Set( "rwa_devmapLoad", devmap ? "1" : "0" );
 	}
 
 	// force latched values to get set

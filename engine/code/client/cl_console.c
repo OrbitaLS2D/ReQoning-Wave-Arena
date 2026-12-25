@@ -914,6 +914,24 @@ static void QDECL FORMAT_PRINTF(1, 2) Con_HelpPrintf( const char *fmt, ... ) {
 	}
 }
 
+// RWA: commands whose next word names another command or cvar. The help
+// panel looks past that word only for these; for anything else the next
+// word is a value (/map oa_dm1, /kick Bob, /cv timelimit).
+static qboolean Con_HelpLooksPastNextWord( const char *name ) {
+	static const char *const wrappers[] = {
+		"rcon", "set", "sets", "seta", "setu", "toggle",
+		"reset", "unset", "help", "man", "cmd"
+	};
+	int i;
+
+	for ( i = 0; i < (int)ARRAY_LEN( wrappers ); i++ ) {
+		if ( !Q_stricmp( name, wrappers[i] ) ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
 static void Con_DrawHelp( int conBottomY ) {
 	const char *name;
 	qboolean printAlways, printModules, printAttribs;
@@ -946,6 +964,19 @@ static void Con_DrawHelp( int conBottomY ) {
 		name++;
 	if ( *name == '\0' )
 		return;
+
+	// RWA: describe the command about to run. After rcon, set, help and the
+	// other wrappers, that is the next word (/rcon map shows map help).
+	// If that word is not a known command or cvar yet, keep the wrapper's help.
+	if ( Cmd_Argc() >= 2 && Con_HelpLooksPastNextWord( name ) ) {
+		const char *inner = Cmd_Argv( 1 );
+		const char *desc, *help;
+
+		if ( *inner == '/' || *inner == '\\' )
+			inner++;
+		if ( *inner && ( Cvar_GetHelp( &desc, &help, inner ) || Cmd_GetHelp( &desc, &help, inner ) ) )
+			name = inner;
+	}
 
 	printAlways  = ( con_drawHelp->integer & DRAWHELP_NOTFOUND_BIT ) != 0;
 	printModules = ( con_drawHelp->integer & DRAWHELP_MODULES_BIT ) != 0;

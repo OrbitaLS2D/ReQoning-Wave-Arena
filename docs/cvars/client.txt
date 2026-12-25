@@ -1519,8 +1519,11 @@ con_drawHelp <bitmask>
     default: 1
     flags:   archived, not in config
 
-    help panel drawn under the console for the cvar or command being
-    typed. Bitmask, add the values together:
+    help panel drawn under the console for the command about to run.
+    After rcon, set, sets, seta, setu, toggle, reset, unset, help, man,
+    or cmd, it shows help for the next word (/rcon map shows map help).
+    Other arguments are values and keep the first command's help.
+    Bitmask, add the values together:
     1 = enable the help panel
     2 = draw the panel even when no help text is available
     4 = show owning modules

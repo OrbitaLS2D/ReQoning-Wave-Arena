@@ -1,6 +1,6 @@
 /*
 ===========================================================================
-ReQoning Wave Arena - g_help.h
+ReQoning Wave Arena - bg_help.h
 Copyright (C) 2026 OrbitaLS2D / Pew Pew Productions
 
 This file is part of ReQoning Wave Arena.
@@ -23,8 +23,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // Editable server game (qagame) help text for RWA cvars and commands.
 // Format: first line is the short description; remaining lines are full help.
 
-#ifndef G_HELP_H
-#define G_HELP_H
+#ifndef BG_HELP_H
+#define BG_HELP_H
 
 // --- Game Modes, Rulesets & Limits ---
 
@@ -353,5 +353,111 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 #define help_players \
 "lists connected players: client number, team (f, r, b, s) and name"
 
-#endif // G_HELP_H
+
+// RWA: game cvar and command help tables. Registered by the game module, and
+// also by cgame so clients connected to a dedicated server see this help.
+// UI help stays separate (ui_help.h).
+typedef struct {
+	const char *name;
+	const char *help;
+} rwaHelpEntry_t;
+
+static const rwaHelpEntry_t rwaGameCvarHelp[] = {
+			{ "g_gametype", help_g_gametype },
+			{ "g_mode", help_g_mode },
+			{ "g_ruleset", help_g_ruleset },
+			{ "server_availableModes", help_server_availableModes },
+			{ "g_mtGames", help_g_mtGames },
+			{ "server_availableVotes", help_server_availableVotes },
+			{ "g_maxGameClients", help_g_maxGameClients },
+			{ "fraglimit", help_fraglimit },
+			{ "timelimit", help_timelimit },
+			{ "capturelimit", help_capturelimit },
+			{ "roundlimit", help_roundlimit },
+			{ "roundtimelimit", help_roundtimelimit },
+			{ "dmflags", help_dmflags },
+			{ "g_noSelfDamage", help_g_noSelfDamage },
+			{ "g_warmup", help_g_warmup },
+			{ "sv_warmupReadyPercentage", help_sv_warmupReadyPercentage },
+			{ "g_minPlayers", help_g_minPlayers },
+			{ "g_maxPlayers", help_g_maxPlayers },
+			{ "g_minTeamPlayers", help_g_minTeamPlayers },
+			{ "g_maxTeamPlayers", help_g_maxTeamPlayers },
+			{ "g_autoJoin", help_g_autoJoin },
+			{ "g_teamAutoJoin", help_g_teamAutoJoin },
+			{ "g_teamForceBalance", help_g_teamForceBalance },
+			{ "g_allowKill", help_g_allowKill },
+			{ "g_tossWeapon", help_g_tossWeapon },
+			{ "g_forcerespawn", help_g_forcerespawn },
+			{ "g_inactivity", help_g_inactivity },
+			{ "g_redteam", help_g_redteam },
+			{ "g_blueteam", help_g_blueteam },
+			{ "pmove_fixed", help_pmove_fixed },
+			{ "pmove_msec", help_pmove_msec },
+			{ "pmove_float", help_pmove_float },
+			{ "pmove_AutoHop", help_pmove_AutoHop },
+			{ "g_predictPVS", help_g_predictPVS },
+			{ "g_smoothClients", help_g_smoothClients },
+			{ "g_synchronousClients", help_g_synchronousClients },
+			{ "server_teleportMissiles", help_server_teleportMissiles },
+			{ "g_allowVote", help_g_allowVote },
+			{ "g_allowSpecVote", help_g_allowSpecVote },
+			{ "g_mapVote", help_g_mapVote },
+			{ "server_rotation", help_server_rotation },
+			{ "server_mapPoolFile", help_server_mapPoolFile },
+			{ "g_motd", help_g_motd },
+			{ "g_password", help_g_password },
+			{ "g_needpass", help_g_needpass },
+			{ "g_banIPs", help_g_banIPs },
+			{ "g_filterBan", help_g_filterBan },
+			{ "g_log", help_g_log },
+			{ "g_logSync", help_g_logSync }
+		};
+
+static const rwaHelpEntry_t rwaGameCmdHelp[] = {
+			{ "callvote", help_callvote },
+			{ "cv", help_callvote },
+			{ "vote", help_vote },
+			{ "mapvote", help_mapvote },
+			{ "callteamvote", help_callteamvote },
+			{ "teamvote", help_teamvote },
+			{ "ready", help_ready },
+			{ "readyup", help_ready },
+			{ "notready", help_notready },
+			{ "wstats", help_cmd_wstats },
+			{ "lock", help_lock },
+			{ "unlock", help_unlock },
+			{ "team", help_team },
+			{ "follow", help_follow },
+			{ "follownext", help_follownext },
+			{ "followprev", help_followprev },
+			{ "arena", help_arena },
+			{ "game", help_arena },
+			{ "kill", help_kill },
+			{ "say", help_say },
+			{ "say_team", help_say_team },
+			{ "tell", help_tell },
+			{ "give", help_give },
+			{ "loaded", help_loaded },
+			{ "god", help_god },
+			{ "notarget", help_notarget },
+			{ "noclip", help_noclip },
+			{ "where", help_where },
+			{ "players", help_players },
+			{ "setviewpos", help_setviewpos },
+			{ "mode", help_mode },
+			{ "abort", help_abort },
+			{ "readyall", help_readyall },
+			{ "rotate", help_rotate },
+			{ "mappool_reload", help_mappool_reload },
+			{ "addbot", help_addbot },
+			{ "botlist", help_botlist },
+			{ "forceteam", help_forceteam },
+			{ "entitylist", help_entitylist },
+			{ "addip", help_addip },
+			{ "removeip", help_removeip },
+			{ "listip", help_listip }
+		};
+
+#endif // BG_HELP_H
 

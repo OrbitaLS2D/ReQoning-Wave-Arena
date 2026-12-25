@@ -5,6 +5,7 @@
 
 #include "cg_local.h"
 #include "cg_help.h"	// RWA: cnq3-style cgame command help
+#include "../game/bg_help.h"	// RWA: game help, shared so dedicated-server clients see it
 
 /*
 =================
@@ -467,6 +468,15 @@ void CG_InitConsoleCommands( void ) {
 		};
 		for ( i = 0; i < (int)ARRAY_LEN( cgCmdHelp ); i++ ) {
 			trap_Cmd_SetHelp( cgCmdHelp[i].name, cgCmdHelp[i].help );
+		}
+	}
+
+	// RWA: game command help (callvote, cv, and the rest) is registered by the
+	// game module, which a client on a dedicated server does not run. Register
+	// the same table here. The engine adds a command that is not registered yet.
+	if ( trap_Cmd_SetHelp ) {
+		for ( i = 0; i < (int)ARRAY_LEN( rwaGameCmdHelp ); i++ ) {
+			trap_Cmd_SetHelp( rwaGameCmdHelp[i].name, rwaGameCmdHelp[i].help );
 		}
 	}
 }
