@@ -1,7 +1,5 @@
 # iffa example map pool: instagib free for all
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped iffa pool (assets/mappool_iffa.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_iffa.txt.
 oa_rpg3dm2|iffa
 oa_minia|iffa
 pul1duel-oa|iffa

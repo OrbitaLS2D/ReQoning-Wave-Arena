@@ -1,7 +1,5 @@
 # 1v1 example map pool: duel maps
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped 1v1 pool (assets/mappool_duel.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_duel.txt.
 oa_rpg3dm2|1v1
 oa_minia|1v1
 pul1duel-oa|1v1

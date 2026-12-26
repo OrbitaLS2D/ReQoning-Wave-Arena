@@ -1,7 +1,5 @@
 # ictf example map pool: instagib capture the flag
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped ictf pool (assets/mappool_ictf.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_ictf.txt.
 am_lavactf|ictf
 am_lavactfxl|ictf
 am_mckinleyish2|ictf

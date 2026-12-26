@@ -2,24 +2,13 @@
 ****************** commands ************************
 ****************************************************
 
-Console commands a player or admin can use. Cvars are in docs/cvars/client.txt,
-docs/cvars/server.txt and docs/cvars/engine.txt. Each line is
-"name <arguments>  description".
+Console commands for players and admins. Settings: docs/cvars/.
+Guide: https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki/Console-Commands
 
-Where a command lives:
-    engine  - registered by the engine (client, dedicated server or both)
-    cgame   - handled by the client game module
-    ui      - handled by the menu module (q3_ui)
-    game    - handled by the server game module
-
-A client console command that the engine and cgame do not know is sent to
-the server. The game answers "unknown cmd <name>" if it does not know it.
-"cmd <text>" sends text to the server directly.
-Section 5 commands can be typed at the dedicated server console, or sent
-with rcon <command> from a client whose rconPassword matches the server's.
-Not listed: debug-build commands (zonelog needs ZONE_DEBUG; hunklog and
-hunksmalllog need HUNK_DEBUG).
-
+Sources: engine, cgame (client game), ui (menus), game (server game).
+Commands unknown to the client are sent to the server.
+Section 5: dedicated server console, or rcon <command> with the matching
+rconPassword. Debug-build commands are not listed.
 
 ========================
 1. Movement and buttons (engine, client)
@@ -42,14 +31,15 @@ Each +name starts the action and -name stops it. Bind them to keys:
 +mlook / -mlook             mouse look while held
 centerview                  recenter the view pitch
 +attack / -attack           fire (same as +button0)
-+button0 .. +button15       set button bit 0..15 of the user command;
++button0 .. +button15       press / release user command button bits:
+-button0 .. -button15       0 attack, 1 talk, 2 use holdable item, 3 gesture,
+                            4 walk, 5 off-hand grapple (rft only)
 -button0 .. -button15       the game defines the meaning. Bit 0 attack,
                             1 talk, 2 use holdable item, 3 gesture,
                             4 walk, 5 off-hand grapple (rft only). The extra
                             Team Arena gestures (5 yes, 6-10) are removed
                             (BUTTON_* in q_shared.h). default.cfg binds
                             +button2 and +button3.
-
 
 ========================
 2. Weapons, view and scores (cgame, client)
@@ -62,10 +52,7 @@ lastweapon                  switch back to the previous weapon
 sizeup                      cg_viewsize + 10
 sizedown                    cg_viewsize - 10
 +scores / -scores           show / hide the scoreboard (asks the server for scores)
-+wstats / -wstats           show the stats panel while held (bottom left): score, kills,
-                            deaths, efficiency, CTF caps/assists/defends, per-weapon
-                            accuracy, hits/attacks and kills, damage given/taken;
-                            in duel both players side by side
++wstats / -wstats           show match statistics and weapon accuracy while held
 shortname <name>            set your short name (the shortName cvar, see client cvars)
 viewpos                     print the view position and yaw
 gt                          print the gametype and the RWA mode running on it
@@ -90,7 +77,6 @@ taskEscort                  set your task to escort the carrier
 taskSuicide                 tell the player under the crosshair "suicide" (bot order)
 spWin / spLose              single player end camera, "YOU WIN!" / "YOU LOSE..."
 
-
 ========================
 3. Chat, teams, ready-up and voting (game, sent to the server)
 
@@ -98,35 +84,25 @@ say <text>                  chat to everyone
 say_team <text>             chat to your team
 tell <client number> <text> private message to one player
 team <red|blue|free|spectator|scoreboard|follow1|follow2>
-                            join a team or spectate. r, b, s also work.
-                            No argument: print your team. One change per 5 s.
-                            When the game or team is full you are put in line to
-                            play and join by yourself when there is room (queue).
-                            team spectator while in line leaves the line.
+                            join a team or spectate (r, b, s also work); no argument
+                            prints your team. Full game or team: join the queue.
+                            team spectator leaves the queue. One change per 5 s.
 follow <player>             spectate a player (names or number). No argument stops following.
 follownext / followprev     follow the next / previous player
 kill                        suicide; blocked unless g_allowKill is 1
 where                       print your position
-players                     list client number, team (f, r, b, s) and name. For everyone.
-                            Does not show addresses.
+players                     list client numbers, teams (f, r, b, s) and names
 ready / readyup             toggle ready during warmup (also clears when you change team)
 notready                    clear your ready state
-lock / unlock               team modes, players on red or blue only: lock or unlock your
-                            own team. A locked team takes no new players or bots; an empty
-                            team unlocks itself; locks clear on map load or restart.
-afk                         away: a player goes to the spectators, a spectator leaves the
-                            line to play. The scoreboard tags you [AFK] and the line skips
-                            you. One console line tells everyone ("X is away (AFK).").
+lock / unlock               red or blue team members: lock or unlock their team;
+                            locks clear when the team is empty or the map restarts
+afk                         go to spectators or leave the queue; marks you [AFK]
 game [0..N-1]               ReQ1v1 (mt) only: list the duel arenas; a spectator
                             switches the arena they watch (arena is an alias)
-here                        back from afk: asks to play, so you join (or get in line when
-                            the game or team is full) and the [AFK] tag goes. Everyone sees
-                            "X is back.". Joining a team any other way also clears afk.
+here                        return from afk and join or enter the queue
 teamtask <n>                set your team task in userinfo (bot orders)
 gc <player> <order>         send a team order to a player (used by tcmd)
-callvote <type> [args]      call a vote (cv is an alias, see below)
-                            with no type, lists the vote types this server allows,
-                            in columns like CPMA, under "Available callvote commands are:"
+callvote <type> [args]      call a vote; no type lists the votes this server allows
 cv <type> [args]            same as callvote
 vote <yes|no|1|0>           answer the running vote; during the end-of-match
                             map vote, vote 1-N picks map N
@@ -134,9 +110,8 @@ mapvote <1-N>               pick a map in the end-of-match vote (same as vote 1-
 mapvotemenu                 open the end-of-match map vote menu (ui); bare mapvote does too
 callteamvote leader [player] call a team vote for team leader (your team only)
 teamvote <yes|no|1|0>       answer the running team vote
-score                       request scoreboard data (cgame sends it; answered once a second)
-wstats                      request weapon stats for the stats panel (cgame sends it; once a
-                            second): you, the player you follow, or both duel players
+score                       request scoreboard data (at most once a second)
+wstats                      request weapon stats (at most once a second)
 stats                       accepted, does nothing
 
 callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off):
@@ -154,11 +129,7 @@ callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off
     ruleset <vq3|ta>            change the item ruleset (warmup only; 1v1, 2v2, mt, ffa, tdm, ft)
     abort                       abort the match and go back to warmup (match only; not allowed
                                 unless server_availableVotes lists abort)
-A passed timelimit, fraglimit, capturelimit, or roundlimit vote lasts for the current map only.
-map_restart keeps it. The next map restores that mode's default, unless the server
-admin set that limit in the config or with rcon.
-Up to four commands separated by ; are allowed in one quoted vote string.
-
+Voted match limits last for the current map, including map_restart.
 
 ========================
 4. Cheat commands (game, need cheats on)
@@ -168,14 +139,13 @@ These print "Cheats are not enabled on this server." unless sv_cheats is 1
 
 give <item>                 give all, health, weapons, ammo, armor, quad, haste,
                             invis, fly, regen, suit, excellent, impressive,
-                            gauntletaward, defend, assist, or an item by name
+                            gauntletaward, defend, assist, or a named item
 loaded                      full health, 200 armor, all weapons, 999 ammo
 god                         toggle god mode
 notarget                    toggle being ignored by bots
 noclip                      toggle noclip
 levelshot                   levelshot mode (local client, not in single player)
 setviewpos <x> <y> <z> <yaw> teleport to a position
-
 
 ========================
 5. Server and admin commands (engine and game; dedicated console or rcon)
@@ -188,9 +158,7 @@ spmap <mapname>                     load a map as a single player game
 spdevmap <mapname>                  single player map with cheats on
 map_restart [seconds]               restart the map (default delay 5)
 killserver                          shut the server down
-mode [name]                         no name: print running mode, mode table and votable modes.
-                                    with a name: pick that mode for the next map (admins may
-                                    pick any available mode)
+mode [name]                         print current mode and mode table, or set the next map's mode
 applymode <name> [map]              apply a mode now (what a passed callvote mode runs)
 rotate [line]                       go to the next map of the rotation, or to pool line n
 mappool_reload                      re-read server_mapPoolFile and list its lines
@@ -230,7 +198,6 @@ sectorlist                          print world sector statistics
 entitylist                          list the entities in use
 game_memory                         print game module memory use
 
-
 ========================
 6. Connection, demos and video (engine, client)
 
@@ -259,7 +226,6 @@ model [name]                        set model and headmodel; no name prints the 
 fs_openedList                       print pk3 files opened
 fs_referencedList                   print pk3 files referenced by the server (pure list)
 
-
 ========================
 7. Video, sound and input (engine, client)
 
@@ -269,11 +235,9 @@ in_restart                          restart the input system
 minimize                            minimize the game window
 modelist                            list the video modes (r_mode values)
 screenshot [silent|levelshot|clipboard|name]
-                                    save a screenshot in the r_screenshotFormat
-                                    format (0 TGA, 1 JPEG, 2 PNG; default TGA).
-                                    levelshot saves the 128x128 levelshots/<map>.tga,
-                                    clipboard copies it to the clipboard (no file).
-                                    PrintScreen = clipboard, Shift+PrintScreen = save
+                                    save a screenshot (r_screenshotFormat: 0 TGA default,
+                                    1 JPEG, 2 PNG); levelshot saves a 128x128 image;
+                                    clipboard copies without saving
 screenshotJPEG [silent|name]        save a JPEG screenshot (always JPEG)
 screenshotPNG [silent|name]         save a PNG screenshot (always PNG; replaces screenshotBMP)
 gfxinfo                             print renderer information
@@ -290,35 +254,17 @@ s_stop                              stop all sounds
 s_info                              print sound system information
 net_restart                         restart the network sockets
 
-
 ========================
 8. Console, keys and cvars (engine)
 
-Printing a cvar keeps the quotes around its name. The name, the quotes,
-"is:", "default:", and the default value are white. The stored value is
-cyan. A pending latched value is yellow. cvarlist, cvar_modified,
-g_gametype, the cgame gt command, bind, bindlist, and tab-completion cvar
-matches use the same colors. bind has no default.
-
-While the console is open, a help panel under the console shows help for
-the command about to run (con_drawHelp). After rcon, set, sets, seta,
-setu, toggle, reset, unset, help, man, or cmd, the panel shows help for
-the next word, so /rcon map shows map help and /rcon timelimit shows
-timelimit help. Other arguments are values and do not change the panel:
-/map oa_dm1, /kick Bob, and /cv timelimit keep the first command's help.
-Help text is compiled in from editable headers for the engine, cgame,
-game, and ui. cgame also registers the game help, so a client connected
-to a dedicated server sees help for game commands and cvars such as cv
-and timelimit. UI help stays separate.
+Console help panel: con_drawHelp.
 
 clear                               clear the console
 condump <filename>                  save the console text to a file
 toggleconsole                       open or close the console
 help <cvar|command>                 show help for a cvar or command
 man <cvar|command>                  same as help
-searchhelp <text>                   find cvars and commands whose name, short
-                                    description, or help text contains <text>.
-                                    Literal substring search, not wildcards
+searchhelp <text>                   find commands and cvars containing the given text
 messagemode                         type a chat message to everyone
 messagemode2                        type a team chat message
 messagemode3                        type a private message to the player under the crosshair
@@ -350,7 +296,6 @@ wait                                delay the rest of the command buffer one fra
 quit                                exit the game or server
 writeconfig <file>                  write the archived cvars and binds to a file
 
-
 ========================
 9. Files, memory and game folder (engine)
 
@@ -371,7 +316,6 @@ With developer 1 only:
 error                               trigger a fatal error
 crash                               force a crash
 freeze <seconds>                    freeze the program
-
 
 ========================
 10. Menu commands (ui, client)

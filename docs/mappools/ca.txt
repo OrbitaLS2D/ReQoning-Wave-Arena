@@ -1,7 +1,5 @@
 # ca example map pool: Clan Arena
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped ca pool (assets/mappool_ca.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_ca.txt.
 oa_rpg3dm2|ca
 oa_minia|ca
 pul1duel-oa|ca

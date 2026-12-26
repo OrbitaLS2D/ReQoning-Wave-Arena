@@ -1,1965 +1,636 @@
-****************************************************
-*********** engine variables ***********************
-****************************************************
+Engine variables
+Guide: https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki/Controls-and-Settings
+Client settings: docs/cvars/client.txt. Game and server settings: docs/cvars/server.txt.
 
-Engine cvars: video mode and window, the renderers, sound, input, network,
-the dedicated server, bots, the file system and general engine settings.
-Client cvars (cg_, ui_ and most cl_ cvars) are in docs/cvars/client.txt;
-game and server cvars are in docs/cvars/server.txt.
+latched: applies after vid_restart (video), snd_restart (sound), or the next start.
+archived: saved in rwaconfig.cfg. not in config: saved only if different from the default.
+Read-only, startup-only, cheat-protected and write-protected cvars are not listed.
+Renderers: OpenGL (default) and Vulkan (requires Vulkan 1.0 and VK_KHR_swapchain).
+Most r_ cvars exist in both renderers; differences are noted.
 
-Read-only (CVAR_ROM), startup-only (CVAR_INIT), cheat-protected and
-write-protected cvars are not listed. Cvars that exist only in builds
-without SDL (USE_SDL=0) are listed at the end.
-
-"latched" means a change takes effect after vid_restart (video) or
-snd_restart (sound), or at the next start. "archived" means the value is
-saved in rwaconfig.cfg; "not in config" (CVAR_ARCHIVE_ND) means it is saved
-only if it differs from the default.
-
-Renderers: the renderers are separate libraries loaded at run time
-(USE_RENDERER_DLOPEN). cl_renderer picks one (see docs/cvars/client.txt).
-OpenGL (reqwa_opengl_*) is the default and starts on a core OpenGL 1.1
-path. Vulkan (reqwa_vulkan_*) needs Vulkan 1.0 and VK_KHR_swapchain; if it
-cannot start, the client falls back to OpenGL 1.1 and saves
-cl_renderer opengl. Most r_ cvars exist in both renderers; where a cvar or
-its flags differ, the entry says so.
-
-
-========================
 Window and video mode
-========================
 
-========================
-r_mode <-2..N>
+r_mode <-2..N>  [default: -2; flags: archived, latched]
+    Screen resolution: -2 desktop resolution; -1 r_customWidth x r_customHeight; 0..N built-in mode
+    from modelist. In fullscreen, a non-empty r_modeFullscreen overrides it.
 
-    default: -2
-    flags:   archived, latched
+r_modeFullscreen <-2..N>  [default: -2 ("" in debug builds); flags: archived, latched]
+    Fullscreen resolution, same values as r_mode; empty = use r_mode.
 
-    screen resolution:
-    -2 = the current desktop resolution
-    -1 = r_customWidth x r_customHeight
-    0..N = a built-in mode; modelist lists them with their numbers.
-    Needs vid_restart. In fullscreen, r_modeFullscreen overrides it when
-    that cvar is not empty.
+r_customWidth <pixels> ; r_customHeight <pixels>  [default: 1920 x 1080; flags: archived, latched]
+    Custom width and height when r_mode or r_modeFullscreen is -1; minimum 4.
 
+r_customPixelAspect <value>  [default: 1; flags: archived, not in config, latched]
+    Pixel width divided by pixel height for r_mode -2 and -1; 1 = square pixels.
 
-========================
-r_modeFullscreen <-2..N>
+r_fullscreen <0|1>  [default: 1; flags: archived, latched]
+    1 = fullscreen, 0 = windowed. Fullscreen is refused with in_nograb 1.
 
-    default: -2 ("" in debug builds)
-    flags:   archived, latched
+r_noborder <0|1>  [default: 0; flags: archived, not in config, latched]
+    1 = windowed mode without window borders and title bar. Hold Alt to drag the window while the
+    console is open.
 
-    resolution used only in fullscreen, with the same values as r_mode.
-    Empty = use r_mode in fullscreen too. Needs vid_restart.
+vid_xpos <pixels> ; vid_ypos <pixels>  [default: 3, 22; flags: archived]
+    Window position in pixels from the top left; updated when the window moves.
 
-
-========================
-r_customWidth <pixels>
-r_customHeight <pixels>
-
-    default: 1920 x 1080
-    flags:   archived, latched
-
-    width and height used when r_mode (or r_modeFullscreen) is -1.
-    Minimum 4. Needs vid_restart.
-
-
-========================
-r_customPixelAspect <value>
-
-    default: 1
-    flags:   archived, not in config, latched
-
-    pixel width divided by pixel height, used to work out the screen aspect
-    ratio for r_mode -2 and -1. 1 = square pixels. Needs vid_restart.
-
-
-========================
-r_fullscreen <0|1>
-
-    default: 1
-    flags:   archived, latched
-
-    1 = fullscreen, 0 = windowed. Needs vid_restart. Fullscreen is refused
-    with in_nograb 1.
-
-
-========================
-r_noborder <0|1>
-
-    default: 0
-    flags:   archived, not in config, latched
-
-    1 = windowed mode without window borders and title bar. Hold Alt to
-    drag the window while the console is open. Needs vid_restart.
-
-
-========================
-vid_xpos <pixels>
-vid_ypos <pixels>
-
-    default: 3, 22
-    flags:   archived
-
-    position of the window on the desktop in windowed mode, in pixels from
-    the top left. The client updates them when the window is moved. Needs
-    vid_restart to apply a manual change.
-
-
-========================
-r_displayRefresh <0-500>
-
-    default: 0
-    flags:   latched
-
+r_displayRefresh <0-500>  [default: 0; flags: latched]
     fullscreen refresh rate in Hz. 0 = the monitor's current refresh rate.
-    Needs vid_restart.
 
+r_colorbits <0-32> ; r_depthbits <0-32> ; r_stencilbits <0-8>  [default: 32, 0, 8; flags: archived, not in config, latched]
+    Requested color, depth and stencil bits. r_colorbits 0 = desktop setting; r_depthbits 0 = driver
+    choice. Stencil shadows (cg_shadows 2) need 8 stencil bits.
 
-========================
-r_colorbits <0-32>
-r_depthbits <0-32>
-r_stencilbits <0-8>
+r_swapInterval <0|1>  [default: 0; flags: archived, latched]
+    vertical sync: 0 = no vsync; 1 = wait for the monitor's refresh
 
-    default: 32, 0, 8
-    flags:   archived, not in config, latched
-
-    bits per pixel requested for the color buffer, depth (Z) buffer and
-    stencil buffer. r_colorbits 0 = use the desktop setting; r_depthbits 0
-    = let the driver choose. Stencil shadows (cg_shadows 2) need 8 stencil
-    bits. Needs vid_restart.
-
-
-========================
-r_swapInterval <0|1>
-
-    default: 0
-    flags:   archived, latched
-
-    vertical sync:
-    0 = no vsync
-    1 = wait for the monitor's refresh
-    Needs vid_restart.
-
-
-========================
-r_stereoEnabled <0|1>
-
-    default: 0
-    flags:   archived, latched
-
+r_stereoEnabled <0|1>  [default: 0; flags: archived, latched]
     1 = request a stereo (quad-buffered) pixel format for stereo glasses.
-    Needs vid_restart.
 
+r_allowSoftwareGL <0|1>  [default: 0; flags: latched]
+    OpenGL renderer only. 0 = require a hardware-accelerated OpenGL visual; 1 = also accept the
+    operating system's software OpenGL driver.
 
-========================
-r_allowSoftwareGL <0|1>
+r_glDriver <library>  [default: libGL.so.1 (opengl32 on Windows); flags: archived, not in config, latched]
+    OpenGL library to load in builds without SDL; unused by SDL builds.
 
-    default: 0
-    flags:   latched
-
-    OpenGL renderer only. 0 = require a hardware-accelerated OpenGL visual;
-    1 = also accept the operating system's software OpenGL driver.
-
-
-========================
-r_glDriver <library>
-
-    default: libGL.so.1 (opengl32 on Windows)
-    flags:   archived, not in config, latched
-
-    name of the OpenGL library to load in builds without SDL. The SDL
-    builds let SDL load OpenGL and do not read it.
-
-
-========================
 cl_renderer
 
     see docs/cvars/client.txt: opengl (default) or vulkan.
 
-
-========================
 Renderer: both renderers
-========================
 
-========================
-r_gamma <0.5-3>
+r_gamma <0.5-3>  [default: 1; flags: archived, not in config]
+    gamma correction. Above 1 = brighter, below 1 = darker. In windowed mode it only applies with
+    hardware gamma or r_fbo 1.
 
-    default: 1
-    flags:   archived, not in config
+r_overBrightBits <n>  [default: 1; flags: archived, not in config, latched]
+    Extra brightness when combining textures and lightmaps. Negative values force gamma correction
+    in windowed mode. Without hardware gamma or r_fbo, windowed mode uses 0.
 
-    gamma correction. Above 1 = brighter, below 1 = darker. In windowed
-    mode it only applies with hardware gamma or r_fbo 1.
+r_mapOverBrightBits <n>  [default: 2; flags: archived, not in config, latched]
+    overbright bits baked into the map's lightmaps.
 
+r_intensity <1-255>  [default: 1; flags: archived, not in config, latched]
+    multiplies texture brightness.
 
-========================
-r_overBrightBits <n>
-
-    default: 1
-    flags:   archived, not in config, latched
-
-    bits of extra brightness range used when textures and lightmaps are
-    combined; higher = brighter lighting. A negative value forces gamma
-    correction in windowed mode. Without hardware gamma or r_fbo, windowed
-    mode uses 0. Needs vid_restart.
-
-
-========================
-r_mapOverBrightBits <n>
-
-    default: 2
-    flags:   archived, not in config, latched
-
-    overbright bits baked into the map's lightmaps. Needs vid_restart.
-
-
-========================
-r_intensity <1-255>
-
-    default: 1
-    flags:   archived, not in config, latched
-
-    multiplies texture brightness. Needs vid_restart.
-
-
-========================
-r_ignorehwgamma <0|1>
-
-    default: 0
-    flags:   archived, not in config, latched
-
+r_ignorehwgamma <0|1>  [default: 0; flags: archived, not in config, latched]
     1 = do not use hardware gamma; gamma is applied in software instead.
-    Needs vid_restart.
 
+r_picmip <0-16>  [default: 0; flags: archived, latched]
+    Texture quality: 0 full size; each step halves texture width and height. See r_nomip.
 
-========================
-r_picmip <0-16>
+r_nomip <0|1>  [default: 0; flags: archived, latched]
+    1 = apply r_picmip only to world textures, not to models and 2D images.
 
-    default: 0
-    flags:   archived, latched
+r_roundImagesDown <0|1>  [default: 1; flags: archived, not in config, latched]
+    when an image is scaled to a power-of-two size, 1 = round down, 0 = round up.
 
-    texture quality: each step halves texture width and height. 0 = full
-    size, higher = blurrier but less texture memory. Needs vid_restart.
-    See r_nomip.
+r_simpleMipMaps <0|1>  [default: 1; flags: archived, not in config, latched]
+    Mipmap generation: 1 = simple averaging, faster to load; 0 = linear filter.
 
+r_textureMode <filter>  [default: GL_LINEAR_MIPMAP_LINEAR; flags: archived]
+    Texture filtering: GL_NEAREST, GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST,
+    GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR (trilinear). See
+    r_ext_texture_filter_anisotropic.
 
-========================
-r_nomip <0|1>
+r_texturebits <16|32|0>  [default: 32; flags: archived, not in config, latched]
+    texture color depth: 16 = 16-bit textures, 32 = 32-bit, other values = the driver's default
+    format.
 
-    default: 0
-    flags:   archived, latched
+r_colorMipLevels <0|1>  [default: 0; flags: latched]
+    debugging: 1 = color each mipmap level differently so the levels are visible.
 
-    1 = apply r_picmip only to world textures, not to models and 2D
-    images. Needs vid_restart.
+r_defaultImage <file|#rgb|#rrggbb>  [default: ""; flags: archived, not in config, latched]
+    Image for missing textures: a file name or solid color (#rgb or #rrggbb); empty = built-in
+    image.
 
+r_detailtextures <0|1>  [default: 1; flags: archived, not in config, latched]
+    1 = draw shader stages marked as detail; 0 = skip them.
 
-========================
-r_roundImagesDown <0|1>
+r_mergeLightmaps <0|1>  [default: 1; flags: archived, not in config, latched]
+    1 = merge the map's small lightmaps into larger atlas textures.
 
-    default: 1
-    flags:   archived, not in config, latched
+r_vertexLight <0|1>  [default: 0; flags: archived, latched]
+    1 = vertex lighting instead of lightmaps, with shaders reduced to one stage; may cause
+    artifacts.
 
-    when an image is scaled to a power-of-two size, 1 = round down,
-    0 = round up. Needs vid_restart.
+r_fullbright <0|1>  [default: 0; flags: latched]
+    debugging: 1 = draw the level without lighting.
 
+r_mapGreyScale <value>  [default: 0; flags: archived, not in config, latched]
+    World texture desaturation, -1..1: 0 off; negative values affect only lightmaps. Independent of
+    r_greyscale.
 
-========================
-r_simpleMipMaps <0|1>
+r_greyscale <-1..1>  [default: 0; flags: archived, not in config]
+    desaturates the rendered frame; 1 = fully grey, negative values invert the effect. Needs r_fbo
+    1.
 
-    default: 1
-    flags:   archived, not in config, latched
+r_neatsky <0|1>  [default: 0; flags: archived, latched]
+    1 = sky textures without mipmaps.
 
-    how mipmaps are built: 1 = simple averaging (faster to load),
-    0 = a more correct linear filter. Needs vid_restart.
-
-
-========================
-r_textureMode <filter>
-
-    default: GL_LINEAR_MIPMAP_LINEAR
-    flags:   archived
-
-    texture filtering:
-    GL_NEAREST = nearest pixel, no mipmaps (blocky)
-    GL_LINEAR = blended, no mipmaps
-    GL_NEAREST_MIPMAP_NEAREST = nearest, mipmaps blended by nearest
-    GL_LINEAR_MIPMAP_NEAREST = blended, mipmaps by nearest
-    GL_NEAREST_MIPMAP_LINEAR = nearest, mipmaps blended
-    GL_LINEAR_MIPMAP_LINEAR = blended, mipmaps blended (trilinear)
-    Applied when changed. See r_ext_texture_filter_anisotropic.
-
-
-========================
-r_texturebits <16|32|0>
-
-    default: 32
-    flags:   archived, not in config, latched
-
-    texture color depth: 16 = 16-bit textures, 32 = 32-bit, other values =
-    the driver's default format. Needs vid_restart.
-
-
-========================
-r_colorMipLevels <0|1>
-
-    default: 0
-    flags:   latched
-
-    debugging: 1 = color each mipmap level differently so the levels are
-    visible. Needs vid_restart.
-
-
-========================
-r_defaultImage <file|#rgb|#rrggbb>
-
-    default: ""
-    flags:   archived, not in config, latched
-
-    replaces the image shown for missing textures: a texture file name, or
-    a solid color such as #f0f or #ff00ff. Empty = the built-in default
-    image. Needs vid_restart.
-
-
-========================
-r_detailtextures <0|1>
-
-    default: 1
-    flags:   archived, not in config, latched
-
-    1 = draw shader stages marked as detail; 0 = skip them. Needs
-    vid_restart.
-
-
-========================
-r_mergeLightmaps <0|1>
-
-    default: 1
-    flags:   archived, not in config, latched
-
-    1 = merge the map's small lightmaps into larger atlas textures. Needs
-    vid_restart.
-
-
-========================
-r_vertexLight <0|1>
-
-    default: 0
-    flags:   archived, latched
-
-    1 = light models and surfaces with vertex lighting instead of
-    lightmaps, and collapse multi-stage shaders to one stage. May cause
-    rendering artifacts. Needs vid_restart.
-
-
-========================
-r_fullbright <0|1>
-
-    default: 0
-    flags:   latched
-
-    debugging: 1 = draw the level without lighting. Needs vid_restart.
-
-
-========================
-r_mapGreyScale <value>
-
-    default: 0
-    flags:   archived, not in config, latched
-
-    -1 to 1. Desaturates world textures when the map loads; works
-    independently of r_greyscale. Negative values desaturate only the
-    lightmaps. 0 = off. Needs vid_restart.
-
-
-========================
-r_greyscale <-1..1>
-
-    default: 0
-    flags:   archived, not in config
-
-    desaturates the rendered frame; 1 = fully grey, negative values invert
-    the effect. Needs r_fbo 1.
-
-
-========================
-r_neatsky <0|1>
-
-    default: 0
-    flags:   archived, latched
-
-    1 = sky textures without mipmaps. Needs vid_restart.
-
-
-========================
-r_fastsky <0|1>
-
-    default: 0
-    flags:   archived, not in config
-
+r_fastsky <0|1>  [default: 0; flags: archived, not in config]
     1 = draw skies as a flat color instead of the sky shader.
 
-
-========================
-r_drawSun <0|1>
-
-    default: 0
-    flags:   archived, not in config
-
+r_drawSun <0|1>  [default: 0; flags: archived, not in config]
     1 = draw the sun in the sky.
 
-
-========================
-r_showsky <0|1>
-
-    default: 0
-    flags:   OpenGL: none; Vulkan: latched
-
+r_showsky <0|1>  [default: 0; flags: OpenGL: none; Vulkan: latched]
     debugging: 1 = draw the sky in front of all surfaces.
 
-
-========================
-r_lightmap <0|1>
-
-    default: 0
-    flags:   none
-
+r_lightmap <0|1>  [default: 0; flags: none]
     debugging: 1 = draw only the lightmaps on world surfaces.
 
+r_noportals <0|1|2>  [default: 0; flags: none]
+    0 = portals and mirrors enabled; 1 = portals disabled; 2 = portals and mirrors disabled
 
-========================
-r_noportals <0|1|2>
-
-    default: 0
-    flags:   none
-
-    0 = portals and mirrors enabled
-    1 = portals disabled
-    2 = portals and mirrors disabled
-
-
-========================
-r_teleporterFlash <0|1>
-
-    default: 1
-    flags:   archived
-
+r_teleporterFlash <0|1>  [default: 1; flags: archived]
     the flash when being teleported: 1 = white, 0 = black.
 
-
-========================
-r_dynamiclight <0|1>
-
-    default: 1
-    flags:   archived
-
+r_dynamiclight <0|1>  [default: 1; flags: archived]
     1 = draw dynamic lights (weapon flashes, explosions, projectiles).
 
+r_dlightMode <0|1|2>  [default: 1 (0 on 32- and 64-bit ARM); flags: archived]
+    dynamic light mode: 0 = the old "fake" dynamic lights; 1 = per-pixel dynamic lights; 2 = same as
+    1, also applied to all MD3 models
 
-========================
-r_dlightMode <0|1|2>
-
-    default: 1 (0 on 32- and 64-bit ARM)
-    flags:   archived
-
-    dynamic light mode:
-    0 = the old "fake" dynamic lights
-    1 = per-pixel dynamic lights
-    2 = same as 1, also applied to all MD3 models
-
-
-========================
-r_dlightScale <0.1-1>
-
-    default: 0.5
-    flags:   archived, not in config
-
+r_dlightScale <0.1-1>  [default: 0.5; flags: archived, not in config]
     scales the radius of dynamic lights.
 
-
-========================
-r_dlightIntensity <0.1-1>
-
-    default: 1.0
-    flags:   archived, not in config
-
+r_dlightIntensity <0.1-1>  [default: 1.0; flags: archived, not in config]
     scales the brightness of dynamic lights, not their radius.
 
-
-========================
-r_dlightSaturation <0-1>
-
-    default: 1
-    flags:   archived, not in config
-
+r_dlightSaturation <0-1>  [default: 1; flags: archived, not in config]
     color saturation of dynamic lights. 1 = full color, 0 = grey.
 
+r_dlightBacks <0|1>  [default: 1; flags: archived, not in config]
+    1 = dynamic lights also light back faces. Only affects the old dynamic lights (r_dlightMode 0).
 
-========================
-r_dlightBacks <0|1>
+r_dlightSpecColor <-1..1> ; r_dlightSpecPower <1-32>  [default: -0.25, 8; flags: archived, not in config]
+    OpenGL per-pixel dynamic light highlights (r_dlightMode 1 or 2). r_dlightSpecColor > 0 =
+    constant grey; <= 0 = surface texture multiplied by its absolute value. Higher r_dlightSpecPower
+    = sharper highlight.
 
-    default: 1
-    flags:   archived, not in config
+r_subdivisions <value>  [default: 1; flags: archived, not in config, latched]
+    Maximum curved surface segment length; higher = simpler geometry.
 
-    1 = dynamic lights also light back faces. Only affects the old dynamic
-    lights (r_dlightMode 0).
+r_lodCurveError <-1..8192>  [default: 250; flags: archived, not in config]
+    Distant curved surface detail; higher = more detail, negative = lowest detail.
 
+r_lodbias <-2..2>  [default: -2; flags: archived, not in config]
+    level of detail of MD3 models: -2 = ultra (high detail kept further away); -1 = very high; 0 =
+    high; 1 = medium; 2 = low
 
-========================
-r_dlightSpecColor <-1..1>
-r_dlightSpecPower <1-32>
-
-    default: -0.25, 8
-    flags:   archived, not in config
-
-    OpenGL renderer only, per-pixel dynamic lights (r_dlightMode 1 or 2).
-    Specular highlight: r_dlightSpecColor above 0 = a constant grey of that
-    brightness; 0 or below = the surface texture multiplied by the absolute
-    value. r_dlightSpecPower = sharpness of the highlight; higher = smaller
-    and sharper.
-
-
-========================
-r_subdivisions <value>
-
-    default: 1
-    flags:   archived, not in config, latched
-
-    curved (bezier) surfaces are subdivided until their segments are no
-    longer than this. Higher = fewer subdivisions and simpler geometry.
-    Needs vid_restart.
-
-
-========================
-r_lodCurveError <-1..8192>
-
-    default: 250
-    flags:   archived, not in config
-
-    level of detail of curved surfaces at a distance. The allowed error is
-    this value divided by the distance, so higher values keep more detail
-    far away. Negative = lowest detail.
-
-
-========================
-r_lodbias <-2..2>
-
-    default: -2
-    flags:   archived, not in config
-
-    level of detail of MD3 models:
-    -2 = ultra (high detail kept further away)
-    -1 = very high
-    0 = high
-    1 = medium
-    2 = low
-
-
-========================
-r_facePlaneCull <0|1>
-
-    default: 1
-    flags:   archived, not in config
-
+r_facePlaneCull <0|1>  [default: 1; flags: archived, not in config]
     1 = skip planar surfaces seen from behind.
 
+r_marksOnTriangleMeshes <0|1>  [default: 0; flags: archived, not in config]
+    1 = draw impact marks on triangle meshes such as MD3 models; requires cg_marks.
 
-========================
-r_marksOnTriangleMeshes <0|1>
+r_maxpolys <n> ; r_maxpolyverts <n>  [default: 8192, 32768; flags: latched]
+    maximum number of mark polygons, and of their vertices, drawn in one scene.
 
-    default: 0
-    flags:   archived, not in config
+r_railWidth <value> ; r_railCoreWidth <value> ; r_railSegmentLength <value>  [default: 16, 6, 32; flags: archived, not in config]
+    railgun trail: radius of the trail, size of the trail rings (drawn when cg_oldRail is 0), and
+    length of the trail segments.
 
-    1 = draw impact marks (bullet holes) on triangle mesh surfaces such as
-    MD3 models. Marks must also be enabled in the game (cg_marks).
+r_flares <0|1>  [default: 0; flags: archived, not in config; OpenGL: latched]
+    1 = corona flares on light sources. In OpenGL a change needs vid_restart.
 
-
-========================
-r_maxpolys <n>
-r_maxpolyverts <n>
-
-    default: 8192, 32768
-    flags:   latched
-
-    maximum number of mark polygons, and of their vertices, drawn in one
-    scene. Needs vid_restart.
-
-
-========================
-r_railWidth <value>
-r_railCoreWidth <value>
-r_railSegmentLength <value>
-
-    default: 16, 6, 32
-    flags:   archived, not in config
-
-    railgun trail: radius of the trail, size of the trail rings (drawn when
-    cg_oldRail is 0), and length of the trail segments.
-
-
-========================
-r_flares <0|1>
-
-    default: 0
-    flags:   archived, not in config; OpenGL: latched
-
-    1 = corona flares on light sources. In OpenGL a change needs
-    vid_restart.
-
-
-========================
-r_flareSize <1-40>
-
-    default: 40
-    flags:   archived, not in config
-
+r_flareSize <1-40>  [default: 40; flags: archived, not in config]
     radius of light flares. Needs r_flares 1.
 
-
-========================
-r_finish <0|1>
-
-    default: 0
-    flags:   archived, not in config
-
+r_finish <0|1>  [default: 0; flags: archived, not in config]
     1 = wait for the GPU to finish each scene before continuing.
 
+r_clear <0|1>  [default: 0; flags: none]
+    1 = clear the screen every frame.
 
-========================
-r_clear <0|1>
-
-    default: 0
-    flags:   none
-
-    1 = clear the screen every frame, which removes the "hall of mirrors"
-    trails seen through gaps into the void.
-
-
-========================
-r_printShaders <0|1>
-
-    default: 0
-    flags:   none
-
+r_printShaders <0|1>  [default: 0; flags: none]
     debugging: 1 = print the shaders used.
 
-
-========================
-r_debuglight <0|1>
-
-    default: 0
-    flags:   not saved
-
+r_debuglight <0|1>  [default: 0; flags: not saved]
     debugging: 1 = print ambient and directed light information.
 
+r_showImages <0|1|2>  [default: 0; flags: not saved]
+    debugging: draw all loaded images on screen. 0 = off; 1 = all images at the same size; 2 =
+    images scaled relative to the largest image
 
-========================
-r_showImages <0|1|2>
-
-    default: 0
-    flags:   not saved
-
-    debugging: draw all loaded images on screen.
-    0 = off
-    1 = all images at the same size
-    2 = images scaled relative to the largest image
-
-
-========================
-r_ignoreGLErrors <0|1>
-
-    default: 1
-    flags:   archived, not in config
-
+r_ignoreGLErrors <0|1>  [default: 1; flags: archived, not in config]
     1 = ignore errors reported by the graphics driver.
 
-
-========================
-r_inGameVideo <0|1>
-
-    default: 1
-    flags:   archived, not in config
-
+r_inGameVideo <0|1>  [default: 1; flags: archived, not in config]
     1 = play in-game video (RoQ cinematics on map surfaces); 0 = do not.
 
+r_screenshotFormat <0|1|2>  [default: 0; flags: archived]
+    Screenshot format for screenshot, F11, Shift+PrintScreen and cg_autoAction: 0 TGA, 1 JPEG, 2
+    PNG. screenshotJPEG, screenshotPNG and screenshot levelshot use their own formats.
 
-========================
-r_screenshotFormat <0|1|2>
+r_screenshotJpegQuality <1-100> ; r_aviMotionJpegQuality <1-100>  [default: 90, 90; flags: archived, not in config]
+    JPEG quality of screenshotJPEG screenshots, and of video captured with cl_aviMotionJpeg 1.
 
-    default: 0
-    flags:   archived
+r_stereoSeparation <value>  [default: 64; flags: archived, not in config]
+    eye separation for stereo rendering; the separation is r_zproj divided by this value.
 
-    Image format of the plain screenshot command (F11, Shift+PrintScreen
-    and the cg_autoAction end-of-match shot): 0 = TGA, 1 = JPEG, 2 = PNG.
-    screenshotJPEG and screenshotPNG always save their own format, and
-    screenshot levelshot always saves a TGA. Setup > Preferences:
-    "Screenshot Type" (TGA, JPEG, PNG).
-
-
-========================
-r_screenshotJpegQuality <1-100>
-r_aviMotionJpegQuality <1-100>
-
-    default: 90, 90
-    flags:   archived, not in config
-
-    JPEG quality of screenshotJPEG screenshots, and of video captured with
-    cl_aviMotionJpeg 1.
-
-
-========================
-r_stereoSeparation <value>
-
-    default: 64
-    flags:   archived, not in config
-
-    eye separation for stereo rendering; the separation is r_zproj divided
-    by this value.
-
-
-========================
-r_zproj <value>
-
-    default: 64
-    flags:   archived, not in config
-
+r_zproj <value>  [default: 64; flags: archived, not in config]
     distance of the projection plane, used for stereo separation.
 
+r_anaglyphMode <0-4>  [default: 0; flags: archived, not in config]
+    OpenGL renderer only. Anaglyph 3D for colored glasses: 0 = off; 1 = red-cyan; 2 = red-blue; 3 =
+    red-green; 4 = green-magenta
 
-========================
-r_anaglyphMode <0-4>
+r_vbo <0|1>  [default: 1; flags: latched; OpenGL: not in config; Vulkan: archived]
+    1 = store static map geometry in vertex buffers; uses 15-30 MB more hunk memory. OpenGL requires
+    GL_ARB_vertex_buffer_object and GL_ARB_multitexture.
 
-    default: 0
-    flags:   archived, not in config
-
-    OpenGL renderer only. Anaglyph 3D for colored glasses:
-    0 = off
-    1 = red-cyan
-    2 = red-blue
-    3 = red-green
-    4 = green-magenta
-
-
-========================
-r_vbo <0|1>
-
-    default: 1
-    flags:   latched; OpenGL: not in config; Vulkan: archived
-
-    1 = keep static map geometry in vertex buffer objects. May improve
-    frame rate on modern GPUs and uses 15-30 MB more hunk memory depending
-    on the map. OpenGL needs GL_ARB_vertex_buffer_object and
-    GL_ARB_multitexture. Needs vid_restart.
-
-
-========================
-r_allowExtensions <0|1>
-
-    default: 1
-    flags:   archived, not in config, latched, developer
-
+r_allowExtensions <0|1>  [default: 1; flags: archived, not in config, latched, developer]
     1 = use the OpenGL extensions the graphics card supports; 0 = use none.
-    Needs vid_restart.
 
+r_ext_multitexture <0|1>  [default: 1; flags: archived, not in config, latched, developer]
+    1 = use hardware multitexturing.
 
-========================
-r_ext_multitexture <0|1>
+r_ext_compiled_vertex_array <0|1>  [default: 1; flags: archived, not in config, latched, developer]
+    1 = use compiled vertex arrays where supported.
 
-    default: 1
-    flags:   archived, not in config, latched, developer
+r_ext_texture_env_add <0|1>  [default: 1; flags: archived, not in config, latched, developer]
+    1 = use additive blending in multitexturing. Needs r_ext_multitexture 1 and vid_restart.
 
-    1 = use hardware multitexturing. Needs vid_restart.
+r_ext_compressed_textures <0|1>  [default: 0; flags: archived, not in config, latched, developer]
+    1 = use texture compression where supported.
 
+r_ext_texture_filter_anisotropic <0|1> ; r_ext_max_anisotropy <1..>  [default: 1, 16; flags: archived, not in config, latched]
+    Anisotropic filtering and its maximum level (at least 1, limited by the driver).
 
-========================
-r_ext_compiled_vertex_array <0|1>
-
-    default: 1
-    flags:   archived, not in config, latched, developer
-
-    1 = use compiled vertex arrays where supported. Needs vid_restart.
-
-
-========================
-r_ext_texture_env_add <0|1>
-
-    default: 1
-    flags:   archived, not in config, latched, developer
-
-    1 = use additive blending in multitexturing. Needs
-    r_ext_multitexture 1 and vid_restart.
-
-
-========================
-r_ext_compressed_textures <0|1>
-
-    default: 0
-    flags:   archived, not in config, latched, developer
-
-    1 = use texture compression where supported. Needs vid_restart.
-
-
-========================
-r_ext_texture_filter_anisotropic <0|1>
-r_ext_max_anisotropy <1..>
-
-    default: 1, 16
-    flags:   archived, not in config, latched
-
-    anisotropic filtering, which keeps textures seen at an angle sharper.
-    r_ext_max_anisotropy is the highest level to use (at least 1, limited
-    by the driver). Needs vid_restart.
-
-
-========================
 Framebuffer effects
-========================
 
 These need r_fbo 1. In OpenGL, r_fbo needs OpenGL 3.0 or newer.
 
-========================
-r_fbo <0|1>
+r_fbo <0|1>  [default: 0; flags: archived, not in config, latched]
+    1 = render to framebuffer objects; enables windowed gamma, render scaling, resized captures,
+    bloom, HDR, multisampling, supersampling and greyscale.
 
-    default: 0
-    flags:   archived, not in config, latched
+r_hdr <-1|0|1>  [default: 0; flags: archived, not in config; Vulkan: latched]
+    Framebuffer precision: -1 4-bit (testing); 0 8-bit; 1 16-bit float. Requires r_fbo 1.
 
-    1 = render to framebuffer objects. Enables gamma correction in windowed
-    mode and allows render scaling, screenshots and video capture at other
-    sizes. Required for bloom, HDR, multisampling, supersampling and
-    greyscale. Needs vid_restart.
-
-
-========================
-r_hdr <-1|0|1>
-
-    default: 0
-    flags:   archived, not in config; Vulkan: latched
-
-    frame buffer precision. Needs r_fbo 1.
-    -1 = 4-bit, for testing, heavy color banding
-    0 = 8-bit
-    1 = 16-bit float, no banding, may be slower on AMD and Intel GPUs
-
-
-========================
-r_bloom <0|1>
-
-    default: 0
-    flags:   archived, not in config; Vulkan: latched
-
+r_bloom <0|1>  [default: 0; flags: archived, not in config; Vulkan: latched]
     1 = bloom post-processing (glow around bright areas). Needs r_fbo 1.
 
+r_bloom_threshold <value> ; r_bloom_threshold_mode <0|1|2>  [default: 0.6, 0; flags: archived, not in config]
+    Bloom brightness threshold and measurement: 0 any RGB channel; 1 average RGB; 2 luma.
 
-========================
-r_bloom_threshold <value>
-r_bloom_threshold_mode <0|1|2>
+r_bloom_intensity <value> ; r_bloom_modulate <0|1|2>  [default: 0.5, 0; flags: archived, not in config]
+    Bloom strength and color modulation: 0 unchanged; 1 multiply by itself; 2 multiply by its luma.
 
-    default: 0.6, 0
-    flags:   archived, not in config
+r_bloom_passes <3-8> ; r_bloom_blend_base <0..passes-1> ; r_bloom_filter_size <1-20> ; r_bloom_reflection <-4..4>  [default: 5, 1, 6, 0; flags: archived, not in config; r_bloom_passes: latched]
+    OpenGL bloom: r_bloom_passes = blur passes; r_bloom_blend_base = first pass blended;
+    r_bloom_filter_size = blur size; r_bloom_reflection = lens reflection strength, negative =
+    reflection only.
 
-    which pixels glow: the brightness level above which a pixel is taken
-    for bloom, and how brightness is measured:
-    0 = any of red, green, blue >= threshold
-    1 = (red + green + blue) / 3 >= threshold
-    2 = luma >= threshold
+r_ext_multisample <samples> ; r_ext_supersample <0|1> ; r_ext_alpha_to_coverage <0|1>  [default: 0, 0, 0; flags: archived, not in config, latched]
+    Anti-aliasing, requires r_fbo 1. r_ext_multisample: samples, 0 off; usually 2, 4, 8 (OpenGL
+    maximum 8, Vulkan 64, limited by GPU). r_ext_supersample: 1 = supersampling.
+    r_ext_alpha_to_coverage: Vulkan only, 1 = alpha-to-coverage with multisampling.
 
+r_renderScale <0-4> ; r_renderWidth <pixels> ; r_renderHeight <pixels>  [default: 0, 800, 600; flags: archived, not in config, latched]
+    Render at r_renderWidth x r_renderHeight (minimum 96 x 72): 0 off; 1 nearest, stretched; 2
+    nearest, keep aspect ratio; 3 linear, stretched; 4 linear, keep aspect ratio.
 
-========================
-r_bloom_intensity <value>
-r_bloom_modulate <0|1|2>
-
-    default: 0.5, 0
-    flags:   archived, not in config
-
-    strength of the bloom blended into the image, and how the extracted
-    color is changed:
-    0 = unchanged
-    1 = multiplied by itself
-    2 = multiplied by its luma
-
-
-========================
-r_bloom_passes <3-8>
-r_bloom_blend_base <0..passes-1>
-r_bloom_filter_size <1-20>
-r_bloom_reflection <-4..4>
-
-    default: 5, 1, 6, 0
-    flags:   archived, not in config; r_bloom_passes: latched
-
-    OpenGL renderer only.
-    r_bloom_passes = number of downsampled blur passes blended together.
-    r_bloom_blend_base = first pass used in the final blend; higher values
-    give a stronger haze but weaker overall intensity.
-    r_bloom_filter_size = blur filter size; bigger = wider blur, slower.
-    r_bloom_reflection = lens reflection strength; negative = draw only the
-    reflection, without the main bloom.
-
-
-========================
-r_ext_multisample <samples>
-r_ext_supersample <0|1>
-r_ext_alpha_to_coverage <0|1>
-
-    default: 0, 0, 0
-    flags:   archived, not in config, latched
-             (OpenGL r_ext_multisample: not latched)
-
-    anti-aliasing. Needs r_fbo 1.
-    r_ext_multisample = multisample anti-aliasing samples: 0 = off, usually
-    2, 4, 8 (OpenGL allows up to 8, Vulkan up to 64; limited by the GPU).
-    r_ext_supersample 1 = render at a higher resolution and scale down.
-    r_ext_alpha_to_coverage (Vulkan only) 1 = alpha-to-coverage with
-    multisampling.
-
-
-========================
-r_renderScale <0-4>
-r_renderWidth <pixels>
-r_renderHeight <pixels>
-
-    default: 0, 800, 600
-    flags:   archived, not in config, latched
-
-    render at r_renderWidth x r_renderHeight (minimum 96 x 72) and scale to
-    the window:
-    0 = off
-    1 = nearest filtering, stretched
-    2 = nearest filtering, keep aspect ratio (black bars)
-    3 = linear filtering, stretched
-    4 = linear filtering, keep aspect ratio (black bars)
-    Needs vid_restart.
-
-
-========================
 Vulkan renderer only
-========================
 
-========================
-r_device <-2|-1|0..>
+r_device <-2|-1|0..>  [default: -1; flags: archived, not in config, latched]
+    which GPU Vulkan uses: -1 = first discrete GPU; -2 = first integrated GPU; 0.. = device index
+    from the list printed by vkinfo
 
-    default: -1
-    flags:   archived, not in config, latched
+r_presentBits <16-30>  [default: 24; flags: archived, not in config, latched]
+    Presentation surface color depth, requires r_fbo 1: 16-23 = 16-bit; 24-29 = 24-bit; 30 = 30-bit.
 
-    which GPU Vulkan uses:
-    -1 = first discrete GPU
-    -2 = first integrated GPU
-    0.. = device index from the list printed by vkinfo
-    Needs vid_restart.
-
-
-========================
-r_presentBits <16-30>
-
-    default: 24
-    flags:   archived, not in config, latched
-
-    color bits of the presentation surface, needs r_fbo 1: 16-23 = 16-bit
-    (5-6-5), 24-29 = 24-bit (8-8-8), 30 = 30-bit (10-10-10). Needs
-    vid_restart.
-
-
-========================
-r_dither <0|1>
-
-    default: 0
-    flags:   archived, not in config
-
+r_dither <0|1>  [default: 0; flags: archived, not in config]
     1 = dither the final image to reduce color banding.
 
-
-========================
 Sound
-========================
 
-========================
-s_volume <0-1>
-
-    default: 0.8
-    flags:   archived
-
+s_volume <0-1>  [default: 0.8; flags: archived]
     master volume for all game sound.
 
-
-========================
-s_musicVolume <0-1>
-
-    default: 0.25
-    flags:   archived
-
+s_musicVolume <0-1>  [default: 0.25; flags: archived]
     volume of in-game music only.
 
+s_muteWhenUnfocused <0|1> ; s_muteWhenMinimized <0|1>  [default: 1, 1; flags: archived]
+    1 = mute all sound while the game window is not focused, or while it is minimized.
 
-========================
-s_muteWhenUnfocused <0|1>
-s_muteWhenMinimized <0|1>
-
-    default: 1, 1
-    flags:   archived
-
-    1 = mute all sound while the game window is not focused, or while it is
-    minimized.
-
-
-========================
-s_doppler <0|1>
-
-    default: 1
-    flags:   archived, not in config
-
+s_doppler <0|1>  [default: 1; flags: archived, not in config]
     1 = doppler effect on moving projectiles.
 
+s_khz <8|11|22|44|48>  [default: 44; flags: archived, not in config, latched]
+    sound sample rate in kHz. Other values are reset to the default.
 
-========================
-s_khz <8|11|22|44|48>
+s_mixAhead <0.001-0.5>  [default: 0.2; flags: archived, not in config]
+    Seconds of sound mixed in advance; higher values increase delay and CPU use.
 
-    default: 44
-    flags:   archived, not in config, latched
-
-    sound sample rate in kHz. Other values are reset to the default. Needs
-    snd_restart.
-
-
-========================
-s_mixAhead <0.001-0.5>
-
-    default: 0.2
-    flags:   archived, not in config
-
-    seconds of sound mixed in advance, to avoid skips when the frame rate
-    is uneven. Higher = more delay and more CPU use.
-
-
-========================
-s_mixOffset <0-0.5>
-
-    default: 0
-    flags:   archived, not in config, developer
-
+s_mixOffset <0-0.5>  [default: 0; flags: archived, not in config, developer]
     extra seconds added to the mix position (debugging).
 
-
-========================
-s_initsound <0|1>
-
-    default: 1
-    flags:   none
-
+s_initsound <0|1>  [default: 1; flags: none]
     0 = do not start the sound system. Read at startup.
 
+com_soundMegs <1-512>  [default: 32; flags: archived, latched]
+    memory for loaded sounds, in MB.
 
-========================
-com_soundMegs <1-512>
+s_sdlBits <8|16> ; s_sdlChannels <1|2> ; s_sdlDevSamps <samples> ; s_sdlMixSamps <samples>  [default: 16, 2, 0, 0; flags: archived, not in config, latched]
+    SDL audio: s_sdlBits = bits per sample; s_sdlChannels = 1 mono, 2 stereo; s_sdlDevSamps = device
+    buffer samples, 0 = automatic; s_sdlMixSamps = mixer buffer size, 0 = automatic.
 
-    default: 32
-    flags:   archived, latched
-
-    memory for loaded sounds, in MB. Needs snd_restart.
-
-
-========================
-s_sdlBits <8|16>
-s_sdlChannels <1|2>
-s_sdlDevSamps <samples>
-s_sdlMixSamps <samples>
-
-    default: 16, 2, 0, 0
-    flags:   archived, not in config, latched
-
-    SDL audio output. Needs snd_restart.
-    s_sdlBits = bits per sample, 8 or 16.
-    s_sdlChannels = 1 mono, 2 stereo.
-    s_sdlDevSamps = samples given to the audio device; 0 = picked from the
-    sample rate (1024 at 44.1 kHz).
-    s_sdlMixSamps = size of the mixer buffer; 0 = 10 times the device
-    buffer, rounded up to a power of two.
-
-
-========================
 Input: mouse and keyboard
-========================
 
-========================
-sensitivity <value>
-
-    default: 5
-    flags:   archived
-
+sensitivity <value>  [default: 5; flags: archived]
     mouse sensitivity. See cl_mouseAccel in docs/cvars/client.txt.
 
+m_yaw <value> ; m_pitch <value>  [default: 0.022, 0.022; flags: archived, not in config]
+    how far the view turns left/right (m_yaw) and up/down (m_pitch) per mouse count. A negative
+    m_pitch inverts the mouse.
 
-========================
-m_yaw <value>
-m_pitch <value>
+m_forward <value> ; m_side <value>  [default: 0.25, 0.25; flags: archived, not in config]
+    Mouse movement per count: m_forward forward/back without freelook; m_side sideways with +strafe.
 
-    default: 0.022, 0.022
-    flags:   archived, not in config
-
-    how far the view turns left/right (m_yaw) and up/down (m_pitch) per
-    mouse count. A negative m_pitch inverts the mouse.
-
-
-========================
-m_forward <value>
-m_side <value>
-
-    default: 0.25, 0.25
-    flags:   archived, not in config
-
-    how far the player moves forward/back (m_forward, when the mouse moves
-    forward/back without freelook) and sideways (m_side, with +strafe) per
-    mouse count.
-
-
-========================
-m_filter <0|1>
-
-    default: 0
-    flags:   archived, not in config
-
+m_filter <0|1>  [default: 0; flags: archived, not in config]
     1 = mouse smoothing: average the current and previous mouse movement.
 
+in_mouse <-1|0|1>  [default: 1; flags: archived]
+    0 = ignore the mouse; 1 = raw/relative mouse input; -1 = system mouse input
 
-========================
-in_mouse <-1|0|1>
+in_nograb <0|1>  [default: 0; flags: OpenGL: none; Vulkan: archived]
+    1 = do not capture the mouse; disables fullscreen.
 
-    default: 1
-    flags:   archived
+in_forceCharset <0|1>  [default: 1; flags: archived, not in config]
+    1 = map letter keys by physical US keyboard position.
 
-    0 = ignore the mouse
-    1 = raw/relative mouse input
-    -1 = system mouse input
-
-
-========================
-in_nograb <0|1>
-
-    default: 0
-    flags:   OpenGL: none; Vulkan: archived
-
-    1 = do not capture the mouse, so the pointer can leave the window (for
-    example while streaming). Fullscreen is not allowed with in_nograb 1.
-
-
-========================
-in_forceCharset <0|1>
-
-    default: 1
-    flags:   archived, not in config
-
-    1 = map letter keys by their physical position as on a US keyboard, so
-    binds work the same on other keyboard layouts.
-
-
-========================
-in_keyboardDebug <0|1>
-
-    default: 0
-    flags:   archived
-
+in_keyboardDebug <0|1>  [default: 0; flags: archived]
     1 = print each key event to the console.
 
-
-========================
 Input: joystick and controller
-========================
 
-========================
-in_joystick <0|1>
-
-    default: 0
-    flags:   archived
-
+in_joystick <0|1>  [default: 0; flags: archived]
     1 = use a game controller. Applies immediately.
 
+in_joystickNo <index>  [default: 0; flags: archived]
+    which controller to use, as an index into in_availableJoysticks. An index that does not exist is
+    reset to 0.
 
-========================
-in_joystickNo <index>
+in_joystickRaw <0|1>  [default: 0; flags: archived]
+    1 = also use devices that SDL does not treat as game controllers (wheels, flight sticks).
 
-    default: 0
-    flags:   archived
+in_joystickUseAnalog <0|1>  [default: 1; flags: archived]
+    1 = analog sticks bound to movement or look commands give proportional movement instead of
+    acting as key presses.
 
-    which controller to use, as an index into in_availableJoysticks. An
-    index that does not exist is reset to 0.
-
-
-========================
-in_joystickRaw <0|1>
-
-    default: 0
-    flags:   archived
-
-    1 = also use devices that SDL does not treat as game controllers
-    (wheels, flight sticks).
-
-
-========================
-in_joystickUseAnalog <0|1>
-
-    default: 1
-    flags:   archived
-
-    1 = analog sticks bound to movement or look commands give proportional
-    movement instead of acting as key presses.
-
-
-========================
-joy_threshold <0-1>
-
-    default: 0.15
-    flags:   archived
-
+joy_threshold <0-1>  [default: 0.15; flags: archived]
     stick dead zone: stick movement below this fraction is ignored.
 
+j_forward <value>      j_side <value>      j_up <value> ; j_yaw <value>          j_pitch <value>  [default: -0.25, 0.25, 0, -0.022, 0.022; flags: archived, not in config]
+    Joystick strength for forward/back, left/right, up/down, turning and looking up/down; negative
+    values reverse direction.
 
-========================
-j_forward <value>      j_side <value>      j_up <value>
-j_yaw <value>          j_pitch <value>
+j_forward_axis <0-5>   j_side_axis <0-5>   j_up_axis <0-5> ; j_yaw_axis <0-5>       j_pitch_axis <0-5>  [default: 1, 0, 4, 2, 3; flags: archived, not in config]
+    which joystick axis drives each control: 0 = side, 1 = forward, 2 = up, 3 = roll, 4 = yaw, 5 =
+    pitch
 
-    default: -0.25, 0.25, 0, -0.022, 0.022
-    flags:   archived, not in config
-
-    how strongly each joystick control moves or turns: forward/back,
-    left/right, up/down, turning left/right and looking up/down. Negative
-    values reverse the direction.
-
-
-========================
-j_forward_axis <0-5>   j_side_axis <0-5>   j_up_axis <0-5>
-j_yaw_axis <0-5>       j_pitch_axis <0-5>
-
-    default: 1, 0, 4, 2, 3
-    flags:   archived, not in config
-
-    which joystick axis drives each control:
-    0 = side, 1 = forward, 2 = up, 3 = roll, 4 = yaw, 5 = pitch
-
-
-========================
 Userinfo (sent to the server)
-========================
 
-========================
-name <text>
-
-    default: UnnamedPlayer
-    flags:   archived, not in config, userinfo
-
+name <text>  [default: UnnamedPlayer; flags: archived, not in config, userinfo]
     your player name.
 
+model <model/skin> ; headmodel <model/skin>  [default: grism, grism; flags: archived, not in config, userinfo]
+    your player model and head model, optionally with a skin after a slash. The model command sets
+    these.
 
-========================
-model <model/skin>
-headmodel <model/skin>
+team_model <model/skin> ; team_headmodel <model/skin>  [default: grism, grism; flags: archived, not in config, userinfo]
+    player model and head model chosen for team games in the player model menu.
 
-    default: grism, grism
-    flags:   archived, not in config, userinfo
+color1 <0-9> ; color2 <0-9>  [default: 4, 5; flags: archived, userinfo]
+    Railgun colors: color1 core, color2 rings. 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan,
+    7 white, 8 orange, 9 indigo, 0 violet; other characters = white.
 
-    your player model and head model, optionally with a skin after a slash.
-    The model command sets these.
-
-
-========================
-team_model <model/skin>
-team_headmodel <model/skin>
-
-    default: grism, grism
-    flags:   archived, not in config, userinfo
-
-    player model and head model chosen for team games in the player model
-    menu.
-
-
-========================
-color1 <0-9>
-color2 <0-9>
-
-    default: 4, 5
-    flags:   archived, userinfo
-
-    colors of your railgun trail: color1 = the core, color2 = the rings.
-    1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan, 7 white; RWA adds
-    8 orange, 9 indigo and 0 violet. Any other character = white. Setup >
-    Player offers all ten in hue order on the Effects 1 and Effects 2
-    bars.
-
-
-========================
-handicap <1-100>
-
-    default: 100
-    flags:   archived, not in config, userinfo
-
+handicap <1-100>  [default: 100; flags: archived, not in config, userinfo]
     starting and maximum health. Values outside 1-100 count as 100.
 
+sex <male|female|neuter>  [default: male; flags: archived, not in config, userinfo]
+    Player gender sent to the server; bots set it from their character.
 
-========================
-sex <male|female|neuter>
+rate <bytes per second>  [default: 25000; flags: archived, userinfo]
+    Maximum bandwidth requested from the server, limited by sv_minRate and sv_maxRate.
+    sv_lanForceRate 1 removes the limit for LAN clients.
 
-    default: male
-    flags:   archived, not in config, userinfo
+snaps <1..sv_fps>  [default: 40; flags: archived, userinfo]
+    snapshots per second requested from the server. Limited to the server's sv_fps.
 
-    sent to the server as userinfo; bots set it from their character.
-
-
-========================
-rate <bytes per second>
-
-    default: 25000
-    flags:   archived, userinfo
-
-    maximum bandwidth the server should use for you. The server limits it
-    with sv_minRate and sv_maxRate; LAN clients are not rate limited when
-    sv_lanForceRate is 1.
-
-
-========================
-snaps <1..sv_fps>
-
-    default: 40
-    flags:   archived, userinfo
-
-    snapshots per second requested from the server. Limited to the server's
-    sv_fps.
-
-
-========================
-password <text>
-
-    default: ""
-    flags:   userinfo
-
-    password sent when connecting, used for the private slots reserved by
-    sv_privateClients / sv_privatePassword.
-
-
-========================
-Network
-========================
-
-========================
-net_enabled <bitmask>
-
-    default: 3 (client), 1 (dedicated server)
-    flags:   latched, archived, not in config
-
-    bitmask:
-    1 = IPv4
-    2 = IPv6
-    4 = prefer IPv6 over IPv4
-    8 = no IPv6 multicast
-
-
-========================
-net_ip <address>
-net_ip6 <address>
-
-    default: 0.0.0.0, ::
-    flags:   latched
-
-    local address to bind for IPv4 and IPv6. The defaults mean any
-    interface.
-
-
-========================
-net_port <0-65535>
-net_port6 <0-65535>
-
-    default: 27960, 27960
-    flags:   latched
-
-    UDP port for IPv4 and IPv6. A server moves to the next port if the port
-    is taken.
-
-
-========================
-net_mcast6addr <address>
-net_mcast6iface <interface>
-
-    default: ff04::696f:7175:616b:6533, 0 (Windows) or "" (other systems)
-    flags:   latched, archived, not in config
-
-    IPv6 multicast address used to scan for LAN servers, and the interface
-    used to send the scan.
-
-
-========================
-net_socksEnabled <0|1>
-net_socksServer <address>
-net_socksPort <0-65535>
-net_socksUsername <text>
-net_socksPassword <text>
-
-    default: 0, "", 1080, "", ""
-    flags:   latched, archived, not in config
-
-    send network traffic through a SOCKS5 proxy. Set them on the command
-    line at startup (+set). Username and password are optional.
-
-
-========================
-net_dropsim <0-100>
-
-    default: ""
-    flags:   not saved
-
-    debugging: percentage of incoming packets to drop on purpose.
-
-
-========================
-showpackets <0|1>
-showdrop <0|1>
-
-    default: 0, 0
-    flags:   not saved
-
-    debugging: showpackets 1 = print every packet sent and received;
-    showdrop 1 = print dropped, out-of-order and duplicate packets.
-
-
-========================
-rconAddress <address>
-rconPassword <text>
-
-    default: "", ""
-    flags:   rconAddress: none; rconPassword: not saved
-
-    client: rcon sends commands to rconAddress when you are not connected,
-    using rconPassword. Server: rconPassword is the password clients must
-    give (sv_rconPassword in server messages).
-
-
-========================
-Server (engine)
-========================
-
-========================
-sv_hostname <text>
-
-    default: noname
-    flags:   archived, serverinfo
-
-    server name shown in the server browser.
-
-
-========================
-sv_keywords <text>
-
-    default: ""
-    flags:   serverinfo
-
-    extra keywords in serverinfo.
-
-
-========================
-sv_maxclients <1-64>
-
-    default: 8
-    flags:   serverinfo, latched
-
-    total client slots, including spectators and private slots.
-
-
-========================
-sv_maxclientsPerIP <1..>
-
-    default: 3
-    flags:   archived
-
-    maximum simultaneous connections from the same IP address.
-
-
-========================
-sv_privateClients <0-63>
-sv_privatePassword <text>
-
-    default: 0, ""
-    flags:   sv_privateClients: serverinfo; sv_privatePassword: not saved
-
-    slots reserved for players who connect with password set to
+password <text>  [default: ""; flags: userinfo]
+    password sent when connecting, used for the private slots reserved by sv_privateClients /
     sv_privatePassword.
 
+Network
 
-========================
-sv_pure <0|1>
+net_enabled <bitmask>  [default: 3 (client), 1 (dedicated server); flags: latched, archived, not in config]
+    bitmask: 1 = IPv4; 2 = IPv6; 4 = prefer IPv6 over IPv4; 8 = no IPv6 multicast
 
-    default: 1
-    flags:   systeminfo, latched
+net_ip <address> ; net_ip6 <address>  [default: 0.0.0.0, ::; flags: latched]
+    local address to bind for IPv4 and IPv6. The defaults mean any interface.
 
+net_port <0-65535> ; net_port6 <0-65535>  [default: 27960, 27960; flags: latched]
+    UDP port for IPv4 and IPv6. A server moves to the next port if the port is taken.
+
+net_mcast6addr <address> ; net_mcast6iface <interface>  [default: ff04::696f:7175:616b:6533, 0 (Windows) or "" (other systems); flags: latched, archived, not in config]
+    IPv6 multicast address used to scan for LAN servers, and the interface used to send the scan.
+
+net_socksEnabled <0|1> ; net_socksServer <address> ; net_socksPort <0-65535> ; net_socksUsername <text> ; net_socksPassword <text>  [default: 0, "", 1080, "", ""; flags: latched, archived, not in config]
+    send network traffic through a SOCKS5 proxy. Set them on the command line at startup (+set).
+    Username and password are optional.
+
+net_dropsim <0-100>  [default: ""; flags: not saved]
+    debugging: percentage of incoming packets to drop on purpose.
+
+showpackets <0|1> ; showdrop <0|1>  [default: 0, 0; flags: not saved]
+    debugging: showpackets 1 = print every packet sent and received; showdrop 1 = print dropped,
+    out-of-order and duplicate packets.
+
+rconAddress <address> ; rconPassword <text>  [default: "", ""; flags: rconAddress: none; rconPassword: not saved]
+    rconAddress: server for rcon when not connected. rconPassword: remote console password (sv_rconPassword in server messages).
+
+Server (engine)
+
+sv_hostname <text>  [default: noname; flags: archived, serverinfo]
+    server name shown in the server browser.
+
+sv_keywords <text>  [default: ""; flags: serverinfo]
+    extra keywords in serverinfo.
+
+sv_maxclients <1-64>  [default: 8; flags: serverinfo, latched]
+    total client slots, including spectators and private slots.
+
+sv_maxclientsPerIP <1..>  [default: 3; flags: archived]
+    maximum simultaneous connections from the same IP address.
+
+sv_privateClients <0-63> ; sv_privatePassword <text>  [default: 0, ""; flags: sv_privateClients: serverinfo; sv_privatePassword: not saved]
+    slots reserved for players who connect with password set to sv_privatePassword.
+
+sv_pure <0|1>  [default: 1; flags: systeminfo, latched]
     1 = clients may only use pk3 files the server uses.
 
+sv_allowDownload <0|1> ; sv_dlRate <0-500> ; sv_dlURL <url>  [default: 1, 100, ""; flags: archived (sv_allowDownload: not archived), serverinfo]
+    sv_allowDownload 1 = clients may download pk3 files from the server. sv_dlRate = download
+    bandwidth per client in kbyte/s over UDP. sv_dlURL = HTTP base URL clients are told to download
+    from.
 
-========================
-sv_allowDownload <0|1>
-sv_dlRate <0-500>
-sv_dlURL <url>
+sv_minRate <bits per second> ; sv_maxRate <bits per second> ; sv_lanForceRate <0|1>  [default: 0, 0, 1; flags: archived, not in config; sv_minRate/sv_maxRate: serverinfo]
+    lower and upper limits for a client's rate; 0 = no limit. sv_lanForceRate 1 = LAN clients are
+    not rate limited.
 
-    default: 1, 100, ""
-    flags:   archived (sv_allowDownload: not archived), serverinfo
+sv_floodProtect <0|1>  [default: 1; flags: archived, serverinfo]
+    1 = limit client commands to a burst of 8, refilling over 500 ms; commands over the limit are
+    dropped.
 
-    sv_allowDownload 1 = clients may download pk3 files from the server.
-    sv_dlRate = download bandwidth per client in kbyte/s over UDP.
-    sv_dlURL = HTTP base URL clients are told to download from.
+sv_timeout <seconds> ; sv_zombietime <seconds> ; sv_reconnectlimit <0-12>  [default: 200, 2, 3; flags: not saved (sv_reconnectlimit: none)]
+    sv_timeout: seconds without a client message before disconnect (minimum 4). sv_zombietime:
+    seconds to retain a disconnected slot (minimum 1). sv_reconnectlimit: seconds before
+    reconnecting.
 
-
-========================
-sv_minRate <bits per second>
-sv_maxRate <bits per second>
-sv_lanForceRate <0|1>
-
-    default: 0, 0, 1
-    flags:   archived, not in config; sv_minRate/sv_maxRate: serverinfo
-
-    lower and upper limits for a client's rate; 0 = no limit.
-    sv_lanForceRate 1 = LAN clients are not rate limited.
-
-
-========================
-sv_floodProtect <0|1>
-
-    default: 1
-    flags:   archived, serverinfo
-
-    1 = limit client commands to a burst of 8, refilling over 500 ms;
-    commands over the limit are dropped.
-
-
-========================
-sv_timeout <seconds>
-sv_zombietime <seconds>
-sv_reconnectlimit <0-12>
-
-    default: 200, 2, 3
-    flags:   not saved (sv_reconnectlimit: none)
-
-    sv_timeout = drop a client after this many seconds without a message
-    (minimum 4). sv_zombietime = seconds a disconnected slot keeps sinking
-    messages (minimum 1). sv_reconnectlimit = seconds a client must wait
-    before reconnecting.
-
-
-========================
-sv_filter <file>
-
-    default: filter.txt
-    flags:   archived
-
+sv_filter <file>  [default: filter.txt; flags: archived]
     userinfo filter file; empty = no filtering. Format in docs/filter.txt.
 
+sv_clientTLD <0|1>  [default: 0; flags: archived, not in config]
+    1 = look up the country of connecting IPv4 clients; enables the location commands.
 
-========================
-sv_clientTLD <0|1>
-
-    default: 0
-    flags:   archived, not in config
-
-    1 = look up the country of connecting IPv4 clients; enables the
-    location commands.
-
-
-========================
-sv_padPackets <n>
-
-    default: 0
-    flags:   developer
-
+sv_padPackets <n>  [default: 0; flags: developer]
     debugging: add this many padding bytes to snapshots.
 
-
-========================
-sv_killserver <0|1>
-
-    default: 0
-    flags:   none
-
+sv_killserver <0|1>  [default: 0; flags: none]
     internal flag: the menus set it to shut down the local server.
 
+fraglimit <n> ; timelimit <minutes>  [default: 20, 0; flags: serverinfo]
+    match limits shown in serverinfo. RWA modes set them when a mode is applied (see
+    docs/cvars/server.txt); 0 = no limit.
 
-========================
-fraglimit <n>
-timelimit <minutes>
+nextmap <commands>  [default: ""; flags: not saved]
+    Commands run at the end of a map when server_rotation does not pick the next map.
 
-    default: 20, 0
-    flags:   serverinfo
-
-    match limits shown in serverinfo. RWA modes set them when a mode is
-    applied (see docs/cvars/server.txt); 0 = no limit.
-
-
-========================
-nextmap <commands>
-
-    default: ""
-    flags:   not saved
-
-    commands run at the end of a map. RWA picks the next map by
-    server_rotation; a classic "vstr" nextmap chain runs only when the
-    rotation did not pick.
-
-
-========================
 Bots
-========================
 
-========================
-bot_enable <0|1>
-
-    default: 1
-    flags:   latched
-
+bot_enable <0|1>  [default: 1; flags: latched]
     1 = load the bot library. Read when the game starts.
 
+bot_minplayers <n>  [default: 0; flags: serverinfo]
+    fill the game with bots up to this many players (per team in team modes). See
+    docs/cvars/server.txt.
 
-========================
-bot_minplayers <n>
-
-    default: 0
-    flags:   serverinfo
-
-    fill the game with bots up to this many players (per team in team
-    modes). See docs/cvars/server.txt.
-
-
-========================
-bot_nochat <0|1>
-bot_fastchat <0|1>
-
-    default: 0, 0
-    flags:   none
-
+bot_nochat <0|1> ; bot_fastchat <0|1>  [default: 0, 0; flags: none]
     bot_nochat 1 = bots do not chat. bot_fastchat 1 = bots chat more often.
 
-
-========================
-bot_rocketjump <0|1>
-bot_grapple <0|1>
-
-    default: 1, 0
-    flags:   none
-
+bot_rocketjump <0|1> ; bot_grapple <0|1>  [default: 1, 0; flags: none]
     1 = bots may rocket jump, or use the grapple.
 
+bot_challenge <0|1>  [default: 0; flags: none]
+    1 = more accurate bot aiming when a bot has had its enemy in view for a while.
 
-========================
-bot_challenge <0|1>
-
-    default: 0
-    flags:   none
-
-    1 = more accurate bot aiming when a bot has had its enemy in view for
-    a while.
-
-
-========================
-bot_reloadcharacters <0|1>
-
-    default: 0
-    flags:   none
-
+bot_reloadcharacters <0|1>  [default: 0; flags: none]
     1 = reload bot characters and chat files instead of using cached ones.
 
-
-========================
-bot_thinktime <milliseconds>
-
-    default: 100
-    flags:   none
-
+bot_thinktime <milliseconds>  [default: 100; flags: none]
     milliseconds between bot thinks. Values above 200 are set back to 200.
 
-
-========================
-bot_saveroutingcache <0|1>
-
-    default: 0
-    flags:   none
-
+bot_saveroutingcache <0|1>  [default: 0; flags: none]
     1 = save the bot routing cache (the game sets it back to 0 afterwards).
 
-
-========================
-bot_testichat <0|1>
-bot_testrchat <0|1>
-
-    default: 0, 0
-    flags:   none
-
+bot_testichat <0|1> ; bot_testrchat <0|1>  [default: 0, 0; flags: none]
     debugging: print initial chat type counts, or reply chat matches.
 
+bot_forceclustering <0|1> ; bot_forcereachability <0|1> ; bot_forcewrite <0|1> ; bot_aasoptimize <0|1>  [default: 0, 0, 0, 0; flags: none]
+    AAS (bot navigation) file building: force recalculating clusters or reachabilities, force
+    writing the AAS file, or turn off AAS optimization (bot_aasoptimize 1).
 
-========================
-bot_forceclustering <0|1>
-bot_forcereachability <0|1>
-bot_forcewrite <0|1>
-bot_aasoptimize <0|1>
+bot_maxdebugpolys <n> ; bot_reachability <0|1> ; bot_groundonly <0|1> ; bot_highlightarea <area>  [default: 2, 0, 1, 0; flags: none]
+    bot debugging display (needs bot_debug, which is cheat-protected): number of debug polygons,
+    show reachabilities, show only ground faces, highlight one area.
 
-    default: 0, 0, 0, 0
-    flags:   none
-
-    AAS (bot navigation) file building: force recalculating clusters or
-    reachabilities, force writing the AAS file, or turn off AAS
-    optimization (bot_aasoptimize 1).
-
-
-========================
-bot_maxdebugpolys <n>
-bot_reachability <0|1>
-bot_groundonly <0|1>
-bot_highlightarea <area>
-
-    default: 2, 0, 1, 0
-    flags:   none
-
-    bot debugging display (needs bot_debug, which is cheat-protected):
-    number of debug polygons, show reachabilities, show only ground faces,
-    highlight one area.
-
-
-========================
 File system
-========================
 
-========================
-fs_debug <0|1>
-
-    default: 0
-    flags:   none
-
+fs_debug <0|1>  [default: 0; flags: none]
     debugging: print file open operations.
 
+fs_excludeReference <list>  [default: ""; flags: archived, not in config, latched]
+    pk3 files not offered for download, as space-separated <moddir>/<pakname> entries without .pk3.
 
-========================
-fs_excludeReference <list>
-
-    default: ""
-    flags:   archived, not in config, latched
-
-    pk3 files not offered for download, as space-separated
-    <moddir>/<pakname> entries without .pk3.
-
-
-========================
 General engine
-========================
 
-========================
-com_maxfps <0-1000>
-com_maxfpsUnfocused <0-1000>
+com_maxfps <0-1000> ; com_maxfpsUnfocused <0-1000>  [default: 125, 60; flags: com_maxfps: none; com_maxfpsUnfocused: archived, not in config]
+    maximum frames per second, and the limit while the window is not focused. 0 = no limit for
+    com_maxfpsUnfocused.
 
-    default: 125, 60
-    flags:   com_maxfps: none; com_maxfpsUnfocused: archived, not in config
+com_yieldCPU <0-16>  [default: 1; flags: archived, not in config]
+    Milliseconds to sleep while waiting for the next frame; 0 = do not sleep.
 
-    maximum frames per second, and the limit while the window is not
-    focused. 0 = no limit for com_maxfpsUnfocused.
+com_hunkMegs <MB> ; com_zoneMegs <MB>  [default: hunk 256 (client), 128 (dedicated); zone 12; flags: archived, latched]
+    memory pools in MB. com_hunkMegs minimum is 64 (client) or 48 (dedicated). com_zoneMegs can only
+    be set on the command line.
 
+developer <0|1|2>  [default: 0; flags: not saved]
+    1 or more = print developer messages, and enable the error, crash and freeze commands.
 
-========================
-com_yieldCPU <0-16>
+logfile <0-4>  [default: 0; flags: not saved]
+    console log file (qconsole.log): 0 = off; 1 = overwrite, buffered; 2 = overwrite, written
+    immediately; 3 = append, buffered; 4 = append, written immediately
 
-    default: 1
-    flags:   archived, not in config
-
-    milliseconds the client sleeps at a time while waiting for the next
-    frame, to reduce CPU load. 0 = do not sleep.
-
-
-========================
-com_hunkMegs <MB>
-com_zoneMegs <MB>
-
-    default: hunk 256 (client), 128 (dedicated); zone 12
-    flags:   archived, latched
-
-    memory pools in MB. com_hunkMegs minimum is 64 (client) or 48
-    (dedicated). com_zoneMegs can only be set on the command line.
-
-
-========================
-developer <0|1|2>
-
-    default: 0
-    flags:   not saved
-
-    1 or more = print developer messages, and enable the error, crash and
-    freeze commands.
-
-
-========================
-logfile <0-4>
-
-    default: 0
-    flags:   not saved
-
-    console log file (qconsole.log):
-    0 = off
-    1 = overwrite, buffered
-    2 = overwrite, written immediately
-    3 = append, buffered
-    4 = append, written immediately
-
-
-========================
-timedemo <0|1>
-
-    default: 0
-    flags:   none
-
+timedemo <0|1>  [default: 0; flags: none]
     1 = play demos as fast as possible and print the frame rate.
 
-
-========================
-viewlog <0|1|2>
-
-    default: 0
-    flags:   none
-
+viewlog <0|1|2>  [default: 0; flags: none]
     Windows: show the separate console window. 2 = minimized.
 
+com_speeds <0|1|3>  [default: 0; flags: none]
+    debugging: print per-frame timings (all, server, events, client, game, renderer front end, back
+    end). 3 = also print packet handling time.
 
-========================
-com_speeds <0|1|3>
+com_skipIdLogo <0|1> ; com_introplayed <0|1>  [default: 0, 0; flags: archived]
+    com_skipIdLogo has no effect; no intro plays at startup. com_introplayed is set to 1 after the
+    first start.
 
-    default: 0
-    flags:   none
-
-    debugging: print per-frame timings (all, server, events, client, game,
-    renderer front end, back end). 3 = also print packet handling time.
-
-
-========================
-com_skipIdLogo <0|1>
-com_introplayed <0|1>
-
-    default: 0, 0
-    flags:   archived
-
-    com_skipIdLogo has no effect in 1.11 beta: the RWA startup intro
-    (video/rwa_intro.RoQ) is removed for now and no intro plays at startup.
-    com_introplayed is set to 1 after the first start.
-
-
-========================
-com_noErrorInterrupt <0|1>
-
-    default: 0
-    flags:   none
-
+com_noErrorInterrupt <0|1>  [default: 0; flags: none]
     Windows debug builds only: 0 = break into the debugger on errors.
 
+com_affinityMask <mask>  [default: ""; flags: archived, not in config]
+    bind the process to CPU cores. Empty = default. A or a = all cores, P or p = performance cores,
+    E or e = efficiency cores, 0x = hexadecimal mask, + and - add or remove cores.
 
-========================
-com_affinityMask <mask>
+activeAction <commands>  [default: ""; flags: not saved]
+    Commands run on the first frame of play, then cleared.
 
-    default: ""
-    flags:   archived, not in config
+ttycon <0|1> ; ttycon_ansicolor <0|1>  [default: 1, 0; flags: ttycon: none; ttycon_ansicolor: archived]
+    Unix/Linux terminal console: ttycon 1 = read commands from the terminal; ttycon_ansicolor 1 =
+    show color codes as terminal colors.
 
-    bind the process to CPU cores. Empty = default. A or a = all cores,
-    P or p = performance cores, E or e = efficiency cores, 0x = hexadecimal
-    mask, + and - add or remove cores.
-
-
-========================
-activeAction <commands>
-
-    default: ""
-    flags:   not saved
-
-    commands run on the first frame of play, then cleared. It is also
-    listed in docs/cvars/client.txt.
-
-
-========================
-ttycon <0|1>
-ttycon_ansicolor <0|1>
-
-    default: 1, 0
-    flags:   ttycon: none; ttycon_ansicolor: archived
-
-    Unix/Linux terminal console: ttycon 1 = read commands from the
-    terminal; ttycon_ansicolor 1 = show color codes as terminal colors.
-
-
-========================
 Collision debugging
-========================
 
-========================
-r_debugSurfaceUpdate <0|1>
-cm_debugSize <value>
+r_debugSurfaceUpdate <0|1> ; cm_debugSize <value>  [default: 1, 2; flags: none]
+    debugging of curved collision surfaces: update the highlighted surface, and the size of the
+    drawn debug box.
 
-    default: 1, 2
-    flags:   none
-
-    debugging of curved collision surfaces: update the highlighted surface,
-    and the size of the drawn debug box.
-
-
-========================
 Other builds (without SDL)
-========================
 
 These exist only when built with USE_SDL=0.
 
-========================
-in_dgamouse <0|1>
-in_subframe <0|1>
-in_shiftedKeys <0|1>
-in_debugjoystick <0|1>
+in_dgamouse <0|1> ; in_subframe <0|1> ; in_shiftedKeys <0|1> ; in_debugjoystick <0|1>  [default: 1, 1, 0, 0; flags: archived, not in config; in_debugjoystick: not saved]
+    Linux without SDL: DGA mouse, X sub-frame events, shifted key handling, joystick debug output.
 
-    default: 1, 1, 0, 0
-    flags:   archived, not in config; in_debugjoystick: not saved
+in_logitechbug <0|1> ; in_joyBallScale <value> ; in_minimize <key>  [default: 0, 0.02, ""; flags: archived; in_logitechbug: not in config]
+    Windows without SDL: workaround for a Logitech mouse driver bug, joyball scale, and a minimize
+    hotkey.
 
-    Linux without SDL: DGA mouse, X sub-frame events, shifted key
-    handling, joystick debug output.
-
-
-========================
-in_logitechbug <0|1>
-in_joyBallScale <value>
-in_minimize <key>
-
-    default: 0, 0.02, ""
-    flags:   archived; in_logitechbug: not in config
-
-    Windows without SDL: workaround for a Logitech mouse driver bug,
-    joyball scale, and a minimize hotkey.
-
-
-========================
-s_driver <dsound|wasapi>
-
-    default: dsound or wasapi
-    flags:   archived, not in config, latched
-
+s_driver <dsound|wasapi>  [default: dsound or wasapi; flags: archived, not in config, latched]
     Windows without SDL: sound system.
 
-
-========================
-sndbits <8|16>
-sndspeed <Hz>
-sndchannels <1|2>
-snddevice <device>
-
-    default: 16, 0, 2, /dev/dsp
-    flags:   archived, not in config, latched
-
+sndbits <8|16> ; sndspeed <Hz> ; sndchannels <1|2> ; snddevice <device>  [default: 16, 0, 2, /dev/dsp; flags: archived, not in config, latched]
     Linux OSS sound without SDL.
 
-
-========================
-s_device <device>
-
-    default: default
-    flags:   archived, not in config, latched
-
+s_device <device>  [default: default; flags: archived, not in config, latched]
     Linux ALSA sound without SDL: output device.
 
-
-========================
-r_maskMinidriver <0|1>
-r_verbose <0|1>
-
-    default: 0, 0
-    flags:   latched; r_verbose: none
-
-    Windows without SDL: treat a mini driver as a normal ICD, and extra
-    renderer startup information.
+r_maskMinidriver <0|1> ; r_verbose <0|1>  [default: 0, 0; flags: latched; r_verbose: none]
+    Windows without SDL: treat a mini driver as a normal ICD, and extra renderer startup
+    information.

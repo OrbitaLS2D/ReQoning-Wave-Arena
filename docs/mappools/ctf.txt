@@ -1,7 +1,5 @@
 # ctf example map pool: capture the flag
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped ctf pool (assets/mappool_ctf.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_ctf.txt.
 am_lavactf|ctf
 am_lavactfxl|ctf
 am_mckinleyish2|ctf

@@ -2,7 +2,7 @@
 
 Open items. Short on purpose.
 
-1. In-game test of 1.12 beta: needs id `pak0`–`pak8`; not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
+1. In-game test of 1.12 beta: not run as a full game by a person yet. Windows 64-bit exe cross-compiled but not run.
 2. Controller analog look: untested on real hardware.
 3. Vulkan start-failure fallback to OpenGL: untested in a real game.
 4. Skill-based team balance: later, balance or auto-join teams by skill, not only counts.

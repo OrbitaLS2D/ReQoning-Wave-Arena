@@ -1,7 +1,5 @@
 # rft example map pool: ReQoning Freeze
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped rft pool (assets/mappool_rft.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_rft.txt.
 oa_rpg3dm2|rft
 oa_minia|rft
 pul1duel-oa|rft

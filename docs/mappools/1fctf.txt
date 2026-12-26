@@ -1,7 +1,5 @@
 # 1fctf example map pool: one flag CTF
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped 1fctf pool (assets/mappool_1f.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_1f.txt.
 am_lavactf|1fctf
 am_lavactfxl|1fctf
 am_mckinleyish2|1fctf

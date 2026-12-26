@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Rewrote the README as a shorter front page with images, shortened the repository docs into references with links to the player wiki, and removed outdated notes about original Quake III and Team Arena data.
+
 ## 1.13 beta — 2026-12-25
 
 - Round modes: during the countdown before each round, holding fire no longer shows the lightning gun beam, spins the gauntlet blades, or plays the lightning gun and gauntlet firing sounds. The firing flag used for those was set from the attack button before the lockout cleared it, so it stayed on even though no shot was fired. The machinegun, BFG and chaingun barrels, and the grapple, use the same flag and are covered too. Warmup, including the ready countdown, still allows firing.

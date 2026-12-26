@@ -1,7 +1,5 @@
 # mt example map pool: ReQ1v1 (Multitourney)
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped mt pool (assets/mappool_mt.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_mt.txt.
 oa_rpg3dm2|mt
 oa_minia|mt
 pul1duel-oa|mt

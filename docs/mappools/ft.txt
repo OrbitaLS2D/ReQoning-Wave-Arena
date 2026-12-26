@@ -1,7 +1,5 @@
 # ft example map pool: Freeze Tag
-# Copy to baserwa/ (or point server_mapPoolFile at it) and set server_rotation 1.
-# Maps from the shipped ft pool (assets/mappool_ft.txt, in rwapak1-scripts.pk3);
-# all of them ship in rwapak4-maps.pk3.
+# Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_ft.txt.
 oa_rpg3dm2|ft
 oa_minia|ft
 pul1duel-oa|ft
