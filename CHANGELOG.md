@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The compatibility pack now includes clean-room `textures/base_light/xceil1_39.tga` and `xceil1_39.blend.tga`, so the OpenArena ceiling shader finds those names.
+- Added a clean-room `textures/sfx/portal_sfx_ring.jpg` for the portal shader stage that had no image.
+- The Quake III doors `textures/gothic_door/xiandm3talldoorleft.jpg` and `xiandm3talldoorright.jpg` and the Team Arena doors `textures/proto2/xiandm3talldoorleft.jpg` and `xiandm3talldoorright.jpg` are different pictures again. The compatibility pack had used the same picture for both pairs.
+- `textures/sfx2/jumportal01.tga` and `textures/sfx2/jumportal02.tga` are different pictures again.
+- `env/xnight2_dn.jpg` is no longer solid black. It has a star field like the other compatibility night-sky sides.
+- The computer-screen letters `textures/sfx/compscreen/letters1.jpg` through `letters4.jpg` stay blank, because those frames are id branding.
+
 - Rewrote the README as a shorter front page with images, shortened the repository docs into references with links to the player wiki, and removed outdated notes about original Quake III and Team Arena data.
 
 ## 1.13 beta — 2026-12-25
