@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `make compat`, which builds `build/rwapak5-q3compat.pk3` and copies it to `~/RWA/baserwa/` without rebuilding the engine or the other paks.
 - The compatibility pack now includes clean-room `textures/base_light/xceil1_39.tga` and `xceil1_39.blend.tga`, so the OpenArena ceiling shader finds those names.
 - Added a clean-room `textures/sfx/portal_sfx_ring.jpg` for the portal shader stage that had no image.
 - The Quake III doors `textures/gothic_door/xiandm3talldoorleft.jpg` and `xiandm3talldoorright.jpg` and the Team Arena doors `textures/proto2/xiandm3talldoorleft.jpg` and `xiandm3talldoorright.jpg` are different pictures again. The compatibility pack had used the same picture for both pairs.

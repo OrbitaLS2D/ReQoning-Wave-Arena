@@ -1,6 +1,7 @@
 # ReQoning Wave Arena — run inside distrobox q3dev:
 #   make          # engine + gamecode + pak + install
 #   make menus    # repack already-built QVMs into rwapak6-vm.pk3 (no compile)
+#   make compat   # build rwapak5-q3compat.pk3 and copy it to $(PREFIX)/baserwa
 
 PREFIX      ?= $(HOME)/RWA
 ARCH        ?= x86_64
@@ -73,7 +74,7 @@ define STAGE_DOCS
 	@cp -a docs/third-party/stb-LICENSE.txt $(1)/docs/third-party/stb-LICENSE.txt
 endef
 
-.PHONY: all engine gamecode pak menus dirs install clean help \
+.PHONY: all engine gamecode pak menus compat dirs install clean help \
 	install-bins install-pak install-cfg servercfg-header servercfg-check
 # RWA: install-cfg / servercfg-header / servercfg-check added above; no install-docs
 
@@ -85,6 +86,7 @@ help:
 	@echo "make menus    - repack already-built QVMs into rwapak6-vm.pk3"
 	@echo "                 (also rebuilds rwapak1-scripts.pk3 if default.cfg,"
 	@echo "                 assets/scripts/, mappool.txt, or packed license/credit texts changed)"	# RWA: single pool file; no packed readme
+	@echo "make compat   - build rwapak5-q3compat.pk3 and copy it to $(PREFIX)/baserwa"
 	@echo "make servercfg-header - regenerate the engine's default rwaserver.cfg from assets/rwaserver.cfg"	# RWA
 	@echo "make install  - copy bins, the six paks, play.sh, and rwaserver.cfg (if missing) to $(PREFIX)"	# RWA: no loose docs
 
@@ -180,6 +182,11 @@ $(PK3_VM): $(QVMDIR)/vm/qagame.qvm $(QVMDIR)/vm/cgame.qvm $(QVMDIR)/vm/ui.qvm
 # texts are newer than the pak
 # (Make dependency on SCRIPTS_SRC). Media and models are left
 # alone — run `make pak` to refresh those.
+# RWA: build only the clean-room compatibility pak and install that one file
+compat: $(PK3_Q3COMPAT)
+	@mkdir -p $(PREFIX)/baserwa
+	cp -v $(PK3_Q3COMPAT) $(PREFIX)/baserwa/
+
 menus:
 	@test -f $(QVMDIR)/vm/ui.qvm || { echo "run: make gamecode   first"; exit 1; }
 	@rm -f $(PK3_VM)

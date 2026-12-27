@@ -21,6 +21,7 @@ sudo apt install libsdl2-dev
 | `make gamecode` | Build QVMs in `gamecode/build/linux-qvm`, including `q3lcc` / `q3asm` |
 | `make pak` | Build the six `build/rwapak*.pk3` files from `assets/`, `q3compat/`, built QVMs, credits and licenses |
 | `make menus` | Repack `rwapak6-vm.pk3` with existing QVMs, repack `rwapak1-scripts.pk3` if its sources changed, and install the paks |
+| `make compat` | Build `build/rwapak5-q3compat.pk3` from `q3compat/` and copy it to `PREFIX/baserwa/` |
 | `make install` | Copy binaries, six paks and `play.sh` to `PREFIX`; copy `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` if absent |
 | `make servercfg-header` | Generate `engine/code/qcommon/rwa_servercfg.h` from `assets/rwaserver.cfg`; `make engine` updates it when needed, `make servercfg-check` verifies it |
 
