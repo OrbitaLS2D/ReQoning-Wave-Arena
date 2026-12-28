@@ -27,6 +27,7 @@ static botSpawnQueue_t	botSpawnQueue[BOT_SPAWN_QUEUE_DEPTH];
 static int				botsExpected;	// RWA: arena bots G_SpawnBots asked for on this map
 
 vmCvar_t bot_minplayers;
+vmCvar_t bot_skill;
 
 extern gentity_t	*podium1;
 extern gentity_t	*podium2;
@@ -39,6 +40,30 @@ float trap_Cvar_VariableValue( const char *var_name ) {
 
 	trap_Cvar_VariableStringBuffer(var_name, buf, sizeof(buf));
 	return atof(buf);
+}
+
+/*
+===============
+G_GetBotSkill
+
+RWA: resolve bot_skill (0 = random 1..4, never Nightmare; 1..5 = fixed).
+===============
+*/
+static float G_GetBotSkill( void ) {
+	float skill;
+
+	trap_Cvar_Update( &bot_skill );
+	skill = bot_skill.value;
+	if ( skill <= 0.0f ) {
+		return (float)( 1 + ( rand() % 4 ) );
+	}
+	if ( skill < 1.0f ) {
+		return 1.0f;
+	}
+	if ( skill > 5.0f ) {
+		return 5.0f;
+	}
+	return skill;
 }
 
 
@@ -267,10 +292,6 @@ void G_AddRandomBot( team_t team ) {
 		value = Info_ValueForKey( g_botInfos[ n ], "name" );
 
 		skillstr = Info_ValueForKey( g_botInfos[ n ], "skill" );
-		if ( *skillstr )
-			skill = atof( skillstr );
-		else
-			skill = trap_Cvar_VariableValue( "g_spSkill" );
 
 		for ( i = 0 ; i < level.maxclients ; i++ ) {
 			cl = level.clients + i;
@@ -293,6 +314,10 @@ void G_AddRandomBot( team_t team ) {
 				if (team == TEAM_RED) teamstr = "red";
 				else if (team == TEAM_BLUE) teamstr = "blue";
 				else teamstr = "";
+				if ( *skillstr )
+					skill = atof( skillstr );
+				else
+					skill = G_GetBotSkill();
 				Q_strncpyz(netname, value, sizeof(netname));
 				Q_CleanStr(netname);
 				trap_SendConsoleCommand( EXEC_INSERT, va( "addbot %s %1.2f %s 0\n", netname, skill, teamstr ) );
@@ -924,15 +949,7 @@ static void G_SpawnBots( const char *botList, int baseDelay ) {
 	podium2 = NULL;
 	podium3 = NULL;
 
-	skill = trap_Cvar_VariableValue( "g_spSkill" );
-	if( skill < 1 ) {
-		trap_Cvar_Set( "g_spSkill", "1" );
-		skill = 1;
-	}
-	else if ( skill > 5 ) {
-		trap_Cvar_Set( "g_spSkill", "5" );
-		skill = 5;
-	}
+	// RWA: bot_skill is resolved per bot in the loop below (supports 0 = random 1..4)
 
 	Q_strncpyz( bots, botList, sizeof( bots ) );
 	p = &bots[0];
@@ -959,6 +976,7 @@ static void G_SpawnBots( const char *botList, int baseDelay ) {
 
 		// we must add the bot this way, calling G_AddBot directly at this stage
 		// does "Bad Things"
+		skill = G_GetBotSkill();
 		trap_SendConsoleCommand( EXEC_INSERT, va("addbot %s %f free %i\n", bot, skill, delay) );
 		botsExpected++;	// RWA: G_BotsAllJoined waits for this many
 
@@ -1089,6 +1107,7 @@ void G_InitBots( qboolean restart ) {
 	botsExpected = 0;	// RWA: a restart keeps the bots already in the game
 
 	trap_Cvar_Register( &bot_minplayers, "bot_minplayers", "0", CVAR_SERVERINFO );
+	trap_Cvar_Register( &bot_skill, "bot_skill", "3", CVAR_ARCHIVE );
 
 	if( g_gametype.integer == GT_SINGLE_PLAYER ) {
 		arenainfo = G_GetArenaInfoByMap( g_mapname.string );	// RWA: was the legacy bot AI mapname

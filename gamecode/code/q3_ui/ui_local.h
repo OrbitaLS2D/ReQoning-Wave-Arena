@@ -111,7 +111,7 @@ extern vmCvar_t	ui_arenasFile;
 extern vmCvar_t	ui_botsFile;
 extern vmCvar_t	ui_spVideos;	// RWA: still used by the Cinematics menu
 // RWA: ui_spScores1-5, ui_spAwards and ui_spSelection removed with the Single Player menus
-extern vmCvar_t	ui_spSkill;
+extern vmCvar_t	ui_botSkill;
 
 
 extern vmCvar_t	ui_browserMaster;

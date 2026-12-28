@@ -46,7 +46,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_MAX_ITEMS			256		// level items the bots know about
 #define RWA_MAX_CHATLEN			150
 
-// skill levels are always 1..5 (Practice menu, addbot, g_spSkill)
+// skill levels are always 1..5 (Practice menu, addbot, bot_skill)
 #define RWA_SKILL_MIN			1
 #define RWA_SKILL_MAX			5
 

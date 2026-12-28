@@ -327,6 +327,15 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 #define help_mappool_reload \
 "server command: reloads and prints entries from " S_COLOR_CVAR "server_mapPoolFile"
 
+#define help_bot_skill \
+"default bot skill level for bot_minplayers and arena bots (0-5)\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Random (1-4, never Nightmare)\n" \
+S_COLOR_VAL "    1 " S_COLOR_HELP "= I Can Win\n" \
+S_COLOR_VAL "    2 " S_COLOR_HELP "= Bring It On\n" \
+S_COLOR_VAL "    3 " S_COLOR_HELP "= Hurt Me Plenty (default)\n" \
+S_COLOR_VAL "    4 " S_COLOR_HELP "= Hardcore\n" \
+S_COLOR_VAL "    5 " S_COLOR_HELP "= Nightmare"
+
 #define help_addbot \
 "server command: adds an AI bot to the match\n" \
 "Usage: " S_COLOR_CMD "addbot " S_COLOR_VAL "<botname> [skill 1-5] [team] [delay] [altname]"
@@ -411,7 +420,8 @@ static const rwaHelpEntry_t rwaGameCvarHelp[] = {
 			{ "g_banIPs", help_g_banIPs },
 			{ "g_filterBan", help_g_filterBan },
 			{ "g_log", help_g_log },
-			{ "g_logSync", help_g_logSync }
+			{ "g_logSync", help_g_logSync },
+			{ "bot_skill", help_bot_skill }
 		};
 
 static const rwaHelpEntry_t rwaGameCmdHelp[] = {

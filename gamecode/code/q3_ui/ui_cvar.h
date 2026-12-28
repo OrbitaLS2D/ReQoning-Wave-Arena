@@ -111,7 +111,7 @@ UI_CVAR( ui_arenasFile, "g_arenasFile", "", CVAR_INIT|CVAR_ROM )
 UI_CVAR( ui_botsFile, "g_botsFile", "", CVAR_ARCHIVE|CVAR_LATCH )
 // RWA: ui_spScores1-5, ui_spAwards and ui_spSelection removed with the Single Player menus
 UI_CVAR( ui_spVideos, "g_spVideos", "", CVAR_ARCHIVE )
-UI_CVAR( ui_spSkill, "g_spSkill", "2", CVAR_ARCHIVE | CVAR_LATCH )
+UI_CVAR( ui_botSkill, "bot_skill", "3", CVAR_ARCHIVE )
 
 
 UI_CVAR( ui_browserMaster, "ui_browserMaster", "0", CVAR_ARCHIVE )

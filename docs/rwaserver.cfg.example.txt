@@ -86,6 +86,7 @@ set server_teleportMissiles "1"    // 1 = missiles pass through up to 3 teleport
 // ---- Bots ----
 set bot_enable "1"    // 1 = enable bots; 0 = disable; latched
 set bot_minplayers "0"    // add bots to maintain this many players in the game or on a team; 0 = off
+set bot_skill "3"    // default bot skill: 0 = random (1-4, never Nightmare), 1-5 = fixed skill
 set bot_thinktime "100"    // milliseconds between bot thinks
 set bot_nochat "0"    // 1 = disable bot chat; 0 = allow
 set bot_fastchat "0"    // 1 = bots chat more often; 0 = normal

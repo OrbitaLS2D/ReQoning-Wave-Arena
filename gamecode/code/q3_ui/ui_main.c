@@ -142,7 +142,7 @@ vmCvar_t	ui_arenasFile;
 vmCvar_t	ui_botsFile;
 vmCvar_t	ui_spVideos;
 // RWA: ui_spScores1-5, ui_spAwards and ui_spSelection removed with the Single Player menus
-vmCvar_t	ui_spSkill;
+vmCvar_t	ui_botSkill;
 
 
 vmCvar_t	ui_browserMaster;
@@ -450,7 +450,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_arenasFile, "g_arenasFile", "", CVAR_INIT|CVAR_ROM },
 	{ &ui_botsFile, "g_botsFile", "", CVAR_ARCHIVE|CVAR_LATCH },
 	{ &ui_spVideos, "g_spVideos", "", CVAR_ARCHIVE },
-	{ &ui_spSkill, "g_spSkill", "2", CVAR_ARCHIVE | CVAR_LATCH },
+	{ &ui_botSkill, "bot_skill", "3", CVAR_ARCHIVE },
 
 
 	{ &ui_browserMaster, "ui_browserMaster", "0", CVAR_ARCHIVE },
@@ -781,7 +781,7 @@ void UI_RegisterCvars( void ) {
 			{ "ui_browserSortKey", help_ui_browserSortKey },
 			{ "ui_browserShowFull", help_ui_browserShowFull },
 			{ "ui_browserShowEmpty", help_ui_browserShowEmpty },
-			{ "g_spSkill", help_g_spSkill },
+			{ "bot_skill", help_bot_skill },
 			{ "g_arenasFile", help_g_arenasFile },
 			{ "g_botsFile", help_g_botsFile },
 			{ "ui_ffa_fraglimit", help_ui_ffa_fraglimit },

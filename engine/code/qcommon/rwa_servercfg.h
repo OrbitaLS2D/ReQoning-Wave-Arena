@@ -114,6 +114,7 @@ static const char rwa_defaultServerCfg[] =
 	"// ---- Bots ----\n"
 	"set bot_enable \"1\"\n"
 	"set bot_minplayers \"0\"\n"
+	"set bot_skill \"3\"\n"
 	"set bot_thinktime \"100\"\n"
 	"set bot_nochat \"0\"\n"
 	"set bot_fastchat \"0\"\n"

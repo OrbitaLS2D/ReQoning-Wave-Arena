@@ -520,6 +520,11 @@ bot_minplayers <n>  [default: 0; flags: serverinfo]
     fill the game with bots up to this many players (per team in team modes). See
     docs/cvars/server.txt.
 
+bot_skill <0-5>  [default: 3; flags: archived]
+    default bot skill for bot_minplayers fill and single-player arena bots: 0 = Random
+    (picks 1-4 per bot, never Nightmare), 1 = I Can Win, 2 = Bring It On, 3 = Hurt Me Plenty,
+    4 = Hardcore, 5 = Nightmare. Takes effect for bots added afterwards without a map restart.
+
 bot_nochat <0|1> ; bot_fastchat <0|1>  [default: 0, 0; flags: none]
     bot_nochat 1 = bots do not chat. bot_fastchat 1 = bots chat more often.
 

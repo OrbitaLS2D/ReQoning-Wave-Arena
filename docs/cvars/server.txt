@@ -79,6 +79,8 @@ ready / readyup / notready  (client commands)
 Bots and ready-up
     Bots cannot start a match; at least one playing human must be ready.
     bot_minplayers adds or removes bots to maintain the player count, per team in team modes.
+    bot_skill sets the default skill for bots added by bot_minplayers (0 = random 1-4, never
+    Nightmare; 1-5 = fixed; default 3).
     Joining humans replace bots when a game or team is full. Team balance for humans counts humans
     only.
     If some humans leave, the match continues and bots fill their places.

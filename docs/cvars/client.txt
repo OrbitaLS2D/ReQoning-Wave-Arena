@@ -330,8 +330,10 @@ g_botsFile <file>  [default: ""; flags: archived, latched]
 g_spVideos  [default: ""; flags: archived]
     Saved single player progress: scores, awards and unlocked videos.
 
-g_spSkill <1-5>  [default: 2; flags: archived, latched]
-    Bot skill: 1 I Can Win, 2 Bring It On, 3 Hurt Me Plenty, 4 Hardcore, 5 NIGHTMARE!.
+bot_skill <0-5>  [default: 3; flags: archived]
+    Default bot skill for bot_minplayers, single-player arena bots, and the Add Bots menu:
+    0 Random (1-4, never Nightmare), 1 I Can Win, 2 Bring It On, 3 Hurt Me Plenty,
+    4 Hardcore, 5 NIGHTMARE!.
 
 ui_browserMaster <0|2|3> ; ui_browserGameType <number> ; ui_browserSortKey <0-4> ; ui_browserShowFull <0|1> ; ui_browserShowEmpty <0|1>  [default: 0, 0, 4, 1, 1; flags: archived]
     Saved server browser settings. ui_browserMaster: 0 Local, 2 Internet, 3 Favorites.

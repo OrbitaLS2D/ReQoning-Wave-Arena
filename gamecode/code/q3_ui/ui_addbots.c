@@ -438,7 +438,10 @@ static void UI_AddBotsMenu_Init( void ) {
 	addBotsMenuInfo.skill.generic.name		= "Skill:";
 	addBotsMenuInfo.skill.generic.id		= ID_SKILL;
 	addBotsMenuInfo.skill.itemnames			= skillNames;
-	addBotsMenuInfo.skill.curvalue			= Com_Clamp( 0, 4, (int)trap_Cvar_VariableValue( "g_spSkill" ) - 1 );
+	{
+		int s = (int)trap_Cvar_VariableValue( "bot_skill" );
+		addBotsMenuInfo.skill.curvalue		= ( s >= 1 && s <= 5 ) ? ( s - 1 ) : 2;
+	}
 
 	y += SMALLCHAR_HEIGHT;
 	addBotsMenuInfo.team.generic.type		= MTYPE_SPINCONTROL;

@@ -54,11 +54,12 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Show full servers"
 S_COLOR_VAL "    0 " S_COLOR_HELP "= Hide empty servers\n" \
 S_COLOR_VAL "    1 " S_COLOR_HELP "= Show empty servers"
 
-#define help_g_spSkill \
-"default bot skill level for single-player and Practice matches (1-5)\n" \
+#define help_bot_skill \
+"default bot skill level for bot_minplayers and arena bots (0-5)\n" \
+S_COLOR_VAL "    0 " S_COLOR_HELP "= Random (1-4, never Nightmare)\n" \
 S_COLOR_VAL "    1 " S_COLOR_HELP "= I Can Win\n" \
 S_COLOR_VAL "    2 " S_COLOR_HELP "= Bring It On\n" \
-S_COLOR_VAL "    3 " S_COLOR_HELP "= Hurt Me Plenty\n" \
+S_COLOR_VAL "    3 " S_COLOR_HELP "= Hurt Me Plenty (default)\n" \
 S_COLOR_VAL "    4 " S_COLOR_HELP "= Hardcore\n" \
 S_COLOR_VAL "    5 " S_COLOR_HELP "= Nightmare"
 

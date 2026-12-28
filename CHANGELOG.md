@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.14 beta — 2026-12-28
+
+- Replaced `g_spSkill` with `bot_skill` (registered in both the server engine and game/UI modules, archived, not latched, default `3`). Values `1`–`5` select a fixed skill level, and `0` picks a random skill from `1`–`4` per bot (never Nightmare, matching Practice Random). Added `set bot_skill "3"` next to `bot_minplayers` in `assets/rwaserver.cfg`, `docs/rwaserver.cfg.example.txt`, and the embedded default server config.
 
 - Restored the three obelisks on `ctf_compromise`, sitting on the floor at the flag bases, so they show in both CTF and ReQoning CTF. Hid the doubled floor-logo surfaces on `oa_bases3plus3` and `oa_bases3p3ta` by changing one red and one blue `team01` surface on each map to `textures/common/nodraw`. Added the included-map team logo shaders to `assets/scripts/team.shader`, and gave `textures/ctf2/blueteam02.tga` and `redteam02.tga` an alpha channel so the square corners can be cut away.
 
