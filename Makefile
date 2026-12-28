@@ -2,6 +2,7 @@
 #   make          # engine + gamecode + pak + install
 #   make menus    # repack already-built QVMs into rwapak6-vm.pk3 (no compile)
 #   make compat   # build rwapak5-q3compat.pk3 and copy it to $(PREFIX)/baserwa
+#   make ded      # dedicated server + gamecode + pak + install reqwa.ded.x64 only
 
 PREFIX      ?= $(HOME)/RWA
 ARCH        ?= x86_64
@@ -74,8 +75,8 @@ define STAGE_DOCS
 	@cp -a docs/third-party/stb-LICENSE.txt $(1)/docs/third-party/stb-LICENSE.txt
 endef
 
-.PHONY: all engine gamecode pak menus compat dirs install clean help \
-	install-bins install-pak install-cfg servercfg-header servercfg-check
+.PHONY: all engine engine-ded gamecode pak menus compat dirs install ded clean help \
+	install-bins install-ded install-pak install-cfg servercfg-header servercfg-check
 # RWA: install-cfg / servercfg-header / servercfg-check added above; no install-docs
 
 all: engine gamecode pak install
@@ -87,12 +88,19 @@ help:
 	@echo "                 (also rebuilds rwapak1-scripts.pk3 if default.cfg,"
 	@echo "                 assets/scripts/, mappool.txt, or packed license/credit texts changed)"	# RWA: single pool file; no packed readme
 	@echo "make compat   - build rwapak5-q3compat.pk3 and copy it to $(PREFIX)/baserwa"
+	@echo "make ded      - build only the dedicated server, QVMs and six paks;"
+	@echo "                 install reqwa.ded.x64, the paks, and rwaserver.cfg (if missing) to $(PREFIX)"
 	@echo "make servercfg-header - regenerate the engine's default rwaserver.cfg from assets/rwaserver.cfg"	# RWA
 	@echo "make install  - copy bins, the six paks, play.sh, and rwaserver.cfg (if missing) to $(PREFIX)"	# RWA: no loose docs
 
 # RWA: regenerate the embedded default rwaserver.cfg first
 engine: $(SERVERCFG_H)
 	$(MAKE) -C $(ENGINE) -j$(JOBS)
+
+# RWA: dedicated server only. BUILD_CLIENT=0 skips the client and both
+# renderers, so libcurl, SDL2, X11 and Mesa headers are not required.
+engine-ded: $(SERVERCFG_H)
+	$(MAKE) -C $(ENGINE) BUILD_CLIENT=0 USE_CURL=0 -j$(JOBS)
 
 # RWA: engine header with the default rwaserver.cfg text (committed; regenerated
 # whenever assets/rwaserver.cfg changes). servercfg-check only verifies it.
@@ -200,6 +208,14 @@ menus:
 dirs:
 	mkdir -p $(PREFIX)/baserwa \
 	         $(PREFIX)/maps
+
+# RWA: dedicated-server install. Copies reqwa.ded.x64 only; does not need
+# reqwa.x64, the renderer libraries, or play.sh.
+ded: dirs engine-ded pak install-ded install-pak install-cfg
+
+install-ded: dirs engine-ded
+	@test -f "$(ENGINE_OUT)/reqwa.ded.x64" || { echo "missing $(ENGINE_OUT)/reqwa.ded.x64"; exit 1; }
+	cp -v "$(ENGINE_OUT)/reqwa.ded.x64" "$(PREFIX)/"
 
 install: dirs engine pak install-bins install-pak play.sh install-cfg	# RWA: + install-cfg; no loose docs
 	# RWA: drop leftover loose docs from older installs (no longer shipped)

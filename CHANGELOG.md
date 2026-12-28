@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added `make ded`, which builds only the dedicated server (`reqwa.ded.x64`), the QVMs, and the six paks, then installs `reqwa.ded.x64`, the paks, and `rwaserver.cfg` (if missing) to `~/RWA`. It does not build the client or renderers, so a dedicated-server build does not need the libcurl, SDL2, X11, or Mesa development headers.
+
 ## 1.14 beta — 2026-12-28
 
 - Replaced `g_spSkill` with `bot_skill` (registered in both the server engine and game/UI modules, archived, not latched, default `3`). Values `1`–`5` select a fixed skill level, and `0` picks a random skill from `1`–`4` per bot (never Nightmare, matching Practice Random). Added `set bot_skill "3"` next to `bot_minplayers` in `assets/rwaserver.cfg`, `docs/rwaserver.cfg.example.txt`, and the embedded default server config.
