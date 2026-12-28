@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- Restored the three obelisks on `ctf_compromise`, sitting on the floor at the flag bases, so they show in both CTF and ReQoning CTF. Hid the doubled floor-logo surfaces on `oa_bases3plus3` and `oa_bases3p3ta` by changing one red and one blue `team01` surface on each map to `textures/common/nodraw`. Added the included-map team logo shaders to `assets/scripts/team.shader`, and gave `textures/ctf2/blueteam02.tga` and `redteam02.tga` an alpha channel so the square corners can be cut away.
+
+- Removed our `textures/base/comp_panel.tga` and `textures/base/comp_panel.blend.tga`, which were made from a Xonotic texture and were not shipped by id. Id's `textures/base/comp_panel` shader is kept.
+
+- Finished the compatibility pack tech base pass, including `base_support`, `base_object`, `base`, `base_door`, `base_floor2`, `base_button`, and `base_stone`. Corrected the inverted alpha on `textures/base_door/shinymetaldoor_outside3a.tga` and `textures/base_door/shinymetaldoor_outside3b.tga`, and restored the id alpha cutout on `textures/base_support/z_support.tga`.
+
+- Converted the completed compatibility themes — tech base, gothic, CTF, and map objects — to TGA, and updated the compatibility shaders so those themes read the TGA files. Extra JPG siblings that id did not ship were not kept beside those replacements.
+
+- Updated compatibility shaders to match the id shader functions, and restored missing id shader definitions. Quake III logo stages stay omitted so the logo is not recreated.
+
+- Updated map-object skins. `models/mapobjects/wallhead/lion.tga` is the rusty wire-and-bead mane lion with red eyes and a skull nose, and `models/mapobjects/wallhead/lion_m.tga` is the matching redder mouth. Lamp skins were refit to the models, including the streak fix on `models/mapobjects/slamp/slamp.tga` and the skull torch skins `models/mapobjects/storch/storch.tga` and `storch_tall.tga`.
+
+- Added side-by-side comparison sheets for the later tech base folders and for the current map-object skins, including the lion, in `q3compat-reference/comparison-sheets/`.
+
+- Where we left off: this pass finishes tech base, map objects, scripts, and TGA for the completed themes (tech base, gothic, CTF, and map objects). Later themes that still have JPG files are next after the pause. This note does not record a push. The compatibility pak was not rebuilt for this documentation update, and the private test map pak `q3maps.pk3` is not built yet.
+
+
+- Made the compatibility pack's red CTF courtyard arch from the new blue arch, keeping its skull motif, and matched the red and blue shading of both arches to the CTF base walls. Corrected the wall colors and upper stone toward the original darker crimson, dusty indigo, and warmer stone tones.
+
+- Redrew the thirteen red and blue CTF base wall textures in the compatibility pack as clean-room, double-resolution replacements that follow the original wall layouts.
+
 - Added `make compat`, which builds `build/rwapak5-q3compat.pk3` and copies it to `~/RWA/baserwa/` without rebuilding the engine or the other paks.
 - The compatibility pack now includes clean-room `textures/base_light/xceil1_39.tga` and `xceil1_39.blend.tga`, so the OpenArena ceiling shader finds those names.
 - Added a clean-room `textures/sfx/portal_sfx_ring.jpg` for the portal shader stage that had no image.

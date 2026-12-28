@@ -30,14 +30,14 @@ textures/dont_use/foggentest_shader
 
 textures/dont_use/foglightshader
 {
-	qer_editorimage textures/dont_use/fogkc.jpg
+	qer_editorimage textures/dont_use/fogkc.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm fog
 	surfaceparm nolightmap
 	cull backsided
 	{
-		map textures/dont_use/fogkc.jpg
+		map textures/dont_use/fogkc.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 1 1
 		tcMod scale .25 .25
@@ -59,22 +59,22 @@ textures/dont_use/metal2_2kc
 
 textures/dont_use/nightsky_kc
 {
-	qer_editorimage textures/dont_use/strangesky3_kc.jpg
+	qer_editorimage textures/dont_use/strangesky3_kc.tga
 	surfaceparm sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_surfacelight 200
 	{
-		map textures/dont_use/strangesky3_kc.jpg
+		map textures/dont_use/strangesky3_kc.tga
 		tcMod scroll .03 .03
 	}
 	{
-		map textures/dont_use/strangesky.jpg
+		map textures/dont_use/strangesky.tga
 		blendFunc GL_ONE GL_SRC_COLOR
 		tcMod scroll .05 .05
 	}
 	{
-		map textures/dont_use/strangesky2_kc.jpg
+		map textures/dont_use/strangesky2_kc.tga
 		blendFunc GL_DST_COLOR GL_SRC_COLOR
 		tcMod scroll 0.01 0.01
 		tcMod scale .5 .5
@@ -83,29 +83,29 @@ textures/dont_use/nightsky_kc
 
 textures/dont_use/nightsky_kcold
 {
-	qer_editorimage textures/dont_use/tileclouds3_kc.jpg
+	qer_editorimage textures/dont_use/tileclouds3_kc.tga
 	surfaceparm sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_surfacelight 200
 	{
-		map textures/dont_use/tileclouds3_kc.jpg
+		map textures/dont_use/tileclouds3_kc.tga
 		tcMod scroll 0.01 0.01
 		tcMod scale 2 2
 	}
 	{
-		map textures/dont_use/tileclouds4_kc.jpg
+		map textures/dont_use/tileclouds4_kc.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll .04 .05
 	}
 	{
-		map textures/dont_use/lightningsky8_kc.jpg
+		map textures/dont_use/lightningsky8_kc.tga
 		blendFunc GL_DST_COLOR GL_ONE
 		tcMod scroll .1 .1
 		tcMod scale 4 4
 	}
 	{
-		map textures/dont_use/tileclouds3b_kc.jpg
+		map textures/dont_use/tileclouds3b_kc.tga
 		blendFunc GL_DST_COLOR GL_ONE
 		tcMod scroll 0.01 .02
 	}
@@ -137,12 +137,12 @@ textures/dont_use/rustysupport
 
 textures/dont_use/shader2
 {
-	qer_editorimage textures/dont_use/shader2.jpg
+	qer_editorimage textures/dont_use/shader2.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm nolightmap
 	{
-		map textures/dont_use/shader2.jpg
+		map textures/dont_use/shader2.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod turb .2 .01 0 .1
 		tcMod scroll 0 0
@@ -151,14 +151,14 @@ textures/dont_use/shader2
 
 textures/dont_use/shader3
 {
-	qer_editorimage textures/dont_use/blood2.jpg
+	qer_editorimage textures/dont_use/blood2.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm nolightmap
 	tessSize 64
 	deformVertexes wave 100 sin 2 2 10 .01
 	{
-		map textures/dont_use/blood2.jpg
+		map textures/dont_use/blood2.tga
 		tcMod turb .1 .1 0 0.02
 		tcMod scroll .1 .1
 	}
@@ -166,7 +166,7 @@ textures/dont_use/shader3
 
 textures/dont_use/shader4
 {
-	qer_editorimage textures/dont_use/slimetest7c.jpg
+	qer_editorimage textures/dont_use/slimetest7c.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm nolightmap
@@ -174,13 +174,13 @@ textures/dont_use/shader4
 	deformVertexes wave 100 sin 1 1 1 .1
 	q3map_surfacelight 100
 	{
-		map textures/dont_use/slimetest7c.jpg
+		map textures/dont_use/slimetest7c.tga
 		blendFunc GL_ONE_MINUS_DST_COLOR GL_ZERO
 		tcMod turb .01 .2 10 0.01
 		tcMod scroll .2 .1
 	}
 	{
-		map textures/dont_use/bubbleslimeelectricc.jpg
+		map textures/dont_use/bubbleslimeelectricc.tga
 		blendFunc GL_DST_COLOR GL_ONE
 		tcMod turb .5 .5 10 0.01
 		tcMod scroll .2 .2
@@ -190,20 +190,20 @@ textures/dont_use/shader4
 
 textures/dont_use/shader5
 {
-	qer_editorimage textures/dont_use/firetestb.jpg
+	qer_editorimage textures/dont_use/firetestb.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm nolightmap
 	tessSize 64
 	{
-		map textures/dont_use/firetestb.jpg
+		map textures/dont_use/firetestb.tga
 		blendFunc gl_one gl_one
 		tcMod scroll 5 15
 		tcMod scale .25 .25
 		tcMod turb .2 .2 .1 1
 	}
 	{
-		map textures/dont_use/firetest.jpg
+		map textures/dont_use/firetest.tga
 		blendFunc GL_dst_color gl_src_alpha
 		tcMod scroll 0 10
 		tcMod scale .1 .1
@@ -211,7 +211,7 @@ textures/dont_use/shader5
 		rgbGen wave SIN .5 .5 1 .1
 	}
 	{
-		map textures/dont_use/firetest2.jpg
+		map textures/dont_use/firetest2.tga
 		blendFunc GL_dst_color gl_one
 		tcMod scroll 10 50
 		tcMod turb .1 .1 .5 .5
@@ -221,27 +221,27 @@ textures/dont_use/shader5
 
 textures/dont_use/shader5old
 {
-	qer_editorimage textures/dont_use/firetestb.jpg
+	qer_editorimage textures/dont_use/firetestb.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm nolightmap
 	tessSize 64
 	{
-		map textures/dont_use/firetestb.jpg
+		map textures/dont_use/firetestb.tga
 		blendFunc gl_one gl_one
 		tcMod scroll 5 15
 		tcMod scale .25 .25
 		tcMod turb .2 .2 .1 1
 	}
 	{
-		map textures/dont_use/firetest.jpg
+		map textures/dont_use/firetest.tga
 		blendFunc GL_dst_color gl_src_alpha
 		tcMod scroll 0 10
 		tcMod scale .1 .1
 		tcMod turb .2 .1 .1 1
 	}
 	{
-		map textures/dont_use/firetest2.jpg
+		map textures/dont_use/firetest2.tga
 		blendFunc GL_dst_color gl_one
 		tcMod scroll 10 50
 		tcMod turb .1 .1 .5 .5
@@ -250,16 +250,16 @@ textures/dont_use/shader5old
 
 textures/dont_use/sign_test_glow
 {
-	qer_editorimage textures/dont_use/sign_test_glow.jpg
+	qer_editorimage textures/dont_use/sign_test_glow.tga
 	surfaceparm trans
 	surfaceparm nolightmap
 	q3map_surfacelight 100
 	{
-		map textures/dont_use/sign_test.jpg
+		map textures/dont_use/sign_test.tga
 		blendFunc GL_ONE GL_ONE
 	}
 	{
-		map textures/dont_use/sign_test_glow.jpg
+		map textures/dont_use/sign_test_glow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .5 .5 1 .1
 	}
@@ -277,20 +277,20 @@ textures/dont_use/sky_test
 
 textures/dont_use/train1kc_shader
 {
-	qer_editorimage textures/common/pjrock5b.jpg
+	qer_editorimage textures/common/pjrock5b.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/common/pjrock5b.jpg
+		map textures/common/pjrock5b.tga
 		blendFunc GL_DST_COLOR GL_SRC_COLOR
 		rgbGen identity
 		detail
 		tcMod scale 9.1 9.2
 	}
 	{
-		map textures/common/pjrock5.jpg
+		map textures/common/pjrock5.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}

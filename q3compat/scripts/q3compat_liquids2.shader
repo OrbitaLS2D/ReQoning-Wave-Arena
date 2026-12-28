@@ -6,7 +6,7 @@
 
 textures/liquids2/calm_poollight2nt
 {
-	qer_editorimage textures/liquids/pool3d_4b.jpg
+	qer_editorimage textures/liquids/pool3d_4b.tga
 	q3map_globaltexture
 	qer_trans .75
 	surfaceparm trans
@@ -16,7 +16,7 @@ textures/liquids2/calm_poollight2nt
 	q3map_surfacelight 50
 	cull disable
 	{
-		map textures/liquids/pool3d_5c2.jpg
+		map textures/liquids/pool3d_5c2.tga
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -24,7 +24,7 @@ textures/liquids2/calm_poollight2nt
 		tcMod scroll -.05 .001
 	}
 	{
-		map textures/liquids/pool3d_6c2.jpg
+		map textures/liquids/pool3d_6c2.tga
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -32,14 +32,14 @@ textures/liquids2/calm_poollight2nt
 		tcMod scroll .025 -.001
 	}
 	{
-		map textures/liquids/pool3d_3c2.jpg
+		map textures/liquids/pool3d_3c2.tga
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .25 .5
 		tcMod scroll .001 .025
 	}
 	{
-		map textures/liquids/pool3d_4b2.jpg
+		map textures/liquids/pool3d_4b2.tga
 		blendFunc add
 		tcMod scale .125 .125
 		rgbGen identity
@@ -48,7 +48,7 @@ textures/liquids2/calm_poollight2nt
 
 textures/liquids2/clear_ripple1v
 {
-	qer_editorimage textures/liquids/pool3d_3.jpg
+	qer_editorimage textures/liquids/pool3d_3.tga
 	qer_trans .5
 	q3map_globaltexture
 	surfaceparm trans
@@ -57,7 +57,7 @@ textures/liquids2/clear_ripple1v
 	cull disable
 	deformVertexes wave 64 sin .5 .5 0 .5
 	{
-		map textures/liquids/pool3d_5.jpg
+		map textures/liquids/pool3d_5.tga
 		blendFunc GL_dst_color GL_one
 		rgbGen identity
 		tcMod scale .5 .5
@@ -65,7 +65,7 @@ textures/liquids2/clear_ripple1v
 		tcMod scroll -.05 .001
 	}
 	{
-		map textures/liquids/pool3d_6.jpg
+		map textures/liquids/pool3d_6.tga
 		blendFunc GL_dst_color GL_one
 		rgbGen identity
 		tcMod scale .5 .5
@@ -73,7 +73,7 @@ textures/liquids2/clear_ripple1v
 		tcMod scroll .025 -.001
 	}
 	{
-		map textures/liquids/pool3d_3.jpg
+		map textures/liquids/pool3d_3.tga
 		blendFunc GL_dst_color GL_one
 		rgbGen vertex
 		tcMod scale .25 .5
@@ -106,7 +106,7 @@ textures/liquids2/pjslime
 		tcMod scroll .01 .01
 	}
 	{
-		map textures/liquids2/pjslime2.jpg
+		map textures/liquids2/pjslime2.tga
 		blendFunc add
 		rgbGen wave inversesawtooth 0 1 0 4
 		tcMod turb 0 .2 .5 .05
@@ -116,8 +116,8 @@ textures/liquids2/pjslime
 
 textures/liquids2/slime3
 {
-	qer_editorimage textures/liquids/slime7e.jpg
-	q3map_lightimage textures/liquids/slime7e4.jpg
+	qer_editorimage textures/liquids/slime7e.tga
+	q3map_lightimage textures/liquids/slime7e4.tga
 	q3map_globaltexture
 	qer_trans .5
 	surfaceparm noimpact
@@ -131,7 +131,7 @@ textures/liquids2/slime3
 		rgbGen identity
 	}
 	{
-		map textures/liquids/slime7e.jpg
+		map textures/liquids/slime7e.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -139,7 +139,7 @@ textures/liquids2/slime3
 		tcMod scroll .01 .01
 	}
 	{
-		map textures/liquids/slime7e4.jpg
+		map textures/liquids/slime7e4.tga
 		blendFunc add
 		rgbGen wave inversesawtooth 0 1 0 4
 		tcMod turb 0 .2 .5 .05
@@ -149,7 +149,7 @@ textures/liquids2/slime3
 
 textures/liquids2/water_volume
 {
-	qer_editorimage textures/liquids/pool3d_3.jpg
+	qer_editorimage textures/liquids/pool3d_3.tga
 	qer_trans .5
 	surfaceparm nodraw
 	surfaceparm trans
@@ -160,7 +160,7 @@ textures/liquids2/water_volume
 
 textures/liquids2/xproto_pool3
 {
-	qer_editorimage textures/liquids2/proto_pool3.jpg
+	qer_editorimage textures/liquids2/proto_pool3.tga
 	q3map_globaltexture
 	qer_trans .80
 	surfaceparm trans
@@ -170,19 +170,19 @@ textures/liquids2/xproto_pool3
 	q3map_lightsubdivide 32
 	cull disable
 	{
-		map textures/liquids2/proto_pool3.jpg
+		map textures/liquids2/proto_pool3.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scale 1 1
 		tcMod scroll .02 .02
 	}
 	{
-		map textures/liquids2/proto_poolpass2.jpg
+		map textures/liquids2/proto_poolpass2.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scale .5 .6
 		tcMod scroll .06 .04
 	}
 	{
-		map textures/liquids2/proto_poolpass.jpg
+		map textures/liquids2/proto_poolpass.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scale .2 .2
 		tcMod scroll .05 .05

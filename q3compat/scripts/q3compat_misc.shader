@@ -6,37 +6,37 @@
 
 textures/blueteam1
 {
-	qer_editorimage textures/base_wall2/blueteam1.jpg
+	qer_editorimage textures/base_wall2/blueteam1.tga
 	{
-		map textures/base_wall2/blueteam1.jpg
+		map textures/base_wall2/blueteam1.tga
 		rgbGen identity
 	}
 }
 
 textures/redteam1
 {
-	qer_editorimage textures/base_wall2/redteam1.jpg
+	qer_editorimage textures/base_wall2/redteam1.tga
 	{
-		map textures/base_wall2/redteam1.jpg
+		map textures/base_wall2/redteam1.tga
 		rgbGen identity
 	}
 }
 
 textures/screenswitch
 {
-	qer_editorimage textures/base_wall2/blankscreen.jpg
+	qer_editorimage textures/base_wall2/blankscreen.tga
 	{
-		map textures/base_wall2/blankscreen.jpg
+		map textures/base_wall2/blankscreen.tga
 		rgbGen identity
 	}
 }
 
 textures/vector
 {
-	qer_editorimage textures/gothic_block/blocks10.jpg
+	qer_editorimage textures/gothic_block/blocks10.tga
 	nomipmaps
 	{
-		map textures/gothic_block/blocks10.jpg
+		map textures/gothic_block/blocks10.tga
 		tcGen vector ( 0.0001 0.0001 0.0001 ) ( 0 0 0 )
 		tcMod scroll 0.01 0
 		rgbGen identity

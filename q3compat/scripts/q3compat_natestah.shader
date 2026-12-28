@@ -24,7 +24,7 @@ textures/natestah/leaf2
 
 textures/natestah/nateswater
 {
-	qer_editorimage textures/natestah/nateswater.jpg
+	qer_editorimage textures/natestah/nateswater.tga
 	surfaceparm nonsolid
 	surfaceparm trans
 	surfaceparm water
@@ -33,14 +33,14 @@ textures/natestah/nateswater
 	qer_trans 0.5
 	q3map_globaltexture
 	{
-		map textures/natestah/nateswater.jpg
+		map textures/natestah/nateswater.tga
 		blendFunc add
 		rgbGen identity
 		tcMod scale 0.5 0.5
 		tcMod scroll 0.025 0.01
 	}
 	{
-		map textures/liquids/pool3d_3e.jpg
+		map textures/liquids/pool3d_3e.tga
 		blendFunc GL_dst_color GL_one
 		tcMod scale -.5 -.5
 		tcMod scroll .025 .025

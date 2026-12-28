@@ -6,14 +6,14 @@
 
 textures/jk_tourney1/jk_bluemetal3b_trans
 {
-	qer_editorimage textures/jk_tourney1/jk_bluemetal3b_trans.jpg
+	qer_editorimage textures/jk_tourney1/jk_bluemetal3b_trans.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/jk_tourney1/jk_bluemetal3b_trans.jpg
+		map textures/jk_tourney1/jk_bluemetal3b_trans.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -21,12 +21,12 @@ textures/jk_tourney1/jk_bluemetal3b_trans
 
 textures/jk_tourney1/jk_bouncepad_floor1
 {
-	qer_editorimage textures/jk_tourney1/jk_bouncepad_floor1.jpg
+	qer_editorimage textures/jk_tourney1/jk_bouncepad_floor1.tga
 	surfaceparm nodamage
-	q3map_lightimage textures/jk_tourney1/jk_jumppadsmall.jpg
+	q3map_lightimage textures/jk_tourney1/jk_jumppadsmall.tga
 	q3map_surfacelight 400
 	{
-		map textures/jk_tourney1/jk_bouncepad_floor1.jpg
+		map textures/jk_tourney1/jk_bouncepad_floor1.tga
 		rgbGen identity
 	}
 	{
@@ -35,12 +35,12 @@ textures/jk_tourney1/jk_bouncepad_floor1
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/jk_tourney1/jk_bouncepad_layer1.jpg
+		map textures/jk_tourney1/jk_bouncepad_layer1.tga
 		blendFunc gl_one gl_one
 		rgbGen wave sin .5 .5 0 1.5
 	}
 	{
-		clampMap textures/jk_tourney1/jk_jumppadsmall.jpg
+		clampMap textures/jk_tourney1/jk_jumppadsmall.tga
 		blendFunc gl_one gl_one
 		tcMod stretch sin 1.2 .8 0 1.5
 		rgbGen wave square .5 .5 .25 1.5
@@ -81,14 +81,14 @@ textures/jk_tourney1/jk_t1fog_test
 	surfaceparm nolightmap
 	fogParms ( .85 .10 .01 ) 980
 	{
-		map textures/jk_tourney1/jkt1_fogcloud3_test.jpg
+		map textures/jk_tourney1/jkt1_fogcloud3_test.tga
 		blendFunc gl_dst_color gl_zero
 		tcMod scale -.05 -.05
 		tcMod scroll .01 -.01
 		rgbGen identity
 	}
 	{
-		map textures/jk_tourney1/jkt1_fogcloud3_test.jpg
+		map textures/jk_tourney1/jkt1_fogcloud3_test.tga
 		blendFunc gl_dst_color gl_zero
 		tcMod scale .05 .05
 		tcMod scroll .01 -.01
@@ -98,7 +98,7 @@ textures/jk_tourney1/jk_t1fog_test
 
 textures/jk_tourney1/jk_toxicsky_dm1
 {
-	qer_editorimage textures/jk_tourney1/jk_toxicsky_dm1.jpg
+	qer_editorimage textures/jk_tourney1/jk_toxicsky_dm1.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -107,13 +107,13 @@ textures/jk_tourney1/jk_toxicsky_dm1
 	q3map_sun 1 1 0.5 110 90 70
 	skyParms - 256 -
 	{
-		map textures/jk_tourney1/jk_inteldimclouds.jpg
+		map textures/jk_tourney1/jk_inteldimclouds.tga
 		tcMod scroll 0.03 0.03
 		tcMod scale 3 2
 		depthWrite
 	}
 	{
-		map textures/jk_tourney1/jk_intelredclouds.jpg
+		map textures/jk_tourney1/jk_intelredclouds.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 0.01 0.01
 		tcMod scale 3 3
@@ -122,21 +122,21 @@ textures/jk_tourney1/jk_toxicsky_dm1
 
 textures/jk_tourney1/jkt1_q3abanner
 {
-	qer_editorimage textures/jk_tourney1/jkt1_q3abanner.jpg
-	q3map_lightimage textures/jk_tourney1/ss_jkt1_golgothabanner.jpg
+	qer_editorimage textures/jk_tourney1/jkt1_q3abanner.tga
+	q3map_lightimage textures/jk_tourney1/ss_jkt1_golgothabanner.tga
 	q3map_surfacelight 100
 	{
-		animMap 0.40 textures/jk_tourney1/jkt1_q3abanner.jpg textures/jk_tourney1/ss_jkt1_golgothabanner.jpg textures/jk_tourney1/jkt1_powzerbanner.jpg
+		animMap 0.40 textures/jk_tourney1/jkt1_q3abanner.tga textures/jk_tourney1/ss_jkt1_golgothabanner.tga textures/jk_tourney1/jkt1_powzerbanner.jpg
 		rgbGen wave square 0 3 0 .40
 	}
 	{
-		map textures/base_wall/comp3text.jpg
+		map textures/base_wall/comp3text.tga
 		blendFunc add
 		rgbGen identity
 		tcMod scroll 3 3
 	}
 	{
-		map textures/base_wall/comp3textb.jpg
+		map textures/base_wall/comp3textb.tga
 		blendFunc add
 		rgbGen identity
 		tcMod scroll 3 3
@@ -158,11 +158,11 @@ textures/jk_tourney1/jkt1_q3abanner
 textures/jk_tourney1/runway_dblue
 {
 	qer_editorimage textures/jk_tourney1/runway_dblue.tga
-	q3map_lightimage textures/jk_tourney1/runway_glow_dblue.jpg
+	q3map_lightimage textures/jk_tourney1/runway_glow_dblue.tga
 	surfaceparm nomarks
 	q3map_surfacelight 400
 	{
-		map textures/jk_tourney1/runway_glow_dblue.jpg
+		map textures/jk_tourney1/runway_glow_dblue.tga
 		tcMod scale 1 .25
 		rgbGen wave square -1 2 .5 8
 		tcMod scroll 0 .5
@@ -178,7 +178,7 @@ textures/jk_tourney1/runway_dblue
 		blendFunc filter
 	}
 	{
-		map textures/jk_tourney1/runwayb_dblue.jpg
+		map textures/jk_tourney1/runwayb_dblue.tga
 		blendFunc add
 		rgbGen identity
 	}

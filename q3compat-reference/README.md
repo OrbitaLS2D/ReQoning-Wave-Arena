@@ -40,6 +40,25 @@ The gothic_block sheets were re-rendered from the final textures so they show
 the later paired-texture seam fixes. Those fixes are also shown assembled in
 the `sbs_paired_fit_*` sheets.
 
+
+## Where we left off
+
+Where we left off: this pass finishes tech base, map objects, scripts, and TGA for the completed themes (tech base, gothic, CTF, and map objects). Later themes that still have JPG files are next after the pause.
+
+This pass finished the later tech base folders `base_support`, `base_object`, `base`, `base_door`, `base_floor2`, `base_button`, and `base_stone`. The alpha on `textures/base_door/shinymetaldoor_outside3a.tga` and `textures/base_door/shinymetaldoor_outside3b.tga` was inverted and is corrected. `textures/base_support/z_support.tga` again uses the id alpha cutout.
+
+The completed themes are TGA. Their shaders were updated so they read those TGA files, and so the shader functions match id. Missing id shader definitions were restored, with Quake III logo stages left out.
+
+The lion wall head `models/mapobjects/wallhead/lion.tga` is the rusty wire-and-bead mane with red eyes and a skull nose. `models/mapobjects/wallhead/lion_m.tga` is the matching redder mouth. The skull lamp streak on `models/mapobjects/slamp/slamp.tga` is fixed, and the skull torch skins `storch.tga` and `storch_tall.tga` were refit to the models.
+
+The later tech base folders are on `sbs_techbase_stage24_base_support.png` through `sbs_techbase_stage30_base_stone.png`. The current map-object skins are on `sbs_mapobjects_finish_1.png` through `sbs_mapobjects_finish_11.png`, with the lion also on `sbs_mapobjects_finish_lion.png`. Each pair shows the id Software original on the left and the RWA replacement on the right. The id thumbnails keep the yellow id reference mark.
+
+Restored the three obelisks on `ctf_compromise`, sitting on the floor at the flag bases, so they show in both CTF and ReQoning CTF. Hid the doubled floor-logo surfaces on `oa_bases3plus3` and `oa_bases3p3ta` by changing one red and one blue `team01` surface on each map to `textures/common/nodraw`. Added the included-map team logo shaders to `assets/scripts/team.shader`, and gave `textures/ctf2/blueteam02.tga` and `redteam02.tga` an alpha channel so the square corners can be cut away.
+
+Removed our `textures/base/comp_panel.tga` and `textures/base/comp_panel.blend.tga`, which were made from a Xonotic texture and were not shipped by id. Id's `textures/base/comp_panel` shader is kept.
+
+The compatibility pak has not been rebuilt or pushed as part of this documentation update. The private test map pak `q3maps.pk3` has not been built yet.
+
 ## License and provenance of the shipped assets
 
 - Original procedural textures, skyboxes, effects, skins, and the modeled MD3s:
@@ -55,6 +74,16 @@ the `sbs_paired_fit_*` sheets.
 id Software assets were used only as read-only references for path names,
 image sizes, alpha use, shader structure, and model bounds, origins, and UV
 layout. No id pixels or model data are in the shipped files.
+
+## CTF team colors
+
+Red and blue coloring should use consistent shading across textures so each
+team's assets match its theme. The CTF courtyard arches, base walls, towers,
+and support borders use a shared dark crimson for red and a shared dusty indigo
+for blue, based on the original base wall shading. The red courtyard arch
+`textures/ctf/ctf_arch_r.tga` is derived from the blue arch
+`textures/ctf/ctf_arch_b.tga`: both keep the same skull motif, stone, metal,
+and specular alpha, with only the colored panels and lintel background changed.
 
 ## Emblemless policy
 

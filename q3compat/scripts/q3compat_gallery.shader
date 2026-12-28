@@ -7,7 +7,7 @@
 textures/gallery/gallery_sky
 {
 	qer_editorimage textures/skies/pjbasesky.tga
-	q3map_lightimage textures/skies/topclouds.jpg
+	q3map_lightimage textures/skies/topclouds.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -17,13 +17,13 @@ textures/gallery/gallery_sky
 	q3map_surfacelight 100
 	skyParms - 128 -
 	{
-		map textures/skies/bluedimclouds.jpg
+		map textures/skies/bluedimclouds.tga
 		tcMod scroll 0.015 0.016
 		tcMod scale 3 3
 		depthWrite
 	}
 	{
-		map textures/skies/topclouds.jpg
+		map textures/skies/topclouds.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll -0.01 -0.012
 		tcMod scale 5 5

@@ -6,11 +6,11 @@
 
 textures/common/energypad
 {
-	qer_editorimage textures/common/bluegoal.jpg
+	qer_editorimage textures/common/bluegoal.tga
 	surfaceparm nolightmap
 	cull twosided
 	{
-		map textures/common/bluegoal.jpg
+		map textures/common/bluegoal.tga
 		blendFunc GL_ONE GL_SRC_ALPHA
 		tcGen environment
 		tcMod turb 0 0.25 0 0.05
@@ -19,13 +19,13 @@ textures/common/energypad
 
 textures/common/nightsky
 {
-	qer_editorimage textures/bwhtest/tileclouds.jpg
+	qer_editorimage textures/bwhtest/tileclouds.tga
 	surfaceparm sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	skyParms env/blue 512 -
 	{
-		map textures/bwhtest/tileclouds.jpg
+		map textures/bwhtest/tileclouds.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 0.02 0.02
 		tcMod scale 2 2
@@ -54,34 +54,16 @@ textures/common/nightsky2
 	}
 }
 
+// RWA: match id shader functions.
 textures/common/noimpact
 {
-	qer_editorimage textures/common/noimpact.jpg
 	surfaceparm noimpact
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/common/noimpact.jpg
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
 }
 
+// RWA: match id shader functions.
 textures/common/nolightmap
 {
-	qer_editorimage textures/common/nolightmap.jpg
 	surfaceparm nolightmap
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/common/nolightmap.jpg
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
 }
 
 textures/common/pwclip
@@ -175,13 +157,13 @@ textures/common/sky_u2
 
 textures/common/teleporter
 {
-	qer_editorimage textures/sfx/powerupshit.jpg
+	qer_editorimage textures/sfx/powerupshit.tga
 	surfaceparm nolightmap
 	surfaceparm noimpact
-	q3map_lightimage textures/sfx/powerupshit.jpg
+	q3map_lightimage textures/sfx/powerupshit.tga
 	q3map_surfacelight 800
 	{
-		map textures/sfx/powerupshit.jpg
+		map textures/sfx/powerupshit.tga
 		tcGen environment
 		tcMod turb 0 0.015 0 0.3
 	}
@@ -189,7 +171,7 @@ textures/common/teleporter
 
 textures/common/transwater
 {
-	qer_editorimage textures/common/water1.jpg
+	qer_editorimage textures/common/water1.tga
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm water
@@ -198,7 +180,7 @@ textures/common/transwater
 	tessSize 34
 	deformVertexes wave 100 sin 0 2 0 0.1
 	{
-		map textures/common/water1.jpg
+		map textures/common/water1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 }

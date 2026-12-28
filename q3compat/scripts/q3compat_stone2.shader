@@ -6,20 +6,20 @@
 
 textures/stone2/pjrock4_vertex
 {
-	qer_editorimage textures/stone/pjrock4.jpg
+	qer_editorimage textures/stone/pjrock4.tga
 	surfaceparm nolightmap
 	{
-		map textures/stone/pjrock4.jpg
+		map textures/stone/pjrock4.tga
 		rgbGen vertex
 	}
 }
 
 textures/stone2/pjrock5_vertex
 {
-	qer_editorimage textures/stone/pjrock5.jpg
+	qer_editorimage textures/stone/pjrock5.tga
 	surfaceparm nolightmap
 	{
-		map textures/stone/pjrock5.jpg
+		map textures/stone/pjrock5.tga
 		rgbGen vertex
 	}
 }

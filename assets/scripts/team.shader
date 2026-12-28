@@ -225,3 +225,81 @@ textures/ctf2/blueteam03
                   
 	}
 }
+
+// RWA: additive floor/wall team logos used by included maps (e.g. oa_bases3plus3)
+
+textures/ctf2/redteam01
+{
+	cull none
+	surfaceparm nolightmap
+	surfaceparm trans
+	surfaceparm nomarks
+	polygonoffset
+	{
+		map textures/ctf2/redteam01.tga
+		blendFunc Add
+		rgbGen wave sin 1 .5 0 .2
+	}
+}
+
+textures/ctf2/blueteam01
+{
+	cull none
+	surfaceparm nolightmap
+	surfaceparm trans
+	surfaceparm nomarks
+	polygonoffset
+	{
+		map textures/ctf2/blueteam01.tga
+		blendFunc Add
+		rgbGen wave sin 1 .8 0 .2
+	}
+}
+
+// RWA: circular team decal logos used by included maps (e.g. oa_spirit3)
+
+// RWA: match id shader functions.
+textures/ctf2/redteam02
+{      
+        qer_editorimage textures/ctf2/redteam01.tga 	
+	cull none
+        surfaceparm alphashadow
+        surfaceparm nomarks
+	{
+		map textures/ctf2/redteam01.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+                  
+	}
+        {
+		map $lightmap
+		rgbGen identity
+		blendFunc GL_DST_COLOR GL_ZERO
+		depthFunc equal
+	}
+
+}
+
+// RWA: match id shader functions.
+textures/ctf2/blueteam02
+{      
+        qer_editorimage textures/ctf2/blueteam01.tga 	
+	cull none
+        surfaceparm alphashadow
+        surfaceparm nomarks
+	{
+		map textures/ctf2/blueteam01.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+                  
+	}
+        {
+		map $lightmap
+		rgbGen identity
+		blendFunc GL_DST_COLOR GL_ZERO
+		depthFunc equal
+	}
+
+}

@@ -6,168 +6,168 @@
 
 textures/maps/work_tri1/b0_0_0_0
 {
-	qer_editorimage textures/maps/work_tri1/b0_0_0_0.jpg
+	qer_editorimage textures/maps/work_tri1/b0_0_0_0.tga
 	{
-		clampMap textures/maps/work_tri1/b0_0_0_0.jpg
+		clampMap textures/maps/work_tri1/b0_0_0_0.tga
 	}
 }
 
 textures/maps/work_tri1/b0_0_0_1
 {
-	qer_editorimage textures/maps/work_tri1/b0_0_0_1.jpg
+	qer_editorimage textures/maps/work_tri1/b0_0_0_1.tga
 	{
-		clampMap textures/maps/work_tri1/b0_0_0_1.jpg
+		clampMap textures/maps/work_tri1/b0_0_0_1.tga
 	}
 }
 
 textures/maps/work_tri1/b0_0_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b0_0_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b0_0_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b0_0_0_2.jpg
+		clampMap textures/maps/work_tri1/b0_0_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b0_1_0_0
 {
-	qer_editorimage textures/maps/work_tri1/b0_1_0_0.jpg
+	qer_editorimage textures/maps/work_tri1/b0_1_0_0.tga
 	{
-		clampMap textures/maps/work_tri1/b0_1_0_0.jpg
+		clampMap textures/maps/work_tri1/b0_1_0_0.tga
 	}
 }
 
 textures/maps/work_tri1/b0_1_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b0_1_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b0_1_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b0_1_0_2.jpg
+		clampMap textures/maps/work_tri1/b0_1_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b0_2_0_0
 {
-	qer_editorimage textures/maps/work_tri1/b0_2_0_0.jpg
+	qer_editorimage textures/maps/work_tri1/b0_2_0_0.tga
 	{
-		clampMap textures/maps/work_tri1/b0_2_0_0.jpg
+		clampMap textures/maps/work_tri1/b0_2_0_0.tga
 	}
 }
 
 textures/maps/work_tri1/b0_2_0_1
 {
-	qer_editorimage textures/maps/work_tri1/b0_2_0_1.jpg
+	qer_editorimage textures/maps/work_tri1/b0_2_0_1.tga
 	{
-		clampMap textures/maps/work_tri1/b0_2_0_1.jpg
+		clampMap textures/maps/work_tri1/b0_2_0_1.tga
 	}
 }
 
 textures/maps/work_tri1/b0_2_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b0_2_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b0_2_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b0_2_0_2.jpg
+		clampMap textures/maps/work_tri1/b0_2_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b1_0_0_1
 {
-	qer_editorimage textures/maps/work_tri1/b1_0_0_1.jpg
+	qer_editorimage textures/maps/work_tri1/b1_0_0_1.tga
 	{
-		clampMap textures/maps/work_tri1/b1_0_0_1.jpg
+		clampMap textures/maps/work_tri1/b1_0_0_1.tga
 	}
 }
 
 textures/maps/work_tri1/b1_0_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b1_0_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b1_0_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b1_0_0_2.jpg
+		clampMap textures/maps/work_tri1/b1_0_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b1_1_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b1_1_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b1_1_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b1_1_0_2.jpg
+		clampMap textures/maps/work_tri1/b1_1_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b1_2_0_1
 {
-	qer_editorimage textures/maps/work_tri1/b1_2_0_1.jpg
+	qer_editorimage textures/maps/work_tri1/b1_2_0_1.tga
 	{
-		clampMap textures/maps/work_tri1/b1_2_0_1.jpg
+		clampMap textures/maps/work_tri1/b1_2_0_1.tga
 	}
 }
 
 textures/maps/work_tri1/b1_2_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b1_2_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b1_2_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b1_2_0_2.jpg
+		clampMap textures/maps/work_tri1/b1_2_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b2_0_0_0
 {
-	qer_editorimage textures/maps/work_tri1/b2_0_0_0.jpg
+	qer_editorimage textures/maps/work_tri1/b2_0_0_0.tga
 	{
-		clampMap textures/maps/work_tri1/b2_0_0_0.jpg
+		clampMap textures/maps/work_tri1/b2_0_0_0.tga
 	}
 }
 
 textures/maps/work_tri1/b2_0_0_1
 {
-	qer_editorimage textures/maps/work_tri1/b2_0_0_1.jpg
+	qer_editorimage textures/maps/work_tri1/b2_0_0_1.tga
 	{
-		clampMap textures/maps/work_tri1/b2_0_0_1.jpg
+		clampMap textures/maps/work_tri1/b2_0_0_1.tga
 	}
 }
 
 textures/maps/work_tri1/b2_0_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b2_0_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b2_0_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b2_0_0_2.jpg
+		clampMap textures/maps/work_tri1/b2_0_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b2_1_0_0
 {
-	qer_editorimage textures/maps/work_tri1/b2_1_0_0.jpg
+	qer_editorimage textures/maps/work_tri1/b2_1_0_0.tga
 	{
-		clampMap textures/maps/work_tri1/b2_1_0_0.jpg
+		clampMap textures/maps/work_tri1/b2_1_0_0.tga
 	}
 }
 
 textures/maps/work_tri1/b2_1_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b2_1_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b2_1_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b2_1_0_2.jpg
+		clampMap textures/maps/work_tri1/b2_1_0_2.tga
 	}
 }
 
 textures/maps/work_tri1/b2_2_0_0
 {
-	qer_editorimage textures/maps/work_tri1/b2_2_0_0.jpg
+	qer_editorimage textures/maps/work_tri1/b2_2_0_0.tga
 	{
-		clampMap textures/maps/work_tri1/b2_2_0_0.jpg
+		clampMap textures/maps/work_tri1/b2_2_0_0.tga
 	}
 }
 
 textures/maps/work_tri1/b2_2_0_1
 {
-	qer_editorimage textures/maps/work_tri1/b2_2_0_1.jpg
+	qer_editorimage textures/maps/work_tri1/b2_2_0_1.tga
 	{
-		clampMap textures/maps/work_tri1/b2_2_0_1.jpg
+		clampMap textures/maps/work_tri1/b2_2_0_1.tga
 	}
 }
 
 textures/maps/work_tri1/b2_2_0_2
 {
-	qer_editorimage textures/maps/work_tri1/b2_2_0_2.jpg
+	qer_editorimage textures/maps/work_tri1/b2_2_0_2.tga
 	{
-		clampMap textures/maps/work_tri1/b2_2_0_2.jpg
+		clampMap textures/maps/work_tri1/b2_2_0_2.tga
 	}
 }

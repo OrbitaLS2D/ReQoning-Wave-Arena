@@ -6,9 +6,9 @@
 
 textures/base/bluegoal
 {
-	qer_editorimage textures/base/bluegoal.jpg
+	qer_editorimage textures/base/bluegoal.tga
 	{
-		map textures/base/bluegoal.jpg
+		map textures/base/bluegoal.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 		tcMod turb 0 0.25 0 0.05
@@ -17,13 +17,13 @@ textures/base/bluegoal
 
 textures/base/bluemet1
 {
-	qer_editorimage textures/base/bluemet1.jpg
+	qer_editorimage textures/base/bluemet1.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base/bluemet1.jpg
+		map textures/base/bluemet1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -31,7 +31,7 @@ textures/base/bluemet1
 
 textures/base/border11light
 {
-	qer_editorimage textures/base/border11light.jpg
+	qer_editorimage textures/base/border11light.tga
 	q3map_surfacelight 1000
 	light 1
 	{
@@ -39,12 +39,12 @@ textures/base/border11light
 		rgbGen identity
 	}
 	{
-		map textures/base/border11light.jpg
+		map textures/base/border11light.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base/border11light.blend.jpg
+		map textures/base/border11light.blend.tga
 		rgbGen wave sin 0.5 0.5 0 .2
 		blendFunc GL_ONE GL_ONE
 	}
@@ -52,7 +52,7 @@ textures/base/border11light
 
 textures/base/ceil1_3
 {
-	qer_editorimage textures/base/ceil1_3.jpg
+	qer_editorimage textures/base/ceil1_3.tga
 	light 1
 	q3map_surfacelight 5000
 	{
@@ -60,7 +60,7 @@ textures/base/ceil1_3
 		rgbGen identity
 	}
 	{
-		map textures/base/ceil1_3.jpg
+		map textures/base/ceil1_3.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -68,7 +68,7 @@ textures/base/ceil1_3
 
 textures/base/ceil1_4
 {
-	qer_editorimage textures/base/ceil1_4.jpg
+	qer_editorimage textures/base/ceil1_4.tga
 	light 1
 	q3map_surfacelight 5000
 	{
@@ -76,7 +76,7 @@ textures/base/ceil1_4
 		rgbGen identity
 	}
 	{
-		map textures/base/ceil1_4.jpg
+		map textures/base/ceil1_4.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -84,7 +84,7 @@ textures/base/ceil1_4
 
 textures/base/ceil1_8
 {
-	qer_editorimage textures/base/ceil1_8.jpg
+	qer_editorimage textures/base/ceil1_8.tga
 	light 1
 	q3map_surfacelight 500
 	{
@@ -92,7 +92,7 @@ textures/base/ceil1_8
 		rgbGen identity
 	}
 	{
-		map textures/base/ceil1_8.jpg
+		map textures/base/ceil1_8.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -109,7 +109,7 @@ textures/base/comp_panel
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/base/comp_panel.blend.jpg
+		map textures/base/comp_panel.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -129,11 +129,11 @@ textures/base/electricwall
 		rgbGen identity
 	}
 	{
-		map textures/organics/wire02a_f.blend.jpg
+		map textures/organics/wire02a_f.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 	{
-		map textures/base/electric.blend.jpg
+		map textures/base/electric.blend.tga
 		tcMod scroll 1 1 10 20
 		rgbGen wave sin 1 2 0 1
 		blendFunc GL_ONE GL_ONE
@@ -142,19 +142,19 @@ textures/base/electricwall
 
 textures/base/q1met_redpad
 {
-	qer_editorimage textures/base/q1met_redpad.jpg
+	qer_editorimage textures/base/q1met_redpad.tga
 	q3map_surfacelight 1500
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base/q1met_redpad.jpg
+		map textures/base/q1met_redpad.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base/q1met_redpad.blend.jpg
+		map textures/base/q1met_redpad.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 .2
 	}
@@ -162,9 +162,9 @@ textures/base/q1met_redpad
 
 textures/base/redgoal
 {
-	qer_editorimage textures/base/redgoal.jpg
+	qer_editorimage textures/base/redgoal.tga
 	{
-		map textures/base/redgoal.jpg
+		map textures/base/redgoal.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 		tcMod turb 0 0.25 0 0.05

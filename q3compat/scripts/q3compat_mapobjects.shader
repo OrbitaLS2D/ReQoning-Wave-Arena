@@ -229,8 +229,7 @@ models/mapobjects/bitch/orb
 	q3map_surfacelight 70
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		clampmap models/mapobjects/bitch/orb.tga
@@ -299,8 +298,7 @@ models/mapobjects/colua0/colua0_flare
 	q3map_surfacelight 1000
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		Map models/mapobjects/colua0/colua0_flare.tga
@@ -549,8 +547,7 @@ models/mapobjects/cross/cross_skull
 models/mapobjects/flag/banner02
 {
 	cull disable
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	deformVertexes wave 100 sin 0 2 0 .7
 	{
 		map models/mapobjects/flag/banner02.tga
@@ -560,8 +557,7 @@ models/mapobjects/flag/banner02
 models/mapobjects/flag/banner_strgg
 {
 	cull disable
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	surfaceparm alphashadow
 	deformVertexes wave 100 sin 0 3 0 .7
 	sort banner
@@ -578,8 +574,7 @@ models/mapobjects/flares/electric
 	q3map_surfacelight 200
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		clampmap models/mapobjects/flares/electric.tga
@@ -612,8 +607,7 @@ models/mapobjects/gratelamp/gratelamp_flare
 	q3map_surfacelight 300
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		Map models/mapobjects/gratelamp/gratelamp_flare.tga
@@ -764,8 +758,7 @@ models/mapobjects/lamps/beam
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nonsolid
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	deformVertexes move 0 0 2 sin 0 5 0 0.3
 	deformVertexes move .6 .8 0 sin 0 9 0 0.1
 	cull none
@@ -788,8 +781,7 @@ models/mapobjects/lamps/bot_flare
 	deformVertexes move 2 2 0 sin 0 9 0 0.05
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		clampmap models/mapobjects/lamps/bot_flare.tga
@@ -805,8 +797,7 @@ models/mapobjects/lamps/bot_flare2
 	deformVertexes wave 100 sin 0 1 0 9
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		map models/mapobjects/lamps/bot_flare2.tga
@@ -893,8 +884,7 @@ models/mapobjects/lamps/flare03
 	q3map_surfacelight 200
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		Map models/mapobjects/lamps/flare03.tga
@@ -908,8 +898,7 @@ models/mapobjects/lightning/blu/blu01
 	q3map_surfacelight 3000
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		animMap 15 models/mapobjects/lightning/blu/blu01.tga models/mapobjects/lightning/blu/blu02.tga models/mapobjects/lightning/blu/blu03.tga models/mapobjects/lightning/blu/blu04.tga models/mapobjects/lightning/blu/blu05.tga models/mapobjects/lightning/blu/blu06.tga models/mapobjects/lightning/blu/blu07.tga models/mapobjects/lightning/blu/blu08.tga
@@ -924,8 +913,7 @@ models/mapobjects/lightning/red/red01
 	q3map_surfacelight 3000
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		animMap 15 models/mapobjects/lightning/red/red01.tga models/mapobjects/lightning/red/red02.tga models/mapobjects/lightning/red/red03.tga models/mapobjects/lightning/red/red04.tga models/mapobjects/lightning/red/red05.tga models/mapobjects/lightning/red/red06.tga models/mapobjects/lightning/red/red07.tga models/mapobjects/lightning/red/red08.tga
@@ -940,8 +928,7 @@ models/mapobjects/lightning/white/white1
 	q3map_surfacelight 3000
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		animMap 15 models/mapobjects/lightning/white/white1.tga models/mapobjects/lightning/white/white2.tga models/mapobjects/lightning/white/white3.tga models/mapobjects/lightning/white/white4.tga models/mapobjects/lightning/white/white5.tga models/mapobjects/lightning/white/white6.tga models/mapobjects/lightning/white/white7.tga models/mapobjects/lightning/white/white8.tga
@@ -956,8 +943,7 @@ models/mapobjects/lightning/yel/yel01
 	q3map_surfacelight 3000
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		animMap 15 models/mapobjects/lightning/yel/yel01.tga models/mapobjects/lightning/yel/yel02.tga models/mapobjects/lightning/yel/yel03.tga models/mapobjects/lightning/yel/yel04.tga models/mapobjects/lightning/yel/yel05.tga models/mapobjects/lightning/yel/yel06.tga models/mapobjects/lightning/yel/yel07.tga models/mapobjects/lightning/yel/yel08.tga
@@ -1301,8 +1287,7 @@ models/mapobjects/slamp/slamp2
 	cull disable
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	{
 		map models/mapobjects/slamp/slamp2.tga
 		blendFunc GL_ONE GL_ONE
@@ -1319,8 +1304,7 @@ models/mapobjects/slamp/slamp3
 	deformVertexes autoSprite2
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	q3map_surfacelight 100
 	{
@@ -1334,8 +1318,7 @@ models/mapobjects/spotlamp/beam
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nonsolid
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	nomipmaps
 	{
@@ -1535,8 +1518,7 @@ models/mapobjects/weeds/weed01
 {
 	sort additive
 	cull disable
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	deformVertexes wave 100 sin 0 2 0 .7
 	{
 		map models/mapobjects/weeds/weed01.tga
@@ -1548,8 +1530,7 @@ models/mapobjects/weeds/weed02
 {
 	sort underwater
 	cull disable
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	deformVertexes wave 100 sin 0 2 0 .7
 	{
 		map models/mapobjects/weeds/weed02.tga
@@ -1733,8 +1714,7 @@ models/mapobjects/gratelamp/gratelight_flare
 	deformVertexes autoSprite
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		Map models/mapobjects/gratelamp/gratelight_flare.tga
@@ -1797,8 +1777,7 @@ models/mapobjects/slamp/slamp3x
 	deformVertexes autoSprite2
 	surfaceparm trans
 	surfaceparm nomarks
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
 		map models/mapobjects/slamp/slamp3x.tga
@@ -1963,8 +1942,7 @@ models/mapobjects/terrastone/magicstone04
 
 models/mapobjects/tree2/branch2
 {
-	surfaceparm
-	nolightmap
+	surfaceparm nolightmap // RWA: keep directive on one line
 	surfaceparm trans
 	surfaceparm nomarks
 	cull none

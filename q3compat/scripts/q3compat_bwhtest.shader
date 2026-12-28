@@ -6,18 +6,18 @@
 
 textures/bwhtest/crackedearth
 {
-	qer_editorimage textures/bwhtest/crackedearth.jpg
+	qer_editorimage textures/bwhtest/crackedearth.tga
 	{
-		map textures/bwhtest/crackedearth.jpg
+		map textures/bwhtest/crackedearth.tga
 	}
 }
 
 textures/bwhtest/lightning
 {
-	qer_editorimage textures/bwhtest/lightning.jpg
+	qer_editorimage textures/bwhtest/lightning.tga
 	cull disable
 	{
-		map textures/bwhtest/lightning.jpg
+		map textures/bwhtest/lightning.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod turb 0 0.1 0 1
 	}

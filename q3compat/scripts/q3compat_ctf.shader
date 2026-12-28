@@ -13,7 +13,7 @@ textures/ctf/ctf_arch_b_shiny
 		rgbGen identity
 	}
 	{
-		map textures/sfx/specular.jpg
+		map textures/sfx/specular.tga
 		blendFunc GL_ONE GL_ONE
 		tcGen environment
 		tcMod scale 10 10
@@ -40,7 +40,7 @@ textures/ctf/ctf_arch_r_shiny
 		rgbGen identity
 	}
 	{
-		map textures/sfx/specular.jpg
+		map textures/sfx/specular.tga
 		blendFunc GL_ONE GL_ONE
 		tcGen environment
 		tcMod scale 10 10
@@ -71,7 +71,7 @@ textures/ctf/ctf_blueflag
 		rgbGen identity
 	}
 	{
-		map textures/effects/redflagmap.jpg
+		map textures/effects/redflagmap.tga
 		tcGen environment
 		tcMod scale 9 3
 		tcMod scroll .1 .7
@@ -89,7 +89,7 @@ textures/ctf/ctf_blueflag
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.jpg
+		map textures/sfx/shadow.tga
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
@@ -109,7 +109,7 @@ textures/ctf/ctf_redflag
 		rgbGen identity
 	}
 	{
-		map textures/effects/blueflagmap.jpg
+		map textures/effects/blueflagmap.tga
 		tcGen environment
 		tcMod scale 9 3
 		tcMod scroll .1 .7
@@ -127,7 +127,7 @@ textures/ctf/ctf_redflag
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.jpg
+		map textures/sfx/shadow.tga
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
@@ -168,7 +168,7 @@ textures/ctf/killblockctf_b
 {
 	qer_editorimage textures/gothic_block/killblockgeomtrn.tga
 	{
-		map textures/sfx/fire_ctfblue.jpg
+		map textures/sfx/fire_ctfblue.tga
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -205,7 +205,7 @@ textures/ctf/killblockctf_r
 {
 	qer_editorimage textures/gothic_block/blocks15cgeomtrn.tga
 	{
-		map textures/sfx/fire_ctfred.jpg
+		map textures/sfx/fire_ctfred.tga
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -300,13 +300,13 @@ textures/ctf/red_scary4_d3fin
 
 textures/ctf/tallblue_1l_fin_shiny
 {
-	qer_editorimage textures/ctf/tallblue_1l_fin.tga
+	qer_editorimage textures/ctf/tallblue_1L_fin.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_1r_fin.tga
+		map textures/ctf/tallblue_1R_fin.tga
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -315,13 +315,13 @@ textures/ctf/tallblue_1l_fin_shiny
 
 textures/ctf/tallblue_1r_fin_shiny
 {
-	qer_editorimage textures/ctf/tallblue_1r_fin.tga
+	qer_editorimage textures/ctf/tallblue_1R_fin.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_1r_fin.tga
+		map textures/ctf/tallblue_1R_fin.tga
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -421,7 +421,7 @@ textures/ctf/xctf_blueflag_noenv
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.jpg
+		map textures/sfx/shadow.tga
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
@@ -446,7 +446,7 @@ textures/ctf/xctf_redflag_noenv
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.jpg
+		map textures/sfx/shadow.tga
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity

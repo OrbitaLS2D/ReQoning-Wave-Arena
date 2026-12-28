@@ -41,14 +41,14 @@ textures/gothic_trim/baseboard09_p_shiny
 
 textures/gothic_trim/border6_trans
 {
-	qer_editorimage textures/gothic_trim/border6.jpg
+	qer_editorimage textures/gothic_trim/border6.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/border6.jpg
+		map textures/gothic_trim/border6.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -98,7 +98,7 @@ textures/gothic_trim/hellodolly
 {
 	qer_editorimage textures/gothic_trim/metalbase13_d.tga
 	{
-		map textures/gothic_block/blocks10.jpg
+		map textures/gothic_block/blocks10.tga
 		rgbGen identity
 	}
 	{
@@ -171,7 +171,7 @@ textures/gothic_trim/metalbase02b_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase02_b.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -190,7 +190,7 @@ textures/gothic_trim/metalbase02c_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase02_c.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -209,7 +209,7 @@ textures/gothic_trim/metalbase03a_brick
 {
 	qer_editorimage textures/gothic_trim/metalbase03_a.tga
 	{
-		map textures/gothic_wall/streetbricks10.jpg
+		map textures/gothic_wall/streetbricks10.tga
 		tcMod scale 2 2
 		rgbGen identity
 	}
@@ -229,7 +229,7 @@ textures/gothic_trim/metalbase03b_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase03_b.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -248,7 +248,7 @@ textures/gothic_trim/metalbase03c_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase03_c.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -267,7 +267,7 @@ textures/gothic_trim/metalbase03d_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase03_d.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -286,7 +286,7 @@ textures/gothic_trim/metalbase09b_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase09_b.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -305,7 +305,7 @@ textures/gothic_trim/metalbase09d_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase09_d.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -324,7 +324,7 @@ textures/gothic_trim/metalbase09e_iron
 {
 	qer_editorimage textures/gothic_trim/metalbase09_e.tga
 	{
-		map textures/gothic_wall/iron01_e.jpg
+		map textures/gothic_wall/iron01_e.tga
 		rgbGen identity
 	}
 	{
@@ -341,14 +341,14 @@ textures/gothic_trim/metalbase09e_iron
 
 textures/gothic_trim/metalsupport4b_trans
 {
-	qer_editorimage textures/gothic_trim/metalsupport4b.jpg
+	qer_editorimage textures/gothic_trim/metalsupport4b.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/metalsupport4b.jpg
+		map textures/gothic_trim/metalsupport4b.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -356,14 +356,14 @@ textures/gothic_trim/metalsupport4b_trans
 
 textures/gothic_trim/metalsupport4j_trans
 {
-	qer_editorimage textures/gothic_trim/metalsupport4j.jpg
+	qer_editorimage textures/gothic_trim/metalsupport4j.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/metalsupport4j.jpg
+		map textures/gothic_trim/metalsupport4j.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -371,14 +371,14 @@ textures/gothic_trim/metalsupport4j_trans
 
 textures/gothic_trim/pitted_rust2_trans
 {
-	qer_editorimage textures/gothic_trim/pitted_rust2.jpg
+	qer_editorimage textures/gothic_trim/pitted_rust2.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/pitted_rust2.jpg
+		map textures/gothic_trim/pitted_rust2.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -386,14 +386,14 @@ textures/gothic_trim/pitted_rust2_trans
 
 textures/gothic_trim/pitted_rust3_trans
 {
-	qer_editorimage textures/gothic_trim/pitted_rust3.jpg
+	qer_editorimage textures/gothic_trim/pitted_rust3.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/pitted_rust3.jpg
+		map textures/gothic_trim/pitted_rust3.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -401,14 +401,14 @@ textures/gothic_trim/pitted_rust3_trans
 
 textures/gothic_trim/pr3t
 {
-	qer_editorimage textures/gothic_trim/pitted_rust3.jpg
+	qer_editorimage textures/gothic_trim/pitted_rust3.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/pitted_rust3.jpg
+		map textures/gothic_trim/pitted_rust3.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -431,18 +431,18 @@ textures/gothic_trim/supportborderside_shiney
 
 textures/gothic_trim/tongue_bone
 {
-	qer_editorimage textures/gothic_trim/tongue_bone.jpg
+	qer_editorimage textures/gothic_trim/tongue_bone.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/tongue_bone.jpg
+		map textures/gothic_trim/tongue_bone.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/tongue_bone.blend.jpg
+		map textures/gothic_trim/tongue_bone.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 0.2
 	}
@@ -451,10 +451,10 @@ textures/gothic_trim/tongue_bone
 textures/gothic_trim/x_noblight
 {
 	qer_editorimage textures/gothic_trim/x_noblight.tga
-	q3map_lightimage textures/gothic_trim/x_noblightfx.jpg
+	q3map_lightimage textures/gothic_trim/x_noblightfx.tga
 	q3map_surfacelight 100
 	{
-		map textures/sfx/firegorre2.jpg
+		map textures/sfx/firegorre2.tga
 		tcMod scroll .1 1
 		tcMod scale 1 1
 	}
@@ -469,7 +469,7 @@ textures/gothic_trim/x_noblight
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/x_noblightfx.jpg
+		map textures/gothic_trim/x_noblightfx.tga
 		blendFunc add
 		rgbGen wave sin .5 .5 0 .1
 	}

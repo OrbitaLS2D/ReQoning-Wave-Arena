@@ -19,31 +19,22 @@ textures/base_support/grate1_3
 	}
 }
 
+// RWA: match id shader functions.
 textures/base_support/metal1_5
 {
-	qer_editorimage textures/base_support/metal1_5.jpg
-	surfaceparm metalsteps
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/base_support/metal1_5.jpg
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
+	surfaceparm	metalsteps
 }
 
 textures/base_support/pj_metal14_1
 {
-	qer_editorimage textures/base_support/metal14_1.jpg
+	qer_editorimage textures/base_support/metal14_1.tga
 	surfaceparm metalsteps
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_support/metal14_1.jpg
+		map textures/base_support/metal14_1.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -72,13 +63,13 @@ textures/base_support/shinysupport1
 
 textures/base_support/shinysupport2
 {
-	qer_editorimage textures/base_support/shinysupport2.jpg
+	qer_editorimage textures/base_support/shinysupport2.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 	}
 	{
-		map textures/base_support/shinysupport2.jpg
+		map textures/base_support/shinysupport2.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		alphaGen lightingSpecular
 		rgbGen identity
@@ -92,25 +83,25 @@ textures/base_support/shinysupport2
 
 textures/base_support/support1rust
 {
-	qer_editorimage textures/base_support/support1rust.jpg
+	qer_editorimage textures/base_support/support1rust.tga
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/base_support/support1rust.jpg
+		map textures/base_support/support1rust.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
 	}
 	{
-		map textures/base_trim/tinfx.jpg
+		map textures/base_trim/tinfx.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 		rgbGen identity
 	}
 	{
-		map textures/base_support/support1rust.jpg
+		map textures/base_support/support1rust.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -138,13 +129,13 @@ textures/base_support/support1shiny
 
 textures/base_support/support2rust
 {
-	qer_editorimage textures/base_support/support1rust.jpg
+	qer_editorimage textures/base_support/support1rust.tga
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/base_support/support1rust.jpg
+		map textures/base_support/support1rust.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -219,5 +210,20 @@ textures/base_support/z_support
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 		depthFunc equal
+	}
+}
+
+// RWA: restore missing id shader definition.
+textures/base_support/cable_trans
+{
+	surfaceparm nonsolid
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/base_support/cable_trans.tga
+		rgbGen identity
+		blendFunc GL_DST_COLOR GL_ZERO
 	}
 }

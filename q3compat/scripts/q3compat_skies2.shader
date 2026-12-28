@@ -6,11 +6,11 @@
 
 textures/skies2/hell1
 {
-	qer_editorimage textures/skies2/hell1.jpg
+	qer_editorimage textures/skies2/hell1.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
-	q3map_lightimage textures/skies/stars.jpg
+	q3map_lightimage textures/skies/stars.tga
 	q3map_sun 1 1 1 55 -58 58
 	q3map_surfacelight 400
 	skyParms textures/skies2/env/hell1 - -
@@ -22,7 +22,7 @@ textures/skies2/hell2
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
-	q3map_lightimage textures/skies/stars.jpg
+	q3map_lightimage textures/skies/stars.tga
 	q3map_sun .75 .37 .19 90 315 40
 	q3map_surfacelight 80
 	skyParms textures/skies2/env/hell2 - -
@@ -34,7 +34,7 @@ textures/skies2/hell3
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
-	q3map_lightimage textures/skies/stars.jpg
+	q3map_lightimage textures/skies/stars.tga
 	q3map_sun .75 .37 .19 90 315 40
 	q3map_surfacelight 80
 	skyParms textures/skies2/env/hell3 - -
@@ -42,7 +42,7 @@ textures/skies2/hell3
 
 textures/skies2/mpterra2
 {
-	qer_editorimage textures/skies/toxicbluesky.jpg
+	qer_editorimage textures/skies/toxicbluesky.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -50,13 +50,13 @@ textures/skies2/mpterra2
 	q3map_surfacelight 90
 	skyParms - 1024 -
 	{
-		map textures/skies/bluedimclouds.jpg
+		map textures/skies/bluedimclouds.tga
 		tcMod scale 3 2
 		tcMod scroll 0.0355 0.0355
 		depthWrite
 	}
 	{
-		map textures/skies/topclouds.jpg
+		map textures/skies/topclouds.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scale 3 3
 		tcMod scroll 0.0125 0.0125
@@ -65,11 +65,11 @@ textures/skies2/mpterra2
 
 textures/skies2/xhell1_nolight
 {
-	qer_editorimage textures/skies2/hell1.jpg
+	qer_editorimage textures/skies2/hell1.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
-	q3map_lightimage textures/skies/stars.jpg
+	q3map_lightimage textures/skies/stars.tga
 	q3map_sun 1 1 1 55 -58 58
 	skyParms textures/skies2/env/hell1 - -
 }

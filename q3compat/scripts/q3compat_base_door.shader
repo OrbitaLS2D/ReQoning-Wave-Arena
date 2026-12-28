@@ -8,7 +8,7 @@ textures/base_door/shinymetaldoor_outside3a
 {
 	qer_editorimage textures/base_door/shinymetaldoor_outside3a.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .25 .25
 		rgbGen identity
@@ -29,7 +29,7 @@ textures/base_door/shinymetaldoor_outside3a2
 {
 	qer_editorimage textures/base_door/shinymetaldoor_outside3a2.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .25 .25
 		rgbGen identity
@@ -45,7 +45,7 @@ textures/base_door/shinymetaldoor_outside3a2
 		blendFunc filter
 	}
 	{
-		map textures/base_door/shinymetaldoor_outside3glow.jpg
+		map textures/base_door/shinymetaldoor_outside3glow.tga
 		blendFunc add
 		rgbGen wave sin .9 .1 0 5
 	}
@@ -55,7 +55,7 @@ textures/base_door/shinymetaldoor_outside3b
 {
 	qer_editorimage textures/base_door/shinymetaldoor_outside3b.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .25 .25
 		rgbGen identity
@@ -68,6 +68,47 @@ textures/base_door/shinymetaldoor_outside3b
 	{
 		map $lightmap
 		rgbGen identity
+		blendFunc GL_DST_COLOR GL_ZERO
+	}
+}
+
+// RWA: restore id shader definitions that were missing. Quake III sign stages omitted so the logo is not recreated.
+textures/base_door/shinymetaldoor
+{
+	{
+		map textures/base_wall/chrome_env.tga
+		tcGen environment
+		tcmod scale .25 .25
+		rgbGen identity
+	}
+	{
+		map textures/base_door/shinymetaldoor.tga
+		blendFunc GL_ONE_MINUS_SRC_ALPHA GL_SRC_ALPHA
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		rgbgen identity
+		blendFunc GL_DST_COLOR GL_ZERO
+	}
+}
+
+textures/base_door/shinymetaldoor_outside
+{
+	{
+		map textures/base_wall/chrome_env.tga
+		tcGen environment
+		tcmod scale .25 .25
+		rgbGen identity
+	}
+	{
+		map textures/base_door/shinymetaldoor_outside.tga
+		blendFunc GL_ONE_MINUS_SRC_ALPHA GL_SRC_ALPHA
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		rgbgen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 }

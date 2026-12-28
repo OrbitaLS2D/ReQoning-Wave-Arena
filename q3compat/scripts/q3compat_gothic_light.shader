@@ -6,47 +6,47 @@
 
 textures/gothic_light/border7_ceil22a
 {
-	qer_editorimage textures/gothic_light/border7_ceil22a.jpg
-	q3map_lightimage textures/gothic_light/border_ceil22a.blend.jpg
+	qer_editorimage textures/gothic_light/border7_ceil22a.tga
+	q3map_lightimage textures/gothic_light/border_ceil22a.blend.tga
 	q3map_surfacelight 200
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/border7_ceil22a.jpg
+		map textures/gothic_light/border7_ceil22a.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/border_ceil22a.blend.jpg
+		map textures/gothic_light/border_ceil22a.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/gothic_light/border7_ceil30
 {
-	qer_editorimage textures/gothic_light/border7_ceil30.jpg
-	q3map_lightimage textures/gothic_light/border_ceil30.blend.jpg
+	qer_editorimage textures/gothic_light/border7_ceil30.tga
+	q3map_lightimage textures/gothic_light/border_ceil30.blend.tga
 	q3map_surfacelight 200
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/border7_ceil30.jpg
+		map textures/gothic_light/border7_ceil30.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/border_ceil30.blend.jpg
+		map textures/gothic_light/border_ceil30.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/gothic_light/border7_ceil39b_10k
 {
-	qer_editorimage textures/gothic_light/border7_ceil39b.jpg
+	qer_editorimage textures/gothic_light/border7_ceil39b.tga
 	q3map_surfacelight 3000
 	light 1
 	surfaceparm nomarks
@@ -55,19 +55,19 @@ textures/gothic_light/border7_ceil39b_10k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/border7_ceil39b.jpg
+		map textures/gothic_light/border7_ceil39b.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/border7_ceil39b.blend.jpg
+		map textures/gothic_light/border7_ceil39b.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/gothic_light/crosslt1
 {
-	qer_editorimage textures/gothic_light/crosslt1.jpg
+	qer_editorimage textures/gothic_light/crosslt1.tga
 	light 1
 	q3map_surfacelight 3250
 	surfaceparm nomarks
@@ -76,12 +76,12 @@ textures/gothic_light/crosslt1
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/crosslt1.jpg
+		map textures/gothic_light/crosslt1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/crosslt1.blend.jpg
+		map textures/gothic_light/crosslt1.blend.tga
 		rgbGen wave sin 0.5 0.5 0 .2
 		blendFunc GL_ONE GL_ONE
 	}
@@ -89,8 +89,8 @@ textures/gothic_light/crosslt1
 
 textures/gothic_light/light1_4kgothic
 {
-	qer_editorimage textures/base_light/light1.jpg
-	q3map_lightimage textures/base_light/light1.blend.jpg
+	qer_editorimage textures/base_light/light1.tga
+	q3map_lightimage textures/base_light/light1.blend.tga
 	q3map_surfacelight 4000
 	light 1
 	surfaceparm nomarks
@@ -99,12 +99,12 @@ textures/gothic_light/light1_4kgothic
 		rgbGen identity
 	}
 	{
-		map textures/base_light/light1.jpg
+		map textures/base_light/light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_light/light1.blend.jpg
+		map textures/base_light/light1.blend.tga
 		rgbGen wave sin 0.25 0.25 0 .2
 		blendFunc GL_ONE GL_ONE
 	}
@@ -112,8 +112,8 @@ textures/gothic_light/light1_4kgothic
 
 textures/gothic_light/light1_6kgothic
 {
-	qer_editorimage textures/base_light/light1.jpg
-	q3map_lightimage textures/base_light/light1.blend.jpg
+	qer_editorimage textures/base_light/light1.tga
+	q3map_lightimage textures/base_light/light1.blend.tga
 	q3map_surfacelight 6000
 	light 1
 	surfaceparm nomarks
@@ -122,12 +122,12 @@ textures/gothic_light/light1_6kgothic
 		rgbGen identity
 	}
 	{
-		map textures/base_light/light1.jpg
+		map textures/base_light/light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_light/light1.blend.jpg
+		map textures/base_light/light1.blend.tga
 		rgbGen wave sin 0.25 0.25 0 .2
 		blendFunc GL_ONE GL_ONE
 	}
@@ -135,8 +135,8 @@ textures/gothic_light/light1_6kgothic
 
 textures/gothic_light/light1_6kgothicred
 {
-	qer_editorimage textures/base_light/light1red.jpg
-	q3map_lightimage textures/base_light/light1red.blend.jpg
+	qer_editorimage textures/base_light/light1red.tga
+	q3map_lightimage textures/base_light/light1red.blend.tga
 	q3map_surfacelight 4000
 	light 1
 	surfaceparm nomarks
@@ -145,12 +145,12 @@ textures/gothic_light/light1_6kgothicred
 		rgbGen identity
 	}
 	{
-		map textures/base_light/light1red.jpg
+		map textures/base_light/light1red.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_light/light1red.blend.jpg
+		map textures/base_light/light1red.blend.tga
 		rgbGen wave sin 0.25 0.25 0 .2
 		blendFunc GL_ONE GL_ONE
 	}
@@ -158,7 +158,7 @@ textures/gothic_light/light1_6kgothicred
 
 textures/gothic_light/pentagram_light1_10k
 {
-	qer_editorimage textures/gothic_light/pentagram_light1.jpg
+	qer_editorimage textures/gothic_light/pentagram_light1.tga
 	q3map_surfacelight 10000
 	light 1
 	surfaceparm nomarks
@@ -167,12 +167,12 @@ textures/gothic_light/pentagram_light1_10k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1.jpg
+		map textures/gothic_light/pentagram_light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1_blend.jpg
+		map textures/gothic_light/pentagram_light1_blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .8 .2 0 1
 	}
@@ -180,7 +180,7 @@ textures/gothic_light/pentagram_light1_10k
 
 textures/gothic_light/pentagram_light1_15k
 {
-	qer_editorimage textures/gothic_light/pentagram_light1.jpg
+	qer_editorimage textures/gothic_light/pentagram_light1.tga
 	q3map_surfacelight 15000
 	light 1
 	surfaceparm nomarks
@@ -189,12 +189,12 @@ textures/gothic_light/pentagram_light1_15k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1.jpg
+		map textures/gothic_light/pentagram_light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1_blend.jpg
+		map textures/gothic_light/pentagram_light1_blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .8 .2 0 1
 	}
@@ -202,7 +202,7 @@ textures/gothic_light/pentagram_light1_15k
 
 textures/gothic_light/pentagram_light1_1k
 {
-	qer_editorimage textures/gothic_light/pentagram_light1.jpg
+	qer_editorimage textures/gothic_light/pentagram_light1.tga
 	q3map_surfacelight 1000
 	surfaceparm nomarks
 	{
@@ -210,12 +210,12 @@ textures/gothic_light/pentagram_light1_1k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1.jpg
+		map textures/gothic_light/pentagram_light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1_blend.jpg
+		map textures/gothic_light/pentagram_light1_blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .8 .2 0 1
 	}
@@ -223,7 +223,7 @@ textures/gothic_light/pentagram_light1_1k
 
 textures/gothic_light/pentagram_light1_2k
 {
-	qer_editorimage textures/gothic_light/pentagram_light1.jpg
+	qer_editorimage textures/gothic_light/pentagram_light1.tga
 	q3map_surfacelight 2000
 	light 1
 	surfaceparm nomarks
@@ -232,12 +232,12 @@ textures/gothic_light/pentagram_light1_2k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1.jpg
+		map textures/gothic_light/pentagram_light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1_blend.jpg
+		map textures/gothic_light/pentagram_light1_blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .8 .2 0 1
 	}
@@ -245,7 +245,7 @@ textures/gothic_light/pentagram_light1_2k
 
 textures/gothic_light/pentagram_light1_4k
 {
-	qer_editorimage textures/gothic_light/pentagram_light1.jpg
+	qer_editorimage textures/gothic_light/pentagram_light1.tga
 	q3map_surfacelight 4000
 	light 1
 	surfaceparm nomarks
@@ -254,12 +254,12 @@ textures/gothic_light/pentagram_light1_4k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1.jpg
+		map textures/gothic_light/pentagram_light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1_blend.jpg
+		map textures/gothic_light/pentagram_light1_blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .8 .2 0 1
 	}
@@ -267,7 +267,7 @@ textures/gothic_light/pentagram_light1_4k
 
 textures/gothic_light/pentagram_light1_5k
 {
-	qer_editorimage textures/gothic_light/pentagram_light1.jpg
+	qer_editorimage textures/gothic_light/pentagram_light1.tga
 	q3map_surfacelight 5000
 	q3map_flare flareShader
 	surfaceparm nomarks
@@ -276,12 +276,12 @@ textures/gothic_light/pentagram_light1_5k
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1.jpg
+		map textures/gothic_light/pentagram_light1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_light/pentagram_light1_blend.jpg
+		map textures/gothic_light/pentagram_light1_blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .8 .2 0 1
 	}

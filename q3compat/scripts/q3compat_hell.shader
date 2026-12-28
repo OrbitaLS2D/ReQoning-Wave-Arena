@@ -6,19 +6,19 @@
 
 textures/hell/bluepad
 {
-	qer_editorimage textures/hell/bluepad.jpg
+	qer_editorimage textures/hell/bluepad.tga
 	q3map_surfacelight 2000
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/bluepad.jpg
+		map textures/hell/bluepad.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/bluepad.blend.jpg
+		map textures/hell/bluepad.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 .2
 	}
@@ -37,18 +37,18 @@ textures/hell/darkness
 
 textures/hell/hellbutt01
 {
-	qer_editorimage textures/hell/hellbutt01.jpg
+	qer_editorimage textures/hell/hellbutt01.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/hellbutt01.jpg
+		map textures/hell/hellbutt01.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/hellbutt01.blend.jpg
+		map textures/hell/hellbutt01.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 0.2
 	}
@@ -66,7 +66,7 @@ textures/hell/hellredclouds
 		tcMod scale 2 2
 	}
 	{
-		map textures/dont_use/lightningsky8_kc.jpg
+		map textures/dont_use/lightningsky8_kc.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scale 10 10
 		tcMod scroll .2 .2
@@ -103,14 +103,14 @@ textures/hell/hellsky2goo
 
 textures/hell/ironcrosslt1
 {
-	qer_editorimage textures/hell/ironcrosslt1.jpg
+	qer_editorimage textures/hell/ironcrosslt1.tga
 	q3map_surfacelight 7000
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/ironcrosslt1.jpg
+		map textures/hell/ironcrosslt1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -118,8 +118,8 @@ textures/hell/ironcrosslt1
 
 textures/hell/ironcrosslt1_5000
 {
-	qer_editorimage textures/hell/ironcrosslt1.jpg
-	q3map_lightimage textures/hell/ironcrosslt1.blend.jpg
+	qer_editorimage textures/hell/ironcrosslt1.tga
+	q3map_lightimage textures/hell/ironcrosslt1.blend.tga
 	q3map_surfacelight 5000
 	light 1
 	{
@@ -127,76 +127,67 @@ textures/hell/ironcrosslt1_5000
 		rgbGen identity
 	}
 	{
-		map textures/hell/ironcrosslt1.jpg
+		map textures/hell/ironcrosslt1.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/ironcrosslt1.blend.jpg
+		map textures/hell/ironcrosslt1.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/hell/killblock_b
 {
-	qer_editorimage textures/hell/killblock_b.jpg
+	qer_editorimage textures/hell/killblock_b.tga
 	q3map_surfacelight 50
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/killblock_b.jpg
+		map textures/hell/killblock_b.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/killblock_b.blend.jpg
+		map textures/hell/killblock_b.blend.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/hell/killblock_c
 {
-	qer_editorimage textures/hell/killblock_c.jpg
+	qer_editorimage textures/hell/killblock_c.tga
 	q3map_surfacelight 50
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/killblock_c.jpg
+		map textures/hell/killblock_c.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/killblock_c.blend.jpg
+		map textures/hell/killblock_c.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.1 0 0.2
 	}
 }
 
-textures/hell/lava2z
+// RWA: match id shader functions.
+textures/hell/lava2z	
 {
-	qer_editorimage textures/hell/lava2z.jpg
-	surfaceparm nonsolid
-	surfaceparm lava
-	surfaceparm nolightmap
+	surfaceparm nonsolid	
+	surfaceparm lava	
+	surfaceparm nolightmap	
 	q3map_surfacelight 150
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/hell/lava2z.jpg
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
 }
 
 textures/hell/lavasolid
 {
-	qer_editorimage textures/hell/lava2d.jpg
+	qer_editorimage textures/hell/lava2d.tga
 	q3map_globaltexture
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -204,12 +195,12 @@ textures/hell/lavasolid
 	tessSize 64
 	deformVertexes wave 100 sin 2 2 0 0.1
 	{
-		map textures/hell/lava2d.jpg
+		map textures/hell/lava2d.tga
 		tcGen environment
 		tcMod turb 0 0.25 0 0.05
 	}
 	{
-		map textures/hell/lava2d.jpg
+		map textures/hell/lava2d.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod turb 0 0.25 0 0.05
 	}
@@ -217,7 +208,7 @@ textures/hell/lavasolid
 
 textures/hell/light1blue
 {
-	qer_editorimage textures/hell/light1blue.jpg
+	qer_editorimage textures/hell/light1blue.tga
 	q3map_surfacelight 3250
 	light 1
 	{
@@ -225,12 +216,12 @@ textures/hell/light1blue
 		rgbGen identity
 	}
 	{
-		map textures/hell/light1blue.jpg
+		map textures/hell/light1blue.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/light1blue.blend.jpg
+		map textures/hell/light1blue.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.1 0 .2
 	}
@@ -238,26 +229,26 @@ textures/hell/light1blue
 
 textures/hell/light1dark
 {
-	qer_editorimage textures/hell/light1dark.jpg
+	qer_editorimage textures/hell/light1dark.tga
 	q3map_surfacelight 6000
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/light1dark.jpg
+		map textures/hell/light1dark.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/light1dark.jpg
+		map textures/hell/light1dark.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/hell/light1red
 {
-	qer_editorimage textures/hell/light1red.jpg
+	qer_editorimage textures/hell/light1red.tga
 	q3map_surfacelight 5000
 	light 1
 	{
@@ -265,12 +256,12 @@ textures/hell/light1red
 		rgbGen identity
 	}
 	{
-		map textures/hell/light1red.jpg
+		map textures/hell/light1red.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/hell/light1red.blend.jpg
+		map textures/hell/light1red.blend.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.1 0 .2
 	}
@@ -319,14 +310,14 @@ textures/hell/newhell
 
 textures/hell/skin7_teeth2
 {
-	qer_editorimage textures/hell/skin7_teeth2.jpg
+	qer_editorimage textures/hell/skin7_teeth2.tga
 	deformVertexes wave 100 sin 2 3 0 0.4
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/hell/skin7_teeth2.jpg
+		map textures/hell/skin7_teeth2.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -334,27 +325,27 @@ textures/hell/skin7_teeth2
 
 textures/hell/xfiretest1
 {
-	qer_editorimage textures/hell/firetestb.jpg
+	qer_editorimage textures/hell/firetestb.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_surfacelight 1000
 	tessSize 64
 	{
-		map textures/hell/firetestb.jpg
+		map textures/hell/firetestb.tga
 		blendFunc gl_one gl_zero
 		tcMod turb .2 .2 .1 1
 		tcMod scale .25 .25
 		tcMod scroll .5 1.5
 	}
 	{
-		map textures/hell/firetest.jpg
+		map textures/hell/firetest.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		tcMod turb .2 .1 .1 1
 		tcMod scale .1 .1
 		tcMod scroll 0 1.0
 	}
 	{
-		map textures/hell/firetest2.jpg
+		map textures/hell/firetest2.tga
 		blendFunc GL_DST_COLOR GL_ONE
 		tcMod turb .1 .1 .5 .5
 		tcMod scroll 1 5.0
@@ -363,27 +354,27 @@ textures/hell/xfiretest1
 
 textures/hell/xfiretest2
 {
-	qer_editorimage textures/hell/firetestb.jpg
+	qer_editorimage textures/hell/firetestb.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_surfacelight 1000
 	tessSize 64
 	{
-		map textures/hell/firetest2.jpg
+		map textures/hell/firetest2.tga
 		blendFunc gl_one gl_zero
 		tcMod turb .2 .2 .1 1
 		tcMod scale .25 .25
 		tcMod scroll .5 1.5
 	}
 	{
-		map textures/hell/firetest.jpg
+		map textures/hell/firetest.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		tcMod turb .2 .1 .1 1
 		tcMod scale .1 .1
 		tcMod scroll 0 1.0
 	}
 	{
-		map textures/hell/firetestb.jpg
+		map textures/hell/firetestb.tga
 		blendFunc GL_DST_COLOR GL_ONE
 		tcMod turb .1 .1 .5 .5
 		tcMod scroll 1 5.0

@@ -6,13 +6,13 @@
 
 textures/proto2/5_dcl
 {
-	qer_editorimage textures/proto2/5_dcl.jpg
+	qer_editorimage textures/proto2/5_dcl.tga
 	surfaceparm pointlight
 	surfaceparm alphashadow
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/proto2/5_dcl.jpg
+		map textures/proto2/5_dcl.tga
 		blendFunc add
 		depthWrite
 		rgbGen vertex
@@ -36,10 +36,10 @@ textures/proto2/barbedwire
 
 textures/proto2/black
 {
-	qer_editorimage textures/effects2/black.jpg
+	qer_editorimage textures/effects2/black.tga
 	surfaceparm nolightmap
 	{
-		map textures/effects2/black.jpg
+		map textures/effects2/black.tga
 		rgbGen vertex
 	}
 }
@@ -72,7 +72,7 @@ textures/proto2/bluetrim01
 {
 	qer_editorimage textures/proto2/bluetrim01.tga
 	{
-		map textures/effects2/envmap_blu.jpg
+		map textures/effects2/envmap_blu.tga
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .04
@@ -92,9 +92,9 @@ textures/proto2/bluetrim01
 
 textures/proto2/bsbluelight_off
 {
-	qer_editorimage textures/proto2/bluelight_off.jpg
+	qer_editorimage textures/proto2/bluelight_off.tga
 	{
-		map textures/proto2/bluelight_off.jpg
+		map textures/proto2/bluelight_off.tga
 		rgbGen identity
 	}
 }
@@ -111,19 +111,19 @@ textures/proto2/bsbluelight_on
 
 textures/proto2/bsredlight_off
 {
-	qer_editorimage textures/proto2/redlight_off.jpg
+	qer_editorimage textures/proto2/redlight_off.tga
 	{
-		map textures/proto2/redlight_off.jpg
+		map textures/proto2/redlight_off.tga
 		rgbGen identity
 	}
 }
 
 textures/proto2/bsredlight_on
 {
-	qer_editorimage textures/proto2/redlight_on.jpg
+	qer_editorimage textures/proto2/redlight_on.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/redlight_on.jpg
+		map textures/proto2/redlight_on.tga
 		rgbGen identity
 	}
 }
@@ -172,7 +172,7 @@ textures/proto2/concrete01wetfloor
 {
 	qer_editorimage textures/proto2/concrete01wetfloor.tga
 	{
-		map textures/proto2/ooze.jpg
+		map textures/proto2/ooze.tga
 		tcMod scale 2 2
 		tcMod turb 0 .2 0 .1
 		rgbGen identity
@@ -191,12 +191,12 @@ textures/proto2/concrete01wetfloor
 
 textures/proto2/concrete01wetfloorkc
 {
-	qer_editorimage textures/proto2/basewall01test.jpg
+	qer_editorimage textures/proto2/basewall01test.tga
 	{
 		map $lightmap
 	}
 	{
-		map textures/proto2/basewall01test.jpg
+		map textures/proto2/basewall01test.tga
 		blendFunc GL_DST_COLOR GL_src_color
 		rgbGen identity
 	}
@@ -204,9 +204,9 @@ textures/proto2/concrete01wetfloorkc
 
 textures/proto2/dirt01
 {
-	qer_editorimage textures/proto2/dirt01.jpg
+	qer_editorimage textures/proto2/dirt01.tga
 	{
-		map textures/proto2/dirt01.jpg
+		map textures/proto2/dirt01.tga
 		rgbGen identity
 	}
 	{
@@ -227,7 +227,7 @@ textures/proto2/door_right
 	qer_editorimage textures/proto2/door_right.tga
 	surfaceparm metalsteps
 	{
-		map textures/effects2/envmap_sky.jpg
+		map textures/effects2/envmap_sky.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -268,13 +268,13 @@ textures/proto2/duct01
 
 textures/proto2/flare
 {
-	qer_editorimage textures/proto2/flare.jpg
+	qer_editorimage textures/proto2/flare.tga
 	cull disable
 	deformVertexes autoSprite
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		clampMap textures/proto2/flare.jpg
+		clampMap textures/proto2/flare.tga
 		tcMod rotate 10
 		blendFunc Add
 		rgbGen identity
@@ -283,13 +283,13 @@ textures/proto2/flare
 
 textures/proto2/flare2
 {
-	qer_editorimage textures/proto2/flare2.jpg
+	qer_editorimage textures/proto2/flare2.tga
 	cull disable
 	deformVertexes autoSprite2
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/flare2.jpg
+		map textures/proto2/flare2.tga
 		blendFunc Add
 		rgbGen identity
 	}
@@ -323,7 +323,7 @@ textures/proto2/gear02
 		rgbGen identity
 	}
 	{
-		clampMap textures/proto2/gear02b.jpg
+		clampMap textures/proto2/gear02b.tga
 		blendFunc add
 		rgbGen identity
 	}
@@ -417,12 +417,12 @@ textures/proto2/gothic_light
 
 textures/proto2/gothic_lightfx
 {
-	qer_editorimage textures/proto2/gothic_lightfx.jpg
+	qer_editorimage textures/proto2/gothic_lightfx.tga
 	q3map_surfacelight 2000
 	surfaceparm alphashadow
 	surfaceparm nomarks
 	{
-		map textures/proto2/gothic_lightfx.jpg
+		map textures/proto2/gothic_lightfx.tga
 		blendFunc add
 		rgbGen identity
 	}
@@ -430,10 +430,10 @@ textures/proto2/gothic_lightfx
 
 textures/proto2/grassy_0
 {
-	qer_editorimage textures/proto2/jim/image2.jpg
+	qer_editorimage textures/proto2/jim/image2.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		tcMod scale 0.5 0.5
 	}
@@ -441,16 +441,16 @@ textures/proto2/grassy_0
 
 textures/proto2/grassy_0to1
 {
-	qer_editorimage textures/proto2/jim/image2.jpg
+	qer_editorimage textures/proto2/jim/image2.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.5 0.5
 	}
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		tcMod scale 0.5 0.5
 		rgbGen vertex
 		alphaGen vertex
@@ -460,16 +460,16 @@ textures/proto2/grassy_0to1
 
 textures/proto2/grassy_0to2
 {
-	qer_editorimage textures/proto2/jim/image2.jpg
+	qer_editorimage textures/proto2/jim/image2.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.5 0.5
 	}
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 0.5 0.5
 		rgbGen vertex
 		alphaGen vertex
@@ -479,10 +479,10 @@ textures/proto2/grassy_0to2
 
 textures/proto2/grassy_1
 {
-	qer_editorimage textures/proto2/jim/image3.jpg
+	qer_editorimage textures/proto2/jim/image3.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		rgbGen vertex
 		tcMod scale 0.5 0.5
 	}
@@ -490,16 +490,16 @@ textures/proto2/grassy_1
 
 textures/proto2/grassy_1to2
 {
-	qer_editorimage textures/proto2/jim/image3.jpg
+	qer_editorimage textures/proto2/jim/image3.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.5 0.5
 	}
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 0.5 0.5
 		rgbGen vertex
 		alphaGen vertex
@@ -509,10 +509,10 @@ textures/proto2/grassy_1to2
 
 textures/proto2/grassy_2
 {
-	qer_editorimage textures/proto2/jim/image4.jpg
+	qer_editorimage textures/proto2/jim/image4.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 0.5 0.5
 		rgbGen vertex
 	}
@@ -523,7 +523,7 @@ textures/proto2/grate_trim
 	qer_editorimage textures/proto2/grate_trim.tga
 	surfaceparm metalsteps
 	{
-		map textures/sfx/specular.jpg
+		map textures/sfx/specular.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -614,10 +614,10 @@ textures/proto2/harvest
 
 textures/proto2/jimtest_0
 {
-	qer_editorimage textures/proto2/jim/image1.jpg
+	qer_editorimage textures/proto2/jim/image1.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image1.jpg
+		map textures/proto2/jim/image1.tga
 		tcMod scale 1 1
 		rgbGen vertex
 	}
@@ -625,16 +625,16 @@ textures/proto2/jimtest_0
 
 textures/proto2/jimtest_0to1
 {
-	qer_editorimage textures/proto2/jim/image1.jpg
+	qer_editorimage textures/proto2/jim/image1.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image1.jpg
+		map textures/proto2/jim/image1.tga
 		tcMod scale 1 1
 		rgbGen vertex
 		alphaGen vertex
 	}
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 1 1
@@ -644,16 +644,16 @@ textures/proto2/jimtest_0to1
 
 textures/proto2/jimtest_0to2
 {
-	qer_editorimage textures/proto2/jim/image1.jpg
+	qer_editorimage textures/proto2/jim/image1.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image1.jpg
+		map textures/proto2/jim/image1.tga
 		tcMod scale 1 1
 		rgbGen vertex
 		alphaGen vertex
 	}
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		rgbGen vertex
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
@@ -663,16 +663,16 @@ textures/proto2/jimtest_0to2
 
 textures/proto2/jimtest_0to3
 {
-	qer_editorimage textures/proto2/jim/image1.jpg
+	qer_editorimage textures/proto2/jim/image1.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image1.jpg
+		map textures/proto2/jim/image1.tga
 		tcMod scale 1 1
 		rgbGen vertex
 		alphaGen vertex
 	}
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 2 2
 		rgbGen vertex
 		alphaGen vertex
@@ -682,10 +682,10 @@ textures/proto2/jimtest_0to3
 
 textures/proto2/jimtest_1
 {
-	qer_editorimage textures/proto2/jim/image2.jpg
+	qer_editorimage textures/proto2/jim/image2.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		tcMod scale 1 1
 	}
@@ -693,16 +693,16 @@ textures/proto2/jimtest_1
 
 textures/proto2/jimtest_1to2
 {
-	qer_editorimage textures/proto2/jim/image2.jpg
+	qer_editorimage textures/proto2/jim/image2.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 1 1
 	}
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		tcMod scale 1 1
 		rgbGen vertex
 		alphaGen vertex
@@ -712,16 +712,16 @@ textures/proto2/jimtest_1to2
 
 textures/proto2/jimtest_1to3
 {
-	qer_editorimage textures/proto2/jim/image2.jpg
+	qer_editorimage textures/proto2/jim/image2.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image2.jpg
+		map textures/proto2/jim/image2.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 1 1
 	}
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 2 2
 		rgbGen vertex
 		alphaGen vertex
@@ -731,10 +731,10 @@ textures/proto2/jimtest_1to3
 
 textures/proto2/jimtest_2
 {
-	qer_editorimage textures/proto2/jim/image3.jpg
+	qer_editorimage textures/proto2/jim/image3.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		rgbGen vertex
 		tcMod scale 1 1
 	}
@@ -742,16 +742,16 @@ textures/proto2/jimtest_2
 
 textures/proto2/jimtest_2to3
 {
-	qer_editorimage textures/proto2/jim/image3.jpg
+	qer_editorimage textures/proto2/jim/image3.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image3.jpg
+		map textures/proto2/jim/image3.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 1 1
 	}
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 2 2
 		rgbGen vertex
 		alphaGen vertex
@@ -761,10 +761,10 @@ textures/proto2/jimtest_2to3
 
 textures/proto2/jimtest_3
 {
-	qer_editorimage textures/proto2/jim/image4.jpg
+	qer_editorimage textures/proto2/jim/image4.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/jim/image4.jpg
+		map textures/proto2/jim/image4.tga
 		tcMod scale 2 2
 		rgbGen vertex
 	}
@@ -772,10 +772,10 @@ textures/proto2/jimtest_3
 
 textures/proto2/light_nv
 {
-	qer_editorimage textures/proto2/light_nv.jpg
+	qer_editorimage textures/proto2/light_nv.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/light_nv.jpg
+		map textures/proto2/light_nv.tga
 		rgbGen identity
 	}
 	{
@@ -788,13 +788,13 @@ textures/proto2/light_nv
 
 textures/proto2/lightbulb
 {
-	qer_editorimage textures/proto2/lightbulb.jpg
+	qer_editorimage textures/proto2/lightbulb.tga
 	cull disable
 	deformVertexes autoSprite2
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/lightbulb.jpg
+		map textures/proto2/lightbulb.tga
 		blendFunc Add
 		rgbGen identity
 	}
@@ -802,13 +802,13 @@ textures/proto2/lightbulb
 
 textures/proto2/lightbulb2
 {
-	qer_editorimage textures/proto2/lightbulb2.jpg
+	qer_editorimage textures/proto2/lightbulb2.tga
 	cull disable
 	deformVertexes autoSprite
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/lightbulb2.jpg
+		map textures/proto2/lightbulb2.tga
 		blendFunc Add
 		rgbGen identity
 	}
@@ -816,9 +816,9 @@ textures/proto2/lightbulb2
 
 textures/proto2/marble02btrim03
 {
-	qer_editorimage textures/proto2/marble02btrim03.jpg
+	qer_editorimage textures/proto2/marble02btrim03.tga
 	{
-		map textures/proto2/marble02btrim03.jpg
+		map textures/proto2/marble02btrim03.tga
 		rgbGen identity
 	}
 	{
@@ -827,7 +827,7 @@ textures/proto2/marble02btrim03
 		rgbGen identity
 	}
 	{
-		map textures/proto2/marble02btrim03_lt.jpg
+		map textures/proto2/marble02btrim03_lt.tga
 		blendFunc add
 		rgbGen wave sin .9 .5 0 .2
 	}
@@ -835,9 +835,9 @@ textures/proto2/marble02btrim03
 
 textures/proto2/marble02rtrim03
 {
-	qer_editorimage textures/proto2/marble02rtrim03.jpg
+	qer_editorimage textures/proto2/marble02rtrim03.tga
 	{
-		map textures/proto2/marble02rtrim03.jpg
+		map textures/proto2/marble02rtrim03.tga
 		rgbGen identity
 	}
 	{
@@ -846,7 +846,7 @@ textures/proto2/marble02rtrim03
 		rgbGen identity
 	}
 	{
-		map textures/proto2/marble02rtrim03_lt.jpg
+		map textures/proto2/marble02rtrim03_lt.tga
 		blendFunc add
 		rgbGen wave sin .9 .5 0 .2
 	}
@@ -934,99 +934,122 @@ textures/proto2/marbletrim02
 	}
 }
 
+// RWA: match id shader functions.
 textures/proto2/mpintro
 {
-	qer_editorimage textures/proto2/ed_movie.jpg
-	surfaceparm trans
-	surfaceparm nolightmap
-	cull disable
-	{
-		map textures/proto2/shiny_black.jpg
-		tcGen environment
-		rgbGen identity
+
+    qer_editorimage textures/proto2/ed_movie.tga
+    surfaceparm trans
+    surfaceparm nolightmap
+    cull disable
+
+        {
+		map textures/proto2/shiny_black.tga
+                tcGen environment
+                rgbGen identity
 	}
+
 	{
-		map textures/proto2/ed_movie.jpg
-		tcMod scroll 0 -0.35
+		videoMap mpteam6.roq
 		blendFunc add
-		rgbGen identity
+                rgbGen identity
 	}
+
+       
 }
 
+// RWA: match id shader functions.
 textures/proto2/mpteam1
 {
-	qer_editorimage textures/proto2/ed_movie.jpg
-	surfaceparm trans
-	surfaceparm nolightmap
-	cull disable
-	{
-		map textures/proto2/shiny_black.jpg
-		tcGen environment
-		rgbGen identity
+
+    qer_editorimage textures/proto2/ed_movie.tga
+    surfaceparm trans
+    surfaceparm nolightmap
+    cull disable
+
+        {
+		map textures/proto2/shiny_black.tga
+                tcGen environment
+                rgbGen identity
 	}
+
 	{
-		map textures/proto2/ed_movie.jpg
-		tcMod scroll 0 -0.35
+		videoMap mpteam1.roq
 		blendFunc add
-		rgbGen identity
+                rgbGen identity
 	}
+
+       
 }
 
+// RWA: match id shader functions.
 textures/proto2/mpteam3_movie
 {
-	qer_editorimage textures/proto2/ed_movie.jpg
-	surfaceparm trans
-	surfaceparm nolightmap
-	cull disable
-	{
-		map textures/proto2/shiny_black.jpg
-		tcGen environment
-		rgbGen identity
+
+    qer_editorimage textures/proto2/ed_movie.tga
+    surfaceparm trans
+    surfaceparm nolightmap
+    cull disable
+
+        {
+		map textures/proto2/shiny_black.tga
+                tcGen environment
+                rgbGen identity
 	}
+
 	{
-		map textures/proto2/ed_movie.jpg
-		tcMod scroll 0 -0.35
+		videoMap mpteam3.roq
 		blendFunc add
-		rgbGen identity
+                rgbGen identity
 	}
+
+       
 }
 
+// RWA: match id shader functions.
 textures/proto2/mpteam5_mv
 {
-	qer_editorimage textures/proto2/ed_movie.jpg
-	surfaceparm trans
-	surfaceparm nolightmap
-	cull disable
-	{
-		map textures/proto2/shiny_black.jpg
-		tcGen environment
-		rgbGen identity
+
+    qer_editorimage textures/proto2/ed_movie.tga
+    surfaceparm trans
+    surfaceparm nolightmap
+    cull disable
+
+        {
+		map textures/proto2/shiny_black.tga
+                tcGen environment
+                rgbGen identity
 	}
+
 	{
-		map textures/proto2/ed_movie.jpg
-		tcMod scroll 0 -0.35
+		videoMap mpteam5.roq
 		blendFunc add
-		rgbGen identity
+                rgbGen identity
 	}
+       
 }
 
+// RWA: match id shader functions.
 textures/proto2/mpterra2_mv
 {
-	qer_editorimage textures/proto2/ed_movie.jpg
-	surfaceparm trans
-	surfaceparm nolightmap
-	cull disable
-	{
-		map textures/proto2/shiny_black.jpg
-		tcGen environment
-		rgbGen identity
+
+    qer_editorimage textures/proto2/ed_movie.tga
+    surfaceparm trans
+    surfaceparm nolightmap
+    cull disable
+
+        {
+		map textures/proto2/shiny_black.tga
+                tcGen environment
+                rgbGen identity
 	}
+
 	{
-		map textures/proto2/ed_movie.jpg
-		tcMod scroll 0 -0.35
+		videoMap mpterra2.roq
 		blendFunc add
-		rgbGen identity
+                rgbGen identity
 	}
+       
 }
 
 textures/proto2/oneflag
@@ -1051,7 +1074,7 @@ textures/proto2/pagans_name
 		depthWrite
 	}
 	{
-		map textures/sfx2/jumpadr2.jpg
+		map textures/sfx2/jumpadr2.tga
 		blendFunc gl_one gl_zero
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
@@ -1098,10 +1121,10 @@ textures/proto2/pipewall01
 
 textures/proto2/pulsebeam
 {
-	qer_editorimage textures/proto2/pulsebeam.jpg
+	qer_editorimage textures/proto2/pulsebeam.tga
 	surfaceparm metalsteps
 	{
-		map textures/proto2/pulsebeam.jpg
+		map textures/proto2/pulsebeam.tga
 		rgbGen identity
 	}
 	{
@@ -1110,7 +1133,7 @@ textures/proto2/pulsebeam
 		rgbGen identity
 	}
 	{
-		map textures/proto2/pulsebeam2.jpg
+		map textures/proto2/pulsebeam2.tga
 		blendFunc add
 		rgbGen wave inversesawtooth -.3 1.3 0 1
 	}
@@ -1164,7 +1187,7 @@ textures/proto2/redtrim01
 {
 	qer_editorimage textures/proto2/bluetrim01.tga
 	{
-		map textures/effects2/envmap_red.jpg
+		map textures/effects2/envmap_red.tga
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .04
@@ -1184,9 +1207,9 @@ textures/proto2/redtrim01
 
 textures/proto2/rsbluelight_off
 {
-	qer_editorimage textures/proto2/bluelight_off.jpg
+	qer_editorimage textures/proto2/bluelight_off.tga
 	{
-		map textures/proto2/bluelight_off.jpg
+		map textures/proto2/bluelight_off.tga
 		rgbGen identity
 	}
 }
@@ -1203,19 +1226,19 @@ textures/proto2/rsbluelight_on
 
 textures/proto2/rsredlight_off
 {
-	qer_editorimage textures/proto2/redlight_off.jpg
+	qer_editorimage textures/proto2/redlight_off.tga
 	{
-		map textures/proto2/redlight_off.jpg
+		map textures/proto2/redlight_off.tga
 		rgbGen identity
 	}
 }
 
 textures/proto2/rsredlight_on
 {
-	qer_editorimage textures/proto2/redlight_on.jpg
+	qer_editorimage textures/proto2/redlight_on.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/redlight_on.jpg
+		map textures/proto2/redlight_on.tga
 		rgbGen identity
 	}
 }
@@ -1242,10 +1265,10 @@ textures/proto2/screw01
 
 textures/proto2/shiny_black
 {
-	qer_editorimage textures/proto2/shiny_black.jpg
+	qer_editorimage textures/proto2/shiny_black.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/shiny_black.jpg
+		map textures/proto2/shiny_black.tga
 		tcGen environment
 		rgbGen identity
 	}
@@ -1258,9 +1281,9 @@ textures/proto2/shiny_black
 
 textures/proto2/sign01
 {
-	qer_editorimage textures/proto2/sign01.jpg
+	qer_editorimage textures/proto2/sign01.tga
 	{
-		map textures/proto2/sign01.jpg
+		map textures/proto2/sign01.tga
 		blendFunc Add
 		rgbGen identity
 	}
@@ -1268,13 +1291,13 @@ textures/proto2/sign01
 
 textures/proto2/skull_blue_dcl
 {
-	qer_editorimage textures/proto2/pjdecal_blue.jpg
+	qer_editorimage textures/proto2/pjdecal_blue.tga
 	surfaceparm nomarks
 	surfaceparm trans
 	nomipmaps
 	surfaceparm pointlight
 	{
-		map textures/proto2/pjdecal_blue.jpg
+		map textures/proto2/pjdecal_blue.tga
 		blendFunc add
 		rgbGen vertex
 	}
@@ -1282,13 +1305,13 @@ textures/proto2/skull_blue_dcl
 
 textures/proto2/skull_red_dcl
 {
-	qer_editorimage textures/proto2/pjdecal_red.jpg
+	qer_editorimage textures/proto2/pjdecal_red.tga
 	surfaceparm nomarks
 	surfaceparm trans
 	nomipmaps
 	surfaceparm pointlight
 	{
-		map textures/proto2/pjdecal_red.jpg
+		map textures/proto2/pjdecal_red.tga
 		blendFunc add
 		rgbGen vertex
 	}
@@ -1313,7 +1336,7 @@ textures/proto2/stadlight01
 		depthFunc equal
 	}
 	{
-		map textures/proto2/stadlight01fx.jpg
+		map textures/proto2/stadlight01fx.tga
 		blendFunc add
 		rgbGen wave sin .5 .5 0 2
 	}
@@ -1323,7 +1346,7 @@ textures/proto2/supportctfblu
 {
 	qer_editorimage textures/proto2/supportctfblu.tga
 	{
-		map textures/effects2/envmap_blu.jpg
+		map textures/effects2/envmap_blu.tga
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .02
@@ -1345,7 +1368,7 @@ textures/proto2/supportctfred
 {
 	qer_editorimage textures/proto2/supportctfred.tga
 	{
-		map textures/effects2/envmap_red.jpg
+		map textures/effects2/envmap_red.tga
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .02
@@ -1365,18 +1388,18 @@ textures/proto2/supportctfred
 
 textures/proto2/teamwerkz_blue1
 {
-	qer_editorimage textures/proto2/teamwerkz_blue1.jpg
+	qer_editorimage textures/proto2/teamwerkz_blue1.tga
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/teamwerkz_blue2.jpg
+		map textures/proto2/teamwerkz_blue2.tga
 		blendFunc add
 		tcMod scroll 1 0
 		rgbGen wave sin 0 1 0 9
 	}
 	{
-		map textures/proto2/teamwerkz_blue1.jpg
+		map textures/proto2/teamwerkz_blue1.tga
 		blendFunc add
 		tcMod scroll -.2 0
 		rgbGen wave sin 0 1 0 .19
@@ -1385,18 +1408,18 @@ textures/proto2/teamwerkz_blue1
 
 textures/proto2/teamwerkz_red1
 {
-	qer_editorimage textures/proto2/teamwerkz_red1.jpg
+	qer_editorimage textures/proto2/teamwerkz_red1.tga
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/teamwerkz_red2.jpg
+		map textures/proto2/teamwerkz_red2.tga
 		blendFunc add
 		tcMod scroll 1 0
 		rgbGen wave sin 0 1 0 9
 	}
 	{
-		map textures/proto2/teamwerkz_red1.jpg
+		map textures/proto2/teamwerkz_red1.tga
 		blendFunc add
 		tcMod scroll -.2 0
 		rgbGen wave sin 0 1 0 .19
@@ -1408,7 +1431,7 @@ textures/proto2/techtrim02
 	qer_editorimage textures/proto2/techtrim02.tga
 	surfaceparm metalsteps
 	{
-		map textures/sfx/specular.jpg
+		map textures/sfx/specular.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -1427,17 +1450,17 @@ textures/proto2/techtrim02
 
 textures/proto2/terramap01
 {
-	qer_editorimage textures/proto2/terramap01.jpg
+	qer_editorimage textures/proto2/terramap01.tga
 	surfaceparm trans
 	surfaceparm nolightmap
 	nopicmip
 	{
-		map textures/proto2/terramap01.jpg
+		map textures/proto2/terramap01.tga
 		blendFunc add
 		rgbGen wave sin 1 .2 0 .75
 	}
 	{
-		map textures/proto2/terramap02.jpg
+		map textures/proto2/terramap02.tga
 		blendFunc add
 		tcMod scale 1.75 1
 		tcMod scroll -3.75 0
@@ -1462,14 +1485,14 @@ textures/proto2/torchstone02_trans
 
 textures/proto2/torchstone03_trans
 {
-	qer_editorimage textures/proto2/marble02b.jpg
+	qer_editorimage textures/proto2/marble02b.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/proto2/marble02b.jpg
+		map textures/proto2/marble02b.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -1477,14 +1500,14 @@ textures/proto2/torchstone03_trans
 
 textures/proto2/torchstone_trans
 {
-	qer_editorimage textures/proto2/marble02btrim.jpg
+	qer_editorimage textures/proto2/marble02btrim.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/proto2/marble02btrim.jpg
+		map textures/proto2/marble02btrim.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -1492,10 +1515,10 @@ textures/proto2/torchstone_trans
 
 textures/proto2/tproto_0
 {
-	qer_editorimage textures/proto2/xsandy01.jpg
+	qer_editorimage textures/proto2/xsandy01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xsandy01.jpg
+		map textures/proto2/xsandy01.tga
 		tcMod scale .2 .2
 		rgbGen vertex
 	}
@@ -1503,16 +1526,16 @@ textures/proto2/tproto_0
 
 textures/proto2/tproto_0to1
 {
-	qer_editorimage textures/proto2/xsandy01.jpg
+	qer_editorimage textures/proto2/xsandy01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xsandy01.jpg
+		map textures/proto2/xsandy01.tga
 		tcMod scale .3 .3
 		rgbGen vertex
 		alphaGen vertex
 	}
 	{
-		map textures/proto2/xrocky01.jpg
+		map textures/proto2/xrocky01.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale .1 .1
@@ -1522,10 +1545,10 @@ textures/proto2/tproto_0to1
 
 textures/proto2/tproto_1
 {
-	qer_editorimage textures/proto2/xrocky01.jpg
+	qer_editorimage textures/proto2/xrocky01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xrocky01.jpg
+		map textures/proto2/xrocky01.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
@@ -1585,20 +1608,20 @@ textures/proto2/vent01
 
 textures/proto2/vertex_cavestone_mru
 {
-	qer_editorimage textures/stone/pjrock5_mru.jpg
+	qer_editorimage textures/stone/pjrock5_mru.tga
 	surfaceparm pointlight
 	{
-		map textures/stone/pjrock5_mru.jpg
+		map textures/stone/pjrock5_mru.tga
 		rgbGen vertex
 	}
 }
 
 textures/proto2/vertex_con
 {
-	qer_editorimage textures/proto2/concrete03c.jpg
+	qer_editorimage textures/proto2/concrete03c.tga
 	surfaceparm pointlight
 	{
-		map textures/proto2/concrete03c.jpg
+		map textures/proto2/concrete03c.tga
 		rgbGen vertex
 	}
 }
@@ -1627,7 +1650,7 @@ textures/proto2/winframe
 {
 	qer_editorimage textures/proto2/winframe.tga
 	{
-		map textures/effects2/envmap_blu.jpg
+		map textures/effects2/envmap_blu.tga
 		tcGen environment
 		rgbGen identity
 	}
@@ -1681,10 +1704,10 @@ textures/proto2/wirepipe
 
 textures/proto2/x_rocky01
 {
-	qer_editorimage textures/proto2/xrocky01.jpg
+	qer_editorimage textures/proto2/xrocky01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xrocky01.jpg
+		map textures/proto2/xrocky01.tga
 		tcMod scale .8 .8
 		rgbGen vertex
 	}
@@ -1692,10 +1715,10 @@ textures/proto2/x_rocky01
 
 textures/proto2/x_sandy01
 {
-	qer_editorimage textures/proto2/xsandy01.jpg
+	qer_editorimage textures/proto2/xsandy01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xsandy01.jpg
+		map textures/proto2/xsandy01.tga
 		tcMod scale .8 .8
 		rgbGen vertex
 	}
@@ -1724,12 +1747,12 @@ textures/proto2/x_smallpipe
 
 textures/proto2/xblueflare2
 {
-	qer_editorimage textures/proto2/blueflare2.jpg
+	qer_editorimage textures/proto2/blueflare2.tga
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/blueflare2.jpg
+		map textures/proto2/blueflare2.tga
 		blendFunc Add
 		rgbGen identity
 	}
@@ -1756,11 +1779,11 @@ textures/proto2/xflag01
 
 textures/proto2/xproto_0
 {
-	qer_editorimage textures/proto2/px01.jpg
+	qer_editorimage textures/proto2/px01.tga
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px01.jpg
+		map textures/proto2/px01.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
@@ -1768,16 +1791,16 @@ textures/proto2/xproto_0
 
 textures/proto2/xproto_0to1
 {
-	qer_editorimage textures/proto2/px01.jpg
+	qer_editorimage textures/proto2/px01.tga
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px01.jpg
+		map textures/proto2/px01.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
 	{
-		map textures/proto2/px02.jpg
+		map textures/proto2/px02.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale .1 .1
@@ -1787,16 +1810,16 @@ textures/proto2/xproto_0to1
 
 textures/proto2/xproto_0to2
 {
-	qer_editorimage textures/proto2/px01.jpg
+	qer_editorimage textures/proto2/px01.tga
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px01.jpg
+		map textures/proto2/px01.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
 	{
-		map textures/proto2/px03.jpg
+		map textures/proto2/px03.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale .1 .1
@@ -1806,11 +1829,11 @@ textures/proto2/xproto_0to2
 
 textures/proto2/xproto_1
 {
-	qer_editorimage textures/proto2/px02.jpg
+	qer_editorimage textures/proto2/px02.tga
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px02.jpg
+		map textures/proto2/px02.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
@@ -1818,17 +1841,17 @@ textures/proto2/xproto_1
 
 textures/proto2/xproto_1to2
 {
-	qer_editorimage textures/proto2/px02.jpg
+	qer_editorimage textures/proto2/px02.tga
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px02.jpg
+		map textures/proto2/px02.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 		alphaGen vertex
 	}
 	{
-		map textures/proto2/px03.jpg
+		map textures/proto2/px03.tga
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale .1 .1
@@ -1838,11 +1861,11 @@ textures/proto2/xproto_1to2
 
 textures/proto2/xproto_2
 {
-	qer_editorimage textures/proto2/px03.jpg
+	qer_editorimage textures/proto2/px03.tga
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px03.jpg
+		map textures/proto2/px03.tga
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
@@ -1850,12 +1873,12 @@ textures/proto2/xproto_2
 
 textures/proto2/xredflare2
 {
-	qer_editorimage textures/proto2/xredflare2.jpg
+	qer_editorimage textures/proto2/xredflare2.tga
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xredflare2.jpg
+		map textures/proto2/xredflare2.tga
 		blendFunc Add
 		rgbGen identity
 	}
@@ -1863,10 +1886,10 @@ textures/proto2/xredflare2
 
 textures/proto2/xrocky01
 {
-	qer_editorimage textures/proto2/xrocky01.jpg
+	qer_editorimage textures/proto2/xrocky01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xrocky01.jpg
+		map textures/proto2/xrocky01.tga
 		tcMod scale .8 .8
 		rgbGen vertex
 	}
@@ -1874,10 +1897,10 @@ textures/proto2/xrocky01
 
 textures/proto2/xsandy01
 {
-	qer_editorimage textures/proto2/xsandy01.jpg
+	qer_editorimage textures/proto2/xsandy01.tga
 	surfaceparm nolightmap
 	{
-		map textures/proto2/xsandy01.jpg
+		map textures/proto2/xsandy01.tga
 		tcMod scale .8 .8
 		rgbGen vertex
 	}
@@ -1901,6 +1924,34 @@ textures/proto2/yellow
 	{
 		map $lightmap
 		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+// RWA: restore missing id shader definitions.
+textures/proto2/bluelight_on
+{
+	surfaceparm nolightmap
+	{
+		map textures/proto2/bluelight_on.tga
+		rgbGen identity
+	}
+}
+
+textures/proto2/concrete03c_aqua
+{
+	surfaceparm pointlight
+	{
+		map textures/proto2/concrete03c_aqua.tga
+		rgbGen vertex
+	}
+}
+
+textures/proto2/redlight_on
+{
+	surfaceparm nolightmap
+	{
+		map textures/proto2/redlight_on.tga
 		rgbGen identity
 	}
 }

@@ -6,14 +6,14 @@
 
 textures/stone/pjrock1_trans
 {
-	qer_editorimage textures/stone/pjrock1.jpg
+	qer_editorimage textures/stone/pjrock1.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/stone/pjrock1.jpg
+		map textures/stone/pjrock1.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -21,14 +21,14 @@ textures/stone/pjrock1_trans
 
 textures/stone/pjrock7_trans
 {
-	qer_editorimage textures/stone/pjrock7.jpg
+	qer_editorimage textures/stone/pjrock7.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/stone/pjrock7.jpg
+		map textures/stone/pjrock7.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}

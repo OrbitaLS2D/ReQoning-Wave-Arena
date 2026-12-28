@@ -6,14 +6,14 @@
 
 textures/organics/dirt_trans
 {
-	qer_editorimage textures/organics/dirt.jpg
+	qer_editorimage textures/organics/dirt.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/organics/dirt.jpg
+		map textures/organics/dirt.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}

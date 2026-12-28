@@ -17,13 +17,13 @@ textures/gothic_wall/glass_stained1
 
 textures/gothic_wall/iron01_f
 {
-	qer_editorimage textures/gothic_wall/iron01_f.jpg
+	qer_editorimage textures/gothic_wall/iron01_f.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_f.jpg
+		map textures/gothic_wall/iron01_f.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -47,13 +47,13 @@ textures/gothic_wall/iron01_f2
 
 textures/gothic_wall/iron01_k
 {
-	qer_editorimage textures/gothic_wall/iron01_k.jpg
+	qer_editorimage textures/gothic_wall/iron01_k.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_k.jpg
+		map textures/gothic_wall/iron01_k.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -62,13 +62,13 @@ textures/gothic_wall/iron01_k
 
 textures/gothic_wall/iron01_l
 {
-	qer_editorimage textures/gothic_wall/iron01_l.jpg
+	qer_editorimage textures/gothic_wall/iron01_l.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_l.jpg
+		map textures/gothic_wall/iron01_l.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -77,13 +77,13 @@ textures/gothic_wall/iron01_l
 
 textures/gothic_wall/iron01_l2
 {
-	qer_editorimage textures/gothic_wall/iron01_l2.jpg
+	qer_editorimage textures/gothic_wall/iron01_l2.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_l2.jpg
+		map textures/gothic_wall/iron01_l2.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -92,13 +92,13 @@ textures/gothic_wall/iron01_l2
 
 textures/gothic_wall/iron01_l4
 {
-	qer_editorimage textures/gothic_wall/iron01_l4.jpg
+	qer_editorimage textures/gothic_wall/iron01_l4.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_l4.jpg
+		map textures/gothic_wall/iron01_l4.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -122,13 +122,13 @@ textures/gothic_wall/iron01_m
 
 textures/gothic_wall/iron01_m2
 {
-	qer_editorimage textures/gothic_wall/iron01_m2.jpg
+	qer_editorimage textures/gothic_wall/iron01_m2.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_m2.jpg
+		map textures/gothic_wall/iron01_m2.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -137,13 +137,13 @@ textures/gothic_wall/iron01_m2
 
 textures/gothic_wall/iron01_m3
 {
-	qer_editorimage textures/gothic_wall/iron01_m3.jpg
+	qer_editorimage textures/gothic_wall/iron01_m3.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_m3.jpg
+		map textures/gothic_wall/iron01_m3.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -152,13 +152,13 @@ textures/gothic_wall/iron01_m3
 
 textures/gothic_wall/iron01_m_circles
 {
-	qer_editorimage textures/gothic_wall/iron01_m_circles.jpg
+	qer_editorimage textures/gothic_wall/iron01_m_circles.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_m_circles.jpg
+		map textures/gothic_wall/iron01_m_circles.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -167,13 +167,13 @@ textures/gothic_wall/iron01_m_circles
 
 textures/gothic_wall/iron01_mtech2
 {
-	qer_editorimage textures/gothic_wall/iron01_mtech2.jpg
+	qer_editorimage textures/gothic_wall/iron01_mtech2.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_mtech2.jpg
+		map textures/gothic_wall/iron01_mtech2.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -182,13 +182,13 @@ textures/gothic_wall/iron01_mtech2
 
 textures/gothic_wall/iron01_mthin
 {
-	qer_editorimage textures/gothic_wall/iron01_mthin.jpg
+	qer_editorimage textures/gothic_wall/iron01_mthin.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_mthin.jpg
+		map textures/gothic_wall/iron01_mthin.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -197,13 +197,13 @@ textures/gothic_wall/iron01_mthin
 
 textures/gothic_wall/iron01_n
 {
-	qer_editorimage textures/gothic_wall/iron01_n.jpg
+	qer_editorimage textures/gothic_wall/iron01_n.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_n.jpg
+		map textures/gothic_wall/iron01_n.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -212,13 +212,13 @@ textures/gothic_wall/iron01_n
 
 textures/gothic_wall/iron01_n_circles
 {
-	qer_editorimage textures/gothic_wall/iron01_n_circles.jpg
+	qer_editorimage textures/gothic_wall/iron01_n_circles.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_n_circles.jpg
+		map textures/gothic_wall/iron01_n_circles.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -242,13 +242,13 @@ textures/gothic_wall/iron01_ndark
 
 textures/gothic_wall/iron01_ndark_circles
 {
-	qer_editorimage textures/gothic_wall/iron01_ndark_circles.jpg
+	qer_editorimage textures/gothic_wall/iron01_ndark_circles.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_ndark_circles.jpg
+		map textures/gothic_wall/iron01_ndark_circles.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -257,13 +257,13 @@ textures/gothic_wall/iron01_ndark_circles
 
 textures/gothic_wall/iron01_ntech
 {
-	qer_editorimage textures/gothic_wall/iron01_ntech.jpg
+	qer_editorimage textures/gothic_wall/iron01_ntech.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_ntech.jpg
+		map textures/gothic_wall/iron01_ntech.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -272,13 +272,13 @@ textures/gothic_wall/iron01_ntech
 
 textures/gothic_wall/iron01_ntech2
 {
-	qer_editorimage textures/gothic_wall/iron01_ntech2.jpg
+	qer_editorimage textures/gothic_wall/iron01_ntech2.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/iron01_ntech2.jpg
+		map textures/gothic_wall/iron01_ntech2.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -287,7 +287,7 @@ textures/gothic_wall/iron01_ntech2
 
 textures/gothic_wall/streetbricks10_shiny
 {
-	qer_editorimage textures/gothic_wall/streetbricks11.jpg
+	qer_editorimage textures/gothic_wall/streetbricks11.tga
 	q3map_globaltexture
 	sort opaque
 	{
@@ -297,7 +297,7 @@ textures/gothic_wall/streetbricks10_shiny
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/streetbricks11.jpg
+		map textures/gothic_wall/streetbricks11.tga
 		rgbGen identity
 		blendFunc gl_one gl_src_color
 	}
@@ -310,20 +310,20 @@ textures/gothic_wall/streetbricks10_shiny
 
 textures/gothic_wall/window_evil6a
 {
-	qer_editorimage textures/gothic_wall/window_evil6a.jpg
-	q3map_lightimage textures/gothic_wall/window_evil6a_glow.jpg
+	qer_editorimage textures/gothic_wall/window_evil6a.tga
+	q3map_lightimage textures/gothic_wall/window_evil6a_glow.tga
 	q3map_surfacelight 50
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/window_evil6a.jpg
+		map textures/gothic_wall/window_evil6a.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/window_evil6a_glow.jpg
+		map textures/gothic_wall/window_evil6a_glow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen identity
 	}
@@ -331,20 +331,20 @@ textures/gothic_wall/window_evil6a
 
 textures/gothic_wall/window_evil7
 {
-	qer_editorimage textures/gothic_wall/window_evil7.jpg
-	q3map_lightimage textures/gothic_wall/window_evil7_glow.jpg
+	qer_editorimage textures/gothic_wall/window_evil7.tga
+	q3map_lightimage textures/gothic_wall/window_evil7_glow.tga
 	q3map_surfacelight 300
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/window_evil7.jpg
+		map textures/gothic_wall/window_evil7.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_wall/window_evil7_glow.jpg
+		map textures/gothic_wall/window_evil7_glow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen identity
 	}

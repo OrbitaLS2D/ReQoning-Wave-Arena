@@ -6,20 +6,20 @@
 
 textures/base_trim/border11_250
 {
-	qer_editorimage textures/base_trim/border11light.jpg
+	qer_editorimage textures/base_trim/border11light.tga
 	q3map_surfacelight 250
-	q3map_lightimage textures/base_trim/border11light.glow.jpg
+	q3map_lightimage textures/base_trim/border11light.glow.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/border11light.jpg
+		map textures/base_trim/border11light.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/border11light.glow.jpg
+		map textures/base_trim/border11light.glow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .9 .1 0 10
 	}
@@ -27,20 +27,20 @@ textures/base_trim/border11_250
 
 textures/base_trim/border11light
 {
-	qer_editorimage textures/base_trim/border11light.jpg
+	qer_editorimage textures/base_trim/border11light.tga
 	q3map_surfacelight 500
-	q3map_lightimage textures/base_trim/border11light.glow.jpg
+	q3map_lightimage textures/base_trim/border11light.glow.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/border11light.jpg
+		map textures/base_trim/border11light.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/border11light.glow.jpg
+		map textures/base_trim/border11light.glow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .9 .1 0 10
 	}
@@ -48,64 +48,64 @@ textures/base_trim/border11light
 
 textures/base_trim/border12b
 {
-	qer_editorimage textures/base_trim/border12b.jpg
+	qer_editorimage textures/base_trim/border12b.tga
 	q3map_surfacelight 1000
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/border12b.jpg
+		map textures/base_trim/border12b.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/border12bfx.jpg
+		map textures/base_trim/border12bfx.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/base_trim/border12b_pj
 {
-	qer_editorimage textures/base_trim/border12b.jpg
+	qer_editorimage textures/base_trim/border12b.tga
 	q3map_surfacelight 150
-	q3map_lightimage textures/base_trim/border12bfx.jpg
+	q3map_lightimage textures/base_trim/border12bfx.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/border12b.jpg
+		map textures/base_trim/border12b.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/border12bfx.jpg
+		map textures/base_trim/border12bfx.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
 
 textures/base_trim/dark_tin
 {
-	qer_editorimage textures/base_trim/dark_tin.jpg
+	qer_editorimage textures/base_trim/dark_tin.tga
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/base_trim/dark_tin.jpg
+		map textures/base_trim/dark_tin.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
 	}
 	{
-		map textures/base_trim/tinfx.jpg
+		map textures/base_trim/tinfx.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/dark_tin.jpg
+		map textures/base_trim/dark_tin.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -113,7 +113,7 @@ textures/base_trim/dark_tin
 
 textures/base_trim/dark_tin2_trans
 {
-	qer_editorimage textures/base_trim/dark_tin2.jpg
+	qer_editorimage textures/base_trim/dark_tin2.tga
 	surfaceparm nonsolid
 	{
 		map textures/effects/tinfx.tga
@@ -121,7 +121,7 @@ textures/base_trim/dark_tin2_trans
 		rgbGen vertex
 	}
 	{
-		map textures/base_trim/dark_tin2.jpg
+		map textures/base_trim/dark_tin2.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -134,14 +134,14 @@ textures/base_trim/dark_tin2_trans
 
 textures/base_trim/deeprust_trans
 {
-	qer_editorimage textures/base_trim/deeprust.jpg
+	qer_editorimage textures/base_trim/deeprust.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/deeprust.jpg
+		map textures/base_trim/deeprust.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -165,8 +165,8 @@ textures/base_trim/drag_glass1
 
 textures/base_trim/electric_blue
 {
-	qer_editorimage textures/base_trim/electricwall_blue.jpg
-	q3map_lightimage textures/sfx/electric2.blend.jpg
+	qer_editorimage textures/base_trim/electricwall_blue.tga
+	q3map_lightimage textures/sfx/electric2.blend.tga
 	q3map_globaltexture
 	q3map_surfacelight 200
 	{
@@ -174,17 +174,17 @@ textures/base_trim/electric_blue
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/electricwall_blue.jpg
+		map textures/base_trim/electricwall_blue.tga
 		tcMod scale 0.5 0.5
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/electricwall_blue.jpg
+		map textures/base_trim/electricwall_blue.tga
 		blendFunc GL_ONE GL_ONE
 	}
 	{
-		map textures/sfx/electric2.blend.jpg
+		map textures/sfx/electric2.blend.tga
 		rgbGen wave sin 0.6 1 0 2
 		tcMod scale 0.5 0.5
 		tcMod rotate 54
@@ -212,7 +212,7 @@ textures/base_trim/electricwall
 		blendFunc GL_ONE GL_ONE
 	}
 	{
-		map textures/sfx/electric2.blend.jpg
+		map textures/sfx/electric2.blend.tga
 		rgbGen wave sin 0.6 1 0 2
 		tcMod scroll 0.53 0.43
 		blendFunc GL_ONE GL_ONE
@@ -223,7 +223,7 @@ textures/base_trim/panel_glo
 {
 	qer_editorimage textures/base_trim/panel_glo.tga
 	{
-		map textures/sfx/firegorre2.jpg
+		map textures/sfx/firegorre2.tga
 		tcMod turb 0 .6 0 0.06
 		tcMod scale .53 .61
 		tcMod scroll 0 4
@@ -265,12 +265,12 @@ textures/base_trim/panel_shiny
 textures/base_trim/panelbrn010w
 {
 	qer_editorimage textures/base_trim/panelbrn010w.tga
-	q3map_lightimage textures/base_trim/panelbrn010wfx.jpg
+	q3map_lightimage textures/base_trim/panelbrn010wfx.tga
 	{
 		map textures/base_trim/panelbrn010w.tga
 	}
 	{
-		map textures/sfx/hologirl2.jpg
+		map textures/sfx/hologirl2.tga
 		tcMod scale .4 .4
 		tcMod scroll 6 2
 		blendFunc GL_ONE GL_ONE
@@ -311,20 +311,20 @@ textures/base_trim/proto_comp
 {
 	qer_editorimage textures/base_trim/proto_comp.tga
 	{
-		map textures/base_trim/proto_comp2.jpg
+		map textures/base_trim/proto_comp2.tga
 		tcMod scroll 0 -.2
 		rgbGen wave sin .5 .5 0 3
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx/console03.jpg
+		clampMap textures/sfx/console03.tga
 		tcMod rotate -33
 		tcMod stretch sin .8 0 0 0
 		blendFunc add
 		rgbGen wave sin .6 0 0 0
 	}
 	{
-		clampMap textures/sfx/console02.jpg
+		clampMap textures/sfx/console02.tga
 		tcMod rotate -333
 		tcMod stretch sin .8 0 0 0
 		blendFunc add
@@ -349,14 +349,14 @@ textures/base_trim/proto_comp
 
 textures/base_trim/skull_monitor
 {
-	qer_editorimage textures/base_trim/skull_monitor.jpg
+	qer_editorimage textures/base_trim/skull_monitor.tga
 	{
-		map textures/base_trim/skull_monitor.jpg
+		map textures/base_trim/skull_monitor.tga
 		tcMod turb 0 .05 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/sfx/text.jpg
+		map textures/sfx/text.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 1 0
 		rgbGen identity
@@ -377,7 +377,7 @@ textures/base_trim/skull_monitor
 textures/base_trim/spiderbit
 {
 	qer_editorimage textures/base_trim/spiderbit.tga
-	q3map_lightimage textures/base_trim/spiderbit_fx.jpg
+	q3map_lightimage textures/base_trim/spiderbit_fx.tga
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -389,7 +389,7 @@ textures/base_trim/spiderbit
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/spiderbit_fx.jpg
+		map textures/base_trim/spiderbit_fx.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave triangle .1 .5 0 7
 	}
@@ -399,7 +399,7 @@ textures/base_trim/spiderbite
 {
 	qer_editorimage textures/base_trim/spiderbite.tga
 	{
-		map textures/sfx/proto_zzztblu2.jpg
+		map textures/sfx/proto_zzztblu2.tga
 		tcMod turb 0 .3 0 .2
 		tcMod scroll 6 .7
 		tcMod scale .4 1
@@ -474,25 +474,25 @@ textures/base_trim/spidertrim4
 
 textures/base_trim/techborder
 {
-	qer_editorimage textures/base_trim/techborder.jpg
+	qer_editorimage textures/base_trim/techborder.tga
 	q3map_surfacelight 300
-	q3map_lightimage textures/base_trim/techborder_fx.jpg
+	q3map_lightimage textures/base_trim/techborder_fx.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/techborder.jpg
+		map textures/base_trim/techborder.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/techborder_fx.jpg
+		map textures/base_trim/techborder_fx.tga
 		tcMod scroll .1 0
 		blendFunc GL_ONE GL_ONE
 	}
 	{
-		map textures/base_trim/techborder_fx.jpg
+		map textures/base_trim/techborder_fx.tga
 		tcMod scale .1 1
 		tcMod scroll .1 0
 		blendFunc GL_ONE GL_ONE
@@ -501,20 +501,20 @@ textures/base_trim/techborder
 
 textures/base_trim/xborder12b
 {
-	qer_editorimage textures/base_trim/border12b.jpg
+	qer_editorimage textures/base_trim/border12b.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_trim/border12bfx.jpg
+	q3map_lightimage textures/base_trim/border12bfx.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_trim/border12b.jpg
+		map textures/base_trim/border12b.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_trim/border12bfx.jpg
+		map textures/base_trim/border12bfx.tga
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -523,7 +523,7 @@ textures/base_trim/yellow_rustc
 {
 	qer_editorimage textures/base_trim/yellow_rustc.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .25 .25
 		rgbGen identity
@@ -537,5 +537,20 @@ textures/base_trim/yellow_rustc
 		map $lightmap
 		blendFunc gl_dst_color gl_zero
 		rgbGen identity
+	}
+}
+
+// RWA: restore missing id shader definition.
+textures/base_trim/pewter_spec
+{
+	{
+		rgbGen identity
+		map $lightmap
+	}
+	{
+		map textures/base_trim/pewter_spec.tga
+		blendFunc GL_DST_COLOR GL_SRC_ALPHA
+		rgbGen identity
+		alphaGen lightingSpecular
 	}
 }

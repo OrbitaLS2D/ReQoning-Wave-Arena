@@ -8,7 +8,7 @@ textures/base_wall/atech1_alpha
 {
 	qer_editorimage textures/base_wall/atech1_alpha.tga
 	{
-		map textures/sfx/hologirl.jpg
+		map textures/sfx/hologirl.tga
 		tcMod scale 2 .4
 		tcMod scroll 6 .6
 		blendFunc GL_ONE GL_ZERO
@@ -29,10 +29,10 @@ textures/base_wall/atech1_alpha
 textures/base_wall/atechengine_ax
 {
 	qer_editorimage textures/base_wall/atechengine_ax.tga
-	q3map_lightimage textures/base_wall/atechengine_ax2.jpg
+	q3map_lightimage textures/base_wall/atechengine_ax2.tga
 	q3map_surfacelight 300
 	{
-		map textures/sfx/proto_zzztpink.jpg
+		map textures/sfx/proto_zzztpink.tga
 		tcMod rotate 60
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
@@ -54,19 +54,19 @@ textures/base_wall/atechengine_ax
 
 textures/base_wall/basewall01_ow
 {
-	qer_editorimage textures/base_wall/basewall01_ow.jpg
-	q3map_lightimage textures/base_wall/basewall01_owfx.jpg
+	qer_editorimage textures/base_wall/basewall01_ow.tga
+	q3map_lightimage textures/base_wall/basewall01_owfx.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/basewall01_ow.jpg
+		map textures/base_wall/basewall01_ow.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/basewall01_owfx.jpg
+		map textures/base_wall/basewall01_owfx.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .5 0.5 0 .5
 	}
@@ -75,14 +75,14 @@ textures/base_wall/basewall01_ow
 textures/base_wall/basewall01bit
 {
 	qer_editorimage textures/base_wall/basewall01bit.tga
-	q3map_lightimage textures/base_wall/basewall01bitfx.jpg
+	q3map_lightimage textures/base_wall/basewall01bitfx.tga
 	q3map_surfacelight 300
 	{
 		map textures/base_wall/basewall01bit.tga
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/basewall01bitfx.jpg
+		map textures/base_wall/basewall01bitfx.tga
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 3.3 1
 		rgbGen wave sin .5 0.5 0 5
@@ -108,13 +108,13 @@ textures/base_wall/basewall01bit
 
 textures/base_wall/bloodstain
 {
-	qer_editorimage textures/base_wall/bloodstain.jpg
+	qer_editorimage textures/base_wall/bloodstain.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/bloodstain.jpg
+		map textures/base_wall/bloodstain.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -146,7 +146,7 @@ textures/base_wall/bluemetal1c
 {
 	qer_editorimage textures/base_wall/bluemetal1c.tga
 	{
-		map textures/base_wall/chrome_env2.jpg
+		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -163,20 +163,27 @@ textures/base_wall/bluemetal1c
 	}
 }
 
+// RWA: match id shader functions.
 textures/base_wall/bluemetal1light
 {
-	qer_editorimage textures/base_wall/bluemetal1light_bl.jpg
+	//surfaceparm nomarks
 	q3map_surfacelight 1000
-	q3map_lightimage textures/base_wall/bluemetal1light_bl.jpg
+	q3map_lightimage textures/base_wall/bluemetal1light_bl.tga
 	light 1
+	// blue light in a metal wall
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/bluemetal1light_bl.jpg
+		map textures/base_wall/bluemetal1light.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+	{
+		map textures/base_wall/bluemetal1light_bl.tga
 		rgbGen wave sin 0.5 0.1 1 0.5
-		blendFunc GL_ONE GL_ONE
+		blendfunc GL_ONE GL_ONE
 	}
 }
 
@@ -184,7 +191,7 @@ textures/base_wall/bluemetalsupport2
 {
 	qer_editorimage textures/base_wall/bluemetalsupport2.tga
 	{
-		map textures/base_wall/chrome_env2.jpg
+		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -205,9 +212,9 @@ textures/base_wall/bluemetalsupport2b
 {
 	qer_editorimage textures/base_wall/bluemetalsupport2b.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall/bluemetalsupport2bglow.jpg
+	q3map_lightimage textures/base_wall/bluemetalsupport2bglow.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -223,7 +230,7 @@ textures/base_wall/bluemetalsupport2b
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/bluemetalsupport2bglow.jpg
+		map textures/base_wall/bluemetalsupport2bglow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 .2
 	}
@@ -233,7 +240,7 @@ textures/base_wall/bluemetalsupport2c_1vent
 {
 	qer_editorimage textures/base_wall/bluemetalsupport2c_1vent.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -256,7 +263,7 @@ textures/base_wall/bluemetalsupport2clight
 	surfaceparm nomarks
 	q3map_surfacelight 500
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -272,7 +279,7 @@ textures/base_wall/bluemetalsupport2clight
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/bluemetalsupport2clight.glow.jpg
+		map textures/base_wall/bluemetalsupport2clight.glow.tga
 		blendFunc add
 		rgbGen wave sawtooth .6 .1 0 4
 	}
@@ -282,7 +289,7 @@ textures/base_wall/bluemetalsupport2d_1
 {
 	qer_editorimage textures/base_wall/bluemetalsupport2d_1.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -304,9 +311,9 @@ textures/base_wall/bluemetalsupport2eye
 	qer_editorimage textures/base_wall/bluemetalsupport2eye.tga
 	surfaceparm nomarks
 	q3map_surfacelight 300
-	q3map_lightimage textures/base_wall/bluemetalsupport2eyel.jpg
+	q3map_lightimage textures/base_wall/bluemetalsupport2eyel.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -322,7 +329,7 @@ textures/base_wall/bluemetalsupport2eye
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/bluemetalsupport2eyel.jpg
+		map textures/base_wall/bluemetalsupport2eyel.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave triangle .5 .5 0 .5
 	}
@@ -332,7 +339,7 @@ textures/base_wall/bluemetalsupport2f
 {
 	qer_editorimage textures/base_wall/bluemetalsupport2f.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -352,7 +359,7 @@ textures/base_wall/bluemetalsupport_shiny
 {
 	qer_editorimage textures/base_wall/bluemetalsupport_shiny.tga
 	{
-		map textures/base_wall/chrome_env2.jpg
+		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -373,9 +380,9 @@ textures/base_wall/blumtlspt2b
 {
 	qer_editorimage textures/base_wall/blumtlspt2b.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall/blumtlspt2bglow.jpg
+	q3map_lightimage textures/base_wall/blumtlspt2bglow.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -391,7 +398,7 @@ textures/base_wall/blumtlspt2b
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/bluemetalsupport2bglow.jpg
+		map textures/base_wall/bluemetalsupport2bglow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 .2
 	}
@@ -439,14 +446,14 @@ textures/base_wall/blupaintedmetalcomp
 
 textures/base_wall/c_met5_2_trans
 {
-	qer_editorimage textures/base_wall/c_met5_2.jpg
+	qer_editorimage textures/base_wall/c_met5_2.tga
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/c_met5_2.jpg
+		map textures/base_wall/c_met5_2.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -456,7 +463,7 @@ textures/base_wall/comp3c
 {
 	qer_editorimage textures/base_wall/comp3c.tga
 	{
-		map textures/base_wall/comp3env.jpg
+		map textures/base_wall/comp3env.tga
 		rgbGen identity
 		tcGen environment
 	}
@@ -481,7 +488,7 @@ textures/base_wall/concrete4
 {
 	qer_editorimage textures/base_wall/concrete4.tga
 	{
-		map textures/liquids/protolava2.jpg
+		map textures/liquids/protolava2.tga
 		tcMod scale .2 .2
 		tcMod scroll .04 .03
 		tcMod turb 0 .1 0 .01
@@ -505,7 +512,7 @@ textures/base_wall/dooreye
 	qer_editorimage textures/base_wall/dooreye.tga
 	surfaceparm nomarks
 	q3map_surfacelight 300
-	q3map_lightimage textures/base_wall/dooreyelight.jpg
+	q3map_lightimage textures/base_wall/dooreyelight.tga
 	{
 		map $lightmap
 		rgbGen identity
@@ -516,7 +523,7 @@ textures/base_wall/dooreye
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/dooreyelight.jpg
+		map textures/base_wall/dooreyelight.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave triangle .5 .5 0 .5
 	}
@@ -524,21 +531,21 @@ textures/base_wall/dooreye
 
 textures/base_wall/dooreye2
 {
-	qer_editorimage textures/base_wall/dooreye2.jpg
+	qer_editorimage textures/base_wall/dooreye2.tga
 	surfaceparm nomarks
 	q3map_surfacelight 300
-	q3map_lightimage textures/base_wall/dooreyelight.jpg
+	q3map_lightimage textures/base_wall/dooreyelight.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/dooreye2.jpg
+		map textures/base_wall/dooreye2.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/dooreyelight.jpg
+		map textures/base_wall/dooreyelight.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave triangle .5 .5 0 .5
 	}
@@ -546,21 +553,21 @@ textures/base_wall/dooreye2
 
 textures/base_wall/dooreye3
 {
-	qer_editorimage textures/base_wall/dooreye3.jpg
+	qer_editorimage textures/base_wall/dooreye3.tga
 	surfaceparm nomarks
 	q3map_surfacelight 300
-	q3map_lightimage textures/base_wall/dooreyelight.jpg
+	q3map_lightimage textures/base_wall/dooreyelight.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/dooreye3.jpg
+		map textures/base_wall/dooreye3.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/dooreyelight.jpg
+		map textures/base_wall/dooreyelight.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave triangle .5 .5 0 .5
 	}
@@ -568,8 +575,8 @@ textures/base_wall/dooreye3
 
 textures/base_wall/future9light
 {
-	qer_editorimage textures/base_wall/future9light.jpg
-	q3map_lightimage textures/base_wall/future9light.color.jpg
+	qer_editorimage textures/base_wall/future9light.tga
+	q3map_lightimage textures/base_wall/future9light.color.tga
 	q3map_surfacelight 400
 	light 1
 	{
@@ -577,12 +584,12 @@ textures/base_wall/future9light
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/future9light.jpg
+		map textures/base_wall/future9light.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_wall/future9light.blend.jpg
+		map textures/base_wall/future9light.blend.tga
 		rgbGen wave sin 0.5 0.1 1 0.5
 		blendFunc GL_ONE GL_ONE
 	}
@@ -629,6 +636,7 @@ textures/base_wall/glass_frame
 		map textures/base_wall/glass_frame.tga
 		alphaFunc GE128
 		depthWrite
+		rgbGen identity
 	}
 	{
 		map $lightmap
@@ -641,7 +649,7 @@ textures/base_wall/green_con04
 {
 	qer_editorimage textures/base_wall/green_con04.tga
 	{
-		map textures/sfx/specular.jpg
+		map textures/sfx/specular.tga
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -660,14 +668,14 @@ textures/base_wall/green_con04
 
 textures/base_wall/green_contrim_noisey
 {
-	qer_editorimage textures/base_wall/green_contrim.jpg
+	qer_editorimage textures/base_wall/green_contrim.tga
 	surfaceparm metalsteps
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/green_contrim.jpg
+		map textures/base_wall/green_contrim.tga
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -677,7 +685,7 @@ textures/base_wall/grill
 {
 	qer_editorimage textures/base_wall/grill.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -742,20 +750,20 @@ textures/base_wall/kcgrate1
 
 textures/base_wall/medal_impressive
 {
-	qer_editorimage textures/base_wall/medal_impressive.jpg
+	qer_editorimage textures/base_wall/medal_impressive.tga
 	q3map_surfacelight 100
 	{
-		animMap .25 textures/base_wall/medal_impressive.jpg textures/base_wall/medal_gauntlet.jpg textures/base_wall/medal_excellent.jpg textures/base_wall/medal_accuracy.tga textures/base_wall/medal_victory.tga textures/base_wall/medal_frags.tga
+		animMap .25 textures/base_wall/medal_impressive.tga textures/base_wall/medal_gauntlet.tga textures/base_wall/medal_excellent.tga textures/base_wall/medal_accuracy.tga textures/base_wall/medal_victory.tga textures/base_wall/medal_frags.tga
 		rgbGen wave sawtooth 0 1 0 .25
 	}
 	{
-		map textures/base_wall/comp3textd.jpg
+		map textures/base_wall/comp3textd.tga
 		blendFunc add
 		tcMod scroll 5 .25
 		rgbGen wave inversesawtooth 0 1 0 .25
 	}
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .5 .5
 		blendFunc add
@@ -777,7 +785,7 @@ textures/base_wall/metaltechgeomtrn
 {
 	qer_editorimage textures/base_wall/metaltechgeomtrn.tga
 	{
-		map textures/sfx/fire_ctfblue.jpg
+		map textures/sfx/fire_ctfblue.tga
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -814,7 +822,7 @@ textures/base_wall/metaltechgeomtrn_red
 {
 	qer_editorimage textures/base_wall/metaltechgeomtrn.tga
 	{
-		map textures/sfx/fire_ctfred.jpg
+		map textures/sfx/fire_ctfred.tga
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -873,13 +881,13 @@ textures/base_wall/patch10_beat4_drip
 
 textures/base_wall/patch10_beatup4_shiny2
 {
-	qer_editorimage textures/base_wall/patch10_beatup4_shiny2.jpg
+	qer_editorimage textures/base_wall/patch10_beatup4_shiny2.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/patch10_beatup4_shiny2.jpg
+		map textures/base_wall/patch10_beatup4_shiny2.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -888,13 +896,13 @@ textures/base_wall/patch10_beatup4_shiny2
 
 textures/base_wall/patch11_shiny
 {
-	qer_editorimage textures/base_wall/patch11_shiny.jpg
+	qer_editorimage textures/base_wall/patch11_shiny.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/patch11_shiny.jpg
+		map textures/base_wall/patch11_shiny.tga
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -993,20 +1001,20 @@ textures/base_wall/protobanner_still
 
 textures/base_wall/q3tourneyscreen
 {
-	qer_editorimage textures/base_wall/q3tourney1.jpg
+	qer_editorimage textures/base_wall/q3tourney1.tga
 	q3map_surfacelight 100
 	{
-		animMap .25 textures/base_wall/q3tourney1.jpg textures/base_wall/q3tourney2.jpg textures/base_wall/q3tourney3.jpg textures/base_wall/q3tourney4.jpg textures/base_wall/q3tourney5.jpg
+		animMap .25 textures/base_wall/q3tourney1.tga textures/base_wall/q3tourney2.tga textures/base_wall/q3tourney3.tga textures/base_wall/q3tourney4.tga textures/base_wall/q3tourney5.tga
 		rgbGen wave sawtooth 0 1 0 .25
 	}
 	{
-		map textures/base_wall/comp3textd.jpg
+		map textures/base_wall/comp3textd.tga
 		blendFunc add
 		rgbGen wave inversesawtooth 0 1 0 .25
 		tcMod scroll 5 .25
 	}
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .5 .5
 		blendFunc add
@@ -1028,7 +1036,7 @@ textures/base_wall/shinybluemetal1b
 {
 	qer_editorimage textures/base_wall/shinybluemetal1b.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .25 .25
 		rgbGen identity
@@ -1069,11 +1077,11 @@ textures/base_wall/shinygrate1_4
 textures/base_wall/shinygrate1_4_glow
 {
 	qer_editorimage textures/base_wall/shinygrate1_4_glow.tga
-	q3map_lightimage textures/base_wall/shinygrate1_4_glow_light2.jpg
+	q3map_lightimage textures/base_wall/shinygrate1_4_glow_light2.tga
 	q3map_surfacelight 100
 	q3map_lightsubdivide 32
 	{
-		map textures/sfx/electricslime.jpg
+		map textures/sfx/electricslime.tga
 		rgbGen wave sin .5 .5 0 1
 		tcMod scale .25 .25
 		tcMod scroll -10 -1
@@ -1089,7 +1097,7 @@ textures/base_wall/shinygrate1_4_glow
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/base_wall/shinygrate1_4_glow_light2.jpg
+		map textures/base_wall/shinygrate1_4_glow_light2.tga
 		blendFunc gl_one gl_one
 		rgbGen wave triangle .2 .01 0 10
 	}
@@ -1097,7 +1105,7 @@ textures/base_wall/shinygrate1_4_glow
 
 textures/base_wall/shinymetal2
 {
-	qer_editorimage textures/base_wall/shinymetal2.jpg
+	qer_editorimage textures/base_wall/shinymetal2.tga
 	{
 		map $lightmap
 		tcGen environment
@@ -1109,7 +1117,7 @@ textures/base_wall/shinymetal2
 		blendFunc GL_ONE GL_SRC_COLOR
 	}
 	{
-		map textures/base_wall/shinymetal2.jpg
+		map textures/base_wall/shinymetal2.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -1119,7 +1127,7 @@ textures/base_wall/steed1gd
 {
 	qer_editorimage textures/base_wall/steed1gd.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -1140,7 +1148,7 @@ textures/base_wall/steedmetal2
 {
 	qer_editorimage textures/base_wall/steedmetal2.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -1159,8 +1167,8 @@ textures/base_wall/steedmetal2
 
 textures/base_wall/symbol_bluelt1
 {
-	qer_editorimage textures/base_wall/symbol_bluelt1.jpg
-	q3map_lightimage textures/base_wall/symbol_bluelt1_mask.jpg
+	qer_editorimage textures/base_wall/symbol_bluelt1.tga
+	q3map_lightimage textures/base_wall/symbol_bluelt1_mask.tga
 	q3map_surfacelight 100
 	light 1
 	{
@@ -1168,12 +1176,12 @@ textures/base_wall/symbol_bluelt1
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/symbol_bluelt1.jpg
+		map textures/base_wall/symbol_bluelt1.tga
 		blendFunc filter
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/symbol_bluelt1_mask.jpg
+		map textures/base_wall/symbol_bluelt1_mask.tga
 		blendFunc add
 		rgbGen wave sawtooth .2 .05 0 7
 	}
@@ -1183,7 +1191,7 @@ textures/base_wall/train1
 {
 	qer_editorimage textures/base_wall/train1.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		tcGen environment
 		tcMod scale .25 .1
 		rgbGen identity
@@ -1197,5 +1205,20 @@ textures/base_wall/train1
 		map $lightmap
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
+	}
+}
+
+// RWA: restore missing id shader definition.
+textures/base_wall/steed1gf
+{
+	{
+		map $lightmap
+		rgbgen identity
+	}
+	{
+		map textures/base_wall/steed1gf.tga
+		blendFunc GL_DST_COLOR GL_SRC_ALPHA
+		rgbGen identity
+		alphaGen lightingSpecular
 	}
 }

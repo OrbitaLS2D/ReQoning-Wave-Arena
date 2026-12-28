@@ -34,9 +34,9 @@ textures/base_wall2/blue_line
 {
 	qer_editorimage textures/base_wall2/blue_line.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/blue_line_glow.jpg
+	q3map_lightimage textures/base_wall2/blue_line_glow.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -52,7 +52,7 @@ textures/base_wall2/blue_line
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/blue_line_glow.jpg
+		map textures/base_wall2/blue_line_glow.tga
 		blendFunc add
 	}
 }
@@ -61,7 +61,7 @@ textures/base_wall2/blue_metal
 {
 	qer_editorimage textures/base_wall2/blue_metal.tga
 	{
-		map textures/base_wall/chrome_env2.jpg
+		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -80,17 +80,17 @@ textures/base_wall2/blue_metal
 
 textures/base_wall2/blue_red_stripe
 {
-	qer_editorimage textures/base_wall2/blue_red_stripe.jpg
+	qer_editorimage textures/base_wall2/blue_red_stripe.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/blue_red_stripe.jpg
+	q3map_lightimage textures/base_wall2/blue_red_stripe.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/blue_red_stripe.jpg
+		map textures/base_wall2/blue_red_stripe.tga
 		blendFunc filter
 		rgbGen identity
 	}
@@ -100,7 +100,7 @@ textures/base_wall2/blue_red_stripe
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/blue_red_stripe.jpg
+		map textures/base_wall2/blue_red_stripe.tga
 		blendFunc add
 		rgbGen wave sin .25 .25 0 1
 	}
@@ -108,17 +108,17 @@ textures/base_wall2/blue_red_stripe
 
 textures/base_wall2/blue_solid
 {
-	qer_editorimage textures/base_wall2/blue_solid.jpg
+	qer_editorimage textures/base_wall2/blue_solid.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/blue_solid.jpg
+	q3map_lightimage textures/base_wall2/blue_solid.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/blue_solid.jpg
+		map textures/base_wall2/blue_solid.tga
 		blendFunc filter
 		rgbGen identity
 	}
@@ -128,7 +128,7 @@ textures/base_wall2/blue_solid
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/blue_solid.jpg
+		map textures/base_wall2/blue_solid.tga
 		blendFunc add
 		rgbGen wave sin .25 .25 0 1
 	}
@@ -136,9 +136,9 @@ textures/base_wall2/blue_solid
 
 textures/base_wall2/blue_warning_light
 {
-	qer_editorimage textures/proto2/bluelight_off.jpg
+	qer_editorimage textures/proto2/bluelight_off.tga
 	{
-		map textures/proto2/bluelight_off.jpg
+		map textures/proto2/bluelight_off.tga
 		rgbGen identity
 	}
 	{
@@ -150,12 +150,12 @@ textures/base_wall2/blue_warning_light
 
 textures/base_wall2/bluearrows
 {
-	qer_editorimage textures/base_wall2/bluearrows.jpg
+	qer_editorimage textures/base_wall2/bluearrows.tga
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/bluearrows.jpg
+		map textures/base_wall2/bluearrows.tga
 		blendFunc add
 		rgbGen identity
 	}
@@ -250,7 +250,7 @@ textures/base_wall2/jumppad_blue_kc
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/jumpadb.jpg
+		map textures/sfx2/jumpadb.tga
 		blendFunc GL_ONE GL_ZERO
 		depthFunc equal
 		tcMod rotate 130
@@ -264,7 +264,7 @@ textures/base_wall2/jumppad_blue_kc
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadb2.jpg
+		clampMap textures/sfx2/jumpadb2.tga
 		blendFunc Add
 		depthFunc equal
 		tcMod rotate 130
@@ -302,7 +302,7 @@ textures/base_wall2/jumppad_ntrl_kc
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/jumpadn.jpg
+		map textures/sfx2/jumpadn.tga
 		blendFunc GL_ONE GL_ZERO
 		depthFunc equal
 		tcMod rotate 130
@@ -316,7 +316,7 @@ textures/base_wall2/jumppad_ntrl_kc
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadn2.jpg
+		clampMap textures/sfx2/jumpadn2.tga
 		blendFunc Add
 		depthFunc equal
 		tcMod rotate 130
@@ -354,7 +354,7 @@ textures/base_wall2/jumppad_red_kc
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/jumpadr.jpg
+		map textures/sfx2/jumpadr.tga
 		blendFunc GL_ONE GL_ZERO
 		depthFunc equal
 		tcMod rotate 130
@@ -368,7 +368,7 @@ textures/base_wall2/jumppad_red_kc
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadr2.jpg
+		clampMap textures/sfx2/jumpadr2.tga
 		blendFunc Add
 		depthFunc equal
 		tcMod rotate 130
@@ -437,9 +437,9 @@ textures/base_wall2/red_line
 {
 	qer_editorimage textures/base_wall2/red_line.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/red_line_glow.jpg
+	q3map_lightimage textures/base_wall2/red_line_glow.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -455,7 +455,7 @@ textures/base_wall2/red_line
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/red_line_glow.jpg
+		map textures/base_wall2/red_line_glow.tga
 		blendFunc add
 	}
 }
@@ -464,7 +464,7 @@ textures/base_wall2/red_metal
 {
 	qer_editorimage textures/base_wall2/red_metal.tga
 	{
-		map textures/base_wall/chrome_env2.jpg
+		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
@@ -483,17 +483,17 @@ textures/base_wall2/red_metal
 
 textures/base_wall2/red_solid
 {
-	qer_editorimage textures/base_wall2/red_solid.jpg
+	qer_editorimage textures/base_wall2/red_solid.tga
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/red_solid.jpg
+	q3map_lightimage textures/base_wall2/red_solid.tga
 	{
-		map textures/base_wall/chrome_env.jpg
+		map textures/base_wall/chrome_env.tga
 		rgbGen identity
 		tcGen environment
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/red_solid.jpg
+		map textures/base_wall2/red_solid.tga
 		blendFunc filter
 		rgbGen identity
 	}
@@ -503,7 +503,7 @@ textures/base_wall2/red_solid
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/red_solid.jpg
+		map textures/base_wall2/red_solid.tga
 		blendFunc add
 		rgbGen wave sin .25 .25 0 1
 	}
@@ -511,12 +511,12 @@ textures/base_wall2/red_solid
 
 textures/base_wall2/redarrows
 {
-	qer_editorimage textures/base_wall2/redarrows.jpg
+	qer_editorimage textures/base_wall2/redarrows.tga
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/redarrows.jpg
+		map textures/base_wall2/redarrows.tga
 		blendFunc add
 		rgbGen identity
 	}
@@ -537,11 +537,11 @@ textures/base_wall2/redrust
 textures/base_wall2/runway_blue
 {
 	qer_editorimage textures/base_wall2/runway_blue.tga
-	q3map_lightimage textures/base_light/runway_blue_glow.jpg
+	q3map_lightimage textures/base_light/runway_blue_glow.tga
 	surfaceparm nomarks
 	q3map_surfacelight 400
 	{
-		map textures/base_wall2/runway_blue_glow.jpg
+		map textures/base_wall2/runway_blue_glow.tga
 		tcMod scale 1 .25
 		rgbGen wave square -1 2 .5 8
 		tcMod scroll 0 .5
@@ -557,7 +557,7 @@ textures/base_wall2/runway_blue
 		blendFunc filter
 	}
 	{
-		map textures/base_wall2/runwayb_blue.jpg
+		map textures/base_wall2/runwayb_blue.tga
 		blendFunc add
 		rgbGen identity
 	}
@@ -566,11 +566,11 @@ textures/base_wall2/runway_blue
 textures/base_wall2/runway_red
 {
 	qer_editorimage textures/base_wall2/runway_red.tga
-	q3map_lightimage textures/base_light/runway_red_glow.jpg
+	q3map_lightimage textures/base_light/runway_red_glow.tga
 	surfaceparm nomarks
 	q3map_surfacelight 400
 	{
-		map textures/base_wall2/runway_red_glow.jpg
+		map textures/base_wall2/runway_red_glow.tga
 		tcMod scale 1 .25
 		rgbGen wave square -1 2 .5 8
 		tcMod scroll 0 .5
@@ -586,7 +586,7 @@ textures/base_wall2/runway_red
 		blendFunc filter
 	}
 	{
-		map textures/base_wall2/runwayb_red.jpg
+		map textures/base_wall2/runwayb_red.tga
 		blendFunc add
 		rgbGen identity
 	}
@@ -594,19 +594,19 @@ textures/base_wall2/runway_red
 
 textures/base_wall2/space_panel
 {
-	qer_editorimage textures/base_wall2/space_panel.jpg
+	qer_editorimage textures/base_wall2/space_panel.tga
 	{
-		map textures/base_wall2/space_panel.jpg
+		map textures/base_wall2/space_panel.tga
 		rgbGen identity
 		tcMod scale .5 .5
 	}
 	{
-		map textures/base_wall2/space_panel_alt.jpg
+		map textures/base_wall2/space_panel_alt.tga
 		blendFunc filter
 		rgbGen wave sin .5 0 0 0
 	}
 	{
-		map textures/base_wall2/lensflare.jpg
+		map textures/base_wall2/lensflare.tga
 		blendFunc add
 		tcGen environment
 	}
