@@ -2,10 +2,11 @@ rwapak5-q3compat.pk3 - ReQoning Wave Arena Q3/Q3TA compatibility assets
 =====================================================================
 
 This pak holds clean-room, GPL-compatible replacement assets for Quake III
-Arena and Team Arena map paths: textures, skybox/env images, gfx effects,
-sprites, mapobject skins, mapobject MD3 models, and their shaders
-(scripts/q3compat_*.shader). They let maps made in the Q3/Q3TA format run
-without id Software's copyrighted assets.
+Arena, Team Arena, and Threewave map paths not already covered by RWA's
+OpenArena assets: textures, skybox/env images, gfx effects, mapobject skins,
+7 mapobject MD3 models, and 29 shader files (scripts/q3compat_*.shader).
+They let maps made in the Q3/Q3TA format run without id Software's
+copyrighted assets.
 
 All assets in this pak are original work by Pew Pew Productions (GPL v2 or
 later, or CC0), or are derived from these freely licensed upstream sources:
@@ -25,6 +26,21 @@ the source repository, not in this pak:
 
   https://github.com/OrbitaLS2D/ReQoning-Wave-Arena
   folder: q3compat-reference/
+
+Current status (where we left off, Dec 28, 2026):
+- Removed 3 unused exact-text OpenArena shader overlaps; kept the 2 mpteam8
+  compat shaders under their compat names.
+- Pruned 949 unused compat files (extra JPG siblings, unreferenced images,
+  unshipped images only referenced by unused shaders, and 20 completely
+  unused shader files), leaving 1,143 files (including 5 uncertain lowercase
+  models/mapobjects/bitch/*.tga case-duplicates kept for review).
+- Updated q3ctf1 courtyard column front (skullsvertgrayslot02a.tga) to match
+  OpenArena's bronze stacked-skull column sides and updated
+  grenammobutton.tga. Dropped the latest arch reshape for ctf_arch_r.tga and
+  ctf_arch_b.tga because it looked squished; left both arches as the
+  pre-squish files.
+- Next: review the 5 lowercase models/mapobjects/bitch/*.tga case-duplicates,
+  remaining 55 JPG images in later themes, and missing map audio/videos.
 
 License: GNU General Public License v2 or later (see docs/COPYING.txt in
 rwapak1-scripts.pk3), except CC0 source material, which stays CC0.

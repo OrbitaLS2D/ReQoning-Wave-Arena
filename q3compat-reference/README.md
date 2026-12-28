@@ -8,7 +8,7 @@ built into `rwapak5-q3compat.pk3`.
 
 `rwapak5-q3compat.pk3` supplies clean-room, GPL-compatible replacements for the
 Quake III Arena and Team Arena map asset paths that RWA's own assets do not
-cover: textures and skybox/env images, gfx effects, sprites, mapobject skins,
+cover: textures and skybox/env images, gfx effects, mapobject skins,
 mapobject MD3 models, and the shaders for them. With it, maps made in the
 Q3/Q3TA format can run without id Software's copyrighted assets.
 
@@ -19,9 +19,8 @@ Contents of the pak (from `q3compat/`):
 | `textures/` | replacement map textures |
 | `env/` | skybox faces |
 | `gfx/` | effect images |
-| `sprites/` | sprite frames |
 | `models/mapobjects/` | mapobject skins and 7 MD3 models |
-| `scripts/q3compat_*.shader` | shaders for the paths above |
+| `scripts/q3compat_*.shader` | 29 shader files for the paths above |
 | `README-q3compat.txt` | short notice shipped at the pak root |
 
 Audio replacements are not part of this pak yet. The 91 sound paths still
@@ -43,7 +42,9 @@ the `sbs_paired_fit_*` sheets.
 
 ## Where we left off
 
-Where we left off: this pass finishes tech base, map objects, scripts, and TGA for the completed themes (tech base, gothic, CTF, and map objects). Later themes that still have JPG files are next after the pause.
+Where we left off (Dec 28, 2026): removed 3 unused exact-text OpenArena shader overlaps (keeping the 2 `mpteam8` compat shaders under their compat names and leaving OpenArena scripts untouched), updated `q3compat_sfx.shader` `letters2..5` references to `.tga`, pruned 949 unused files from `q3compat/` (leaving 1,143 files across 29 shader files), updated `q3ctf1` courtyard column front (`skullsvertgrayslot02a.tga`) and `grenammobutton.tga`, kept the darker blue hallway (`assets/textures/ctf/test2.tga` and `test2.jpg`), and rebuilt `rwapak5-q3compat.pk3` via `make compat`. The latest upper-arch reshape for `ctf_arch_r.tga` and `ctf_arch_b.tga` was dropped because it looked squished; both arches were left as the pre-squish files. Next: review the 5 uncertain lowercase `models/mapobjects/bitch/*.tga` case-duplicates, convert the remaining 55 JPG images in later themes if desired, and handle missing map audio/videos later.
+
+Earlier pass (already pushed in `5d36efa`): finished tech base, map objects, scripts, and TGA for the completed themes (tech base, gothic, CTF, and map objects).
 
 This pass finished the later tech base folders `base_support`, `base_object`, `base`, `base_door`, `base_floor2`, `base_button`, and `base_stone`. The alpha on `textures/base_door/shinymetaldoor_outside3a.tga` and `textures/base_door/shinymetaldoor_outside3b.tga` was inverted and is corrected. `textures/base_support/z_support.tga` again uses the id alpha cutout.
 
@@ -57,7 +58,7 @@ Restored the three obelisks on `ctf_compromise`, sitting on the floor at the fla
 
 Removed our `textures/base/comp_panel.tga` and `textures/base/comp_panel.blend.tga`, which were made from a Xonotic texture and were not shipped by id. Id's `textures/base/comp_panel` shader is kept.
 
-The compatibility pak has not been rebuilt or pushed as part of this documentation update. The private test map pak `q3maps.pk3` has not been built yet.
+`rwapak5-q3compat.pk3` is rebuilt via `make compat`. The private test map pak `q3maps.pk3` has not been built yet.
 
 ## License and provenance of the shipped assets
 

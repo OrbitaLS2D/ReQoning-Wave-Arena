@@ -248,46 +248,6 @@ textures/liquids/calm_poollight2
 	}
 }
 
-textures/liquids/clear_ripple1_q3dm1
-{
-	qer_editorimage textures/liquids/pool3d_3.tga
-	qer_trans .5
-	q3map_globaltexture
-	surfaceparm trans
-	surfaceparm nonsolid
-	surfaceparm water
-	cull disable
-	deformVertexes wave 64 sin .5 .5 0 .5
-	{
-		map textures/liquids/pool3d_5.tga
-		blendFunc GL_dst_color GL_one
-		rgbGen identity
-		tcMod scale .5 .5
-		tcMod transform 1.5 0 1.5 1 1 2
-		tcMod scroll -.05 .001
-	}
-	{
-		map textures/liquids/pool3d_6.tga
-		blendFunc GL_dst_color GL_one
-		rgbGen identity
-		tcMod scale .5 .5
-		tcMod transform 0 1.5 1 1.5 2 1
-		tcMod scroll .025 -.001
-	}
-	{
-		map textures/liquids/pool3d_3.tga
-		blendFunc GL_dst_color GL_one
-		rgbGen identity
-		tcMod scale .25 .5
-		tcMod scroll .001 .025
-	}
-	{
-		map $lightmap
-		blendFunc GL_dst_color GL_zero
-		rgbGen identity
-	}
-}
-
 textures/liquids/flatripplewater_1500
 {
 	qer_editorimage textures/liquids/pool2.tga

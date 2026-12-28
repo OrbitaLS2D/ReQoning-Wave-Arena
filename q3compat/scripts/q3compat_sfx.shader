@@ -343,7 +343,7 @@ textures/sfx/blocks18ccomputer
 		rgbGen identity
 	}
 	{
-		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.jpg textures/sfx/compscreen/letters3.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters4.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters5.jpg
+		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.tga textures/sfx/compscreen/letters3.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters4.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters5.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 2
 	}
@@ -700,7 +700,7 @@ textures/sfx/computer_blocks17
 		rgbGen identity
 	}
 	{
-		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.jpg textures/sfx/compscreen/letters3.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters4.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters5.jpg
+		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.tga textures/sfx/compscreen/letters3.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters4.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters5.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 2
 	}
@@ -721,7 +721,7 @@ textures/sfx/computerblocks11b
 		rgbGen identity
 	}
 	{
-		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.jpg textures/sfx/compscreen/letters3.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters4.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters5.jpg
+		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.tga textures/sfx/compscreen/letters3.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters4.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters5.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 2
 	}
@@ -742,7 +742,7 @@ textures/sfx/computerblocks15
 		rgbGen identity
 	}
 	{
-		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.jpg textures/sfx/compscreen/letters3.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters4.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters5.jpg
+		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.tga textures/sfx/compscreen/letters3.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters4.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters5.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 2
 	}
@@ -763,7 +763,7 @@ textures/sfx/computerpurptileb
 		rgbGen identity
 	}
 	{
-		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.jpg textures/sfx/compscreen/letters3.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters4.jpg textures/sfx/compscreen/letters5.jpg textures/sfx/compscreen/letters5.jpg
+		animMap 2 textures/sfx/compscreen/letters1.tga textures/sfx/compscreen/letters2.tga textures/sfx/compscreen/letters3.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters4.tga textures/sfx/compscreen/letters5.tga textures/sfx/compscreen/letters5.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 2
 	}

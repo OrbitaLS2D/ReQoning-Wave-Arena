@@ -1538,11 +1538,6 @@ models/mapobjects/weeds/weed02
 	}
 }
 
-models/mapobjects/flagbase/base_s
-{
-	surfaceparm nodraw
-}
-
 models/mapobjects/flagbase/beam_blue
 {
 	surfaceparm trans

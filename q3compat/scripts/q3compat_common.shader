@@ -60,12 +60,6 @@ textures/common/noimpact
 	surfaceparm noimpact
 }
 
-// RWA: match id shader functions.
-textures/common/nolightmap
-{
-	surfaceparm nolightmap
-}
-
 textures/common/pwclip
 {
 	qer_editorimage textures/common/pwclip.jpg
