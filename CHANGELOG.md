@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The connecting screen now overlays its centered text on the full-screen wordless menu background, without the framed picture or the bottom bar whose line crossed the connection message. The divider under the server address and the map loading screen are unchanged.
+
 - Added a commented, editable Linux dedicated server launcher, `runserver.sh`, with options for the port, first map and mode, and extra launch arguments. `make ded`, `make install` and plain `make` install it as an executable in the game folder only if it is missing, keeping an edited copy. Release archives will include it starting with the next release.
 
 - Colored Unix/Linux terminal output now shows all in-game colors, including extended colors (`^8`, `^9`, uppercase and lowercase letter codes, and console help colors), and plain terminal output strips all of them. Player info lines reset the terminal color at each `\` separator.

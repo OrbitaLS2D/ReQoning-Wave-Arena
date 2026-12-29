@@ -2057,8 +2057,6 @@ void Menu_Cache( void )
 	uis.rwaMenuBackShader = trap_R_RegisterShaderNoMip( "rwa_menuback" );
 	// RWA: wordless background of the other full-screen menus, 0 if it failed to load
 	uis.rwaMenuBackWordlessShader = trap_R_RegisterShaderNoMip( "rwa_menuback_wordless" );
-	uis.rwaLoadBackShader = trap_R_RegisterShaderNoMip( "menu/art/rwa_loadback" );
-	uis.rwaConnectShotShader = trap_R_RegisterShaderNoMip( "menu/art/rwa_connectshot" );
 
 	menu_in_sound	= trap_S_RegisterSound( "sound/misc/menu1.wav", qfalse );
 	menu_move_sound	= trap_S_RegisterSound( "sound/misc/menu2.wav", qfalse );

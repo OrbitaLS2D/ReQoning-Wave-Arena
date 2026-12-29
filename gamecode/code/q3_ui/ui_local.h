@@ -743,8 +743,6 @@ typedef struct {
 	qhandle_t			menuBackNoLogoShader;
 	qhandle_t			rwaMenuBackShader;	// RWA: 16:9 main menu art, 0 if missing
 	qhandle_t			rwaMenuBackWordlessShader;	// RWA: wordless art behind the other full-screen menus, 0 if missing
-	qhandle_t			rwaLoadBackShader;	// RWA: dark untitled connect/loading backdrop
-	qhandle_t			rwaConnectShotShader;	// RWA: arena render in the connecting screen frame
 	qhandle_t			charset;
 	qhandle_t			charsetProp;
 	qhandle_t			charsetPropGlow;
