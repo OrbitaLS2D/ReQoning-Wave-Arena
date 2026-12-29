@@ -49,6 +49,7 @@ sfxHandle_t menu_null_sound;
 sfxHandle_t weaponChangeSound;
 
 static qhandle_t	sliderBar;
+qhandle_t		rwa_colorBarPic;	// RWA: menu/art/fx_base, the Player Setup color bar
 static qhandle_t	sliderButton_0;
 static qhandle_t	sliderButton_1;
 
@@ -706,9 +707,14 @@ static void Slider_Draw( menuslider_s *s ) {
 	UI_DrawString( x - SMALLCHAR_WIDTH, y, s->generic.name, UI_RIGHT|style, color );
 
 	// draw slider
+	if ( s->generic.flags & QMF_RWA_COLORBAR ) {
+		// RWA: System page sliders use the Player Setup color bar (fx_base, 8 tall)
+		UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y + 4, s->width > 0 ? s->width : 96, 8, rwa_colorBarPic );
+	} else {
 	UI_SetColor( color );
 	UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y, s->width > 0 ? s->width : 96, 16, sliderBar );	// RWA: optional width
 	UI_SetColor( NULL );
+	}
 
 	// clamp thumb
 	if( s->maxvalue > s->minvalue )	{
@@ -2068,6 +2074,7 @@ void Menu_Cache( void )
 	menu_null_sound = -1;
 
 	sliderBar = trap_R_RegisterShaderNoMip( "menu/art/slider2" );
+	rwa_colorBarPic = trap_R_RegisterShaderNoMip( "menu/art/fx_base" );	// RWA
 	sliderButton_0 = trap_R_RegisterShaderNoMip( "menu/art/sliderbutt_0" );
 	sliderButton_1 = trap_R_RegisterShaderNoMip( "menu/art/sliderbutt_1" );
 }

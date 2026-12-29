@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Setup > System is still one page, now in three columns: VIDEO (Graphics Settings, Renderer, Video Mode, Fullscreen, VSync, Max FPS, Brightness, Map Overbright, Screen Size, Color Depth, GL Extensions), QUALITY (Lighting, Geometric Detail, Texture Detail, Texture Quality, Texture Filter, Anisotropy, Framebuffer, Anti-Aliasing, Supersampling, Bloom, HDR, Render Scale, Dynamic Lights, High Quality Sky), and SOUND (Effects Volume, Music Volume, Sound Quality, Doppler) with NETWORK under it (Rate, Snaps, Max Packets, Allow Download). Max FPS moved from Network. Every option on the page waits for Accept. Back, Escape, and leaving the page discard changes that were not accepted. Accept writes them and runs at most one restart. The sliders use the same color bar and drag behavior as the Player Setup color slider. Framebuffer (`r_fbo`) is an On/Off row above Anti-Aliasing and is not turned on automatically. Anti-Aliasing, Supersampling, Bloom, HDR, and Render Scale stay greyed out unless the pending Framebuffer value is On; turning Framebuffer off greys them again and keeps their values.
+
 - The connecting screen now overlays its centered text on the full-screen wordless menu background, without the framed picture or the bottom bar whose line crossed the connection message. The divider under the server address and the map loading screen are unchanged.
 
 - Added a commented, editable Linux dedicated server launcher, `runserver.sh`, with options for the port, first map and mode, and extra launch arguments. `make ded`, `make install` and plain `make` install it as an executable in the game folder only if it is missing, keeping an edited copy. Release archives will include it starting with the next release.

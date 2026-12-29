@@ -206,7 +206,7 @@ GRAPHICS OPTIONS MENU
 #define ID_SOUND		108
 #define ID_NETWORK		109
 
-// RWA: System page layout (one page: Video | Sound | Network, driver info under them)
+// RWA: System page layout (one page: Video | Advanced | Sound over Network, driver info under them)
 #define SYS_TOP			62
 #define SYS_ROW			15
 #define SYS_HEAD		20
@@ -221,29 +221,107 @@ GRAPHICS OPTIONS MENU
 static const char *sys_overbrightNames[] = { "0", "1", "2", "3", "4", NULL };
 static const char *sys_khzNames[] = { "22 kHz", "44 kHz", "48 kHz", NULL };
 static const int sys_khzValues[] = { 22, 44, 48 };
+// RWA: advanced video options (column 1)
+static const char *sys_msaaNames[] = { "Off", "2x", "4x", "8x", NULL };
+static const int sys_msaaValues[] = { 0, 2, 4, 8 };
+static const char *sys_anisoNames[] = { "Off", "2x", "4x", "8x", "16x", NULL };
+static const int sys_anisoValues[] = { 0, 2, 4, 8, 16 };
 
+#define PF_VIDRESTART			64		// RWA: latched video cvar: written by Accept, which then runs vid_restart
+enum {
+	SC_LIST, SC_RENDERER, SC_MODE, SC_FULLSCREEN, SC_COLORDEPTH, SC_EXTENSIONS,
+	SC_LIGHTING, SC_GEOMETRY, SC_TQ, SC_TEXTUREBITS, SC_FILTER
+};
+
+#define SYS_ANISO_CVAR			"r_ext_max_anisotropy"	// RWA: Anisotropy also sets r_ext_texture_filter_anisotropic
+
+static const char *sys_scaleNames[] = { "Off", "Nearest", "Nearest Fit", "Linear", "Linear Fit", NULL };
+
+// RWA: approved System layout. Stock video controls are placed by the same
+// table: column, then the stock control (sys = -1) or the sys_items entry.
 static const rwaOption_t sys_items[] = {
+	// column 0: VIDEO extras
 	{ PT_RADIO,		0, "VSync",				"r_swapInterval",		NULL, NULL, 0, 0, 0, PF_APPLY, "Wait for the monitor refresh (no tearing, adds latency)" },
+	{ PT_FIELD,		0, "Max FPS",			"com_maxfps",			NULL, NULL, 0, 1000, 4, 0, "Frame rate cap (0 = none)" },
 	{ PT_SLIDER,	0, "Brightness",		"r_gamma",				NULL, NULL, 5, 20, 0.1f, 0, "Display gamma" },
 	{ PT_LIST,		0, "Map Overbright",	"r_mapOverBrightBits",	sys_overbrightNames, NULL, 0, 0, 0, PF_APPLY, "Map light saturation (default 2)" },
-	{ PT_RADIO,		0, "Dynamic Lights",	"r_dynamiclight",		NULL, NULL, 0, 0, 0, 0, "Lights from shots and explosions" },
-	{ PT_RADIO,		0, "High Quality Sky",	"r_fastsky",			NULL, NULL, 0, 0, 0, PF_INVERT, "Off = flat sky and no portal views" },
 	{ PT_SLIDER,	0, "Screen Size",		"cg_viewsize",			NULL, NULL, 3, 10, 10, 0, "Size of the 3D view" },
 
-	{ PT_SECTION,	1, "SOUND" },
-	{ PT_SLIDER,	1, "Effects Volume",	"s_volume",				NULL, NULL, 0, 10, 0.1f, 0, "Sound effects volume" },
-	{ PT_SLIDER,	1, "Music Volume",		"s_musicvolume",		NULL, NULL, 0, 10, 0.1f, 0, "Music volume" },
-	{ PT_LIST,		1, "Sound Quality",		"s_khz",				sys_khzNames, sys_khzValues, 0, 0, 0, PF_SNDRESTART, "Mixing rate (restarts the sound)" },
-	{ PT_RADIO,		1, "Doppler",			"s_doppler",			NULL, NULL, 0, 0, 0, 0, "Pitch shift of passing rockets" },
+	// column 1: QUALITY extras
+	{ PT_SECTION,	1, "QUALITY" },
+	{ PT_LIST,		1, "Anisotropy",		SYS_ANISO_CVAR,			sys_anisoNames, sys_anisoValues, 0, 0, 0, PF_VIDRESTART, "Keeps textures sharp at an angle" },
+	{ PT_RADIO,		1, "Framebuffer",		"r_fbo",				NULL, NULL, 0, 0, 0, PF_VIDRESTART, "Framebuffer effects. Anti-Aliasing, Supersampling, Bloom, HDR and Render Scale need it" },
+	{ PT_LIST,		1, "Anti-Aliasing",		"r_ext_multisample",	sys_msaaNames, sys_msaaValues, 0, 0, 0, PF_VIDRESTART, "Smooths jagged edges (MSAA). Needs Framebuffer On" },
+	{ PT_RADIO,		1, "Supersampling",		"r_ext_supersample",	NULL, NULL, 0, 0, 0, PF_VIDRESTART, "Renders at double size and scales down. Needs Framebuffer On" },
+	{ PT_RADIO,		1, "Bloom",				"r_bloom",				NULL, NULL, 0, 0, 0, PF_VIDRESTART, "Glow around bright areas. Needs Framebuffer On" },
+	{ PT_RADIO,		1, "HDR",				"r_hdr",				NULL, NULL, 0, 0, 0, PF_VIDRESTART, "Higher precision color, less banding. Needs Framebuffer On" },
+	{ PT_LIST,		1, "Render Scale",		"r_renderScale",		sys_scaleNames, NULL, 0, 0, 0, PF_VIDRESTART, "Scales the r_renderWidth x r_renderHeight image to the window. Needs Framebuffer On" },
+	{ PT_RADIO,		1, "Dynamic Lights",	"r_dynamiclight",		NULL, NULL, 0, 0, 0, 0, "Lights from shots and explosions" },
+	{ PT_RADIO,		1, "High Quality Sky",	"r_fastsky",			NULL, NULL, 0, 0, 0, PF_INVERT, "Off = flat sky and no portal views" },
+
+	// column 2: SOUND, then NETWORK
+	{ PT_SECTION,	2, "SOUND" },
+	{ PT_SLIDER,	2, "Effects Volume",	"s_volume",				NULL, NULL, 0, 10, 0.1f, 0, "Sound effects volume" },
+	{ PT_SLIDER,	2, "Music Volume",		"s_musicvolume",		NULL, NULL, 0, 10, 0.1f, 0, "Music volume" },
+	{ PT_LIST,		2, "Sound Quality",		"s_khz",				sys_khzNames, sys_khzValues, 0, 0, 0, PF_SNDRESTART, "Mixing rate (restarts the sound)" },
+	{ PT_RADIO,		2, "Doppler",			"s_doppler",			NULL, NULL, 0, 0, 0, 0, "Pitch shift of passing rockets" },
 
 	{ PT_SECTION,	2, "NETWORK" },
 	{ PT_FIELD,		2, "Rate",				"rate",					NULL, NULL, 1000, 9999999, 7, 0, "Bytes per second the server may send you" },
 	{ PT_FIELD,		2, "Snaps",				"snaps",				NULL, NULL, 1, 1000, 4, 0, "Snapshots per second you ask the server for" },
 	{ PT_FIELD,		2, "Max Packets",		"cl_maxpackets",		NULL, NULL, 1, 1000, 4, 0, "Packets per second you send" },
-	{ PT_FIELD,		2, "Max FPS",			"com_maxfps",			NULL, NULL, 0, 1000, 4, 0, "Frame rate cap (0 = none)" },
 	{ PT_RADIO,		2, "Allow Download",	"cl_allowDownload",		NULL, NULL, 0, 0, 0, 0, "Download missing maps and files from servers" },
 };
 #define SYS_NUM_ITEMS	( ARRAY_LEN( sys_items ) )
+
+typedef struct {
+	int		column;
+	int		stock;		// SC_* or -1 for a sys_items entry
+	int		sys;		// sys_items index when stock is -1
+} sysRow_t;
+
+static const sysRow_t sys_layout[] = {
+	{ 0, SC_LIST, -1 },
+	{ 0, SC_RENDERER, -1 },
+	{ 0, SC_MODE, -1 },
+	{ 0, SC_FULLSCREEN, -1 },
+	{ 0, -1, 0 },		// VSync
+	{ 0, -1, 1 },		// Max FPS
+	{ 0, -1, 2 },		// Brightness
+	{ 0, -1, 3 },		// Map Overbright
+	{ 0, -1, 4 },		// Screen Size
+	{ 0, SC_COLORDEPTH, -1 },
+	{ 0, SC_EXTENSIONS, -1 },
+
+	{ 1, -1, 5 },		// QUALITY
+	{ 1, SC_LIGHTING, -1 },
+	{ 1, SC_GEOMETRY, -1 },
+	{ 1, SC_TQ, -1 },
+	{ 1, SC_TEXTUREBITS, -1 },
+	{ 1, SC_FILTER, -1 },
+	{ 1, -1, 6 },		// Anisotropy
+	{ 1, -1, 7 },		// Framebuffer
+	{ 1, -1, 8 },		// Anti-Aliasing
+	{ 1, -1, 9 },		// Supersampling
+	{ 1, -1, 10 },		// Bloom
+	{ 1, -1, 11 },		// HDR
+	{ 1, -1, 12 },		// Render Scale
+	{ 1, -1, 13 },		// Dynamic Lights
+	{ 1, -1, 14 },		// High Quality Sky
+
+	{ 2, -1, 15 },		// SOUND
+	{ 2, -1, 16 },
+	{ 2, -1, 17 },
+	{ 2, -1, 18 },
+	{ 2, -1, 19 },
+	{ 2, -1, 20 },		// NETWORK
+	{ 2, -1, 21 },
+	{ 2, -1, 22 },
+	{ 2, -1, 23 },
+	{ 2, -1, 24 },
+};
+#define SYS_NUM_ROWS	( ARRAY_LEN( sys_layout ) )
+
 
 typedef struct {
 	menuframework_s	menu;
@@ -286,7 +364,9 @@ typedef struct {
 	float			colX[3];
 	float			colW[3];
 	int				infoScroll;			// first driver info line shown
-	int				sndKhz;				// RWA: s_khz the sound is running at (Accept / leaving)
+	int				sndKhz;				// RWA: s_khz the sound is running at (Accept)
+	char			saved[SYS_NUM_ITEMS][16];	// RWA: sys_items cvar strings when the page opened (fields)
+	char			savedAnisoOn[16];	// RWA: r_ext_texture_filter_anisotropic when the page opened
 	int				numInfo;
 	char			infoBuf[4096];
 	char			*info[160];
@@ -310,6 +390,34 @@ typedef struct
 
 static InitialVideoOptions_s	s_ivo;
 static graphicsoptions_t		s_graphicsoptions;	
+
+static menucommon_s *GraphicsOptions_StockControl( int stock ) {
+	switch ( stock ) {
+	case SC_LIST:			return &s_graphicsoptions.list.generic;
+	case SC_RENDERER:		return &s_graphicsoptions.renderer.generic;
+	case SC_MODE:			return &s_graphicsoptions.mode.generic;
+	case SC_FULLSCREEN:		return &s_graphicsoptions.fs.generic;
+	case SC_COLORDEPTH:		return &s_graphicsoptions.colordepth.generic;
+	case SC_EXTENSIONS:		return &s_graphicsoptions.allow_extensions.generic;
+	case SC_LIGHTING:		return &s_graphicsoptions.lighting.generic;
+	case SC_GEOMETRY:		return &s_graphicsoptions.geometry.generic;
+	case SC_TQ:				return &s_graphicsoptions.tq.generic;
+	case SC_TEXTUREBITS:	return &s_graphicsoptions.texturebits.generic;
+	case SC_FILTER:			return &s_graphicsoptions.filter.generic;
+	}
+	return NULL;
+}
+
+static int GraphicsOptions_StockColumn( int stock ) {
+	int i;
+
+	for ( i = 0; i < SYS_NUM_ROWS; i++ ) {
+		if ( sys_layout[i].stock == stock ) {
+			return sys_layout[i].column;
+		}
+	}
+	return 0;
+}
 
 static InitialVideoOptions_s s_ivo_templates[] =
 {
@@ -387,6 +495,116 @@ static const char *GraphicsOptions_CurrentString( void )
 	return va( "Current: %ix%i", uis.glconfig.vidWidth, uis.glconfig.vidHeight );
 }
 
+
+/*
+=================
+RWA: System page option helpers
+
+Every option on the System page is pending until Accept. Nothing is written
+to a cvar while the user edits; Back, Escape and leaving throw the edits away.
+=================
+*/
+static qboolean Sys_IsAniso( const rwaOption_t *o ) {
+	return o->cvar && !strcmp( o->cvar, SYS_ANISO_CVAR );
+}
+
+static void Sys_LoadOption( int i ) {
+	const rwaOption_t	*o = &sys_items[i];
+	rwaOptionWidget_t	*w = &s_graphicsoptions.extra[i];
+	int		a, k, best = 1, bestd = 9999;
+
+	UI_RWA_OptionLoad( o, w );
+	if ( Sys_IsAniso( o ) ) {
+		// Off when anisotropic filtering is disabled, else the nearest level
+		if ( !trap_Cvar_VariableValue( "r_ext_texture_filter_anisotropic" ) ) {
+			w->list.curvalue = 0;
+		} else {
+			a = (int)trap_Cvar_VariableValue( o->cvar );
+			for ( k = 1; sys_anisoValues[k] || k < 5; k++ ) {
+				int d = abs( sys_anisoValues[k] - a );
+				if ( d < bestd ) {
+					bestd = d;
+					best = k;
+				}
+				if ( k == 4 ) {
+					break;
+				}
+			}
+			w->list.curvalue = best;
+		}
+		w->loaded = w->list.curvalue;
+	}
+	trap_Cvar_VariableStringBuffer( o->cvar, s_graphicsoptions.saved[i], sizeof( s_graphicsoptions.saved[i] ) );
+}
+
+static void Sys_StoreOption( int i ) {
+	const rwaOption_t	*o = &sys_items[i];
+	rwaOptionWidget_t	*w = &s_graphicsoptions.extra[i];
+
+	if ( o->type == PT_SECTION || !o->cvar ) {
+		return;
+	}
+	if ( Sys_IsAniso( o ) ) {
+		if ( w->list.curvalue <= 0 ) {
+			trap_Cvar_Set( "r_ext_texture_filter_anisotropic", "0" );
+		} else {
+			trap_Cvar_Set( "r_ext_texture_filter_anisotropic", "1" );
+			trap_Cvar_SetValue( o->cvar, sys_anisoValues[w->list.curvalue] );
+		}
+		return;
+	}
+	UI_RWA_OptionStore( o, w );
+}
+
+// the option differs from what it was when the page opened
+static qboolean Sys_OptionChanged( int i ) {
+	const rwaOption_t	*o = &sys_items[i];
+	rwaOptionWidget_t	*w = &s_graphicsoptions.extra[i];
+
+	if ( o->type == PT_SECTION || !o->cvar ) {
+		return qfalse;
+	}
+	if ( o->type == PT_FIELD ) {
+		return strcmp( w->field.field.buffer, s_graphicsoptions.saved[i] ) != 0;
+	}
+	return UI_RWA_OptionValue( o, w ) != w->loaded;
+}
+
+static qboolean Sys_AnyChanged( void ) {
+	int i;
+
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( Sys_OptionChanged( i ) ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+// a changed option needs vid_restart (latched video cvars)
+static qboolean Sys_VideoRestartNeeded( void ) {
+	int i;
+
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( ( sys_items[i].flags & ( PF_APPLY | PF_VIDRESTART ) ) && Sys_OptionChanged( i ) ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+static qboolean Sys_SoundRestartNeeded( void ) {
+	int i;
+
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( ( sys_items[i].flags & PF_SNDRESTART ) && Sys_OptionChanged( i ) ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+
 /*
 =================
 GraphicsOptions_GetInitialVideo
@@ -449,8 +667,55 @@ static void GraphicsOptions_CheckConfig( void )
 GraphicsOptions_UpdateMenuItems
 =================
 */
+/*
+=================
+Sys_UpdateFboDependents
+
+RWA: Anti-Aliasing, Supersampling, Bloom, HDR and Render Scale need r_fbo.
+They are greyed out and not selectable unless the pending Framebuffer row is On.
+Their values are kept while greyed.
+=================
+*/
+static void Sys_UpdateFboDependents( void ) {
+	int			i, fbo = -1;
+	qboolean	on = qfalse;
+
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].cvar && !strcmp( sys_items[i].cvar, "r_fbo" ) ) {
+			fbo = i;
+			on = s_graphicsoptions.extra[i].radio.curvalue ? qtrue : qfalse;
+		}
+	}
+	if ( fbo < 0 ) {
+		return;
+	}
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		const char		*cvar = sys_items[i].cvar;
+		menucommon_s	*c;
+
+		if ( !cvar || i == fbo ) {
+			continue;
+		}
+		if ( strcmp( cvar, "r_ext_multisample" ) && strcmp( cvar, "r_ext_supersample" ) &&
+			strcmp( cvar, "r_bloom" ) && strcmp( cvar, "r_hdr" ) && strcmp( cvar, "r_renderScale" ) ) {
+			continue;
+		}
+		c = UI_RWA_OptionCommon( &sys_items[i], &s_graphicsoptions.extra[i] );
+		if ( !c ) {
+			continue;
+		}
+		if ( on ) {
+			c->flags &= ~( QMF_GRAYED | QMF_INACTIVE );
+		} else {
+			c->flags |= QMF_GRAYED | QMF_INACTIVE;
+		}
+	}
+}
+
 static void GraphicsOptions_UpdateMenuItems( void )
 {
+	Sys_UpdateFboDependents();	// RWA
+
 	if ( s_graphicsoptions.fs.curvalue == 0 )
 	{
 		s_graphicsoptions.colordepth.curvalue = 0;
@@ -532,21 +797,9 @@ static void GraphicsOptions_UpdateMenuItems( void )
 		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
 	}
 
-	// RWA: Sound Quality waits for Accept instead of restarting the sound at once
-	if ( (int)trap_Cvar_VariableValue( "s_khz" ) != s_graphicsoptions.sndKhz ) {
+	// RWA: every System page option waits for Accept, so Accept shows for any change
+	if ( Sys_AnyChanged() ) {
 		s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
-	}
-
-	// RWA: System page options that need Apply
-	{
-		int i;
-
-		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
-			if ( ( sys_items[i].flags & PF_APPLY ) &&
-				UI_RWA_OptionValue( &sys_items[i], &s_graphicsoptions.extra[i] ) != s_graphicsoptions.extra[i].loaded ) {
-				s_graphicsoptions.apply.generic.flags &= ~(QMF_HIDDEN|QMF_INACTIVE);
-			}
-		}
 	}
 
 	GraphicsOptions_CheckConfig();
@@ -563,15 +816,26 @@ static void GraphicsOptions_ApplyChanges( void *unused, int notification )
 	if (notification != QM_ACTIVATED)
 		return;
 
-	// RWA: Accept pressed: a sound-only change just restarts the sound
-	if ( unused && !GraphicsOptions_VideoPending() &&
-		(int)trap_Cvar_VariableValue( "s_khz" ) != s_graphicsoptions.sndKhz ) {
+	// RWA: Accept: options that do not need a video restart are written here.
+	// A sound-only change then just restarts the sound; other changes that need
+	// no restart are done once written. Never more than one restart.
+	if ( !GraphicsOptions_VideoPending() ) {
+		qboolean	snd = Sys_SoundRestartNeeded();
+		int			i;
+
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			if ( Sys_OptionChanged( i ) ) {
+				Sys_StoreOption( i );
+			}
+		}
+		if ( snd ) {
+			trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
+		}
+		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+			Sys_LoadOption( i );
+		}
 		s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );
-		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
 		return;
-	}
-	if ( unused ) {	// RWA: Accept also applies a pending Sound Quality change
-		s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );
 	}
 
 	switch ( s_graphicsoptions.texturebits.curvalue  )
@@ -646,13 +910,13 @@ static void GraphicsOptions_ApplyChanges( void *unused, int notification )
 	// renderer library. The engine falls back to OpenGL if Vulkan fails to start.
 	trap_Cvar_Set( "cl_renderer", s_graphicsoptions.renderer.curvalue ? "vulkan" : "opengl" );
 
-	// RWA: System page options that wait for Apply
+	// RWA: every System page option is written by Accept
 	{
 		int i;
 
 		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
-			if ( sys_items[i].flags & PF_APPLY ) {
-				UI_RWA_OptionStore( &sys_items[i], &s_graphicsoptions.extra[i] );
+			if ( Sys_OptionChanged( i ) ) {
+				Sys_StoreOption( i );
 			}
 		}
 	}
@@ -971,6 +1235,8 @@ the video cvars the page edits and every sys_items cvar. Video changes that
 need a vid_restart stay pending, as when changed by hand, so Apply appears.
 =================
 */
+static void GraphicsOptions_DiscardPending( void );	// RWA
+
 static void GraphicsOptions_ResetDefaults( void )
 {
 	static const char *videoCvars[] = {
@@ -995,6 +1261,9 @@ static void GraphicsOptions_ResetDefaults( void )
 			trap_Cvar_VariableStringBuffer( sys_items[i].cvar, before, sizeof( before ) );
 		}
 		trap_Cvar_Reset( sys_items[i].cvar );
+		if ( Sys_IsAniso( &sys_items[i] ) ) {
+			trap_Cvar_Reset( "r_ext_texture_filter_anisotropic" );
+		}
 		if ( sys_items[i].flags & PF_SNDRESTART ) {
 			if ( strcmp( before, UI_Cvar_VariableString( sys_items[i].cvar ) ) ) {
 				snd = qtrue;
@@ -1033,14 +1302,17 @@ static void GraphicsOptions_ResetDefaults( void )
 	GraphicsOptions_UpdateMenuItems();
 	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 		int	loaded = s_graphicsoptions.extra[i].loaded;
+		char	saved[sizeof( s_graphicsoptions.saved[i] )];
 
-		UI_RWA_OptionLoad( &sys_items[i], &s_graphicsoptions.extra[i] );
-		if ( sys_items[i].flags & PF_APPLY ) {
-			// keep the value from when the page opened, so Apply shows if it changed
-			s_graphicsoptions.extra[i].loaded = loaded;
-		}
+		Q_strncpyz( saved, s_graphicsoptions.saved[i], sizeof( saved ) );
+		Sys_LoadOption( i );
+		// keep the values from when the page opened, so Accept shows if it changed
+		s_graphicsoptions.extra[i].loaded = loaded;
+		Q_strncpyz( s_graphicsoptions.saved[i], saved, sizeof( s_graphicsoptions.saved[i] ) );
 	}
-	// RWA: a Sound Quality change from RESET waits for Accept too (or leaving)
+	// RWA: RESET only changes the widgets. Put the cvars back as they were when
+	// the page opened; Accept writes the defaults, Back discards them.
+	GraphicsOptions_DiscardPending();
 	(void)snd;
 }
 
@@ -1065,34 +1337,46 @@ static qboolean GraphicsOptions_VideoPending( void ) {
 	if ( s_ivo.geometry != s_graphicsoptions.geometry.curvalue ) return qtrue;
 	if ( s_ivo.filter != s_graphicsoptions.filter.curvalue ) return qtrue;
 	if ( s_ivo.renderer != s_graphicsoptions.renderer.curvalue ) return qtrue;
-	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
-		if ( ( sys_items[i].flags & PF_APPLY ) &&
-			UI_RWA_OptionValue( &sys_items[i], &s_graphicsoptions.extra[i] ) != s_graphicsoptions.extra[i].loaded ) {
-			return qtrue;
-		}
-	}
-	return qfalse;
+	return Sys_VideoRestartNeeded();
 }
 
 /*
 =================
-GraphicsOptions_ApplyPending
+GraphicsOptions_DiscardPending
 
-RWA: run a pending restart when leaving the System page. Pending video
-changes are applied with vid_restart; if only Sound Quality changed,
-snd_restart. Both restarts reload video and sound, so one covers both.
+RWA: Back, Escape, right mouse or controller B leave the System page without
+applying anything. Edits are only kept in the widgets, but RESET resets the
+cvars, so put back every cvar the page can change as it was when the page opened.
 =================
 */
-static void GraphicsOptions_ApplyPending( void ) {
-	qboolean	snd = ( (int)trap_Cvar_VariableValue( "s_khz" ) != s_graphicsoptions.sndKhz );
+static const char *sys_videoCvars[] = {
+	"r_mode", "r_modeFullscreen", "r_customWidth", "r_customHeight",
+	"r_fullscreen", "r_allowExtensions", "r_picmip", "r_texturebits",
+	"r_colorbits", "r_depthbits", "r_stencilbits", "r_vertexLight",
+	"r_lodBias", "r_subdivisions", "r_textureMode", "cl_renderer"
+};
+static char sys_savedVideo[ARRAY_LEN( sys_videoCvars )][MAX_CVAR_VALUE_STRING];
 
-	if ( GraphicsOptions_VideoPending() ) {
-		GraphicsOptions_ApplyChanges( NULL, QM_ACTIVATED );
-	} else if ( snd ) {
-		trap_Cmd_ExecuteText( EXEC_APPEND, "snd_restart\n" );
+static void GraphicsOptions_SaveCvars( void ) {
+	int i;
+
+	for ( i = 0; i < (int)ARRAY_LEN( sys_videoCvars ); i++ ) {
+		trap_Cvar_VariableStringBuffer( sys_videoCvars[i], sys_savedVideo[i], sizeof( sys_savedVideo[i] ) );
 	}
-	if ( snd ) {
-		s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );
+	trap_Cvar_VariableStringBuffer( "r_ext_texture_filter_anisotropic", s_graphicsoptions.savedAnisoOn, sizeof( s_graphicsoptions.savedAnisoOn ) );
+}
+
+static void GraphicsOptions_DiscardPending( void ) {
+	int i;
+
+	for ( i = 0; i < (int)ARRAY_LEN( sys_videoCvars ); i++ ) {
+		trap_Cvar_Set( sys_videoCvars[i], sys_savedVideo[i] );
+	}
+	trap_Cvar_Set( "r_ext_texture_filter_anisotropic", s_graphicsoptions.savedAnisoOn );
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].type != PT_SECTION && sys_items[i].cvar ) {
+			trap_Cvar_Set( sys_items[i].cvar, s_graphicsoptions.saved[i] );
+		}
 	}
 }
 
@@ -1100,17 +1384,9 @@ static void GraphicsOptions_Event( void* ptr, int event ) {
 	InitialVideoOptions_s *ivo;
 	int		i;	// RWA
 
-	// RWA: System page options: fields store when they lose focus, the rest
-	// on change; PF_APPLY ones wait for Apply
+	// RWA: System page options only change their widgets; Accept writes them
 	i = ((menucommon_s*)ptr)->id - ID_SYS_BASE;
 	if ( i >= 0 && i < SYS_NUM_ITEMS ) {
-		if ( sys_items[i].type == PT_FIELD ) {
-			if ( event == QM_LOSTFOCUS ) {
-				UI_RWA_OptionStore( &sys_items[i], &s_graphicsoptions.extra[i] );
-			}
-		} else if ( event == QM_ACTIVATED && !( sys_items[i].flags & PF_APPLY ) ) {
-			UI_RWA_OptionStore( &sys_items[i], &s_graphicsoptions.extra[i] );
-		}
 		return;
 	}
 
@@ -1141,7 +1417,7 @@ static void GraphicsOptions_Event( void* ptr, int event ) {
 		break;
 
 	case ID_BACK2:
-		GraphicsOptions_ApplyPending();	// RWA: leaving applies a pending restart
+		GraphicsOptions_DiscardPending();	// RWA: Back leaves without applying anything
 		UI_PopMenu();
 		break;
 
@@ -1215,13 +1491,15 @@ static int GraphicsOptions_SliderBarWidth( const menuslider_s *sl ) {
 // RWA: longest label in each column, so every slider starts after it with a gap
 static int GraphicsOptions_MaxLabelWidth( int slot ) {
 	int			i, w, maxw = 0;
-	const char	*video[] = { "Graphics Settings", "Renderer", "GL Extensions", "Video Mode", "Current",
-		"Color Depth", "Fullscreen", "Lighting", "Geometric Detail", "Texture Detail", "Texture Quality",
-		"Texture Filter", NULL };
+	for ( i = 0; i < SYS_NUM_ROWS; i++ ) {
+		menucommon_s *c;
 
-	if ( slot == 0 ) {
-		for ( i = 0; video[i]; i++ ) {
-			w = UI_StringWidthN( video[i], -1, UI_SMALLFONT );
+		if ( sys_layout[i].stock < 0 || sys_layout[i].column != slot ) {
+			continue;
+		}
+		c = GraphicsOptions_StockControl( sys_layout[i].stock );
+		if ( c && c->name ) {
+			w = UI_StringWidthN( c->name, -1, UI_SMALLFONT );
 			if ( w > maxw ) {
 				maxw = w;
 			}
@@ -1253,28 +1531,16 @@ static int GraphicsOptions_FitSlider( menucommon_s *c, int slot, int numw ) {
 }
 
 static void GraphicsOptions_AlignColumns( void ) {
-	menucommon_s	*video[11];
 	menucommon_s	*c;
 	rwaOptionWidget_t	*w;
 	int				i, slot, barw, numw;
 
-	video[0] = &s_graphicsoptions.list.generic;
-	video[1] = &s_graphicsoptions.renderer.generic;
-	video[2] = &s_graphicsoptions.allow_extensions.generic;
-	video[3] = &s_graphicsoptions.mode.generic;
-	video[4] = &s_graphicsoptions.colordepth.generic;
-	video[5] = &s_graphicsoptions.fs.generic;
-	video[6] = &s_graphicsoptions.lighting.generic;
-	video[7] = &s_graphicsoptions.geometry.generic;
-	video[8] = &s_graphicsoptions.tq.generic;
-	video[9] = &s_graphicsoptions.texturebits.generic;
-	video[10] = &s_graphicsoptions.filter.generic;
 	for ( i = 0; i < 11; i++ ) {
-		GraphicsOptions_ColAlign( video[i], 0 );
+		GraphicsOptions_ColAlign( GraphicsOptions_StockControl( i ), GraphicsOptions_StockColumn( i ) );
 	}
 	// RWA: Texture Detail has no number, so its bar ends where the numbered bars end
 	numw = UI_StringWidthN( "0.00", -1, UI_SMALLFONT );
-	barw = GraphicsOptions_FitSlider( &s_graphicsoptions.tq.generic, 0, numw );
+	barw = GraphicsOptions_FitSlider( &s_graphicsoptions.tq.generic, GraphicsOptions_StockColumn( SC_TQ ), numw );
 	s_graphicsoptions.tq.width = barw;
 	s_graphicsoptions.tq.generic.x = s_graphicsoptions.tq.generic.rwaRight - SYS_VALUE_GAP - numw
 		- barw - SMALLCHAR_WIDTH;
@@ -1354,11 +1620,6 @@ void GraphicsOptions_MenuDraw (void)
 
 	Menu_Draw( &s_graphicsoptions.menu );
 
-	// RWA: what the game is running at now (Video Mode above is what Accept applies)
-	// RWA: label left with the VIDEO header, value right-justified to the column
-	UI_DrawString( (int)( s_graphicsoptions.colX[0] + 4 ), s_graphicsoptions.currenty, "Current", UI_LEFT|UI_SMALLFONT, color_white );
-	UI_DrawString( (int)( s_graphicsoptions.colX[0] + s_graphicsoptions.colW[0] - 3 - SYS_RIGHT_MARGIN ), s_graphicsoptions.currenty,
-		GraphicsOptions_CurrentString() + 9, UI_RIGHT|UI_SMALLFONT, color_white );
 
 	// RWA: slider values
 	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
@@ -1408,9 +1669,9 @@ static sfxHandle_t GraphicsOptions_Key( int key ) {
 		GraphicsOptions_InfoScroll( key == K_MWHEELDOWN ? 1 : SYS_INFO_LINES );
 		return 0;
 	}
-	// RWA: Escape, right mouse or controller B leaves the page: apply a pending restart
+	// RWA: Escape, right mouse or controller B leaves the page and discards pending changes
 	if ( key == K_ESCAPE || key == K_MOUSE2 || key == K_PAD0_B || key == K_PAD0_START ) {
-		GraphicsOptions_ApplyPending();
+		GraphicsOptions_DiscardPending();
 	}
 	return Menu_DefaultKey( &s_graphicsoptions.menu, key );
 }
@@ -1817,7 +2078,7 @@ void GraphicsOptions_MenuInit( void )
 	// references/modifies "r_picmip"
 	s_graphicsoptions.tq.generic.type	= MTYPE_SLIDER;
 	s_graphicsoptions.tq.generic.name	= "Texture Detail";	// RWA: no colon (System page style)
-	s_graphicsoptions.tq.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
+	s_graphicsoptions.tq.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT|QMF_RWA_COLORBAR;	// RWA: Player Setup color bar look, click jumps and drag follows
 	s_graphicsoptions.tq.generic.x		= 400;
 	s_graphicsoptions.tq.generic.y		= y;
 	s_graphicsoptions.tq.minvalue       = 0;
@@ -1879,16 +2140,15 @@ void GraphicsOptions_MenuInit( void )
 	// RWA: one System page: Video | Sound | Network columns over the whole
 	// (up to 16:9) window, no Graphics / Display / Sound / Network tabs
 	{
-		menucommon_s	*video[12];
 		rwaOptionWidget_t	*w;
 		float			left, width;
 		int				i, vx, yy[3];
 
 		left = UI_RWA_Left() + 4;
 		width = UI_RWA_Width() - 8;
-		// RWA: Video is wider so resolutions and sliders stay inside the column at 4:3
-		s_graphicsoptions.colW[0] = width * 0.42f;
-		s_graphicsoptions.colW[1] = ( width - s_graphicsoptions.colW[0] ) * 0.56f;
+		// RWA: VIDEO | QUALITY | SOUND over NETWORK, three equal columns
+		s_graphicsoptions.colW[0] = width / 3.0f;
+		s_graphicsoptions.colW[1] = width / 3.0f;
 		s_graphicsoptions.colW[2] = width - s_graphicsoptions.colW[0] - s_graphicsoptions.colW[1];
 		s_graphicsoptions.colX[0] = left;
 		s_graphicsoptions.colX[1] = left + s_graphicsoptions.colW[0];
@@ -1897,48 +2157,39 @@ void GraphicsOptions_MenuInit( void )
 			yy[i] = SYS_TOP;
 		}
 
-		video[0] = &s_graphicsoptions.list.generic;
-		video[1] = &s_graphicsoptions.renderer.generic;
-		video[2] = &s_graphicsoptions.allow_extensions.generic;
-		video[3] = &s_graphicsoptions.mode.generic;
-		video[4] = NULL;	// the "Current" line
-		video[5] = &s_graphicsoptions.colordepth.generic;
-		video[6] = &s_graphicsoptions.fs.generic;
-		video[7] = &s_graphicsoptions.lighting.generic;
-		video[8] = &s_graphicsoptions.geometry.generic;
-		video[9] = &s_graphicsoptions.tq.generic;
-		video[10] = &s_graphicsoptions.texturebits.generic;
-		video[11] = &s_graphicsoptions.filter.generic;
-
-		vx = s_graphicsoptions.colX[0] + 4 + SYS_LABELW + 6;
-		yy[0] += SYS_HEAD;
-		for ( i = 0; i < 12; i++ ) {
-			if ( !video[i] ) {
-				s_graphicsoptions.currentx = vx;
-				s_graphicsoptions.currenty = yy[0];
-			} else {
-				video[i]->x = vx;
-				video[i]->y = yy[0];
-			}
-			yy[0] += SYS_ROW;
-		}
-
+		// RWA: place every row from sys_layout (approved VIDEO | QUALITY | SOUND+NETWORK order)
+		yy[0] = SYS_TOP + SYS_HEAD;	// VIDEO header is drawn at SYS_TOP
+		yy[1] = yy[2] = SYS_TOP;	// QUALITY / SOUND sections are rows of their own
 		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
-			w = &s_graphicsoptions.extra[i];
-			w->x = s_graphicsoptions.colX[sys_items[i].column] + 4 + 6 +
-				( sys_items[i].column == 0 ? SYS_LABELW : SYS_SIDE_LABELW );
-			w->y = yy[sys_items[i].column];
-			if ( sys_items[i].type == PT_SECTION ) {
-				yy[sys_items[i].column] += SYS_HEAD;
+			UI_RWA_OptionSetup( &sys_items[i], &s_graphicsoptions.extra[i], ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
+			if ( sys_items[i].type == PT_SLIDER ) {	// RWA: Player Setup color bar look, click jumps and drag follows
+				s_graphicsoptions.extra[i].slider.generic.flags |= QMF_RWA_COLORBAR;
+			}
+		}
+		for ( i = 0; i < SYS_NUM_ROWS; i++ ) {
+			const sysRow_t	*row = &sys_layout[i];
+			int				col = row->column;
+			menucommon_s	*c;
+
+			if ( row->stock >= 0 ) {
+				c = GraphicsOptions_StockControl( row->stock );
+				c->x = s_graphicsoptions.colX[col] + 4 + SYS_LABELW + 6;
+				c->y = yy[col];
+				yy[col] += SYS_ROW;
 				continue;
 			}
-			yy[sys_items[i].column] += SYS_ROW;
-			UI_RWA_OptionSetup( &sys_items[i], w, ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
-			// RWA: Sound sliders are shortened so the bar and its value stay inside the Sound column
-			if ( sys_items[i].type == PT_SLIDER && sys_items[i].column == 1 ) {
-				// RWA: with the label left-justified, the Sound sliders need a shorter bar
-				// to keep a gap after "Effects Volume"
-				w->slider.width = 50;
+			w = &s_graphicsoptions.extra[row->sys];
+			w->x = s_graphicsoptions.colX[col] + 4 + 6 + ( col == 2 ? SYS_SIDE_LABELW : SYS_LABELW );
+			w->y = yy[col];
+			c = UI_RWA_OptionCommon( &sys_items[row->sys], w );
+			if ( c ) {
+				c->x = w->x;
+				c->y = w->y;
+			}
+			if ( sys_items[row->sys].type == PT_SECTION ) {
+				yy[col] += SYS_HEAD;
+			} else {
+				yy[col] += SYS_ROW;
 			}
 		}
 
@@ -1996,13 +2247,14 @@ void GraphicsOptions_MenuInit( void )
 	GraphicsOptions_SetMenuItems();
 	GraphicsOptions_GetInitialVideo();
 	s_graphicsoptions.sndKhz = (int)trap_Cvar_VariableValue( "s_khz" );	// RWA
+	GraphicsOptions_SaveCvars();	// RWA: Back puts these back
 
 	// RWA: System page options and the driver info lines
 	{
 		int i;
 
 		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
-			UI_RWA_OptionLoad( &sys_items[i], &s_graphicsoptions.extra[i] );
+			Sys_LoadOption( i );
 		}
 		trap_GetGlconfig( &uis.glconfig );
 		GraphicsOptions_BuildInfo( ( s_graphicsoptions.colX[2] + s_graphicsoptions.colW[2] - s_graphicsoptions.colX[0] ) / SMALLCHAR_WIDTH - 17 );
