@@ -265,6 +265,8 @@ static const rwaOption_t sys_items[] = {
 	{ PT_SLIDER,	2, "Music Volume",		"s_musicvolume",		NULL, NULL, 0, 10, 0.1f, 0, "Music volume" },
 	{ PT_LIST,		2, "Sound Quality",		"s_khz",				sys_khzNames, sys_khzValues, 0, 0, 0, PF_SNDRESTART, "Mixing rate (restarts the sound)" },
 	{ PT_RADIO,		2, "Doppler",			"s_doppler",			NULL, NULL, 0, 0, 0, 0, "Pitch shift of passing rockets" },
+	{ PT_RADIO,		2, "Mute Unfocused",	"s_muteWhenUnfocused",	NULL, NULL, 0, 0, 0, 0, "Mute when the game window loses focus" },
+	{ PT_RADIO,		2, "Mute Minimized",	"s_muteWhenMinimized",	NULL, NULL, 0, 0, 0, 0, "Mute when the game is minimized" },
 
 	{ PT_SECTION,	2, "NETWORK" },
 	{ PT_FIELD,		2, "Rate",				"rate",					NULL, NULL, 1000, 9999999, 7, 0, "Bytes per second the server may send you" },
@@ -314,11 +316,13 @@ static const sysRow_t sys_layout[] = {
 	{ 2, -1, 17 },
 	{ 2, -1, 18 },
 	{ 2, -1, 19 },
-	{ 2, -1, 20 },		// NETWORK
-	{ 2, -1, 21 },
-	{ 2, -1, 22 },
+	{ 2, -1, 20 },		// Mute Unfocused
+	{ 2, -1, 21 },		// Mute Minimized
+	{ 2, -1, 22 },		// NETWORK
 	{ 2, -1, 23 },
 	{ 2, -1, 24 },
+	{ 2, -1, 25 },
+	{ 2, -1, 26 },
 };
 #define SYS_NUM_ROWS	( ARRAY_LEN( sys_layout ) )
 
