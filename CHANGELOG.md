@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ttycon_ansicolor` now applies live when changed at the terminal. With `0` (the default), Unix/Linux terminal output and redirected terminal output are plain text without color codes. The in-game console and `qconsole.log` are unchanged.
+
 - Documented how to build the QVMs and six paks on a Windows computer using WSL, alongside the engine built with MSYS2, and how to copy the files into the Windows game folder.
 
 - Added `make ded`, which builds only the dedicated server (`reqwa.ded.x64`), the QVMs, and the six paks, then installs `reqwa.ded.x64`, the paks, and `rwaserver.cfg` (if missing) to `~/RWA`. It does not build the client or renderers, so a dedicated-server build does not need the libcurl, SDL2, X11, or Mesa development headers.

@@ -608,7 +608,8 @@ activeAction <commands>  [default: ""; flags: not saved]
 
 ttycon <0|1> ; ttycon_ansicolor <0|1>  [default: 1, 0; flags: ttycon: none; ttycon_ansicolor: archived]
     Unix/Linux terminal console: ttycon 1 = read commands from the terminal; ttycon_ansicolor 1 =
-    show color codes as terminal colors.
+    show color codes as terminal colors; ttycon_ansicolor 0 = plain text without color codes, also
+    for redirected terminal output. Applies live when changed.
 
 Collision debugging
 

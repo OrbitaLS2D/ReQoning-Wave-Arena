@@ -101,7 +101,6 @@ static struct termios tty_tc;
 static field_t tty_con;
 
 static cvar_t *ttycon_ansicolor = NULL;
-static qboolean ttycon_color_on = qfalse;
 
 tty_err Sys_ConsoleInputInit( void );
 
@@ -414,11 +413,6 @@ tty_err Sys_ConsoleInputInit( void )
 	tc.c_cc[VMIN] = 1;
 	tc.c_cc[VTIME] = 0;
 	tcsetattr( STDIN_FILENO, TCSADRAIN, &tc );
-
-	if ( ttycon_ansicolor && ttycon_ansicolor->integer )
-	{
-		ttycon_color_on = qtrue;
-	}
 
 	ttycon_on = qtrue;
 
@@ -741,7 +735,7 @@ void Sys_Print( const char *msg )
 		tty_Hide();
 	}
 
-	if ( ttycon_on && ttycon_color_on )
+	if ( ttycon_on && ttycon_ansicolor && ttycon_ansicolor->integer )
 	{
 		Sys_ANSIColorify( msg, printmsg, sizeof( printmsg ) );
 		len = strlen( printmsg );
@@ -751,6 +745,11 @@ void Sys_Print( const char *msg )
 		char *out = printmsg;
 		while ( *msg != '\0' && out < printmsg + sizeof( printmsg ) )
 		{
+			if ( Q_IsColorString( msg ) && getANSIcolor( msg[1] ) != NULL )
+			{
+				msg += 2;
+				continue;
+			}
 			if ( printableChar( *msg ) )
 				*out++ = *msg;
 			msg++;
@@ -925,7 +924,7 @@ int main( int argc, const char* argv[] )
 	ttycon = Cvar_Get( "ttycon", "1", 0 );
 	Cvar_SetDescription(ttycon, "Enable access to input/output console terminal.");
 	ttycon_ansicolor = Cvar_Get( "ttycon_ansicolor", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription(ttycon_ansicolor, "Convert in-game color codes to ANSI color codes in console terminal.");
+	Cvar_SetDescription(ttycon_ansicolor, "Convert in-game color codes to ANSI color codes in console terminal. Applies live when changed. 0 prints plain text without color codes.");
 
 	err = Sys_ConsoleInputInit();
 	if ( err == TTY_ENABLED )
