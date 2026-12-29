@@ -1057,6 +1057,9 @@ void UI_KeyEvent( int key, int down ) {
 	}
 
 	if (!down) {
+		if ( key == K_MOUSE1 ) {
+			UI_RWA_SliderRelease();	// RWA
+		}
 		return;
 	}
 

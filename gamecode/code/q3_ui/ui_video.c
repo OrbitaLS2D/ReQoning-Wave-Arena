@@ -2078,7 +2078,7 @@ void GraphicsOptions_MenuInit( void )
 	// references/modifies "r_picmip"
 	s_graphicsoptions.tq.generic.type	= MTYPE_SLIDER;
 	s_graphicsoptions.tq.generic.name	= "Texture Detail";	// RWA: no colon (System page style)
-	s_graphicsoptions.tq.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT|QMF_RWA_COLORBAR;	// RWA: Player Setup color bar look, click jumps and drag follows
+	s_graphicsoptions.tq.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT|QMF_RWA_DRAGSLIDER;	// RWA: original look, mouse drag follows
 	s_graphicsoptions.tq.generic.x		= 400;
 	s_graphicsoptions.tq.generic.y		= y;
 	s_graphicsoptions.tq.minvalue       = 0;
@@ -2162,8 +2162,8 @@ void GraphicsOptions_MenuInit( void )
 		yy[1] = yy[2] = SYS_TOP;	// QUALITY / SOUND sections are rows of their own
 		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 			UI_RWA_OptionSetup( &sys_items[i], &s_graphicsoptions.extra[i], ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
-			if ( sys_items[i].type == PT_SLIDER ) {	// RWA: Player Setup color bar look, click jumps and drag follows
-				s_graphicsoptions.extra[i].slider.generic.flags |= QMF_RWA_COLORBAR;
+			if ( sys_items[i].type == PT_SLIDER ) {	// RWA: original look, mouse drag follows
+				s_graphicsoptions.extra[i].slider.generic.flags |= QMF_RWA_DRAGSLIDER;
 			}
 		}
 		for ( i = 0; i < SYS_NUM_ROWS; i++ ) {

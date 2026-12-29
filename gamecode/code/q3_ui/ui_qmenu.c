@@ -49,7 +49,6 @@ sfxHandle_t menu_null_sound;
 sfxHandle_t weaponChangeSound;
 
 static qhandle_t	sliderBar;
-qhandle_t		rwa_colorBarPic;	// RWA: menu/art/fx_base, the Player Setup color bar
 static qhandle_t	sliderButton_0;
 static qhandle_t	sliderButton_1;
 
@@ -602,6 +601,108 @@ static void Slider_Init( menuslider_s *s )
 
 /*
 =================
+RWA: draggable System sliders
+
+These keep the original slider drawing. Pressing the thumb holds it without
+moving it; pressing elsewhere on the bar moves it there. Holding the mouse
+button then moves the thumb with the mouse.
+=================
+*/
+static menuslider_s	*rwa_sliderDrag;
+static float		rwa_sliderOffset;
+
+static float UI_RWA_SliderTravel( menuslider_s *s ) {
+	if ( s->width > 0 ) {
+		return (float)( s->width - 3 * SMALLCHAR_WIDTH );
+	}
+	return (float)( ( SLIDER_RANGE - 1 ) * SMALLCHAR_WIDTH );
+}
+
+static float UI_RWA_SliderThumb( menuslider_s *s ) {
+	float range = 0;
+
+	if ( s->maxvalue > s->minvalue ) {
+		range = ( s->curvalue - s->minvalue ) / ( s->maxvalue - s->minvalue );
+		if ( range < 0 ) {
+			range = 0;
+		} else if ( range > 1 ) {
+			range = 1;
+		}
+	}
+	return s->generic.x + 2 * SMALLCHAR_WIDTH + UI_RWA_SliderTravel( s ) * range;
+}
+
+static void UI_RWA_SliderPress( menucommon_s *item ) {
+	menuslider_s	*s;
+	float			thumb, left, right;
+
+	if ( !item || item->type != MTYPE_SLIDER || !( item->flags & QMF_RWA_DRAGSLIDER ) ||
+		( item->flags & ( QMF_GRAYED | QMF_INACTIVE | QMF_HIDDEN ) ) ) {
+		return;
+	}
+	if ( uis.cursorx < item->left || uis.cursorx > item->right ||
+		uis.cursory < item->top || uis.cursory > item->bottom ) {
+		return;
+	}
+	s = (menuslider_s *)item;
+	if ( s->maxvalue <= s->minvalue || UI_RWA_SliderTravel( s ) <= 0 ) {
+		return;
+	}
+	thumb = UI_RWA_SliderThumb( s );
+	left = item->x + SMALLCHAR_WIDTH;
+	right = left + ( s->width > 0 ? s->width : 96 );
+	if ( thumb - 2 < left ) {
+		left = thumb - 2;
+	}
+	if ( thumb + 10 > right ) {
+		right = thumb + 10;
+	}
+	if ( uis.cursorx < left || uis.cursorx > right ) {
+		return;
+	}
+	rwa_sliderDrag = s;
+	// the 12-wide thumb is drawn from thumb - 2, so its center is thumb + 4
+	if ( uis.cursorx >= thumb - 2 && uis.cursorx <= thumb + 10 ) {
+		rwa_sliderOffset = uis.cursorx - thumb;
+	} else {
+		rwa_sliderOffset = 4;
+	}
+}
+
+void UI_RWA_SliderRelease( void ) {
+	rwa_sliderDrag = NULL;
+}
+
+static void UI_RWA_SliderDrag( void ) {
+	menuslider_s	*s = rwa_sliderDrag;
+	float			value;
+
+	if ( !s ) {
+		return;
+	}
+	if ( !trap_Key_IsDown( K_MOUSE1 ) || s->generic.parent != uis.activemenu ||
+		!( s->generic.flags & QMF_RWA_DRAGSLIDER ) ||
+		( s->generic.flags & ( QMF_GRAYED | QMF_INACTIVE | QMF_HIDDEN ) ) ) {
+		rwa_sliderDrag = NULL;
+		return;
+	}
+	value = ( ( uis.cursorx - rwa_sliderOffset - s->generic.x - 2 * SMALLCHAR_WIDTH ) /
+		UI_RWA_SliderTravel( s ) ) * ( s->maxvalue - s->minvalue ) + s->minvalue;
+	if ( value < s->minvalue ) {
+		value = s->minvalue;
+	} else if ( value > s->maxvalue ) {
+		value = s->maxvalue;
+	}
+	if ( value != s->curvalue ) {
+		s->curvalue = value;
+		if ( s->generic.callback ) {
+			s->generic.callback( s, QM_ACTIVATED );
+		}
+	}
+}
+
+/*
+=================
 Slider_Key
 =================
 */
@@ -614,6 +715,10 @@ static sfxHandle_t Slider_Key( menuslider_s *s, int key )
 	// RWA: snapshot before the switch so every key path can fire the
 	// change callback below (not only mouse-1, which used to set oldvalue)
 	oldvalue = s->curvalue;
+	if ( key == K_MOUSE1 && rwa_sliderDrag == s ) {
+		UI_RWA_SliderDrag();
+		return s->curvalue != oldvalue ? menu_move_sound : 0;
+	}
 	switch (key)
 	{
 		case K_MOUSE1:
@@ -707,14 +812,9 @@ static void Slider_Draw( menuslider_s *s ) {
 	UI_DrawString( x - SMALLCHAR_WIDTH, y, s->generic.name, UI_RIGHT|style, color );
 
 	// draw slider
-	if ( s->generic.flags & QMF_RWA_COLORBAR ) {
-		// RWA: System page sliders use the Player Setup color bar (fx_base, 8 tall)
-		UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y + 4, s->width > 0 ? s->width : 96, 8, rwa_colorBarPic );
-	} else {
 	UI_SetColor( color );
 	UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y, s->width > 0 ? s->width : 96, 16, sliderBar );	// RWA: optional width
 	UI_SetColor( NULL );
-	}
 
 	// clamp thumb
 	if( s->maxvalue > s->minvalue )	{
@@ -1803,10 +1903,12 @@ void UI_RWA_ColorBarPress( void )
 	menucommon_s	*item;
 
 	rwa_colorDrag = NULL;
+	rwa_sliderDrag = NULL;
 	if ( !uis.activemenu ) {
 		return;
 	}
 	item = (menucommon_s *)Menu_ItemAtCursor( uis.activemenu );
+	UI_RWA_SliderPress( item );
 	if ( item && ( item->flags & QMF_RWA_COLORBAR ) && !( item->flags & ( QMF_GRAYED | QMF_INACTIVE | QMF_HIDDEN ) ) ) {
 		rwa_colorDrag = item;
 	}
@@ -1819,6 +1921,7 @@ UI_RWA_ColorBarDrag
 */
 void UI_RWA_ColorBarDrag( void )
 {
+	UI_RWA_SliderDrag();
 	if ( !rwa_colorDrag ) {
 		return;
 	}
@@ -2074,7 +2177,6 @@ void Menu_Cache( void )
 	menu_null_sound = -1;
 
 	sliderBar = trap_R_RegisterShaderNoMip( "menu/art/slider2" );
-	rwa_colorBarPic = trap_R_RegisterShaderNoMip( "menu/art/fx_base" );	// RWA
 	sliderButton_0 = trap_R_RegisterShaderNoMip( "menu/art/sliderbutt_0" );
 	sliderButton_1 = trap_R_RegisterShaderNoMip( "menu/art/sliderbutt_1" );
 }

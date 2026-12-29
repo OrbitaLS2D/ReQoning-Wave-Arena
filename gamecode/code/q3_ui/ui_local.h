@@ -200,6 +200,7 @@ qboolean UI_IsValidCvar(const char* cvar);
 #define QMF_RWA_COLALIGN		0x00200000u	// RWA: System page: label left at rwaLabelX, option right edge at rwaRight
 #define QMF_RWA_CYCLER			0x00400000u	// RWA: Preferences: multi-choice value as plain right-aligned text
 #define QMF_RWA_COLORBAR		0x00800000u	// RWA: color bar that jumps to the clicked color and follows a mouse drag
+#define QMF_RWA_DRAGSLIDER	0x01000000u	// RWA: original-looking slider that can be dragged
 
 // callback notifications
 #define QM_GOTFOCUS				1
@@ -334,6 +335,7 @@ extern void			Menu_Draw( menuframework_s *menu );
 extern void			*Menu_ItemAtCursor( menuframework_s *m );
 void				UI_RWA_ColorBarDrag( void );	// RWA: follow a held mouse on a color bar
 void				UI_RWA_ColorBarPress( void );	// RWA: start a color-bar drag
+void				UI_RWA_SliderRelease( void );	// RWA: end a System slider drag
 qboolean			UI_RWA_EffectsBarClick( void );	// RWA: jump an Effects bar to the clicked color
 extern sfxHandle_t	Menu_ActivateItem( menuframework_s *s, menucommon_s* item );
 extern void			Menu_SetCursor( menuframework_s *s, int cursor );
