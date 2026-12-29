@@ -286,8 +286,11 @@ r_bloom_passes <3-8> ; r_bloom_blend_base <0..passes-1> ; r_bloom_filter_size <1
     reflection only.
 
 r_ext_multisample <samples> ; r_ext_supersample <0|1> ; r_ext_alpha_to_coverage <0|1>  [default: 0, 0, 0; flags: archived, not in config, latched]
-    Anti-aliasing, requires r_fbo 1. r_ext_multisample: samples, 0 off; usually 2, 4, 8 (OpenGL
-    maximum 8, Vulkan 64, limited by GPU). r_ext_supersample: 1 = supersampling.
+    Anti-aliasing, requires r_fbo 1. r_ext_multisample: MSAA samples, 0 = off. OpenGL range 0-8:
+    requests 2, 4, 6 or 8 (odd values round up to the next even number), then steps down by 2
+    if the GPU rejects that count. Vulkan range 0-64: other values round up to 2, 4, 8, 16, 32
+    or 64 and are limited to what your GPU supports (usually 8). The System menu offers Off,
+    2x, 4x and 8x. r_ext_supersample: 1 = supersampling.
     r_ext_alpha_to_coverage: Vulkan only, 1 = alpha-to-coverage with multisampling.
 
 r_renderScale <0-4> ; r_renderWidth <pixels> ; r_renderHeight <pixels>  [default: 0, 800, 600; flags: archived, not in config, latched]
