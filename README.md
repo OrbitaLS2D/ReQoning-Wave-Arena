@@ -39,7 +39,7 @@ Each mode has its own fixed rules for weapons, health, and armor, so the way a m
 ## Get into the game
 
 1. Download the Linux or Windows archive from the [1.14 beta release](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/releases/tag/v1.14-beta) and unpack the whole archive.
-2. On Linux, run `play.sh` from the game folder. On Windows, run `reqwa.x64.exe`.
+2. On Linux, run `play.sh` from the game folder. On Windows, run `reqwa.x64.exe`. To host a dedicated server on Linux, you can run `runserver.sh`; see [INSTALL.txt](INSTALL.txt) (release archives include it starting with the next release after 1.14 beta).
 3. Choose **Practice** to fight bots, or **Multiplayer** to play with others.
 
 [Read the getting started guide →](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki/Getting-Started)

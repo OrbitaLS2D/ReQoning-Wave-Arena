@@ -23,6 +23,7 @@ Unpack the whole archive. Do not flatten these folders; the names matter.
     |-- reqwa_opengl_x86_64.dll        OpenGL renderer
     |-- reqwa_vulkan_x86_64.dll        Vulkan renderer
     |-- play.sh                        Linux launcher
+    |-- runserver.sh                   Linux dedicated server launcher (next release)
     |-- baserwa/
     |   |-- rwaserver.cfg              dedicated server settings
     |   |-- rwapak1-scripts.pk3        defaults, map pools, shaders, licenses
@@ -76,6 +77,23 @@ Edit baserwa/rwaserver.cfg, then start the server from the game folder:
 
     Linux:    ./reqwa.ded.x64
     Windows:  reqwa.ded.x64.exe
+
+On Linux you can also use the commented runserver.sh launcher:
+
+    ~/RWA/runserver.sh
+
+The launcher uses its own folder for game files, settings and logs.
+Edit its NET_PORT, START_MAP, START_MODE and EXTRA_ARGS settings at the
+top to change the port, choose the first map and mode, or add launch
+options. A NET_PORT other than 27960 overrides net_port in rwaserver.cfg.
+With the default 27960, the launcher does not pass a port, so the config
+keeps control of net_port. Leave START_MAP and START_MODE empty to let
+the server choose the first map. Extra command-line arguments are passed
+to the server last.
+"make ded" and "make install" (also plain "make") copy runserver.sh into
+the game folder only if it is missing, keeping any edited copy.
+The 1.14 beta release archives do not include runserver.sh; release
+archives will include it starting with the next release.
 
 The server never overwrites an existing rwaserver.cfg. Delete it to have
 the server write the default again on its next start.

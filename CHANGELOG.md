@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a commented, editable Linux dedicated server launcher, `runserver.sh`, with options for the port, first map and mode, and extra launch arguments. `make ded`, `make install` and plain `make` install it as an executable in the game folder only if it is missing, keeping an edited copy. Release archives will include it starting with the next release.
+
 - Colored Unix/Linux terminal output now shows all in-game colors, including extended colors (`^8`, `^9`, uppercase and lowercase letter codes, and console help colors), and plain terminal output strips all of them. Player info lines reset the terminal color at each `\` separator.
 
 - Dedicated server chat output now uses the in-game chat colors: green for normal chat, cyan for team chat, and magenta for private messages, regardless of the player's name color.

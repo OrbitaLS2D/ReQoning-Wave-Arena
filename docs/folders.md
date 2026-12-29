@@ -4,7 +4,7 @@ Player guide: [Getting Started](https://github.com/OrbitaLS2D/ReQoning-Wave-Aren
 
 ## Install layout
 
-One game folder. `make` installs to `~/RWA` on Linux (`PREFIX=~/RWA`). `play.sh` sets both `fs_basepath` and `fs_homepath` to its folder. Default home: `~/RWA` on Linux; the install folder on Windows. Do not flatten these folders.
+One game folder. `make` installs to `~/RWA` on Linux (`PREFIX=~/RWA`). `play.sh` and `runserver.sh` set both `fs_basepath` and `fs_homepath` to their own folder. Default home: `~/RWA` on Linux; the install folder on Windows. Do not flatten these folders.
 
 ```
 ~/RWA/                          (or C:\RWA, or any PREFIX)
@@ -12,6 +12,7 @@ One game folder. `make` installs to `~/RWA` on Linux (`PREFIX=~/RWA`). `play.sh`
   reqwa.ded.x64                 dedicated server (Windows: reqwa.ded.x64.exe)
   reqwa_opengl_* / reqwa_vulkan_*
   play.sh                       Linux launcher
+  runserver.sh                  Linux dedicated server launcher (release archives from the next release on)
   baserwa/                      game paks and config
   maps/                         added and auto-downloaded map pk3s
 ```
@@ -57,6 +58,8 @@ Startup order:
 1. `default.cfg` — factory settings and binds from `rwapak1-scripts.pk3`
 2. `rwaconfig.cfg` (client) or `rwaserver.cfg` (dedicated server), if present
 3. `autoexec.cfg` — optional, usually loose in `baserwa/`
+
+After these files, the engine applies `+set` options from the command line, including those passed by `runserver.sh`, so those options override the config files.
 
 `+safe` runs only `default.cfg`. Config is written under `fs_homepath/baserwa/`.
 

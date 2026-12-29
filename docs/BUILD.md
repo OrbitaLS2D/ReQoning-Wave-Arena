@@ -22,8 +22,9 @@ sudo apt install libsdl2-dev
 | `make pak` | Build the six `build/rwapak*.pk3` files from `assets/`, `q3compat/`, built QVMs, credits and licenses |
 | `make menus` | Repack `rwapak6-vm.pk3` with existing QVMs, repack `rwapak1-scripts.pk3` if its sources changed, and install the paks |
 | `make compat` | Build `build/rwapak5-q3compat.pk3` from `q3compat/` and copy it to `PREFIX/baserwa/` |
-| `make ded` | Build only `reqwa.ded.x64`, the QVMs and the six paks, then install `reqwa.ded.x64`, the paks, and `rwaserver.cfg` (if missing) to `PREFIX`. Does not build the client or renderers, and does not need the client development libraries (libcurl, SDL2, X11, Mesa) |
-| `make install` | Copy binaries, six paks and `play.sh` to `PREFIX`; copy `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` if absent |
+| `make ded` | Build only `reqwa.ded.x64`, the QVMs and the six paks, then install `reqwa.ded.x64`, the paks, and `rwaserver.cfg` and `runserver.sh` (each only if missing) to `PREFIX`. Does not build the client or renderers, and does not need the client development libraries (libcurl, SDL2, X11, Mesa) |
+| `make install` | Copy binaries, six paks and `play.sh` to `PREFIX`; copy `assets/rwaserver.cfg` to `PREFIX/baserwa/rwaserver.cfg` and the top-level `runserver.sh` to `PREFIX/runserver.sh`, each only if absent |
+| `make install-runserver` | Copy the top-level `runserver.sh` to `PREFIX/runserver.sh` with mode 755, only if absent |
 | `make servercfg-header` | Generate `engine/code/qcommon/rwa_servercfg.h` from `assets/rwaserver.cfg`; `make engine` updates it when needed, `make servercfg-check` verifies it |
 
 Engine binaries in `engine/build/release-linux-x86_64/`:
@@ -34,6 +35,8 @@ Engine binaries in `engine/build/release-linux-x86_64/`:
     reqwa_vulkan_x86_64.so
 
 Install elsewhere with `make PREFIX=/path/to/RWA`.
+
+Release archives will include `runserver.sh` starting with the next release after 1.14 beta. See [INSTALL.txt](../INSTALL.txt) for the dedicated server launcher.
 
 ## Windows / MinGW
 

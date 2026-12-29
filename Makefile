@@ -2,7 +2,7 @@
 #   make          # engine + gamecode + pak + install
 #   make menus    # repack already-built QVMs into rwapak6-vm.pk3 (no compile)
 #   make compat   # build rwapak5-q3compat.pk3 and copy it to $(PREFIX)/baserwa
-#   make ded      # dedicated server + gamecode + pak + install reqwa.ded.x64 only
+#   make ded      # dedicated server + gamecode + pak + install reqwa.ded.x64 and runserver.sh
 
 PREFIX      ?= $(HOME)/RWA
 ARCH        ?= x86_64
@@ -55,6 +55,8 @@ SCRIPTS_SRC := assets/default.cfg docs/CREDITS.txt \
 # the engine embeds the same text as the default it writes when missing
 SERVERCFG   := assets/rwaserver.cfg
 SERVERCFG_H := $(ENGINE)/code/qcommon/rwa_servercfg.h
+# RWA: editable dedicated server launcher, installed loose next to reqwa.ded.x64
+RUNSERVER   := runserver.sh
 
 # RWA: credit / license texts (the only docs that ship) packed into
 # rwapak1-scripts.pk3 under docs/
@@ -76,7 +78,7 @@ define STAGE_DOCS
 endef
 
 .PHONY: all engine engine-ded gamecode pak menus compat dirs install ded clean help \
-	install-bins install-ded install-pak install-cfg servercfg-header servercfg-check
+	install-bins install-ded install-pak install-cfg install-runserver servercfg-header servercfg-check
 # RWA: install-cfg / servercfg-header / servercfg-check added above; no install-docs
 
 all: engine gamecode pak install
@@ -89,9 +91,10 @@ help:
 	@echo "                 assets/scripts/, mappool.txt, or packed license/credit texts changed)"	# RWA: single pool file; no packed readme
 	@echo "make compat   - build rwapak5-q3compat.pk3 and copy it to $(PREFIX)/baserwa"
 	@echo "make ded      - build only the dedicated server, QVMs and six paks;"
-	@echo "                 install reqwa.ded.x64, the paks, and rwaserver.cfg (if missing) to $(PREFIX)"
+	@echo "                 install reqwa.ded.x64, the paks, and rwaserver.cfg and runserver.sh (if missing) to $(PREFIX)"
 	@echo "make servercfg-header - regenerate the engine's default rwaserver.cfg from assets/rwaserver.cfg"	# RWA
-	@echo "make install  - copy bins, the six paks, play.sh, and rwaserver.cfg (if missing) to $(PREFIX)"	# RWA: no loose docs
+	@echo "make install  - copy bins, the six paks, play.sh, and rwaserver.cfg and runserver.sh (if missing) to $(PREFIX)"	# RWA: no loose docs
+	@echo "make install-runserver - install runserver.sh to $(PREFIX) only if missing"
 
 # RWA: regenerate the embedded default rwaserver.cfg first
 engine: $(SERVERCFG_H)
@@ -211,13 +214,13 @@ dirs:
 
 # RWA: dedicated-server install. Copies reqwa.ded.x64 only; does not need
 # reqwa.x64, the renderer libraries, or play.sh.
-ded: dirs engine-ded pak install-ded install-pak install-cfg
+ded: dirs engine-ded pak install-ded install-pak install-cfg install-runserver
 
 install-ded: dirs engine-ded
 	@test -f "$(ENGINE_OUT)/reqwa.ded.x64" || { echo "missing $(ENGINE_OUT)/reqwa.ded.x64"; exit 1; }
 	cp -v "$(ENGINE_OUT)/reqwa.ded.x64" "$(PREFIX)/"
 
-install: dirs engine pak install-bins install-pak play.sh install-cfg	# RWA: + install-cfg; no loose docs
+install: dirs engine pak install-bins install-pak play.sh install-cfg install-runserver	# RWA: + install-cfg; no loose docs
 	# RWA: drop leftover loose docs from older installs (no longer shipped)
 	rm -f $(PREFIX)/README.txt $(PREFIX)/CREDITS.txt
 
@@ -244,6 +247,12 @@ install-cfg: dirs
 	@if [ -f $(PREFIX)/baserwa/rwaserver.cfg ]; then \
 		echo "kept existing $(PREFIX)/baserwa/rwaserver.cfg"; \
 	else cp -v $(SERVERCFG) $(PREFIX)/baserwa/rwaserver.cfg; fi
+
+# RWA: runserver.sh goes loose into PREFIX/; an admin's edited copy is kept
+install-runserver: dirs
+	@if [ -e "$(PREFIX)/runserver.sh" ] || [ -L "$(PREFIX)/runserver.sh" ]; then \
+		echo "kept existing $(PREFIX)/runserver.sh"; \
+	else cp -v $(RUNSERVER) "$(PREFIX)/runserver.sh" && chmod 755 "$(PREFIX)/runserver.sh"; fi
 
 play.sh: dirs
 	@printf '%s\n' \
