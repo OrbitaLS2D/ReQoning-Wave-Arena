@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- `ttycon_ansicolor` now applies live when changed at the terminal. With `0` (the default), Unix/Linux terminal output and redirected terminal output are plain text without color codes. The in-game console and `qconsole.log` are unchanged.
+- Colored Unix/Linux terminal output now shows all in-game colors, including extended colors (`^8`, `^9`, uppercase and lowercase letter codes, and console help colors), and plain terminal output strips all of them. Player info lines reset the terminal color at each `\` separator.
+
+- Dedicated server chat output now uses the in-game chat colors: green for normal chat, cyan for team chat, and magenta for private messages, regardless of the player's name color.
+
+- `ttycon_ansicolor` now applies live when changed at the terminal and defaults to `1`, showing colors. With `0`, Unix/Linux terminal output is plain text without color codes. Redirected terminal output is also plain text. The in-game console and `qconsole.log` are unchanged. An existing saved config with `ttycon_ansicolor 0` keeps that setting until changed.
 
 - Documented how to build the QVMs and six paks on a Windows computer using WSL, alongside the engine built with MSYS2, and how to copy the files into the Windows game folder.
 

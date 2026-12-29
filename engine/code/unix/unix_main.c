@@ -685,12 +685,19 @@ static qboolean printableChar( char c ) {
 }
 
 
+static qboolean Sys_TerminalColorCode( const char *s )
+{
+	// Match the in-game console and preserve line breaks after a trailing caret.
+	return Q_IsColorString( s ) && s[1] != '\n';
+}
+
 void Sys_ANSIColorify( const char *msg, char *buffer, int bufferSize )
 {
   int   msgLength;
   int   i;
-  char  tempBuffer[ 8 ];
+  char  tempBuffer[ 32 ];
   const char *ANSIcolor;
+  qboolean userinfo = qfalse;
 
   if ( !msg || !buffer )
     return;
@@ -701,15 +708,39 @@ void Sys_ANSIColorify( const char *msg, char *buffer, int bufferSize )
 
   while ( i < msgLength )
   {
+    if ( i == 0 || msg[ i-1 ] == '\n' )
+    {
+      userinfo = ( strncmp( msg + i, "ClientUserinfoChanged: ", 23 ) == 0 ) ? qtrue : qfalse;
+    }
+
     if ( msg[ i ] == '\n' )
     {
       Com_sprintf( tempBuffer, sizeof( tempBuffer ), "%c[0m\n", 0x1B );
       Q_strcat( buffer, bufferSize, tempBuffer );
       i += 1;
     }
-    else if ( msg[ i ] == Q_COLOR_ESCAPE && ( ANSIcolor = getANSIcolor( msg[ i+1 ] ) ) != NULL )
+    else if ( userinfo && msg[ i ] == '\\' )
     {
-      Com_sprintf( tempBuffer, sizeof( tempBuffer ), "%c[%sm", 0x1B, ANSIcolor );
+      // Stop the color of each player info field at its separator.
+      Com_sprintf( tempBuffer, sizeof( tempBuffer ), "%c[0m\\", 0x1B );
+      Q_strcat( buffer, bufferSize, tempBuffer );
+      i += 1;
+    }
+    else if ( Sys_TerminalColorCode( msg + i ) && !( userinfo && msg[ i+1 ] == '\\' ) )
+    {
+      ANSIcolor = getANSIcolor( msg[ i+1 ] );
+      if ( ANSIcolor != NULL )
+      {
+        Com_sprintf( tempBuffer, sizeof( tempBuffer ), "%c[%sm", 0x1B, ANSIcolor );
+      }
+      else
+      {
+        const float *color = g_color_table[ ColorIndexFromChar( msg[ i+1 ] ) ];
+        Com_sprintf( tempBuffer, sizeof( tempBuffer ), "%c[38;2;%i;%i;%im", 0x1B,
+          (int)( color[0] * 255.0f + 0.5f ),
+          (int)( color[1] * 255.0f + 0.5f ),
+          (int)( color[2] * 255.0f + 0.5f ) );
+      }
       Q_strcat( buffer, bufferSize, tempBuffer );
       i += 2;
     }
@@ -745,7 +776,7 @@ void Sys_Print( const char *msg )
 		char *out = printmsg;
 		while ( *msg != '\0' && out < printmsg + sizeof( printmsg ) )
 		{
-			if ( Q_IsColorString( msg ) && getANSIcolor( msg[1] ) != NULL )
+			if ( Sys_TerminalColorCode( msg ) )
 			{
 				msg += 2;
 				continue;
@@ -923,8 +954,8 @@ int main( int argc, const char* argv[] )
 	// so modify/init any cvars here
 	ttycon = Cvar_Get( "ttycon", "1", 0 );
 	Cvar_SetDescription(ttycon, "Enable access to input/output console terminal.");
-	ttycon_ansicolor = Cvar_Get( "ttycon_ansicolor", "0", CVAR_ARCHIVE );
-	Cvar_SetDescription(ttycon_ansicolor, "Convert in-game color codes to ANSI color codes in console terminal. Applies live when changed. 0 prints plain text without color codes.");
+	ttycon_ansicolor = Cvar_Get( "ttycon_ansicolor", "1", CVAR_ARCHIVE );
+	Cvar_SetDescription(ttycon_ansicolor, "Convert in-game color codes, including extended colors, to ANSI color codes in console terminal (extended colors use 24-bit color). 1 (default) shows colors; 0 prints plain text without color codes. Applies live when changed.");
 
 	err = Sys_ConsoleInputInit();
 	if ( err == TTY_ENABLED )

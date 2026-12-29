@@ -1508,12 +1508,12 @@ static void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chat
 	switch ( mode ) {
 	default:
 	case SAY_ALL:
-		G_LogPrintf( "say: %s: %s\n", ent->client->pers.netname, chatText );
+		G_LogPrintf( "say: %s" S_COLOR_WHITE ": " S_COLOR_GREEN "%s\n", ent->client->pers.netname, chatText );
 		Com_sprintf (name, sizeof(name), "%s%c%c"EC": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_GREEN;
 		break;
 	case SAY_TEAM:
-		G_LogPrintf( "sayteam: %s: %s\n", ent->client->pers.netname, chatText );
+		G_LogPrintf( "sayteam: %s" S_COLOR_WHITE ": " S_COLOR_CYAN "%s\n", ent->client->pers.netname, chatText );
 		if (Team_GetLocationMsg(ent, location, sizeof(location)))
 			Com_sprintf (name, sizeof(name), EC"(%s%c%c"EC") (%s)"EC": ", 
 				ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE, location);
@@ -1542,7 +1542,7 @@ static void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chat
 
 	// echo the text to the console
 	if ( g_dedicated.integer ) {
-		G_Printf( "%s%s\n", name, text);
+		G_Printf( "%s%c%c%s\n", name, Q_COLOR_ESCAPE, color, text);
 	}
 
 	// send it to all the apropriate clients
@@ -1606,7 +1606,7 @@ static void Cmd_Tell_f( gentity_t *ent ) {
 
 	p = ConcatArgs( 2 );
 
-	G_LogPrintf( "tell: %s to %s: %s\n", ent->client->pers.netname, target->client->pers.netname, p );
+	G_LogPrintf( "tell: %s" S_COLOR_WHITE " to %s" S_COLOR_WHITE ": " S_COLOR_MAGENTA "%s\n", ent->client->pers.netname, target->client->pers.netname, p );
 	G_Say( ent, target, SAY_TELL, p );
 	// don't tell to the player self if it was already directed to this player
 	// also don't send the chat back to a bot

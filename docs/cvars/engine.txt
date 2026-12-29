@@ -606,9 +606,10 @@ com_affinityMask <mask>  [default: ""; flags: archived, not in config]
 activeAction <commands>  [default: ""; flags: not saved]
     Commands run on the first frame of play, then cleared.
 
-ttycon <0|1> ; ttycon_ansicolor <0|1>  [default: 1, 0; flags: ttycon: none; ttycon_ansicolor: archived]
+ttycon <0|1> ; ttycon_ansicolor <0|1>  [default: 1, 1; flags: ttycon: none; ttycon_ansicolor: archived]
     Unix/Linux terminal console: ttycon 1 = read commands from the terminal; ttycon_ansicolor 1 =
-    show color codes as terminal colors; ttycon_ansicolor 0 = plain text without color codes, also
+    show color codes as terminal colors, including extended colors (^8, ^9, ^a-^z, uppercase
+    ^A-^Z and console help colors) using 24-bit color; ttycon_ansicolor 0 = plain text without color codes, also
     for redirected terminal output. Applies live when changed.
 
 Collision debugging
