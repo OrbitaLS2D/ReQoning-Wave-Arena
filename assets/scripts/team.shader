@@ -5,7 +5,7 @@
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map team_icon/thefallen_red.tga
+		map team_icon/TheFallen_red.tga
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
                   
@@ -19,35 +19,35 @@
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map team_icon/thefallen_blue.tga
+		map team_icon/TheFallen_blue.tga
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
                   
 	}
 }
 
-team_icon/thefallen_red
+team_icon/TheFallen_red
 {
 	cull none
         surfaceparm nolightmap
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map team_icon/thefallen_red.tga
+		map team_icon/TheFallen_red.tga
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
 
 	}
 }
 
-team_icon/thefallen_blue
+team_icon/TheFallen_blue
 {
 	cull none
         surfaceparm nolightmap
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map team_icon/thefallen_blue.tga
+		map team_icon/TheFallen_blue.tga
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
 
