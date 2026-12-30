@@ -6,13 +6,13 @@
 
 textures/gothic_door/door02_bred2_shiny
 {
-	qer_editorimage textures/gothic_door/door02_bred2.tga
+	qer_editorimage textures/gothic_door/door02_bred2.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_door/door02_bred2.tga
+		map textures/gothic_door/door02_bred2.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -21,13 +21,13 @@ textures/gothic_door/door02_bred2_shiny
 
 textures/gothic_door/door02_eblue2_shiny
 {
-	qer_editorimage textures/gothic_door/door02_eblue2.tga
+	qer_editorimage textures/gothic_door/door02_eblue2.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_door/door02_eblue2.tga
+		map textures/gothic_door/door02_eblue2.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -36,13 +36,13 @@ textures/gothic_door/door02_eblue2_shiny
 
 textures/gothic_door/door02_i_ornate5_fin
 {
-	qer_editorimage textures/gothic_door/door02_i_ornate5_fin.tga
+	qer_editorimage textures/gothic_door/door02_i_ornate5_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_door/door02_i_ornate5_fin.tga
+		map textures/gothic_door/door02_i_ornate5_fin.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -51,7 +51,7 @@ textures/gothic_door/door02_i_ornate5_fin
 
 textures/gothic_door/skullarch_b
 {
-	qer_editorimage textures/gothic_door/skullarch_b.tga
+	qer_editorimage textures/gothic_door/skullarch_b.png
 	{
 		map textures/sfx/firegorre.tga
 		tcMod scroll 0 1
@@ -61,7 +61,7 @@ textures/gothic_door/skullarch_b
 		rgbGen identity
 	}
 	{
-		map textures/gothic_door/skullarch_b.tga
+		map textures/gothic_door/skullarch_b.png
 		blendFunc blend
 		rgbGen identity
 	}

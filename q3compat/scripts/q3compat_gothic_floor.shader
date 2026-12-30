@@ -6,7 +6,7 @@
 
 textures/gothic_floor/center2trn
 {
-	qer_editorimage textures/gothic_floor/center2trn.tga
+	qer_editorimage textures/gothic_floor/center2trn.png
 	{
 		map textures/sfx/fireswirl2.tga
 		tcMod rotate 333
@@ -14,14 +14,14 @@ textures/gothic_floor/center2trn
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/center2trn.tga
+		map textures/gothic_floor/center2trn.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/center2trn.tga
+		map textures/gothic_floor/center2trn.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -76,20 +76,20 @@ textures/gothic_floor/glowfloor1
 
 textures/gothic_floor/pent_metalbridge02
 {
-	qer_editorimage textures/gothic_floor/pent_metalbridge02.tga
-	q3map_lightimage textures/gothic_floor/pent_glow.tga
+	qer_editorimage textures/gothic_floor/pent_metalbridge02.png
+	q3map_lightimage textures/gothic_floor/pent_glow.png
 	q3map_surfacelight 500
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/pent_metalbridge02.tga
+		map textures/gothic_floor/pent_metalbridge02.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/pent_glow.tga
+		map textures/gothic_floor/pent_glow.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .5 .5 0 0.5
 	}
@@ -97,20 +97,20 @@ textures/gothic_floor/pent_metalbridge02
 
 textures/gothic_floor/pent_metalbridge06b
 {
-	qer_editorimage textures/gothic_floor/pent_metalbridge06b.tga
-	q3map_lightimage textures/gothic_floor/pent_glow.tga
+	qer_editorimage textures/gothic_floor/pent_metalbridge06b.png
+	q3map_lightimage textures/gothic_floor/pent_glow.png
 	q3map_surfacelight 500
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/pent_metalbridge06b.tga
+		map textures/gothic_floor/pent_metalbridge06b.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/pent_glow.tga
+		map textures/gothic_floor/pent_glow.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .5 .5 0 0.5
 	}
@@ -212,9 +212,9 @@ textures/gothic_floor/xlargeblockfloor5_pent_offset
 
 textures/gothic_floor/xq1metalbig_ow
 {
-	qer_editorimage textures/gothic_floor/xq1metalbig_ow.tga
+	qer_editorimage textures/gothic_floor/xq1metalbig_ow.png
 	{
-		map textures/gothic_floor/xq1metalbig_ow.tga
+		map textures/gothic_floor/xq1metalbig_ow.png
 		rgbGen identity
 	}
 	{
@@ -226,7 +226,7 @@ textures/gothic_floor/xq1metalbig_ow
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/xq1metalbig_ow.tga
+		map textures/gothic_floor/xq1metalbig_ow.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -239,13 +239,13 @@ textures/gothic_floor/xq1metalbig_ow
 
 textures/gothic_floor/xstepborder3_shiney
 {
-	qer_editorimage textures/gothic_floor/xstepborder3_alpha.tga
+	qer_editorimage textures/gothic_floor/xstepborder3_alpha.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/xstepborder3_alpha.tga
+		map textures/gothic_floor/xstepborder3_alpha.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular

@@ -166,7 +166,7 @@ textures/ctf/ctf_tower_redfin_shiny
 
 textures/ctf/killblockctf_b
 {
-	qer_editorimage textures/gothic_block/killblockgeomtrn.tga
+	qer_editorimage textures/gothic_block/killblockgeomtrn.png
 	{
 		map textures/sfx/fire_ctfblue.tga
 		tcMod scroll 0 1
@@ -176,21 +176,21 @@ textures/ctf/killblockctf_b
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/killblockgeomtrn.tga
+		map textures/gothic_block/killblockgeomtrn.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -203,7 +203,7 @@ textures/ctf/killblockctf_b
 
 textures/ctf/killblockctf_r
 {
-	qer_editorimage textures/gothic_block/blocks15cgeomtrn.tga
+	qer_editorimage textures/gothic_block/blocks15cgeomtrn.png
 	{
 		map textures/sfx/fire_ctfred.tga
 		tcMod scroll 0 1
@@ -213,21 +213,21 @@ textures/ctf/killblockctf_r
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks15cgeomtrn.tga
+		map textures/gothic_block/blocks15cgeomtrn.png
 		blendFunc blend
 		rgbGen identity
 	}

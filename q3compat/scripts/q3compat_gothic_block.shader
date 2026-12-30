@@ -74,7 +74,7 @@ textures/gothic_block/blocks15_sandy
 
 textures/gothic_block/blocks15cgeomtrn
 {
-	qer_editorimage textures/gothic_block/blocks15cgeomtrn.tga
+	qer_editorimage textures/gothic_block/blocks15cgeomtrn.png
 	{
 		map textures/sfx/firegorre.tga
 		tcMod scroll 0 1
@@ -84,21 +84,21 @@ textures/gothic_block/blocks15cgeomtrn
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks15cgeomtrn.tga
+		map textures/gothic_block/blocks15cgeomtrn.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -134,7 +134,7 @@ textures/gothic_block/blocks17_sandy
 
 textures/gothic_block/blocks17g_ow
 {
-	qer_editorimage textures/gothic_block/blocks17g_ow.tga
+	qer_editorimage textures/gothic_block/blocks17g_ow.png
 	{
 		map textures/sfx/firegorre.tga
 		tcMod scroll 0 1
@@ -144,7 +144,7 @@ textures/gothic_block/blocks17g_ow
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks17g_ow.tga
+		map textures/gothic_block/blocks17g_ow.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -184,14 +184,14 @@ textures/gothic_block/blocks18cgeomtrn
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
@@ -211,25 +211,25 @@ textures/gothic_block/blocks18cgeomtrn
 
 textures/gothic_block/blocks18cgeomtrn2
 {
-	qer_editorimage textures/gothic_block/blocks18cgeomtrn2.tga
+	qer_editorimage textures/gothic_block/blocks18cgeomtrn2.png
 	cull disable
 	surfaceparm alphashadow
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		alphaFunc GE128
 		tcMod rotate 40
 		tcMod stretch sin .8 0.2 0 .3
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		alphaFunc GE128
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		alphaFunc GE128
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
@@ -245,7 +245,7 @@ textures/gothic_block/blocks18cgeomtrn2
 
 textures/gothic_block/blocks18cgeomtrnx
 {
-	qer_editorimage textures/gothic_block/blocks18cgeomtrnx.tga
+	qer_editorimage textures/gothic_block/blocks18cgeomtrnx.png
 	{
 		map textures/sfx/fireswirl2blue.tga
 		tcMod stretch sin .8 0.3 0 9.7
@@ -253,21 +253,21 @@ textures/gothic_block/blocks18cgeomtrnx
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrnx.tga
+		map textures/gothic_block/blocks18cgeomtrnx.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -295,7 +295,7 @@ textures/gothic_block/blocks18d_trans
 
 textures/gothic_block/demon_block15fx
 {
-	qer_editorimage textures/gothic_block/demon_block15fx.tga
+	qer_editorimage textures/gothic_block/demon_block15fx.png
 	{
 		map textures/sfx/firegorre.tga
 		tcMod scroll 0 1
@@ -305,7 +305,7 @@ textures/gothic_block/demon_block15fx
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/demon_block15fx.tga
+		map textures/gothic_block/demon_block15fx.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -360,13 +360,13 @@ textures/gothic_block/flicker_blocks10
 
 textures/gothic_block/gkc17d
 {
-	qer_editorimage textures/gothic_block/gkc17d.tga
+	qer_editorimage textures/gothic_block/gkc17d.png
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/gothic_block/gkc17d.tga
+		map textures/gothic_block/gkc17d.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -375,7 +375,7 @@ textures/gothic_block/gkc17d
 
 textures/gothic_block/gkcspinemove
 {
-	qer_editorimage textures/gothic_block/gkc17d.tga
+	qer_editorimage textures/gothic_block/gkc17d.png
 	tessSize 128
 	deformVertexes bulge 3 10 1
 	{
@@ -383,7 +383,7 @@ textures/gothic_block/gkcspinemove
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/gkc17d.tga
+		map textures/gothic_block/gkc17d.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -392,11 +392,11 @@ textures/gothic_block/gkcspinemove
 
 textures/gothic_block/killblock_i4b
 {
-	qer_editorimage textures/gothic_block/killblock_i4.tga
+	qer_editorimage textures/gothic_block/killblock_i4.png
 	q3map_surfacelight 300
-	q3map_lightimage textures/gothic_block/killblock_i4glow.tga
+	q3map_lightimage textures/gothic_block/killblock_i4glow.png
 	{
-		map textures/gothic_block/killblock_i4.tga
+		map textures/gothic_block/killblock_i4.png
 		rgbGen identity
 	}
 	{
@@ -405,7 +405,7 @@ textures/gothic_block/killblock_i4b
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/gothic_block/killblock_i4glow.tga
+		map textures/gothic_block/killblock_i4glow.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .9 .1 0 .1
 	}
@@ -413,7 +413,7 @@ textures/gothic_block/killblock_i4b
 
 textures/gothic_block/killblockgeomtrn
 {
-	qer_editorimage textures/gothic_block/killblockgeomtrn.tga
+	qer_editorimage textures/gothic_block/killblockgeomtrn.png
 	{
 		map textures/sfx/firegorre.tga
 		tcMod scroll 0 1
@@ -423,21 +423,21 @@ textures/gothic_block/killblockgeomtrn
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/blocks18cgeomtrn2.tga
+		map textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/killblockgeomtrn.tga
+		map textures/gothic_block/killblockgeomtrn.png
 		blendFunc blend
 		rgbGen identity
 	}

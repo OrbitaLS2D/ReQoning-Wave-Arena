@@ -663,21 +663,21 @@ textures/sfx/bullseye
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		tcMod stretch sin .8 0.2 0 .3
 		tcMod rotate 70
 		alphaFunc GE128
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		tcMod stretch sin .8 0.2 0 .2
 		tcMod rotate 50
 		alphaFunc GE128
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		tcMod stretch sin .8 0.2 0 .1
 		tcMod rotate 30
 		alphaFunc GE128
@@ -1255,9 +1255,9 @@ textures/sfx/glass
 
 textures/sfx/goopq1metal7_98d_pent_256
 {
-	qer_editorimage textures/gothic_floor/goopq1metal7_98d.tga
+	qer_editorimage textures/gothic_floor/goopq1metal7_98d.png
 	{
-		map textures/gothic_floor/goopq1metal7_98d.tga
+		map textures/gothic_floor/goopq1metal7_98d.png
 	}
 	{
 		map textures/sfx/pentfloor_256.tga
@@ -1311,19 +1311,19 @@ textures/sfx/goopq1metal7_98dhuge_pent
 // RWA: match id shader functions.
 textures/sfx/goopq1metal7_98dnodamage
 {
-	qer_editorimage textures/gothic_floor/goopq1metal7_98d.tga
+	qer_editorimage textures/gothic_floor/goopq1metal7_98d.png
 	surfaceparm nodamage
 }
 
 textures/sfx/goopq1metal7_98dstripe
 {
-	qer_editorimage textures/gothic_floor/goopq1metal7_98d.tga
+	qer_editorimage textures/gothic_floor/goopq1metal7_98d.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/goopq1metal7_98d.tga
+		map textures/gothic_floor/goopq1metal7_98d.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -1377,14 +1377,14 @@ textures/sfx/healthfloor
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 130
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 80
 		tcMod stretch sin .8 0.2 0 .1
@@ -1483,7 +1483,7 @@ textures/sfx/largerblock3b3x128_pent
 textures/sfx/largerblock3b3x128_pentred
 {
 	qer_editorimage textures/sfx/largerblock3b3x128_pent.tga
-	q3map_lightimage textures/gothic_floor/pent_glow.tga
+	q3map_lightimage textures/gothic_floor/pent_glow.png
 	q3map_surfacelight 500
 	{
 		map $lightmap
@@ -1495,7 +1495,7 @@ textures/sfx/largerblock3b3x128_pentred
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/pent_glow.tga
+		map textures/gothic_floor/pent_glow.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin .5 .5 0 0.5
 	}
@@ -2272,14 +2272,14 @@ textures/sfx/spawn_floor
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 130
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 80
 		tcMod stretch sin .8 0.2 0 .1
@@ -2309,14 +2309,14 @@ textures/sfx/spawn_floord2c
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 130
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 80
 		tcMod stretch sin .8 0.2 0 .1
@@ -2346,14 +2346,14 @@ textures/sfx/spawn_floord2c_red
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 130
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		clampMap textures/gothic_block/blocks18cgeomtrn2.tga
+		clampMap textures/gothic_block/blocks18cgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 80
 		tcMod stretch sin .8 0.2 0 .1
@@ -2862,14 +2862,14 @@ textures/sfx/xlargeblockfloor3_pent
 
 textures/sfx/xq1metalbig_jumppad
 {
-	qer_editorimage textures/gothic_floor/q1metal7_98d_256x256.tga
+	qer_editorimage textures/gothic_floor/q1metal7_98d_256x256.png
 	surfaceparm nodamage
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_floor/q1metal7_98d_256x256.tga
+		map textures/gothic_floor/q1metal7_98d_256x256.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
