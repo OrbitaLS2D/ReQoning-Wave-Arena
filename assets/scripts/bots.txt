@@ -27,8 +27,8 @@ aifile	bots/assassin_c.c
 }
 {
 name		Smarine
-model		smarine
-aifile	bots/smarine_c.c
+model		praetor
+aifile	bots/praetor_c.c
 }
 {
 name		Penguin

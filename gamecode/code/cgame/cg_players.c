@@ -649,7 +649,7 @@ static qboolean CG_IsKnownModel( const char *modelName ) {
 		 Q_stricmp(modelName, "penguin") &&
 		 Q_stricmp(modelName, "sergei") &&
 		 Q_stricmp(modelName, "skelebot") &&
-		 Q_stricmp(modelName, "smarine") )
+		 Q_stricmp(modelName, "praetor") )
 		return qfalse;
 	else
 		return qtrue;

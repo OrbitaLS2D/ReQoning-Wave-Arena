@@ -188,51 +188,51 @@ models/players/assassin/pml
 	}
 }
 
-models/players/smarine/pmh
+models/players/praetor/pmh
 {
 	nopicmip
 	{
-		map models/players/smarine/pm_head.png
+		map models/players/praetor/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/smarine/pm_head.png
+		map models/players/praetor/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/smarine/pm
+models/players/praetor/pm
 {
 	nopicmip
 	{
-		map models/players/smarine/pm_upper.png
+		map models/players/praetor/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/smarine/pm_upper.png
+		map models/players/praetor/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
 	}
 }
 
-models/players/smarine/pml
+models/players/praetor/pml
 {
 	nopicmip
 	{
-		map models/players/smarine/pm_lower.png
+		map models/players/praetor/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/smarine/pm_lower.png
+		map models/players/praetor/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity

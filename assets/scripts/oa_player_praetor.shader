@@ -1,10 +1,10 @@
 // OpenArena 0.8.8 shaders (GNU GPL v2), imported for RWA.
 // May replace id Quake 3 shaders of the same name; RWA and Ratmod shaders are kept.
 
-models/players/smarine/u_torso
+models/players/praetor/u_torso
 {
 	{
-		map models/players/smarine/2u_torso.png
+		map models/players/praetor/2u_torso.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -17,10 +17,10 @@ models/players/smarine/u_torso
 	}
 }
 
-models/players/smarine/l_legs
+models/players/praetor/l_legs
 {
 	{
-		map models/players/smarine/2l_legs.png
+		map models/players/praetor/2l_legs.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -33,10 +33,10 @@ models/players/smarine/l_legs
 	}
 }
 
-models/players/smarine/h_head
+models/players/praetor/h_head
 {
 	{
-		map models/players/smarine/2h_head.png
+		map models/players/praetor/2h_head.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -49,10 +49,10 @@ models/players/smarine/h_head
 	}
 }
 
-models/players/smarine/u_torsoe
+models/players/praetor/u_torsoe
 {
 	{
-		map models/players/smarine/u_torsoe.png
+		map models/players/praetor/u_torsoe.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -62,7 +62,7 @@ models/players/smarine/u_torsoe
 		tcGen environment 
 	}
 	{
-		map models/players/smarine/u_torsoe.png
+		map models/players/praetor/u_torsoe.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -76,10 +76,10 @@ models/players/smarine/u_torsoe
 	}
 }
 
-models/players/smarine/l_legse
+models/players/praetor/l_legse
 {
 	{
-		map models/players/smarine/l_legse.png
+		map models/players/praetor/l_legse.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -89,7 +89,7 @@ models/players/smarine/l_legse
 		tcGen environment 
 	}
 	{
-		map models/players/smarine/l_legse.png
+		map models/players/praetor/l_legse.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -103,10 +103,10 @@ models/players/smarine/l_legse
 	}
 }
 
-models/players/smarine/h_heade
+models/players/praetor/h_heade
 {
 	{
-		map models/players/smarine/h_heade.png
+		map models/players/praetor/h_heade.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -116,7 +116,7 @@ models/players/smarine/h_heade
 		tcGen environment 
 	}
 	{
-		map models/players/smarine/h_heade.png
+		map models/players/praetor/h_heade.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -130,10 +130,10 @@ models/players/smarine/h_heade
 	}
 }
 
-models/players/smarine/u_torsob
+models/players/praetor/u_torsob
 {
 	{
-		map models/players/smarine/u_torsob.png
+		map models/players/praetor/u_torsob.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -146,10 +146,10 @@ models/players/smarine/u_torsob
 	}
 }
 
-models/players/smarine/l_legsb
+models/players/praetor/l_legsb
 {
 	{
-		map models/players/smarine/l_legsb.png
+		map models/players/praetor/l_legsb.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -162,10 +162,10 @@ models/players/smarine/l_legsb
 	}
 }
 
-models/players/smarine/h_headb
+models/players/praetor/h_headb
 {
 	{
-		map models/players/smarine/h_headb.png
+		map models/players/praetor/h_headb.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -178,10 +178,10 @@ models/players/smarine/h_headb
 	}
 }
 
-models/players/smarine/u_torsor
+models/players/praetor/u_torsor
 {
 	{
-		map models/players/smarine/u_torsor.png
+		map models/players/praetor/u_torsor.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -194,10 +194,10 @@ models/players/smarine/u_torsor
 	}
 }
 
-models/players/smarine/l_legsr
+models/players/praetor/l_legsr
 {
 	{
-		map models/players/smarine/l_legsr.png
+		map models/players/praetor/l_legsr.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -210,10 +210,10 @@ models/players/smarine/l_legsr
 	}
 }
 
-models/players/smarine/h_headr
+models/players/praetor/h_headr
 {
 	{
-		map models/players/smarine/h_headr.png
+		map models/players/praetor/h_headr.png
 		rgbGen lightingDiffuse
 	}
 	{
