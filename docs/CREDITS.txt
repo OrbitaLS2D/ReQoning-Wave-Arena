@@ -162,7 +162,7 @@ pak6-patch088; later paks win), all GNU GPL v2:
       Grism      models/players/grism, sound/player/grism
                  mesh: Chris Holden (GRiSM, Generic Random Space
                  Marine, http://chrisholden.net/); OpenArena model
-                 and skins: Multiplex, enki, Morphed; voice: RottKing.
+                 and skins: Multiplex, enki, Morphed; voice: Xonotic marine.
                  OpenArena ships it as its "sarge" model; RWA renamed it
                  to grism so id's Sarge skins and level-of-detail
                  meshes are not mixed with it.
@@ -173,7 +173,7 @@ pak6-patch088; later paks win), all GNU GPL v2:
                  Major skins and level-of-detail meshes are not mixed
                  with it.
       Neko       models/players/neko, sound/player/neko
-                 skins: slyus; voice: pixie
+                 skins: slyus; voice: Xonotic pyria-skadi
       Penguin    models/players/penguin, sound/player/penguin
                  model: baconfish; voice: RottKing
       Sergei     models/players/sergei, sound/player/sergei
@@ -182,7 +182,7 @@ pak6-patch088; later paks win), all GNU GPL v2:
       Skelebot   models/players/skelebot, sound/player/skelebot
                  voice: RottKing
       Praetor    models/players/praetor, sound/player/praetor
-                 voice: RottKing
+                 voice: Xonotic soldier
   - artists named in the OpenArena CREDITS file for the imported art:
     FromHell, Multiplex, enki, JK Makowka, Democritus, jzero, mewse,
     MilesTeg, evillair (textures from Nexuiz), Shadowdragon, Morphed,
@@ -220,8 +220,9 @@ Map sounds (1.13 beta):
     louder firesoft. Not copied from id.
   - assets/sound/world/lava1.wav: original sizzle bursts by Pew Pew
     Productions. Not copied from id.
-  - assets/sound/player/sarge/falling1.wav: copy of Grism's
-    falling1.wav, for maps that still use the old sarge path.
+  - assets/sound/player/sarge/falling1.wav: copy of Grism's previous
+    OpenArena falling1.wav (voice: RottKing, GNU GPL v2), for maps
+    that still use the old sarge path.
   - assets/sound/ambient/sparks.ogg: Xonotic's sound/ambient/sparks.ogg
     (GPL v2 or later), with the loop seam fixed and the volume lowered
     about 3 dB. https://xonotic.org
@@ -351,7 +352,7 @@ default, red, blue, bright, and fullbright skins and icons, the Eyedol
 alternate skin, and the animated robotic iris shutter
 (scripts/orbital_players.shader, iris_shutter.png). The OrbitaL and Eyedol
 bot chat lines (botfiles/bots/orbital_t.c, eyedol_t.c) are also by Pew Pew
-Productions. OrbitaL has no sounds of its own yet and uses Grism's sounds.
+Productions. OrbitaL uses Xonotic's reptilian player sounds (see "Sounds").
 
 Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in assets/menu/ (buttons,
 frames, tabs, medal_victory, cursor, unknownmap, rwa_loadback, the connecting-screen

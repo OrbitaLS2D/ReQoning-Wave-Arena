@@ -16,7 +16,7 @@ Choose a model and skin in the player model menu, or use the console, for exampl
 | Skelebot | `skelebot` | `skulldroid` (Skulldroid) |
 | OrbitaL | `orbital` | `eyedol` (Eyedol) |
 
-Every model has the skins `default`, `red`, `blue`, `pm` (bright), and `fb` (fullbright), plus the alternate skins above. OrbitaL is an original clean-room model by Pew Pew Productions. Its red, blue, and bright heads have an animated mechanical iris. OrbitaL has no sounds of its own yet, so it uses the default model Grism's sounds. The skin menus list default first, then alternate skins alphabetically, then red, blue, bright, and fullbright. Red and blue team skins use standardized colors on every model: the Quake III Arena CTF red and a blue with hue 220.
+Every model has the skins `default`, `red`, `blue`, `pm` (bright), and `fb` (fullbright), plus the alternate skins above. OrbitaL is an original clean-room model by Pew Pew Productions. Its red, blue, and bright heads have an animated mechanical iris. OrbitaL uses Xonotic's `reptilian` player sounds. Praetor uses Xonotic `soldier`, Grism uses Xonotic `marine`, and Neko uses Xonotic `pyria-skadi`. The skin menus list default first, then alternate skins alphabetically, then red, blue, bright, and fullbright. Red and blue team skins use standardized colors on every model: the Quake III Arena CTF red and a blue with hue 220.
 
 The player model formerly called `smarine` is now **Praetor** (`praetor`). Old saved configs that select `smarine` fall back to the default model (`grism`); choose Praetor again in the player model menu. Removed skins: Major's `leth`, Grism's `classic`, `classic_blue`, and `classic_red`, and Beret's `cooldude`.
 
