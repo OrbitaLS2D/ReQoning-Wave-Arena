@@ -4,11 +4,11 @@
 models/players/liz/u_torso
 {
 	{
-		map models/players/liz/u_torso.tga
+		map models/players/liz/u_torso.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/liz/u_torso.tga
+		map models/players/liz/u_torso.png
 		blendfunc blend
 		rgbGen lightingDiffuse
 	}
@@ -17,12 +17,12 @@ models/players/liz/u_torso
 models/players/liz/l_legs
 {
 	{
-		map models/players/liz/l_legs.tga
+		map models/players/liz/l_legs.png
 		rgbGen lightingDiffuse
 	}
 
 	{
-		map models/players/liz/l_legs.tga
+		map models/players/liz/l_legs.png
 		blendfunc blend
 		rgbGen lightingDiffuse
 	}
@@ -31,11 +31,11 @@ models/players/liz/l_legs
 models/players/liz/h_head
 {
 	{
-		map models/players/liz/h_head.tga
+		map models/players/liz/h_head.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/liz/h_head.tga
+		map models/players/liz/h_head.png
 		blendfunc blend
 		rgbGen lightingDiffuse
 	}

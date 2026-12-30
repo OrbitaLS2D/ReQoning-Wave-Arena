@@ -1,5 +1,5 @@
-body,models/players/neko/neko_red.tga
-hands,models/players/neko/neko_red.tga
+body,models/players/neko/neko_red.png
+hands,models/players/neko/neko_red.png
 claws,models/players/neko/claw.tga
-skirt,models/players/neko/botm_rd.tga
-hair,models/players/neko/hair_rd.tga
+skirt,models/players/neko/botm_rd.png
+hair,models/players/neko/hair_rd.png

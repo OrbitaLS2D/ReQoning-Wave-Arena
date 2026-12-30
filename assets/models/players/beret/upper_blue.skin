@@ -1,5 +1,5 @@
-u_body,models/players/beret/skin1blue.tga
-u_vest,models/players/beret/skin2blue.tga
+u_body,models/players/beret/skin1blue.png
+u_vest,models/players/beret/skin2blue.png
 tag_head,
 tag_weapon,
 tag_torso,

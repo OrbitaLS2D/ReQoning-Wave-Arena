@@ -50,7 +50,9 @@ Current status (where we left off, Dec 29, 2026):
   converted dsi through organics, and stage 15 converted
   proto2, pulchr, and pxl_fx, and stage 16 converted sfx
   through tim, so assets/textures has no TGA images left.
-  Next is stage 25 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 25 converted the OpenArena player skins and icons in
+  assets/models/players/assassin, beret, grism, liz, and neko to PNG.
+  Next is stage 26 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

@@ -5,12 +5,12 @@ models/players/neko/hair_bl
 {
 	cull disable
 	{
-		map models/players/neko/hair_bl.tga
+		map models/players/neko/hair_bl.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
 	{
-		map models/players/neko/hair_spec.tga
+		map models/players/neko/hair_spec.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -23,12 +23,12 @@ models/players/neko/hair_rd
 {
 	cull disable
 	{
-		map models/players/neko/hair_rd.tga
+		map models/players/neko/hair_rd.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
 	{
-		map models/players/neko/hair_spec.tga
+		map models/players/neko/hair_spec.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -41,12 +41,12 @@ models/players/neko/hair
 {
 	cull disable
 	{
-		map models/players/neko/hair.tga
+		map models/players/neko/hair.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
 	{
-		map models/players/neko/hair_spec.tga
+		map models/players/neko/hair_spec.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -59,7 +59,7 @@ models/players/neko/botm_bl
 {
 	cull disable
 	{
-		map models/players/neko/botm_bl.tga
+		map models/players/neko/botm_bl.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
@@ -69,7 +69,7 @@ models/players/neko/botm_rd
 {
 	cull disable
 	{
-		map models/players/neko/botm_rd.tga
+		map models/players/neko/botm_rd.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
@@ -78,11 +78,11 @@ models/players/neko/botm_rd
 models/players/neko/neko_blue
 {
 	{
-		map models/players/neko/neko_blue.tga
+		map models/players/neko/neko_blue.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/neko/neko_blue.tga
+		map models/players/neko/neko_blue.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -93,11 +93,11 @@ models/players/neko/neko_blue
 models/players/neko/neko
 {
 	{
-		map models/players/neko/neko.tga
+		map models/players/neko/neko.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/neko/neko.tga
+		map models/players/neko/neko.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -108,11 +108,11 @@ models/players/neko/neko
 models/players/neko/neko_old
 {
 	{
-		map models/players/neko/neko_old.tga
+		map models/players/neko/neko_old.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/neko/neko_old.tga
+		map models/players/neko/neko_old.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -123,11 +123,11 @@ models/players/neko/neko_old
 models/players/neko/neko_red
 {
 	{
-		map models/players/neko/neko_red.tga
+		map models/players/neko/neko_red.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/neko/neko_red.tga
+		map models/players/neko/neko_red.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular

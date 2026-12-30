@@ -5,11 +5,11 @@ models/players/assassin/upper
 {
 	cull disable
 	{
-		map models/players/assassin/upper.tga
+		map models/players/assassin/upper.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/assassin/upper.tga
+		map models/players/assassin/upper.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -22,12 +22,12 @@ models/players/assassin/lower
 {
 	cull disable
 	{
-		map models/players/assassin/lower.tga
+		map models/players/assassin/lower.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
 	{
-		map models/players/assassin/lower.tga
+		map models/players/assassin/lower.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -40,11 +40,11 @@ models/players/assassin/upper-blue
 {
 	cull disable
 	{
-		map models/players/assassin/upper-blue.tga
+		map models/players/assassin/upper-blue.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/assassin/upper-blue.tga
+		map models/players/assassin/upper-blue.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -57,12 +57,12 @@ models/players/assassin/lower-blue
 {
 	cull disable
 	{
-		map models/players/assassin/lower-blue.tga
+		map models/players/assassin/lower-blue.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
 	{
-		map models/players/assassin/lower-blue.tga
+		map models/players/assassin/lower-blue.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -75,11 +75,11 @@ models/players/assassin/upper-red
 {
 	cull disable
 	{
-		map models/players/assassin/upper-red.tga
+		map models/players/assassin/upper-red.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/assassin/upper-red.tga
+		map models/players/assassin/upper-red.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -92,12 +92,12 @@ models/players/assassin/lower-red
 {
 	cull disable
 	{
-		map models/players/assassin/lower-red.tga
+		map models/players/assassin/lower-red.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
 	{
-		map models/players/assassin/lower-red.tga
+		map models/players/assassin/lower-red.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		depthFunc equal
@@ -109,7 +109,7 @@ models/players/assassin/lower-red
 models/players/assassin/upper_ghost
 {
 	{
-		map models/players/assassin/upper_ghost.tga
+		map models/players/assassin/upper_ghost.png
 		blendfunc blend
 		rgbGen wave sin 0.8 0.2 0 0.5 
 	}
@@ -125,7 +125,7 @@ models/players/assassin/upper_ghost
 models/players/assassin/lower_ghost
 {
 	{
-		map models/players/assassin/lower_ghost.tga
+		map models/players/assassin/lower_ghost.png
 		blendfunc blend
 		rgbGen wave sin 0.8 0.2 0 0.5 
 	}

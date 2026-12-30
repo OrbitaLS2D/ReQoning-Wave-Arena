@@ -4,7 +4,7 @@
 models/players/beret/cooldude
 {
 	{
-		map models/players/beret/cooldude.tga
+		map models/players/beret/cooldude.png
 		rgbGen lightingDiffuse
 		tcGen environment 
 	}
@@ -28,7 +28,7 @@ models/players/beret/headcrash1
 models/players/beret/skin1
 {
 	{
-		map models/players/beret/skin1.tga
+		map models/players/beret/skin1.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -43,7 +43,7 @@ models/players/beret/skin1
 models/players/beret/skin1blue
 {
 	{
-		map models/players/beret/skin1blue.tga
+		map models/players/beret/skin1blue.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -58,7 +58,7 @@ models/players/beret/skin1blue
 models/players/beret/skin1red
 {
 	{
-		map models/players/beret/skin1red.tga
+		map models/players/beret/skin1red.png
 		rgbGen lightingDiffuse
 	}
 	{

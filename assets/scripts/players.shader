@@ -5,13 +5,13 @@ models/players/beret/pm
 {
 	nopicmip
 	{
-		map models/players/beret/pm_skin1.tga
+		map models/players/beret/pm_skin1.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/beret/pm_skin1.tga
+		map models/players/beret/pm_skin1.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -22,13 +22,13 @@ models/players/beret/pm2
 {
 	nopicmip
 	{
-		map models/players/beret/pm_skin2.tga
+		map models/players/beret/pm_skin2.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/beret/pm_skin2.tga
+		map models/players/beret/pm_skin2.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -39,13 +39,13 @@ models/players/liz/pmh
 {
 	nopicmip
 	{
-		map models/players/liz/pm_head.tga
+		map models/players/liz/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/liz/pm_head.tga
+		map models/players/liz/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -56,13 +56,13 @@ models/players/liz/pmu
 {
 	nopicmip
 	{
-		map models/players/liz/pm_upper.tga
+		map models/players/liz/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/liz/pm_upper.tga
+		map models/players/liz/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -73,13 +73,13 @@ models/players/liz/pml
 {
 	nopicmip
 	{
-		map models/players/liz/pm_lower.tga
+		map models/players/liz/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/liz/pm_lower.tga
+		map models/players/liz/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -90,13 +90,13 @@ models/players/grism/pm
 {
 	nopicmip
 	{
-		map models/players/grism/pm_enkiskin.tga
+		map models/players/grism/pm_enkiskin.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/grism/pm_enkiskin.tga
+		map models/players/grism/pm_enkiskin.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -158,13 +158,13 @@ models/players/assassin/pm
 {
 	nopicmip
 	{
-		map models/players/assassin/pm_upper.tga
+		map models/players/assassin/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/assassin/pm_upper.tga
+		map models/players/assassin/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -175,13 +175,13 @@ models/players/assassin/pml
 {
 	nopicmip
 	{
-		map models/players/assassin/pm_lower.tga
+		map models/players/assassin/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/assassin/pm_lower.tga
+		map models/players/assassin/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -328,13 +328,13 @@ models/players/neko/pm
 {
 	nopicmip
 	{
-		map models/players/neko/pm_neko.tga
+		map models/players/neko/pm_neko.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/neko/pm_neko.tga
+		map models/players/neko/pm_neko.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -347,7 +347,7 @@ models/players/neko/pml
 	nopicmip
 	cull disable
 	{
-		map models/players/neko/pm_botm.tga
+		map models/players/neko/pm_botm.png
 		alphaFunc GE128
 		rgbGen entity
 	}
@@ -359,7 +359,7 @@ models/players/neko/pm_hair
 	nopicmip
 	cull disable
 	{
-		map models/players/neko/pm_hair.tga
+		map models/players/neko/pm_hair.png
 		alphaFunc GE128
 		rgbGen entity
 	}
