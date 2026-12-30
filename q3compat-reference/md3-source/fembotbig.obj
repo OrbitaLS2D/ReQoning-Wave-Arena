@@ -2,7 +2,7 @@
 # Exported from fembotbig.md3 (MD3, 1 surface(s), 0 tag(s)). GPL v2 or later.
 # Axes: Quake units, Z up. vt = (s, 1 - t).
 g hologirl01
-usemtl models/mapobjects/bitch/hologirl.tga
+usemtl models/mapobjects/bitch/hologirl.png
 v 2.078125 -0.078125 90.312500
 v 2.078125 -0.078125 90.312500
 v 2.078125 -0.078125 90.312500

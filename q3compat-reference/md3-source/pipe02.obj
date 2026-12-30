@@ -2,7 +2,7 @@
 # Exported from pipe02.md3 (MD3, 2 surface(s), 0 tag(s)). GPL v2 or later.
 # Axes: Quake units, Z up. vt = (s, 1 - t).
 g Auto_02
-usemtl models/mapobjects/pipe/pipe02.tga
+usemtl models/mapobjects/pipe/pipe02.png
 v 11.015625 25.750000 -61.546875
 v 11.015625 29.421875 -61.546875
 v 11.015625 29.421875 74.578125

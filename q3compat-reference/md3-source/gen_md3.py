@@ -36,7 +36,7 @@ def limb(surf, p0, p1, r0, r1, rect, sides=6, caps=True):
 
 # ------------------------------------------------------------------ skeleton (xray)
 def build_skeleton():
-    s=Surf("skel01","models/mapobjects/skel/xray.tga")
+    s=Surf("skel01","models/mapobjects/skel/xray.png")
     R_SKULL=(0.06,0.62,0.36,0.99)
     R_JAW=(0.20,0.86,0.36,1.0)
     R_NECK=(0.41,0.72,0.53,0.99)
@@ -78,7 +78,7 @@ def build_skeleton():
 
 # ------------------------------------------------------------------ hologirl (fembotbig)
 def build_hologirl():
-    s=Surf("hologirl01","models/mapobjects/bitch/hologirl.tga")
+    s=Surf("hologirl01","models/mapobjects/bitch/hologirl.png")
     R_HEAD=(0.02,0.74,0.28,0.99)
     R_HAIR=(0.03,0.76,0.27,0.98)
     R_NECK=(0.22,0.55,0.40,0.70)
@@ -115,10 +115,10 @@ def build_hologirl():
 
 # ------------------------------------------------------------------ jets01
 def build_jets():
-    a=Surf("Default_02","models/mapobjects/jets/jet_1.tga")
+    a=Surf("Default_02","models/mapobjects/jets/jet_1.png")
     # inverted cone: narrow at top (z=14), wide at bottom (z=-181.67), open
     frustum(a,(0,0,-181.67),(0,0,14.0),30.6,10.9,12,(0.0,0.0,1.0,1.0),cap0=False,cap1=False,phase=0.0)
-    b=Surf("Default_1_02","models/mapobjects/jets/jet_as.tga")
+    b=Surf("Default_1_02","models/mapobjects/jets/jet_as.png")
     x0,x1=-11.36,10.86; z0,z1=-106.73,13.77; y=0.2
     quad(b,[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)],[(0,1),(1,1),(1,0),(0,0)])
     quad(b,[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)][::-1],[(0,1),(0,0),(1,0),(1,1)])
@@ -128,7 +128,7 @@ def build_jets():
 
 # ------------------------------------------------------------------ pipe02 / pipe02b
 def build_pipe(variant_b=False):
-    a=Surf("Auto_02","models/mapobjects/pipe/pipe02.tga")
+    a=Surf("Auto_02","models/mapobjects/pipe/pipe02.png")
     R_CAP=(0.0,0.0,0.30,0.48)
     R_BACK=(0.55,0.0,0.99,0.99)
     R_SIDE=(0.32,0.0,0.52,0.99)
@@ -155,7 +155,7 @@ def build_pipe(variant_b=False):
 
 # ------------------------------------------------------------------ podium4
 def build_podium():
-    P=Surf("Auto_03","models/mapobjects/podium/podium.tga")
+    P=Surf("Auto_03","models/mapobjects/podium/podium.png")
     R_TOP=(0.0,0.0,0.30,0.25)
     R_TOP2=(0.30,0.0,0.58,0.25)
     R_SIDE=(0.0,0.25,0.30,0.48)
@@ -173,7 +173,7 @@ def build_podium():
     # second place (positive y, lowest)
     platform(-20.5, 59.0, 37.0, 45.0, 20.4, 6.8, R_TOP2, R_SIDE2)
     # two skull ornaments flanking the center podium along +/-y
-    K=Surf("Auto_04","models/mapobjects/podium/podskull.tga")
+    K=Surf("Auto_04","models/mapobjects/podium/podskull.png")
     R_SKULL=(0.50,0.27,0.99,0.75)
     R_SIDE=(0.37,0.22,0.66,0.81)
     R_BACK=(0.0,0.25,0.30,0.66)
@@ -184,7 +184,7 @@ def build_podium():
         box(K,(-1.0,cy-sgn*9.0,45.0),(8.0,4.0,16.0),{'all':R_SIDE})              # neck/support toward center
     fx=[]
     for nm, sh, (x0,x1,y0,y1,zt) in [
-        ("Default_1_1_03","models/mapobjects/podium/podiumfx1.tga",(-9.08,8.94,-9.73,11.12,37.12)),
+        ("Default_1_1_03","models/mapobjects/podium/podiumfx1.png",(-9.08,8.94,-9.73,11.12,37.12)),
         ("Default_1_02","models/mapobjects/podium/podiumfx2.tga",(-18.89,-0.86,-69.48,-48.61,16.58)),
         ("Default_1_1_04","models/mapobjects/podium/podiumfx3.tga",(-29.62,-11.58,49.58,70.45,7.22))]:
         f=Surf(nm,sh)

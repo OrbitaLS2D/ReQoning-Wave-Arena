@@ -142,11 +142,16 @@ pak6-patch088; later paks win), all GNU GPL v2:
     background music (assets/music/), map model sources
     (assets/models/desertfactory/, the .ase files under
     assets/models/mapobjects/) and the rocket explosion frames
-    assets/models/weaphits/rlboom/*.jpg.
+    assets/models/weaphits/rlboom/*.png.
   - OpenArena files and shaders replace id Quake III / Team Arena files
-    of the same name. Where id has a texture under another image type
-    (.tga vs .jpg), the OpenArena image is also saved under id's file
-    type so the OpenArena art is the one that loads.
+    of the same name. RWA game images are PNG, with the same base names
+    and capitalization as the original TGA or JPG files. Where id has a
+    texture under another image type (.tga vs .jpg), one PNG under that
+    base name is enough, because the engine loads a .png when a shader
+    or map asks for the same name with .tga or .jpg. TGA and JPG are
+    still read, so third-party maps and mods that ship those formats
+    keep working. Some standalone JPG images are still JPG until the
+    later JPG decision.
   - the OpenArena announcer voice (Fuzztooth, mancubus.net) is no longer
     shipped; the announcer is now by Pew Pew Productions (see "Sounds").
   - ten player models and their voices:

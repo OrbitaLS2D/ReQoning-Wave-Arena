@@ -2,7 +2,7 @@
 # Exported from jets01.md3 (MD3, 2 surface(s), 0 tag(s)). GPL v2 or later.
 # Axes: Quake units, Z up. vt = (s, 1 - t).
 g Default_02
-usemtl models/mapobjects/jets/jet_1.tga
+usemtl models/mapobjects/jets/jet_1.png
 v 0.265625 -29.875000 -181.671875
 v 15.843750 -25.859375 -181.671875
 v 5.812500 -9.125000 14.000000
@@ -172,7 +172,7 @@ f 41/41/41 43/43/43 44/44/44
 f 45/45/45 46/46/46 47/47/47
 f 45/45/45 47/47/47 48/48/48
 g Default_1_02
-usemtl models/mapobjects/jets/jet_as.tga
+usemtl models/mapobjects/jets/jet_as.png
 v -11.296875 0.343750 -106.734375
 v 11.312500 0.343750 -106.734375
 v 11.312500 0.343750 13.765625

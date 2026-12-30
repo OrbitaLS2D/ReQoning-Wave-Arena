@@ -32,6 +32,8 @@ Base game directory (`BASEGAME`).
 | `rwapak5-q3compat.pk3` | Clean-room Q3/Q3TA compatibility assets from `q3compat/`; see [`q3compat-reference/`](../q3compat-reference/README.md) |
 | `rwapak6-vm.pk3` | `vm/qagame.qvm`, `vm/cgame.qvm`, `vm/ui.qvm` (QVM version 2, no separate `.jts` files) |
 
+Game images in `assets/` and `q3compat/` are PNG, stored under the same base names and capitalization as the TGA or JPG files they replace. Shaders, skins, models, and the bitmap font config (`gfx/2d/bigchars.cfg`) name the `.png` files. When a shader, model, or map asks for an image by a `.tga` or `.jpg` name and that file is missing, the engine loads the `.png` with the same base name; a missing `.png` name likewise falls back to TGA, then JPG. TGA and JPG are still read, so third-party maps and mods that ship those formats keep working. The player model menus list `icon_*` images as PNG, TGA, or JPG, and in-game player icons look for PNG before TGA. `screenshot levelshot` saves `levelshots/<map>.png`, and the server browser, map select, and custom map screens ask for `levelshots/<map>.png`. Standalone JPG images that have not been converted yet stay JPG until the later JPG decision.
+
 Do not pack `rwaconfig.cfg` or `rwaserver.cfg` into a pak; a packed copy prevents use of the writable file on disk.
 
 ## maps/

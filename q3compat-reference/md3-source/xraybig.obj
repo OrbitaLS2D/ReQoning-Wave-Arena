@@ -2,7 +2,7 @@
 # Exported from xraybig.md3 (MD3, 1 surface(s), 0 tag(s)). GPL v2 or later.
 # Axes: Quake units, Z up. vt = (s, 1 - t).
 g skel01
-usemtl models/mapobjects/skel/xray.tga
+usemtl models/mapobjects/skel/xray.png
 v 2.828125 0.062500 92.609375
 v 2.828125 0.062500 92.609375
 v 2.828125 0.062500 92.609375
