@@ -27,7 +27,11 @@ the source repository, not in this pak:
   https://github.com/OrbitaLS2D/ReQoning-Wave-Arena
   folder: q3compat-reference/
 
-Current status (where we left off, Dec 29, 2026):
+Current status (where we left off, Dec 30, 2026):
+- Released RWA 1.15 beta. Next queued items: Clan Arena scoreboard widths,
+  OpenAL/HRTF scoping, and deferred standalone JPG conversion.
+
+PNG conversion status (Dec 29, 2026):
 - Converting game images to PNG in stages, same base names. Stage 1 converted
   the compatibility textures in textures/base_door, base_floor, base_floor2,
   base_light, base_object, base_support, and base_trim from TGA to PNG,

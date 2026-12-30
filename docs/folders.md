@@ -12,7 +12,7 @@ One game folder. `make` installs to `~/RWA` on Linux (`PREFIX=~/RWA`). `play.sh`
   reqwa.ded.x64                 dedicated server (Windows: reqwa.ded.x64.exe)
   reqwa_opengl_* / reqwa_vulkan_*
   play.sh                       Linux launcher
-  runserver.sh                  Linux dedicated server launcher (release archives from the next release on)
+  runserver.sh                  Linux dedicated server launcher (included in the Linux release archive)
   baserwa/                      game paks and config
   maps/                         added and auto-downloaded map pk3s
 ```

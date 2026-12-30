@@ -23,7 +23,7 @@ Unpack the whole archive. Do not flatten these folders; the names matter.
     |-- reqwa_opengl_x86_64.dll        OpenGL renderer
     |-- reqwa_vulkan_x86_64.dll        Vulkan renderer
     |-- play.sh                        Linux launcher
-    |-- runserver.sh                   Linux dedicated server launcher (next release)
+    |-- runserver.sh                   Linux dedicated server launcher
     |-- baserwa/
     |   |-- rwaserver.cfg              dedicated server settings
     |   |-- rwapak1-scripts.pk3        defaults, map pools, shaders, licenses
@@ -92,8 +92,7 @@ the server choose the first map. Extra command-line arguments are passed
 to the server last.
 "make ded" and "make install" (also plain "make") copy runserver.sh into
 the game folder only if it is missing, keeping any edited copy.
-The 1.14 beta release archives do not include runserver.sh; release
-archives will include it starting with the next release.
+The Linux release archive includes runserver.sh.
 
 The server never overwrites an existing rwaserver.cfg. Delete it to have
 the server write the default again on its next start.
@@ -105,7 +104,7 @@ Settings reference: docs/rwaserver.cfg.example.txt.
 
 Compatibility
 -------------
-RWA 1.14 beta uses network protocol 75. It connects to 1.13 beta, 1.12 beta,
+RWA 1.15 beta uses network protocol 75. It connects to 1.14 beta, 1.13 beta, 1.12 beta,
 1.11 beta, 1.03 beta, 1.01, 1.0.1 beta, 1.0.0 beta, 0.3.4a, 0.3.4 and
 0.3.3b. Older RWA, Quake 3, ioquake3 and Quake3e builds do not connect.
 

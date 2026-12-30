@@ -8,7 +8,7 @@
 
 A standalone arena shooter and an homage to Quake III Arena, Team Arena, Rocket Arena, OSP, and Threewave.
 
-[**Download 1.14 beta**](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/releases/tag/v1.14-beta) · [**Player wiki**](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki) · [**Changelog**](CHANGELOG.md)
+[**Download 1.15 beta**](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/releases/tag/v1.15-beta) · [**Player wiki**](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki) · [**Changelog**](CHANGELOG.md)
 
 Windows 64-bit · Linux 64-bit · Open source
 
@@ -38,8 +38,8 @@ Each mode has its own fixed rules for weapons, health, and armor, so the way a m
 
 ## Get into the game
 
-1. Download the Linux or Windows archive from the [1.14 beta release](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/releases/tag/v1.14-beta) and unpack the whole archive.
-2. On Linux, run `play.sh` from the game folder. On Windows, run `reqwa.x64.exe`. To host a dedicated server on Linux, you can run `runserver.sh`; see [INSTALL.txt](INSTALL.txt) (release archives include it starting with the next release after 1.14 beta).
+1. Download the Linux or Windows archive from the [1.15 beta release](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/releases/tag/v1.15-beta) and unpack the whole archive.
+2. On Linux, run `play.sh` from the game folder. On Windows, run `reqwa.x64.exe`. To host a dedicated server on Linux, you can run `runserver.sh`; see [INSTALL.txt](INSTALL.txt) (included in the Linux release archive).
 3. Choose **Practice** to fight bots, or **Multiplayer** to play with others.
 
 [Read the getting started guide →](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki/Getting-Started)
@@ -64,7 +64,7 @@ The former `smarine` player model is now **Praetor** (`praetor`), and there are 
 
 ## Reference and development
 
-ReQoning Wave Arena is currently in **1.14 beta**. See the [changelog](CHANGELOG.md) and [TODO](TODO.md).
+ReQoning Wave Arena is currently in **1.15 beta**. See the [changelog](CHANGELOG.md) and [TODO](TODO.md).
 
 - [Quick install reference](INSTALL.txt) and [documentation index](docs/README.md)
 - [Building from source](docs/BUILD.md)

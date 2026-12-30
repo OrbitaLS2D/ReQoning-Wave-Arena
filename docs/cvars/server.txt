@@ -342,7 +342,7 @@ Dedicated server config
     The server writes the default only if the file is missing and never overwrites an existing file.
     make install copies assets/rwaserver.cfg unless one exists. Do not pack this file into a pak.
     make ded and make install also copy the Linux launcher runserver.sh to PREFIX/ unless one exists.
-    Release archives will include runserver.sh starting with the next release after 1.14 beta.
+    Linux release archives include runserver.sh.
     Annotated reference: docs/rwaserver.cfg.example.txt.
     com_hunkMegs changes take effect on the next start.
     Not settable here: sv_master1-3 and com_zoneMegs (set at launch), dedicated, g_mode,

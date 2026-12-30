@@ -36,7 +36,7 @@ Engine binaries in `engine/build/release-linux-x86_64/`:
 
 Install elsewhere with `make PREFIX=/path/to/RWA`.
 
-Release archives will include `runserver.sh` starting with the next release after 1.14 beta. See [INSTALL.txt](../INSTALL.txt) for the dedicated server launcher.
+Linux release archives include `runserver.sh`. See [INSTALL.txt](../INSTALL.txt) for the dedicated server launcher.
 
 ## Windows / MinGW
 
