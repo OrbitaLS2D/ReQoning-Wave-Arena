@@ -21,7 +21,7 @@ textures/organics/dirt_trans
 
 textures/organics/wire02_f2
 {
-	qer_editorimage textures/organics/wire02_f2.tga
+	qer_editorimage textures/organics/wire02_f2.png
 	light 1
 	q3map_surfacelight 400
 	{
@@ -29,7 +29,7 @@ textures/organics/wire02_f2
 		rgbGen identity
 	}
 	{
-		map textures/organics/wire02_f2.tga
+		map textures/organics/wire02_f2.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -37,7 +37,7 @@ textures/organics/wire02_f2
 
 textures/organics/wire02a_f
 {
-	qer_editorimage textures/organics/wire02a_f.tga
+	qer_editorimage textures/organics/wire02a_f.png
 	light 1
 	q3map_surfacelight 200
 	{
@@ -45,7 +45,7 @@ textures/organics/wire02a_f
 		rgbGen identity
 	}
 	{
-		map textures/organics/wire02a_f.tga
+		map textures/organics/wire02a_f.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}

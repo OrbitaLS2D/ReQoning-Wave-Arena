@@ -16,7 +16,7 @@ textures/liquids2/calm_poollight2nt
 	q3map_surfacelight 50
 	cull disable
 	{
-		map textures/liquids/pool3d_5c2.tga
+		map textures/liquids/pool3d_5c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -24,7 +24,7 @@ textures/liquids2/calm_poollight2nt
 		tcMod scroll -.05 .001
 	}
 	{
-		map textures/liquids/pool3d_6c2.tga
+		map textures/liquids/pool3d_6c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -32,7 +32,7 @@ textures/liquids2/calm_poollight2nt
 		tcMod scroll .025 -.001
 	}
 	{
-		map textures/liquids/pool3d_3c2.tga
+		map textures/liquids/pool3d_3c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .25 .5
@@ -83,7 +83,7 @@ textures/liquids2/clear_ripple1v
 
 textures/liquids2/pjslime
 {
-	qer_editorimage textures/liquids2/pjslime.tga
+	qer_editorimage textures/liquids2/pjslime.png
 	q3map_lightimage textures/proto2/concrete_blue.tga
 	q3map_globaltexture
 	qer_trans .5
@@ -98,7 +98,7 @@ textures/liquids2/pjslime
 		rgbGen identity
 	}
 	{
-		map textures/liquids2/pjslime.tga
+		map textures/liquids2/pjslime.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -106,7 +106,7 @@ textures/liquids2/pjslime
 		tcMod scroll .01 .01
 	}
 	{
-		map textures/liquids2/pjslime2.tga
+		map textures/liquids2/pjslime2.png
 		blendFunc add
 		rgbGen wave inversesawtooth 0 1 0 4
 		tcMod turb 0 .2 .5 .05

@@ -195,7 +195,7 @@ textures/base_trim/electric_blue
 
 textures/base_trim/electricwall
 {
-	qer_editorimage textures/organics/wire02a_f.tga
+	qer_editorimage textures/organics/wire02a_f.png
 	light 1
 	q3map_surfacelight 400
 	{
@@ -203,12 +203,12 @@ textures/base_trim/electricwall
 		rgbGen identity
 	}
 	{
-		map textures/organics/wire02a_f.tga
+		map textures/organics/wire02a_f.png
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/organics/wire02a_f.tga
+		map textures/organics/wire02a_f.png
 		blendFunc GL_ONE GL_ONE
 	}
 	{

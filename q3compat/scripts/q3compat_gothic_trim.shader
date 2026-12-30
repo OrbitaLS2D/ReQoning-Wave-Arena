@@ -26,13 +26,13 @@ textures/gothic_trim/barbedwire
 
 textures/gothic_trim/baseboard09_p_shiny
 {
-	qer_editorimage textures/gothic_trim/baseboard09_p_shiny.tga
+	qer_editorimage textures/gothic_trim/baseboard09_p_shiny.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/baseboard09_p_shiny.tga
+		map textures/gothic_trim/baseboard09_p_shiny.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -41,14 +41,14 @@ textures/gothic_trim/baseboard09_p_shiny
 
 textures/gothic_trim/border6_trans
 {
-	qer_editorimage textures/gothic_trim/border6.tga
+	qer_editorimage textures/gothic_trim/border6.png
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/border6.tga
+		map textures/gothic_trim/border6.png
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -114,13 +114,13 @@ textures/gothic_trim/hellodolly
 
 textures/gothic_trim/km_arena1tower4_shiny
 {
-	qer_editorimage textures/gothic_trim/km_arena1tower4_shiny.tga
+	qer_editorimage textures/gothic_trim/km_arena1tower4_shiny.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/km_arena1tower4_shiny.tga
+		map textures/gothic_trim/km_arena1tower4_shiny.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -149,14 +149,14 @@ textures/gothic_trim/km_arena1tower4fx
 
 textures/gothic_trim/km_arena1towerblue
 {
-	qer_editorimage textures/gothic_trim/km_arena1towerblue.tga
+	qer_editorimage textures/gothic_trim/km_arena1towerblue.png
 	{
 		map textures/effects/tinfx.tga
 		tcGen environment
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/km_arena1towerblue.tga
+		map textures/gothic_trim/km_arena1towerblue.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -416,13 +416,13 @@ textures/gothic_trim/pr3t
 
 textures/gothic_trim/supportborderside_shiney
 {
-	qer_editorimage textures/gothic_trim/xsupportborderside_shiney.tga
+	qer_editorimage textures/gothic_trim/xsupportborderside_shiney.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/xsupportborderside_shiney.tga
+		map textures/gothic_trim/xsupportborderside_shiney.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -450,8 +450,8 @@ textures/gothic_trim/tongue_bone
 
 textures/gothic_trim/x_noblight
 {
-	qer_editorimage textures/gothic_trim/x_noblight.tga
-	q3map_lightimage textures/gothic_trim/x_noblightfx.tga
+	qer_editorimage textures/gothic_trim/x_noblight.png
+	q3map_lightimage textures/gothic_trim/x_noblightfx.png
 	q3map_surfacelight 100
 	{
 		map textures/sfx/firegorre2.tga
@@ -459,7 +459,7 @@ textures/gothic_trim/x_noblight
 		tcMod scale 1 1
 	}
 	{
-		map textures/gothic_trim/x_noblight.tga
+		map textures/gothic_trim/x_noblight.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -469,7 +469,7 @@ textures/gothic_trim/x_noblight
 		rgbGen identity
 	}
 	{
-		map textures/gothic_trim/x_noblightfx.tga
+		map textures/gothic_trim/x_noblightfx.png
 		blendFunc add
 		rgbGen wave sin .5 .5 0 .1
 	}

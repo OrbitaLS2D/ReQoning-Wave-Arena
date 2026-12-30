@@ -174,7 +174,7 @@ textures/liquids/calm_pool_nolight
 	tessSize 64
 	deformVertexes wave 100 sin 1 1 1 .1
 	{
-		map textures/liquids/pool3d_5c2.tga
+		map textures/liquids/pool3d_5c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -182,7 +182,7 @@ textures/liquids/calm_pool_nolight
 		tcMod scroll -.05 .001
 	}
 	{
-		map textures/liquids/pool3d_6c2.tga
+		map textures/liquids/pool3d_6c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -190,7 +190,7 @@ textures/liquids/calm_pool_nolight
 		tcMod scroll .025 -.001
 	}
 	{
-		map textures/liquids/pool3d_3c2.tga
+		map textures/liquids/pool3d_3c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .25 .5
@@ -218,7 +218,7 @@ textures/liquids/calm_poollight2
 	tessSize 512
 	deformVertexes wave 100 sin 1 1 1 .1
 	{
-		map textures/liquids/pool3d_5c2.tga
+		map textures/liquids/pool3d_5c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -226,7 +226,7 @@ textures/liquids/calm_poollight2
 		tcMod scroll -.05 .001
 	}
 	{
-		map textures/liquids/pool3d_6c2.tga
+		map textures/liquids/pool3d_6c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -234,7 +234,7 @@ textures/liquids/calm_poollight2
 		tcMod scroll .025 -.001
 	}
 	{
-		map textures/liquids/pool3d_3c2.tga
+		map textures/liquids/pool3d_3c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .25 .5
@@ -647,7 +647,7 @@ textures/liquids/x_calm_pool_nolight
 	tessSize 256
 	deformVertexes wave 100 sin 1 1 1 .1
 	{
-		map textures/liquids/pool3d_5c2.tga
+		map textures/liquids/pool3d_5c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -655,7 +655,7 @@ textures/liquids/x_calm_pool_nolight
 		tcMod scroll -.05 .001
 	}
 	{
-		map textures/liquids/pool3d_6c2.tga
+		map textures/liquids/pool3d_6c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .5 .5
@@ -663,7 +663,7 @@ textures/liquids/x_calm_pool_nolight
 		tcMod scroll .025 -.001
 	}
 	{
-		map textures/liquids/pool3d_3c2.tga
+		map textures/liquids/pool3d_3c2.png
 		blendFunc GL_dst_color GL_zero
 		rgbGen identity
 		tcMod scale .25 .5
