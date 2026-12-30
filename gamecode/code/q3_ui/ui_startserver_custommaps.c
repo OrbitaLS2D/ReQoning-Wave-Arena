@@ -510,7 +510,7 @@ void StartServer_InitMapPictureFromIndex(mappic_t* mappic, int index)
 
 	// set the picture name, cache it
 	strcpy(mappic->mapname, mapname);
-	trap_R_RegisterShaderNoMip( va("levelshots/%s.tga", mapname) );
+	trap_R_RegisterShaderNoMip( va("levelshots/%s.png", mapname) );
 }
 
 
@@ -564,7 +564,7 @@ void StartServer_DrawMapPicture(int x, int y, int w, int h, mappic_t* mappic, ve
 	int icons;
 
 	// load and draw map picture
-	hpic = trap_R_RegisterShaderNoMip( va("levelshots/%s.tga", mappic->mapname) );
+	hpic = trap_R_RegisterShaderNoMip( va("levelshots/%s.png", mappic->mapname) );
 	if (!hpic)
 		hpic = trap_R_RegisterShaderNoMip( MAP_ERRORPIC );
 

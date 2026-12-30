@@ -71,7 +71,10 @@ Current status (where we left off, Dec 29, 2026):
   PNG and kept the 7 existing icon PNGs, removing their TGA copies.
   Stage 32 converted the OpenArena menu art and medal images
   to PNG.
-  Next is stage 33 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 33 converted the OpenArena levelshots to PNG, using
+  the JPG picture for the 10 pairs with different pictures, and
+  the UI levelshot paths now name .png.
+  Next is stage 34 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

@@ -517,7 +517,7 @@ static qboolean MapSelect_ValidateMapForLoad( const char* info, int matchbits, q
 
 	// cache map image
 	if (cache) {
-		trap_R_RegisterShaderNoMip( va("levelshots/%s.tga", arena_mapname) );
+		trap_R_RegisterShaderNoMip( va("levelshots/%s.png", arena_mapname) );
 	}
 
 	return qtrue;
