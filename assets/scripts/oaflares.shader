@@ -4,13 +4,13 @@
 dflareShader
 {
 	{
-		clampmap textures/flares/flarey.tga
+		clampmap textures/flares/flarey.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -3
 	}
 	{
-		clampmap textures/flares/flarey.tga
+		clampmap textures/flares/flarey.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 7
@@ -20,13 +20,13 @@ dflareShader
 flareShader-glow
 {
 	{
-		clampmap textures/flares/largeglow.tga
+		clampmap textures/flares/largeglow.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -3
 	}
 	{
-		clampmap textures/flares/largeglow.tga
+		clampmap textures/flares/largeglow.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 7
@@ -36,7 +36,7 @@ flareShader-glow
 flareShader-wide
 {
 	{
-		clampmap textures/flares/wide.tga
+		clampmap textures/flares/wide.png
 		blendfunc add
 		rgbGen Vertex
 	}
@@ -45,13 +45,13 @@ flareShader-wide
 textures/sfx/flameflare
 {
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 57
 	}
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -95
@@ -61,13 +61,13 @@ textures/sfx/flameflare
 textures/flares/lava
 {
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 12
 	}
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -5
@@ -77,13 +77,13 @@ textures/flares/lava
 flareShader-lava
 {
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 12
 	}
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -5
@@ -93,21 +93,21 @@ flareShader-lava
 flareShader-portal
 {
 	{
-		clampmap textures/flares/portalflare.tga
+		clampmap textures/flares/portalflare.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 9
 		tcMod stretch sin 0.5 -0.5 0 0.2 
 	}
 	{
-		clampmap textures/flares/portalflare.tga
+		clampmap textures/flares/portalflare.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -17
 		tcMod stretch sin 0 1 0 0.2 
 	}
 	{
-		clampmap textures/flares/flarey.tga
+		clampmap textures/flares/flarey.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 1
@@ -117,13 +117,13 @@ flareShader-portal
 flareShader-twilightflare
 {
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 12
 	}
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate -5
@@ -133,7 +133,7 @@ flareShader-twilightflare
 flareShader-subtle
 {
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		rgbGen oneMinusVertex
 		tcMod rotate 12

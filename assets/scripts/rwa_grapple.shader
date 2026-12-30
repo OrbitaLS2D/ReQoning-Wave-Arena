@@ -5,7 +5,7 @@ rwaGrappleTube
 	nopicmip
 	cull none
 	{
-		map textures/effects/quadmap2.tga
+		map textures/effects/quadmap2.png
 		blendfunc GL_ONE GL_ONE
 		tcGen environment
 		tcMod rotate 197

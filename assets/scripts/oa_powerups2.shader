@@ -24,7 +24,7 @@ invulitem1
 invulitem2
 {
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		rgbGen identity
 		tcMod rotate 74
 		tcGen environment 

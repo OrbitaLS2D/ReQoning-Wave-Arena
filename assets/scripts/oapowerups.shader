@@ -5,7 +5,7 @@ invisItem
 {
 	cull disable
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		blendfunc add
 		rgbGen wave sin 0.3 0.4 0 0.5 
 		tcGen environment 
@@ -15,7 +15,7 @@ invisItem
 quadDamage
 {
 	{
-		map textures/oafx/quadshell.tga
+		map textures/oafx/quadshell.png
 		tcMod scroll 0.5 0.5
 		tcGen environment 
 	}

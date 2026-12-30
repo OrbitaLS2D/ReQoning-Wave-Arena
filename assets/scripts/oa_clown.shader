@@ -705,17 +705,17 @@ textures/gothic_block/wetwall
 {
 	
         {
-	        map textures/gothic_block/wetwall.tga
+	        map textures/gothic_block/wetwall.png
 	        rgbGen identity
 	}
         {
-		map textures/gothic_block/wetwall_fx.tga
+		map textures/gothic_block/wetwall_fx.png
                 tcmod scroll 0 -.1
 		tcmod scale .9 .1
                 blendFunc add
 	}
 	{
-	        map textures/gothic_block/wetwall.tga
+	        map textures/gothic_block/wetwall.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -728,8 +728,8 @@ textures/gothic_block/wetwall
 
 textures/ctf/blue_telep2
 {
-	qer_editorimage textures/effects/jumpcircblue.tga
-	q3map_lightimage textures/effects/jumpcircblue.tga
+	qer_editorimage textures/effects/jumpcircblue.png
+	q3map_lightimage textures/effects/jumpcircblue.png
 	surfaceparm nonsolid
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -738,7 +738,7 @@ textures/ctf/blue_telep2
 	cull disable
 	q3map_surfacelight 455
 	{
-		clampmap textures/effects/jumpcircblue.tga
+		clampmap textures/effects/jumpcircblue.png
 		blendfunc add
 		tcMod rotate 46
 	}
@@ -758,8 +758,8 @@ textures/ctf/blue_telep2
 
 textures/ctf/red_telep2
 {
-	qer_editorimage textures/effects/jumpcircred.tga
-	q3map_lightimage textures/effects/jumpcircred.tga
+	qer_editorimage textures/effects/jumpcircred.png
+	q3map_lightimage textures/effects/jumpcircred.png
 	surfaceparm nonsolid
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -768,7 +768,7 @@ textures/ctf/red_telep2
 	cull disable
 	q3map_surfacelight 455
 	{
-		clampmap textures/effects/jumpcircred.tga
+		clampmap textures/effects/jumpcircred.png
 		blendfunc add
 		tcMod rotate 46
 	}
@@ -788,7 +788,7 @@ textures/ctf/red_telep2
 
 textures/gothic_block/blocks18b_ow
 {
-	qer_editorimage textures/gothic_block/blocks18b_ow.tga
+	qer_editorimage textures/gothic_block/blocks18b_ow.png
 	surfaceparm nomarks
 	
 	{
@@ -798,7 +798,7 @@ textures/gothic_block/blocks18b_ow
 		blendfunc add
 	}
 	{
-		map textures/gothic_block/blocks18b_ow.tga
+		map textures/gothic_block/blocks18b_ow.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -1392,7 +1392,7 @@ textures/base_floor/clangdark_spot
 		rgbGen identity
 	}
 	{
-		map textures/liquids/proto_gruel2.jpg
+		map textures/liquids/proto_gruel2.png
 		blendfunc gl_one gl_zero
 		tcmod scroll .01 .01
 		tcmod turb 0 0.01 0 .1
@@ -1440,11 +1440,11 @@ textures/base_floor/diamond2cspot
 
 textures/gothic_floor/q1metal7_99spot
 {
-	qer_editorimage textures/gothic_floor/q1metal7_99spot.tga
+	qer_editorimage textures/gothic_floor/q1metal7_99spot.png
 	surfaceparm metalsteps
 	
 	{
-		map textures/gothic_floor/q1metal7_99spot.tga
+		map textures/gothic_floor/q1metal7_99spot.png
 		rgbGen identity
 	}
 	{
@@ -1455,7 +1455,7 @@ textures/gothic_floor/q1metal7_99spot
 		alphagen lightingspecular
 	}
 	{
-		map textures/gothic_floor/q1metal7_99spot.tga
+		map textures/gothic_floor/q1metal7_99spot.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -1603,9 +1603,9 @@ textures/tim/rconcrete_ow
 
 textures/gothic_block/blocks17bloody
 {
-	qer_editorimage textures/gothic_block/blocks17bloody.tga
+	qer_editorimage textures/gothic_block/blocks17bloody.png
 	{
-		map textures/gothic_block/blocks17bloody.tga
+		map textures/gothic_block/blocks17bloody.png
 	}
 	{
 		map textures/liquids/proto_gruel3.jpg
@@ -1614,7 +1614,7 @@ textures/gothic_block/blocks17bloody
 		alphagen lightingspecular
 	}
 	{
-		map textures/gothic_block/blocks17bloody.tga
+		map textures/gothic_block/blocks17bloody.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -1627,9 +1627,9 @@ textures/gothic_block/blocks17bloody
 
 textures/gothic_block/largerblock3blood
 {
-	qer_editorimage textures/gothic_block/largerblock3blood.tga
+	qer_editorimage textures/gothic_block/largerblock3blood.png
 	{
-		map textures/gothic_block/largerblock3blood.tga
+		map textures/gothic_block/largerblock3blood.png
 	}
 	{
 		map textures/liquids/proto_gruel3.jpg
@@ -1638,7 +1638,7 @@ textures/gothic_block/largerblock3blood
 		alphagen lightingspecular
 	}
 	{
-		map textures/gothic_block/largerblock3blood.tga
+		map textures/gothic_block/largerblock3blood.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -1651,9 +1651,9 @@ textures/gothic_block/largerblock3blood
 
 textures/gothic_floor/metalbridge06brokeb
 {
-	qer_editorimage textures/gothic_floor/metalbridge06brokeb.tga
+	qer_editorimage textures/gothic_floor/metalbridge06brokeb.png
 	{
-		map textures/gothic_floor/metalbridge06brokeb.tga
+		map textures/gothic_floor/metalbridge06brokeb.png
 		rgbgen identity
 	}
 	{
@@ -1664,7 +1664,7 @@ textures/gothic_floor/metalbridge06brokeb
 		rgbgen identity
 	}
 	{
-		map textures/gothic_floor/metalbridge06brokeb.tga
+		map textures/gothic_floor/metalbridge06brokeb.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -1704,9 +1704,9 @@ textures/base_wall/chrome_metal
 
 textures/gothic_floor/largerblock3b_ow
 {
-	qer_editorimage textures/gothic_floor/largerblock3b_ow.tga
+	qer_editorimage textures/gothic_floor/largerblock3b_ow.png
 	{
-		map textures/gothic_floor/largerblock3b_ow.tga
+		map textures/gothic_floor/largerblock3b_ow.png
 		rgbgen identity
 	}
 	{
@@ -1717,7 +1717,7 @@ textures/gothic_floor/largerblock3b_ow
 		rgbgen identity
 	}
 	{
-		map textures/gothic_floor/largerblock3b_ow.tga
+		map textures/gothic_floor/largerblock3b_ow.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -1772,7 +1772,7 @@ textures/skin/chapthroatooz
 	qer_editorimage textures/skin/chapthroatooz.jpg
 	
 	{
-		map textures/liquids/proto_gruel2.jpg
+		map textures/liquids/proto_gruel2.png
 		
 		tcmod scale .5 .5
 		tcmod scroll .01 .1
@@ -1892,7 +1892,7 @@ textures/base_wall/metalfloor_wall_14
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen vertex
 	}

@@ -310,7 +310,7 @@ models/mapobjects/colua0/colua0_lght
 {
 	surfaceparm trans
 	{
-		map textures/effects/tinfx2b.tga
+		map textures/effects/tinfx2b.png
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 	}
@@ -338,7 +338,7 @@ models/mapobjects/console/console
 {
 	cull disable
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		blendFunc GL_ONE GL_ZERO
 		tcGen environment
 		rgbGen vertex
@@ -983,7 +983,7 @@ models/mapobjects/pipe/pipe02x
 	q3map_surfacelight 150
 	cull disable
 	{
-		map textures/effects/tinfx2b.tga
+		map textures/effects/tinfx2b.png
 		tcGen environment
 		tcmod scale 1 2
 		blendfunc add
@@ -1010,7 +1010,7 @@ models/mapobjects/pj_light
 {
 	cull none
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 		rgbGen vertex
@@ -1353,7 +1353,7 @@ models/mapobjects/spotlamp/spotlamp_l
 models/mapobjects/standlamp2
 {
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		tcGen environment
 		rgbGen identity
 	}

@@ -3,13 +3,13 @@
 
 textures/mc-oa-dm02/gc_lite1
 {
-	qer_editorimage textures/mc-oa-dm02/gc_lite1.blend.tga
-	q3map_lightimage textures/mc-oa-dm02/gc_lite1.blend.tga
+	qer_editorimage textures/mc-oa-dm02/gc_lite1.blend.png
+	q3map_lightimage textures/mc-oa-dm02/gc_lite1.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 800
 	q3map_flare flareShader-twilightflare
 	{
-		map textures/mc-oa-dm02/gc_lite1.tga
+		map textures/mc-oa-dm02/gc_lite1.png
 		rgbGen identity
 	}
 	{
@@ -18,20 +18,20 @@ textures/mc-oa-dm02/gc_lite1
 		tcGen lightmap 
 	}
 	{
-		map textures/mc-oa-dm02/gc_lite1.blend.tga
+		map textures/mc-oa-dm02/gc_lite1.blend.png
 		blendfunc add
 	}
 }
 
 textures/mc-oa-dm02/gc_lite2
 {
-	qer_editorimage textures/mc-oa-dm02/gc_lite1.blend.tga
-	q3map_lightimage textures/mc-oa-dm02/gc_lite1.blend.tga
+	qer_editorimage textures/mc-oa-dm02/gc_lite1.blend.png
+	q3map_lightimage textures/mc-oa-dm02/gc_lite1.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 400
 	q3map_flare flareShader-twilightflare
 	{
-		map textures/mc-oa-dm02/gc_lite2.tga
+		map textures/mc-oa-dm02/gc_lite2.png
 		rgbGen identity
 	}
 	{
@@ -40,7 +40,7 @@ textures/mc-oa-dm02/gc_lite2
 		tcGen lightmap 
 	}
 	{
-		map textures/mc-oa-dm02/gc_lite1.blend.tga
+		map textures/mc-oa-dm02/gc_lite1.blend.png
 		blendfunc add
 	}
 }
@@ -91,13 +91,13 @@ textures/mc-oa-dm02/mc-oa-dm02
 
 textures/mc-oa-dm04/ano-trim2
 {
-	qer_editorimage textures/mc-oa-dm04/ano-trim2.tga
-	q3map_lightimage textures/mc-oa-dm04/ano-trim2.blend.tga
+	qer_editorimage textures/mc-oa-dm04/ano-trim2.png
+	q3map_lightimage textures/mc-oa-dm04/ano-trim2.blend.png
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 500
 	{
-		map textures/mc-oa-dm04/ano-trim2.tga
+		map textures/mc-oa-dm04/ano-trim2.png
 		rgbGen identity
 	}
 	{
@@ -106,18 +106,18 @@ textures/mc-oa-dm04/ano-trim2
 		tcGen lightmap 
 	}
 	{
-		map textures/mc-oa-dm04/ano-trim2.blend.tga
+		map textures/mc-oa-dm04/ano-trim2.blend.png
 		blendfunc add
 	}
 }
 
 textures/mc-oa-dm04/b_lamp_s_2k
 {
-	qer_editorimage textures/mc-oa-dm04/b_lamp.tga
+	qer_editorimage textures/mc-oa-dm04/b_lamp.png
 	q3map_surfacelight 2000	
 	q3map_flare flareShader-subtle
 	{
-		map textures/mc-oa-dm04/b_lamp.tga
+		map textures/mc-oa-dm04/b_lamp.png
 	}
 	{
 		map $lightmap 
@@ -128,12 +128,12 @@ textures/mc-oa-dm04/b_lamp_s_2k
 
 textures/mc-oa-dm04/anodm2_grey0_jumper
 {
-	qer_editorimage textures/mc-oa-dm04/anodm2_grey0_jumper.tga
-	q3map_lightimage textures/mc-oa-dm04/anodm2_grey0_jumper_blend.tga
+	qer_editorimage textures/mc-oa-dm04/anodm2_grey0_jumper.png
+	q3map_lightimage textures/mc-oa-dm04/anodm2_grey0_jumper_blend.png
 	q3map_surfacelight 400
 	q3map_flare flareShader-subtle
 	{
-		map textures/mc-oa-dm04/anodm2_grey0_jumper.tga
+		map textures/mc-oa-dm04/anodm2_grey0_jumper.png
 		rgbGen identity
 	}
 	{
@@ -143,7 +143,7 @@ textures/mc-oa-dm04/anodm2_grey0_jumper
 		tcGen lightmap 
 	}
 	{
-		map textures/mc-oa-dm04/anodm2_grey0_jumper_blend.tga
+		map textures/mc-oa-dm04/anodm2_grey0_jumper_blend.png
 		blendfunc add
 		rgbGen wave sin 0 1 0 1 
 	}

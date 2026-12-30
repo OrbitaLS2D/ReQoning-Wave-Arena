@@ -71,7 +71,7 @@ textures/pulchr/fivestepspindel
 	cull disable
 	nopicmip
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		rgbGen identity
 		tcGen environment 
@@ -98,7 +98,7 @@ textures/pulchr/fivestepsahead
 	cull disable
 	nopicmip
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		rgbGen identity
 		tcGen environment 
@@ -228,13 +228,13 @@ textures/pulchr/airwalk
 
 textures/pulchr/pulglass
 {
-	qer_editorimage textures/effects/tinfx2.tga
+	qer_editorimage textures/effects/tinfx2.png
 	surfaceparm nolightmap
 	surfaceparm trans
 	cull disable
 	qer_trans 0.4
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		rgbGen identity
 		tcGen environment 

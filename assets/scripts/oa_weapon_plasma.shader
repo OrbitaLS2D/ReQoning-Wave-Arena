@@ -5,21 +5,21 @@ models/weapons2/plasma/f_plasmagun2
 {
 	cull disable
 	{
-		clampmap textures/flares/lava.tga
+		clampmap textures/flares/lava.png
 		blendfunc add
 		rgbGen const ( 0 0.0862745 0.235294 )
 		tcMod rotate 8455
 		tcMod stretch sin 0 1 0 2 
 	}
 	{
-		clampmap textures/flares/flarey.tga
+		clampmap textures/flares/flarey.png
 		blendfunc add
 		rgbGen const ( 0.447059 0.623529 0.921569 )
 		tcMod rotate 1466
 		tcMod stretch sin 0 1 0 1 
 	}
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		rgbGen const ( 0.447059 0.623529 0.921569 )
 		tcMod rotate -6455
@@ -30,12 +30,12 @@ models/weapons2/plasma/f_plasmagun3
 {
 	deformVertexes autosprite
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		tcMod rotate 1246
 	}
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		tcMod rotate -1246
 	}
@@ -45,12 +45,12 @@ models/weapons2/plasma/muzzlecenter
 {
 	deformVertexes autosprite
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		tcMod rotate 1246
 	}
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		tcMod rotate -1246
 	}

@@ -71,7 +71,7 @@ textures/ctf/ctf_blueflag
 		rgbGen identity
 	}
 	{
-		map textures/effects/redflagmap.tga
+		map textures/effects/redflagmap.png
 		tcGen environment
 		tcMod scale 9 3
 		tcMod scroll .1 .7
@@ -109,7 +109,7 @@ textures/ctf/ctf_redflag
 		rgbGen identity
 	}
 	{
-		map textures/effects/blueflagmap.tga
+		map textures/effects/blueflagmap.png
 		tcGen environment
 		tcMod scale 9 3
 		tcMod scroll .1 .7

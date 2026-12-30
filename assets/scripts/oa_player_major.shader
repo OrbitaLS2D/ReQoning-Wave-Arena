@@ -4,7 +4,7 @@
 models/players/oamajor/buh
 {
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		rgbGen lightingDiffuse
 		tcMod rotate 5
 		tcGen environment 

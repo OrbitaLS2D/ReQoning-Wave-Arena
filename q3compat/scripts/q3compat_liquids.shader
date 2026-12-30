@@ -500,7 +500,7 @@ textures/liquids/proto_spec
 		rgbGen identity
 	}
 	{
-		map textures/liquids/proto_gruel2.tga
+		map textures/liquids/proto_gruel2.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scale .2 .2
 		tcMod scroll .01 .02
@@ -777,7 +777,7 @@ textures/liquids/protolava
                 rgbGen identity
 	}
 	{
-		map textures/liquids/protolava.tga
+		map textures/liquids/protolava.png
                 blendfunc blend
 		tcMod turb 0 .2 0 .1
 	}

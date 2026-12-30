@@ -39,7 +39,7 @@ models/powerups/orb/r_orb
 {
 	cull disable
 	{
-		map textures/effects/tin_red.tga
+		map textures/effects/tin_red.png
 		blendfunc add
 		rgbGen identity
 		tcMod turb 1 1 0.5 1
@@ -51,7 +51,7 @@ models/powerups/orb/b_orb
 {
 	cull disable
 	{
-		map textures/effects/tin_blue.tga
+		map textures/effects/tin_blue.png
 		blendfunc add
 		rgbGen identity
 		tcMod turb 1 1 0.5 1
@@ -131,7 +131,7 @@ overloadSphere
 {
 	cull disable
 	{
-		map textures/flares/twilightflare.tga
+		map textures/flares/twilightflare.png
 		blendfunc add
 		rgbGen entity
 		tcMod rotate 57
@@ -139,7 +139,7 @@ overloadSphere
 		tcGen environment 
 	}
 	{
-		map textures/flares/twilightflare.tga
+		map textures/flares/twilightflare.png
 		blendfunc add
 		rgbGen entity
 		tcMod rotate -166
@@ -162,7 +162,7 @@ kamikazeShell
 {
 	cull disable
 	{
-		map textures/flares/lava.tga
+		map textures/flares/lava.png
 		blendfunc add
 		rgbGen const ( 1 0.513726 0.215686 )
 		tcMod rotate 57
@@ -218,7 +218,7 @@ dbStrip
 runeScout
 {
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		rgbGen const ( 0.658824 1 0.658824 )
 		tcGen environment 
 	}
@@ -227,7 +227,7 @@ runeScout
 runeAmreg
 {
 	{
-		map textures/effects/tinfx2b.tga
+		map textures/effects/tinfx2b.png
 		rgbGen const ( 1 0.619608 0.2 )
 		tcGen environment 
 	}
@@ -236,7 +236,7 @@ runeAmreg
 runeGuard
 {
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		rgbGen const ( 0.47451 0.568627 1 )
 		tcGen environment 
 	}
@@ -245,7 +245,7 @@ runeGuard
 runeDoubler
 {
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		rgbGen const ( 1 0.176471 0.176471 )
 		tcGen environment 
 	}
@@ -332,7 +332,7 @@ popflare
 {
 	deformVertexes autosprite
 	{
-		clampmap textures/flares/twilightflare.tga
+		clampmap textures/flares/twilightflare.png
 		blendfunc add
 		tcMod rotate 766
 		tcMod stretch inversesawtooth 0 1 0 1.8 

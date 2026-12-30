@@ -184,7 +184,7 @@ textures/gothic_block/blocks15_blue
 textures/gothic_block/blocks17_ow
 {
 	{
-		map textures/gothic_block/blocks17_ow.tga
+		map textures/gothic_block/blocks17_ow.png
 		rgbGen identity
 	}
 	{
@@ -194,7 +194,7 @@ textures/gothic_block/blocks17_ow
 		tcMod stretch inversesawtooth 1 1 0 7 
 	}
 	{
-		map textures/gothic_block/blocks17_ow.tga
+		map textures/gothic_block/blocks17_ow.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -215,7 +215,7 @@ textures/gothic_block/blocks17_ow
 textures/gothic_floor/q1metal7_99
 {
 	{
-		map textures/gothic_floor/q1metal7_99.tga
+		map textures/gothic_floor/q1metal7_99.png
 		rgbGen identity
 	}
 	{
@@ -235,7 +235,7 @@ textures/gothic_floor/q1metal7_99
 textures/gothic_floor/q1metal7_99_broke
 {
 	{
-		map textures/gothic_floor/q1metal7_99_broke.tga
+		map textures/gothic_floor/q1metal7_99_broke.png
 		rgbGen identity
 	}
 	{
@@ -295,7 +295,7 @@ textures/gothic_floor/largerblock3b3broke
 textures/gothic_floor/largerblock3b3dim
 {
 	{
-		map textures/gothic_floor/largerblock3b3dim.tga
+		map textures/gothic_floor/largerblock3b3dim.png
 		rgbGen identity
 	}
 	{
@@ -1358,7 +1358,7 @@ textures/evil1_trims/trim_wallpaper
 textures/evil3_floors/cemdrk
 {
 	{
-		map textures/evil3_floors/cemdrk.tga
+		map textures/evil3_floors/cemdrk.png
 		rgbGen identity
 	}
 	{
@@ -1498,7 +1498,7 @@ textures/savdm6ish/sfloor1_2
 textures/organics/dirt2
 {
 	{
-		map textures/organics/dirt2.tga
+		map textures/organics/dirt2.png
 		rgbGen identity
 	}
 	{
@@ -1518,7 +1518,7 @@ textures/organics/dirt2
 textures/organics/dirt
 {
 	{
-		map textures/organics/dirt.tga
+		map textures/organics/dirt.png
 		rgbGen identity
 	}
 	{
@@ -1538,7 +1538,7 @@ textures/organics/dirt
 textures/organics/grass3
 {
 	{
-		map textures/organics/grass3.tga
+		map textures/organics/grass3.png
 		rgbGen identity
 	}
 	{

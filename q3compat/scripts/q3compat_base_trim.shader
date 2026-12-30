@@ -116,7 +116,7 @@ textures/base_trim/dark_tin2_trans
 	qer_editorimage textures/base_trim/dark_tin2.png
 	surfaceparm nonsolid
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen vertex
 	}
@@ -246,7 +246,7 @@ textures/base_trim/panel_shiny
 {
 	qer_editorimage textures/base_trim/panel_shiny.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}
@@ -331,7 +331,7 @@ textures/base_trim/proto_comp
 		rgbGen wave sin .3 0 0 0
 	}
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		tcGen environment
 		blendFunc add
 		rgbGen identity
@@ -362,7 +362,7 @@ textures/base_trim/skull_monitor
 		rgbGen identity
 	}
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendFunc GL_ONE GL_ONE
 		tcGen environment
 		rgbGen identity
@@ -436,7 +436,7 @@ textures/base_trim/spidertrim3
 {
 	qer_editorimage textures/base_trim/spidertrim3.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}
@@ -456,7 +456,7 @@ textures/base_trim/spidertrim4
 {
 	qer_editorimage textures/base_trim/spidertrim4.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}

@@ -189,13 +189,13 @@ skyIsland_sun
 		blendfunc add
 	}
 	{
-		clampmap textures/flares/newflare.tga
+		clampmap textures/flares/newflare.png
 		blendfunc add
 		rgbGen const ( 0.560784 0.376471 0.203922 )
 		tcMod rotate 4
 	}
 	{
-		clampmap textures/flares/newflare.tga
+		clampmap textures/flares/newflare.png
 		blendfunc add
 		rgbGen const ( 0.560784 0.0862745 0.0862745 )
 		tcMod rotate -7

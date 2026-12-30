@@ -39,27 +39,27 @@ teleptThis
 
 teleptThat
 {
-	q3map_lightimage textures/effects/jumpcirc.tga
+	q3map_lightimage textures/effects/jumpcirc.png
 	surfaceparm nolightmap
 	cull disable
 	deformVertexes autosprite
 	q3map_surfacelight 300
 	{
-		clampmap textures/effects/jumpcirc.tga
+		clampmap textures/effects/jumpcirc.png
 		blendfunc add
 		rgbGen wave sawtooth 0 1 0 2 
 		tcMod stretch inversesawtooth 0 1 0 2 
 		tcMod rotate 333
 	}
 	{
-		clampmap textures/effects/jumpcirc.tga
+		clampmap textures/effects/jumpcirc.png
 		blendfunc add
 		rgbGen wave sawtooth 0 1 0 0.5 
 		tcMod stretch inversesawtooth 0 1 0 0.5 
 		tcMod rotate -333
 	}
 	{
-		clampmap textures/effects/jumpcirc.tga
+		clampmap textures/effects/jumpcirc.png
 		blendfunc add
 		rgbGen wave sawtooth 0 1 0 1.25 
 		tcMod stretch inversesawtooth 0 1 0 1.25 

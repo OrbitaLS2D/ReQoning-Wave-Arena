@@ -19,12 +19,12 @@ textures/oquartz/+0sflob
 		tcMod scroll -2 0
 	}
 	{
-		map textures/effects/tinfx2c.tga
+		map textures/effects/tinfx2c.png
 		blendfunc add
 		tcGen environment 
 	}
 	{
-		map textures/oquartz/0sflob.tga
+		map textures/oquartz/0sflob.png
 		blendfunc blend
 	}
 	{

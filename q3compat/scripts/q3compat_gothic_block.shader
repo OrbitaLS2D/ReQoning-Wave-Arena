@@ -450,14 +450,14 @@ textures/gothic_block/killblockgeomtrn
 
 textures/gothic_block/killtrim_trans
 {
-	qer_editorimage textures/gothic_block/killtrim.tga
+	qer_editorimage textures/gothic_block/killtrim.png
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/gothic_block/killtrim.tga
+		map textures/gothic_block/killtrim.png
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}

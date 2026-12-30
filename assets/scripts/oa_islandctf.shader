@@ -9,7 +9,7 @@ textures/islandctf/terrain_1
 	q3map_texturesize 512 512
 	q3map_tcGen ivector ( 256 0 0 ) ( 0 256 0 )
 	{
-		map textures/nki/nki_sand2.tga
+		map textures/nki/nki_sand2.png
 	}
 	{
 		map $lightmap
@@ -45,7 +45,7 @@ textures/islandctf/terrain_3
 	q3map_texturesize 512 512
 	q3map_tcGen ivector ( 256 0 0 ) ( 0 256 0 )
 	{
-		map textures/nki/nki_ground1.tga
+		map textures/nki/nki_ground1.png
 	}
 	{
 		map $lightmap
@@ -82,7 +82,7 @@ textures/islandctf/terrain_1to2
 	q3map_tcGen ivector ( 256 0 0 ) ( 0 256 0 )
 	
 	{
-		map textures/nki/nki_sand2.tga
+		map textures/nki/nki_sand2.png
 	}
 	{
 		map textures/stone/pjrock16.jpg
@@ -106,10 +106,10 @@ textures/islandctf/terrain_1to3
 	q3map_tcGen ivector ( 256 0 0 ) ( 0 256 0 )
 	
 	{
-		map textures/nki/nki_sand2.tga
+		map textures/nki/nki_sand2.png
 	}
 	{
-		map textures/nki/nki_ground1.tga
+		map textures/nki/nki_ground1.png
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
@@ -130,7 +130,7 @@ textures/islandctf/terrain_1to4
 	q3map_tcGen ivector ( 256 0 0 ) ( 0 256 0 )
 	
 	{
-		map textures/nki/nki_sand2.tga
+		map textures/nki/nki_sand2.png
 	}
 	{
 		map textures/stone/pjrock21.jpg
@@ -157,7 +157,7 @@ textures/islandctf/terrain_2to3
 		map textures/stone/pjrock16.jpg
 	}
 	{
-		map textures/nki/nki_ground1.tga
+		map textures/nki/nki_ground1.png
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
@@ -202,7 +202,7 @@ textures/islandctf/terrain_3to4
 	q3map_tcGen ivector ( 256 0 0 ) ( 0 256 0 )
 	
 	{
-		map textures/nki/nki_ground1.tga
+		map textures/nki/nki_ground1.png
 	}
 	{
 		map textures/stone/pjrock21.jpg
@@ -220,7 +220,7 @@ textures/islandctf/terrain_3to4
 textures/islandctf/terrain.vertex
 {
 	{
-		map textures/nki/nki_sand2.tga
+		map textures/nki/nki_sand2.png
 		rgbGen vertex
 	}
 }

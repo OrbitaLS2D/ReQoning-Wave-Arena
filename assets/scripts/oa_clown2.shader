@@ -88,7 +88,7 @@ textures/proto2/cheapfloor
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen vertex
 	}
@@ -134,7 +134,7 @@ textures/proto2/marble02b_s
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen vertex
 	}
@@ -168,16 +168,16 @@ textures/proto2/marble02b_s_green
 
 textures/gothic_button/timbutton
 {
-	q3map_surfacelight textures/gothic_button/timbutton.tga
+	q3map_surfacelight textures/gothic_button/timbutton.png
 	q3map_lightimage textures/gothic_button/timbutton2.jpg
 	q3map_surfacelight 20
 	
 	{
-		map textures/gothic_button/timbutton.tga
+		map textures/gothic_button/timbutton.png
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen vertex
 	}
@@ -187,7 +187,7 @@ textures/gothic_button/timbutton
 		rgbGen wave sin 1 1 0 0.5
 	}
 	{
-		map textures/gothic_button/timbutton.tga
+		map textures/gothic_button/timbutton.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -215,18 +215,18 @@ textures/proto2/steam01
 
 textures/gothic_trim/zinc_shiny
 {
-	qer_editorimage textures/gothic_trim/zinc_shiny.tga
+	qer_editorimage textures/gothic_trim/zinc_shiny.png
 	{	
-		map textures/gothic_trim/zinc_shiny.tga
+		map textures/gothic_trim/zinc_shiny.png
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen identity
 	}
 	{
-		map textures/gothic_trim/zinc_shiny.tga
+		map textures/gothic_trim/zinc_shiny.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -254,13 +254,13 @@ textures/base_floor/skylight_spec
 
 textures/gothic_trim/metalsupport4h_shiny
 {
-	qer_editorimage textures/gothic_trim/metalsupport4h_shiny.tga
+	qer_editorimage textures/gothic_trim/metalsupport4h_shiny.png
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/gothic_trim/metalsupport4h_shiny.tga
+		map textures/gothic_trim/metalsupport4h_shiny.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -269,19 +269,19 @@ textures/gothic_trim/metalsupport4h_shiny
 
 textures/gothic_trim/metalsupport4h_trans
 {
-	qer_editorimage textures/gothic_trim/metalsupport4h_shiny.tga
+	qer_editorimage textures/gothic_trim/metalsupport4h_shiny.png
 	surfaceparm nonsolid
 	{
-		map textures/gothic_trim/metalsupport4h_shiny.tga
+		map textures/gothic_trim/metalsupport4h_shiny.png
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen identity
 	}
 	{
-		map textures/gothic_trim/metalsupport4h_shiny.tga
+		map textures/gothic_trim/metalsupport4h_shiny.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -331,7 +331,7 @@ textures/base_wall/bluemetal2_noisy
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen identity
 	}
@@ -355,7 +355,7 @@ textures/base_wall/bluemetal2_shiny_trans
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen identity
 	}
@@ -376,7 +376,7 @@ textures/gothic_trim/gothgrate2
 	surfaceparm metalsteps
 	cull none
 	{
-		map textures/gothic_trim/gothgrate2.tga
+		map textures/gothic_trim/gothgrate2.png
 		blendfunc blend
 		rgbgen identity
 		alphafunc GE128
@@ -461,7 +461,7 @@ textures/base_wall/metalfloor_wall_10
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen vertex
 	}
@@ -490,7 +490,7 @@ textures/clown/cheapfloor2
 		rgbgen identity
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcgen environment
 		rgbgen vertex
 	}
@@ -508,13 +508,13 @@ textures/clown/cheapfloor2
 
 textures/proto2/c_zinc_shiny
 {
-	qer_editorimage textures/gothic_trim/zinc_shiny.tga
+	qer_editorimage textures/gothic_trim/zinc_shiny.png
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/gothic_trim/zinc_shiny.tga
+		map textures/gothic_trim/zinc_shiny.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -754,7 +754,7 @@ textures/base_floor/clangspot2
 		tcmod turb 0 0.01 0 .1
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		blendfunc add
 		tcgen environment
 	}
@@ -774,7 +774,7 @@ textures/proto2/tin_panel
 {
 	surfaceparm metalsteps
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		blendfunc filter
 		tcgen environment
 		rgbgen identity

@@ -114,7 +114,7 @@ models/players/assassin/upper_ghost
 		rgbGen wave sin 0.8 0.2 0 0.5 
 	}
 	{
-		map textures/effects/envmap2.tga
+		map textures/effects/envmap2.png
 		blendfunc add
 		rgbGen wave sin 0.9 0.1 0 0.05 
 		tcMod scroll -0.2 -0.05
@@ -130,7 +130,7 @@ models/players/assassin/lower_ghost
 		rgbGen wave sin 0.8 0.2 0 0.5 
 	}
 	{
-		map textures/effects/envmap2.tga
+		map textures/effects/envmap2.png
 		blendfunc add
 		rgbGen wave sin 0.9 0.1 0 0.05 
 		tcMod scroll -0.2 -0.05

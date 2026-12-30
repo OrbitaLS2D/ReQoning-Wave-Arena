@@ -88,7 +88,7 @@ textures/base_wall/basewall01bit
 		rgbGen wave sin .5 0.5 0 5
 	}
 	{
-		map textures/effects/envmap2.tga
+		map textures/effects/envmap2.png
 		tcGen environment
 		tcMod scale 4 4
 		blendFunc GL_ONE GL_ONE
@@ -627,7 +627,7 @@ textures/base_wall/glass_frame
 	cull none
 	surfaceparm alphashadow
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendFunc GL_ONE GL_ONE
 		tcGen environment
 		rgbGen identity
@@ -716,7 +716,7 @@ textures/base_wall/grill2
 		alphaGen lightingSpecular
 	}
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		blendFunc GL_ONE GL_ONE
 		rgbGen identity

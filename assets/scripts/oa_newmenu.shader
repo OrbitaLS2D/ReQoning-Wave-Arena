@@ -6,18 +6,18 @@ logoTitle
 	nopicmip
 	cull disable
 	{
-		map textures/oafx/burnme.jpg
+		map textures/oafx/burnme.png
 		blendfunc add
 		tcMod scroll 0 0.1
 	}
 	{
-		map textures/oafx/burnme.jpg
+		map textures/oafx/burnme.png
 		blendfunc add
 		rgbGen wave noise 0 0.1 0 7 
 		tcMod scroll 0 -0.03
 	}
 	{
-		map textures/oafx/burnme.jpg
+		map textures/oafx/burnme.png
 		blendfunc add
 		rgbGen wave sin 0 2 0 0.14 
 		tcMod scroll 0 -0.08
@@ -29,7 +29,7 @@ logoEmblem
 	nopicmip
 	cull disable
 	{
-		map textures/oafx/orangechrm_2.jpg
+		map textures/oafx/orangechrm_2.png
 		tcMod rotate 7
 		tcGen environment 
 	}

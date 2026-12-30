@@ -114,7 +114,7 @@ powerups/quade
 {
 	deformVertexes wave 100 sin 0.5 0 0 0 
 	{
-		map textures/oafx/quadshell.tga
+		map textures/oafx/quadshell.png
 		blendfunc add
 		tcMod rotate 75
 		tcGen environment 
@@ -125,7 +125,7 @@ powerups/quadWeapong
 {
 	deformVertexes wave 100 sin 1 0 0 0 
 	{
-		map textures/oafx/quadshell.tga
+		map textures/oafx/quadshell.png
 		blendfunc add
 		tcMod rotate 75
 		tcGen environment 

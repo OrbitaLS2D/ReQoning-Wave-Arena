@@ -96,15 +96,15 @@ LightnnFlash
 
 textures/effects/jumpcirc
 {
-	q3map_lightimage textures/effects/jumpcirc.tga
+	q3map_lightimage textures/effects/jumpcirc.png
 	q3map_surfacelight 466
 	{
-		clampmap textures/effects/jumpcirc.tga
+		clampmap textures/effects/jumpcirc.png
 		tcMod stretch sawtooth 0.5 1 0 1 
 		tcMod rotate 75
 	}
 	{
-		clampmap textures/effects/jumpcirc.tga
+		clampmap textures/effects/jumpcirc.png
 		blendfunc add
 		tcMod stretch sawtooth 0.5 1 0 1 
 		tcMod rotate -120
@@ -113,15 +113,15 @@ textures/effects/jumpcirc
 
 textures/effects/jumpcircblue
 {
-	q3map_lightimage textures/effects/jumpcircblue.tga
+	q3map_lightimage textures/effects/jumpcircblue.png
 	q3map_surfacelight 466
 	{
-		clampmap textures/effects/jumpcircblue.tga
+		clampmap textures/effects/jumpcircblue.png
 		tcMod stretch sawtooth 0.5 1 0 1 
 		tcMod rotate 75
 	}
 	{
-		clampmap textures/effects/jumpcircblue.tga
+		clampmap textures/effects/jumpcircblue.png
 		blendfunc add
 		tcMod stretch sawtooth 0.5 1 0 1 
 		tcMod rotate -120
@@ -130,15 +130,15 @@ textures/effects/jumpcircblue
 
 textures/effects/jumpcircred
 {
-	q3map_lightimage textures/effects/jumpcircred.tga
+	q3map_lightimage textures/effects/jumpcircred.png
 	q3map_surfacelight 466
 	{
-		clampmap textures/effects/jumpcircred.tga
+		clampmap textures/effects/jumpcircred.png
 		tcMod stretch sawtooth 0.5 1 0 1 
 		tcMod rotate 75
 	}
 	{
-		clampmap textures/effects/jumpcircred.tga
+		clampmap textures/effects/jumpcircred.png
 		blendfunc add
 		tcMod stretch sawtooth 0.5 1 0 1 
 		tcMod rotate -120
@@ -150,7 +150,7 @@ textures/base_wall/glass01
 	surfaceparm trans
 	cull disable
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		blendfunc add
 		rgbGen identity
 		tcGen environment 
@@ -428,17 +428,17 @@ bfgshot
 	cull disable
 	deformVertexes autosprite
 	{
-		clampmap textures/oafx/bfgfx.tga
+		clampmap textures/oafx/bfgfx.png
 		blendfunc add
 		tcMod rotate -700
 	}
 	{
-		clampmap textures/oafx/bfgfx2.tga
+		clampmap textures/oafx/bfgfx2.png
 		blendfunc add
 		tcMod rotate 54
 	}
 	{
-		clampmap textures/oafx/bfgfx2.tga
+		clampmap textures/oafx/bfgfx2.png
 		blendfunc add
 		tcMod rotate -14
 	}
@@ -449,7 +449,7 @@ bfgsho
 	cull disable
 	deformVertexes autosprite
 	{
-		clampmap textures/oafx/bfgfx3.tga
+		clampmap textures/oafx/bfgfx3.png
 		blendfunc add
 		tcMod rotate 64
 	}
@@ -651,13 +651,13 @@ lightningBoltNew
 {
 	cull disable
 	{
-		animmap 30 textures/oafx/lbeam3.tga textures/oafx/lbeam4.tga textures/oafx/lbeam5.tga textures/oafx/lbeam6.tga textures/oafx/lbeam7.tga textures/oafx/lbeam8.tga textures/oafx/lbeam5.tga textures/oafx/lbeam7.tga 
+		animmap 30 textures/oafx/lbeam3.png textures/oafx/lbeam4.png textures/oafx/lbeam5.png textures/oafx/lbeam6.png textures/oafx/lbeam7.png textures/oafx/lbeam8.png textures/oafx/lbeam5.png textures/oafx/lbeam7.png 
 		blendfunc add
 		tcMod scale 0.5 1
 		tcMod scroll -1 0
 	}
 	{
-		animmap 40 textures/oafx/lbeam8.tga textures/oafx/lbeam7.tga textures/oafx/lbeam4.tga textures/oafx/lbeam5.tga textures/oafx/lbeam6.tga textures/oafx/lbeam3.tga textures/oafx/lbeam7.tga textures/oafx/lbeam4.tga 
+		animmap 40 textures/oafx/lbeam8.png textures/oafx/lbeam7.png textures/oafx/lbeam4.png textures/oafx/lbeam5.png textures/oafx/lbeam6.png textures/oafx/lbeam3.png textures/oafx/lbeam7.png textures/oafx/lbeam4.png 
 		blendfunc add
 		tcMod scale 0.2 1
 		tcMod scroll -0.3 0

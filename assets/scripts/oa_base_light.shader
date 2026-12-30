@@ -793,7 +793,7 @@ textures/base_light/xlight5
 	q3map_surfacelight 1000
 	q3map_flare flareShader-glow
 	{
-		map textures/effects/envmap2.tga
+		map textures/effects/envmap2.png
 		rgbGen identity
 		tcGen environment 
 	}

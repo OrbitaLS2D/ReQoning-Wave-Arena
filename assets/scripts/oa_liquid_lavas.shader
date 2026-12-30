@@ -71,7 +71,7 @@ textures/liquids/lavahell
 
 textures/liquids/lavahell_750
 {
-	q3map_lightimage textures/liquids/lavahell.tga
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm fog
 	surfaceparm lava
 	surfaceparm nolightmap
@@ -105,7 +105,7 @@ textures/liquids/lavahell_750
 
 textures/liquids/softlava
 {
-	q3map_lightimage textures/liquids/lavahell.tga
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm fog
 	surfaceparm lava
 	surfaceparm nolightmap
@@ -133,7 +133,7 @@ textures/liquids/softlava
 textures/liquids/lavahell_simple
 {
 	qer_editorimage textures/liquids/lava.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm nolightmap
 	surfaceparm nomarks
@@ -145,15 +145,15 @@ textures/liquids/lavahell_simple
 	q3map_globaltexture
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell.tga
+		map textures/liquids/lavahell.png
 		tcMod turb 1 -0.3 0 0.07
 	}
 }
 
 textures/liquids/flatlavahell_1500
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -164,7 +164,7 @@ textures/liquids/flatlavahell_1500
 	q3map_surfacelight 1500
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.05 0.001
 		tcMod turb 0.2 -0.3 0 0.07
 	}
@@ -172,8 +172,8 @@ textures/liquids/flatlavahell_1500
 
 textures/liquids/lavahell2
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -184,7 +184,7 @@ textures/liquids/lavahell2
 	q3map_surfacelight 2000
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.1 0.01
 		tcMod turb 0.1 -0.5 0.5 0.04
 	}
@@ -192,8 +192,8 @@ textures/liquids/lavahell2
 
 textures/liquids/lavahellflat_400
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -203,7 +203,7 @@ textures/liquids/lavahellflat_400
 	q3map_surfacelight 400
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.005 0.001
 		tcMod turb 0.2 -0.03 0 0.1
 	}
@@ -212,7 +212,7 @@ textures/liquids/lavahellflat_400
 textures/liquids/lavahelldark
 {
 	qer_editorimage textures/liquids/lavahell3.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -240,7 +240,7 @@ textures/liquids/lavahelldark
 textures/liquids/lavahell_1000
 {
 	qer_editorimage textures/liquids/lavahell3.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -259,8 +259,8 @@ textures/liquids/lavahell_1000
 
 textures/liquids/lavahell_xdm1
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -271,12 +271,12 @@ textures/liquids/lavahell_xdm1
 	q3map_surfacelight 600
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.01 0.005
 		tcMod turb 0.5 -0.4 0.5 0.1
 	}
 	{
-		map textures/liquids/lavahell4.tga
+		map textures/liquids/lavahell4.png
 		blendfunc blend
 		tcMod scroll -0.02 0.006
 		tcMod turb 0.5 -0.4 0.5 0.1
@@ -285,8 +285,8 @@ textures/liquids/lavahell_xdm1
 
 textures/liquids/lavahell_2000
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -297,7 +297,7 @@ textures/liquids/lavahell_2000
 	q3map_surfacelight 2000
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.1 0.01
 		tcMod turb 0.1 -0.5 0.5 0.04
 	}
@@ -305,8 +305,8 @@ textures/liquids/lavahell_2000
 
 textures/liquids/lavahell_2500
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -318,12 +318,12 @@ textures/liquids/lavahell_2500
 	q3map_globaltexture
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.01 0.005
 		tcMod turb 0.01 0.04 0.5 0.1
 	}
 	{
-		map textures/liquids/lavahell4.tga
+		map textures/liquids/lavahell4.png
 		blendfunc blend
 		tcMod scroll -0.02 0.006
 		tcMod turb 0.01 0.04 0.5 0.1
@@ -332,8 +332,8 @@ textures/liquids/lavahell_2500
 
 textures/liquids/lavahell_2500_subd
 {
-	qer_editorimage textures/liquids/lavahell2.tga
-	q3map_lightimage textures/liquids/lavahell.tga
+	qer_editorimage textures/liquids/lavahell2.png
+	q3map_lightimage textures/liquids/lavahell.png
 	surfaceparm lava
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -346,12 +346,12 @@ textures/liquids/lavahell_2500_subd
 	q3map_globaltexture
 	q3map_flare textures/flares/lava
 	{
-		map textures/liquids/lavahell2.tga
+		map textures/liquids/lavahell2.png
 		tcMod scroll -0.01 0.005
 		tcMod turb 0.01 0.04 0.5 0.1
 	}
 	{
-		map textures/liquids/lavahell4.tga
+		map textures/liquids/lavahell4.png
 		blendfunc blend
 		tcMod scroll -0.02 0.006
 		tcMod turb 0.01 0.04 0.5 0.1

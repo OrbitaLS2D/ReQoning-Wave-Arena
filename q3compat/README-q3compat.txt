@@ -46,7 +46,8 @@ Current status (where we left off, Dec 29, 2026):
   no TGA images left; the standalone compatibility JPGs stay JPG for now.
   Stage 12 converted the first OpenArena texture batch
   (assets/textures/acc_dm3 through bubctf1) to PNG, and stage 13
-  converted the OpenArena textures clown through detail. Next is stage 14.
+  converted the OpenArena textures clown through detail, and stage 14
+  converted dsi through organics. Next is stage 15.
   Earlier TGA notes
   below are history.
 

@@ -73,7 +73,7 @@ models/weapons2/railgun/glass
 {
 	cull disable
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		rgbGen lightingDiffuse
 		tcGen environment 

@@ -63,8 +63,8 @@ textures/nki_shaders/tropicalwater
 
 textures/nki_shaders/lavared_1k5
 {
-	q3map_lightimage textures/nki/nki_lava4.tga  
-	qer_editorimage textures/nki/nki_lava4.tga
+	q3map_lightimage textures/nki/nki_lava4.png  
+	qer_editorimage textures/nki/nki_lava4.png
 	q3map_lightmapBrightness 2.0
 	
 	surfaceparm lava
@@ -77,12 +77,12 @@ textures/nki_shaders/lavared_1k5
 	deformvertexes wave 50 sin 2 3 0 0.2 
 	q3map_flare textures/flares/lava
 	{
-		map textures/nki/nki_lava4.tga
+		map textures/nki/nki_lava4.png
 
 		tcMod turb 0 -0.2 0 0.02
 	}
 	{
-		map textures/nki/nki_lava5l3.tga
+		map textures/nki/nki_lava5l3.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 
 		tcMod turb 0.1 -0.1 0 0.01
@@ -93,8 +93,8 @@ textures/nki_shaders/lavared_1k5
 textures/nki_shaders/lavabright_1k5
 {
 
-	q3map_lightimage textures/nki/nki_lava5.tga  
-	qer_editorimage textures/nki/nki_lava5.tga
+	q3map_lightimage textures/nki/nki_lava5.png  
+	qer_editorimage textures/nki/nki_lava5.png
 	surfaceparm lava
 
 	surfaceparm nomarks
@@ -105,7 +105,7 @@ textures/nki_shaders/lavabright_1k5
 	deformvertexes wave 50 sin 2 3 0 0.2 
 	q3map_flare textures/flares/lava
 	{
-		map textures/nki/nki_lava5.tga
+		map textures/nki/nki_lava5.png
 		tcmod scroll -.05 .001
 		tcMod turb .2 -0.3 0 0.07
 	}
@@ -130,7 +130,7 @@ textures/mapobjects/palmtree1
 
 textures/nki_shaders/forest4
 {
-	qer_editorimage textures/nki/nki_forest4.tga
+	qer_editorimage textures/nki/nki_forest4.png
 	q3map_lightmapMergable
 	q3map_nonPlanar
 	q3map_shadeAngle 160
@@ -143,7 +143,7 @@ textures/nki_shaders/forest4
 
 	cull disable
 	{
-		map textures/nki/nki_forest4.tga
+		map textures/nki/nki_forest4.png
 
 		alphaFunc GE128
 
@@ -157,7 +157,7 @@ textures/nki_shaders/forest4
 
 textures/mapobjects/leafs1
 {
-	qer_editorimage textures/mapobjects/leafs1.tga
+	qer_editorimage textures/mapobjects/leafs1.png
 	surfaceparm nonsolid
 	surfaceparm lightfilter
 	surfaceparm trans
@@ -166,7 +166,7 @@ textures/mapobjects/leafs1
 	surfaceparm alphashadow
 	cull disable
 	{
-		map textures/mapobjects/leafs1.tga
+		map textures/mapobjects/leafs1.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 
 
@@ -180,7 +180,7 @@ textures/mapobjects/leafs1
 
 textures/mapobjects/leafs2
 {
-	qer_editorimage textures/mapobjects/leafs2.tga
+	qer_editorimage textures/mapobjects/leafs2.png
 	surfaceparm nonsolid
 	surfaceparm lightfilter
 	surfaceparm nomarks
@@ -189,7 +189,7 @@ textures/mapobjects/leafs2
 	surfaceparm alphashadow
 	cull disable
 	{
-		map textures/mapobjects/leafs2.tga
+		map textures/mapobjects/leafs2.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 
 
@@ -203,7 +203,7 @@ textures/mapobjects/leafs2
 
 textures/mapobjects/leafs3
 {
-	qer_editorimage textures/mapobjects/leafs3.tga
+	qer_editorimage textures/mapobjects/leafs3.png
 	surfaceparm nonsolid
 	surfaceparm lightfilter
 	surfaceparm nomarks
@@ -212,7 +212,7 @@ textures/mapobjects/leafs3
 	surfaceparm alphashadow
 	cull disable
 	{
-		map textures/mapobjects/leafs3.tga
+		map textures/mapobjects/leafs3.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		
 
@@ -226,7 +226,7 @@ textures/mapobjects/leafs3
 
 textures/mapobjects/leafs4
 {
-	qer_editorimage textures/mapobjects/leafs4.tga
+	qer_editorimage textures/mapobjects/leafs4.png
 	surfaceparm nonsolid
 	surfaceparm lightfilter
 	surfaceparm nomarks
@@ -235,7 +235,7 @@ textures/mapobjects/leafs4
 	surfaceparm alphashadow
 	cull disable
 	{
-		map textures/mapobjects/leafs4.tga
+		map textures/mapobjects/leafs4.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		
 

@@ -3,12 +3,12 @@
 
 textures/gothic_light/skulllight01
 {
-	qer_editorimage textures/gothic_light/skulllight01.tga
-	q3map_lightimage textures/gothic_light/s_light2_blend.tga
+	qer_editorimage textures/gothic_light/skulllight01.png
+	q3map_lightimage textures/gothic_light/s_light2_blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 300
 	{
-		map textures/gothic_light/skulllight01.tga
+		map textures/gothic_light/skulllight01.png
 		blendfunc gl_one gl_zero
 		rgbgen identity
 	}
@@ -18,7 +18,7 @@ textures/gothic_light/skulllight01
 		tcgen lightmap
 	}
 	{
-		map textures/gothic_light/s_light2_blend.tga
+		map textures/gothic_light/s_light2_blend.png
 		blendfunc add
 		rgbGen wave sin 0.25 0.25 0 .5
 	}
@@ -600,13 +600,13 @@ textures/gothic_light/gothic_light2_lrg_500
 
 textures/dsi/cretetrimlight2
 {
-	qer_editorimage textures/dsi/cretetrimlight2.tga
+	qer_editorimage textures/dsi/cretetrimlight2.png
 	q3map_lightimage textures/dsi/cretelighttrim2_glow.tga
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 1000
 	{
-		map textures/dsi/cretetrimlight2.tga
+		map textures/dsi/cretetrimlight2.png
 		rgbGen identity
 	}
 	{
@@ -615,20 +615,20 @@ textures/dsi/cretetrimlight2
 		tcGen lightmap 
 	}
 	{
-		map textures/dsi/cretetrimlight2_glow.tga
+		map textures/dsi/cretetrimlight2_glow.png
 		blendfunc add
 	}
 }
 
 textures/dsi/cretetrimlight2r
 {
-	qer_editorimage textures/dsi/cretetrimlight2r.tga
+	qer_editorimage textures/dsi/cretetrimlight2r.png
 	q3map_lightimage textures/dsi/cretelighttrim2r_glow.tga
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 1000
 	{
-		map textures/dsi/cretetrimlight2r.tga
+		map textures/dsi/cretetrimlight2r.png
 		rgbGen identity
 	}
 	{
@@ -637,20 +637,20 @@ textures/dsi/cretetrimlight2r
 		tcGen lightmap 
 	}
 	{
-		map textures/dsi/cretetrimlight2r_glow.tga
+		map textures/dsi/cretetrimlight2r_glow.png
 		blendfunc add
 	}
 }
 
 textures/dsi/tlight
 {
-	qer_editorimage textures/dsi/tlight.tga
-	q3map_lightimage textures/dsi/tlight.blend.tga
+	qer_editorimage textures/dsi/tlight.png
+	q3map_lightimage textures/dsi/tlight.blend.png
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 1000
 	{
-		map textures/dsi/tlight.tga
+		map textures/dsi/tlight.png
 		rgbGen identity
 	}
 	{
@@ -659,20 +659,20 @@ textures/dsi/tlight
 		tcGen lightmap 
 	}
 	{
-		map textures/dsi/tlight.blend.tga
+		map textures/dsi/tlight.blend.png
 		blendfunc add
 	}
 }
 
 textures/dsi/tlightr
 {
-	qer_editorimage textures/dsi/tlightr.tga
-	q3map_lightimage textures/dsi/tlightr.blend.tga
+	qer_editorimage textures/dsi/tlightr.png
+	q3map_lightimage textures/dsi/tlightr.blend.png
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 1000
 	{
-		map textures/dsi/tlightr.tga
+		map textures/dsi/tlightr.png
 		rgbGen identity
 	}
 	{
@@ -681,7 +681,7 @@ textures/dsi/tlightr
 		tcGen lightmap 
 	}
 	{
-		map textures/dsi/tlightr.blend.tga
+		map textures/dsi/tlightr.blend.png
 		blendfunc add
 	}
 }

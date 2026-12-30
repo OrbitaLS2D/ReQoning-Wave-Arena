@@ -5,7 +5,7 @@ models/weaphits/proxflare
 {
 	deformVertexes autosprite
 	{
-		map textures/flares/wide.tga
+		map textures/flares/wide.png
 		blendfunc add
 		rgbGen const ( 1 0 0 )
 	}
@@ -15,7 +15,7 @@ models/weaphits/proxflare_b
 {
 	deformVertexes autosprite
 	{
-		map textures/flares/flarey.tga
+		map textures/flares/flarey.png
 		blendfunc add
 		rgbGen const ( 0 0 1 )
 	}

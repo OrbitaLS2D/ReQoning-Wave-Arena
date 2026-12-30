@@ -56,7 +56,7 @@ models/players/smarine/u_torsoo
 		rgbGen lightingDiffuse
 	}
 	{
-		map textures/effects/skinspec2.tga
+		map textures/effects/skinspec2.png
 		blendfunc add
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -83,7 +83,7 @@ models/players/smarine/l_legso
 		rgbGen lightingDiffuse
 	}
 	{
-		map textures/effects/skinspec2.tga
+		map textures/effects/skinspec2.png
 		blendfunc add
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -110,7 +110,7 @@ models/players/smarine/h_heado
 		rgbGen lightingDiffuse
 	}
 	{
-		map textures/effects/skinspec2.tga
+		map textures/effects/skinspec2.png
 		blendfunc add
 		rgbGen lightingDiffuse
 		tcGen environment 

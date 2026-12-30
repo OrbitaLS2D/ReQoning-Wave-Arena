@@ -249,7 +249,7 @@ textures/proto2/duct01
 	qer_editorimage textures/proto2/duct01.png
 	surfaceparm metalsteps
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -779,7 +779,7 @@ textures/proto2/light_nv
 		rgbGen identity
 	}
 	{
-		map textures/effects/tinfx2b.tga
+		map textures/effects/tinfx2b.png
 		tcGen environment
 		blendFunc add
 		rgbGen identity
@@ -857,7 +857,7 @@ textures/proto2/marbledoor_blue
 	qer_editorimage textures/proto2/marbledoor_blue.png
 	surfaceparm metalsteps
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -879,7 +879,7 @@ textures/proto2/marbledoor_red
 	qer_editorimage textures/proto2/marbledoor_red.png
 	surfaceparm metalsteps
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -1911,7 +1911,7 @@ textures/proto2/yellow
 	qer_editorimage textures/proto2/yellow.tga
 	surfaceparm metalsteps
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity

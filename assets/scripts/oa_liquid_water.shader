@@ -48,7 +48,7 @@ textures/ice/coldwater
 		tcMod scroll 0.01 0.01
 	}
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		tcGen environment 
 	}
@@ -66,13 +66,13 @@ textures/liquids/vorwater
 	surfaceparm water
 	cull disable
 	{
-		map textures/liquids/vorwater.tga
+		map textures/liquids/vorwater.png
 		blendfunc add
 		rgbGen const ( 0.501961 0.501961 0.501961 )
 		tcMod scroll -0.009 -0.005
 	}
 	{
-		map textures/liquids/vorwater.tga
+		map textures/liquids/vorwater.png
 		blendfunc add
 		rgbGen const ( 0.501961 0.501961 0.501961 )
 		tcMod scroll 0.004 -0.007
@@ -149,7 +149,7 @@ textures/liquids/refwater
 	cull disable
 	portal
 	{
-		map textures/liquids/vorwater.tga
+		map textures/liquids/vorwater.png
 		blendfunc filter
 		rgbGen const ( 0.501961 0.501961 0.501961 )
 		tcMod scroll 0.05 0.05
@@ -654,7 +654,7 @@ textures/liquids/acid
 	tessSize 128
 	q3map_surfacelight 900
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		tcGen environment 
 	}
@@ -690,7 +690,7 @@ textures/liquids/oldacid
 		tcMod scroll 0.05 0.05
 	}
 	{
-		map textures/effects/tinfx2.tga
+		map textures/effects/tinfx2.png
 		blendfunc add
 		tcGen environment 
 	}
@@ -766,7 +766,7 @@ textures/liquids/proto_poolpass
 		tcmod turb .1 .3 .5 .1
 	}
 	{
-		map textures/liquids/proto_gruel2.jpg
+		map textures/liquids/proto_gruel2.png
 		blendfunc add
 		tcmod turb 012 -0.1 0 0.04
 	}

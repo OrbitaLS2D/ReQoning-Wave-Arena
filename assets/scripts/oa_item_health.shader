@@ -54,7 +54,7 @@ megaCross
 		tcGen environment 
 	}
 	{
-		map textures/effects/megahelth.tga
+		map textures/effects/megahelth.png
 		blendfunc add
 		tcMod rotate 54
 		tcGen environment 

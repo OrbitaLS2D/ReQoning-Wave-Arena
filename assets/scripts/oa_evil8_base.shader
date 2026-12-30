@@ -589,7 +589,7 @@ textures/evil8_fx/e8circle_red
 	surfaceparm nomarks
 	surfaceparm trans
 	{
-		map textures/evil8_fx/e8circle_red.tga
+		map textures/evil8_fx/e8circle_red.png
 		blendfunc add
 		rgbGen identity
 	}
@@ -601,7 +601,7 @@ textures/evil8_fx/e8circle_blue
 	surfaceparm nomarks
 	surfaceparm trans
 	{
-		map textures/evil8_fx/e8circle_blue.tga
+		map textures/evil8_fx/e8circle_blue.png
 		blendfunc add
 		rgbGen identity
 	}
@@ -609,13 +609,13 @@ textures/evil8_fx/e8circle_blue
 
 textures/evil8_fx/e8circle_red_fade
 {
-	qer_editorimage textures/evil8_fx/e8circle_red.tga
+	qer_editorimage textures/evil8_fx/e8circle_red.png
 	surfaceparm nolightmap
 	surfaceparm nomarks
 	surfaceparm trans
 	cull disable
 	{
-		map textures/evil8_fx/e8circle_red.tga
+		map textures/evil8_fx/e8circle_red.png
 		blendfunc add
 		rgbGen wave triangle 0.2 0.5 0 0.5
 	}
@@ -623,13 +623,13 @@ textures/evil8_fx/e8circle_red_fade
 
 textures/evil8_fx/e8circle_blue_fade
 {
-	qer_editorimage textures/evil8_fx/e8circle_blue.tga
+	qer_editorimage textures/evil8_fx/e8circle_blue.png
 	surfaceparm nolightmap
 	surfaceparm nomarks
 	surfaceparm trans
 	cull disable
 	{
-		map textures/evil8_fx/e8circle_blue.tga
+		map textures/evil8_fx/e8circle_blue.png
 		blendfunc add
 		rgbGen wave triangle 0.2 0.5 0 0.5
 	}
@@ -770,7 +770,7 @@ textures/evil8_base/e8metal03c_shiney
 {
 	qer_editorimage textures/evil8_base/e8metal03c.tga
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		rgbGen identity
 		tcGen environment
 	}
@@ -789,14 +789,14 @@ textures/evil8_base/e8metal03c_shiney
 
 textures/evil8_base/e8metal_blue_shiney
 {
-	qer_editorimage textures/evil8_base/e8metal_blue.tga
+	qer_editorimage textures/evil8_base/e8metal_blue.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		rgbGen identity
 		tcGen environment
 	}
 	{
-		map textures/evil8_base/e8metal_blue.tga
+		map textures/evil8_base/e8metal_blue.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -810,14 +810,14 @@ textures/evil8_base/e8metal_blue_shiney
 
 textures/evil8_base/e8metal_red_shiney
 {
-	qer_editorimage textures/evil8_base/e8metal_red.tga
+	qer_editorimage textures/evil8_base/e8metal_red.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		rgbGen identity
 		tcGen environment
 	}
 	{
-		map textures/evil8_base/e8metal_red.tga
+		map textures/evil8_base/e8metal_red.png
 		blendfunc blend
 		rgbGen identity
 	}

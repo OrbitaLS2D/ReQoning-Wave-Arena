@@ -3,13 +3,13 @@
 
 textures/dsi/cretetrimlight2g
 {
-	qer_editorimage textures/dsi/cretetrimlight2g.tga
+	qer_editorimage textures/dsi/cretetrimlight2g.png
 	q3map_lightimage textures/dsi/cretelighttrim2g_glow.tga
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 1000
 	{
-		map textures/dsi/cretetrimlight2g.tga
+		map textures/dsi/cretetrimlight2g.png
 		rgbGen identity
 	}
 	{
@@ -18,20 +18,20 @@ textures/dsi/cretetrimlight2g
 		tcGen lightmap 
 	}
 	{
-		map textures/dsi/cretetrimlight2g_glow.tga
+		map textures/dsi/cretetrimlight2g_glow.png
 		blendfunc add
 	}
 }
 
 textures/dsi/cretetrimlight2y
 {
-	qer_editorimage textures/dsi/cretetrimlight2y.tga
+	qer_editorimage textures/dsi/cretetrimlight2y.png
 	q3map_lightimage textures/dsi/cretelighttrim2y_glow.tga
 	surfaceparm nomarks
 	q3map_lightsubdivide 32
 	q3map_surfacelight 1000
 	{
-		map textures/dsi/cretetrimlight2y.tga
+		map textures/dsi/cretetrimlight2y.png
 		rgbGen identity
 	}
 	{
@@ -40,7 +40,7 @@ textures/dsi/cretetrimlight2y
 		tcGen lightmap 
 	}
 	{
-		map textures/dsi/cretetrimlight2y_glow.tga
+		map textures/dsi/cretetrimlight2y_glow.png
 		blendfunc add
 	}
 }

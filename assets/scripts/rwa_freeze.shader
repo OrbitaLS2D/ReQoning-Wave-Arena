@@ -3,7 +3,7 @@ powerups/frozen
 {
 	deformVertexes wave 100 sin 1.5 0 0 0
 	{
-		map textures/oafx/quadshell.tga
+		map textures/oafx/quadshell.png
 		blendfunc add
 		rgbGen const ( 0.45 0.85 1.0 )
 		tcMod scroll 0.15 0.15

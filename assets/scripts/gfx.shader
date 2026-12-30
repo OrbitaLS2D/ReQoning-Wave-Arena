@@ -138,7 +138,7 @@ powerups/quad
 {
 	deformVertexes wave 100 sin 3 0 0 0
 	{
-		map textures/effects/quadmap2.tga
+		map textures/effects/quadmap2.png
 		blendFunc GL_ONE GL_ONE
 		tcGen environment
 		tcMod rotate 30
@@ -149,7 +149,7 @@ powerups/quadWeapon
 {
 	deformVertexes wave 100 sin 0.5 0 0 0
 	{
-		map textures/effects/quadmap2.tga
+		map textures/effects/quadmap2.png
 		blendFunc GL_ONE GL_ONE
 		tcGen environment
 		tcMod rotate 30

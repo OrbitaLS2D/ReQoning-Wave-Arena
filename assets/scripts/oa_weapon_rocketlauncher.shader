@@ -15,7 +15,7 @@ rocketThrust
 {
 	cull disable
 	{
-		clampmap textures/flares/newflare.tga
+		clampmap textures/flares/newflare.png
 		blendfunc add
 		rgbGen const ( 0.713726 0.270588 0.121569 )
 		tcMod rotate 467

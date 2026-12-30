@@ -58,7 +58,7 @@ textures/gothic_trim/chrome_rivet
 {
 	qer_editorimage textures/gothic_trim/chrome_rivet.tga
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}
@@ -131,7 +131,7 @@ textures/gothic_trim/km_arena1tower4fx
 {
 	qer_editorimage textures/gothic_trim/km_arena1tower4fx.tga
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}
@@ -151,7 +151,7 @@ textures/gothic_trim/km_arena1towerblue
 {
 	qer_editorimage textures/gothic_trim/km_arena1towerblue.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}

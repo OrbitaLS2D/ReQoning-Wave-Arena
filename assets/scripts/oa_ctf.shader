@@ -36,7 +36,7 @@ models/flags/b_flag
 		alphaFunc GE128
 	}
 	{
-		map textures/effects/flagenv.tga
+		map textures/effects/flagenv.png
 		blendfunc gl_dst_color gl_src_color
 		tcGen environment 
 	}
@@ -59,7 +59,7 @@ models/flags/r_flag
 		alphaFunc GE128
 	}
 	{
-		map textures/effects/flagenv.tga
+		map textures/effects/flagenv.png
 		blendfunc gl_dst_color gl_src_color
 		tcGen environment 
 	}

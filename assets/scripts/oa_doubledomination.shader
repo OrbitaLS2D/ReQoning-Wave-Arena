@@ -4,7 +4,7 @@
 WhiteDomSkin
 {
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		rgbGen identity
 		tcGen environment 
 	}

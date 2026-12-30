@@ -130,7 +130,7 @@ textures/bubctf1/e8_jumppad02r
 
 textures/ctf/blue_telep
 {
-	q3map_lightimage textures/effects/jumpcircblue.tga
+	q3map_lightimage textures/effects/jumpcircblue.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm nomarks
@@ -138,18 +138,18 @@ textures/ctf/blue_telep
 	cull disable
 	q3map_surfacelight 455
 	{
-		clampmap textures/effects/jumpcircblue.tga
+		clampmap textures/effects/jumpcircblue.png
 		blendfunc add
 		tcMod rotate 46
 	}
 	{
-		clampmap textures/effects/jumpcircblue.tga
+		clampmap textures/effects/jumpcircblue.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.6 -0.3 0 0.5 
 	}
 	{
-		clampmap textures/effects/jumpcircblue.tga
+		clampmap textures/effects/jumpcircblue.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.5 0.3 0 0.5 
@@ -158,7 +158,7 @@ textures/ctf/blue_telep
 
 textures/ctf/red_telep
 {
-	q3map_lightimage textures/effects/jumpcircred.tga
+	q3map_lightimage textures/effects/jumpcircred.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm nomarks
@@ -166,18 +166,18 @@ textures/ctf/red_telep
 	cull disable
 	q3map_surfacelight 455
 	{
-		clampmap textures/effects/jumpcircred.tga
+		clampmap textures/effects/jumpcircred.png
 		blendfunc add
 		tcMod rotate 46
 	}
 	{
-		clampmap textures/effects/jumpcircred.tga
+		clampmap textures/effects/jumpcircred.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.6 -0.3 0 0.5 
 	}
 	{
-		clampmap textures/effects/jumpcircred.tga
+		clampmap textures/effects/jumpcircred.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.5 0.3 0 0.5 
@@ -188,13 +188,13 @@ textures/bubctf1/weapfloor_red
 {
 	cull disable
 	{
-		clampmap textures/flares/largeglow.tga
+		clampmap textures/flares/largeglow.png
 		blendfunc add
 		rgbGen const ( 0.85098 0.701961 0.701961 )
 		tcMod rotate -40
 	}
 	{
-		clampmap textures/flares/wide.tga
+		clampmap textures/flares/wide.png
 		blendfunc add
 		rgbGen const ( 1 0 0 )
 		tcMod rotate 42
@@ -206,13 +206,13 @@ textures/bubctf1/weapfloor_blue
 {
 	cull disable
 	{
-		clampmap textures/flares/largeglow.tga
+		clampmap textures/flares/largeglow.png
 		blendfunc add
 		rgbGen const ( 0.705882 0.717647 0.847059 )
 		tcMod rotate -40
 	}
 	{
-		clampmap textures/flares/wide.tga
+		clampmap textures/flares/wide.png
 		blendfunc add
 		rgbGen const ( 0 0 1 )
 		tcMod rotate 42
@@ -224,12 +224,12 @@ textures/bubctf1/weapfloor_neutral
 {
 	cull disable
 	{
-		clampmap textures/flares/largeglow.tga
+		clampmap textures/flares/largeglow.png
 		blendfunc add
 		tcMod rotate -40
 	}
 	{
-		clampmap textures/flares/wide.tga
+		clampmap textures/flares/wide.png
 		blendfunc add
 		tcMod rotate 42
 		tcMod stretch sin 1 0.1 0 1 
@@ -264,13 +264,13 @@ textures/dsi/weapspawn01
 	nopicmip
 	polygonoffset
 	{
-		clampmap textures/dsi/weapspawn01.tga
+		clampmap textures/dsi/weapspawn01.png
 		blendfunc add
 		rgbGen Vertex
 		tcMod rotate 45
 	}
 	{
-		map textures/dsi/weapspawn01_glow.tga
+		map textures/dsi/weapspawn01_glow.png
 		blendfunc add
 		rgbGen Vertex
 	}
@@ -278,12 +278,12 @@ textures/dsi/weapspawn01
 
 textures/dsi/dsiglass
 {
-	qer_editorimage textures/dsi/dsiglass.tga
+	qer_editorimage textures/dsi/dsiglass.png
 	surfaceparm trans
 	cull disable
 	qer_trans 0.5
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		blendfunc add
 		rgbGen identity
 		tcGen environment 

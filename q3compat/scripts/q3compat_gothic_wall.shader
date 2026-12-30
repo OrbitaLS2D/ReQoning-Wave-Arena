@@ -369,7 +369,7 @@ textures/gothic_wall/xpipecolumn_gray_shiny
 {
 	qer_editorimage textures/gothic_wall/xpipecolumn_gray_shiny.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}

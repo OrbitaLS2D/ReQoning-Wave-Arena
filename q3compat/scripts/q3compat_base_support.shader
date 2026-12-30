@@ -111,7 +111,7 @@ textures/base_support/support1shiny
 {
 	qer_editorimage textures/base_support/support1shiny.png
 	{
-		map textures/effects/tinfx.tga
+		map textures/effects/tinfx.png
 		tcGen environment
 		rgbGen identity
 	}
