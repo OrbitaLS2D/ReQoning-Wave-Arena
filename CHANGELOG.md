@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Player skin cleanup, Neko: the 6 `upper_*.skin` files were left empty after the dead Hunter lines were removed, and the renderer rejects a `.skin` file that has no surfaces, so Neko failed to load ("Failed to load skin file: neko : default"). Each of those 6 files now has one line, `u_unused,models/players/neko/neko.png`, naming a surface that `upper.md3` does not have, so the skin loads and Neko's appearance is unchanged. The Hunter paths are not restored.
+
 - Player skin cleanup, Skelebot: renamed the `metal` skin to `skulldroid`. Renamed `head_metal.skin`, `upper_metal.skin`, `lower_metal.skin`, and `icon_metal.png` to `head_skulldroid.skin`, `upper_skulldroid.skin`, `lower_skulldroid.skin`, and `icon_skulldroid.png`. The skin textures `skin1metal.png` and `skin2metal.png` carry the skin name, so they were renamed to `skin1skulldroid.png` and `skin2skulldroid.png`, and the three `.skin` files and the two shaders `models/players/skelebot/skin1metal` and `skin2metal` in `assets/scripts/oa_player_skelebot.shader` now name the new files. The image pixels are unchanged. No bot file or doc named the metal skin.
 
 - Player skin cleanup, Grism: removed the `classic`, `classic_blue`, and `classic_red` skins and kept `indigo`. Deleted their 9 `.skin` files (`head_`, `upper_`, and `lower_` for `classic`, `classicblue`, and `classicred`), their icons `icon_classic.png`, `icon_classicblue.png`, and `icon_classicred.png`, and the textures only they used, `morphedg.png`, `morphed2.png`, and `morphedr.png` (15 files). No other skin, shader, bot file, or script references them.
