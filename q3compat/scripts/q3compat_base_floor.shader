@@ -9,7 +9,7 @@ textures/base_floor/clang_floor_ow
 	qer_editorimage textures/base_floor/clang_floor_ow.tga
 	surfaceparm metalsteps
 	{
-		map textures/sfx/proto_zzztblu2.tga
+		map textures/sfx/proto_zzztblu2.png
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
 		tcMod scroll 9 5
@@ -33,7 +33,7 @@ textures/base_floor/clang_floor_ow3
 	qer_editorimage textures/base_floor/clang_floor_ow3.tga
 	surfaceparm metalsteps
 	{
-		map textures/sfx/proto_zzztblu2.tga
+		map textures/sfx/proto_zzztblu2.png
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
 		tcMod scroll 9 5
@@ -119,7 +119,7 @@ textures/base_floor/clangdark_ow3
 	qer_editorimage textures/base_floor/clangdark_ow3.tga
 	surfaceparm metalsteps
 	{
-		map textures/sfx/proto_zzztblu2.tga
+		map textures/sfx/proto_zzztblu2.png
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
 		tcMod scroll 9 5
@@ -259,7 +259,7 @@ textures/base_floor/diamond2c_ow
 	qer_editorimage textures/base_floor/diamond2c_ow.png
 	surfaceparm metalsteps
 	{
-		map textures/sfx/proto_zzztblu2.tga
+		map textures/sfx/proto_zzztblu2.png
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
 		tcMod scroll 9 5
@@ -658,7 +658,7 @@ textures/base_floor/techfloor
 	qer_editorimage textures/base_floor/techfloor.png
 	surfaceparm metalsteps
 	{
-		map textures/sfx/proto_zzztpink.tga
+		map textures/sfx/proto_zzztpink.png
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
 		tcMod scroll 9 5
@@ -846,7 +846,7 @@ textures/base_floor/metalbridge04dbroke
 {
 	surfaceparm metalsteps
 	{
-		map textures/sfx/proto_zzztblu2.tga
+		map textures/sfx/proto_zzztblu2.png
 		tcMod turb 0 .5 0 9.6
 		tcmod scale 2 2
 		tcmod scroll 9 5

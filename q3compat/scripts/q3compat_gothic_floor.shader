@@ -124,7 +124,7 @@ textures/gothic_floor/q1metal7_97redow
 		rgbGen identity
 	}
 	{
-		map textures/sfx/fire_ctfblue.tga
+		map textures/sfx/fire_ctfblue.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 4 4
@@ -151,7 +151,7 @@ textures/gothic_floor/q1metal7_98blueow
 		rgbGen identity
 	}
 	{
-		map textures/sfx/fire_ctfred.tga
+		map textures/sfx/fire_ctfred.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 4 4

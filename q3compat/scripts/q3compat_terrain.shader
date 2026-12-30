@@ -6,17 +6,17 @@
 
 textures/terrain/mpterra1_0
 {
-	qer_editorimage textures/stone/pjrock9c.tga
+	qer_editorimage textures/stone/pjrock9c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock9c.tga
+		map textures/stone/pjrock9c.png
 		rgbGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/skies2/clouds2.tga
+		map textures/skies2/clouds2.png
 		blendFunc filter
 		tcMod scale 0.01 0.01
 		tcMod scroll -0.1 0.1
@@ -25,25 +25,25 @@ textures/terrain/mpterra1_0
 
 textures/terrain/mpterra1_0to1
 {
-	qer_editorimage textures/stone/pjrock9c.tga
+	qer_editorimage textures/stone/pjrock9c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock9c.tga
+		map textures/stone/pjrock9c.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/stone/pjrock12c.tga
+		map textures/stone/pjrock12c.png
 		tcMod scale 0.125 0.125
 		rgbGen vertex
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies2/clouds2.tga
+		map textures/skies2/clouds2.png
 		blendFunc filter
 		tcMod scale 0.01 0.01
 		tcMod scroll -0.1 0.1
@@ -52,25 +52,25 @@ textures/terrain/mpterra1_0to1
 
 textures/terrain/mpterra1_0to2
 {
-	qer_editorimage textures/stone/pjrock9c.tga
+	qer_editorimage textures/stone/pjrock9c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock9c.tga
+		map textures/stone/pjrock9c.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/stone/pjrock10c.tga
+		map textures/stone/pjrock10c.png
 		tcMod scale 0.05 0.05
 		rgbGen vertex
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies2/clouds2.tga
+		map textures/skies2/clouds2.png
 		blendFunc filter
 		tcMod scale 0.01 0.01
 		tcMod scroll -0.1 0.1
@@ -79,17 +79,17 @@ textures/terrain/mpterra1_0to2
 
 textures/terrain/mpterra1_1
 {
-	qer_editorimage textures/stone/pjrock12c.tga
+	qer_editorimage textures/stone/pjrock12c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock12c.tga
+		map textures/stone/pjrock12c.png
 		rgbGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/skies2/clouds2.tga
+		map textures/skies2/clouds2.png
 		blendFunc filter
 		tcMod scale 0.01 0.01
 		tcMod scroll -0.1 0.1
@@ -98,25 +98,25 @@ textures/terrain/mpterra1_1
 
 textures/terrain/mpterra1_1to2
 {
-	qer_editorimage textures/stone/pjrock12c.tga
+	qer_editorimage textures/stone/pjrock12c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock12c.tga
+		map textures/stone/pjrock12c.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/stone/pjrock10c.tga
+		map textures/stone/pjrock10c.png
 		tcMod scale 0.05 0.05
 		rgbGen vertex
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies2/clouds2.tga
+		map textures/skies2/clouds2.png
 		blendFunc filter
 		tcMod scale 0.01 0.01
 		tcMod scroll -0.1 0.1
@@ -125,17 +125,17 @@ textures/terrain/mpterra1_1to2
 
 textures/terrain/mpterra1_2
 {
-	qer_editorimage textures/stone/pjrock10c.tga
+	qer_editorimage textures/stone/pjrock10c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock10c.tga
+		map textures/stone/pjrock10c.png
 		tcMod scale 0.05 0.05
 		rgbGen vertex
 	}
 	{
-		map textures/skies2/clouds2.tga
+		map textures/skies2/clouds2.png
 		blendFunc filter
 		tcMod scale 0.01 0.01
 		tcMod scroll -0.1 0.1
@@ -144,17 +144,17 @@ textures/terrain/mpterra1_2
 
 textures/terrain/mpterra2_0
 {
-	qer_editorimage textures/stone/pjrock9b_2.tga
+	qer_editorimage textures/stone/pjrock9b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/skies2/clouds.tga
+		map textures/skies2/clouds.png
 		blendFunc filter
 		detail
 		tcMod scale 0.01 0.01
@@ -165,25 +165,25 @@ textures/terrain/mpterra2_0
 
 textures/terrain/mpterra2_0to1
 {
-	qer_editorimage textures/stone/pjrock9b_2.tga
+	qer_editorimage textures/stone/pjrock9b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/stone/pjrock12b_2.tga
+		map textures/stone/pjrock12b_2.png
 		tcMod scale 0.1 0.1
 		rgbGen vertex
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies2/clouds.tga
+		map textures/skies2/clouds.png
 		blendFunc filter
 		detail
 		tcMod scale 0.01 0.01
@@ -194,25 +194,25 @@ textures/terrain/mpterra2_0to1
 
 textures/terrain/mpterra2_0to2
 {
-	qer_editorimage textures/stone/pjrock9b_2.tga
+	qer_editorimage textures/stone/pjrock9b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.125 0.125
 	}
 	{
-		map textures/stone/pjrock10b_2.tga
+		map textures/stone/pjrock10b_2.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.05 0.05
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies2/clouds.tga
+		map textures/skies2/clouds.png
 		blendFunc filter
 		detail
 		tcMod scale 0.01 0.01
@@ -223,17 +223,17 @@ textures/terrain/mpterra2_0to2
 
 textures/terrain/mpterra2_1
 {
-	qer_editorimage textures/stone/pjrock12b_2.tga
+	qer_editorimage textures/stone/pjrock12b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock12b_2.tga
+		map textures/stone/pjrock12b_2.png
 		rgbGen vertex
 		tcMod scale 0.1 0.1
 	}
 	{
-		map textures/skies2/clouds.tga
+		map textures/skies2/clouds.png
 		blendFunc filter
 		detail
 		tcMod scale 0.01 0.01
@@ -244,25 +244,25 @@ textures/terrain/mpterra2_1
 
 textures/terrain/mpterra2_1to2
 {
-	qer_editorimage textures/stone/pjrock12b_2.tga
+	qer_editorimage textures/stone/pjrock12b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock12b_2.tga
+		map textures/stone/pjrock12b_2.png
 		rgbGen vertex
 		alphaGen vertex
 		tcMod scale 0.1 0.1
 	}
 	{
-		map textures/stone/pjrock10b_2.tga
+		map textures/stone/pjrock10b_2.png
 		tcMod scale 0.05 0.05
 		rgbGen vertex
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies2/clouds.tga
+		map textures/skies2/clouds.png
 		blendFunc filter
 		detail
 		tcMod scale 0.01 0.01
@@ -273,17 +273,17 @@ textures/terrain/mpterra2_1to2
 
 textures/terrain/mpterra2_2
 {
-	qer_editorimage textures/stone/pjrock10b_2.tga
+	qer_editorimage textures/stone/pjrock10b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock10b_2.tga
+		map textures/stone/pjrock10b_2.png
 		tcMod scale 0.05 0.05
 		rgbGen vertex
 	}
 	{
-		map textures/skies2/clouds.tga
+		map textures/skies2/clouds.png
 		blendFunc filter
 		detail
 		tcMod scale 0.01 0.01
@@ -294,12 +294,12 @@ textures/terrain/mpterra2_2
 
 textures/terrain/vxmpterra1
 {
-	qer_editorimage textures/stone/pjrock12c.tga
+	qer_editorimage textures/stone/pjrock12c.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock12c.tga
+		map textures/stone/pjrock12c.png
 		rgbGen vertex
 		tcMod scale 0.125 0.125
 	}
@@ -307,12 +307,12 @@ textures/terrain/vxmpterra1
 
 textures/terrain/vxmpterra2
 {
-	qer_editorimage textures/stone/pjrock10b_2.tga
+	qer_editorimage textures/stone/pjrock10b_2.png
 	surfaceparm nolightmap
 	q3map_novertexshadows
 	q3map_forcesunlight
 	{
-		map textures/stone/pjrock10b_2.tga
+		map textures/stone/pjrock10b_2.png
 		rgbGen vertex
 		tcMod scale 0.125 0.125
 	}

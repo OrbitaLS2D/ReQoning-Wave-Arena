@@ -210,13 +210,13 @@ textures/skies/mkc_ctf5sky
 	q3map_surfacelight 50
 	skyParms - 512 -
 	{
-		map textures/skies/nightsky.tga
+		map textures/skies/nightsky.png
 		tcMod scale 5 8
 		tcMod scroll 0.7 0.1
 		depthWrite
 	}
 	{
-		map textures/skies/nightsky_nocloud.tga
+		map textures/skies/nightsky_nocloud.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		tcMod scale 3 5
 		tcMod scroll 0.3 0.1
@@ -233,7 +233,7 @@ textures/skies/mkc_dm4sky
 	q3map_surfacelight 80
 	skyParms - 512 -
 	{
-		map textures/skies/nightsky.tga
+		map textures/skies/nightsky.png
 		tcMod scale 5 8
 		tcMod scroll 0.7 0.1
 		depthWrite
@@ -270,7 +270,7 @@ textures/skies/mkc_sky
 
 textures/skies/nightsky_nocloud
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_surfacelight 350
@@ -280,7 +280,7 @@ textures/skies/nightsky_nocloud
 
 textures/skies/nightsky_nocloud_100
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_sun 1 1 1 100 -41 58
@@ -291,7 +291,7 @@ textures/skies/nightsky_nocloud_100
 
 textures/skies/nightsky_nocloud_1000
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_surfacelight 1000
@@ -301,7 +301,7 @@ textures/skies/nightsky_nocloud_1000
 
 textures/skies/nightsky_nocloud_200
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_surfacelight 200
@@ -311,7 +311,7 @@ textures/skies/nightsky_nocloud_200
 
 textures/skies/nightsky_nocloud_400
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_surfacelight 400
@@ -321,7 +321,7 @@ textures/skies/nightsky_nocloud_400
 
 textures/skies/nightsky_nocloud_500
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_surfacelight 500
@@ -331,7 +331,7 @@ textures/skies/nightsky_nocloud_500
 
 textures/skies/nightsky_nocloud_600
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	q3map_surfacelight 600
@@ -341,7 +341,7 @@ textures/skies/nightsky_nocloud_600
 
 textures/skies/nightsky_xian_dm15
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm nolightmap
 	surfaceparm sky
 	surfaceparm noimpact
@@ -352,7 +352,7 @@ textures/skies/nightsky_xian_dm15
 
 textures/skies/nightsky_xian_dm2
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -363,7 +363,7 @@ textures/skies/nightsky_xian_dm2
 
 textures/skies/nightsky_xian_dm3
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -374,7 +374,7 @@ textures/skies/nightsky_xian_dm3
 
 textures/skies/nightsky_xian_dm4
 {
-	qer_editorimage textures/skies/nightsky_nocloud.tga
+	qer_editorimage textures/skies/nightsky_nocloud.png
 	surfaceparm sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -433,7 +433,7 @@ textures/skies/pj_ctf1sky
 
 textures/skies/proto_sky
 {
-	qer_editorimage textures/skies/proto_sky.tga
+	qer_editorimage textures/skies/proto_sky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -442,13 +442,13 @@ textures/skies/proto_sky
 	q3map_sun .473 .243 .314 30 35 78
 	skyParms - 512 -
 	{
-		map textures/skies/proto_sky.tga
+		map textures/skies/proto_sky.png
 		tcMod scroll .02 .04
 		tcMod scale 3 4
 		depthWrite
 	}
 	{
-		map textures/skies/proto_sky2.tga
+		map textures/skies/proto_sky2.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 0.005 0.005
 		tcMod scale 3 3
@@ -465,13 +465,13 @@ textures/skies/raster_test_sun
 	q3map_surfacelight 50
 	skyParms - 512 -
 	{
-		map textures/skies/nightsky.tga
+		map textures/skies/nightsky.png
 		tcMod scale 5 8
 		tcMod scroll 0.7 0.1
 		depthWrite
 	}
 	{
-		map textures/skies/nightsky_nocloud.tga
+		map textures/skies/nightsky_nocloud.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		tcMod scale 3 5
 		tcMod scroll 0.3 0.1
@@ -642,7 +642,7 @@ textures/skies/toxicskytim_dm4
 
 textures/skies/xblacksky
 {
-	qer_editorimage textures/skies/blacksky.tga
+	qer_editorimage textures/skies/blacksky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -702,7 +702,7 @@ textures/skies/xnightsky_600
 
 textures/skies/xproto_sky
 {
-	qer_editorimage textures/skies/proto_sky.tga
+	qer_editorimage textures/skies/proto_sky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -711,13 +711,13 @@ textures/skies/xproto_sky
 	q3map_sun .473 .243 .314 30 35 78
 	skyParms - 512 -
 	{
-		map textures/skies/proto_sky.tga
+		map textures/skies/proto_sky.png
 		tcMod scroll .02 .04
 		tcMod scale 3 4
 		depthWrite
 	}
 	{
-		map textures/skies/proto_sky2.tga
+		map textures/skies/proto_sky2.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 0.005 0.005
 		tcMod scale 3 3
@@ -726,7 +726,7 @@ textures/skies/xproto_sky
 
 textures/skies/xproto_sky2
 {
-	qer_editorimage textures/skies/proto_sky.tga
+	qer_editorimage textures/skies/proto_sky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -735,13 +735,13 @@ textures/skies/xproto_sky2
 	q3map_sun .473 .243 .314 30 35 87
 	skyParms - 512 -
 	{
-		map textures/skies/proto_sky.tga
+		map textures/skies/proto_sky.png
 		tcMod scroll .02 .04
 		tcMod scale 3 4
 		depthWrite
 	}
 	{
-		map textures/skies/proto_sky2.tga
+		map textures/skies/proto_sky2.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 0.005 0.005
 		tcMod scale 3 3

@@ -49,14 +49,14 @@ models/mapobjects/banner/q3banner04
 	cull disable
 	nomipmaps
 	{
-		map textures/sfx/firegorre2.tga
+		map textures/sfx/firegorre2.png
 		blendFunc GL_ONE GL_ZERO
 		tcmod scale .05 .1
 		tcMod turb 0 .25 0 .6
 		tcmod scroll .4 .3
 	}
 	{
-		map textures/sfx/bolts.tga
+		map textures/sfx/bolts.png
 		tcmod scale .2 .2
 		tcmod rotate 999
 		tcmod scroll 9 9
@@ -64,7 +64,7 @@ models/mapobjects/banner/q3banner04
 		rgbGen wave sin .5 .5 0 .2
 	}
 	{
-		map textures/sfx/firegorre2.tga
+		map textures/sfx/firegorre2.png
 		blendFunc add
 		tcGen environment
 		tcmod scale 5 5
@@ -97,7 +97,7 @@ models/mapobjects/baph/bapholamp_fx
 models/mapobjects/baph/baphomet
 {
 	{
-		map textures/sfx/firewalla.tga
+		map textures/sfx/firewalla.png
 		tcmod scroll 0.1 1
 		rgbGen identity
 	}
@@ -111,7 +111,7 @@ models/mapobjects/baph/baphomet
 models/mapobjects/baph/baphomet_gold
 {
 	{
-		map textures/sfx/firewalla.tga
+		map textures/sfx/firewalla.png
 		tcmod scroll 0.1 1
 		rgbGen identity
 	}
@@ -520,7 +520,7 @@ models/mapobjects/cross/cross
 	q3map_lightimage models/mapobjects/cross/cross_light.tga
 	q3map_surfacelight 300
 	{
-		map textures/sfx/firewalla.tga
+		map textures/sfx/firewalla.png
 		tcmod scale 4 4
 		tcmod scroll 0.1 2
 		rgbGen identity
@@ -665,7 +665,7 @@ models/mapobjects/hand
 models/mapobjects/horned/horned
 {
 	{
-		map textures/sfx/firewalla.tga
+		map textures/sfx/firewalla.png
 		tcmod scroll 0.1 1
 	}
 	{
@@ -979,7 +979,7 @@ models/mapobjects/pipe/pipe02
 
 models/mapobjects/pipe/pipe02x
 {
-	q3map_lightimage textures/sfx/electricslime_old.tga
+	q3map_lightimage textures/sfx/electricslime_old.png
 	q3map_surfacelight 150
 	cull disable
 	{
@@ -990,7 +990,7 @@ models/mapobjects/pipe/pipe02x
 		rgbGen identity
 	}
 	{
-		map textures/sfx/electricslime_old.tga
+		map textures/sfx/electricslime_old.png
 		tcmod scroll 7.2 1
 		blendfunc add
 		rgbGen identity
@@ -1487,7 +1487,7 @@ models/mapobjects/wallhead/lion_m
 		rgbGen vertex
 	}
 	{
-		map textures/sfx/firewalla.tga
+		map textures/sfx/firewalla.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scroll 0.1 1
 	}
@@ -1903,7 +1903,7 @@ models/mapobjects/terrastone/magicstone01
 {
 	deformVertexes move 0 0 1.5 sin 0 5 0 .4
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 	}
 }
@@ -1912,7 +1912,7 @@ models/mapobjects/terrastone/magicstone02
 {
 	deformVertexes move 0 0 1.5 sin 0 5 0 .3
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 	}
 }
@@ -1921,7 +1921,7 @@ models/mapobjects/terrastone/magicstone03
 {
 	deformVertexes move 0 0 1.5 sin 0 5 0 .2
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 	}
 }
@@ -1930,7 +1930,7 @@ models/mapobjects/terrastone/magicstone04
 {
 	deformVertexes move 0 0 1.5 sin 0 5 0 .25
 	{
-		map textures/stone/pjrock9b_2.tga
+		map textures/stone/pjrock9b_2.png
 		rgbGen vertex
 	}
 }
@@ -1951,7 +1951,7 @@ models/mapobjects/tree2/branch2
 models/mapobjects/wallhead2/demonhead1
 {
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		blendFunc GL_ONE GL_ZERO
 		tcmod scroll 0.1 1
 		rgbGen identity
@@ -1966,7 +1966,7 @@ models/mapobjects/wallhead2/demonhead1
 models/mapobjects/wallhead2/wallhead2_1
 {
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		blendFunc GL_ONE GL_ZERO
 		tcmod scroll 0.1 1
 		rgbGen vertex

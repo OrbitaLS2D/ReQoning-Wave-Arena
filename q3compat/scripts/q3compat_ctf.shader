@@ -89,7 +89,7 @@ textures/ctf/ctf_blueflag
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.tga
+		map textures/sfx/shadow.png
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
@@ -127,7 +127,7 @@ textures/ctf/ctf_redflag
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.tga
+		map textures/sfx/shadow.png
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
@@ -168,7 +168,7 @@ textures/ctf/killblockctf_b
 {
 	qer_editorimage textures/gothic_block/killblockgeomtrn.png
 	{
-		map textures/sfx/fire_ctfblue.tga
+		map textures/sfx/fire_ctfblue.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -205,7 +205,7 @@ textures/ctf/killblockctf_r
 {
 	qer_editorimage textures/gothic_block/blocks15cgeomtrn.png
 	{
-		map textures/sfx/fire_ctfred.tga
+		map textures/sfx/fire_ctfred.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -421,7 +421,7 @@ textures/ctf/xctf_blueflag_noenv
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.tga
+		map textures/sfx/shadow.png
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
@@ -446,7 +446,7 @@ textures/ctf/xctf_redflag_noenv
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.tga
+		map textures/sfx/shadow.png
 		tcGen environment
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity

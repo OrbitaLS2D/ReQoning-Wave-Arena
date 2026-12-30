@@ -21,14 +21,14 @@ textures/skin/chapthroat2
 
 textures/skin/nibbles
 {
-	qer_editorimage textures/skin/nibbles.tga
+	qer_editorimage textures/skin/nibbles.png
 	deformVertexes wave 10 sin 4 3 0 0.3
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/skin/nibbles.tga
+		map textures/skin/nibbles.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular

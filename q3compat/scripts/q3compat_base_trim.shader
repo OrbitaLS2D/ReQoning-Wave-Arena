@@ -223,7 +223,7 @@ textures/base_trim/panel_glo
 {
 	qer_editorimage textures/base_trim/panel_glo.png
 	{
-		map textures/sfx/firegorre2.tga
+		map textures/sfx/firegorre2.png
 		tcMod turb 0 .6 0 0.06
 		tcMod scale .53 .61
 		tcMod scroll 0 4
@@ -270,7 +270,7 @@ textures/base_trim/panelbrn010w
 		map textures/base_trim/panelbrn010w.png
 	}
 	{
-		map textures/sfx/hologirl2.tga
+		map textures/sfx/hologirl2.png
 		tcMod scale .4 .4
 		tcMod scroll 6 2
 		blendFunc GL_ONE GL_ONE
@@ -317,7 +317,7 @@ textures/base_trim/proto_comp
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx/console03.tga
+		clampMap textures/sfx/console03.png
 		tcMod rotate -33
 		tcMod stretch sin .8 0 0 0
 		blendFunc add
@@ -399,7 +399,7 @@ textures/base_trim/spiderbite
 {
 	qer_editorimage textures/base_trim/spiderbite.png
 	{
-		map textures/sfx/proto_zzztblu2.tga
+		map textures/sfx/proto_zzztblu2.png
 		tcMod turb 0 .3 0 .2
 		tcMod scroll 6 .7
 		tcMod scale .4 1

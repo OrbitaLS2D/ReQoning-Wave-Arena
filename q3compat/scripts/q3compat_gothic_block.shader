@@ -76,7 +76,7 @@ textures/gothic_block/blocks15cgeomtrn
 {
 	qer_editorimage textures/gothic_block/blocks15cgeomtrn.png
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -136,7 +136,7 @@ textures/gothic_block/blocks17g_ow
 {
 	qer_editorimage textures/gothic_block/blocks17g_ow.png
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 5.6
 		tcMod scale 1.5 1.5
@@ -176,7 +176,7 @@ textures/gothic_block/blocks18cgeomtrn
 {
 	qer_editorimage textures/gothic_block/blocks18cgeomtrn.tga
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -297,7 +297,7 @@ textures/gothic_block/demon_block15fx
 {
 	qer_editorimage textures/gothic_block/demon_block15fx.png
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 4 4
@@ -415,7 +415,7 @@ textures/gothic_block/killblockgeomtrn
 {
 	qer_editorimage textures/gothic_block/killblockgeomtrn.png
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2

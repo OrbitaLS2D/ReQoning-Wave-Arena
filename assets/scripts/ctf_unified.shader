@@ -369,7 +369,7 @@ textures/ctf_unified/banner01_blue
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.tga
+		map textures/sfx/shadow.png
 		tcGen environment
 		blendFunc filter
 		rgbGen identity
@@ -399,7 +399,7 @@ textures/ctf_unified/banner01_red
 		rgbGen identity
 	}
 	{
-		map textures/sfx/shadow.tga
+		map textures/sfx/shadow.png
 		tcGen environment
 		blendFunc filter
 		rgbGen identity

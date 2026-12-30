@@ -32,7 +32,7 @@ textures/base_wall/atechengine_ax
 	q3map_lightimage textures/base_wall/atechengine_ax2.tga
 	q3map_surfacelight 300
 	{
-		map textures/sfx/proto_zzztpink.tga
+		map textures/sfx/proto_zzztpink.png
 		tcMod rotate 60
 		tcMod turb 0 .5 0 9.6
 		tcMod scale 2 2
@@ -785,7 +785,7 @@ textures/base_wall/metaltechgeomtrn
 {
 	qer_editorimage textures/base_wall/metaltechgeomtrn.png
 	{
-		map textures/sfx/fire_ctfblue.tga
+		map textures/sfx/fire_ctfblue.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -822,7 +822,7 @@ textures/base_wall/metaltechgeomtrn_red
 {
 	qer_editorimage textures/base_wall/metaltechgeomtrn.png
 	{
-		map textures/sfx/fire_ctfred.tga
+		map textures/sfx/fire_ctfred.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2

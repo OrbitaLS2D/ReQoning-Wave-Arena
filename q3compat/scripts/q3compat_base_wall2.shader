@@ -250,21 +250,21 @@ textures/base_wall2/jumppad_blue_kc
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/jumpadb.tga
+		map textures/sfx2/jumpadb.png
 		blendFunc GL_ONE GL_ZERO
 		depthFunc equal
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		depthFunc equal
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadb2.tga
+		clampMap textures/sfx2/jumpadb2.png
 		blendFunc Add
 		depthFunc equal
 		tcMod rotate 130
@@ -272,7 +272,7 @@ textures/base_wall2/jumppad_blue_kc
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad01.tga
+		map textures/sfx2/jumpad01.png
 		blendFunc blend
 		depthFunc equal
 		rgbGen identity
@@ -302,21 +302,21 @@ textures/base_wall2/jumppad_ntrl_kc
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/jumpadn.tga
+		map textures/sfx2/jumpadn.png
 		blendFunc GL_ONE GL_ZERO
 		depthFunc equal
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		depthFunc equal
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadn2.tga
+		clampMap textures/sfx2/jumpadn2.png
 		blendFunc Add
 		depthFunc equal
 		tcMod rotate 130
@@ -324,7 +324,7 @@ textures/base_wall2/jumppad_ntrl_kc
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad01.tga
+		map textures/sfx2/jumpad01.png
 		blendFunc blend
 		depthFunc equal
 		rgbGen identity
@@ -354,21 +354,21 @@ textures/base_wall2/jumppad_red_kc
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/jumpadr.tga
+		map textures/sfx2/jumpadr.png
 		blendFunc GL_ONE GL_ZERO
 		depthFunc equal
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		depthFunc equal
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadr2.tga
+		clampMap textures/sfx2/jumpadr2.png
 		blendFunc Add
 		depthFunc equal
 		tcMod rotate 130
@@ -376,7 +376,7 @@ textures/base_wall2/jumppad_red_kc
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad01.tga
+		map textures/sfx2/jumpad01.png
 		blendFunc blend
 		depthFunc equal
 		rgbGen identity

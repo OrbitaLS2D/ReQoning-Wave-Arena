@@ -1074,7 +1074,7 @@ textures/proto2/pagans_name
 		depthWrite
 	}
 	{
-		map textures/sfx2/jumpadr2.tga
+		map textures/sfx2/jumpadr2.png
 		blendFunc gl_one gl_zero
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4

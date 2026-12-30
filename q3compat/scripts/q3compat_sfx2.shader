@@ -6,7 +6,7 @@
 
 textures/sfx2/autorain
 {
-	qer_editorimage textures/sfx2/autorain.tga
+	qer_editorimage textures/sfx2/autorain.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nonsolid
@@ -17,7 +17,7 @@ textures/sfx2/autorain
 	deformVertexes autoSprite2
 	cull none
 	{
-		map textures/sfx2/autorain.tga
+		map textures/sfx2/autorain.png
 		tcMod Scroll .5 -8
 		tcMod turb .1 .25 0 -.1
 		blendFunc GL_ONE GL_ONE
@@ -50,24 +50,24 @@ textures/sfx2/b_flame1
 
 textures/sfx2/b_smack01
 {
-	qer_editorimage textures/sfx2/b_smack01.tga
+	qer_editorimage textures/sfx2/b_smack01.png
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/sfx2/b_smack01.tga
+		map textures/sfx2/b_smack01.png
 		blendFunc add
 		tcMod turb 0 .05 .06 .25
 		rgbGen wave sin 0 1 0 .19
 	}
 	{
-		map textures/sfx2/b_smack03.tga
+		map textures/sfx2/b_smack03.png
 		blendFunc add
 		tcMod turb 0 .05 .07 .33
 		rgbGen wave sin 0 1 0 7
 	}
 	{
-		map textures/sfx2/b_smack02.tga
+		map textures/sfx2/b_smack02.png
 		blendFunc add
 		tcMod turb 0 .07 .05 .4
 		rgbGen wave sin 0 1 0 .5
@@ -76,7 +76,7 @@ textures/sfx2/b_smack01
 
 textures/sfx2/beam01
 {
-	qer_editorimage textures/sfx2/beam01.tga
+	qer_editorimage textures/sfx2/beam01.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nonsolid
@@ -84,7 +84,7 @@ textures/sfx2/beam01
 	cull none
 	nomipmaps
 	{
-		map textures/sfx2/beam01.tga
+		map textures/sfx2/beam01.png
 		tcMod Scroll .1 0
 		blendFunc add
 	}
@@ -92,12 +92,12 @@ textures/sfx2/beam01
 
 textures/sfx2/blue_edge
 {
-	qer_editorimage textures/sfx2/blue_edge.tga
+	qer_editorimage textures/sfx2/blue_edge.png
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/sfx2/blue_edge.tga
+		map textures/sfx2/blue_edge.png
 		blendFunc add
 		tcMod scale .2 .2
 		tcMod scroll .2 .2
@@ -107,28 +107,28 @@ textures/sfx2/blue_edge
 
 textures/sfx2/blue_jumpad05
 {
-	qer_editorimage textures/sfx2/jumpad05.tga
+	qer_editorimage textures/sfx2/jumpad05.png
 	{
-		map textures/sfx2/jumpadb.tga
+		map textures/sfx2/jumpadb.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadb2.tga
+		clampMap textures/sfx2/jumpadb2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad05.tga
+		map textures/sfx2/jumpad05.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -141,28 +141,28 @@ textures/sfx2/blue_jumpad05
 
 textures/sfx2/blue_jumpad2
 {
-	qer_editorimage textures/sfx2/jumpad01.tga
+	qer_editorimage textures/sfx2/jumpad01.png
 	{
-		map textures/sfx2/jumpadb.tga
+		map textures/sfx2/jumpadb.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadb2.tga
+		clampMap textures/sfx2/jumpadb2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad01.tga
+		map textures/sfx2/jumpad01.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -175,28 +175,28 @@ textures/sfx2/blue_jumpad2
 
 textures/sfx2/blue_jumpad3
 {
-	qer_editorimage textures/sfx2/jumpad03.tga
+	qer_editorimage textures/sfx2/jumpad03.png
 	{
-		map textures/sfx2/jumpadb.tga
+		map textures/sfx2/jumpadb.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadb2.tga
+		clampMap textures/sfx2/jumpadb2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad03.tga
+		map textures/sfx2/jumpad03.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -211,21 +211,21 @@ textures/sfx2/blue_jumpad6
 {
 	qer_editorimage textures/sfx2/jumpad_tile01.tga
 	q3map_surfacelight 500
-	qer_lightimage textures/sfx2/jumpadb2.tga
+	qer_lightimage textures/sfx2/jumpadb2.png
 	{
-		map textures/sfx2/jumpadb.tga
+		map textures/sfx2/jumpadb.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadb2.tga
+		clampMap textures/sfx2/jumpadb2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
@@ -245,20 +245,20 @@ textures/sfx2/blue_jumpad6
 
 textures/sfx2/demonltblacknolight
 {
-	qer_editorimage textures/sfx/demonltblackfinal.tga
-	q3map_lightimage textures/sfx/demonltblackfinal_glow2.tga
+	qer_editorimage textures/sfx/demonltblackfinal.png
+	q3map_lightimage textures/sfx/demonltblackfinal_glow2.png
 	surfaceparm nomarks
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/sfx/demonltblackfinal.tga
+		map textures/sfx/demonltblackfinal.png
 		blendFunc gl_dst_color gl_zero
 		rgbGen identity
 	}
 	{
-		map textures/sfx/demonltblackfinal_glow2.tga
+		map textures/sfx/demonltblackfinal_glow2.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin .9 .1 0 5
 	}
@@ -385,28 +385,28 @@ textures/sfx2/guard
 
 textures/sfx2/jumpadx
 {
-	qer_editorimage textures/sfx2/jumpadx.tga
+	qer_editorimage textures/sfx2/jumpadx.png
 	{
-		map textures/sfx2/jumpadn.tga
+		map textures/sfx2/jumpadn.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadn2.tga
+		clampMap textures/sfx2/jumpadn2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpadx.tga
+		map textures/sfx2/jumpadx.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -419,11 +419,11 @@ textures/sfx2/jumpadx
 
 textures/sfx2/jumportal01
 {
-	qer_editorimage textures/sfx2/jumportal01.tga
+	qer_editorimage textures/sfx2/jumportal01.png
 	surfaceparm trans
 	cull none
 	{
-		map textures/sfx2/jumportal01.tga
+		map textures/sfx2/jumportal01.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -438,11 +438,11 @@ textures/sfx2/jumportal01
 
 textures/sfx2/jumportal02
 {
-	qer_editorimage textures/sfx2/jumportal02.tga
+	qer_editorimage textures/sfx2/jumportal02.png
 	surfaceparm trans
 	cull none
 	{
-		map textures/sfx2/jumportal02.tga
+		map textures/sfx2/jumportal02.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -459,7 +459,7 @@ textures/sfx2/jumppad_q1metal7_97
 {
 	qer_editorimage textures/sfx2/bouncepad_q1metal7_97.tga
 	surfaceparm nodamage
-	q3map_lightimage textures/sfx/jumppadsmall.tga
+	q3map_lightimage textures/sfx/jumppadsmall.png
 	q3map_surfacelight 1000
 	{
 		map textures/sfx2/bouncepad_q1metal7_97.tga
@@ -471,12 +471,12 @@ textures/sfx2/jumppad_q1metal7_97
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/sfx/bouncepad01b_layer1.tga
+		map textures/sfx/bouncepad01b_layer1.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin .5 .5 0 1.5
 	}
 	{
-		clampMap textures/sfx/jumppadsmall.tga
+		clampMap textures/sfx/jumppadsmall.png
 		blendFunc gl_one gl_one
 		tcMod stretch sin 1.2 .8 0 1.5
 		rgbGen wave square .5 .5 .25 1.5
@@ -487,7 +487,7 @@ textures/sfx2/jumppad_q1metal7_98
 {
 	qer_editorimage textures/sfx2/bouncepad_q1metal7_98.tga
 	surfaceparm nodamage
-	q3map_lightimage textures/sfx/jumppadsmall.tga
+	q3map_lightimage textures/sfx/jumppadsmall.png
 	q3map_surfacelight 1000
 	{
 		map textures/sfx2/bouncepad_q1metal7_98.tga
@@ -499,12 +499,12 @@ textures/sfx2/jumppad_q1metal7_98
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/sfx/bouncepad01b_layer1.tga
+		map textures/sfx/bouncepad01b_layer1.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin .5 .5 0 1.5
 	}
 	{
-		clampMap textures/sfx/jumppadsmall.tga
+		clampMap textures/sfx/jumppadsmall.png
 		blendFunc gl_one gl_one
 		tcMod stretch sin 1.2 .8 0 1.5
 		rgbGen wave square .5 .5 .25 1.5
@@ -570,28 +570,28 @@ textures/sfx2/nebula
 
 textures/sfx2/ntrl_jumpad2
 {
-	qer_editorimage textures/sfx2/jumpad01.tga
+	qer_editorimage textures/sfx2/jumpad01.png
 	{
-		map textures/sfx2/jumpadn.tga
+		map textures/sfx2/jumpadn.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadn2.tga
+		clampMap textures/sfx2/jumpadn2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad01.tga
+		map textures/sfx2/jumpad01.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -604,28 +604,28 @@ textures/sfx2/ntrl_jumpad2
 
 textures/sfx2/ntrl_jumpad3
 {
-	qer_editorimage textures/sfx2/jumpad03.tga
+	qer_editorimage textures/sfx2/jumpad03.png
 	{
-		map textures/sfx2/jumpadn.tga
+		map textures/sfx2/jumpadn.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadn2.tga
+		clampMap textures/sfx2/jumpadn2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad03.tga
+		map textures/sfx2/jumpad03.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -638,10 +638,10 @@ textures/sfx2/ntrl_jumpad3
 
 textures/sfx2/padwall_ntl
 {
-	qer_editorimage textures/sfx2/dm3padwall_red.tga
-	q3map_lightimage textures/sfx2/dm3padwallglow_ntl.tga
+	qer_editorimage textures/sfx2/dm3padwall_red.png
+	q3map_lightimage textures/sfx2/dm3padwallglow_ntl.png
 	{
-		map textures/sfx2/dm3padwall_red.tga
+		map textures/sfx2/dm3padwall_red.png
 		rgbGen identity
 	}
 	{
@@ -650,7 +650,7 @@ textures/sfx2/padwall_ntl
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/sfx2/dm3padwallglow_ntl.tga
+		map textures/sfx2/dm3padwallglow_ntl.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin 0 1 0 .5
 		tcMod scale 1 .05
@@ -660,10 +660,10 @@ textures/sfx2/padwall_ntl
 
 textures/sfx2/padwall_red
 {
-	qer_editorimage textures/sfx2/dm3padwall_red.tga
-	q3map_lightimage textures/sfx2/dm3padwallglow_red.tga
+	qer_editorimage textures/sfx2/dm3padwall_red.png
+	q3map_lightimage textures/sfx2/dm3padwallglow_red.png
 	{
-		map textures/sfx2/dm3padwall_red.tga
+		map textures/sfx2/dm3padwall_red.png
 		rgbGen identity
 	}
 	{
@@ -672,7 +672,7 @@ textures/sfx2/padwall_red
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/sfx2/dm3padwallglow_red.tga
+		map textures/sfx2/dm3padwallglow_red.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin 0 1 0 .5
 		tcMod scale 1 .05
@@ -682,12 +682,12 @@ textures/sfx2/padwall_red
 
 textures/sfx2/padwall_red_light
 {
-	qer_editorimage textures/sfx2/dm3padwall_red.tga
-	q3map_lightimage textures/sfx2/dm3padwallglow_red.tga
+	qer_editorimage textures/sfx2/dm3padwall_red.png
+	q3map_lightimage textures/sfx2/dm3padwallglow_red.png
 	q3map_surfacelight 100
 	q3map_lightsubdivide 64
 	{
-		map textures/sfx2/dm3padwall_red.tga
+		map textures/sfx2/dm3padwall_red.png
 		rgbGen identity
 	}
 	{
@@ -696,7 +696,7 @@ textures/sfx2/padwall_red_light
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/sfx2/dm3padwallglow_red.tga
+		map textures/sfx2/dm3padwallglow_red.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin 0 1 0 .5
 		tcMod scale 1 .05
@@ -716,24 +716,24 @@ textures/sfx2/pagans
 
 textures/sfx2/r_fight01
 {
-	qer_editorimage textures/sfx2/r_fight01.tga
+	qer_editorimage textures/sfx2/r_fight01.png
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/sfx2/r_fight01.tga
+		map textures/sfx2/r_fight01.png
 		blendFunc add
 		tcMod turb 0 .05 .06 .25
 		rgbGen wave sin 0 1 0 .19
 	}
 	{
-		map textures/sfx2/r_fight02.tga
+		map textures/sfx2/r_fight02.png
 		blendFunc add
 		tcMod turb 0 .05 .07 .33
 		rgbGen wave sin 0 1 0 7
 	}
 	{
-		map textures/sfx2/r_fight03.tga
+		map textures/sfx2/r_fight03.png
 		blendFunc add
 		tcMod turb 0 .07 .05 .4
 		rgbGen wave sin 0 1 0 .5
@@ -757,28 +757,28 @@ textures/sfx2/red_edge
 
 textures/sfx2/red_jumpad05
 {
-	qer_editorimage textures/sfx2/jumpad05.tga
+	qer_editorimage textures/sfx2/jumpad05.png
 	{
-		map textures/sfx2/jumpadr.tga
+		map textures/sfx2/jumpadr.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadr2.tga
+		clampMap textures/sfx2/jumpadr2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad05.tga
+		map textures/sfx2/jumpad05.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -791,28 +791,28 @@ textures/sfx2/red_jumpad05
 
 textures/sfx2/red_jumpad2
 {
-	qer_editorimage textures/sfx2/jumpad01.tga
+	qer_editorimage textures/sfx2/jumpad01.png
 	{
-		map textures/sfx2/jumpadr.tga
+		map textures/sfx2/jumpadr.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadr2.tga
+		clampMap textures/sfx2/jumpadr2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad01.tga
+		map textures/sfx2/jumpad01.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -825,28 +825,28 @@ textures/sfx2/red_jumpad2
 
 textures/sfx2/red_jumpad3
 {
-	qer_editorimage textures/sfx2/jumpad03.tga
+	qer_editorimage textures/sfx2/jumpad03.png
 	{
-		map textures/sfx2/jumpadr.tga
+		map textures/sfx2/jumpadr.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadr2.tga
+		clampMap textures/sfx2/jumpadr2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
 		rgbGen wave square .5 .5 .25 1.4
 	}
 	{
-		map textures/sfx2/jumpad03.tga
+		map textures/sfx2/jumpad03.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -861,21 +861,21 @@ textures/sfx2/red_jumpad6
 {
 	qer_editorimage textures/sfx2/jumpad_tile01.tga
 	q3map_surfacelight 500
-	qer_lightimage textures/sfx2/jumpadr2.tga
+	qer_lightimage textures/sfx2/jumpadr2.png
 	{
-		map textures/sfx2/jumpadr.tga
+		map textures/sfx2/jumpadr.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		rgbGen identity
 	}
 	{
-		map textures/sfx2/fan01.tga
+		map textures/sfx2/fan01.png
 		blendFunc blend
 		tcMod rotate -311
 		rgbGen identity
 	}
 	{
-		clampMap textures/sfx2/jumpadr2.tga
+		clampMap textures/sfx2/jumpadr2.png
 		blendFunc Add
 		tcMod rotate 130
 		tcMod stretch sin 1.2 .8 0 1.4
@@ -910,11 +910,11 @@ textures/sfx2/scout
 
 textures/sfx2/screen01
 {
-	qer_editorimage textures/sfx2/screen01.tga
+	qer_editorimage textures/sfx2/screen01.png
 	cull disable
 	surfaceparm nomarks
 	{
-		map textures/sfx2/screen01.tga
+		map textures/sfx2/screen01.png
 		tcMod scroll 9 .1
 		rgbGen identity
 	}
@@ -960,7 +960,7 @@ textures/sfx2/senbouncenolit
 	qer_editorimage textures/sfx/bouncepad01block18b.tga
 	surfaceparm nodamage
 	surfaceparm nomarks
-	q3map_lightimage textures/sfx/jumppadsmall.tga
+	q3map_lightimage textures/sfx/jumppadsmall.png
 	{
 		map textures/sfx/bouncepad01block18b.tga
 		rgbGen identity
@@ -971,12 +971,12 @@ textures/sfx2/senbouncenolit
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/sfx/bouncepad01b_layer1.tga
+		map textures/sfx/bouncepad01b_layer1.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin .5 .5 0 1.5
 	}
 	{
-		clampMap textures/sfx/jumppadsmall.tga
+		clampMap textures/sfx/jumppadsmall.png
 		blendFunc gl_one gl_one
 		tcMod stretch sin 1.2 .8 0 1.5
 		rgbGen wave square .5 .5 .25 1.5
@@ -985,7 +985,7 @@ textures/sfx2/senbouncenolit
 
 textures/sfx2/swirl_b1
 {
-	qer_editorimage textures/sfx2/swirl_b1.tga
+	qer_editorimage textures/sfx2/swirl_b1.png
 	deformVertexes wave 100 sin 1 2 .1 1
 	surfaceparm trans
 	surfaceparm nomarks
@@ -993,12 +993,12 @@ textures/sfx2/swirl_b1
 	surfaceparm nonsolid
 	cull none
 	{
-		clampMap textures/sfx2/swirl_b1.tga
+		clampMap textures/sfx2/swirl_b1.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate -188
 	}
 	{
-		clampMap textures/sfx2/swirl_b2.tga
+		clampMap textures/sfx2/swirl_b2.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate 333
 	}
@@ -1006,7 +1006,7 @@ textures/sfx2/swirl_b1
 
 textures/sfx2/swirl_r1
 {
-	qer_editorimage textures/sfx2/swirl_r1.tga
+	qer_editorimage textures/sfx2/swirl_r1.png
 	deformVertexes wave 100 sin 1 2 .1 1
 	surfaceparm trans
 	surfaceparm nomarks
@@ -1014,12 +1014,12 @@ textures/sfx2/swirl_r1
 	surfaceparm nonsolid
 	cull none
 	{
-		clampMap textures/sfx2/swirl_r1.tga
+		clampMap textures/sfx2/swirl_r1.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate -188
 	}
 	{
-		clampMap textures/sfx2/swirl_r2.tga
+		clampMap textures/sfx2/swirl_r2.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate 333
 	}
@@ -1027,9 +1027,9 @@ textures/sfx2/swirl_r1
 
 textures/sfx2/tread2
 {
-	qer_editorimage textures/sfx2/tread2.tga
+	qer_editorimage textures/sfx2/tread2.png
 	{
-		map textures/sfx2/tread2.tga
+		map textures/sfx2/tread2.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod scroll 0 1
 		rgbGen identity
@@ -1047,7 +1047,7 @@ textures/sfx2/ven_beam
 	cull disable
 	surfaceparm trans
 	{
-		map textures/sfx2/ven_beam.tga
+		map textures/sfx2/ven_beam.png
 		blendFunc add
 		rgbGen identity
 	}

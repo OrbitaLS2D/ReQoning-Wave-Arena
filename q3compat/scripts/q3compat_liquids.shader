@@ -704,7 +704,7 @@ textures/liquids/xctf_painwater
 		tcMod scroll -.025 .02
 	}
 	{
-		map textures/sfx/bolts.tga
+		map textures/sfx/bolts.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scale .2 .2
 		tcMod scroll .1 .1

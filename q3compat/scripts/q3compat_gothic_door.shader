@@ -53,7 +53,7 @@ textures/gothic_door/skullarch_b
 {
 	qer_editorimage textures/gothic_door/skullarch_b.png
 	{
-		map textures/sfx/firegorre.tga
+		map textures/sfx/firegorre.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 5.6
 		tcMod scale 1.5 1.5

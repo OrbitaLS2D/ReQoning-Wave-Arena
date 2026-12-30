@@ -6,23 +6,23 @@
 
 textures/tim/blue_flagbase
 {
-	qer_editorimage textures/tim/flagbase.tga
+	qer_editorimage textures/tim/flagbase.png
 	{
-		map textures/tim/swirl_blue.tga
+		map textures/tim/swirl_blue.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		tcMod stretch sin .7 0.5 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/tim/swirl_blue.tga
+		map textures/tim/swirl_blue.png
 		blendFunc Add
 		tcMod rotate 80
 		tcMod stretch sin .7 0.5 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/tim/flagbase.tga
+		map textures/tim/flagbase.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -35,23 +35,23 @@ textures/tim/blue_flagbase
 
 textures/tim/red_flagbase
 {
-	qer_editorimage textures/tim/flagbase.tga
+	qer_editorimage textures/tim/flagbase.png
 	{
-		map textures/tim/swirl_red.tga
+		map textures/tim/swirl_red.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod rotate 130
 		tcMod stretch sin .7 0.5 0 .2
 		rgbGen identity
 	}
 	{
-		map textures/tim/swirl_red.tga
+		map textures/tim/swirl_red.png
 		blendFunc Add
 		tcMod rotate 80
 		tcMod stretch sin .7 0.5 0 .1
 		rgbGen identity
 	}
 	{
-		map textures/tim/flagbase.tga
+		map textures/tim/flagbase.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -64,9 +64,9 @@ textures/tim/red_flagbase
 
 textures/tim/rmetaltechgeomtrn
 {
-	qer_editorimage textures/tim/rmetaltechgeomtrn.tga
+	qer_editorimage textures/tim/rmetaltechgeomtrn.png
 	{
-		map textures/sfx/fire_ctfred.tga
+		map textures/sfx/fire_ctfred.png
 		tcMod scroll 0 1
 		tcMod turb 0 .25 0 1.6
 		tcMod scale 2 2
@@ -74,7 +74,7 @@ textures/tim/rmetaltechgeomtrn
 		rgbGen identity
 	}
 	{
-		map textures/tim/rmetaltechgeomtrn.tga
+		map textures/tim/rmetaltechgeomtrn.png
 		blendFunc blend
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .2
@@ -88,7 +88,7 @@ textures/tim/rmetaltechgeomtrn
 		rgbGen identity
 	}
 	{
-		map textures/tim/rmetaltechgeomtrn.tga
+		map textures/tim/rmetaltechgeomtrn.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -101,8 +101,8 @@ textures/tim/rmetaltechgeomtrn
 
 textures/tim/symbol_redlt1
 {
-	qer_editorimage textures/tim/symbol_redlt1.tga
-	q3map_lightimage textures/tim/symbol_redlt1_mask.tga
+	qer_editorimage textures/tim/symbol_redlt1.png
+	q3map_lightimage textures/tim/symbol_redlt1_mask.png
 	q3map_surfacelight 100
 	light 1
 	{
@@ -110,12 +110,12 @@ textures/tim/symbol_redlt1
 		rgbGen identity
 	}
 	{
-		map textures/tim/symbol_redlt1.tga
+		map textures/tim/symbol_redlt1.png
 		blendFunc filter
 		rgbGen identity
 	}
 	{
-		map textures/tim/symbol_redlt1_mask.tga
+		map textures/tim/symbol_redlt1_mask.png
 		blendFunc add
 		rgbGen wave sawtooth .2 .05 0 7
 	}
@@ -125,7 +125,7 @@ textures/tim/timborder11c
 {
 	qer_editorimage textures/base_trim/border11c.png
 	q3map_surfacelight 300
-	q3map_lightimage textures/tim/tim11c_pulse1.tga
+	q3map_lightimage textures/tim/tim11c_pulse1.png
 	{
 		map textures/base_trim/border11c.png
 		rgbGen identity
@@ -141,7 +141,7 @@ textures/tim/timborder11c
 		rgbGen wave sin 1 .1 0 5
 	}
 	{
-		map textures/tim/tim11c_pulse1.tga
+		map textures/tim/tim11c_pulse1.png
 		blendFunc gl_one gl_one
 		tcMod scale .035 1
 		tcMod scroll -0.65 0

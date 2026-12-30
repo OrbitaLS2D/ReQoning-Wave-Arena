@@ -454,7 +454,7 @@ textures/gothic_trim/x_noblight
 	q3map_lightimage textures/gothic_trim/x_noblightfx.png
 	q3map_surfacelight 100
 	{
-		map textures/sfx/firegorre2.tga
+		map textures/sfx/firegorre2.png
 		tcMod scroll .1 1
 		tcMod scale 1 1
 	}
