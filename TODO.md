@@ -18,7 +18,7 @@ Open items. Short on purpose.
 14. Kill confirmed gametype collect skulls to confirm. Replaces harvester. See Call of Duty.
 15. Compare movement code to get the Quake Live feel (compare to FnQL-game, later).
 16. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio.
-17. New player models (later): female Krokodylus **Caiman** (default) with **Sable** alt adapted from `liz`, and male Felari **Kael** (default) with **Onyx** alt adapted from `neko` (retro pilot-armor styling), each with standardized `red`, `blue`, `pm`, and `fb` skins and matching bots.
+17. New player models (later): female Krokodylus **Caiman** (default) with **Sable** alt adapted from `liz` (use Xonotic `fricka` player sounds with `taunt1` as `taunt.wav`), and male Felari **Kael** (default) with **Onyx** alt adapted from `neko` (retro pilot-armor styling), each with standardized `red`, `blue`, `pm`, and `fb` skins and matching bots.
 18. Praetor swim animation check and fix.
 19. Clan Arena scoreboard widths for large scores.
 20. OpenAL / HRTF audio scoping (statically linked, with UI controls).

@@ -205,9 +205,14 @@ Sounds
 ------
 
 Footstep sounds:
-  - assets/sound/player/footsteps/snow1-4.wav and
-    assets/sound/player/footsteps/wood1-4.wav: original synthesized snow and
-    wood footsteps by Pew Pew Productions.
+  - assets/sound/player/footsteps/*.wav: remixed footsteps, originals by
+    Pew Pew Productions (including the original synthesized snow and wood
+    footsteps).
+  - assets/sound/player/footsteps/boot1-4.wav: blended with Xonotic's
+    sound/misc/footstep01-04.ogg (GPL v2 or later). https://xonotic.org
+  - assets/sound/player/footsteps/clank1-4.wav and
+    assets/sound/player/footsteps/mech1-4.wav: blended with Xonotic's
+    sound/misc/metalfootstep01-04.wav (GPL v2 or later). https://xonotic.org
 
 Map sounds (1.13 beta):
   - assets/sound/world/fireloud.wav: made from our OpenArena
@@ -222,6 +227,18 @@ Map sounds (1.13 beta):
     about 3 dB. https://xonotic.org
   - assets/misc/medplat2.wav: Xonotic's sound/plats/medplat2.ogg
     (GPL v2 or later), converted to wav. https://xonotic.org
+  - assets/sound/player/orbital/*.wav: Xonotic's sound/player/reptilian/
+    player sounds and coms/taunt1.ogg (GPL v2 or later), converted to wav.
+    https://xonotic.org
+  - assets/sound/player/praetor/*.wav: Xonotic's sound/player/soldier/
+    player sounds and coms/taunt3.ogg (GPL v2 or later), converted to wav.
+    https://xonotic.org
+  - assets/sound/player/grism/*.wav: Xonotic's sound/player/marine/
+    player sounds and coms/taunt3.ogg (GPL v2 or later), converted to wav.
+    https://xonotic.org
+  - assets/sound/player/neko/*.wav: Xonotic's sound/player/pyria-skadi/
+    player sounds and coms/taunt3.ogg (GPL v2 or later), converted to wav.
+    https://xonotic.org
 
 Hit beeps (assets/sound/feedback/hitbeep1-4.wav): made by Pew Pew
 Productions, with the OpenArena layer above; hitbeep.wav is the same sound
