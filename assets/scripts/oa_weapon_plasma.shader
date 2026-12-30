@@ -59,7 +59,7 @@ models/weapons2/plasma/muzzlecenter
 models/weapons2/lightning/skinlightning
 {
 	{
-		map models/weapons2/lightning/skinlightning.tga
+		map models/weapons2/lightning/skinlightning.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -81,7 +81,7 @@ models/weapons2/lightning/skinlightning
 models/weapons2/plasma/skin
 {
 	{
-		map models/weapons2/plasma/skin.tga
+		map models/weapons2/plasma/skin.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -91,7 +91,7 @@ models/weapons2/plasma/skin
 		detail
 	}
 	{
-		map models/weapons2/plasma/skin.tga
+		map models/weapons2/plasma/skin.png
 		blendfunc add
 		rgbGen wave sin 0 1 0 1 
 		alphaFunc LT128
@@ -110,7 +110,7 @@ models/weapons2/plasma/flare
 {
 	deformVertexes autosprite
 	{
-		map models/weapons2/plasma/flare.tga
+		map models/weapons2/plasma/flare.png
 		blendfunc add
 	}
 }

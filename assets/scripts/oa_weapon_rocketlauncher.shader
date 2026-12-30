@@ -5,7 +5,7 @@ rocketFlash
 {
 	deformVertexes autosprite
 	{
-		clampmap models/weapons2/rocketl/muzzy.tga
+		clampmap models/weapons2/rocketl/muzzy.png
 		blendfunc add
 		tcMod rotate 1246
 	}
@@ -26,11 +26,11 @@ rocketThrust
 models/weapons2/rocketl/skin
 {
 	{
-		map models/weapons2/rocketl/skin.tga
+		map models/weapons2/rocketl/skin.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/weapons2/rocketl/skin.tga
+		map models/weapons2/rocketl/skin.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen const ( 0.286275 0.352941 0.462745 )
 		alphaGen lightingSpecular

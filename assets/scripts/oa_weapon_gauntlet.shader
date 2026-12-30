@@ -4,7 +4,7 @@
 models/weapons2/gauntlet/gauntlet1
 {
 	{
-		map models/weapons2/gauntlet/gauntlet1.tga
+		map models/weapons2/gauntlet/gauntlet1.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -14,7 +14,7 @@ models/weapons2/gauntlet/gauntlet1
 		detail
 	}
 	{
-		map models/weapons2/gauntlet/gauntlet1.tga
+		map models/weapons2/gauntlet/gauntlet1.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -25,7 +25,7 @@ models/weapons2/gauntlet/gauntlet1
 models/weapons2/gauntlet/gauntlet2
 {
 	{
-		map models/weapons2/gauntlet/gauntlet2.tga
+		map models/weapons2/gauntlet/gauntlet2.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -35,7 +35,7 @@ models/weapons2/gauntlet/gauntlet2
 		detail
 	}
 	{
-		map models/weapons2/gauntlet/gauntlet2.tga
+		map models/weapons2/gauntlet/gauntlet2.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular

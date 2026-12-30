@@ -5,7 +5,7 @@ models/weapons2/lightning/lightning
 {
 
 	{
-		map models/weapons2/grenadel/chromey.tga
+		map models/weapons2/grenadel/chromey.png
 		rgbGen lightingDiffuse
 		tcGen environment 
 	}

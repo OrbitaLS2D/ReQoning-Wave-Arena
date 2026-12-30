@@ -5,7 +5,7 @@ shotgunFlash
 {
 	cull disable
 	{
-		map models/weapons2/shotgun/muzzley.tga
+		map models/weapons2/shotgun/muzzley.png
 		blendfunc add
 	}
 }
@@ -14,7 +14,7 @@ machinegunFlash
 {
 	cull disable
 	{
-		map models/weapons2/machinegun/muzzley.tga
+		map models/weapons2/machinegun/muzzley.png
 		blendfunc add
 	}
 }

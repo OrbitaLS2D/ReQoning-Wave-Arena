@@ -4,7 +4,7 @@
 models\weapons2\grapple\hookgun
 {
 	{
-		map models/weapons2/grapple/hookgun.tga
+		map models/weapons2/grapple/hookgun.png
 		rgbGen lightingDiffuse
 	}
 }
@@ -12,11 +12,11 @@ models\weapons2\grapple\hookgun
 models\weapons2\grapple\hook
 {
 	{
-		map models/weapons2/grapple/hook.tga
+		map models/weapons2/grapple/hook.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/weapons2/grapple/hookspec.tga
+		map models/weapons2/grapple/hookspec.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular

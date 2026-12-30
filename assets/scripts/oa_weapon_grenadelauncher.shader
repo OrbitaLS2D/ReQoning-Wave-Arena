@@ -4,11 +4,11 @@
 models/weapons2/grenadel/grenadel
 {
 	{
-		map models/weapons2/grenadel/grenadel.tga
+		map models/weapons2/grenadel/grenadel.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/weapons2/grenadel/grenadel.tga
+		map models/weapons2/grenadel/grenadel.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -18,11 +18,11 @@ models/weapons2/grenadel/grenadel
 models/weapons2/grenadel/newgren
 {
 	{
-		map models/weapons2/grenadel/newgren.tga
+		map models/weapons2/grenadel/newgren.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/weapons2/grenadel/newgren.tga
+		map models/weapons2/grenadel/newgren.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -33,7 +33,7 @@ models/weapons2/grenadel/newgren
 models/weapons2/grenadel/blackhandle
 {
 	{
-		map models/weapons2/grenadel/blackhandle.tga
+		map models/weapons2/grenadel/blackhandle.png
 		rgbGen lightingDiffuse
 		tcGen environment 
 	}
@@ -43,7 +43,7 @@ models/weapons2/grenadel/muzside
 {
 	cull disable
 	{
-		map models/weapons2/grenadel/muzzlside.tga
+		map models/weapons2/grenadel/muzzlside.png
 		blendfunc add
 	}
 }
@@ -67,7 +67,7 @@ models/weapons2/grenadel/flare
 {
 	deformVertexes autosprite
 	{
-		map models/weapons2/grenadel/flare.tga
+		map models/weapons2/grenadel/flare.png
 		blendfunc add
 		rgbGen wave noise 0.5 0.5 0 1 
 	}

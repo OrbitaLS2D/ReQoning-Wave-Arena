@@ -29,7 +29,7 @@ models/weapons2/railgun/flare
 models/weapons2/railgun/skin
 {
 	{
-		map models/weapons2/railgun/skin.tga
+		map models/weapons2/railgun/skin.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -39,7 +39,7 @@ models/weapons2/railgun/skin
 		detail
 	}
 	{
-		map models/weapons2/railgun/skin.tga
+		map models/weapons2/railgun/skin.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -50,12 +50,12 @@ models/weapons2/railgun/skin
 models/weapons2/railgun/energy
 {
 	{
-		map models/weapons2/railgun/scrolly.tga
+		map models/weapons2/railgun/scrolly.png
 		rgbGen entity
 		tcMod scroll -2 0
 	}
 	{
-		map models/weapons2/railgun/scrolly.tga
+		map models/weapons2/railgun/scrolly.png
 		blendfunc add
 		rgbGen entity
 		tcMod scroll -1 0

@@ -4,7 +4,7 @@
 models/weapons2/shotgun/skinoa
 {
 	{
-		map models/weapons2/shotgun/shotgun.tga
+		map models/weapons2/shotgun/shotgun.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -22,7 +22,7 @@ models/weapons2/shotgun/skinoa
 		detail
 	}
 	{
-		map models/weapons2/shotgun/shotgun.tga
+		map models/weapons2/shotgun/shotgun.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen const ( 0.329412 0.490196 0.505882 )
 		alphaGen lightingSpecular

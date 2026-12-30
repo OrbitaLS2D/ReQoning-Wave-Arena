@@ -5,7 +5,7 @@ lowShotgunFlash
 {
 	deformVertexes autosprite
 	{
-		map models/weapons2/shotgun/shotgun_flash.tga
+		map models/weapons2/shotgun/shotgun_flash.png
 		blendfunc add
 	}
 }
@@ -83,12 +83,12 @@ LightnnFlash
 {
 	cull disable
 	{
-		animmap 20 models/weapons2/lightning/muzzle1.tga models/weapons2/lightning/muzzle2.tga models/weapons2/lightning/muzzle3.tga 
+		animmap 20 models/weapons2/lightning/muzzle1.png models/weapons2/lightning/muzzle2.png models/weapons2/lightning/muzzle3.png 
 		blendfunc gl_one gl_src_alpha
 		rgbGen wave inversesawtooth 0 1 0 20 
 	}
 	{
-		animmap 20 models/weapons2/lightning/muzzle2.tga models/weapons2/lightning/muzzle3.tga models/weapons2/lightning/muzzle1.tga 
+		animmap 20 models/weapons2/lightning/muzzle2.png models/weapons2/lightning/muzzle3.png models/weapons2/lightning/muzzle1.png 
 		blendfunc gl_one gl_src_alpha
 		rgbGen wave sawtooth 0 1 0 20 
 	}

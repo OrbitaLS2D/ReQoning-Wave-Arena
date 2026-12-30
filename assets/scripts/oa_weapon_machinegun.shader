@@ -24,7 +24,7 @@ models/weapons2/machinegun/f_machinegun2
 {
 	cull disable
 	{
-		clampmap models/weapons2/machinegun/f_machinegun2.tga
+		clampmap models/weapons2/machinegun/f_machinegun2.png
 		blendfunc add
 		rgbGen identity
 		tcMod rotate 5288
@@ -46,7 +46,7 @@ models/weapons2/machinegun/muzzlside
 {
 	cull disable
 	{
-		map models/weapons2/machinegun/muzzlside.tga
+		map models/weapons2/machinegun/muzzlside.png
 		blendfunc add
 	}
 }
@@ -55,7 +55,7 @@ models/weapons2/shells/mgunshell
 {
 	cull disable
 	{
-		map models/weapons2/shells/mgunshell.tga
+		map models/weapons2/shells/mgunshell.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -72,7 +72,7 @@ models/weapons2/shells/mgunshell_2
 {
 	deformVertexes autosprite
 	{
-		clampmap models/weapons2/shells/mgunshell_2.tga
+		clampmap models/weapons2/shells/mgunshell_2.png
 		blendfunc blend
 		rgbGen lightingDiffuse
 		tcMod scale 1.4 1.4
@@ -83,7 +83,7 @@ shellCase
 {
 	cull disable
 	{
-		map models/weapons2/shells/sgunshell.tga
+		map models/weapons2/shells/sgunshell.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -115,7 +115,7 @@ models/weapons2/machinegun/flare
 {
 	deformVertexes autosprite
 	{
-		map models/weapons2/machinegun/flare.tga
+		map models/weapons2/machinegun/flare.png
 		blendfunc add
 	}
 }
@@ -123,7 +123,7 @@ models/weapons2/machinegun/flare
 models/weapons2/machinegun/skin
 {
 	{
-		map models/weapons2/machinegun/mgun.tga
+		map models/weapons2/machinegun/mgun.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -141,7 +141,7 @@ models/weapons2/machinegun/skin
 		detail
 	}
 	{
-		map models/weapons2/machinegun/mgun.tga
+		map models/weapons2/machinegun/mgun.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -153,7 +153,7 @@ models/weapons2/machinegun/sight
 {
 	cull disable
 	{
-		map models/weapons2/machinegun/sight.tga
+		map models/weapons2/machinegun/sight.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}

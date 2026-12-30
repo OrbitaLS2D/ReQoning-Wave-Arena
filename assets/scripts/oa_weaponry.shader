@@ -7,7 +7,7 @@ muzzleSprite
 	cull disable
 	deformVertexes autosprite
 	{
-		map	models/weapons2/shotgun/shotgun_flash.tga
+		map	models/weapons2/shotgun/shotgun_flash.png
 		blendfunc add
 	}
 }
@@ -17,7 +17,7 @@ muzzleSide
 	sort additive
 	deformVertexes autosprite2
 	{
-		map	models/weapons2/shotgun/shotgun_flashside.tga
+		map	models/weapons2/shotgun/shotgun_flashside.png
 		blendfunc add
 	}
 }
@@ -27,7 +27,7 @@ muzzleSphere
 	sort additive
 	cull disable
 	{
-		map	models/weapons2/shotgun/shotgun_flash.tga
+		map	models/weapons2/shotgun/shotgun_flash.png
 		blendfunc add
 	}
 }

@@ -5,13 +5,13 @@ f_bfg3
 {
 	deformVertexes autosprite
 	{
-		clampmap models/weapons2/bfg/f_bfg3.tga
+		clampmap models/weapons2/bfg/f_bfg3.png
 		blendfunc add
 		rgbGen const ( 0.376471 0.576471 0.403922 )
 		tcMod rotate 8288
 	}
 	{
-		clampmap models/weapons2/bfg/f_bfg3.tga
+		clampmap models/weapons2/bfg/f_bfg3.png
 		blendfunc add
 		rgbGen const ( 0.478431 0.603922 0.447059 )
 		tcMod rotate -2288
@@ -23,13 +23,13 @@ f_bfg1
 {
 	deformVertexes autosprite
 	{
-		clampmap models/weapons2/bfg/f_bfg3.tga
+		clampmap models/weapons2/bfg/f_bfg3.png
 		blendfunc add
 		rgbGen const ( 0.376471 0.576471 0.403922 )
 		tcMod rotate 8288
 	}
 	{
-		clampmap models/weapons2/bfg/f_bfg3.tga
+		clampmap models/weapons2/bfg/f_bfg3.png
 		blendfunc add
 		rgbGen const ( 0.478431 0.603922 0.447059 )
 		tcMod rotate -2288
@@ -41,7 +41,7 @@ models/weapons2/bfg/bfgbody
 {
 	cull disable
 	{
-		map models/weapons2/bfg/bfgbody.tga
+		map models/weapons2/bfg/bfgbody.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -51,7 +51,7 @@ models/weapons2/bfg/bfgbody
 		detail
 	}
 	{
-		map models/weapons2/bfg/bfgbody.tga
+		map models/weapons2/bfg/bfgbody.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -63,14 +63,14 @@ models/weapons2/bfg/bfgtube
 {
 	cull disable
 	{
-		map models/weapons2/bfg/bfgtube.tga
+		map models/weapons2/bfg/bfgtube.png
 		blendfunc blend
 		rgbGen lightingDiffuse
 		tcMod scroll -0.04 0
 		alphaGen wave inversesawtooth 0.5 0 0 1 
 	}
 	{
-		map models/weapons2/bfg/bubbles.tga
+		map models/weapons2/bfg/bubbles.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		tcMod scale 1.8 1
@@ -88,13 +88,13 @@ f_bfg2
 {
 	cull disable
 	{
-		clampmap models/weapons2/bfg/f_bfg2.tga
+		clampmap models/weapons2/bfg/f_bfg2.png
 		blendfunc add
 		rgbGen const ( 0.694118 0.694118 0.694118 )
 		tcMod rotate 2122
 	}
 	{
-		clampmap models/weapons2/bfg/f_bfg2.tga
+		clampmap models/weapons2/bfg/f_bfg2.png
 		blendfunc add
 		rgbGen const ( 0.286275 0.54902 0.25098 )
 		tcMod rotate -3201
