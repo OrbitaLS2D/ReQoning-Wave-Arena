@@ -52,7 +52,10 @@ Current status (where we left off, Dec 29, 2026):
   through tim, so assets/textures has no TGA images left.
   Stage 25 converted the OpenArena player skins and icons in
   assets/models/players/assassin, beret, grism, liz, and neko to PNG.
-  Next is stage 26 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 26 converted the OpenArena player skins and icons in
+  assets/models/players/oamajor, penguin, sergei, skelebot, and
+  smarine to PNG.
+  Next is stage 27 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

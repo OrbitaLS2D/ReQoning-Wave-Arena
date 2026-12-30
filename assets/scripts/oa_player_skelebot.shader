@@ -5,7 +5,7 @@ models/players/skelebot/skin1
 {
 
 	{
-		map models/players/skelebot/skin1.tga
+		map models/players/skelebot/skin1.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -21,7 +21,7 @@ models/players/skelebot/skin2
 {
 
 	{
-		map models/players/skelebot/skin2.tga
+		map models/players/skelebot/skin2.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -36,7 +36,7 @@ models/players/skelebot/skin2
 models/players/skelebot/skin1blue
 {
 	{
-		map models/players/skelebot/skin1blue.tga
+		map models/players/skelebot/skin1blue.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -50,7 +50,7 @@ models/players/skelebot/skin1blue
 models/players/skelebot/skin2blue
 {
 	{
-		map models/players/skelebot/skin2blue.tga
+		map models/players/skelebot/skin2blue.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -64,7 +64,7 @@ models/players/skelebot/skin2blue
 models/players/skelebot/skin1red
 {
 	{
-		map models/players/skelebot/skin1red.tga
+		map models/players/skelebot/skin1red.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -78,7 +78,7 @@ models/players/skelebot/skin1red
 models/players/skelebot/skin2red
 {
 	{
-		map models/players/skelebot/skin2red.tga
+		map models/players/skelebot/skin2red.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -92,7 +92,7 @@ models/players/skelebot/skin2red
 models/players/skelebot/skin1metal
 {
 	{
-		map models/players/skelebot/skin1metal.tga
+		map models/players/skelebot/skin1metal.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -106,7 +106,7 @@ models/players/skelebot/skin1metal
 models/players/skelebot/skin2metal
 {
 	{
-		map models/players/skelebot/skin2metal.tga
+		map models/players/skelebot/skin2metal.png
 		rgbGen lightingDiffuse
 	}
 	{

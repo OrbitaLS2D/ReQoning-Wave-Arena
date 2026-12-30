@@ -5,11 +5,11 @@ models/players/sergei/face
 {
 	cull disable
 	{
-		map models/players/sergei/face.tga
+		map models/players/sergei/face.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/sergei/face.tga
+		map models/players/sergei/face.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -21,11 +21,11 @@ models/players/sergei/skin
 {
 	cull disable
 	{
-		map models/players/sergei/skin.tga
+		map models/players/sergei/skin.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/sergei/skin.tga
+		map models/players/sergei/skin.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -37,13 +37,13 @@ models/players/sergei/hairs
 {
 	cull disable
 	{
-		map models/players/sergei/hairs.tga
+		map models/players/sergei/hairs.png
 		rgbGen lightingDiffuse
 		depthWrite
 		alphaFunc GE128
 	}
 	{
-		map models/players/sergei/hairs.tga
+		map models/players/sergei/hairs.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -57,11 +57,11 @@ models/players/sergei/facered
 {
 	cull disable
 	{
-		map models/players/sergei/facered.tga
+		map models/players/sergei/facered.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/sergei/facered.tga
+		map models/players/sergei/facered.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -73,11 +73,11 @@ models/players/sergei/skinred
 {
 	cull disable
 	{
-		map models/players/sergei/skinred.tga
+		map models/players/sergei/skinred.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/sergei/skinred.tga
+		map models/players/sergei/skinred.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -89,13 +89,13 @@ models/players/sergei/hairsred
 {
 	cull disable
 	{
-		map models/players/sergei/hairsred.tga
+		map models/players/sergei/hairsred.png
 		rgbGen lightingDiffuse
 		depthWrite
 		alphaFunc GE128
 	}
 	{
-		map models/players/sergei/hairsred.tga
+		map models/players/sergei/hairsred.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -109,11 +109,11 @@ models/players/sergei/faceblue
 {
 	cull disable
 	{
-		map models/players/sergei/faceblue.tga
+		map models/players/sergei/faceblue.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/sergei/faceblue.tga
+		map models/players/sergei/faceblue.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -125,11 +125,11 @@ models/players/sergei/skinblue
 {
 	cull disable
 	{
-		map models/players/sergei/skinblue.tga
+		map models/players/sergei/skinblue.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/sergei/skinblue.tga
+		map models/players/sergei/skinblue.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -141,13 +141,13 @@ models/players/sergei/hairsblue
 {
 	cull disable
 	{
-		map models/players/sergei/hairsblue.tga
+		map models/players/sergei/hairsblue.png
 		rgbGen lightingDiffuse
 		depthWrite
 		alphaFunc GE128
 	}
 	{
-		map models/players/sergei/hairsblue.tga
+		map models/players/sergei/hairsblue.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		tcGen environment 

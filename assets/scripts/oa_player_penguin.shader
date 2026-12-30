@@ -4,7 +4,7 @@
 models/players/penguin/skin
 {
 	{
-		map models/players/penguin/skin.tga
+		map models/players/penguin/skin.png
 		rgbGen lightingDiffuse
 	}
 }
@@ -12,7 +12,7 @@ models/players/penguin/skin
 models/players/penguin/skinblue
 {
 	{
-		map models/players/penguin/skinblue.tga
+		map models/players/penguin/skinblue.png
 		rgbGen lightingDiffuse
 	}
 }
@@ -20,7 +20,7 @@ models/players/penguin/skinblue
 models/players/penguin/skinred
 {
 	{
-		map models/players/penguin/skinred.tga
+		map models/players/penguin/skinred.png
 		rgbGen lightingDiffuse
 	}
 }

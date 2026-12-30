@@ -107,13 +107,13 @@ models/players/oamajor/pmh
 {
 	nopicmip
 	{
-		map models/players/oamajor/pm_head.tga
+		map models/players/oamajor/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/oamajor/pm_head.tga
+		map models/players/oamajor/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -124,13 +124,13 @@ models/players/oamajor/pm
 {
 	nopicmip
 	{
-		map models/players/oamajor/pm_torso.tga
+		map models/players/oamajor/pm_torso.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/oamajor/pm_torso.tga
+		map models/players/oamajor/pm_torso.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -141,13 +141,13 @@ models/players/oamajor/pml
 {
 	nopicmip
 	{
-		map models/players/oamajor/pm_lower.tga
+		map models/players/oamajor/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/oamajor/pm_lower.tga
+		map models/players/oamajor/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -192,13 +192,13 @@ models/players/smarine/pmh
 {
 	nopicmip
 	{
-		map models/players/smarine/pm_head.tga
+		map models/players/smarine/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/smarine/pm_head.tga
+		map models/players/smarine/pm_head.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -209,13 +209,13 @@ models/players/smarine/pm
 {
 	nopicmip
 	{
-		map models/players/smarine/pm_upper.tga
+		map models/players/smarine/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/smarine/pm_upper.tga
+		map models/players/smarine/pm_upper.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -226,13 +226,13 @@ models/players/smarine/pml
 {
 	nopicmip
 	{
-		map models/players/smarine/pm_lower.tga
+		map models/players/smarine/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/smarine/pm_lower.tga
+		map models/players/smarine/pm_lower.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -243,13 +243,13 @@ models/players/penguin/pm
 {
 	nopicmip
 	{
-		map models/players/penguin/pm_skin.tga
+		map models/players/penguin/pm_skin.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/penguin/pm_skin.tga
+		map models/players/penguin/pm_skin.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -260,13 +260,13 @@ models/players/sergei/pm
 {
 	nopicmip
 	{
-		map models/players/sergei/pm_skin.tga
+		map models/players/sergei/pm_skin.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/sergei/pm_skin.tga
+		map models/players/sergei/pm_skin.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -277,13 +277,13 @@ models/players/sergei/pmh
 {
 	nopicmip
 	{
-		map models/players/sergei/pm_face.tga
+		map models/players/sergei/pm_face.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/sergei/pm_face.tga
+		map models/players/sergei/pm_face.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -294,13 +294,13 @@ models/players/skelebot/pm
 {
 	nopicmip
 	{
-		map models/players/skelebot/pm_skin1.tga
+		map models/players/skelebot/pm_skin1.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/skelebot/pm_skin1.tga
+		map models/players/skelebot/pm_skin1.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
@@ -311,13 +311,13 @@ models/players/skelebot/pm2
 {
 	nopicmip
 	{
-		map models/players/skelebot/pm_skin2.tga
+		map models/players/skelebot/pm_skin2.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		rgbGen entity
 	}
 	{
-		map models/players/skelebot/pm_skin2.tga
+		map models/players/skelebot/pm_skin2.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc LT128
 		rgbGen identity
