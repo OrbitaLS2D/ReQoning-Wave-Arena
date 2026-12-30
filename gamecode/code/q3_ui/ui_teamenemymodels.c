@@ -112,13 +112,62 @@ and cg_enemyModel / cg_enemyColors (right).
 #define ID_TEAM_SKIN0		200
 #define ID_ENEMY_SKIN0		232
 
-static const char *tem_skinOrder[] = {
-	"icon_pm",
-	"icon_fb",
-	"icon_default",
-	"icon_blue",
-	"icon_red"
-};
+/*
+=================
+TEM_SkinRank
+
+RWA: same skin order as the player model menu: default first, then
+alternate skins (alphabetical), then the team colors red and blue, then
+the bright (pm) and fullbright (fb) skins last.
+=================
+*/
+static int TEM_SkinRank( const char *icon )
+{
+	const char *skin = icon;
+
+	if ( !Q_stricmpn( skin, "icon_", 5 ) ) {
+		skin += 5;
+	}
+	if ( !Q_stricmp( skin, "default" ) ) {
+		return 0;
+	}
+	if ( !Q_stricmp( skin, "red" ) ) {
+		return 2;
+	}
+	if ( !Q_stricmp( skin, "blue" ) ) {
+		return 3;
+	}
+	if ( !Q_stricmp( skin, "pm" ) ) {
+		return 4;
+	}
+	if ( !Q_stricmp( skin, "fb" ) ) {
+		return 5;
+	}
+	return 1;
+}
+
+/*
+=================
+TEM_SkinBefore
+
+RWA: qtrue if skin icon a sorts before skin icon b.
+=================
+*/
+static qboolean TEM_SkinBefore( const char *a, const char *b )
+{
+	const char	*ia = Q_strrchr( a, '/' );
+	const char	*ib = Q_strrchr( b, '/' );
+	int			ra, rb;
+
+	ia = ia ? ia + 1 : a;
+	ib = ib ? ib + 1 : b;
+	ra = TEM_SkinRank( ia );
+	rb = TEM_SkinRank( ib );
+	if ( ra != rb ) {
+		return ra < rb;
+	}
+	return Q_stricmp( ia, ib ) < 0;
+}
 
 // RWA: slider positions, left to right. 0 is Auto, then colors by hue.
 static const char *tem_colorNames[11] = {
@@ -462,12 +511,8 @@ static void TEM_LoadSkinsForSide( temSide_t *side, int modelIdx ) {
 	const char	*fullModel;
 	char		modelDir[MAX_QPATH];
 	char		skinname[MAX_QPATH];
-	char		tmp[MAX_QPATH];
 	char		*fileptr;
-	int			i, j, filelen;
-	int			orderCount;
-	int			orderIdx[5];
-	int			slot, idx;
+	int			i, k, filelen;
 
 	side->numSkins = 0;
 	side->skinPage = 0;
@@ -475,11 +520,6 @@ static void TEM_LoadSkinsForSide( temSide_t *side, int modelIdx ) {
 
 	if ( modelIdx < 0 || modelIdx >= s_tem.numModels ) {
 		return;
-	}
-
-	orderCount = sizeof( tem_skinOrder ) / sizeof( tem_skinOrder[0] );
-	for ( i = 0; i < orderCount; i++ ) {
-		orderIdx[i] = -1;
 	}
 
 	fullModel = s_tem.modelNames[modelIdx] + strlen( TEM_MODELDIR ) + 1;
@@ -493,37 +533,19 @@ static void TEM_LoadSkinsForSide( temSide_t *side, int modelIdx ) {
 		if ( !Q_stricmpn( skinname, "icon_", 5 ) ) {
 			Com_sprintf( side->modelSkins[side->numSkins], sizeof( side->modelSkins[0] ),
 				TEM_MODELDIR "/%s/%s", modelDir, skinname );
-
-			for ( j = 0; j < orderCount; j++ ) {
-				if ( !Q_stricmp( skinname, tem_skinOrder[j] ) ) {
-					orderIdx[j] = side->numSkins;
-				}
-			}
 			side->numSkins++;
 		}
 	}
 
-	// Put pm, fb, default, blue, red first for quick access
-	slot = 0;
-	for ( i = 0; i < orderCount; i++ ) {
-		idx = orderIdx[i];
-		if ( idx < 0 ) {
-			continue;
+	// RWA: order the skins: default, alternates, red, blue, bright, fullbright
+	for ( i = 1; i < side->numSkins; i++ ) {
+		Q_strncpyz( skinname, side->modelSkins[i], sizeof( skinname ) );
+		k = i - 1;
+		while ( k >= 0 && TEM_SkinBefore( skinname, side->modelSkins[k] ) ) {
+			Q_strncpyz( side->modelSkins[k + 1], side->modelSkins[k], sizeof( side->modelSkins[0] ) );
+			k--;
 		}
-		if ( idx != slot ) {
-			Q_strncpyz( tmp, side->modelSkins[idx], sizeof( tmp ) );
-			for ( j = idx - 1; j >= slot; j-- ) {
-				Q_strncpyz( side->modelSkins[j + 1], side->modelSkins[j], sizeof( side->modelSkins[0] ) );
-			}
-			Q_strncpyz( side->modelSkins[slot], tmp, sizeof( side->modelSkins[0] ) );
-
-			for ( j = i + 1; j < orderCount; j++ ) {
-				if ( orderIdx[j] != -1 && orderIdx[j] < idx ) {
-					orderIdx[j]++;
-				}
-			}
-		}
-		slot++;
+		Q_strncpyz( side->modelSkins[k + 1], skinname, sizeof( side->modelSkins[0] ) );
 	}
 
 	side->numSkinPages = side->numSkins / TEM_MAX_SKINSPAGE;
