@@ -15,7 +15,7 @@ boens
 {
 	cull none
 	{
-		map gfx/misc/sun.tga
+		map gfx/misc/sun.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen vertex
 	}

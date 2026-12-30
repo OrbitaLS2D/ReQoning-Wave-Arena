@@ -45,7 +45,7 @@ console
 	nopicmip
 	nomipmaps
 	{
-		map gfx/misc/console01.tga
+		map gfx/misc/console01.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod scroll .02 0
 		tcMod scale 2 1
@@ -1061,7 +1061,7 @@ sun
 {
 	cull none
 	{
-		map gfx/misc/sun.tga
+		map gfx/misc/sun.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen vertex
 	}

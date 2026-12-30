@@ -41,9 +41,11 @@ Current status (where we left off, Dec 29, 2026):
   unreferenced capital models/mapobjects/Bitch/ folder and converted the
   lowercase models/mapobjects/bitch/ textures. The shaders and MD3 models
   that name them now use .png. Stage 7 (the standalone compatibility JPG
-  textures) is deferred with the later JPG decision. Next is stage 11
-  (compatibility skyboxes, gfx, and console). Earlier TGA notes below are
-  history.
+  textures) is deferred with the later JPG decision. Stage 11 converted
+  gfx/misc/console01 and gfx/misc/sun to PNG, so the compatibility pak has
+  no TGA images left; the standalone compatibility JPGs stay JPG for now.
+  Next is stage 12 (the first OpenArena texture batch). Earlier TGA notes
+  below are history.
 
 Earlier status (Dec 28, 2026):
 - Removed 3 unused exact-text OpenArena shader overlaps; kept the 2 mpteam8
