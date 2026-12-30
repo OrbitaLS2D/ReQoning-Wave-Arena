@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.15 beta — 2026-12-30
+
 - Freeze modes: added MOD_THAW obituaries. Thawing a teammate prints "<player> was thawed by <helper>" and shows the helper "You thawed <player>"; an automatic thaw prints "<player> was auto-thawed". These replace the previous separate thaw messages. Thaws don't play the kill beep, add a dead-teammate marker, or record the helper as a killer. Freezing an enemy still shows "You froze <player>"; freezing a teammate now shows "You froze <player>, your teammate", followed by "Watch your fire!" unless it was a telefrag. Freezes still use the original weapon and environmental obituaries.
 
 - Added OrbitaL, an original clean-room player model (`models/players/orbital/`, console name `orbital`) by Pew Pew Productions, with six skins: `default` (double iris fused into a dividing-cell shape), `eyedol` (deep mottled slate-grey skin with a clouded blind eye), `red`, `blue`, `pm` (bright), and `fb` (fullbright), each with its own 128x128 `icon_<skin>.png`. All images are PNG. The red, blue, and bright heads have an animated mechanical iris: `scripts/orbital_players.shader` adds a rotating, pulsing shutter overlay (`iris_shutter.png`) over the lens. The weapon tag sits in the right claw so all weapons are held properly, and `LEGS_SWIM` matches Klesk's upright swim angle, hip height, and synchronized kicks. OrbitaL has no sounds of its own yet, so it uses the default model Grism's sounds. `CG_IsKnownModel` in `gamecode/code/cgame/cg_players.c` lists `orbital`, so its bright and fullbright skins are not replaced by the default model. The skin menu lists the skins as default, eyedol, red, blue, bright, fullbright.
@@ -15,8 +17,6 @@
 - Recolored the plasma impact explosion (`models/weaphits/plasmaboom.png`, replacing the red-orange JPG) to blue matching the plasma projectile, and reduced the plasma wall mark radius from 16 to 10 so it matches the projectile size.
 
 - Shortened medal reward display time from 3 seconds to 2 seconds and raised the medal queue from 10 to 16 (matching FnQL), so bursts of medals and their announcer calls play through faster without dropping extras.
-
-## 1.15 beta — 2026-12-30
 
 - Renamed the Praetor model's bot from Smarine to Praetor, including its chat, arena, and Start Server entries.
 
@@ -109,7 +109,7 @@
 
 - PNG stage 34: converted the 6 OpenArena skybox TGA images `assets/env/plasky/plasky_{bk,dn,ft,lf,rt,up}.tga` to PNG in place, with the same base names and capitalization, and removed the TGA files. All 6 PNGs match the pixels the engine reads from the original TGAs. There were no TGA pairs. The sky shader names `env/plasky/plasky` without an extension, and the renderer builds each face name with `.tga` and then falls back to PNG, so no shader or code change was needed. The 48 standalone skybox JPGs in `assets/env` are left for the later JPG decision. With this stage, no TGA game images remain in `assets/` or `q3compat/`.
 
-- Where we left off (Dec 30, 2026): OrbitaL v3 with the Eyedol skin and the OrbitaL and Eyedol bots is pushed, after the unreleased medal timing, plasma impact, grenade projectile, and snow and wood footstep changes. Custom OrbitaL sounds are deferred; OrbitaL uses Grism's sounds for now. Next queued items: Praetor swim animation, Clan Arena scoreboard widths, OpenAL/HRTF scoping, and deferred standalone JPG conversion.
+- Where we left off (Dec 30, 2026): the 1.15 beta release was reposted with the medal timing, plasma impact, grenade projectile, snow and wood footstep, OrbitaL v3 with the Eyedol skin, OrbitaL and Eyedol bots, and MOD_THAW changes folded into 1.15 beta. The last pushed work before the repost was the MOD_THAW obituaries and the Freeze Tag teammate freeze center-print. Custom OrbitaL sounds are deferred; OrbitaL uses Grism's sounds for now. Next queued items: Praetor swim animation, Clan Arena scoreboard widths, OpenAL/HRTF scoping, and deferred standalone JPG conversion.
 
 - Setup > System is still one page, now in three columns: VIDEO (Graphics Settings, Renderer, Video Mode, Fullscreen, VSync, Max FPS, Brightness, Map Overbright, Screen Size, Color Depth, GL Extensions), QUALITY (Lighting, Geometric Detail, Texture Detail, Texture Quality, Texture Filter, Anisotropy, Framebuffer, Anti-Aliasing, Supersampling, Bloom, HDR, Render Scale, Dynamic Lights, High Quality Sky), and SOUND (Effects Volume, Music Volume, Sound Quality, Doppler, Mute Unfocused, Mute Minimized) with NETWORK under it (Rate, Snaps, Max Packets, Allow Download). Max FPS moved from Network. Every option on the page waits for Accept. Back, Escape, and leaving the page discard changes that were not accepted. Accept writes them and runs at most one restart. The sliders keep their original appearance and can now be dragged by holding the left mouse button, as with the Player Setup color slider. Framebuffer (`r_fbo`) is an On/Off row above Anti-Aliasing and is not turned on automatically. Anti-Aliasing, Supersampling, Bloom, HDR, and Render Scale stay greyed out unless the pending Framebuffer value is On; turning Framebuffer off greys them again and keeps their values.
 

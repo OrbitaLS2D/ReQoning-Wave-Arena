@@ -28,9 +28,10 @@ the source repository, not in this pak:
   folder: q3compat-reference/
 
 Current status (where we left off, Dec 30, 2026):
-- OrbitaL v3 with the Eyedol skin and the OrbitaL and Eyedol bots is pushed,
-  after the unreleased medal timing, plasma impact, grenade projectile, and
-  snow and wood footstep changes. Custom OrbitaL sounds are deferred;
+- The 1.15 beta release was reposted with the medal timing, plasma impact,
+  grenade projectile, snow and wood footstep, OrbitaL v3 with the Eyedol
+  skin, OrbitaL and Eyedol bots, and MOD_THAW changes folded into 1.15 beta.
+  The last pushed work before the repost was the MOD_THAW obituaries. Custom OrbitaL sounds are deferred;
   OrbitaL uses Grism's sounds for now. Next queued items: Praetor swim
   animation, Clan Arena scoreboard widths, OpenAL/HRTF scoping, and deferred
   standalone JPG conversion.
