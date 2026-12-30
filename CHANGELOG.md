@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Shortened medal reward display time from 3 seconds to 2 seconds and raised the medal queue from 10 to 16 (matching FnQL), so bursts of medals and their announcer calls play through faster without dropping extras.
+
 ## 1.15 beta — 2026-12-30
 
 - Renamed the Praetor model's bot from Smarine to Praetor, including its chat, arena, and Start Server entries.

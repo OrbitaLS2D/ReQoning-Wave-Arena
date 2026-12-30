@@ -36,7 +36,7 @@
 #define	MUZZLE_FLASH_TIME	20
 #define	SINK_TIME			1000		// time for fragments to sink into ground before going away
 #define	ATTACKER_HEAD_TIME	10000
-#define	REWARD_TIME			3000
+#define	REWARD_TIME			2000
 
 #define	PULSE_SCALE			1.5			// amount to scale up the icons when activating
 
@@ -476,7 +476,7 @@ typedef struct {
 } skulltrail_t;
 
 
-#define MAX_REWARDSTACK		10
+#define MAX_REWARDSTACK		16
 #define MAX_SOUNDBUFFER		20
 
 //======================================================================
