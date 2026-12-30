@@ -90,11 +90,62 @@ const char* drawmodel_list[] =
 
 
 
-static char* playermodel_modelorder[] = {
-	"icon_default",
-	"icon_blue",
-	"icon_red"
-};
+/*
+=================
+PlayerModel_SkinRank
+
+RWA: skin order in the Skins row: default first, then alternate skins
+(alphabetical), then the team colors red and blue, then the bright (pm)
+and fullbright (fb) skins last.
+=================
+*/
+static int PlayerModel_SkinRank( const char *icon )
+{
+	const char *skin = icon;
+
+	if ( !Q_stricmpn( skin, "icon_", 5 ) ) {
+		skin += 5;
+	}
+	if ( !Q_stricmp( skin, "default" ) ) {
+		return 0;
+	}
+	if ( !Q_stricmp( skin, "red" ) ) {
+		return 2;
+	}
+	if ( !Q_stricmp( skin, "blue" ) ) {
+		return 3;
+	}
+	if ( !Q_stricmp( skin, "pm" ) ) {
+		return 4;
+	}
+	if ( !Q_stricmp( skin, "fb" ) ) {
+		return 5;
+	}
+	return 1;
+}
+
+/*
+=================
+PlayerModel_SkinBefore
+
+RWA: qtrue if skin icon a sorts before skin icon b.
+=================
+*/
+static qboolean PlayerModel_SkinBefore( const char *a, const char *b )
+{
+	const char	*ia = Q_strrchr( a, '/' );
+	const char	*ib = Q_strrchr( b, '/' );
+	int			ra, rb;
+
+	ia = ia ? ia + 1 : a;
+	ib = ib ? ib + 1 : b;
+	ra = PlayerModel_SkinRank( ia );
+	rb = PlayerModel_SkinRank( ib );
+	if ( ra != rb ) {
+		return ra < rb;
+	}
+	return Q_stricmp( ia, ib ) < 0;
+}
 
 
 
@@ -608,14 +659,10 @@ static void PlayerModel_LoadSkins( int modelnum )
 	int		j;
 	int		dirlen;
 	int		filelen;
-	int		skin[3];
-	int		idx, slot;
+	int		k;
 
 	s_playermodel.skinpage = 0;
 	s_playermodel.numskins = 0;
-
-	for (i = 0; i < 3; i++)
-		skin[i] = -1;
 
 	fullmodelname = s_playermodel.modelnames[modelnum] + strlen(MODELDIR) + 1;
 
@@ -638,40 +685,21 @@ static void PlayerModel_LoadSkins( int modelnum )
 				sizeof( s_playermodel.modelskins[s_playermodel.numskins] ),
 				MODELDIR"/%s/%s", UIE_ModelName(fullmodelname), skinname );
 
-			for (j = 0; j < 3; j++)
-				if (!Q_stricmp(skinname, playermodel_modelorder[j]))
-					skin[j] = s_playermodel.numskins;
-
 			s_playermodel.numskins++;
 		}
 	}
 
-	// order the models so we have the default one first, then team blue/red
-	slot = 0;
-	for ( i = 0; i < 3; i++)
+	// RWA: order the skins: default, alternates, red, blue, bright, fullbright
+	for ( i = 1; i < s_playermodel.numskins; i++ )
 	{
-		idx = skin[i];
-		if (idx < 0)
-			continue;
-
-		// move all the skin names up one place
-		if (idx != slot)
+		memcpy( skinname, s_playermodel.modelskins[i], MODELNAME_BUFFER );
+		k = i - 1;
+		while ( k >= 0 && PlayerModel_SkinBefore( skinname, s_playermodel.modelskins[k] ) )
 		{
-			memcpy(skinname, s_playermodel.modelskins[ idx ], MODELNAME_BUFFER);
-			for (j = idx - 1; j >= slot; j--)
-				memcpy(s_playermodel.modelskins[j+1], s_playermodel.modelskins[j], MODELNAME_BUFFER);
-			memcpy(s_playermodel.modelskins[slot], skinname, MODELNAME_BUFFER);
-
-			// correct for move just made
-			for (j = i+1; j < 3; j++) {
-				if (skin[j] == -1)
-					continue;
-				if (skin[j] < idx)
-					skin[j]++;
-			}
+			memcpy( s_playermodel.modelskins[k + 1], s_playermodel.modelskins[k], MODELNAME_BUFFER );
+			k--;
 		}
-
-		slot++;
+		memcpy( s_playermodel.modelskins[k + 1], skinname, MODELNAME_BUFFER );
 	}
 
 	//APSFIXME - Degenerate no models case
