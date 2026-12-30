@@ -89,10 +89,10 @@ models/players/skelebot/skin2red
 	}
 }
 
-models/players/skelebot/skin1metal
+models/players/skelebot/skin1skulldroid
 {
 	{
-		map models/players/skelebot/skin1metal.png
+		map models/players/skelebot/skin1skulldroid.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -103,10 +103,10 @@ models/players/skelebot/skin1metal
 	}
 }
 
-models/players/skelebot/skin2metal
+models/players/skelebot/skin2skulldroid
 {
 	{
-		map models/players/skelebot/skin2metal.png
+		map models/players/skelebot/skin2skulldroid.png
 		rgbGen lightingDiffuse
 	}
 	{
