@@ -444,7 +444,7 @@ textures/base_light/proto_light_2k
 
 textures/base_light/runway
 {
-	qer_editorimage textures/base_light/runway.tga
+	qer_editorimage textures/base_light/runway.png
 	q3map_lightimage textures/base_light/runwayb.jpg
 	surfaceparm nomarks
 	q3map_surfacelight 500
@@ -456,7 +456,7 @@ textures/base_light/runway
 		tcmod scroll 0 1
 	}
 	{
-		map textures/base_light/runway.tga
+		map textures/base_light/runway.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -474,13 +474,13 @@ textures/base_light/runway
 
 textures/base_light/ceil_white5k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -489,7 +489,7 @@ textures/base_light/ceil_white5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
@@ -565,7 +565,7 @@ textures/proto2/proto_lightblue_flare
 
 textures/base_light/geolight
 {
-	qer_editorimage textures/base_light/geolight.tga
+	qer_editorimage textures/base_light/geolight.png
 	surfaceparm nomarks
 	q3map_surfacelight 3000
 	q3map_flare flareShader-wide
@@ -574,7 +574,7 @@ textures/base_light/geolight
 		rgbGen identity
 	}
 	{
-		map textures/base_light/geolight.tga
+		map textures/base_light/geolight.png
 		rgbgen identity
 	}
 	{
@@ -632,7 +632,7 @@ textures/base_light/jaildr03_2
 
 textures/base_light/proto_lightblue
 {
-	qer_editorimage textures/base_light/proto_lightblue.jpg
+	qer_editorimage textures/base_light/proto_lightblue.png
 	surfaceparm nomarks
 	q3map_surfacelight 1500
 	{
@@ -641,12 +641,12 @@ textures/base_light/proto_lightblue
 		rgbGen identity
 	}
 	{	
-		map textures/base_light/proto_lightblue.jpg
+		map textures/base_light/proto_lightblue.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_light/proto_lightblue.jpg
+		map textures/base_light/proto_lightblue.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave square  1 1 .5 1
 	}
@@ -654,7 +654,7 @@ textures/base_light/proto_lightblue
 
 textures/base_light/proto_lightblue_flare
 {
-	qer_editorimage textures/base_light/proto_lightblue.jpg
+	qer_editorimage textures/base_light/proto_lightblue.png
 	surfaceparm nomarks
 	q3map_surfacelight 1500
 	q3map_flare flareShader-twilightflare
@@ -665,12 +665,12 @@ textures/base_light/proto_lightblue_flare
 		rgbGen identity
 	}
 	{	
-		map textures/base_light/proto_lightblue.jpg
+		map textures/base_light/proto_lightblue.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/base_light/proto_lightblue.jpg
+		map textures/base_light/proto_lightblue.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave square  1 1 .5 1
 	}
@@ -700,13 +700,13 @@ textures/base_light/baslt4_1_4k
 
 textures/base_light/ceil1_39
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 300
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -715,7 +715,7 @@ textures/base_light/ceil1_39
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
@@ -1016,13 +1016,13 @@ textures/base_light/trianglelight
 
 textures/base_light/ceil1_22a
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1031,22 +1031,22 @@ textures/base_light/ceil1_22a
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_trans
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -1056,20 +1056,20 @@ textures/base_light/ceil1_22a_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_1k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1078,20 +1078,20 @@ textures/base_light/ceil1_22a_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_2k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1100,20 +1100,20 @@ textures/base_light/ceil1_22a_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_4k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1122,20 +1122,20 @@ textures/base_light/ceil1_22a_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_5k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1144,20 +1144,20 @@ textures/base_light/ceil1_22a_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_8k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1166,20 +1166,20 @@ textures/base_light/ceil1_22a_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_10k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1188,20 +1188,20 @@ textures/base_light/ceil1_22a_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_15k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1210,20 +1210,20 @@ textures/base_light/ceil1_22a_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_16k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1232,20 +1232,20 @@ textures/base_light/ceil1_22a_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_20k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1254,20 +1254,20 @@ textures/base_light/ceil1_22a_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_22k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1276,20 +1276,20 @@ textures/base_light/ceil1_22a_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_30k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1298,20 +1298,20 @@ textures/base_light/ceil1_22a_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_40k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1320,20 +1320,20 @@ textures/base_light/ceil1_22a_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_50k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1342,20 +1342,20 @@ textures/base_light/ceil1_22a_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_70k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1364,20 +1364,20 @@ textures/base_light/ceil1_22a_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_90k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1386,20 +1386,20 @@ textures/base_light/ceil1_22a_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_110k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1408,20 +1408,20 @@ textures/base_light/ceil1_22a_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_22a_500k
 {
-	qer_editorimage textures/base_light/ceil1_22a.tga
-	q3map_lightimage textures/base_light/ceil1_22a.blend.tga
+	qer_editorimage textures/base_light/ceil1_22a.png
+	q3map_lightimage textures/base_light/ceil1_22a.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_22a.tga
+		map textures/base_light/ceil1_22a.png
 		rgbGen identity
 	}
 	{
@@ -1430,20 +1430,20 @@ textures/base_light/ceil1_22a_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_22a.blend.tga
+		map textures/base_light/ceil1_22a.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1452,22 +1452,22 @@ textures/base_light/ceil1_30
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_trans
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -1477,20 +1477,20 @@ textures/base_light/ceil1_30_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_1k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1499,20 +1499,20 @@ textures/base_light/ceil1_30_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_2k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1521,20 +1521,20 @@ textures/base_light/ceil1_30_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_4k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1543,20 +1543,20 @@ textures/base_light/ceil1_30_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_5k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1565,20 +1565,20 @@ textures/base_light/ceil1_30_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_8k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1587,20 +1587,20 @@ textures/base_light/ceil1_30_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_10k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1609,20 +1609,20 @@ textures/base_light/ceil1_30_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_15k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1631,20 +1631,20 @@ textures/base_light/ceil1_30_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_16k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1653,20 +1653,20 @@ textures/base_light/ceil1_30_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_20k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1675,20 +1675,20 @@ textures/base_light/ceil1_30_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_22k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1697,20 +1697,20 @@ textures/base_light/ceil1_30_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_30k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1719,20 +1719,20 @@ textures/base_light/ceil1_30_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_40k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1741,20 +1741,20 @@ textures/base_light/ceil1_30_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_50k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1763,20 +1763,20 @@ textures/base_light/ceil1_30_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_70k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1785,20 +1785,20 @@ textures/base_light/ceil1_30_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_90k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1807,20 +1807,20 @@ textures/base_light/ceil1_30_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_110k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1829,20 +1829,20 @@ textures/base_light/ceil1_30_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_30_500k
 {
-	qer_editorimage textures/base_light/ceil1_30.tga
-	q3map_lightimage textures/base_light/ceil1_30.blend.tga
+	qer_editorimage textures/base_light/ceil1_30.png
+	q3map_lightimage textures/base_light/ceil1_30.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_30.tga
+		map textures/base_light/ceil1_30.png
 		rgbGen identity
 	}
 	{
@@ -1851,20 +1851,20 @@ textures/base_light/ceil1_30_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_30.blend.tga
+		map textures/base_light/ceil1_30.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -1873,22 +1873,22 @@ textures/base_light/ceil1_34
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_trans
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -1898,20 +1898,20 @@ textures/base_light/ceil1_34_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_1k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -1920,20 +1920,20 @@ textures/base_light/ceil1_34_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_2k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -1942,20 +1942,20 @@ textures/base_light/ceil1_34_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_4k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -1964,20 +1964,20 @@ textures/base_light/ceil1_34_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_5k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -1986,20 +1986,20 @@ textures/base_light/ceil1_34_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_8k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2008,20 +2008,20 @@ textures/base_light/ceil1_34_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_10k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2030,20 +2030,20 @@ textures/base_light/ceil1_34_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_15k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2052,20 +2052,20 @@ textures/base_light/ceil1_34_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_16k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2074,20 +2074,20 @@ textures/base_light/ceil1_34_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_20k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2096,20 +2096,20 @@ textures/base_light/ceil1_34_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_22k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2118,20 +2118,20 @@ textures/base_light/ceil1_34_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_30k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2140,20 +2140,20 @@ textures/base_light/ceil1_34_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_40k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2162,20 +2162,20 @@ textures/base_light/ceil1_34_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_50k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2184,20 +2184,20 @@ textures/base_light/ceil1_34_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_70k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2206,20 +2206,20 @@ textures/base_light/ceil1_34_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_90k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2228,20 +2228,20 @@ textures/base_light/ceil1_34_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_110k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2250,20 +2250,20 @@ textures/base_light/ceil1_34_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_34_500k
 {
-	qer_editorimage textures/base_light/ceil1_34.tga
-	q3map_lightimage textures/base_light/ceil1_34.blend.tga
+	qer_editorimage textures/base_light/ceil1_34.png
+	q3map_lightimage textures/base_light/ceil1_34.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_34.tga
+		map textures/base_light/ceil1_34.png
 		rgbGen identity
 	}
 	{
@@ -2272,20 +2272,20 @@ textures/base_light/ceil1_34_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_34.blend.tga
+		map textures/base_light/ceil1_34.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2294,22 +2294,22 @@ textures/base_light/ceil1_37
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_trans
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -2319,20 +2319,20 @@ textures/base_light/ceil1_37_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_1k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2341,20 +2341,20 @@ textures/base_light/ceil1_37_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_2k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2363,20 +2363,20 @@ textures/base_light/ceil1_37_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_4k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2385,20 +2385,20 @@ textures/base_light/ceil1_37_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_5k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2407,20 +2407,20 @@ textures/base_light/ceil1_37_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_8k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2429,20 +2429,20 @@ textures/base_light/ceil1_37_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_10k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2451,20 +2451,20 @@ textures/base_light/ceil1_37_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_15k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2473,20 +2473,20 @@ textures/base_light/ceil1_37_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_16k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2495,20 +2495,20 @@ textures/base_light/ceil1_37_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_20k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2517,20 +2517,20 @@ textures/base_light/ceil1_37_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_22k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2539,20 +2539,20 @@ textures/base_light/ceil1_37_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_30k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2561,20 +2561,20 @@ textures/base_light/ceil1_37_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_40k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2583,20 +2583,20 @@ textures/base_light/ceil1_37_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_50k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2605,20 +2605,20 @@ textures/base_light/ceil1_37_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_70k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2627,20 +2627,20 @@ textures/base_light/ceil1_37_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_90k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2649,20 +2649,20 @@ textures/base_light/ceil1_37_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_110k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2671,20 +2671,20 @@ textures/base_light/ceil1_37_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_37_500k
 {
-	qer_editorimage textures/base_light/ceil1_37.tga
-	q3map_lightimage textures/base_light/ceil1_37.blend.tga
+	qer_editorimage textures/base_light/ceil1_37.png
+	q3map_lightimage textures/base_light/ceil1_37.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_37.tga
+		map textures/base_light/ceil1_37.png
 		rgbGen identity
 	}
 	{
@@ -2693,20 +2693,20 @@ textures/base_light/ceil1_37_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_37.blend.tga
+		map textures/base_light/ceil1_37.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2715,22 +2715,22 @@ textures/base_light/ceil1_38
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_trans
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -2740,20 +2740,20 @@ textures/base_light/ceil1_38_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_1k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2762,20 +2762,20 @@ textures/base_light/ceil1_38_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_2k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2784,20 +2784,20 @@ textures/base_light/ceil1_38_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_4k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2806,20 +2806,20 @@ textures/base_light/ceil1_38_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_5k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2828,20 +2828,20 @@ textures/base_light/ceil1_38_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_8k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2850,20 +2850,20 @@ textures/base_light/ceil1_38_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_10k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2872,20 +2872,20 @@ textures/base_light/ceil1_38_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_15k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2894,20 +2894,20 @@ textures/base_light/ceil1_38_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_16k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2916,20 +2916,20 @@ textures/base_light/ceil1_38_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_20k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2938,20 +2938,20 @@ textures/base_light/ceil1_38_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_22k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2960,20 +2960,20 @@ textures/base_light/ceil1_38_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_30k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -2982,20 +2982,20 @@ textures/base_light/ceil1_38_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_40k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -3004,20 +3004,20 @@ textures/base_light/ceil1_38_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_50k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -3026,20 +3026,20 @@ textures/base_light/ceil1_38_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_70k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -3048,20 +3048,20 @@ textures/base_light/ceil1_38_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_90k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -3070,20 +3070,20 @@ textures/base_light/ceil1_38_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_110k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -3092,20 +3092,20 @@ textures/base_light/ceil1_38_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_38_500k
 {
-	qer_editorimage textures/base_light/ceil1_38.tga
-	q3map_lightimage textures/base_light/ceil1_38.blend.tga
+	qer_editorimage textures/base_light/ceil1_38.png
+	q3map_lightimage textures/base_light/ceil1_38.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_38.tga
+		map textures/base_light/ceil1_38.png
 		rgbGen identity
 	}
 	{
@@ -3114,22 +3114,22 @@ textures/base_light/ceil1_38_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_38.blend.tga
+		map textures/base_light/ceil1_38.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_trans
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -3139,20 +3139,20 @@ textures/base_light/ceil1_39_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_1k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3161,20 +3161,20 @@ textures/base_light/ceil1_39_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_2k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3183,20 +3183,20 @@ textures/base_light/ceil1_39_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_4k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3205,20 +3205,20 @@ textures/base_light/ceil1_39_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_5k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3227,20 +3227,20 @@ textures/base_light/ceil1_39_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_8k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3249,20 +3249,20 @@ textures/base_light/ceil1_39_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_10k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3271,20 +3271,20 @@ textures/base_light/ceil1_39_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_15k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3293,20 +3293,20 @@ textures/base_light/ceil1_39_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_16k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3315,20 +3315,20 @@ textures/base_light/ceil1_39_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_20k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3337,20 +3337,20 @@ textures/base_light/ceil1_39_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_22k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3359,20 +3359,20 @@ textures/base_light/ceil1_39_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_30k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3381,20 +3381,20 @@ textures/base_light/ceil1_39_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_40k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3403,20 +3403,20 @@ textures/base_light/ceil1_39_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_50k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3425,20 +3425,20 @@ textures/base_light/ceil1_39_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_70k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3447,20 +3447,20 @@ textures/base_light/ceil1_39_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_90k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3469,20 +3469,20 @@ textures/base_light/ceil1_39_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_110k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3491,20 +3491,20 @@ textures/base_light/ceil1_39_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_39_500k
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -3513,20 +3513,20 @@ textures/base_light/ceil1_39_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3535,22 +3535,22 @@ textures/base_light/ceil1_4
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_trans
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	surfaceparm nomarks
 	surfaceparm trans
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -3560,20 +3560,20 @@ textures/base_light/ceil1_4_trans
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_1k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3582,20 +3582,20 @@ textures/base_light/ceil1_4_1k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_2k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 2000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3604,20 +3604,20 @@ textures/base_light/ceil1_4_2k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_4k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3626,20 +3626,20 @@ textures/base_light/ceil1_4_4k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_5k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 5000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3648,20 +3648,20 @@ textures/base_light/ceil1_4_5k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_8k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3670,20 +3670,20 @@ textures/base_light/ceil1_4_8k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_10k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 10000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3692,20 +3692,20 @@ textures/base_light/ceil1_4_10k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_15k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 15000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3714,20 +3714,20 @@ textures/base_light/ceil1_4_15k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_16k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 16000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3736,20 +3736,20 @@ textures/base_light/ceil1_4_16k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_20k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 20000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3758,20 +3758,20 @@ textures/base_light/ceil1_4_20k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_22k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 22000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3780,20 +3780,20 @@ textures/base_light/ceil1_4_22k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_30k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 30000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3802,20 +3802,20 @@ textures/base_light/ceil1_4_30k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_40k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 40000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3824,20 +3824,20 @@ textures/base_light/ceil1_4_40k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_50k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 50000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3846,20 +3846,20 @@ textures/base_light/ceil1_4_50k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_70k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 70000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3868,20 +3868,20 @@ textures/base_light/ceil1_4_70k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_90k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm metalsteps
 	q3map_surfacelight 90000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3890,20 +3890,20 @@ textures/base_light/ceil1_4_90k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_110k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 110000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3912,20 +3912,20 @@ textures/base_light/ceil1_4_110k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/ceil1_4_500k
 {
-	qer_editorimage textures/base_light/ceil1_4.tga
-	q3map_lightimage textures/base_light/ceil1_4.blend.tga
+	qer_editorimage textures/base_light/ceil1_4.png
+	q3map_lightimage textures/base_light/ceil1_4.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 500000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_4.tga
+		map textures/base_light/ceil1_4.png
 		rgbGen identity
 	}
 	{
@@ -3934,7 +3934,7 @@ textures/base_light/ceil1_4_500k
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_4.blend.tga
+		map textures/base_light/ceil1_4.blend.png
 		blendfunc add
 	}
 }
@@ -4362,13 +4362,13 @@ textures/base_light/xceil1_39_500k
 
 textures/base_light/xceil1_39_a
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 4000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -4377,20 +4377,20 @@ textures/base_light/xceil1_39_a
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }
 
 textures/base_light/xceil1_39_b
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 8000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -4399,7 +4399,7 @@ textures/base_light/xceil1_39_b
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }

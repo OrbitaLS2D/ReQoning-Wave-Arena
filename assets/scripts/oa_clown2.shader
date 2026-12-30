@@ -3,12 +3,12 @@
 
 textures/base_trim/wires01
 {
-	qer_editorimage textures/base_trim/wires01.tga
+	qer_editorimage textures/base_trim/wires01.png
 	cull none
 	surfaceparm alphashadow
 	surfaceparm trans
 	{
-		map textures/base_trim/wires01.tga
+		map textures/base_trim/wires01.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -22,12 +22,12 @@ textures/base_trim/wires01
 
 textures/base_trim/wires01_ass
 {
-	qer_editorimage textures/base_trim/wires01_ass.tga
+	qer_editorimage textures/base_trim/wires01_ass.png
 	cull none
 	surfaceparm alphashadow
 	surfaceparm trans
 	{
-		map textures/base_trim/wires01_ass.tga
+		map textures/base_trim/wires01_ass.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -41,12 +41,12 @@ textures/base_trim/wires01_ass
 
 textures/base_trim/wires02
 {
-	qer_editorimage textures/base_trim/wires02.tga
+	qer_editorimage textures/base_trim/wires02.png
 	cull none
 	surfaceparm alphashadow
 	surfaceparm trans
 	{
-		map textures/base_trim/wires02.tga
+		map textures/base_trim/wires02.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -239,13 +239,13 @@ textures/gothic_trim/zinc_shiny
 
 textures/base_floor/skylight_spec
 {
-	qer_editorimage textures/base_floor/skylight_spec.tga
+	qer_editorimage textures/base_floor/skylight_spec.png
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/base_floor/skylight_spec.tga
+		map textures/base_floor/skylight_spec.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -294,13 +294,13 @@ textures/gothic_trim/metalsupport4h_trans
 
 textures/base_wall/bluemetal2_shiny
 {
-	qer_editorimage textures/base_wall/bluemetal2_shiny.tga
+	qer_editorimage textures/base_wall/bluemetal2_shiny.png
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/bluemetal2_shiny.tga
+		map textures/base_wall/bluemetal2_shiny.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -309,13 +309,13 @@ textures/base_wall/bluemetal2_shiny
 
 textures/base_wall/bluemetal1b_shiny
 {
-	qer_editorimage textures/base_wall/bluemetal1b_shiny.tga
+	qer_editorimage textures/base_wall/bluemetal1b_shiny.png
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/bluemetal1b_shiny.tga
+		map textures/base_wall/bluemetal1b_shiny.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -324,10 +324,10 @@ textures/base_wall/bluemetal1b_shiny
 
 textures/base_wall/bluemetal2_noisy
 {
-	qer_editorimage textures/base_wall/bluemetal2_shiny.tga
+	qer_editorimage textures/base_wall/bluemetal2_shiny.png
 	surfaceparm metalsteps
 	{
-		map textures/base_wall/bluemetal2_shiny.tga
+		map textures/base_wall/bluemetal2_shiny.png
 		rgbgen identity
 	}
 	{
@@ -336,7 +336,7 @@ textures/base_wall/bluemetal2_noisy
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/bluemetal2_shiny.tga
+		map textures/base_wall/bluemetal2_shiny.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -349,9 +349,9 @@ textures/base_wall/bluemetal2_noisy
 
 textures/base_wall/bluemetal2_shiny_trans
 {
-	qer_editorimage textures/base_wall/bluemetal2_shiny.tga
+	qer_editorimage textures/base_wall/bluemetal2_shiny.png
 	{
-		map textures/base_wall/bluemetal2_shiny.tga
+		map textures/base_wall/bluemetal2_shiny.png
 		rgbgen identity
 	}
 	{
@@ -360,7 +360,7 @@ textures/base_wall/bluemetal2_shiny_trans
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/bluemetal2_shiny.tga
+		map textures/base_wall/bluemetal2_shiny.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -392,13 +392,13 @@ textures/gothic_trim/gothgrate2
 
 textures/base_wall/metalfloor_wall_14_specular
 {
-	qer_editorimage textures/base_wall/metalfloor_wall_14_specular.tga
+	qer_editorimage textures/base_wall/metalfloor_wall_14_specular.png
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/metalfloor_wall_14_specular.tga
+		map textures/base_wall/metalfloor_wall_14_specular.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -423,9 +423,9 @@ textures/clown/metalfloor_wall_14sr
 
 textures/base_wall/metalfloor_wall_15ow
 {
-	qer_editorimage textures/base_wall/metalfloor_wall_15ow.tga
+	qer_editorimage textures/base_wall/metalfloor_wall_15ow.png
 	{
-		map textures/base_wall/metalfloor_wall_15ow.tga
+		map textures/base_wall/metalfloor_wall_15ow.png
 		rgbgen identity
 	}
 	{
@@ -443,7 +443,7 @@ textures/base_wall/metalfloor_wall_15ow
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/metalfloor_wall_15ow.tga
+		map textures/base_wall/metalfloor_wall_15ow.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -471,7 +471,7 @@ textures/base_wall/metalfloor_wall_10
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/metalfloor_wall_10_glow.tga
+		map textures/base_wall/metalfloor_wall_10_glow.png
 		blendfunc blend
 		rgbGen wave sin 0 1 0 1
 	}
@@ -666,7 +666,7 @@ textures/base_floor/proto_rustygrate2
 	surfaceparm nodamage
 	cull none
 	{
-		map textures/base_floor/proto_rustygrate2.tga
+		map textures/base_floor/proto_rustygrate2.png
 		blendFunc gl_one gl_zero	
 		rgbGen identity
 		alphaFunc GE128
@@ -686,7 +686,7 @@ textures/base_floor/rusty_pentagrate
 	surfaceparm nodamage
 	cull none
 	{
-		map textures/base_floor/rusty_pentagrate.tga
+		map textures/base_floor/rusty_pentagrate.png
 		blendFunc gl_one gl_zero	
 		rgbGen identity
 		alphaFunc GE128
@@ -706,7 +706,7 @@ textures/base_floor/pjgrate1
 	surfaceparm nodamage
 	cull none
 	{
-		map textures/base_floor/pjgrate1.tga
+		map textures/base_floor/pjgrate1.png
 		blendFunc gl_one gl_zero	
 		rgbGen identity
 		alphaFunc GE128
@@ -726,7 +726,7 @@ textures/base_floor/pjgrate2
 	surfaceparm nodamage
 	cull none
 	{
-		map textures/base_floor/pjgrate2.tga
+		map textures/base_floor/pjgrate2.png
 		blendFunc gl_one gl_zero	
 		rgbGen identity
 		alphaFunc GE128
@@ -744,7 +744,7 @@ textures/base_floor/clangspot2
 {
 	surfaceparm metalsteps
 	{
-		map textures/base_floor/clangspot2.tga
+		map textures/base_floor/clangspot2.png
 		rgbgen identity
 	}
 	{
@@ -759,7 +759,7 @@ textures/base_floor/clangspot2
 		tcgen environment
 	}
 	{
-		map textures/base_floor/clangspot2.tga
+		map textures/base_floor/clangspot2.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -877,14 +877,14 @@ textures/proto2/concrete01wetwall
 
 textures/base_wall/patch10beatup_spec
 {
-	qer_editorimage textures/base_wall/patch10_beatup4_alpha.tga
+	qer_editorimage textures/base_wall/patch10_beatup4_alpha.png
 	surfaceparm metalsteps
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/base_wall/patch10_beatup4_alpha.tga
+		map textures/base_wall/patch10_beatup4_alpha.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -921,18 +921,18 @@ textures/base_wall/patch10shiny_trans
 
 textures/base_wall2/space_concrete
 {
-	qer_editorimage textures/base_wall2/space_panel_alt.tga
+	qer_editorimage textures/base_wall2/space_panel_alt.png
 	{
-		map textures/base_wall/concrete1.tga
+		map textures/base_wall/concrete1.png
 		rgbgen identity
 	}
 	{
-		map textures/base_wall2/space_panel_alt.tga
+		map textures/base_wall2/space_panel_alt.png
 		blendfunc filter
 		tcmod scale .1 .1
 	}
 	{
-		map textures/base_wall2/space_panel_alt2.tga
+		map textures/base_wall2/space_panel_alt2.png
 		blendfunc filter
 		tcmod scale .03 .03
 	}
@@ -950,7 +950,7 @@ textures/base_wall2/scuffs1
 	surfaceparm nolightmap
 	polygonoffset
 	{
-		map textures/base_wall2/scuffs1.tga
+		map textures/base_wall2/scuffs1.png
 		blendfunc filter
 		rgbgen identity
 	}

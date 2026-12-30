@@ -601,7 +601,7 @@ textures/base_wall2/space_panel
 		tcMod scale .5 .5
 	}
 	{
-		map textures/base_wall2/space_panel_alt.tga
+		map textures/base_wall2/space_panel_alt.png
 		blendFunc filter
 		rgbGen wave sin .5 0 0 0
 	}

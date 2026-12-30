@@ -26,13 +26,13 @@ textures/gothic_light/skulllight01
 
 textures/base_light/xceil1_39_1
 {
-	qer_editorimage textures/base_light/ceil1_39.tga
-	q3map_lightimage textures/base_light/ceil1_39.blend.tga
+	qer_editorimage textures/base_light/ceil1_39.png
+	q3map_lightimage textures/base_light/ceil1_39.blend.png
 	surfaceparm nomarks
 	q3map_surfacelight 1000
 	q3map_flare flareShader-wide
 	{
-		map textures/base_light/ceil1_39.tga
+		map textures/base_light/ceil1_39.png
 		rgbGen identity
 	}
 	{
@@ -41,7 +41,7 @@ textures/base_light/xceil1_39_1
 		tcGen lightmap 
 	}
 	{
-		map textures/base_light/ceil1_39.blend.tga
+		map textures/base_light/ceil1_39.blend.png
 		blendfunc add
 	}
 }

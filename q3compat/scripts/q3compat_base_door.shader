@@ -82,7 +82,7 @@ textures/base_door/shinymetaldoor
 		rgbGen identity
 	}
 	{
-		map textures/base_door/shinymetaldoor.tga
+		map textures/base_door/shinymetaldoor.png
 		blendFunc GL_ONE_MINUS_SRC_ALPHA GL_SRC_ALPHA
 		rgbGen identity
 	}
@@ -102,7 +102,7 @@ textures/base_door/shinymetaldoor_outside
 		rgbGen identity
 	}
 	{
-		map textures/base_door/shinymetaldoor_outside.tga
+		map textures/base_door/shinymetaldoor_outside.png
 		blendFunc GL_ONE_MINUS_SRC_ALPHA GL_SRC_ALPHA
 		rgbGen identity
 	}

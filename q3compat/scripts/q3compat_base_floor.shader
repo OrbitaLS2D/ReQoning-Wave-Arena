@@ -761,7 +761,7 @@ textures/base_floor/clang_floor3blava
 		rgbGen identity
 	}
 	{
-		map textures/base_floor/clang_floor3blava.tga
+		map textures/base_floor/clang_floor3blava.png
 		blendfunc blend
 	}
 }
@@ -802,13 +802,13 @@ textures/base_floor/concretefloor1
 		rgbgen wave sin .25 0 0 0
 	}
 	{
-		map textures/base_floor/concretefloor1.tga
+		map textures/base_floor/concretefloor1.png
 		blendFunc GL_ZERO GL_SRC_ALPHA
 		tcmod scale .1 .1
 		rgbgen identity
 	}
 	{
-		map textures/base_floor/concretefloor1.tga
+		map textures/base_floor/concretefloor1.png
 		blendFunc GL_ONE GL_SRC_ALPHA
 		tcmod turb sin .5 1 0 1
 		rgbgen identity
@@ -831,7 +831,7 @@ textures/base_floor/floor3_3dark_ow
 		rgbGen identity
 	}
 	{
-		map textures/base_floor/floor3_3dark_ow.tga
+		map textures/base_floor/floor3_3dark_ow.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -854,7 +854,7 @@ textures/base_floor/metalbridge04dbroke
 		rgbGen identity
 	}
 	{
-		map textures/base_floor/metalbridge04dbroke.tga
+		map textures/base_floor/metalbridge04dbroke.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}

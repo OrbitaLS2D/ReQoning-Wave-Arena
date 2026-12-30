@@ -113,7 +113,7 @@ textures/base_trim/dark_tin
 
 textures/base_trim/dark_tin2_trans
 {
-	qer_editorimage textures/base_trim/dark_tin2.tga
+	qer_editorimage textures/base_trim/dark_tin2.png
 	surfaceparm nonsolid
 	{
 		map textures/effects/tinfx.tga
@@ -121,7 +121,7 @@ textures/base_trim/dark_tin2_trans
 		rgbGen vertex
 	}
 	{
-		map textures/base_trim/dark_tin2.tga
+		map textures/base_trim/dark_tin2.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}

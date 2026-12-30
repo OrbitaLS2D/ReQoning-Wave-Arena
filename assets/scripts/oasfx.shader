@@ -175,7 +175,7 @@ textures/sfx/portal_sfx
 	surfaceparm nolightmap
 	
 	{
-		map textures/acc_dm3/portal_sfx.tga
+		map textures/acc_dm3/portal_sfx.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 	}

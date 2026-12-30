@@ -16,21 +16,21 @@ textures/bubctf1/bubctf1_skybox
 
 textures/bubctf1/e8_launchpad1
 {
-	q3map_lightimage textures/bubctf1/e8_launchpad1.blend.tga
+	q3map_lightimage textures/bubctf1/e8_launchpad1.blend.png
 	surfaceparm nodamage
 	q3map_surfacelight 100
 	{
-		map textures/bubctf1/e8_launchpad1_fx.tga
+		map textures/bubctf1/e8_launchpad1_fx.png
 		rgbGen identity
 		tcMod scroll 0 3
 	}
 	{
-		map textures/bubctf1/e8_launchpad1.tga
+		map textures/bubctf1/e8_launchpad1.png
 		blendfunc blend
 		rgbGen identity
 	}
 	{
-		map textures/bubctf1/e8_launchpad1.blend.tga
+		map textures/bubctf1/e8_launchpad1.blend.png
 		blendfunc add
 		rgbGen wave triangle 0.2 2 1 2 
 	}
@@ -44,21 +44,21 @@ textures/bubctf1/e8_launchpad1
 
 textures/bubctf1/e8_launchpad1r
 {
-	q3map_lightimage textures/bubctf1/e8_launchpad1.blendr.tga
+	q3map_lightimage textures/bubctf1/e8_launchpad1.blendr.png
 	surfaceparm nodamage
 	q3map_surfacelight 100
 	{
-		map textures/bubctf1/e8_launchpad1_fxr.tga
+		map textures/bubctf1/e8_launchpad1_fxr.png
 		rgbGen identity
 		tcMod scroll 0 3
 	}
 	{
-		map textures/bubctf1/e8_launchpad1r.tga
+		map textures/bubctf1/e8_launchpad1r.png
 		blendfunc blend
 		rgbGen identity
 	}
 	{
-		map textures/bubctf1/e8_launchpad1.blendr.tga
+		map textures/bubctf1/e8_launchpad1.blendr.png
 		blendfunc add
 		rgbGen wave triangle 0.2 2 1 2 
 	}
@@ -77,7 +77,7 @@ textures/bubctf1/e8_jumppad02
 	polygonoffset
 	q3map_surfacelight 200
 	{
-		map textures/bubctf1/e8_jumppad02.tga
+		map textures/bubctf1/e8_jumppad02.png
 		rgbGen identity
 	}
 	{
@@ -87,7 +87,7 @@ textures/bubctf1/e8_jumppad02
 		tcMod stretch sin 1 0.8 1 0.4 
 	}
 	{
-		map textures/bubctf1/e8_jumppad02.tga
+		map textures/bubctf1/e8_jumppad02.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -106,7 +106,7 @@ textures/bubctf1/e8_jumppad02r
 	polygonoffset
 	q3map_surfacelight 200
 	{
-		map textures/bubctf1/e8_jumppad02r.tga
+		map textures/bubctf1/e8_jumppad02r.png
 		rgbGen identity
 	}
 	{
@@ -116,7 +116,7 @@ textures/bubctf1/e8_jumppad02r
 		tcMod stretch sin 1 0.8 1 0.4 
 	}
 	{
-		map textures/bubctf1/e8_jumppad02r.tga
+		map textures/bubctf1/e8_jumppad02r.png
 		blendfunc blend
 		rgbGen identity
 	}

@@ -11,7 +11,7 @@ textures/base_wall2/ntrl_techfloor_kc
 	nopicmip
 	polygonoffset
 	{
-		clampmap textures/base_wall2/ntrl_techfloor_kc.tga
+		clampmap textures/base_wall2/ntrl_techfloor_kc.png
 		alphafunc GE128
 		depthwrite
 		tcMod rotate 45
@@ -34,7 +34,7 @@ textures/base_wall2/techfloor_kc
 	nopicmip
 	polygonoffset
 	{
-		clampmap textures/base_wall2/techfloor_kc.tga
+		clampmap textures/base_wall2/techfloor_kc.png
 		alphafunc GE128
 		depthwrite
 		tcMod rotate 45
@@ -57,7 +57,7 @@ textures/base_wall2/techfloor_kc_blue
 	nopicmip
 	polygonoffset
 	{
-		clampmap textures/base_wall2/techfloor_kc_blue.tga
+		clampmap textures/base_wall2/techfloor_kc_blue.png
 		alphafunc GE128
 		depthwrite
 		tcMod rotate 45

@@ -47,13 +47,13 @@ textures/acc_dm3/stripes_nonsolid
 textures/acc_dm3/grind
 {
 	qer_trans 0.5
-	q3map_lightimage textures/acc_dm3/grind.tga
+	q3map_lightimage textures/acc_dm3/grind.png
 	surfaceparm trans
 	surfaceparm alphashadow
 	surfaceparm metalsteps
 	cull none
 	{
-		map textures/acc_dm3/grind.tga
+		map textures/acc_dm3/grind.png
 		blendfunc GL_ONE GL_ZERO
 		alphafunc GE128
 		depthwrite
@@ -112,7 +112,7 @@ textures/acc_dm3/fx_dm3sky
 		map textures/acc_dm3/sp_flatsky.jpg
 	}
 	{
-		map textures/acc_dm3/sp_flatsky2.tga
+		map textures/acc_dm3/sp_flatsky2.png
 		blendfunc blend
 		tcMod scroll 0.002 0.01
 		tcMod scale 3 3
@@ -143,12 +143,12 @@ textures/acc_dm3/brwnwater
 	surfaceparm water
 	cull disable
 	{
-		map textures/acc_dm3/brwnwater.tga
+		map textures/acc_dm3/brwnwater.png
 		blendFunc blend
 		tcmod scroll .025 -.01
 	}
 	{
-		map textures/acc_dm3/brwnwater.tga
+		map textures/acc_dm3/brwnwater.png
 		blendFunc filter
 		tcmod scroll .05 -.007
 		tcmod turb .1 .1 .1 .1
@@ -162,7 +162,7 @@ textures/acc_dm3/fx_portal
 	surfaceparm nolightmap
 	surfaceparm nomarks
 	{
-		map textures/acc_dm3/portal_sfx.tga
+		map textures/acc_dm3/portal_sfx.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 	}
@@ -202,14 +202,14 @@ textures/acc_dm3/sqrlight
 		map textures/acc_dm3/sqrlight_dn.jpg
 	}
 	{
-		map textures/acc_dm3/fx_window.tga
+		map textures/acc_dm3/fx_window.png
 		tcgen environment
 		rgbgen identity
 		blendFunc blend
 		depthFunc equal
 	}
 	{
-		map textures/acc_dm3/sqrlight_up.tga
+		map textures/acc_dm3/sqrlight_up.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -223,14 +223,14 @@ textures/acc_dm3/comp
 		map textures/acc_dm3/comp.jpg
 	}
 	{
-		map textures/acc_dm3/fx_window.tga
+		map textures/acc_dm3/fx_window.png
 		tcgen environment
 		rgbgen identity
 		blendFunc blend
 		depthFunc equal
 	}
 	{
-		map textures/acc_dm3/comp_up.tga
+		map textures/acc_dm3/comp_up.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -241,7 +241,7 @@ textures/acc_dm3/comp
 		depthfunc equal
 	}
 	{
-		map textures/acc_dm3/comp_lght.tga
+		map textures/acc_dm3/comp_lght.png
 		blendfunc blend
 	}
 }
@@ -254,7 +254,7 @@ textures/acc_dm3/decalcomputer
 	surfaceparm nonsolid
 	polygonoffset
 	{
-		map textures/acc_dm3/decalcomputer.tga
+		map textures/acc_dm3/decalcomputer.png
 		blendfunc blend
 		rgbgen vertex
 	}
@@ -270,7 +270,7 @@ textures/acc_dm3/wires1
 	surfaceparm alphashadow
 	polygonoffset
 	{
-		map textures/acc_dm3/wires1.tga
+		map textures/acc_dm3/wires1.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -292,7 +292,7 @@ textures/acc_dm3/wires2
 	surfaceparm alphashadow
 	polygonoffset
 	{
-		map textures/acc_dm3/wires2.tga
+		map textures/acc_dm3/wires2.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -312,7 +312,7 @@ textures/acc_dm3/decalitem
 	surfaceparm nonsolid
 	polygonoffset
 	{
-		map textures/acc_dm3/decalitem.tga
+		map textures/acc_dm3/decalitem.png
 		blendfunc blend
 		rgbgen vertex
 	}
@@ -325,7 +325,7 @@ textures/acc_dm3/ind_wall1
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	{
-		map textures/acc_dm3/ind_wall1.tga
+		map textures/acc_dm3/ind_wall1.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -345,7 +345,7 @@ textures/acc_dm3/ind_x1
 	surfaceparm nonsolid
 	surfaceparm alphashadow
 	{
-		map textures/acc_dm3/ind_x1.tga
+		map textures/acc_dm3/ind_x1.png
 		alphafunc GE128
 		depthwrite
 	}
@@ -360,19 +360,19 @@ textures/acc_dm3/ind_x1
 textures/acc_dm5/flame
 {
         q3map_flare textures/sfx/flameflare
-	qer_editorimage textures/acc_dm5/flame.tga
+	qer_editorimage textures/acc_dm5/flame.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	surfaceparm nolightmap
 	cull none
 	{
-		map textures/acc_dm5/flame.tga
+		map textures/acc_dm5/flame.png
 		tcMod Scroll 1 0
 		blendFunc blend
 	}
 	{
-		map textures/acc_dm5/flame.tga
+		map textures/acc_dm5/flame.png
 		blendFunc blend
 		tcMod Scroll -.6 0
 		rgbGen wave sin 2 0 .1 1.5
@@ -388,20 +388,20 @@ textures/acc_dm5/fx_waterfall
 	cull none
 	deformVertexes wave 32 sin 1.5 1.7 .5 1
 	{
-		map textures/acc_dm5/WaterFall1B.tga
+		map textures/acc_dm5/WaterFall1B.png
 		blendFunc blend
 		tcmod scale .5 .5
 		tcmod scroll 0.1 -1
 	}
 	{
-		map textures/acc_dm5/WaterFall1B.tga
+		map textures/acc_dm5/WaterFall1B.png
 		blendFunc blend
 		tcmod turb .05 -0.5 0 0.02
 		tcmod scale .5 .5
 		tcmod scroll 0.1 -2
 	}
 	{
-		map textures/acc_dm5/WaterFall1A.tga
+		map textures/acc_dm5/WaterFall1A.png
 		blendFunc blend
 		tcmod scale .5 .5
 		tcmod scroll .02 -3
@@ -416,12 +416,12 @@ textures/acc_dm5/brwnwater
 	cull disable
 	deformVertexes wave 32 sin .7 .7 .7 .5
 	{
-		map textures/acc_dm5/brwnwater.tga
+		map textures/acc_dm5/brwnwater.png
 		blendFunc blend
 		tcmod scroll .025 -.001
 	}
 	{
-		map textures/acc_dm5/brwnwater.tga
+		map textures/acc_dm5/brwnwater.png
 		blendFunc blend
 		tcmod scroll .04 -.002
 		tcmod turb .05 -0.05 0.05 0.01
@@ -435,7 +435,7 @@ textures/acc_dm5/fx_portal
 	surfaceparm nolightmap
 	surfaceparm noimpact
 	{
-		map textures/acc_dm5/portal_sfx.tga
+		map textures/acc_dm5/portal_sfx.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 	}
@@ -461,7 +461,7 @@ textures/acc_dm5/fx_sky
 	q3map_surfacelight 20
 	skyParms full 700 -
 	{
-		map textures/acc_dm5/sky.tga
+		map textures/acc_dm5/sky.png
 		tcMod scroll -0.013 0.04
 	}
 }
@@ -478,27 +478,27 @@ textures/acc_dm5/fx_lums
 	DeformVertexes autosprite
 
 	{
-		map textures/acc_dm5/lum1c.tga
+		map textures/acc_dm5/lum1c.png
 		blendfunc blend
 		rgbGen wave sin 1 .5 0 .1
 		tcMod rotate 50
 		tcmod turb .2 -0.4 0.1 0.2
 	}
 	{
-		map textures/acc_dm5/lum1a.tga
+		map textures/acc_dm5/lum1a.png
 		tcmod scale 1.2 1.2
 		blendfunc blend
 		rgbGen wave sin 1 .5 0 .1
 		tcMod rotate -120
 	}
 	{
-		map textures/acc_dm5/lum1b.tga
+		map textures/acc_dm5/lum1b.png
 		blendfunc blend
 		tcmod scale 1 1
 		tcMod rotate 10
 	}
 	{
-		map textures/acc_dm5/lum1c.tga
+		map textures/acc_dm5/lum1c.png
 		blendfunc blend
 		tcmod scale 1 1
 		rgbGen wave sin 1 .5 0 .2
@@ -539,21 +539,21 @@ textures/acc_dm5/roots_moss
 
 textures/acc_dm5/watershore
 {
-	qer_editorimage textures/acc_dm5/watershore.tga
+	qer_editorimage textures/acc_dm5/watershore.png
 	surfaceparm noimpact
 	surfaceparm nonsolid
 	surfaceparm trans
 	cull none
 
 	{
-		map textures/acc_dm5/watershore.tga
+		map textures/acc_dm5/watershore.png
 		blendFunc blend
 		tcmod turb .05 -0.5 .1 0.02
 		tcmod scroll 0 -1.5
 		tcMod stretch sin 1 -0.01 0 0.1
 	}
 	{
-		map textures/acc_dm5/watershore.tga
+		map textures/acc_dm5/watershore.png
 		blendFunc blend
 		tcmod scroll .1 -2
 	}
@@ -562,12 +562,12 @@ textures/acc_dm5/watershore
 textures/acc_dm5/woodenbarrier
 {
 	qer_trans 0.5
-	q3map_lightimage textures/acc_dm5/woodenbarrier.tga
+	q3map_lightimage textures/acc_dm5/woodenbarrier.png
 	cull none
 	surfaceparm alphashadow
 	surfaceparm trans
 	{
-		map textures/acc_dm5/woodenbarrier.tga
+		map textures/acc_dm5/woodenbarrier.png
 		blendfunc GL_ONE GL_ZERO
 		alphafunc GE128
 		depthwrite

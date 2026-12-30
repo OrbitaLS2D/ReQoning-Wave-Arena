@@ -222,7 +222,7 @@ textures/base_support/cable_trans
 		rgbGen identity
 	}
 	{
-		map textures/base_support/cable_trans.tga
+		map textures/base_support/cable_trans.png
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}

@@ -99,27 +99,27 @@ textures/cosmo_sfx/pad_lums
 	DeformVertexes autosprite
 
 	{
-		map textures/acc_dm5/lum1c.tga
+		map textures/acc_dm5/lum1c.png
 		blendfunc blend
 		rgbGen wave sin 1 .5 0 .1
 		tcMod scroll -0.15 1.5
 		tcMod turb .2 -0.4 0.1 0.2
 	}
 	{
-		map textures/acc_dm5/lum1a.tga
+		map textures/acc_dm5/lum1a.png
 		tcmod scale 1.2 1.2
 		blendfunc blend
 		rgbGen wave sin 1 .5 0 .1
 		tcMod scroll -0.2 0.75
 	}
 	{
-		map textures/acc_dm5/lum1b.tga
+		map textures/acc_dm5/lum1b.png
 		blendfunc blend
 		tcmod scale 1 1
 		tcMod scroll -0.5 1.1
 	}
 	{
-		map textures/acc_dm5/lum1c.tga
+		map textures/acc_dm5/lum1c.png
 		blendfunc blend
 		tcMod scale 1 1
 		tcMod scroll 0.5 2.0
@@ -1125,12 +1125,12 @@ textures/base_floor/clang_floor_s2{	qer_editorimage textures/base_floor/clang_
 	{		map $lightmap 		blendfunc filter		rgbGen identity	}
 }
 
-textures/base_floor/clang_decal2{	qer_editorimage textures/base_floor/clang_decal2.tga	nopicmip
+textures/base_floor/clang_decal2{	qer_editorimage textures/base_floor/clang_decal2.png	nopicmip
     polygonOffset
     surfaceparm metalsteps
 
     {
-        map textures/base_floor/clang_decal2.tga
+        map textures/base_floor/clang_decal2.png
         blendFunc blend
 		rgbGen identity
 	}

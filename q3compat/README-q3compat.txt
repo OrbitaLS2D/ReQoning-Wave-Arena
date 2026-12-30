@@ -44,7 +44,9 @@ Current status (where we left off, Dec 29, 2026):
   textures) is deferred with the later JPG decision. Stage 11 converted
   gfx/misc/console01 and gfx/misc/sun to PNG, so the compatibility pak has
   no TGA images left; the standalone compatibility JPGs stay JPG for now.
-  Next is stage 12 (the first OpenArena texture batch). Earlier TGA notes
+  Stage 12 converted the first OpenArena texture batch
+  (assets/textures/acc_dm3 through bubctf1) to PNG. Next is stage 13.
+  Earlier TGA notes
   below are history.
 
 Earlier status (Dec 28, 2026):

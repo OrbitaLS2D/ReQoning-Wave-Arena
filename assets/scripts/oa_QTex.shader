@@ -232,7 +232,7 @@ textures/ecop1_7
 {
 	surfaceparm metalsteps
 	{
-		map textures/base_trim/metal2_2.tga
+		map textures/base_trim/metal2_2.png
 		rgbGen const ( 0.67451 0.494118 0.435294 )
 		tcMod scale 2 2
 	}
