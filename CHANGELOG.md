@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replaced the grenade projectile (`models/ammo/grenade1.md3`) with an original CPMA-style rounded gunmetal capsule with a rich green band matching the grenade weapon icon (`models/ammo/grenade1.png`, `scripts/rwa_grenade.shader`).
+
 - Recolored the plasma impact explosion (`models/weaphits/plasmaboom.png`, replacing the red-orange JPG) to blue matching the plasma projectile, and reduced the plasma wall mark radius from 16 to 10 so it matches the projectile size.
 
 - Shortened medal reward display time from 3 seconds to 2 seconds and raised the medal queue from 10 to 16 (matching FnQL), so bursts of medals and their announcer calls play through faster without dropping extras.
