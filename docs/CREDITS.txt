@@ -266,7 +266,9 @@ tables and shared headers) and the character, item, weapon and chat files
 for the 10 shipped player models come from OpenArena 0.8.8 (pak6-misc.pk3
 and pak6-patch088.pk3), GNU GPL v2, based on Mr. Elusive's Quake III bot
 files. scripts/bots.txt is based on the OpenArena scripts/bots.txt and
-lists only the 10 shipped RWA bots. New trash-talk lines were added to the
+lists the 10 shipped RWA bots plus one bot for each alternate
+skin (Ghost, Headcrash, Macho, Deimos, Ankha, Luna, Herzog, Skulldroid,
+and Ember), whose files are copies of their model's bot files. New trash-talk lines were added to the
 per-bot chat files (botfiles/bots/*_t.c) by Pew Pew Productions.
 
 Q3/Q3TA compatibility pack (rwapak5-q3compat.pk3)

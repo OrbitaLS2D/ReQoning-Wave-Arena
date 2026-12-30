@@ -1,4 +1,4 @@
-// ReQoning Wave Arena bots: the 10 shipped player models only.
+// ReQoning Wave Arena bots: the 10 shipped player models, plus one bot for each alternate skin.
 // Based on OpenArena 0.8.8 scripts/bots.txt (GPL v2 or later).
 {
 name		Beret
@@ -49,4 +49,49 @@ aifile	bots/skelebot_c.c
 name		Neko
 model		neko
 aifile	bots/neko_c.c
+}
+{
+name		Ghost
+model		assassin/ghost
+aifile	bots/ghost_c.c
+}
+{
+name		Headcrash
+model		beret/headcrash
+aifile	bots/headcrash_c.c
+}
+{
+name		Macho
+model		beret/macho
+aifile	bots/macho_c.c
+}
+{
+name		Deimos
+model		grism/deimos
+aifile	bots/deimos_c.c
+}
+{
+name		Ankha
+model		neko/ankha
+aifile	bots/ankha_c.c
+}
+{
+name		Luna
+model		neko/luna
+aifile	bots/luna_c.c
+}
+{
+name		Herzog
+model		sergei/herzog
+aifile	bots/herzog_c.c
+}
+{
+name		Skulldroid
+model		skelebot/skulldroid
+aifile	bots/skulldroid_c.c
+}
+{
+name		Ember
+model		praetor/ember
+aifile	bots/ember_c.c
 }
