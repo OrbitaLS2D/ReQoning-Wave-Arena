@@ -69,7 +69,9 @@ Current status (where we left off, Dec 29, 2026):
   the .png font images.
   Stage 31 converted the OpenArena icons and team icons to
   PNG and kept the 7 existing icon PNGs, removing their TGA copies.
-  Next is stage 32 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 32 converted the OpenArena menu art and medal images
+  to PNG.
+  Next is stage 33 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

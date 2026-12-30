@@ -315,7 +315,7 @@ medal_impressive
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_impressive.tga
+		clampmap menu/medals/medal_impressive.png
 		blendFunc blend
 	}
 }
@@ -323,7 +323,7 @@ medal_excellent
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_excellent.tga
+		clampmap menu/medals/medal_excellent.png
 		blendFunc blend
 	}
 }
@@ -331,7 +331,7 @@ medal_gauntlet
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_gauntlet.tga
+		clampmap menu/medals/medal_gauntlet.png
 		blendFunc blend
 	}
 }
@@ -339,7 +339,7 @@ medal_assist
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_assist.tga
+		clampmap menu/medals/medal_assist.png
 		blendFunc blend
 	}
 }
@@ -347,7 +347,7 @@ medal_defend
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_defend.tga
+		clampmap menu/medals/medal_defend.png
 		blendFunc blend
 	}
 }
@@ -355,7 +355,7 @@ medal_capture
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_capture.tga
+		clampmap menu/medals/medal_capture.png
 		blendFunc blend
 	}
 }
@@ -364,7 +364,7 @@ medal_frags
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_frags.tga
+		clampmap menu/medals/medal_frags.png
 		blendFunc blend
 	}
 }
@@ -372,7 +372,7 @@ medal_accuracy
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_accuracy.tga
+		clampmap menu/medals/medal_accuracy.png
 		blendFunc blend
 	}
 }
@@ -380,7 +380,7 @@ medal_telefrag
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_telefrag.tga
+		clampmap menu/medals/medal_telefrag.png
 		blendFunc blend
 	}
 }
@@ -388,7 +388,7 @@ medal_telemissilefrag
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_teleprojectile.tga
+		clampmap menu/medals/medal_teleprojectile.png
 		blendFunc blend
 	}
 }
@@ -396,7 +396,7 @@ medal_rocketsniper
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_rocketsniper.tga
+		clampmap menu/medals/medal_rocketsniper.png
 		blendFunc blend
 	}
 }
@@ -404,7 +404,7 @@ medal_fullsg
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_fullsg.tga
+		clampmap menu/medals/medal_fullsg.png
 		blendFunc blend
 	}
 }
@@ -412,7 +412,7 @@ medal_immortality
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_immortality.tga
+		clampmap menu/medals/medal_immortality.png
 		blendFunc blend
 	}
 }
@@ -420,7 +420,7 @@ medal_airrocket
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_airrocket.tga
+		clampmap menu/medals/medal_airrocket.png
 		blendFunc blend
 	}
 }
@@ -428,7 +428,7 @@ medal_airgrenade
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_airnade.tga
+		clampmap menu/medals/medal_airnade.png
 		blendFunc blend
 	}
 }
@@ -436,7 +436,7 @@ medal_rocketrail
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_rocketrail.tga
+		clampmap menu/medals/medal_rocketrail.png
 		blendFunc blend
 	}
 }
@@ -444,7 +444,7 @@ medal_lgrail
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_lgrail.tga
+		clampmap menu/medals/medal_lgrail.png
 		blendFunc blend
 	}
 }
@@ -452,7 +452,7 @@ medal_railtwo
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_multirail.tga
+		clampmap menu/medals/medal_multirail.png
 		blendFunc blend
 	}
 }
@@ -460,7 +460,7 @@ medal_grave
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_grave.tga
+		clampmap menu/medals/medal_grave.png
 		blendFunc blend
 	}
 }
@@ -468,7 +468,7 @@ medal_twitchrail
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_aimbot.tga
+		clampmap menu/medals/medal_aimbot.png
 		blendFunc blend
 	}
 }
@@ -476,7 +476,7 @@ medal_showstopper
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_stopper.tga
+		clampmap menu/medals/medal_stopper.png
 		blendFunc blend
 	}
 }
@@ -484,7 +484,7 @@ medal_ambush
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_ambush.tga
+		clampmap menu/medals/medal_ambush.png
 		blendFunc blend
 	}
 }
@@ -492,7 +492,7 @@ medal_kamikaze
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_kamikaze.tga
+		clampmap menu/medals/medal_kamikaze.png
 		blendFunc blend
 	}
 }
@@ -500,7 +500,7 @@ medal_strongman
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_strongman.tga
+		clampmap menu/medals/medal_strongman.png
 		blendFunc blend
 	}
 }
@@ -508,7 +508,7 @@ medal_hero
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_star.tga
+		clampmap menu/medals/medal_star.png
 		blendFunc blend
 	}
 }
@@ -516,7 +516,7 @@ medal_rat
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_rat.tga
+		clampmap menu/medals/medal_rat.png
 		blendFunc blend
 	}
 }
@@ -524,7 +524,7 @@ medal_butcher
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_butcher.tga
+		clampmap menu/medals/medal_butcher.png
 		blendFunc blend
 	}
 }
@@ -532,7 +532,7 @@ medal_killingspree
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_killspree10.tga
+		clampmap menu/medals/medal_killspree10.png
 		blendFunc blend
 	}
 }
@@ -540,7 +540,7 @@ medal_rampage
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_killspree20.tga
+		clampmap menu/medals/medal_killspree20.png
 		blendFunc blend
 	}
 }
@@ -548,7 +548,7 @@ medal_massacre
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_killspree30.tga
+		clampmap menu/medals/medal_killspree30.png
 		blendFunc blend
 	}
 }
@@ -556,7 +556,7 @@ medal_unstoppable
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_killspree40.tga
+		clampmap menu/medals/medal_killspree40.png
 		blendFunc blend
 	}
 }
@@ -564,7 +564,7 @@ medal_grimreaper
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_killspree50.tga
+		clampmap menu/medals/medal_killspree50.png
 		blendFunc blend
 	}
 }
@@ -572,7 +572,7 @@ medal_revenge
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_revenge.tga
+		clampmap menu/medals/medal_revenge.png
 		blendFunc blend
 	}
 }
@@ -580,7 +580,7 @@ medal_berserker
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_berserker.tga
+		clampmap menu/medals/medal_berserker.png
 		blendFunc blend
 	}
 }
@@ -588,7 +588,7 @@ medal_vaporized
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_vaporized.tga
+		clampmap menu/medals/medal_vaporized.png
 		blendFunc blend
 	}
 }
@@ -596,7 +596,7 @@ medal_perfect
 {
 	nopicmip
 	{
-		clampmap menu/medals/medal_perfect.tga
+		clampmap menu/medals/medal_perfect.png
 		blendFunc blend
 	}
 }

@@ -898,7 +898,7 @@ menu/medals/medal_accuracy
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_accuracy.tga
+		clampmap menu/medals/medal_accuracy.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
@@ -910,7 +910,7 @@ menu/medals/medal_capture
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_capture.tga
+		clampmap menu/medals/medal_capture.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
@@ -922,7 +922,7 @@ menu/medals/medal_excellent
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_excellent.tga
+		clampmap menu/medals/medal_excellent.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
@@ -934,7 +934,7 @@ menu/medals/medal_frags
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_frags.tga
+		clampmap menu/medals/medal_frags.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
@@ -946,7 +946,7 @@ menu/medals/medal_gauntlet
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_gauntlet.tga
+		clampmap menu/medals/medal_gauntlet.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
@@ -958,7 +958,7 @@ menu/medals/medal_impressive
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_impressive.tga
+		clampmap menu/medals/medal_impressive.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
@@ -970,7 +970,7 @@ menu/medals/medal_victory
 	nopicmip
 	nomipmaps
 	{
-		clampmap menu/medals/medal_victory.tga
+		clampmap menu/medals/medal_victory.png
 		blendFunc blend
 		rgbGen vertex
 		alphaGen vertex
