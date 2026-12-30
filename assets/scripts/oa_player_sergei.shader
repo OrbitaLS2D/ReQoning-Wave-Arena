@@ -156,3 +156,57 @@ models/players/sergei/hairsblue
 		detail
 	}
 }
+
+// RWA: herzog is the original blue Sergei skin, with its uniform recolored to the Grism indigo colors.
+
+models/players/sergei/faceherzog
+{
+	cull disable
+	{
+		map models/players/sergei/faceherzog.png
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/players/sergei/faceherzog.png
+		blendfunc gl_src_alpha gl_one
+		rgbGen lightingDiffuse
+		alphaGen lightingSpecular
+		detail
+	}
+}
+
+models/players/sergei/skinherzog
+{
+	cull disable
+	{
+		map models/players/sergei/skinherzog.png
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/players/sergei/skinherzog.png
+		blendfunc gl_src_alpha gl_one
+		rgbGen lightingDiffuse
+		alphaGen lightingSpecular
+		detail
+	}
+}
+
+models/players/sergei/hairsherzog
+{
+	cull disable
+	{
+		map models/players/sergei/hairsherzog.png
+		rgbGen lightingDiffuse
+		depthWrite
+		alphaFunc GE128
+	}
+	{
+		map models/players/sergei/hairsherzog.png
+		blendfunc gl_src_alpha gl_one
+		rgbGen lightingDiffuse
+		tcGen environment 
+		depthFunc equal
+		alphaGen lightingSpecular
+		detail
+	}
+}
