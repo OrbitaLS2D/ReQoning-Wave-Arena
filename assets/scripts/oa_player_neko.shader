@@ -134,3 +134,48 @@ models/players/neko/neko_red
 		detail
 	}
 }
+
+// RWA: ankha is the original yellow/blue Neko skin; same shaders as the old blue ones.
+
+models/players/neko/hair_ankha
+{
+	cull disable
+	{
+		map models/players/neko/hair_ankha.png
+		rgbGen lightingDiffuse
+		alphaFunc GE128
+	}
+	{
+		map models/players/neko/hair_spec.png
+		blendfunc gl_src_alpha gl_one
+		rgbGen lightingDiffuse
+		depthFunc equal
+		alphaGen lightingSpecular
+		detail
+	}
+}
+
+models/players/neko/botm_ankha
+{
+	cull disable
+	{
+		map models/players/neko/botm_ankha.png
+		rgbGen lightingDiffuse
+		alphaFunc GE128
+	}
+}
+
+models/players/neko/neko_ankha
+{
+	{
+		map models/players/neko/neko_ankha.png
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/players/neko/neko_ankha.png
+		blendfunc gl_src_alpha gl_one
+		rgbGen lightingDiffuse
+		alphaGen lightingSpecular
+		detail
+	}
+}
