@@ -1495,7 +1495,7 @@ plasmaExplosion
 {
 	cull disable
 	{
-		clampmap models/weaphits/plasmaboom.tga
+		clampmap models/weaphits/plasmaboom.png
 		blendFunc add
 		tcMod stretch triangle .6 0.1 0 8
 		tcMod rotate 999

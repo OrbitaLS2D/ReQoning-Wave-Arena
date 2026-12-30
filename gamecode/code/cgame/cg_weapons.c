@@ -2116,7 +2116,7 @@ void CG_MissileHitWall( weapon_t weapon, int clientNum, vec3_t origin, vec3_t di
 		shader = cgs.media.plasmaExplosionShader;
 		sfx = cgs.media.sfx_plasmaexp;
 		mark = cgs.media.energyMarkShader;
-		radius = 16;
+		radius = 10;	// RWA: match the plasma ball's visible core size
 		break;
 	case WP_BFG:
 		mod = cgs.media.dishFlashModel;
