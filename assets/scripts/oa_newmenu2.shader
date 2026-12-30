@@ -12,7 +12,7 @@ ui/assets/loading
 gfx/ui/ingamemenubg
 {
 	{
-		map gfx/ui/ingamemenubg.tga
+		map gfx/ui/ingamemenubg.png
 		blendfunc blend
 	}
 }

@@ -40,13 +40,13 @@ models/weapons/vulcan/skin
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/detail/d_met.tga
+		map gfx/fx/detail/d_met.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
 	}
 	{
-		map gfx/fx/spec/spots.tga
+		map gfx/fx/spec/spots.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 

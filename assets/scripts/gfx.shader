@@ -18,7 +18,7 @@ lagometer
 {
 	nopicmip
 	{
-		map gfx/2d/lag.tga
+		map gfx/2d/lag.png
 	}
 }
 
@@ -911,7 +911,7 @@ gfx/2d/cursor
 sprites/balloon3
 {
 	{
-		map sprites/balloon4.tga
+		map sprites/balloon4.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -948,7 +948,7 @@ markShadow
 {
 	polygonOffset
 	{
-		map gfx/damage/shadow.tga
+		map gfx/damage/shadow.png
 		blendFunc GL_ZERO GL_ONE_MINUS_SRC_COLOR
 		rgbGen exactVertex
 	}	
@@ -968,7 +968,7 @@ projectionShadow
 wake
 {
 	{
-		clampmap sprites/splash.tga
+		clampmap sprites/splash.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen vertex
 		tcMod rotate 250
@@ -976,7 +976,7 @@ wake
 		rgbGen wave sin .7 .3 .25 .5
 	}	
 		{
-		clampmap sprites/splash.tga
+		clampmap sprites/splash.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen vertex
 		tcMod rotate -230
@@ -989,7 +989,7 @@ viewBloodBlend
 {
 	sort nearest
 	{
-		map gfx/damage/blood_screen.tga
+		map gfx/damage/blood_screen.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identityLighting
 		alphaGen vertex
@@ -1001,7 +1001,7 @@ waterBubble
 	cull none
 	entityMergable
 	{
-		map sprites/bubble.tga
+		map sprites/bubble.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex
@@ -1012,7 +1012,7 @@ smokePuff
 	cull none
 	entityMergable
 	{
-		map gfx/misc/smokepuff3.tga
+		map gfx/misc/smokepuff3.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex
@@ -1023,7 +1023,7 @@ hasteSmokePuff
 	cull none
 	entityMergable
 	{
-		map gfx/misc/smokepuff3.tga
+		map gfx/misc/smokepuff3.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex
@@ -1034,7 +1034,7 @@ smokePuffRagePro
 	cull none
 	entityMergable
 	{
-		map gfx/misc/smokepuffragepro.tga
+		map gfx/misc/smokepuffragepro.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -1042,7 +1042,7 @@ shotgunSmokePuff
 {
 	cull none
 	{
-		map gfx/misc/smokepuff2b.tga
+		map gfx/misc/smokepuff2b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		alphaGen entity		
 		rgbGen entity
@@ -1128,7 +1128,7 @@ bloodMark
 	nopicmip	// make sure a border remains
 	polygonOffset
 	{
-		clampmap gfx/damage/blood_stain.tga
+		clampmap gfx/damage/blood_stain.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identityLighting
 		alphaGen vertex
@@ -1139,7 +1139,7 @@ bloodTrail
 	nopicmip
 	entityMergable
 	{
-		clampmap gfx/damage/blood_spurt.tga
+		clampmap gfx/damage/blood_spurt.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex
@@ -1158,7 +1158,7 @@ gfx/damage/burn_med_mrk
 {
 	polygonOffset
 	{
-		map gfx/damage/burn_med_mrk.tga
+		map gfx/damage/burn_med_mrk.png
 		blendFunc GL_ZERO GL_ONE_MINUS_SRC_COLOR
 		rgbGen exactVertex
 	}
@@ -1167,7 +1167,7 @@ gfx/damage/hole_lg_mrk
 {
 	polygonOffset
 	{
-		map gfx/damage/hole_lg_mrk.tga
+		map gfx/damage/hole_lg_mrk.png
 		blendFunc GL_ZERO GL_ONE_MINUS_SRC_COLOR
 		rgbGen exactVertex
 	}
@@ -1176,7 +1176,7 @@ gfx/damage/plasma_mrk
 {
 	polygonOffset
 	{
-		map gfx/damage/plasma_mrk.tga
+		map gfx/damage/plasma_mrk.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 		alphaGen vertex
@@ -1225,7 +1225,7 @@ gfx/2d/crosshaira
 {
 	nopicmip
 	{
-		map gfx/2d/crosshaira.tga
+		map gfx/2d/crosshaira.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1234,7 +1234,7 @@ gfx/2d/crosshairb
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairb.tga
+		map gfx/2d/crosshairb.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1243,7 +1243,7 @@ gfx/2d/crosshairc
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairc.tga
+		map gfx/2d/crosshairc.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1252,7 +1252,7 @@ gfx/2d/crosshaird
 {
 	nopicmip
 	{
-		map gfx/2d/crosshaird.tga
+		map gfx/2d/crosshaird.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1261,7 +1261,7 @@ gfx/2d/crosshaire
 {
 	nopicmip
 	{
-		map gfx/2d/crosshaire.tga
+		map gfx/2d/crosshaire.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1270,7 +1270,7 @@ gfx/2d/crosshairf
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairf.tga
+		map gfx/2d/crosshairf.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1279,7 +1279,7 @@ gfx/2d/crosshairg
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairg.tga
+		map gfx/2d/crosshairg.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1288,7 +1288,7 @@ gfx/2d/crosshairh
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairh.tga
+		map gfx/2d/crosshairh.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1297,7 +1297,7 @@ gfx/2d/crosshairi
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairi.tga
+		map gfx/2d/crosshairi.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1306,7 +1306,7 @@ gfx/2d/crosshairj
 {
 	nopicmip
 	{
-		map gfx/2d/crosshairj.tga
+		map gfx/2d/crosshairj.png
 		blendFunc blend
 		rgbGen exactVertex
 	}
@@ -1336,7 +1336,7 @@ gfx/2d/hud_infinity
 {
 	nopicmip
 	{
-		map gfx/2d/hud_infinity.tga
+		map gfx/2d/hud_infinity.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1346,7 +1346,7 @@ gfx/2d/select
 {
 	nopicmip
 	{
-		map gfx/2d/select.tga
+		map gfx/2d/select.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		rgbGen vertex
@@ -1388,7 +1388,7 @@ gfx/2d/numbers/zero_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/zero_32b.tga
+		map gfx/2d/numbers/zero_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1397,7 +1397,7 @@ gfx/2d/numbers/one_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/one_32b.tga
+		map gfx/2d/numbers/one_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1406,7 +1406,7 @@ gfx/2d/numbers/two_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/two_32b.tga
+		map gfx/2d/numbers/two_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1415,7 +1415,7 @@ gfx/2d/numbers/three_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/three_32b.tga
+		map gfx/2d/numbers/three_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1424,7 +1424,7 @@ gfx/2d/numbers/four_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/four_32b.tga
+		map gfx/2d/numbers/four_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1433,7 +1433,7 @@ gfx/2d/numbers/five_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/five_32b.tga
+		map gfx/2d/numbers/five_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1442,7 +1442,7 @@ gfx/2d/numbers/six_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/six_32b.tga
+		map gfx/2d/numbers/six_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1451,7 +1451,7 @@ gfx/2d/numbers/seven_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/seven_32b.tga
+		map gfx/2d/numbers/seven_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1460,7 +1460,7 @@ gfx/2d/numbers/eight_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/eight_32b.tga
+		map gfx/2d/numbers/eight_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1469,7 +1469,7 @@ gfx/2d/numbers/nine_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/nine_32b.tga
+		map gfx/2d/numbers/nine_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1478,7 +1478,7 @@ gfx/2d/numbers/minus_32b
 {
 	nopicmip
 	{
-		map gfx/2d/numbers/minus_32b.tga
+		map gfx/2d/numbers/minus_32b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}

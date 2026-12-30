@@ -1565,7 +1565,7 @@ textures/base_wall/concrete_ow
 		rgbgen identity
 	}
 	{
-		map gfx/fx/detail/d_conc.tga
+		map gfx/fx/detail/d_conc.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		depthfunc equal
@@ -1594,7 +1594,7 @@ textures/tim/rconcrete_ow
 		rgbgen identity
 	}
 	{
-		map gfx/fx/detail/d_conc.tga
+		map gfx/fx/detail/d_conc.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		depthfunc equal

@@ -22,7 +22,7 @@ models/mapobjects/torch/torchnew
  	}
 
  	{
- 		map gfx/fx/detail/d_met.tga
+ 		map gfx/fx/detail/d_met.png
  		blendfunc gl_dst_color gl_src_color
  		rgbGen identity
  		tcMod scale 5 10
@@ -38,14 +38,14 @@ models/mapobjects/fan/fanbroken
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/detail/d_met2.tga
+		map gfx/fx/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
 		detail
 	}
 	{
-		map gfx/fx/spec/robawt.tga
+		map gfx/fx/spec/robawt.png
 		blendfunc gl_dst_color gl_one
 		rgbGen identity
 		tcGen environment 

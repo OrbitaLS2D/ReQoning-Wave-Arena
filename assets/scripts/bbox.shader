@@ -3,7 +3,7 @@ bbox
 	nopicmip
 	nomipmaps
 	{
-		map gfx/misc/bbox.tga
+		map gfx/misc/bbox.png
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen const 0.4
@@ -16,7 +16,7 @@ bbox_nocull
 	nomipmaps
 	cull none
 	{
-		map gfx/misc/bbox.tga
+		map gfx/misc/bbox.png
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen const 0.4

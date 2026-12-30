@@ -8,7 +8,7 @@ models/weapons2/shotgun/skinoa
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/gunmetal.tga
+		map gfx/fx/spec/gunmetal.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -16,7 +16,7 @@ models/weapons2/shotgun/skinoa
 		detail
 	}
 	{
-		map gfx/fx/detail/d_met.tga
+		map gfx/fx/detail/d_met.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail

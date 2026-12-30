@@ -835,7 +835,7 @@ static void CG_RegisterGraphics( void ) {
 
 	cgs.media.viewBloodShader = trap_R_RegisterShader( "viewBloodBlend" );
 
-	cgs.media.deferShader = trap_R_RegisterShaderNoMip( "gfx/2d/defer.tga" );
+	cgs.media.deferShader = trap_R_RegisterShaderNoMip( "gfx/2d/defer.png" );
 
 	cgs.media.scoreboardName = trap_R_RegisterShaderNoMip( "menu/tab/name.tga" );
 	cgs.media.scoreboardPing = trap_R_RegisterShaderNoMip( "menu/tab/ping.tga" );
@@ -943,7 +943,7 @@ static void CG_RegisterGraphics( void ) {
 
 	if ( cgs.gametype >= GT_TEAM || cg_buildScript.integer ) {
 		cgs.media.redQuadShader = trap_R_RegisterShader("powerups/blueflag" );
-		cgs.media.teamStatusBar = trap_R_RegisterShader( "gfx/2d/colorbar.tga" );
+		cgs.media.teamStatusBar = trap_R_RegisterShader( "gfx/2d/colorbar.png" );
 #ifdef MISSIONPACK
 		cgs.media.blueKamikazeShader = trap_R_RegisterShader( "models/weaphits/kamikblu" );
 #endif
@@ -1136,7 +1136,7 @@ static void CG_RegisterGraphics( void ) {
 */
 
 	// RWA: team marker triangle and dead teammate skull
-	cgs.media.rwaMarkerTriShader = trap_R_RegisterShaderNoMip( "gfx/2d/rwa_marker_tri.tga" );	// RWA
+	cgs.media.rwaMarkerTriShader = trap_R_RegisterShaderNoMip( "gfx/2d/rwa_marker_tri.png" );	// RWA
 	cgs.media.rwaDeadSkullShader = trap_R_RegisterShaderNoMip( "icons/rwa_skull_dead.tga" );	// RWA
 }
 

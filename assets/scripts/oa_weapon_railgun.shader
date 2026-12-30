@@ -33,7 +33,7 @@ models/weapons2/railgun/skin
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/detail/d_met.tga
+		map gfx/fx/detail/d_met.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -61,7 +61,7 @@ models/weapons2/railgun/energy
 		tcMod scroll -1 0
 	}
 	{
-		clampmap gfx/fx/flares/wide.tga
+		clampmap gfx/fx/flares/wide.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen const ( 0.52549 0.533333 0.858824 )
 		tcMod scale 1.1 1

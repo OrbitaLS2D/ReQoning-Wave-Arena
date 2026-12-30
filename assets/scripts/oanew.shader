@@ -176,14 +176,14 @@ redArmor
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/spots.tga
+		map gfx/fx/spec/spots.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		tcGen environment 
 		alphaGen lightingSpecular
 	}
 	{
-		map gfx/fx/detail/d_met2.tga
+		map gfx/fx/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 4 4
 		detail
@@ -197,14 +197,14 @@ yellowArmor
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/spots.tga
+		map gfx/fx/spec/spots.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		tcGen environment 
 		alphaGen lightingSpecular
 	}
 	{
-		map gfx/fx/detail/d_met2.tga
+		map gfx/fx/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 4 4
 		detail
@@ -266,7 +266,7 @@ ameatygib
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/detail/d_sand.tga
+		map gfx/fx/detail/d_sand.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen lightingDiffuse
 		tcMod scale 8 8
@@ -317,19 +317,19 @@ oalogo
 menubacknologo_blueish
 {
 	{
-		map gfx/fx/detail/d_sand.tga
+		map gfx/fx/detail/d_sand.png
 		rgbGen const ( 0.627451 0.666667 0.796079 )
 		tcMod scroll 0.1 0.1
 	}
 	{
-		map gfx/fx/detail/d_sand.tga
+		map gfx/fx/detail/d_sand.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen const ( 0.247059 0.803922 0.721569 )
 		tcMod scroll -0.04 0.1
 		tcMod scale -1.1 0.8
 	}
 	{
-		map gfx/fx/detail/d_ice.tga
+		map gfx/fx/detail/d_ice.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 2 2
 	}
@@ -344,19 +344,19 @@ menubacknologo_blueish
 menuback_blueish
 {
 	{
-		map gfx/fx/detail/d_sand.tga
+		map gfx/fx/detail/d_sand.png
 		rgbGen const ( 0.627451 0.666667 0.796079 )
 		tcMod scroll 0.1 0.1
 	}
 	{
-		map gfx/fx/detail/d_sand.tga
+		map gfx/fx/detail/d_sand.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen const ( 0.247059 0.803922 0.721569 )
 		tcMod scroll -0.04 0.1
 		tcMod scale -1.1 0.8
 	}
 	{
-		map gfx/fx/detail/d_ice.tga
+		map gfx/fx/detail/d_ice.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 2 2
 	}
@@ -412,12 +412,12 @@ boomzor
 sprites/plasma1
 {
 	{
-		clampmap sprites/plasmaa.tga
+		clampmap sprites/plasmaa.png
 		blendfunc gl_src_alpha gl_one
 		tcMod rotate -145
 	}
 	{
-		clampmap sprites/plasmaa.tga
+		clampmap sprites/plasmaa.png
 		blendfunc gl_src_alpha gl_one
 		tcMod rotate 177
 	}

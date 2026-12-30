@@ -14,7 +14,7 @@ sprites/foe
 {
 	nomipmaps
 	{
-		map sprites/foe2.tga
+		map sprites/foe2.png
 		blendfunc blend
 	}
 }

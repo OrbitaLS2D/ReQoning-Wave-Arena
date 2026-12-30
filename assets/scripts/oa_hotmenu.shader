@@ -5,14 +5,14 @@ menuback_blueiNO
 {
 	nopicmip
 	{
-		map gfx/newbg/bluefiller.tga
+		map gfx/newbg/bluefiller.png
 		rgbGen identity
 		tcMod turb 0 0.6 0 0.125
 		tcMod rotate 6
 		tcMod scroll 1 0
 	}
 	{
-		map gfx/newbg/bluefiller.tga
+		map gfx/newbg/bluefiller.png
 		blendfunc add
 		rgbGen identity
 		tcMod turb 0 0.4 0 0.325
@@ -20,14 +20,14 @@ menuback_blueiNO
 		tcMod scroll -1 0
 	}
 	{
-		clampmap gfx/newbg/blackfading.tga
+		clampmap gfx/newbg/blackfading.png
 		blendfunc gl_zero gl_one_minus_src_alpha
 		rgbGen identity
 		tcMod stretch sin 1.5 0.2 0 0.1 
 		tcMod rotate 7
 	}
 	{
-		clampmap gfx/newbg/blackfading.tga
+		clampmap gfx/newbg/blackfading.png
 		blendfunc blend
 		tcMod stretch sin 1.3 0.2 0 0.12 
 		tcMod rotate -17

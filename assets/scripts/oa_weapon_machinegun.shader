@@ -59,7 +59,7 @@ models/weapons2/shells/mgunshell
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -87,7 +87,7 @@ shellCase
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -127,13 +127,13 @@ models/weapons2/machinegun/skin
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/detail/d_met.tga
+		map gfx/fx/detail/d_met.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
 	}
 	{
-		map gfx/fx/spec/gunmetal.tga
+		map gfx/fx/spec/gunmetal.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 

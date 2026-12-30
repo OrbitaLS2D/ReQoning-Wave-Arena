@@ -8,7 +8,7 @@ models/players/smarine/u_torso
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -24,7 +24,7 @@ models/players/smarine/l_legs
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -40,7 +40,7 @@ models/players/smarine/h_head
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -67,7 +67,7 @@ models/players/smarine/u_torsoo
 		rgbGen identity
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -94,7 +94,7 @@ models/players/smarine/l_legso
 		rgbGen identity
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -121,7 +121,7 @@ models/players/smarine/h_heado
 		rgbGen identity
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -137,7 +137,7 @@ models/players/smarine/u_torsob
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -153,7 +153,7 @@ models/players/smarine/l_legsb
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -169,7 +169,7 @@ models/players/smarine/h_headb
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -185,7 +185,7 @@ models/players/smarine/u_torsor
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -201,7 +201,7 @@ models/players/smarine/l_legsr
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 
@@ -217,7 +217,7 @@ models/players/smarine/h_headr
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/spec/specenv.tga
+		map gfx/fx/spec/specenv.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		tcGen environment 

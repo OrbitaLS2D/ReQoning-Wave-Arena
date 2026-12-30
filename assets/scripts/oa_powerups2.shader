@@ -5,14 +5,14 @@ invulitem1
 {
 	cull disable
 	{
-		map gfx/fx/spec/spots.tga
+		map gfx/fx/spec/spots.png
 		blendfunc add
 		rgbGen const ( 0.74902 0.301961 0.537255 )
 		tcMod scroll 1 1
 		tcGen environment 
 	}
 	{
-		map gfx/fx/spec/spots.tga
+		map gfx/fx/spec/spots.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen const ( 0.470588 0.105882 0.686275 )
 		tcMod scroll 1 1
@@ -70,7 +70,7 @@ shieldsphere
 {
 	cull disable
 	{
-		map gfx/fx/spec/robawt.tga
+		map gfx/fx/spec/robawt.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen const ( 0.184314 0.152941 0.239216 )
 		tcMod rotate 167
@@ -85,7 +85,7 @@ shieldsphere
 		detail
 	}
 	{
-		map gfx/fx/detail/d_sand.tga
+		map gfx/fx/detail/d_sand.png
 		blendfunc gl_dst_color gl_one
 		tcMod scroll 0 -0.5
 		detail

@@ -45,7 +45,7 @@ models/weapons2/bfg/bfgbody
 		rgbGen lightingDiffuse
 	}
 	{
-		map gfx/fx/detail/d_met.tga
+		map gfx/fx/detail/d_met.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -77,7 +77,7 @@ models/weapons2/bfg/bfgtube
 		tcMod scroll -2 0
 	}
 	{
-		map gfx/fx/spec/robawt.tga
+		map gfx/fx/spec/robawt.png
 		blendfunc add
 		rgbGen lightingDiffuse
 		tcGen environment 

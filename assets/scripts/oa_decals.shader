@@ -4,12 +4,12 @@
 newishwake
 {
 	{
-		animmap 8 sprites/splash6.tga sprites/splash5.tga sprites/splash4.tga sprites/splash3.tga sprites/splash2.tga 
+		animmap 8 sprites/splash6.png sprites/splash5.png sprites/splash4.png sprites/splash3.png sprites/splash2.png 
 		blendfunc gl_src_alpha gl_one
 		alphaGen wave inversesawtooth 0 1 0 8 
 	}
 	{
-		animmap 8 sprites/splash5.tga sprites/splash4.tga sprites/splash3.tga sprites/splash2.tga sprites/splash6.tga 
+		animmap 8 sprites/splash5.png sprites/splash4.png sprites/splash3.png sprites/splash2.png sprites/splash6.png 
 		blendfunc gl_src_alpha gl_one
 		alphaGen wave sawtooth 0 1 0 8 
 	}
@@ -28,14 +28,14 @@ oldgfx/damage/bullet_mrk
 oldwake
 {
 	{
-		clampmap sprites/splash.tga
+		clampmap sprites/splash.png
 		blendfunc add
 		rgbGen wave sin 0.7 0.3 0.25 0.5 
 		tcMod rotate 250
 		tcMod stretch sin 0.9 0.1 0 0.7 
 	}
 	{
-		clampmap sprites/splash.tga
+		clampmap sprites/splash.png
 		blendfunc add
 		rgbGen wave sin 0.7 0.3 0.25 0.4 
 		tcMod rotate -230

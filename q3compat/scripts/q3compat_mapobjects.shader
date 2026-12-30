@@ -1184,7 +1184,7 @@ models/mapobjects/scoreboard/s_name
 	cull disable
 	deformVertexes text0
 	{
-		map gfx/2d/bigchars.tga
+		map gfx/2d/bigchars.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -1196,7 +1196,7 @@ models/mapobjects/scoreboard/s_score
 	cull disable
 	deformVertexes text1
 	{
-		map gfx/2d/bigchars.tga
+		map gfx/2d/bigchars.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}

@@ -195,7 +195,7 @@ textures/e7/e7trimlight
 
 textures/amph-dm01/bloodsplat
 {
-	qer_editorimage gfx/damage/blood_stain.tga
+	qer_editorimage gfx/damage/blood_stain.png
 	surfaceparm noimpact
 	surfaceparm nonsolid
 	surfaceparm trans
@@ -203,7 +203,7 @@ textures/amph-dm01/bloodsplat
 	polygonoffset
 	qer_trans 0.5
 	{
-		clampmap gfx/damage/blood_stain.tga
+		clampmap gfx/damage/blood_stain.png
 		blendfunc blend
 		rgbGen identityLighting
 		alphaGen wave sin 0.8 0 0 0 

@@ -64,7 +64,10 @@ Current status (where we left off, Dec 29, 2026):
   Stage 29 converted the OpenArena weapon textures in
   assets/models/weapons2 to PNG and updated 6 MD3 models, so
   assets/models has no TGA images left.
-  Next is stage 30 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 30 converted the OpenArena gfx and sprite images,
+  including the bitmap fonts, to PNG, and bigchars.cfg now names
+  the .png font images.
+  Next is stage 31 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

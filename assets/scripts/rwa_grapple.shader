@@ -19,7 +19,7 @@ rwaGrappleFlare
 	nopicmip
 	cull none
 	{
-		clampmap gfx/misc/rwa_grappleflare.tga
+		clampmap gfx/misc/rwa_grappleflare.png
 		blendfunc GL_ONE GL_ONE
 		tcMod rotate 673
 	}
