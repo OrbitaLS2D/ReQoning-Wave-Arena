@@ -142,6 +142,10 @@ static void RWA_Obituary( int target, int attacker, int mod ) {
 	int		i;
 	rwaBot_t *bs;
 
+	if ( mod == MOD_THAW ) {
+		return;	// RWA: a thaw is not a death; don't treat it as a kill or forget the thawed player
+	}
+
 	for ( i = 0; i < MAX_CLIENTS; i++ ) {
 		bs = rwaBots[i];
 		if ( !bs || !bs->inuse ) {

@@ -78,7 +78,9 @@ static void CG_Obituary( entityState_t *ent ) {
 	}
 	ci = &cgs.clientinfo[target];
 
-	CG_DeadTeammateMark( ent );	// RWA: dead teammate skull
+	if ( mod != MOD_THAW ) {	// RWA: a thaw is not a death
+		CG_DeadTeammateMark( ent );	// RWA: dead teammate skull
+	}
 
 	if ( attacker < 0 || attacker >= MAX_CLIENTS ) {
 		attacker = ENTITYNUM_WORLD;
@@ -98,7 +100,7 @@ static void CG_Obituary( entityState_t *ent ) {
 	// RWA: cg_killBeep (TODO 32, QL style): a sound when the player (or the
 	// player being followed) fragged someone else; no sound for suicides or
 	// teammates
-	if ( cg_killBeep.integer >= 1 && cg_killBeep.integer <= 4	// RWA
+	if ( mod != MOD_THAW && cg_killBeep.integer >= 1 && cg_killBeep.integer <= 4	// RWA
 		&& attacker == cg.snap->ps.clientNum && target != attacker	// RWA
 		&& !( cgs.gametype >= GT_TEAM && cgs.clientinfo[target].team == cgs.clientinfo[attacker].team ) ) {	// RWA
 		trap_S_StartLocalSound( cgs.media.killBeep[ cg_killBeep.integer - 1 ], CHAN_LOCAL_SOUND );	// RWA
@@ -134,6 +136,9 @@ static void CG_Obituary( entityState_t *ent ) {
 		break;
 	case MOD_TRIGGER_HURT:
 		message = "was in the wrong place";
+		break;
+	case MOD_THAW:	// RWA
+		message = ( attacker == ENTITYNUM_WORLD ) ? "was auto-thawed" : NULL;
 		break;
 	default:
 		message = NULL;
@@ -213,8 +218,18 @@ static void CG_Obituary( entityState_t *ent ) {
 	if ( attacker == cg.snap->ps.clientNum ) {
 		char	*s;
 
-		if ( cgs.modeRules && cgs.modeRules->freeze ) {	// RWA: Freeze Tag says "froze" (as Quake Live)
-			s = va("You froze %s", targetName );
+		if ( mod == MOD_THAW ) {	// RWA
+			s = va("You thawed %s", targetName );
+		} else if ( cgs.modeRules && cgs.modeRules->freeze ) {	// RWA: Freeze Tag says "froze" (as Quake Live)
+			if ( cgs.gametype >= GT_TEAM && cgs.clientinfo[target].team == cgs.clientinfo[attacker].team ) {
+				if ( mod == MOD_TELEFRAG ) {
+					s = va("You froze %s, your teammate", targetName );
+				} else {
+					s = va("You froze %s, your teammate\n\n^1Watch your fire!^7", targetName );
+				}
+			} else {
+				s = va("You froze %s", targetName );
+			}
 		} else if ( cgs.gametype < GT_TEAM ) {
 			s = va("You fragged %s\n%s place with %i", targetName, 
 				CG_PlaceString( cg.snap->ps.persistant[PERS_RANK] + 1 ),
@@ -242,7 +257,7 @@ static void CG_Obituary( entityState_t *ent ) {
 		Q_CleanStr( attackerName );
 		strcat( attackerName, S_COLOR_WHITE );
 		// check for kill messages about the current clientNum
-		if ( target == cg.snap->ps.clientNum ) {
+		if ( target == cg.snap->ps.clientNum && mod != MOD_THAW ) {	// RWA: thawing helper is not a killer
 			Q_strncpyz( cg.killerName, attackerName, sizeof( cg.killerName ) );
 			// follow killer
 			if ( following && cg_followKiller.integer ) {
@@ -256,6 +271,9 @@ static void CG_Obituary( entityState_t *ent ) {
 
 	if ( attacker != ENTITYNUM_WORLD ) {
 		switch (mod) {
+		case MOD_THAW:	// RWA
+			message = "was thawed by";
+			break;
 		case MOD_GRAPPLE:
 			message = "was caught by";
 			break;
@@ -335,7 +353,7 @@ static void CG_Obituary( entityState_t *ent ) {
 		if ( message ) {
 			CG_Printf( "%s %s %s%s\n", targetName, message, attackerName, message2 );
 			// switch to first killer if not following anyone
-			if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR && cg_followKiller.integer ) {
+			if ( mod != MOD_THAW && cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR && cg_followKiller.integer ) {
 				if ( !cg.followTime && attacker != cg.snap->ps.clientNum && attacker < MAX_CLIENTS ) {
 					cg.followClient = attacker;
 					cg.followTime = cg.time;

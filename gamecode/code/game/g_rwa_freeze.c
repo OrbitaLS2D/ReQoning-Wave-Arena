@@ -174,19 +174,22 @@ void G_FreezeThaw( gentity_t *ent, gentity_t *helper ) {
 		helper->client->ps.stats[STAT_THAW] = 0;
 		helper->client->rwaThawHudTime = 0;
 
-		G_BroadcastServerCommand( -1, va( "print \"%s^7 thawed %s^7!\n\"",
-			helper->client->pers.netname, cl->pers.netname ) );	// RWA: was an extra "" argument
 		G_LogPrintf( "Thaw: %i %i: %s thawed %s\n",
 			(int)( helper - g_entities ), (int)( ent - g_entities ),
 			helper->client->pers.netname, cl->pers.netname );
 	} else if ( !level.warmupTime ) {
-		G_BroadcastServerCommand( -1, va( "print \"%s^7 auto-thawed!\n\"",
-			cl->pers.netname ) );	// RWA: was an extra "" argument and a second %s
 		G_LogPrintf( "AutoThaw: %i: %s auto-thawed\n",
 			(int)( ent - g_entities ), cl->pers.netname );
 	}
 
 	if ( !level.warmupTime ) {
+		// RWA: the client shows the thaw message from this obituary event (as FnQL)
+		te = G_TempEntity( ent->r.currentOrigin, EV_OBITUARY );
+		te->s.eventParm = MOD_THAW;
+		te->s.otherEntityNum = (int)( ent - g_entities );
+		te->s.otherEntityNum2 = ( helper && helper->client ) ? (int)( helper - g_entities ) : ENTITYNUM_WORLD;
+		te->r.svFlags = SVF_BROADCAST;
+
 		te = G_TempEntity( ent->r.currentOrigin, EV_GLOBAL_TEAM_SOUND );
 		te->r.svFlags |= SVF_BROADCAST;
 		te->s.eventParm = ( team == TEAM_RED ) ? GTS_RED_RETURN : GTS_BLUE_RETURN;

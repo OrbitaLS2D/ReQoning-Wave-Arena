@@ -794,7 +794,8 @@ typedef enum {
 	MOD_KAMIKAZE,
 	MOD_JUICED,
 #endif
-	MOD_GRAPPLE
+	MOD_GRAPPLE,
+	MOD_THAW		// RWA: Freeze Tag thaw (appended to preserve existing values)
 } meansOfDeath_t;
 
 
