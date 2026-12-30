@@ -49,10 +49,10 @@ models/players/smarine/h_head
 	}
 }
 
-models/players/smarine/u_torsoo
+models/players/smarine/u_torsoe
 {
 	{
-		map models/players/smarine/u_torsoo.png
+		map models/players/smarine/u_torsoe.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -62,7 +62,7 @@ models/players/smarine/u_torsoo
 		tcGen environment 
 	}
 	{
-		map models/players/smarine/u_torsoo.png
+		map models/players/smarine/u_torsoe.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -76,10 +76,10 @@ models/players/smarine/u_torsoo
 	}
 }
 
-models/players/smarine/l_legso
+models/players/smarine/l_legse
 {
 	{
-		map models/players/smarine/l_legso.png
+		map models/players/smarine/l_legse.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -89,7 +89,7 @@ models/players/smarine/l_legso
 		tcGen environment 
 	}
 	{
-		map models/players/smarine/l_legso.png
+		map models/players/smarine/l_legse.png
 		blendfunc blend
 		rgbGen identity
 	}
@@ -103,10 +103,10 @@ models/players/smarine/l_legso
 	}
 }
 
-models/players/smarine/h_heado
+models/players/smarine/h_heade
 {
 	{
-		map models/players/smarine/h_heado.png
+		map models/players/smarine/h_heade.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -116,7 +116,7 @@ models/players/smarine/h_heado
 		tcGen environment 
 	}
 	{
-		map models/players/smarine/h_heado.png
+		map models/players/smarine/h_heade.png
 		blendfunc blend
 		rgbGen identity
 	}

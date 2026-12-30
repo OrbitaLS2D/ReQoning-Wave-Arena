@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Player skin cleanup, space marine ember: renamed the space marine `orange` alternate skin to `ember`. `head_orange.skin`, `upper_orange.skin`, `lower_orange.skin`, and `icon_orange.png` were renamed with git mv to `head_ember.skin`, `upper_ember.skin`, `lower_ember.skin`, and `icon_ember.png`. The textures named for the skin, `h_heado.png`, `l_legso.png`, and `u_torsoo.png`, were renamed to `h_heade.png`, `l_legse.png`, and `u_torsoe.png`, and the ember `.skin` files and the matching shader entries in `assets/scripts/oa_player_smarine.shader` now name the new files. The images themselves are unchanged.
+
 - Player skin cleanup, Beret cooldude: removed the hidden Beret `cooldude` chrome skin. Deleted `head_cooldude.skin`, `upper_cooldude.skin`, `lower_cooldude.skin`, `iconh_cooldude.png`, and `cooldude.png`, and removed the `models/players/beret/cooldude` shader entry, which only that skin used, from `assets/scripts/oa_player_beret.shader`. Nothing else referenced them.
 
 - Player skin cleanup, Grism deimos: renamed the Grism `indigo` alternate skin to `deimos` as an homage to Doom. `head_indigo.skin`, `upper_indigo.skin`, `lower_indigo.skin`, `icon_indigo.png`, and the texture `indigo.png` were renamed with git mv to `head_deimos.skin`, `upper_deimos.skin`, `lower_deimos.skin`, `icon_deimos.png`, and `deimos.png`, and the three deimos `.skin` files now name `deimos.png`. No shader named the indigo texture. The image itself is unchanged.
