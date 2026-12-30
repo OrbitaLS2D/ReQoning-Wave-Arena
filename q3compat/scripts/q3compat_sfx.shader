@@ -1628,7 +1628,7 @@ textures/sfx/metaltech12darkfinal_blueglow
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/metaltech12darkfinal.tga
+		map textures/base_wall/metaltech12darkfinal.png
 		blendFunc gl_dst_color gl_zero
 		rgbGen identity
 	}

@@ -81,7 +81,7 @@ textures/tim/rmetaltechgeomtrn
 		rgbGen identity
 	}
 	{
-		map textures/base_wall/metaltechgeomtrn2.tga
+		map textures/base_wall/metaltechgeomtrn2.png
 		blendFunc blend
 		tcMod rotate 20
 		tcMod stretch sin .8 0.2 0 .1

@@ -31,7 +31,9 @@ Current status (where we left off, Dec 29, 2026):
 - Converting game images to PNG in stages, same base names. Stage 1 converted
   the compatibility textures in textures/base_door, base_floor, base_floor2,
   base_light, base_object, base_support, and base_trim from TGA to PNG, and
-  the shaders that name them now use .png. JPG images are deferred. The
+  stage 2 converted base_wall, base_wall2, common, ctf, ctf2, and effects2.
+  The shaders that name them now use .png. Next is stage 3 (gothic_block
+  through gothic_light). JPG images are deferred. The
   Bitch/bitch case pairs are still undecided. Earlier TGA notes below are
   history.
 

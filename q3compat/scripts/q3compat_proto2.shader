@@ -72,7 +72,7 @@ textures/proto2/bluetrim01
 {
 	qer_editorimage textures/proto2/bluetrim01.tga
 	{
-		map textures/effects2/envmap_blu.tga
+		map textures/effects2/envmap_blu.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .04
@@ -227,7 +227,7 @@ textures/proto2/door_right
 	qer_editorimage textures/proto2/door_right.tga
 	surfaceparm metalsteps
 	{
-		map textures/effects2/envmap_sky.tga
+		map textures/effects2/envmap_sky.png
 		tcGen environment
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
@@ -1187,7 +1187,7 @@ textures/proto2/redtrim01
 {
 	qer_editorimage textures/proto2/bluetrim01.tga
 	{
-		map textures/effects2/envmap_red.tga
+		map textures/effects2/envmap_red.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .04
@@ -1346,7 +1346,7 @@ textures/proto2/supportctfblu
 {
 	qer_editorimage textures/proto2/supportctfblu.tga
 	{
-		map textures/effects2/envmap_blu.tga
+		map textures/effects2/envmap_blu.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .02
@@ -1368,7 +1368,7 @@ textures/proto2/supportctfred
 {
 	qer_editorimage textures/proto2/supportctfred.tga
 	{
-		map textures/effects2/envmap_red.tga
+		map textures/effects2/envmap_red.png
 		blendFunc GL_ONE GL_ZERO
 		tcMod scale .025 .05
 		tcMod Scroll .005 .02
@@ -1650,7 +1650,7 @@ textures/proto2/winframe
 {
 	qer_editorimage textures/proto2/winframe.tga
 	{
-		map textures/effects2/envmap_blu.tga
+		map textures/effects2/envmap_blu.png
 		tcGen environment
 		rgbGen identity
 	}

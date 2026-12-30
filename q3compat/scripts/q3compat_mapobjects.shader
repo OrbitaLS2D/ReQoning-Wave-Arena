@@ -2044,7 +2044,7 @@ models/mapobjects/xlamp/xlamp
 	cull disable
 	surfaceParm Trans
 	{
-		map textures/effects2/envmap_sky.tga
+		map textures/effects2/envmap_sky.png
 		tcGen environment
 		rgbGen vertex
 	}

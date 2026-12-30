@@ -6,11 +6,11 @@
 
 textures/ctf2/blue_banner01
 {
-	qer_editorimage textures/ctf2/blue_banner01.tga
+	qer_editorimage textures/ctf2/blue_banner01.png
 	surfaceparm alphashadow
 	cull none
 	{
-		map textures/ctf2/blue_banner01.tga
+		map textures/ctf2/blue_banner01.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -22,7 +22,7 @@ textures/ctf2/blue_banner01
 		depthFunc equal
 	}
 	{
-		map textures/ctf2/b_dummy.tga
+		map textures/ctf2/b_dummy.png
 		blendFunc Add
 		rgbGen wave sin 1 .5 0 .5
 	}
@@ -50,11 +50,11 @@ textures/ctf2/blue_pennant
 
 textures/ctf2/blue_techsign01
 {
-	qer_editorimage textures/ctf2/blue_techsign01.tga
+	qer_editorimage textures/ctf2/blue_techsign01.png
 	surfaceparm alphashadow
 	cull none
 	{
-		map textures/ctf2/blue_techsign01.tga
+		map textures/ctf2/blue_techsign01.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -66,7 +66,7 @@ textures/ctf2/blue_techsign01
 		depthFunc equal
 	}
 	{
-		map textures/ctf2/b_dummy.tga
+		map textures/ctf2/b_dummy.png
 		blendFunc Add
 		rgbGen wave sin 1 .5 0 .5
 	}
@@ -87,8 +87,8 @@ textures/ctf2/blueteamscore
 
 textures/ctf2/jaildr_bluescroll
 {
-	qer_editorimage textures/ctf2/jaildr_blue.tga
-	q3map_lightimage textures/ctf2/jaildr_blue.tga
+	qer_editorimage textures/ctf2/jaildr_blue.png
+	q3map_lightimage textures/ctf2/jaildr_blue.png
 	surfaceparm nomarks
 	q3map_surfacelight 1000
 	{
@@ -96,13 +96,13 @@ textures/ctf2/jaildr_bluescroll
 		rgbGen identity
 	}
 	{
-		map textures/ctf2/jaildr_blue.tga
+		map textures/ctf2/jaildr_blue.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		tcMod scroll 0 -.25
 		rgbGen identity
 	}
 	{
-		map textures/ctf2/jaildr_blue.blend.tga
+		map textures/ctf2/jaildr_blue.blend.png
 		rgbGen wave sin 0.5 0.5 1 1
 		tcMod scroll 0 -.25
 		blendFunc GL_ONE GL_ONE
@@ -111,9 +111,9 @@ textures/ctf2/jaildr_bluescroll
 
 textures/ctf2/pj_baseboardb
 {
-	qer_editorimage textures/ctf2/pj_baseboardb.tga
+	qer_editorimage textures/ctf2/pj_baseboardb.png
 	{
-		map textures/ctf2/pj_baseboardb.tga
+		map textures/ctf2/pj_baseboardb.png
 		rgbGen identity
 	}
 	{
@@ -122,7 +122,7 @@ textures/ctf2/pj_baseboardb
 		rgbGen identity
 	}
 	{
-		map textures/ctf2/pj_baseboardb_l.tga
+		map textures/ctf2/pj_baseboardb_l.png
 		blendFunc add
 		rgbGen wave sin .9 .5 0 .1
 	}
@@ -130,9 +130,9 @@ textures/ctf2/pj_baseboardb
 
 textures/ctf2/pj_baseboardr
 {
-	qer_editorimage textures/ctf2/pj_baseboardr.tga
+	qer_editorimage textures/ctf2/pj_baseboardr.png
 	{
-		map textures/ctf2/pj_baseboardr.tga
+		map textures/ctf2/pj_baseboardr.png
 		rgbGen identity
 	}
 	{
@@ -141,7 +141,7 @@ textures/ctf2/pj_baseboardr
 		rgbGen identity
 	}
 	{
-		map textures/ctf2/pj_baseboardr_l.tga
+		map textures/ctf2/pj_baseboardr_l.png
 		blendFunc add
 		rgbGen wave sin .9 .5 0 .1
 	}

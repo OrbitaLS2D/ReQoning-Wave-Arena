@@ -6,9 +6,9 @@
 
 textures/ctf/ctf_arch_b_shiny
 {
-	qer_editorimage textures/ctf/ctf_arch_b.tga
+	qer_editorimage textures/ctf/ctf_arch_b.png
 	{
-		map textures/ctf/ctf_arch_b.tga
+		map textures/ctf/ctf_arch_b.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
 	}
@@ -20,7 +20,7 @@ textures/ctf/ctf_arch_b_shiny
 		rgbGen identity
 	}
 	{
-		map textures/ctf/ctf_arch_b.tga
+		map textures/ctf/ctf_arch_b.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -33,9 +33,9 @@ textures/ctf/ctf_arch_b_shiny
 
 textures/ctf/ctf_arch_r_shiny
 {
-	qer_editorimage textures/ctf/ctf_arch_r.tga
+	qer_editorimage textures/ctf/ctf_arch_r.png
 	{
-		map textures/ctf/ctf_arch_r.tga
+		map textures/ctf/ctf_arch_r.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
 	}
@@ -47,7 +47,7 @@ textures/ctf/ctf_arch_r_shiny
 		rgbGen identity
 	}
 	{
-		map textures/ctf/ctf_arch_r.tga
+		map textures/ctf/ctf_arch_r.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -60,14 +60,14 @@ textures/ctf/ctf_arch_r_shiny
 
 textures/ctf/ctf_blueflag
 {
-	qer_editorimage textures/ctf/ctf_blueflag.tga
+	qer_editorimage textures/ctf/ctf_blueflag.png
 	tessSize 64
 	deformVertexes wave 194 sin 0 3 0 .4
 	deformVertexes normal .5 .1
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/ctf/ctf_blueflag.tga
+		map textures/ctf/ctf_blueflag.png
 		rgbGen identity
 	}
 	{
@@ -79,7 +79,7 @@ textures/ctf/ctf_blueflag
 		rgbGen identity
 	}
 	{
-		map textures/ctf/ctf_blueflag.tga
+		map textures/ctf/ctf_blueflag.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -98,14 +98,14 @@ textures/ctf/ctf_blueflag
 
 textures/ctf/ctf_redflag
 {
-	qer_editorimage textures/ctf/ctf_redflag.tga
+	qer_editorimage textures/ctf/ctf_redflag.png
 	tessSize 64
 	deformVertexes wave 194 sin 0 3 0 .4
 	deformVertexes normal .3 .2
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/ctf/ctf_redflag.tga
+		map textures/ctf/ctf_redflag.png
 		rgbGen identity
 	}
 	{
@@ -117,7 +117,7 @@ textures/ctf/ctf_redflag
 		rgbGen identity
 	}
 	{
-		map textures/ctf/ctf_redflag.tga
+		map textures/ctf/ctf_redflag.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -136,13 +136,13 @@ textures/ctf/ctf_redflag
 
 textures/ctf/ctf_tower_bluefin_shiny
 {
-	qer_editorimage textures/ctf/ctf_tower_bluefin.tga
+	qer_editorimage textures/ctf/ctf_tower_bluefin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/ctf_tower_bluefin.tga
+		map textures/ctf/ctf_tower_bluefin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -151,13 +151,13 @@ textures/ctf/ctf_tower_bluefin_shiny
 
 textures/ctf/ctf_tower_redfin_shiny
 {
-	qer_editorimage textures/ctf/ctf_tower_redfin.tga
+	qer_editorimage textures/ctf/ctf_tower_redfin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/ctf_tower_redfin.tga
+		map textures/ctf/ctf_tower_redfin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -240,13 +240,13 @@ textures/ctf/killblockctf_r
 
 textures/ctf/metalbase09_bluekillblock_shiny
 {
-	qer_editorimage textures/ctf/metalbase09_bluekillblock.tga
+	qer_editorimage textures/ctf/metalbase09_bluekillblock.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/metalbase09_bluekillblock.tga
+		map textures/ctf/metalbase09_bluekillblock.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -255,13 +255,13 @@ textures/ctf/metalbase09_bluekillblock_shiny
 
 textures/ctf/red_scary4_cfin
 {
-	qer_editorimage textures/ctf/red_scary4_cfin.tga
+	qer_editorimage textures/ctf/red_scary4_cfin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/red_scary4_cfin.tga
+		map textures/ctf/red_scary4_cfin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -270,13 +270,13 @@ textures/ctf/red_scary4_cfin
 
 textures/ctf/red_scary4_csansfacefin
 {
-	qer_editorimage textures/ctf/red_scary4_csansfacefin.tga
+	qer_editorimage textures/ctf/red_scary4_csansfacefin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/red_scary4_csansfacefin.tga
+		map textures/ctf/red_scary4_csansfacefin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -285,13 +285,13 @@ textures/ctf/red_scary4_csansfacefin
 
 textures/ctf/red_scary4_d3fin
 {
-	qer_editorimage textures/ctf/red_scary4_d3fin.tga
+	qer_editorimage textures/ctf/red_scary4_d3fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/red_scary4_d3fin.tga
+		map textures/ctf/red_scary4_d3fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -300,13 +300,13 @@ textures/ctf/red_scary4_d3fin
 
 textures/ctf/tallblue_1l_fin_shiny
 {
-	qer_editorimage textures/ctf/tallblue_1L_fin.tga
+	qer_editorimage textures/ctf/tallblue_1L_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_1R_fin.tga
+		map textures/ctf/tallblue_1R_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -315,13 +315,13 @@ textures/ctf/tallblue_1l_fin_shiny
 
 textures/ctf/tallblue_1r_fin_shiny
 {
-	qer_editorimage textures/ctf/tallblue_1R_fin.tga
+	qer_editorimage textures/ctf/tallblue_1R_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_1R_fin.tga
+		map textures/ctf/tallblue_1R_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -330,13 +330,13 @@ textures/ctf/tallblue_1r_fin_shiny
 
 textures/ctf/tallblue_2_fin
 {
-	qer_editorimage textures/ctf/tallblue_2_fin.tga
+	qer_editorimage textures/ctf/tallblue_2_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_2_fin.tga
+		map textures/ctf/tallblue_2_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -345,13 +345,13 @@ textures/ctf/tallblue_2_fin
 
 textures/ctf/tallblue_2b_fin
 {
-	qer_editorimage textures/ctf/tallblue_2b_fin.tga
+	qer_editorimage textures/ctf/tallblue_2b_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_2b_fin.tga
+		map textures/ctf/tallblue_2b_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -360,13 +360,13 @@ textures/ctf/tallblue_2b_fin
 
 textures/ctf/tallblue_4bsmall_fin
 {
-	qer_editorimage textures/ctf/tallblue_4bsmall_fin.tga
+	qer_editorimage textures/ctf/tallblue_4bsmall_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_4bsmall_fin.tga
+		map textures/ctf/tallblue_4bsmall_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -375,13 +375,13 @@ textures/ctf/tallblue_4bsmall_fin
 
 textures/ctf/tallblue_4c_fin_shiny
 {
-	qer_editorimage textures/ctf/tallblue_4c_fin.tga
+	qer_editorimage textures/ctf/tallblue_4c_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_4c_fin.tga
+		map textures/ctf/tallblue_4c_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -390,13 +390,13 @@ textures/ctf/tallblue_4c_fin_shiny
 
 textures/ctf/tallblue_5esmallb_fin
 {
-	qer_editorimage textures/ctf/tallblue_5esmallb_fin.tga
+	qer_editorimage textures/ctf/tallblue_5esmallb_fin.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/tallblue_5esmallb_fin.tga
+		map textures/ctf/tallblue_5esmallb_fin.png
 		blendFunc GL_dst_color GL_SRC_ALPHA
 		alphaGen lightingspecular
 		rgbGen identity
@@ -405,14 +405,14 @@ textures/ctf/tallblue_5esmallb_fin
 
 textures/ctf/xctf_blueflag_noenv
 {
-	qer_editorimage textures/ctf/ctf_blueflag.tga
+	qer_editorimage textures/ctf/ctf_blueflag.png
 	tessSize 64
 	deformVertexes wave 194 sin 0 3 0 .4
 	deformVertexes normal .5 .1
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/ctf/ctf_blueflag.tga
+		map textures/ctf/ctf_blueflag.png
 		rgbGen identity
 	}
 	{
@@ -430,14 +430,14 @@ textures/ctf/xctf_blueflag_noenv
 
 textures/ctf/xctf_redflag_noenv
 {
-	qer_editorimage textures/ctf/ctf_redflag.tga
+	qer_editorimage textures/ctf/ctf_redflag.png
 	tessSize 64
 	deformVertexes wave 194 sin 0 3 0 .4
 	deformVertexes normal .3 .2
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/ctf/ctf_redflag.tga
+		map textures/ctf/ctf_redflag.png
 		rgbGen identity
 	}
 	{

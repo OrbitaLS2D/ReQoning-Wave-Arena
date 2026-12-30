@@ -919,7 +919,7 @@ textures/sfx2/screen01
 		rgbGen identity
 	}
 	{
-		map textures/effects2/tinfx_scr.tga
+		map textures/effects2/tinfx_scr.png
 		blendFunc add
 		tcGen environment
 		rgbGen identity

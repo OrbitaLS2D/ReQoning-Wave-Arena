@@ -6,12 +6,12 @@
 
 textures/base_wall2/blue_arrow_small
 {
-	qer_editorimage textures/base_wall2/blue_arrow_small.tga
+	qer_editorimage textures/base_wall2/blue_arrow_small.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/blue_arrow_small.tga
+		map textures/base_wall2/blue_arrow_small.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -19,12 +19,12 @@ textures/base_wall2/blue_arrow_small
 
 textures/base_wall2/blue_circle
 {
-	qer_editorimage textures/base_wall2/blue_circle.tga
+	qer_editorimage textures/base_wall2/blue_circle.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/blue_circle.tga
+		map textures/base_wall2/blue_circle.png
 		blendFunc gl_src_alpha gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -32,9 +32,9 @@ textures/base_wall2/blue_circle
 
 textures/base_wall2/blue_line
 {
-	qer_editorimage textures/base_wall2/blue_line.tga
+	qer_editorimage textures/base_wall2/blue_line.png
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/blue_line_glow.tga
+	q3map_lightimage textures/base_wall2/blue_line_glow.png
 	{
 		map textures/base_wall/chrome_env.tga
 		rgbGen identity
@@ -42,7 +42,7 @@ textures/base_wall2/blue_line
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/blue_line.tga
+		map textures/base_wall2/blue_line.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -52,14 +52,14 @@ textures/base_wall2/blue_line
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/blue_line_glow.tga
+		map textures/base_wall2/blue_line_glow.png
 		blendFunc add
 	}
 }
 
 textures/base_wall2/blue_metal
 {
-	qer_editorimage textures/base_wall2/blue_metal.tga
+	qer_editorimage textures/base_wall2/blue_metal.png
 	{
 		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
@@ -67,7 +67,7 @@ textures/base_wall2/blue_metal
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/blue_metal.tga
+		map textures/base_wall2/blue_metal.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -108,9 +108,9 @@ textures/base_wall2/blue_red_stripe
 
 textures/base_wall2/blue_solid
 {
-	qer_editorimage textures/base_wall2/blue_solid.tga
+	qer_editorimage textures/base_wall2/blue_solid.png
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/blue_solid.tga
+	q3map_lightimage textures/base_wall2/blue_solid.png
 	{
 		map textures/base_wall/chrome_env.tga
 		rgbGen identity
@@ -118,7 +118,7 @@ textures/base_wall2/blue_solid
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/blue_solid.tga
+		map textures/base_wall2/blue_solid.png
 		blendFunc filter
 		rgbGen identity
 	}
@@ -128,7 +128,7 @@ textures/base_wall2/blue_solid
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/blue_solid.tga
+		map textures/base_wall2/blue_solid.png
 		blendFunc add
 		rgbGen wave sin .25 .25 0 1
 	}
@@ -150,12 +150,12 @@ textures/base_wall2/blue_warning_light
 
 textures/base_wall2/bluearrows
 {
-	qer_editorimage textures/base_wall2/bluearrows.tga
+	qer_editorimage textures/base_wall2/bluearrows.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/bluearrows.tga
+		map textures/base_wall2/bluearrows.png
 		blendFunc add
 		rgbGen identity
 	}
@@ -176,12 +176,12 @@ textures/base_wall2/cautionstripe
 
 textures/base_wall2/double_line_blue
 {
-	qer_editorimage textures/base_wall2/double_line_blue.tga
+	qer_editorimage textures/base_wall2/double_line_blue.png
 	surfaceparm trans
 	surfaceparm nomipmap
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/double_line_blue.tga
+		map textures/base_wall2/double_line_blue.png
 		blendFunc gl_src_alpha gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -189,12 +189,12 @@ textures/base_wall2/double_line_blue
 
 textures/base_wall2/double_line_red
 {
-	qer_editorimage textures/base_wall2/double_line_red.tga
+	qer_editorimage textures/base_wall2/double_line_red.png
 	surfaceparm trans
 	surfaceparm nomipmap
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/double_line_red.tga
+		map textures/base_wall2/double_line_red.png
 		blendFunc gl_src_alpha gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -240,11 +240,11 @@ textures/base_wall2/icon_stroggs
 
 textures/base_wall2/jumppad_blue_kc
 {
-	qer_editorimage textures/base_wall2/jumppad_blue_kc.tga
+	qer_editorimage textures/base_wall2/jumppad_blue_kc.png
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/base_wall2/jumppad_blue_kc.tga
+		map textures/base_wall2/jumppad_blue_kc.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -284,7 +284,7 @@ textures/base_wall2/jumppad_blue_kc
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/jumppad_shadow.tga
+		map textures/base_wall2/jumppad_shadow.png
 		blendFunc filter
 		rgbGen identity
 	}
@@ -292,11 +292,11 @@ textures/base_wall2/jumppad_blue_kc
 
 textures/base_wall2/jumppad_ntrl_kc
 {
-	qer_editorimage textures/base_wall2/jumppad_blue_kc.tga
+	qer_editorimage textures/base_wall2/jumppad_blue_kc.png
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/base_wall2/jumppad_blue_kc.tga
+		map textures/base_wall2/jumppad_blue_kc.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -336,7 +336,7 @@ textures/base_wall2/jumppad_ntrl_kc
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/jumppad_shadow.tga
+		map textures/base_wall2/jumppad_shadow.png
 		blendFunc filter
 		rgbGen identity
 	}
@@ -344,11 +344,11 @@ textures/base_wall2/jumppad_ntrl_kc
 
 textures/base_wall2/jumppad_red_kc
 {
-	qer_editorimage textures/base_wall2/jumppad_red_kc.tga
+	qer_editorimage textures/base_wall2/jumppad_red_kc.png
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/base_wall2/jumppad_red_kc.tga
+		map textures/base_wall2/jumppad_red_kc.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -388,7 +388,7 @@ textures/base_wall2/jumppad_red_kc
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/jumppad_shadow.tga
+		map textures/base_wall2/jumppad_shadow.png
 		blendFunc filter
 		rgbGen identity
 	}
@@ -396,12 +396,12 @@ textures/base_wall2/jumppad_red_kc
 
 textures/base_wall2/name_vortex
 {
-	qer_editorimage textures/base_wall2/name_vortex.tga
+	qer_editorimage textures/base_wall2/name_vortex.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/name_vortex.tga
+		map textures/base_wall2/name_vortex.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -409,12 +409,12 @@ textures/base_wall2/name_vortex
 
 textures/base_wall2/red_arrow_small
 {
-	qer_editorimage textures/base_wall2/red_arrow_small.tga
+	qer_editorimage textures/base_wall2/red_arrow_small.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/red_arrow_small.tga
+		map textures/base_wall2/red_arrow_small.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -422,12 +422,12 @@ textures/base_wall2/red_arrow_small
 
 textures/base_wall2/red_circle
 {
-	qer_editorimage textures/base_wall2/red_circle.tga
+	qer_editorimage textures/base_wall2/red_circle.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/red_circle.tga
+		map textures/base_wall2/red_circle.png
 		blendFunc gl_src_alpha gl_one_minus_src_alpha
 		rgbGen identity
 	}
@@ -435,9 +435,9 @@ textures/base_wall2/red_circle
 
 textures/base_wall2/red_line
 {
-	qer_editorimage textures/base_wall2/red_line.tga
+	qer_editorimage textures/base_wall2/red_line.png
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/red_line_glow.tga
+	q3map_lightimage textures/base_wall2/red_line_glow.png
 	{
 		map textures/base_wall/chrome_env.tga
 		rgbGen identity
@@ -445,7 +445,7 @@ textures/base_wall2/red_line
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/red_line.tga
+		map textures/base_wall2/red_line.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -455,14 +455,14 @@ textures/base_wall2/red_line
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/red_line_glow.tga
+		map textures/base_wall2/red_line_glow.png
 		blendFunc add
 	}
 }
 
 textures/base_wall2/red_metal
 {
-	qer_editorimage textures/base_wall2/red_metal.tga
+	qer_editorimage textures/base_wall2/red_metal.png
 	{
 		map textures/base_wall/chrome_env2.tga
 		rgbGen identity
@@ -470,7 +470,7 @@ textures/base_wall2/red_metal
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/red_metal.tga
+		map textures/base_wall2/red_metal.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -483,9 +483,9 @@ textures/base_wall2/red_metal
 
 textures/base_wall2/red_solid
 {
-	qer_editorimage textures/base_wall2/red_solid.tga
+	qer_editorimage textures/base_wall2/red_solid.png
 	q3map_surfacelight 100
-	q3map_lightimage textures/base_wall2/red_solid.tga
+	q3map_lightimage textures/base_wall2/red_solid.png
 	{
 		map textures/base_wall/chrome_env.tga
 		rgbGen identity
@@ -493,7 +493,7 @@ textures/base_wall2/red_solid
 		tcMod scale .25 .25
 	}
 	{
-		map textures/base_wall2/red_solid.tga
+		map textures/base_wall2/red_solid.png
 		blendFunc filter
 		rgbGen identity
 	}
@@ -503,7 +503,7 @@ textures/base_wall2/red_solid
 		rgbGen identity
 	}
 	{
-		map textures/base_wall2/red_solid.tga
+		map textures/base_wall2/red_solid.png
 		blendFunc add
 		rgbGen wave sin .25 .25 0 1
 	}
@@ -511,12 +511,12 @@ textures/base_wall2/red_solid
 
 textures/base_wall2/redarrows
 {
-	qer_editorimage textures/base_wall2/redarrows.tga
+	qer_editorimage textures/base_wall2/redarrows.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/redarrows.tga
+		map textures/base_wall2/redarrows.png
 		blendFunc add
 		rgbGen identity
 	}
@@ -606,7 +606,7 @@ textures/base_wall2/space_panel
 		rgbGen wave sin .5 0 0 0
 	}
 	{
-		map textures/base_wall2/lensflare.tga
+		map textures/base_wall2/lensflare.png
 		blendFunc add
 		tcGen environment
 	}
@@ -632,12 +632,12 @@ textures/base_wall2/yellow_arrow
 
 textures/base_wall2/yellow_circle
 {
-	qer_editorimage textures/base_wall2/yellow_circle.tga
+	qer_editorimage textures/base_wall2/yellow_circle.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	{
-		map textures/base_wall2/yellow_circle.tga
+		map textures/base_wall2/yellow_circle.png
 		blendFunc gl_src_alpha gl_one_minus_src_alpha
 		rgbGen identity
 	}
