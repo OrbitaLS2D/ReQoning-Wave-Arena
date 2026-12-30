@@ -189,16 +189,16 @@ models/mapobjects/bitch/bitch02
 models/mapobjects/bitch/forearm
 {
 	{
-		map models/mapobjects/bitch/forearm.tga
+		map models/mapobjects/bitch/forearm.png
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/bitch/forearm01.tga
+		map models/mapobjects/bitch/forearm01.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll 2.2 0
 	}
 	{
-		map models/mapobjects/bitch/forearm02.tga
+		map models/mapobjects/bitch/forearm02.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll -1.1 0
 	}
@@ -209,13 +209,13 @@ models/mapobjects/bitch/hologirl
 	cull none
 	deformVertexes move 0 0 .7 sin 0 5 0 0.2
 	{
-		map models/mapobjects/bitch/hologirl.tga
+		map models/mapobjects/bitch/hologirl.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen lightingdiffuse
 	}
 	{
-		map models/mapobjects/bitch/hologirl2.tga
+		map models/mapobjects/bitch/hologirl2.png
 		tcgen environment
 		tcMod scroll -6 -.2
 		tcMod scale 1 1
@@ -232,7 +232,7 @@ models/mapobjects/bitch/orb
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		clampmap models/mapobjects/bitch/orb.tga
+		clampmap models/mapobjects/bitch/orb.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate 30
 	}
@@ -1234,7 +1234,7 @@ models/mapobjects/skel/xray
 		rgbGen wave sin 1 .8 0 .3
 	}
 	{
-		map models/mapobjects/bitch/hologirl2.tga
+		map models/mapobjects/bitch/hologirl2.png
 		tcMod scroll -6 -.2
 		tcgen environment
 		blendFunc GL_ONE GL_ONE

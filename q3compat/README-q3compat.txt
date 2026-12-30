@@ -37,27 +37,27 @@ Current status (where we left off, Dec 29, 2026):
   gothic_trim2, gothic_wall, liquids, liquids2, and organics, stage 5
   converted proto2, and stage 6 converted sfx, sfx2, skies, skies2, skin,
   stone, and tim, and stages 8 and 9 converted the map-object textures
-  (models/mapobjects/Skull through xlamp/xlamp_red). The shaders
-  and MD3 models that name them now use .png. Stage 7 (the standalone
-  compatibility JPG textures) is deferred with the later JPG decision. Next
-  is stage 10 (the compatibility Bitch/bitch case variants). The Bitch/bitch
-  case pairs are decided: keep lowercase bitch/ and drop the capital Bitch/
-  folder at stage 10. Earlier TGA notes below are history.
+  (models/mapobjects/Skull through xlamp/xlamp_red). Stage 10 deleted the
+  unreferenced capital models/mapobjects/Bitch/ folder and converted the
+  lowercase models/mapobjects/bitch/ textures. The shaders and MD3 models
+  that name them now use .png. Stage 7 (the standalone compatibility JPG
+  textures) is deferred with the later JPG decision. Next is stage 11
+  (compatibility skyboxes, gfx, and console). Earlier TGA notes below are
+  history.
 
 Earlier status (Dec 28, 2026):
 - Removed 3 unused exact-text OpenArena shader overlaps; kept the 2 mpteam8
   compat shaders under their compat names.
 - Pruned 949 unused compat files (extra JPG siblings, unreferenced images,
   unshipped images only referenced by unused shaders, and 20 completely
-  unused shader files), leaving 1,143 files (including 5 uncertain lowercase
-  models/mapobjects/bitch/*.tga case-duplicates kept for review).
+  unused shader files), leaving 1,143 files.
 - Updated q3ctf1 courtyard column front (skullsvertgrayslot02a.tga) to match
   OpenArena's bronze stacked-skull column sides and updated
   grenammobutton.tga. Dropped the latest arch reshape for ctf_arch_r.tga and
   ctf_arch_b.tga because it looked squished; left both arches as the
   pre-squish files.
-- Next: review the 5 lowercase models/mapobjects/bitch/*.tga case-duplicates,
-  remaining 55 JPG images in later themes, and missing map audio/videos.
+- Next: remaining 55 JPG images in later themes, and missing map
+  audio/videos.
 
 License: GNU General Public License v2 or later (see docs/COPYING.txt in
 rwapak1-scripts.pk3), except CC0 source material, which stays CC0.
