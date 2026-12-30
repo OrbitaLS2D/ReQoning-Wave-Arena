@@ -79,14 +79,14 @@ models/mapobjects/baph/bapholamp_fx
 	cull none
 	nomipmaps
 	{
-		clampmap models/mapobjects/baph/bapholamp_fx.tga
+		clampmap models/mapobjects/baph/bapholamp_fx.png
 		blendFunc GL_ONE GL_ONE
 		tcmod rotate 333
 		tcMod stretch sin .9 0.1 0 7
 		rgbGen identity
 	}
 	{
-		clampmap models/mapobjects/baph/bapholamp_fx2.tga
+		clampmap models/mapobjects/baph/bapholamp_fx2.png
 		blendFunc GL_ONE GL_ONE
 		tcmod rotate -301
 		tcMod stretch sin 1 .1 0 9
@@ -102,7 +102,7 @@ models/mapobjects/baph/baphomet
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/baph/baphomet.tga
+		map models/mapobjects/baph/baphomet.png
 		blendFunc blend
 		rgbGen vertex
 	}
@@ -116,7 +116,7 @@ models/mapobjects/baph/baphomet_gold
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/baph/baphomet_gold.tga
+		map models/mapobjects/baph/baphomet_gold.png
 		blendFunc blend
 		rgbGen vertex
 	}
@@ -128,14 +128,14 @@ models/mapobjects/baph/wrist
 	nomipmaps
 	surfaceparm trans
 	{
-		map models/mapobjects/baph/wrist.tga
+		map models/mapobjects/baph/wrist.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 2 1
 		tcmod scroll 3 0
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/baph/wrist.tga
+		map models/mapobjects/baph/wrist.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 1
 		tcmod scroll -5 0
@@ -146,16 +146,16 @@ models/mapobjects/baph/wrist
 models/mapobjects/barrel/barrel2
 {
 	{
-		Map models/mapobjects/barrel/barrel2.tga
+		Map models/mapobjects/barrel/barrel2.png
 		rgbgen vertex
 	}
 	{
-		clampmap models/mapobjects/barrel/barrel2fx.tga
+		clampmap models/mapobjects/barrel/barrel2fx.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate 403
 	}
 	{
-		clampmap models/mapobjects/barrel/barrel2fx.tga
+		clampmap models/mapobjects/barrel/barrel2fx.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate -100
 	}
@@ -242,7 +242,7 @@ models/mapobjects/chain/chain
 {
 	cull disable
 	{
-		map models/mapobjects/chain/chain.tga
+		map models/mapobjects/chain/chain.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -301,7 +301,7 @@ models/mapobjects/colua0/colua0_flare
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		Map models/mapobjects/colua0/colua0_flare.tga
+		Map models/mapobjects/colua0/colua0_flare.png
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -320,13 +320,13 @@ models/mapobjects/console/centercon
 {
 	cull disable
 	{
-		map models/mapobjects/console/scrolltext.tga
+		map models/mapobjects/console/scrolltext.png
 		blendFunc add
 		tcmod scroll 0 -.3
 		rgbGen vertex
 	}
 	{
-		clampmap models/mapobjects/console/centercon.tga
+		clampmap models/mapobjects/console/centercon.png
 		blendFunc add
 		tcMod stretch sin .9 0.1 0 .2
 		tcmod rotate 40
@@ -344,12 +344,12 @@ models/mapobjects/console/console
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/console/console.tga
+		map models/mapobjects/console/console.png
 		blendFunc blend
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/console/console2.tga
+		map models/mapobjects/console/console2.png
 		blendFunc add
 		rgbGen vertex
 		rgbGen wave sin .5 .5 0 .2
@@ -371,7 +371,7 @@ models/mapobjects/console/rotate
 {
 	cull disable
 	{
-		clampmap models/mapobjects/console/rotate.tga
+		clampmap models/mapobjects/console/rotate.png
 		blendFunc add
 		tcmod rotate 40
 		rgbGen vertex
@@ -382,7 +382,7 @@ models/mapobjects/console/scrolltext
 {
 	cull disable
 	{
-		map models/mapobjects/console/scrolltext.tga
+		map models/mapobjects/console/scrolltext.png
 		blendFunc add
 		tcmod scroll 0 -.3
 		rgbGen vertex
@@ -393,7 +393,7 @@ models/mapobjects/console/sphere
 {
 	cull disable
 	{
-		map models/mapobjects/console/spherex2.tga
+		map models/mapobjects/console/spherex2.png
 		blendFunc add
 		tcmod rotate 40
 		tcGen environment
@@ -401,7 +401,7 @@ models/mapobjects/console/sphere
 		rgbGen wave sin .5 .5 0 .2
 	}
 	{
-		map models/mapobjects/console/spherex.tga
+		map models/mapobjects/console/spherex.png
 		blendFunc add
 		tcmod rotate 40
 		tcGen environment
@@ -415,17 +415,17 @@ models/mapobjects/console/sphere2
 	cull disable
 	deformVertexes autoSprite
 	{
-		map models/mapobjects/console/sphere3.tga
+		map models/mapobjects/console/sphere3.png
 		blendFunc add
 		rgbGen wave sin .5 .5 0 .2
 	}
 	{
-		map models/mapobjects/console/sphere4.tga
+		map models/mapobjects/console/sphere4.png
 		blendFunc add
 		rgbGen wave sin .5 .5 0 -.2
 	}
 	{
-		clampmap models/mapobjects/console/sphere2.tga
+		clampmap models/mapobjects/console/sphere2.png
 		alphaFunc GE128
 		tcmod rotate 40
 		rgbGen identity
@@ -437,7 +437,7 @@ models/mapobjects/console/under
 	cull disable
 	surfaceparm alphashadow
 	{
-		clampmap models/mapobjects/console/under.tga
+		clampmap models/mapobjects/console/under.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -448,7 +448,7 @@ models/mapobjects/corpse/chain
 {
 	cull disable
 	{
-		map models/mapobjects/corpse/chain.tga
+		map models/mapobjects/corpse/chain.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -459,7 +459,7 @@ models/mapobjects/corpse/corpse
 {
 	deformVertexes wave 100 sin 0 .2 0 .2
 	{
-		map models/mapobjects/corpse/corpse.tga
+		map models/mapobjects/corpse/corpse.png
 		rgbGen exactVertex
 	}
 }
@@ -468,7 +468,7 @@ models/mapobjects/corpse/intestine
 {
 	cull disable
 	{
-		map models/mapobjects/corpse/intestine.tga
+		map models/mapobjects/corpse/intestine.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -480,7 +480,7 @@ models/mapobjects/corpse/intestine2
 	cull disable
 	deformVertexes wave 100 sin 0 .6 0 .2
 	{
-		map models/mapobjects/corpse/intestine2.tga
+		map models/mapobjects/corpse/intestine2.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -491,7 +491,7 @@ models/mapobjects/corpse/spine
 {
 	cull disable
 	{
-		map models/mapobjects/corpse/spine.tga
+		map models/mapobjects/corpse/spine.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -509,7 +509,7 @@ models/mapobjects/corpse/torso
 		tcMod turb 0 0.05 0 .05
 	}
 	{
-		map models/mapobjects/corpse/torso.tga
+		map models/mapobjects/corpse/torso.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -526,7 +526,7 @@ models/mapobjects/cross/cross
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/cross/cross.tga
+		map models/mapobjects/cross/cross.png
 		blendFunc blend
 		rgbGen vertex
 	}
@@ -537,7 +537,7 @@ models/mapobjects/cross/cross_skull
 	cull disable
 	surfaceparm alphashadow
 	{
-		map models/mapobjects/cross/cross_skull.tga
+		map models/mapobjects/cross/cross_skull.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -562,7 +562,7 @@ models/mapobjects/flag/banner_strgg
 	deformVertexes wave 100 sin 0 3 0 .7
 	sort banner
 	{
-		map models/mapobjects/flag/banner_strgg.tga
+		map models/mapobjects/flag/banner_strgg.png
 		blendfunc gl_src_alpha gl_one_minus_src_alpha
 		alphaFunc GE128
 		rgbGen vertex
@@ -577,13 +577,13 @@ models/mapobjects/flares/electric
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		clampmap models/mapobjects/flares/electric.tga
+		clampmap models/mapobjects/flares/electric.png
 		blendFunc GL_ONE GL_ONE
 		rgbgen wave triangle .8 2 0 9
 		tcMod rotate 360
 	}
 	{
-		clampmap models/mapobjects/flares/electric.tga
+		clampmap models/mapobjects/flares/electric.png
 		blendFunc GL_ONE GL_ONE
 		rgbgen wave triangle 1 1.4 0 9.5
 		tcMod rotate -202
@@ -594,7 +594,7 @@ models/mapobjects/gratelamp/gratelamp
 {
 	cull disable
 	{
-		map models/mapobjects/gratelamp/gratelamp.tga
+		map models/mapobjects/gratelamp/gratelamp.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -610,7 +610,7 @@ models/mapobjects/gratelamp/gratelamp_flare
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		Map models/mapobjects/gratelamp/gratelamp_flare.tga
+		Map models/mapobjects/gratelamp/gratelamp_flare.png
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -630,7 +630,7 @@ models/mapobjects/gratelamp/gratetorch2b
 {
 	cull disable
 	{
-		map models/mapobjects/gratelamp/gratetorch2b.tga
+		map models/mapobjects/gratelamp/gratetorch2b.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -644,7 +644,7 @@ models/mapobjects/grenadel/grenadelx
 	cull none
 	nopicmip
 	{
-		clampmap models/mapobjects/grenadel/grenadelx.tga
+		clampmap models/mapobjects/grenadel/grenadelx.png
 		tcMod rotate 10
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
@@ -669,7 +669,7 @@ models/mapobjects/horned/horned
 		tcmod scroll 0.1 1
 	}
 	{
-		map models/mapobjects/horned/horned.tga
+		map models/mapobjects/horned/horned.png
 		blendFunc blend
 		rgbGen vertex
 	}
@@ -683,7 +683,7 @@ models/mapobjects/jesus/jesuswall
 		map $lightmap
 	}
 	{
-		map models/mapobjects/jesus/jesuswall.tga
+		map models/mapobjects/jesus/jesuswall.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen vertex
 		alphaGen lightingSpecular
@@ -696,14 +696,14 @@ models/mapobjects/jets/jet_1
 	nomipmaps
 	cull disable
 	{
-		map models/mapobjects/jets/jet_1.tga
+		map models/mapobjects/jets/jet_1.png
 		blendFunc add
 		tcmod scale .5 1
 		tcmod scroll 6 0
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/jets/jet_2.tga
+		map models/mapobjects/jets/jet_2.png
 		blendFunc add
 		tcmod scroll 3 -.5
 		rgbGen wave inversesawtooth -.3 1.3 0 .5
@@ -717,7 +717,7 @@ models/mapobjects/jets/jet_as
 	surfaceparm trans
 	nomipmaps
 	{
-		map models/mapobjects/jets/jet_as.tga
+		map models/mapobjects/jets/jet_as.png
 		blendFunc add
 		rgbGen identity
 	}
@@ -763,12 +763,12 @@ models/mapobjects/lamps/beam
 	deformVertexes move .6 .8 0 sin 0 9 0 0.1
 	cull none
 	{
-		map models/mapobjects/lamps/beam.tga
+		map models/mapobjects/lamps/beam.png
 		tcMod Scroll .3 0
 		blendFunc GL_ONE GL_ONE
 	}
 	{
-		map models/mapobjects/lamps/beam.tga
+		map models/mapobjects/lamps/beam.png
 		tcMod Scroll -.3 0
 		blendFunc GL_ONE GL_ONE
 	}
@@ -784,7 +784,7 @@ models/mapobjects/lamps/bot_flare
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		clampmap models/mapobjects/lamps/bot_flare.tga
+		clampmap models/mapobjects/lamps/bot_flare.png
 		blendFunc GL_ONE GL_ONE
 		tcMod rotate 20
 	}
@@ -800,7 +800,7 @@ models/mapobjects/lamps/bot_flare2
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		map models/mapobjects/lamps/bot_flare2.tga
+		map models/mapobjects/lamps/bot_flare2.png
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -810,7 +810,7 @@ models/mapobjects/lamps/bot_lamp
 	deformVertexes move 0 0 3 sin 0 5 0 0.1
 	deformVertexes move 2 2 0 sin 0 9 0 0.05
 	{
-		map models/mapobjects/lamps/bot_lamp.tga
+		map models/mapobjects/lamps/bot_lamp.png
 		rgbGen vertex
 	}
 }
@@ -820,7 +820,7 @@ models/mapobjects/lamps/bot_lamp2
 	deformVertexes move 0 0 3 sin 0 5 0 0.1
 	deformVertexes move 2 2 0 sin 0 9 0 0.05
 	{
-		map models/mapobjects/lamps/bot_lamp2.tga
+		map models/mapobjects/lamps/bot_lamp2.png
 		rgbGen vertex
 	}
 }
@@ -831,7 +831,7 @@ models/mapobjects/lamps/bot_lamp2b
 	deformVertexes move 0 0 2 sin 0 5 0 0.3
 	deformVertexes move .6 .8 0 sin 0 9 0 0.1
 	{
-		map models/mapobjects/lamps/bot_lamp2b.tga
+		map models/mapobjects/lamps/bot_lamp2b.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -845,7 +845,7 @@ models/mapobjects/lamps/bot_light
 	deformVertexes move 0 0 2 sin 0 5 0 0.3
 	deformVertexes move .6 .8 0 sin 0 9 0 0.1
 	{
-		map models/mapobjects/lamps/bot_light.tga
+		map models/mapobjects/lamps/bot_light.png
 		rgbGen identity
 	}
 }
@@ -857,7 +857,7 @@ models/mapobjects/lamps/bot_wing
 	deformVertexes wave 100 sin 0 .5 0 .5
 	cull disable
 	{
-		map models/mapobjects/lamps/bot_wing.tga
+		map models/mapobjects/lamps/bot_wing.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -871,7 +871,7 @@ models/mapobjects/lamps/bot_wing2
 	deformVertexes wave 100 sin 0 .5 0 .5
 	cull disable
 	{
-		map models/mapobjects/lamps/bot_wing2.tga
+		map models/mapobjects/lamps/bot_wing2.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -887,7 +887,7 @@ models/mapobjects/lamps/flare03
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		Map models/mapobjects/lamps/flare03.tga
+		Map models/mapobjects/lamps/flare03.png
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -971,7 +971,7 @@ models/mapobjects/pipe/pipe02
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/pipe/pipe02.tga
+		map models/mapobjects/pipe/pipe02.png
 		blendfunc blend
 		rgbGen lightingdiffuse
 	}
@@ -1001,7 +1001,7 @@ models/mapobjects/pitted_rust_ps
 {
 	cull disable
 	{
-		map models/mapobjects/pitted_rust_ps.tga
+		map models/mapobjects/pitted_rust_ps.png
 		rgbGen vertex
 	}
 }
@@ -1016,7 +1016,7 @@ models/mapobjects/pj_light
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/pj_light.tga
+		map models/mapobjects/pj_light.png
 		blendfunc GL_ONE GL_ONE
 		rgbGen vertex
 	}
@@ -1025,7 +1025,7 @@ models/mapobjects/pj_light
 models/mapobjects/podium/podium
 {
 	{
-		map models/mapobjects/podium/podium.tga
+		map models/mapobjects/podium/podium.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen lightingDiffuse
 	}
@@ -1037,7 +1037,7 @@ models/mapobjects/podium/podium
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/podium/podium.tga
+		map models/mapobjects/podium/podium.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen lightingDiffuse
 	}
@@ -1053,19 +1053,19 @@ models/mapobjects/podium/podiumfx1
 	cull none
 	surfaceparm trans
 	{
-		map models/mapobjects/podium/podiumfx1.tga
+		map models/mapobjects/podium/podiumfx1.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scroll 2 -.3
 		rgbGen wave inversesawtooth 0 1 .35 .3
 	}
 	{
-		map models/mapobjects/podium/podiumfx1b.tga
+		map models/mapobjects/podium/podiumfx1b.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scroll -1.7 -.3
 		rgbGen wave inversesawtooth 0 1 .35 .3
 	}
 	{
-		map models/mapobjects/podium/podiumfx1b.tga
+		map models/mapobjects/podium/podiumfx1b.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scroll -1.1 -.3
 		rgbGen wave inversesawtooth 0 1 .35 .3
@@ -1077,21 +1077,21 @@ models/mapobjects/podium/podiumfx2
 	cull none
 	surfaceparm trans
 	{
-		map models/mapobjects/podium/podiumfx1.tga
+		map models/mapobjects/podium/podiumfx1.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 .5
 		tcmod scroll .8 -.3
 		rgbGen wave inversesawtooth 0 1 .7 .6
 	}
 	{
-		map models/mapobjects/podium/podiumfx1b.tga
+		map models/mapobjects/podium/podiumfx1b.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 .5
 		tcmod scroll -1.7 -.3
 		rgbGen wave inversesawtooth 0 1 .7 .6
 	}
 	{
-		map models/mapobjects/podium/podiumfx1b.tga
+		map models/mapobjects/podium/podiumfx1b.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 .5
 		tcmod scroll -1.1 -.3
@@ -1104,21 +1104,21 @@ models/mapobjects/podium/podiumfx3
 	cull none
 	surfaceparm trans
 	{
-		map models/mapobjects/podium/podiumfx1.tga
+		map models/mapobjects/podium/podiumfx1.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 .1
 		tcmod scroll 1 -.3
 		rgbGen wave inversesawtooth 0 1 1.1 .9
 	}
 	{
-		map models/mapobjects/podium/podiumfx1b.tga
+		map models/mapobjects/podium/podiumfx1b.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 .1
 		tcmod scroll -1.7 -.3
 		rgbGen wave inversesawtooth 0 1 1.1 .9
 	}
 	{
-		map models/mapobjects/podium/podiumfx1b.tga
+		map models/mapobjects/podium/podiumfx1b.png
 		blendFunc GL_ONE GL_ONE
 		tcmod scale 1 .1
 		tcmod scroll -1.1 -.3
@@ -1247,11 +1247,11 @@ models/mapobjects/skull/monkeyhead
 	cull disable
 	nomipmaps
 	{
-		map models/mapobjects/skull/monkeyhead.tga
+		map models/mapobjects/skull/monkeyhead.png
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/skull/monkeyheadb.tga
+		map models/mapobjects/skull/monkeyheadb.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		alphaGen wave sin 0 1 1 .1
 		rgbGen vertex
@@ -1264,7 +1264,7 @@ models/mapobjects/skull/monkeyhead2
 	surfaceparm trans
 	nomipmaps
 	{
-		map models/mapobjects/skull/monkeyhead2.tga
+		map models/mapobjects/skull/monkeyhead2.png
 		blendfunc blend
 		depthWrite
 		rgbGen vertex
@@ -1276,7 +1276,7 @@ models/mapobjects/skull/ribcage
 	sort underwater
 	cull disable
 	{
-		map models/mapobjects/skull/ribcage.tga
+		map models/mapobjects/skull/ribcage.png
 		alphaFunc GE128
 		rgbGen vertex
 	}
@@ -1697,7 +1697,7 @@ models/mapobjects/gratelamp/gratelight
 	surfaceparm trans
 	nopicmip
 	{
-		map models/mapobjects/gratelamp/gratelight.tga
+		map models/mapobjects/gratelamp/gratelight.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1712,7 +1712,7 @@ models/mapobjects/gratelamp/gratelight_flare
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		Map models/mapobjects/gratelamp/gratelight_flare.tga
+		Map models/mapobjects/gratelamp/gratelight_flare.png
 		blendFunc Add
 		rgbGen wave sin .5 .2 0 0
 	}
@@ -1722,7 +1722,7 @@ models/mapobjects/gratelamp/lightbulb
 {
 	surfaceparm trans
 	{
-		map models/mapobjects/gratelamp/lightbulb.tga
+		map models/mapobjects/gratelamp/lightbulb.png
 		tcGen environment
 		blendFunc Add
 		rgbGen identity
