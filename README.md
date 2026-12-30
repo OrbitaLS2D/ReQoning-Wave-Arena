@@ -48,6 +48,12 @@ Each mode has its own fixed rules for weapons, health, and armor, so the way a m
   <img src="docs/images/main-menu.jpg" alt="ReQoning Wave Arena main menu" width="80%">
 </p>
 
+## Player models and images
+
+RWA's game images are primarily PNG. TGA and JPG images from third-party maps still load as fallbacks; see [game folders](docs/folders.md). `/screenshot levelshot` saves `levelshots/<map>.png`.
+
+The former `smarine` player model is now **Praetor** (`praetor`), and there are 19 bots. Old saved configs that select `smarine` fall back to the default model. See [player models, skins, and bots](docs/players.md).
+
 ## Player wiki
 
 - [Getting Started](https://github.com/OrbitaLS2D/ReQoning-Wave-Arena/wiki/Getting-Started): install and launch on Linux or Windows
@@ -62,6 +68,7 @@ ReQoning Wave Arena is currently in **1.14 beta**. See the [changelog](CHANGELOG
 
 - [Quick install reference](INSTALL.txt) and [documentation index](docs/README.md)
 - [Building from source](docs/BUILD.md)
+- [Player models, skins, and bots](docs/players.md)
 
 ## License and credits
 

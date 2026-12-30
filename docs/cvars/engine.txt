@@ -403,7 +403,8 @@ name <text>  [default: UnnamedPlayer; flags: archived, not in config, userinfo]
 
 model <model/skin> ; headmodel <model/skin>  [default: grism, grism; flags: archived, not in config, userinfo]
     your player model and head model, optionally with a skin after a slash. The model command sets
-    these.
+    these. Old saved configs that select smarine fall back to the default model; that model is now
+    praetor. See docs/players.md.
 
 team_model <model/skin> ; team_headmodel <model/skin>  [default: grism, grism; flags: archived, not in config, userinfo]
     player model and head model chosen for team games in the player model menu.
