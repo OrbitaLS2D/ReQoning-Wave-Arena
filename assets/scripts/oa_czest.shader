@@ -3,12 +3,12 @@
 
 textures/czest3ctf/fir_branch
 {
-	qer_editorimage textures/czest3ctf/fir_branch.tga
+	qer_editorimage textures/czest3ctf/fir_branch.png
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	cull disable
 	{
-		map textures/czest3ctf/fir_branch.tga
+		map textures/czest3ctf/fir_branch.png
 		depthWrite
 		alphaFunc GE128
 	}

@@ -34,7 +34,7 @@ textures/castle/terrain_1
 	q3map_tcGen ivector ( 128 0 0 ) ( 0 128 0 )
 
 	{
-		map textures/clown/vegetation.tga
+		map textures/clown/vegetation.png
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
@@ -90,7 +90,7 @@ textures/castle/terrain_0to1
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/clown/vegetation.tga
+		map textures/clown/vegetation.png
 		alphaGen vertex
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
@@ -148,7 +148,7 @@ textures/castle/terrain_1to2
 	q3map_tcGen ivector ( 128 0 0 ) ( 0 128 0 )
 
 	{
-		map textures/clown/vegetation.tga
+		map textures/clown/vegetation.png
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
@@ -194,7 +194,7 @@ textures/castle/ter_rock-mud
 	}
 
 	{
- 		map textures/clown/vegetation.tga	
+ 		map textures/clown/vegetation.png	
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		alphaFunc GE128
 		rgbGen identity

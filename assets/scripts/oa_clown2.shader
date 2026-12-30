@@ -109,7 +109,7 @@ textures/proto2/mirrorfloor
 	qer_editorimage textures/proto2/marble02b_floor.tga
 	portal
 	{
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		depthwrite
 	}
@@ -407,14 +407,14 @@ textures/base_wall/metalfloor_wall_14_specular
 
 textures/clown/metalfloor_wall_14sr
 {
-	qer_editorimage textures/clown/metalfloor_wall_14sr.tga
+	qer_editorimage textures/clown/metalfloor_wall_14sr.png
 
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/clown/metalfloor_wall_14sr.tga
+		map textures/clown/metalfloor_wall_14sr.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -1098,7 +1098,7 @@ textures/ctf2/blue_banner02
 {
 	cull none
 	{
-		map textures/ctf2/blue_banner02.tga
+		map textures/ctf2/blue_banner02.png
 		rgbgen identity
 	}
 	{
@@ -1112,7 +1112,7 @@ textures/ctf2/red_banner02
 {
 	cull none
 	{
-		map textures/ctf2/red_banner02.tga
+		map textures/ctf2/red_banner02.png
 		rgbgen identity
 	}
 	{
@@ -1124,14 +1124,14 @@ textures/ctf2/red_banner02
 
 textures/ctf/test2_trans
 {
-	qer_editorimage textures/ctf/test2.tga
+	qer_editorimage textures/ctf/test2.png
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/ctf/test2.tga
+		map textures/ctf/test2.png
 		rgbgen identity
 		blendfunc filter
 	}
@@ -1139,14 +1139,14 @@ textures/ctf/test2_trans
 
 textures/ctf/test2_r_trans
 {
-	qer_editorimage textures/ctf/test2_r.tga
+	qer_editorimage textures/ctf/test2_r.png
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/ctf/test2_r.tga
+		map textures/ctf/test2_r.png
 		rgbgen identity
 		blendfunc filter
 	}

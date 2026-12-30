@@ -32,7 +32,7 @@ textures/common/invisible
 	surfaceparm nolightmap			
                         
         {
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -123,11 +123,11 @@ textures/common/clusterportal
 
 textures/common/portal
 {
-	qer_editorimage textures/common/invisible.tga
+	qer_editorimage textures/common/invisible.png
 	surfaceparm nolightmap
 	portal
 	{
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		blendfunc GL_ONE GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 
@@ -139,7 +139,7 @@ textures/common/mirror
 	portal
 	q3map_nolightmap
     {
-        map textures/common/invisible.tga
+        map textures/common/invisible.png
         blendFunc GL_ONE GL_ONE_MINUS_SRC_ALPHA
         depthWrite
     }
@@ -147,11 +147,11 @@ textures/common/mirror
 
 textures/common/timportal
 {
-	qer_editorimage textures/common/invisible.tga
+	qer_editorimage textures/common/invisible.png
 	surfaceparm nolightmap
 	portal
 	{
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		blendfunc GL_ONE GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 
@@ -168,12 +168,12 @@ textures/common/timportal
 
 textures/common/mirror1
 {
-	qer_editorimage textures/common/invisible.tga
+	qer_editorimage textures/common/invisible.png
 	surfaceparm nolightmap
 	portal
   
 	{
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		blendfunc GL_ONE GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 	}
@@ -184,11 +184,11 @@ textures/common/mirror1
 
 textures/common/mirror2
 {
-	qer_editorimage textures/common/invisible.tga
+	qer_editorimage textures/common/invisible.png
 	surfaceparm nolightmap
 	portal
 	{
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		blendfunc GL_ONE GL_ONE_MINUS_SRC_ALPHA
 		depthWrite
 	}
@@ -211,7 +211,7 @@ textures/common/terrain
 textures/common/terrain2
 {
 	q3map_terrain
-	qer_editorimage textures/common/common.tga
+	qer_editorimage textures/common/common.png
 	surfaceparm dust
 	surfaceparm nodraw
 	surfaceparm nomarks

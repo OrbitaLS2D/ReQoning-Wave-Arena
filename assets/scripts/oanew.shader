@@ -156,7 +156,7 @@ textures/base_wall/glass01
 		tcGen environment 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 4 4
 		detail

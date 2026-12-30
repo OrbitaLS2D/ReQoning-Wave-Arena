@@ -22,7 +22,7 @@ textures/sfx2/boostflame
 
 textures/sfx/xflame3
 {
-	qer_editorimage textures/clown/flame8.tga
+	qer_editorimage textures/clown/flame8.png
 	surfaceparm nolightmap
 	surfaceparm nomarks
 	cull disable
@@ -30,13 +30,13 @@ textures/sfx/xflame3
 	tessSize 64
 	
 	{
-		animmap 10 textures/clown/flame1.tga textures/clown/flame2.tga textures/clown/flame3.tga textures/clown/flame4.tga textures/clown/flame5.tga textures/clown/flame6.tga textures/clown/flame7.tga textures/clown/flame8.tga
+		animmap 10 textures/clown/flame1.png textures/clown/flame2.png textures/clown/flame3.png textures/clown/flame4.png textures/clown/flame5.png textures/clown/flame6.png textures/clown/flame7.png textures/clown/flame8.png
 		blendfunc gl_src_alpha gl_one
 		alphaGen wave inversesawtooth 3 5 2 10
 		
 	}
 	{
-		animmap 10 textures/clown/flame2.tga textures/clown/flame3.tga textures/clown/flame4.tga textures/clown/flame5.tga textures/clown/flame6.tga textures/clown/flame7.tga textures/clown/flame8.tga textures/clown/flame1.tga
+		animmap 10 textures/clown/flame2.png textures/clown/flame3.png textures/clown/flame4.png textures/clown/flame5.png textures/clown/flame6.png textures/clown/flame7.png textures/clown/flame8.png textures/clown/flame1.png
 		blendfunc gl_src_alpha gl_one
 		alphaGen wave sawtooth 3 5 2 10 
 		
@@ -45,7 +45,7 @@ textures/sfx/xflame3
 
 textures/sfx/xflame4
 {
-	q3map_lightimage textures/clown/fleshy.tga
+	q3map_lightimage textures/clown/fleshy.png
 	qer_editorimage textures/sfx/flame7.tga
 	surfaceparm nolightmap
 	surfaceparm nomarks
@@ -230,7 +230,7 @@ textures/sfx/teslacoil
 		tcmod scroll 2 -2
 	}
 	{
-		map textures/clown/cable.tga
+		map textures/clown/cable.png
 		blendfunc blend
 	}
 }
@@ -263,7 +263,7 @@ textures/sfx/teslacoil3
 		tcmod scroll 2 -2
 	}
 	{
-		map textures/clown/cable.tga
+		map textures/clown/cable.png
 		blendfunc blend
 	}
 }
@@ -326,7 +326,7 @@ textures/sfx/bugmirror
 	surfaceparm nolightmap
 	portal
 	{
-		map textures/common/invisible.tga
+		map textures/common/invisible.png
 		blendfunc gl_one gl_one_minus_src_alpha
 		depthWrite
 	}
@@ -690,7 +690,7 @@ textures/sfx/flameanim_red_pj
 textures/sfx/clangdark_bounce
 {
 	qer_editorimage textures/sfx/clangdark_bounce.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -702,7 +702,7 @@ textures/sfx/clangdark_bounce
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -711,7 +711,7 @@ textures/sfx/clangdark_bounce
 textures/sfx/bounce_concrete
 {
 	qer_editorimage textures/sfx/bounce_concrete.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -723,7 +723,7 @@ textures/sfx/bounce_concrete
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -732,7 +732,7 @@ textures/sfx/bounce_concrete
 textures/sfx/bouncepad01_block17
 {
 	qer_editorimage textures/sfx/bouncepad01_block17.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -744,7 +744,7 @@ textures/sfx/bouncepad01_block17
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -753,7 +753,7 @@ textures/sfx/bouncepad01_block17
 textures/sfx/bouncepad01block18b
 {
 	qer_editorimage textures/sfx/bouncepad01_block18b.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -765,7 +765,7 @@ textures/sfx/bouncepad01block18b
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -774,7 +774,7 @@ textures/sfx/bouncepad01block18b
 textures/sfx/bouncepad1q1metal7_99
 {
 	qer_editorimage textures/sfx/bouncepad1q1metal7_99.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -786,7 +786,7 @@ textures/sfx/bouncepad1q1metal7_99
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -795,7 +795,7 @@ textures/sfx/bouncepad1q1metal7_99
 textures/sfx/bounce_largeblock3b
 {
 	qer_editorimage textures/sfx/bounce_largeblock3b.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -807,7 +807,7 @@ textures/sfx/bounce_largeblock3b
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -816,7 +816,7 @@ textures/sfx/bounce_largeblock3b
 textures/sfx/metalbridge06_bounce
 {
 	qer_editorimage textures/sfx/metalbridge06_bounce.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 466
 	{
 		map $lightmap
@@ -828,7 +828,7 @@ textures/sfx/metalbridge06_bounce
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -837,7 +837,7 @@ textures/sfx/metalbridge06_bounce
 textures/sfx/diamond2cjumppad
 {
 	qer_editorimage textures/sfx/bouncepad01_diamond2cTGA.jpg
-	q3map_lightimage textures/clown/circ4glow.tga
+	q3map_lightimage textures/clown/circ4glow.png
 	q3map_surfacelight 100
 	{
 		map $lightmap
@@ -849,7 +849,7 @@ textures/sfx/diamond2cjumppad
 		rgbGen identity
 	}
 	{
-		map textures/clown/circ4glow.tga
+		map textures/clown/circ4glow.png
 		blendFunc add
 		rgbGen wave sin 0.2 0.2 0 .9
 	}
@@ -932,7 +932,7 @@ textures/sfx/forcefield
 
 textures/sfx/rain
 {
-	qer_editorimage textures/clown/rain.tga
+	qer_editorimage textures/clown/rain.png
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm nomarks
@@ -942,13 +942,13 @@ textures/sfx/rain
 	
 	cull none
 	{
-		map textures/clown/rain.tga
+		map textures/clown/rain.png
 		tcmod scroll .3 -6
 		tcmod turb .08 .3 .5 -.3
 		blendfunc add
 	}
 	{
-		map textures/clown/rain.tga
+		map textures/clown/rain.png
 		tcmod scroll .04 -7
 		blendfunc add
 	}

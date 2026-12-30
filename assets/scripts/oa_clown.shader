@@ -13,7 +13,7 @@ textures/clown/blue_banner
 		rgbGen identity
 	}
 	{
-		clampmap textures/clown/blue_banner.tga
+		clampmap textures/clown/blue_banner.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 
@@ -32,7 +32,7 @@ textures/clown/red_banner
 		rgbGen identity
 	}
 	{
-		clampmap textures/clown/red_banner.tga
+		clampmap textures/clown/red_banner.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		
@@ -41,7 +41,7 @@ textures/clown/red_banner
 
 textures/clown/bleeding-wall
 {
-	qer_editorimage textures/clown/bleeding-wall.tga
+	qer_editorimage textures/clown/bleeding-wall.png
 	surfaceparm nomarks
 	surfaceparm trans
 	cull none
@@ -55,7 +55,7 @@ textures/clown/bleeding-wall
 		blendFunc GL_ONE GL_ZERO
 	}
 	{
-		map textures/clown/fleshy_t.tga
+		map textures/clown/fleshy_t.png
 		blendFunc gl_dst_color gl_zero
 		rgbGen identity
 		alphaFunc GT0
@@ -67,7 +67,7 @@ textures/clown/bleeding-wall
 
 textures/clown/portal
 {
-	qer_editorimage textures/clown/portal.tga
+	qer_editorimage textures/clown/portal.png
 	q3map_surfacelight 1000
 	surfaceparm nomarks
 	surfaceparm trans
@@ -83,7 +83,7 @@ textures/clown/portal
 		blendFunc GL_ONE GL_ZERO
 	}
 	{
-		map textures/clown/fleshy_t.tga
+		map textures/clown/fleshy_t.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -92,7 +92,7 @@ textures/clown/portal
 		
 	}
 	{
-		map textures/clown/fleshy_t.tga
+		map textures/clown/fleshy_t.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -105,7 +105,7 @@ textures/clown/portal
 
 textures/clown/f_light2
 {
-	qer_editorimage textures/clown/f_light2.tga
+	qer_editorimage textures/clown/f_light2.png
 	surfaceparm nomarks
 	q3map_surfacelight 5000
 	
@@ -115,12 +115,12 @@ textures/clown/f_light2
 		rgbGen identity
 	}
 	{
-		map textures/clown/f_light2.tga
+		map textures/clown/f_light2.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/clown/f_light2.tga
+		map textures/clown/f_light2.png
 		blendfunc GL_ONE GL_ONE
 	}
 }
@@ -134,7 +134,7 @@ textures/clown/red_1
 
 	polygonoffset	
 	{
-		map textures/clown/red_1.tga
+		map textures/clown/red_1.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -157,7 +157,7 @@ textures/clown/red_2
 	
 	polygonoffset	
 	{
-		map textures/clown/red_2.tga
+		map textures/clown/red_2.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -180,7 +180,7 @@ textures/clown/red_3
 
 	polygonoffset	
 	{
-		map textures/clown/red_3.tga
+		map textures/clown/red_3.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -203,7 +203,7 @@ textures/clown/blue_1
 
 	polygonoffset	
 	{
-		map textures/clown/blue_1.tga
+		map textures/clown/blue_1.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -226,7 +226,7 @@ textures/clown/blue_2
 
 	polygonoffset	
 	{
-		map textures/clown/blue_2.tga
+		map textures/clown/blue_2.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -249,7 +249,7 @@ textures/clown/blue_3
 
 	polygonoffset
 	{
-		map textures/clown/blue_3.tga
+		map textures/clown/blue_3.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -267,7 +267,7 @@ textures/clown/glass
 {
 		
 	{
-		map textures/clown/glass.tga
+		map textures/clown/glass.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -283,7 +283,7 @@ textures/clown/glass
 
 textures/clown/portal_1r
 {
-	qer_editorimage textures/clown/portal_1r.tga
+	qer_editorimage textures/clown/portal_1r.png
 	surfaceparm noimpact
 	surfaceparm nomarks
 	surfaceparm trans
@@ -297,22 +297,22 @@ textures/clown/portal_1r
 		rgbGen identity
 	}
 	{
-		map textures/clown/portal_1r.tga
+		map textures/clown/portal_1r.png
 		blendfunc gl_one gl_one
 		rgbGen wave inversesawtooth .3 .01 0 .2
 	}
 	{
-		clampmap textures/clown/portal_2r.tga
+		clampmap textures/clown/portal_2r.png
 		blendFunc GL_ONE GL_ONE
 		tcMod stretch sin 1.2 .3 0 1.2
 	}
 	{
-		clampmap textures/clown/portal_4r.tga
+		clampmap textures/clown/portal_4r.png
 		blendFunc GL_ONE GL_ONE
 		tcMod stretch sin 1.2 .2 0.5 1.2
 	}
 	{
-		clampmap textures/clown/portal_3r.tga
+		clampmap textures/clown/portal_3r.png
 		blendfunc GL_ONE GL_ONE
 		tcmod rotate 10
 	}
@@ -323,14 +323,14 @@ textures/clown/dark_sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
-	q3map_lightimage textures/clown/dark_sky.tga
+	q3map_lightimage textures/clown/dark_sky.png
 	q3map_sun	.5 .1 .1  50  65  35
 	q3map_surfacelight  100
 	
 
 	skyparms - 1024 -
 	{
-	map textures/clown/dark_sky.tga
+	map textures/clown/dark_sky.png
 	tcMod scroll 0.02 0.05
 	tcMod scale 2 1
 	}
@@ -352,7 +352,7 @@ textures/clown/r_edge
 		depthFunc equal
 	}
 	{
-		map textures/clown/r_edge.tga
+		map textures/clown/r_edge.png
 		blendFunc GL_ONE GL_ONE
 		tcMod turb 3 .3 3 .3
 	}
@@ -371,7 +371,7 @@ textures/clown/b_edge
 		depthFunc equal
 	}
 	{
-		map textures/clown/b_edge.tga
+		map textures/clown/b_edge.png
 		blendFunc GL_ONE GL_ONE
 		tcMod turb 3 .3 3 .3
 	}
@@ -404,7 +404,7 @@ textures/clown/grate_1
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/clown/grate_1.tga
+		map textures/clown/grate_1.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -424,7 +424,7 @@ textures/clown/grate_2
 	surfaceparm nomarks
 	cull none
 	{
-		map textures/clown/grate_2.tga
+		map textures/clown/grate_2.png
 		blendFunc GL_ONE GL_ZERO	
 		rgbGen identity
 		alphaFunc GT0
@@ -605,7 +605,7 @@ textures/clown/burn_ow
 	cull none	
 	
 	{
-		map textures/clown/burn_ow.tga
+		map textures/clown/burn_ow.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 		alphaFunc GT0
@@ -1200,7 +1200,7 @@ textures/base_wall/bluemetalsupport2fline
 textures/tim/redmetalsupport2fline
 {
 	qer_editorimage textures/tim/redmetalsupport2fline.tga
-	q3map_lightimage textures/clown/bms2fl_rglow.tga
+	q3map_lightimage textures/clown/bms2fl_rglow.png
 	surfaceparm nomarks
 	surfaceparm metalsteps
 	q3map_surfacelight 400
@@ -1211,7 +1211,7 @@ textures/tim/redmetalsupport2fline
 	}
 	
 	{
-		map textures/clown/bms2fl_rglow.tga
+		map textures/clown/bms2fl_rglow.png
 		tcmod scroll 1 0
 		rgbGen wave sin .4 .3 .5 2
 		blendfunc gl_dst_color gl_zero 
@@ -1506,13 +1506,13 @@ textures/base_wall/comp3
 		
 	}
 	{
-		map textures/clown/text3.tga
+		map textures/clown/text3.png
 	        rgbGen identity
 		tcmod scroll 0 0.5
 	}
 
 	{
-		map textures/clown/text4.tga
+		map textures/clown/text4.png
 		blendfunc add
 	        rgbGen identity 
 		tcMod scroll 0 0.5 
@@ -1793,12 +1793,12 @@ textures/skin/chapthroatooz
 
 textures/clown/fence
 {
-	qer_editorimage textures/clown/fence.tga
+	qer_editorimage textures/clown/fence.png
 	surfaceparm nonsolid
 	surfaceparm trans
 	cull none
 	{
-		map textures/clown/fence.tga
+		map textures/clown/fence.png
 		alphafunc GE128
 		depthwrite
 		rgbgen identity
@@ -1813,7 +1813,7 @@ textures/clown/fence
 
 textures/clown/fence_shadow
 {
-	qer_editorimage textures/clown/fence_shadow.tga
+	qer_editorimage textures/clown/fence_shadow.png
 	polygonoffset
 	surfaceparm nolightmap
 	surfaceparm nonsolid
@@ -1821,7 +1821,7 @@ textures/clown/fence_shadow
 	surfaceparm trans
 	cull none
 	{
-		map textures/clown/fence_shadow.tga
+		map textures/clown/fence_shadow.png
 		alphafunc GE128
 		depthwrite
 		rgbgen identity

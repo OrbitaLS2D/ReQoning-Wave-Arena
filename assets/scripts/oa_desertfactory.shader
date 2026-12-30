@@ -24,10 +24,10 @@ textures/desertfactory_shaders/metal01-metal02
 
 	q3map_alphaMod dotproduct2 ( 0 0 1.25 )
 	{
-		map textures/desertfactory_metal/metal01.tga
+		map textures/desertfactory_metal/metal01.png
 	}
 	{
-		map textures/desertfactory_metal/metal02.tga
+		map textures/desertfactory_metal/metal02.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA		
 		alphaGen vertex
 	}
@@ -72,7 +72,7 @@ textures/desertfactory_shaders/light02
 	cull none
 
 	{
-		map textures/desertfactory_misc/light02.tga
+		map textures/desertfactory_misc/light02.png
 		blendFunc blend
 	}
 }
@@ -188,7 +188,7 @@ textures/desertfactory_shaders/sign_toxic_clean
 	qer_editorimage textures/desertfactory_shaders/sign_toxic_clean.tga
 
 	{
-		map textures/desertfactory_signs/toxic_clean.tga
+		map textures/desertfactory_signs/toxic_clean.png
 		alphaFunc GT0
 		rgbGen vertex
 	}
@@ -276,7 +276,7 @@ textures/desertfactory_shaders/sign_toxic_dirty
 	qer_editorimage textures/desertfactory_shaders/sign_toxic_dirty.tga
 
 	{
-		map textures/desertfactory_signs/toxic_dirty.tga
+		map textures/desertfactory_signs/toxic_dirty.png
 		alphaFunc GT0
 		rgbGen vertex
 	}

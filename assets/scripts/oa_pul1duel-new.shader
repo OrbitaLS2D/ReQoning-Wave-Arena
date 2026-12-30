@@ -3,7 +3,7 @@
 
 textures/pulchr/playerclipnosound
 {
-	qer_editorimage textures/common/clip.tga
+	qer_editorimage textures/common/clip.png
 	surfaceparm nodamage
 	surfaceparm nodraw
 	surfaceparm noimpact
@@ -17,7 +17,7 @@ textures/pulchr/playerclipnosound
 
 textures/pulchr/botclipnosound
 {
-	qer_editorimage textures/common/botclip.tga
+	qer_editorimage textures/common/botclip.png
 	surfaceparm nodamage
 	surfaceparm nodraw
 	surfaceparm noimpact

@@ -74,13 +74,13 @@ textures/ctf2/blue_techsign01
 
 textures/ctf2/blueteamscore
 {
-	qer_editorimage textures/ctf2/blueteam01.tga
+	qer_editorimage textures/ctf2/blueteam01.png
 	cull none
 	surfaceparm nolightmap
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/ctf2/blueteam01.tga
+		map textures/ctf2/blueteam01.png
 		blendFunc Add
 	}
 }
@@ -149,35 +149,35 @@ textures/ctf2/pj_baseboardr
 
 textures/ctf2/redteamscore
 {
-	qer_editorimage textures/ctf2/redteam01.tga
+	qer_editorimage textures/ctf2/redteam01.png
 	cull none
 	surfaceparm nolightmap
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/ctf2/redteam01.tga
+		map textures/ctf2/redteam01.png
 		blendFunc Add
 	}
 }
 
 textures/ctf2/test2_r_trans_vert
 {
-	qer_editorimage textures/ctf/test2_r.tga
+	qer_editorimage textures/ctf/test2_r.png
 	surfaceparm nonsolid
 	surfaceparm pointlight
 	{
-		map textures/ctf/test2_r.tga
+		map textures/ctf/test2_r.png
 		rgbGen vertex
 	}
 }
 
 textures/ctf2/test2_trans_vert
 {
-	qer_editorimage textures/ctf/test2.tga
+	qer_editorimage textures/ctf/test2.png
 	surfaceparm nonsolid
 	surfaceparm pointlight
 	{
-		map textures/ctf/test2.tga
+		map textures/ctf/test2.png
 		rgbGen vertex
 	}
 }
@@ -228,13 +228,13 @@ textures/ctf2/tin_redpanel
 
 textures/ctf2/xblueteam01
 {
-	qer_editorimage textures/ctf2/blueteam01.tga
+	qer_editorimage textures/ctf2/blueteam01.png
 	cull none
 	surfaceparm nolightmap
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/ctf2/blueteam01.tga
+		map textures/ctf2/blueteam01.png
 		blendFunc Add
 		rgbGen identity
 	}
@@ -242,13 +242,13 @@ textures/ctf2/xblueteam01
 
 textures/ctf2/xredteam01x
 {
-	qer_editorimage textures/ctf2/redteam01.tga
+	qer_editorimage textures/ctf2/redteam01.png
 	cull none
 	surfaceparm nolightmap
 	surfaceparm trans
 	surfaceparm nomarks
 	{
-		map textures/ctf2/redteam01.tga
+		map textures/ctf2/redteam01.png
 		blendFunc Add
 		rgbGen identity
 	}

@@ -175,7 +175,7 @@ team_icon/^1RED_red
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map textures/ctf2/redteam01.tga
+		map textures/ctf2/redteam01.png
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
 
@@ -189,7 +189,7 @@ team_icon/^4BLUE_blue
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map textures/ctf2/blueteam01.tga
+		map textures/ctf2/blueteam01.png
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
 
@@ -205,7 +205,7 @@ textures/ctf2/redteam03
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map textures/ctf2/redteam03.tga
+		map textures/ctf2/redteam03.png
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
                   
@@ -219,7 +219,7 @@ textures/ctf2/blueteam03
         surfaceparm trans
         surfaceparm nomarks
 	{
-		map textures/ctf2/blueteam03.tga
+		map textures/ctf2/blueteam03.png
 		blendFunc Add
 		rgbgen wave triangle 0.2 0.5 0 0.2
                   
@@ -236,7 +236,7 @@ textures/ctf2/redteam01
 	surfaceparm nomarks
 	polygonoffset
 	{
-		map textures/ctf2/redteam01.tga
+		map textures/ctf2/redteam01.png
 		blendFunc Add
 		rgbGen wave sin 1 .5 0 .2
 	}
@@ -250,7 +250,7 @@ textures/ctf2/blueteam01
 	surfaceparm nomarks
 	polygonoffset
 	{
-		map textures/ctf2/blueteam01.tga
+		map textures/ctf2/blueteam01.png
 		blendFunc Add
 		rgbGen wave sin 1 .8 0 .2
 	}
@@ -261,12 +261,12 @@ textures/ctf2/blueteam01
 // RWA: match id shader functions.
 textures/ctf2/redteam02
 {      
-        qer_editorimage textures/ctf2/redteam01.tga 	
+        qer_editorimage textures/ctf2/redteam01.png 	
 	cull none
         surfaceparm alphashadow
         surfaceparm nomarks
 	{
-		map textures/ctf2/redteam01.tga
+		map textures/ctf2/redteam01.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -284,12 +284,12 @@ textures/ctf2/redteam02
 // RWA: match id shader functions.
 textures/ctf2/blueteam02
 {      
-        qer_editorimage textures/ctf2/blueteam01.tga 	
+        qer_editorimage textures/ctf2/blueteam01.png 	
 	cull none
         surfaceparm alphashadow
         surfaceparm nomarks
 	{
-		map textures/ctf2/blueteam01.tga
+		map textures/ctf2/blueteam01.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity

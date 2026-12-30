@@ -1177,7 +1177,7 @@ textures/ctf_unified/steam_fx_3
 textures/ctf_unified/nodraw_transparent
 {
 	nopicmip
-	qer_editorimage textures/common/nodraw.tga
+	qer_editorimage textures/common/nodraw.png
 	qer_trans 0.4
 	surfaceparm nodraw
 	surfaceparm nonsolid

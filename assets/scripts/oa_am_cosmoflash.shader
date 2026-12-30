@@ -3,13 +3,13 @@
 
 textures/cosmo_sfx/flag_scimitar_brown1
 {
-        qer_editorimage textures/cosmo_sfx/flag_scimitar_brown1.tga
+        qer_editorimage textures/cosmo_sfx/flag_scimitar_brown1.png
         surfaceparm nomarks
         surfaceparm alphashadow
         cull none
         
     {
-        map textures/cosmo_sfx/flag_scimitar_brown1.tga
+        map textures/cosmo_sfx/flag_scimitar_brown1.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -26,13 +26,13 @@ textures/cosmo_sfx/flag_scimitar_brown1
 
 textures/cosmo_sfx/flag_oa_brown1
 {
-        qer_editorimage textures/cosmo_sfx/flag_oa_brown1.tga
+        qer_editorimage textures/cosmo_sfx/flag_oa_brown1.png
         surfaceparm nomarks
         surfaceparm alphashadow
         cull none
         
     {
-        map textures/cosmo_sfx/flag_oa_brown1.tga
+        map textures/cosmo_sfx/flag_oa_brown1.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
 		rgbGen identity
@@ -47,13 +47,13 @@ textures/cosmo_sfx/flag_oa_brown1
 
 textures/cosmo_sfx/flag_oa_red1
 {
-        qer_editorimage textures/cosmo_sfx/flag_oa_red1.tga
+        qer_editorimage textures/cosmo_sfx/flag_oa_red1.png
         surfaceparm nomarks
         surfaceparm alphashadow
         cull none
         
     {
-        map textures/cosmo_sfx/flag_oa_red1.tga
+        map textures/cosmo_sfx/flag_oa_red1.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
 		rgbGen identity
@@ -68,13 +68,13 @@ textures/cosmo_sfx/flag_oa_red1
 
 textures/cosmo_sfx/flag_oa_blue1
 {
-        qer_editorimage textures/cosmo_sfx/flag_oa_blue1.tga
+        qer_editorimage textures/cosmo_sfx/flag_oa_blue1.png
         surfaceparm nomarks
         surfaceparm alphashadow
         cull none
         
     {
-        map textures/cosmo_sfx/flag_oa_blue1.tga
+        map textures/cosmo_sfx/flag_oa_blue1.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
 		rgbGen identity
@@ -130,7 +130,7 @@ textures/cosmo_sfx/pad_lums
 
 textures/cosmo_sfx/orb_b1_1k
 {
-	qer_editorimage textures/cosmo_sfx/orb_b1.tga
+	qer_editorimage textures/cosmo_sfx/orb_b1.png
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm noimpact
@@ -142,18 +142,18 @@ textures/cosmo_sfx/orb_b1_1k
 	q3map_flare flareShader-wide
 
 	{
-		map textures/cosmo_sfx/orb_b1.tga
+		map textures/cosmo_sfx/orb_b1.png
 		blendfunc blend
 		rgbGen wave sin 0.85 .15 0 .1
 	}
 	{
-		map textures/cosmo_sfx/orb_b1a.tga
+		map textures/cosmo_sfx/orb_b1a.png
 		blendfunc add
 		tcMod rotate 15
 		rgbGen wave sin 0.5 .15 0 .2
 	}
 	{
-		map textures/cosmo_sfx/orb_b1b.tga
+		map textures/cosmo_sfx/orb_b1b.png
 		blendfunc add
 		tcMod rotate -25
 		rgbGen wave sin 0.75 0.25 0 0.5
@@ -162,7 +162,7 @@ textures/cosmo_sfx/orb_b1_1k
 
 textures/cosmo_sfx/orb_o1_1k
 {
-	qer_editorimage textures/cosmo_sfx/orb_o1.tga
+	qer_editorimage textures/cosmo_sfx/orb_o1.png
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm noimpact
@@ -174,7 +174,7 @@ textures/cosmo_sfx/orb_o1_1k
 	q3map_flare flareShader-wide
 
 	{
-		map textures/cosmo_sfx/orb_o1.tga
+		map textures/cosmo_sfx/orb_o1.png
 		blendfunc blend
 		rgbGen wave sin 0.9 .1 0 .1
 	}
@@ -182,7 +182,7 @@ textures/cosmo_sfx/orb_o1_1k
 
 textures/cosmo_sfx/orb_g1_1k
 {
-	qer_editorimage textures/cosmo_sfx/orb_g1.tga
+	qer_editorimage textures/cosmo_sfx/orb_g1.png
 	surfaceparm trans
 	surfaceparm nonsolid
 	surfaceparm noimpact
@@ -194,18 +194,18 @@ textures/cosmo_sfx/orb_g1_1k
 	q3map_flare flareShader-wide
 
 	{
-		map textures/cosmo_sfx/orb_g1.tga
+		map textures/cosmo_sfx/orb_g1.png
 		blendfunc blend
 		rgbGen wave sin 0.85 .15 0 .1
 	}
 	{
-		map textures/cosmo_sfx/orb_b1c.tga
+		map textures/cosmo_sfx/orb_b1c.png
 		blendfunc add
 		tcMod rotate 15
 		rgbGen wave sin 0.5 .15 0 .2
 	}
 	{
-		map textures/cosmo_sfx/orb_b1a.tga
+		map textures/cosmo_sfx/orb_b1a.png
 		blendfunc add
 		tcMod rotate -25
 		rgbGen wave sin 0.75 0.25 0 0.5
@@ -215,7 +215,7 @@ textures/cosmo_sfx/orb_g1_1k
 
 textures/cosmo_sfx/energy_blue
 {
-    qer_editorimage textures/cosmo_sfx/diamond_b.tga
+    qer_editorimage textures/cosmo_sfx/diamond_b.png
 	qer_trans	0.5
 	surfaceparm	noimpact
 	surfaceparm	nomarks
@@ -271,9 +271,9 @@ textures/cosmo_sfx/teleporter_fade
 {
     surfaceparm trans
     surfaceparm nolightmap
-    qer_editorimage textures/cosmo_sfx/diamond_w.tga
+    qer_editorimage textures/cosmo_sfx/diamond_w.png
     {
-        map textures/cosmo_sfx/diamond_w.tga
+        map textures/cosmo_sfx/diamond_w.png
 		tcmod scale 2 3
         rgbgen vertex
         alphagen vertex
@@ -291,7 +291,7 @@ textures/cosmo_sfx/teleporter_fade
 
 textures/cosmo_trim/leaves1
 {
-	qer_editorimage textures/cosmo_trim/leaves1.tga
+	qer_editorimage textures/cosmo_trim/leaves1.png
 
 	surfaceparm trans
 	surfaceparm nonsolid
@@ -300,7 +300,7 @@ textures/cosmo_trim/leaves1
 	nopicmip
 	cull none
 	{
-		map textures/cosmo_trim/leaves1.tga
+		map textures/cosmo_trim/leaves1.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -316,7 +316,7 @@ textures/cosmo_trim/leaves1
 
 textures/cosmo_trim/leaves2
 {
-	qer_editorimage textures/cosmo_trim/leaves2.tga
+	qer_editorimage textures/cosmo_trim/leaves2.png
 
 	surfaceparm trans
 	surfaceparm nonsolid
@@ -325,7 +325,7 @@ textures/cosmo_trim/leaves2
 	nopicmip
 	cull none
 	{
-		map textures/cosmo_trim/leaves2.tga
+		map textures/cosmo_trim/leaves2.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -341,7 +341,7 @@ textures/cosmo_trim/leaves2
 
 textures/cosmo_trim/leaves3
 {
-	qer_editorimage textures/cosmo_trim/leaves3.tga
+	qer_editorimage textures/cosmo_trim/leaves3.png
 
 	surfaceparm trans
 	surfaceparm nonsolid
@@ -350,7 +350,7 @@ textures/cosmo_trim/leaves3
 	nopicmip
 	cull none
 	{
-		map textures/cosmo_trim/leaves3.tga
+		map textures/cosmo_trim/leaves3.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -366,7 +366,7 @@ textures/cosmo_trim/leaves3
 
 textures/cosmo_trim/leaves4
 {
-	qer_editorimage textures/cosmo_trim/leaves4.tga
+	qer_editorimage textures/cosmo_trim/leaves4.png
 
 	surfaceparm trans
 	surfaceparm nonsolid
@@ -375,7 +375,7 @@ textures/cosmo_trim/leaves4
 	nopicmip
 	cull none
 	{
-		map textures/cosmo_trim/leaves4.tga
+		map textures/cosmo_trim/leaves4.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -542,7 +542,7 @@ textures/cosmo_sfx/cel_ink
     }
 }
 
-textures/cosmo_sfx/blood1_decal{	qer_editorimage textures/cosmo_sfx/blood1.tga	nopicmip
+textures/cosmo_sfx/blood1_decal{	qer_editorimage textures/cosmo_sfx/blood1.png	nopicmip
     qer_trans 0.75
     q3map_nonplanar 
     q3map_shadeAngle 179 
@@ -554,13 +554,13 @@ textures/cosmo_sfx/blood1_decal{	qer_editorimage textures/cosmo_sfx/blood1.tga
     polygonOffset
 
     {
-        map textures/cosmo_sfx/blood1.tga
+        map textures/cosmo_sfx/blood1.png
         blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen identity
 	}
 }
 
-textures/cosmo_sfx/blood2_decal{	qer_editorimage textures/cosmo_sfx/blood2.tga	nopicmip
+textures/cosmo_sfx/blood2_decal{	qer_editorimage textures/cosmo_sfx/blood2.png	nopicmip
     qer_trans 0.75
     q3map_nonplanar 
     q3map_shadeAngle 179 
@@ -572,7 +572,7 @@ textures/cosmo_sfx/blood2_decal{	qer_editorimage textures/cosmo_sfx/blood2.tga
     polygonOffset
 
     {
-        map textures/cosmo_sfx/blood2.tga
+        map textures/cosmo_sfx/blood2.png
         blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen identity
 	}
@@ -586,14 +586,14 @@ textures/cosmo_sfx/blood2_decal{	qer_editorimage textures/cosmo_sfx/blood2.tga
 
 textures/cosmo_sfx/chains01
 {
-        qer_editorimage textures/cosmo_sfx/chains01.tga
+        qer_editorimage textures/cosmo_sfx/chains01.png
         surfaceparm nomarks
         surfaceparm alphashadow
         deformVertexes autosprite2
         cull none
         
     {
-        map textures/cosmo_sfx/chains01.tga
+        map textures/cosmo_sfx/chains01.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -609,12 +609,12 @@ textures/cosmo_sfx/chains01
 
 textures/cosmo_light/window1
 {
-	qer_editorimage textures/cosmo_light/window1.tga
+	qer_editorimage textures/cosmo_light/window1.png
 	surfaceparm nomarks
-    q3map_lightimage textures/cosmo_light/window1_l.tga
+    q3map_lightimage textures/cosmo_light/window1_l.png
 	q3map_surfacelight 640
 	{
-		map textures/cosmo_light/window1.tga
+		map textures/cosmo_light/window1.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -630,13 +630,13 @@ textures/cosmo_light/window1
 
 textures/cosmo_light/dmask1_red
 {
-	qer_editorimage textures/cosmo_light/dmask1.tga
+	qer_editorimage textures/cosmo_light/dmask1.png
 	surfaceparm nomarks
-    q3map_lightimage textures/cosmo_light/dmask1_r.tga
+    q3map_lightimage textures/cosmo_light/dmask1_r.png
 	q3map_surfacelight 2000
 
 	{
-		map textures/cosmo_light/dmask1.tga
+		map textures/cosmo_light/dmask1.png
 		blendfunc gl_one gl_zero
 		rgbgen identity
 	}
@@ -646,7 +646,7 @@ textures/cosmo_light/dmask1_red
 		tcgen lightmap
 	}
 	{
-		map textures/cosmo_light/dmask1_r.tga
+		map textures/cosmo_light/dmask1_r.png
 		blendfunc add
 		rgbGen wave sin 0.25 0.25 0 .25
 	}
@@ -654,13 +654,13 @@ textures/cosmo_light/dmask1_red
 
 textures/cosmo_light/dmask1_blue
 {
-	qer_editorimage textures/cosmo_light/dmask1.tga
+	qer_editorimage textures/cosmo_light/dmask1.png
 	surfaceparm nomarks
-    q3map_lightimage textures/cosmo_light/dmask1_b.tga
+    q3map_lightimage textures/cosmo_light/dmask1_b.png
 	q3map_surfacelight 2000
 
 	{
-		map textures/cosmo_light/dmask1.tga
+		map textures/cosmo_light/dmask1.png
 		blendfunc gl_one gl_zero
 		rgbgen identity
 	}
@@ -670,7 +670,7 @@ textures/cosmo_light/dmask1_blue
 		tcgen lightmap
 	}
 	{
-		map textures/cosmo_light/dmask1_b.tga
+		map textures/cosmo_light/dmask1_b.png
 		blendfunc add
 		rgbGen wave sin 0.25 0.25 0 .25
 	}
@@ -741,13 +741,13 @@ textures/cosmo_liquids/plasma_red
 
 textures/cosmo_trim/darkgreen02
 {
-        qer_editorimage textures/cosmo_trim/darkgreen02.tga
+        qer_editorimage textures/cosmo_trim/darkgreen02.png
         tessSize 64
         surfaceparm nomarks
         cull none
         
     {
-        map textures/cosmo_trim/darkgreen02.tga
+        map textures/cosmo_trim/darkgreen02.png
         blendFunc GL_ONE GL_ZERO
         alphaFunc GE128
         depthWrite
@@ -780,7 +780,7 @@ textures/cosmo_light/lightyel02_12k
 
 textures/cosmo_light/lightyel03_5k
 {
-	qer_editorimage textures/cosmo_light/lightyel03.jpg
+	qer_editorimage textures/cosmo_light/lightyel03.png
 	surfaceparm nomarks
 	q3map_surfacelight 5000
 	{
@@ -807,7 +807,7 @@ textures/cosmo_light/lightyel03_5k
 		tcgen lightmap
 	}
 	{
-		map textures/cosmo_light/lightyel03.tga
+		map textures/cosmo_light/lightyel03.png
         blendFunc blend
 		rgbGen identity
 	}
@@ -815,11 +815,11 @@ textures/cosmo_light/lightyel03_5k
 
 textures/cosmo_light/oa_logo1_9k
 {
-	qer_editorimage textures/cosmo_light/oa_logo01.tga
+	qer_editorimage textures/cosmo_light/oa_logo01.png
 	surfaceparm nomarks
 	q3map_surfacelight 9000
 	{
-		map textures/cosmo_light/oa_logo01.tga
+		map textures/cosmo_light/oa_logo01.png
 		rgbgen identity
 	}
 	{
@@ -831,11 +831,11 @@ textures/cosmo_light/oa_logo1_9k
 
 textures/cosmo_light/triangle1
 {
-	qer_editorimage textures/cosmo_light/triangle1.tga
+	qer_editorimage textures/cosmo_light/triangle1.png
 	surfaceparm nomarks
 	q3map_surfacelight 10000
 	{
-		map textures/cosmo_light/triangle1.tga
+		map textures/cosmo_light/triangle1.png
 		rgbgen identity
 	}
 	{
@@ -847,7 +847,7 @@ textures/cosmo_light/triangle1
 
 textures/cosmo_wall/grgr_wall2
 {
-	qer_editorimage textures/cosmo_wall/grgr_wall2.tga
+	qer_editorimage textures/cosmo_wall/grgr_wall2.png
 
 	q3map_surfacelight 175
 	{
@@ -856,7 +856,7 @@ textures/cosmo_wall/grgr_wall2
 		rgbgen identity
 	}
 	{
-		map textures/cosmo_wall/grgr_wall2.tga
+		map textures/cosmo_wall/grgr_wall2.png
         blendFunc blend
 		rgbGen identity
 	}
@@ -904,13 +904,13 @@ textures/cosmo_light/wall_light2
 
 textures/cosmo_floor/metalgrid
 {
-	qer_editorimage textures/cosmo_floor/metalgrid.tga
+	qer_editorimage textures/cosmo_floor/metalgrid.png
 	cull none
 	surfaceparm nomarks
 	nopicmip
 	
 	{
-		map textures/cosmo_floor/metalgrid.tga
+		map textures/cosmo_floor/metalgrid.png
         blendFunc GL_DST_COLOR GL_ZERO
         alphaFunc GE128
 		rgbGen identity
@@ -925,10 +925,10 @@ textures/cosmo_floor/metalgrid
 
 textures/cosmo_sfx/jumppad
 {
-	qer_editorimage textures/cosmo_sfx/jumppad.tga
+	qer_editorimage textures/cosmo_sfx/jumppad.png
 
 	{
-		map textures/cosmo_sfx/jumppad.tga
+		map textures/cosmo_sfx/jumppad.png
 		blendfunc gl_one gl_zero
 		rgbgen identity
 	}
@@ -946,12 +946,12 @@ textures/cosmo_sfx/jumppad
 
 textures/cosmo_sfx/jumppad2
 {
-	qer_editorimage textures/cosmo_sfx/jumppad2.tga
+	qer_editorimage textures/cosmo_sfx/jumppad2.png
     q3map_lightimage textures/cosmo_sfx/jumppad2_b.jpg
 	q3map_surfacelight 600
 
 	{
-		map textures/cosmo_sfx/jumppad2.tga
+		map textures/cosmo_sfx/jumppad2.png
 		rgbgen identity
 	}
 	{
@@ -961,7 +961,7 @@ textures/cosmo_sfx/jumppad2
 		rgbGen wave sin 0.25 0.25 0 0.7
 	}
 	{
-		map textures/cosmo_sfx/jumppad2.tga
+		map textures/cosmo_sfx/jumppad2.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -996,7 +996,7 @@ textures/cosmo_sfx/teleporter
 }
 
 textures/cosmo_sfx/cobweb1{
-	qer_editorimage textures/cosmo_sfx/cobweb1.tga
+	qer_editorimage textures/cosmo_sfx/cobweb1.png
 	surfaceparm alphashadow
 	surfaceparm trans
 	surfaceparm nonsolid
@@ -1006,7 +1006,7 @@ textures/cosmo_sfx/cobweb1{
     q3map_shadeAngle 60
 	nopicmip
 	{
-		map textures/cosmo_sfx/cobweb1.tga
+		map textures/cosmo_sfx/cobweb1.png
         blendFunc GL_ONE GL_SRC_ALPHA
         alphaFunc GE128
         depthWrite
@@ -1021,41 +1021,41 @@ textures/cosmo_sfx/cobweb1{
 	}
 }
 
-textures/cosmo_sfx/decal1{	qer_editorimage textures/cosmo_sfx/decal1.tga	nopicmip
+textures/cosmo_sfx/decal1{	qer_editorimage textures/cosmo_sfx/decal1.png	nopicmip
     polygonOffset
 
     {
-        map textures/cosmo_sfx/decal1.tga
+        map textures/cosmo_sfx/decal1.png
         blendFunc blend
 		rgbGen identity
 	}
 }
 
-textures/cosmo_sfx/decal2{	qer_editorimage textures/cosmo_sfx/decal2.tga	nopicmip
+textures/cosmo_sfx/decal2{	qer_editorimage textures/cosmo_sfx/decal2.png	nopicmip
     polygonOffset
 
     {
-        map textures/cosmo_sfx/decal2.tga
+        map textures/cosmo_sfx/decal2.png
         blendFunc blend
 		rgbGen identity
 	}
 }
 
-textures/cosmo_sfx/decal3{	qer_editorimage textures/cosmo_sfx/decal3.tga	nopicmip
+textures/cosmo_sfx/decal3{	qer_editorimage textures/cosmo_sfx/decal3.png	nopicmip
     polygonOffset
 
     {
-        map textures/cosmo_sfx/decal3.tga
+        map textures/cosmo_sfx/decal3.png
         blendFunc blend
 		rgbGen identity
 	}
 }
 
-textures/cosmo_sfx/decal4{	qer_editorimage textures/cosmo_sfx/decal4.tga	nopicmip
+textures/cosmo_sfx/decal4{	qer_editorimage textures/cosmo_sfx/decal4.png	nopicmip
     polygonOffset
 
     {
-        map textures/cosmo_sfx/decal4.tga
+        map textures/cosmo_sfx/decal4.png
         blendFunc blend
 		rgbGen identity
 	}
@@ -1102,14 +1102,14 @@ textures/cosmo_liquids/greenliqu1{	qer_editorimage textures/cosmo_liquids/gree
 
 textures/cosmo_sfx/dm17_jpad
 {
-        qer_editorimage textures/cosmo_sfx/e8jumpspawn02red.tga
+        qer_editorimage textures/cosmo_sfx/e8jumpspawn02red.png
         surfaceparm nomarks
         surfaceparm metalsteps        q3map_surfacelight 15000
 
 	{		clampmap textures/sfx/jc2.jpg		tcMod stretch sin 1.2 .8 0 1.5
 		rgbGen wave square .5 .5 .25 1.5
 	}    {
-        map textures/cosmo_sfx/e8jumpspawn02red.tga
+        map textures/cosmo_sfx/e8jumpspawn02red.png
 		blendfunc blend
 		rgbGen identity	}	{		map $lightmap 		blendfunc gl_dst_color gl_one_minus_dst_alpha		rgbGen identity		tcGen lightmap 	}
 }
@@ -1169,12 +1169,12 @@ textures/cosmo_light/border7_ceil39_6k{	qer_editorimage textures/gothic_light/
 
 textures/cosmo_sfx/diamond_blue
 {
-	qer_editorimage textures/cosmo_sfx/diamond_b.tga
+	qer_editorimage textures/cosmo_sfx/diamond_b.png
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	q3map_surfacelight 4500
 	{
-		map textures/cosmo_sfx/diamond_b.tga
+		map textures/cosmo_sfx/diamond_b.png
 		blendFunc GL_ONE GL_ZERO
 	}
     {
@@ -1185,11 +1185,11 @@ textures/cosmo_sfx/diamond_blue
 	}
 }
 
-textures/cosmo_sfx/chalkdoor_d{	qer_editorimage textures/cosmo_sfx/chalkdoor.tga	nopicmip
+textures/cosmo_sfx/chalkdoor_d{	qer_editorimage textures/cosmo_sfx/chalkdoor.png	nopicmip
     polygonOffset
 
     {
-        map textures/cosmo_sfx/chalkdoor.tga
+        map textures/cosmo_sfx/chalkdoor.png
         blendFunc blend
 		rgbGen identity
 	}
@@ -1197,12 +1197,12 @@ textures/cosmo_sfx/chalkdoor_d{	qer_editorimage textures/cosmo_sfx/chalkdoor.t
 
 textures/cosmo_light/ironcrosslt1_3k
 {
-	qer_editorimage textures/cosmo_light/ironcrosslt1.tga
+	qer_editorimage textures/cosmo_light/ironcrosslt1.png
 	surfaceparm nomarks
-    q3map_lightimage textures/cosmo_light/ironcrosslt1.blend.tga
+    q3map_lightimage textures/cosmo_light/ironcrosslt1.blend.png
 	q3map_surfacelight 3400
 	{
-		map textures/cosmo_light/ironcrosslt1.tga
+		map textures/cosmo_light/ironcrosslt1.png
         blendFunc GL_ONE GL_ZERO
 		rgbgen identity
 	}
@@ -1216,13 +1216,13 @@ textures/cosmo_light/ironcrosslt1_3k
 
 textures/cosmo_light/crystalwhite_5k
 {
-	qer_editorimage textures/cosmo_sfx/diamond_w.tga
+	qer_editorimage textures/cosmo_sfx/diamond_w.png
 	surfaceparm nomarks
 	surfaceparm nolightmap
-    q3map_lightimage textures/cosmo_sfx/diamond_w.tga
+    q3map_lightimage textures/cosmo_sfx/diamond_w.png
 	q3map_surfacelight 7500
 	{
-		map textures/cosmo_sfx/diamond_w.tga
+		map textures/cosmo_sfx/diamond_w.png
         blendFunc GL_ONE GL_ZERO
 		rgbgen identity
 	}
@@ -1257,14 +1257,14 @@ textures/cosmo_block/sand02
 		tcGen lightmap
 	}
 	{
-		map textures/detail/d_sand.tga
+		map textures/detail/d_sand.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 4 4
 		detail
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 16 16
@@ -1297,14 +1297,14 @@ textures/cosmo_floor/sand01
         blendfunc gl_dst_color gl_src_color
     }
 	{
-		map textures/detail/d_sand.tga
+		map textures/detail/d_sand.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 0.5 0.5
 		detail
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1324,7 +1324,7 @@ textures/cosmo_block/ancient_bricks2
 		rgbGen identity
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1346,7 +1346,7 @@ textures/cosmo_block/ancient_bricks2_soft
 		rgbGen identity
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1365,7 +1365,7 @@ textures/cosmo_block/ancient_bricks3
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1384,7 +1384,7 @@ textures/cosmo_block/ancient_bricks4
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1403,7 +1403,7 @@ textures/cosmo_block/ancient_bricks6
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1432,7 +1432,7 @@ textures/cosmo_block/rock01
         rgbGen identity
 	}
 	{
-		map textures/detail/d_stone.tga
+		map textures/detail/d_stone.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -1450,7 +1450,7 @@ textures/cosmo_block/rock02
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_stone.tga
+		map textures/detail/d_stone.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1461,7 +1461,7 @@ textures/cosmo_block/rock02
 textures/cosmo_block/rock05
 {
 	{
-		map textures/cosmo_block/rock05.tga
+		map textures/cosmo_block/rock05.png
 		rgbGen identity
 	}
 	{
@@ -1469,7 +1469,7 @@ textures/cosmo_block/rock05
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_stone.tga
+		map textures/detail/d_stone.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1480,7 +1480,7 @@ textures/cosmo_block/rock05
 textures/cosmo_block/rock06
 {
 	{
-		map textures/cosmo_block/rock06.tga
+		map textures/cosmo_block/rock06.png
 		rgbGen identity
 	}
 	{
@@ -1488,7 +1488,7 @@ textures/cosmo_block/rock06
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_stone.tga
+		map textures/detail/d_stone.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 8 8
@@ -1600,7 +1600,7 @@ textures/cosmo_block/snow1
 
 textures/cosmo_sfx/alpha_000
 {
-    qer_editorimage textures/common/weapclip.tga
+    qer_editorimage textures/common/weapclip.png
 	q3map_alphaMod volume
 	q3map_alphaMod set 0
 	surfaceparm nodraw
@@ -1645,7 +1645,7 @@ textures/cosmo_liquids/icewater
 textures/cosmo_floor/bfloor3
 {
 	{
-		map textures/cosmo_floor/bfloor3.tga
+		map textures/cosmo_floor/bfloor3.png
 		rgbGen identity
 	}
 	{
@@ -1653,7 +1653,7 @@ textures/cosmo_floor/bfloor3
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1664,7 +1664,7 @@ textures/cosmo_floor/bfloor3
 textures/cosmo_block/ns_brick1
 {
 	{
-		map textures/cosmo_block/ns_brick1.tga
+		map textures/cosmo_block/ns_brick1.png
 		rgbGen identity
 	}
 	{
@@ -1672,7 +1672,7 @@ textures/cosmo_block/ns_brick1
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1683,7 +1683,7 @@ textures/cosmo_block/ns_brick1
 textures/cosmo_block/ns_brick2
 {
 	{
-		map textures/cosmo_block/ns_brick2.tga
+		map textures/cosmo_block/ns_brick2.png
 		rgbGen identity
 	}
 	{
@@ -1691,7 +1691,7 @@ textures/cosmo_block/ns_brick2
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1701,10 +1701,10 @@ textures/cosmo_block/ns_brick2
 
 textures/cosmo_block/ns_brick2_soft
 {
-    qer_editorimage textures/cosmo_block/ns_brick2.tga
+    qer_editorimage textures/cosmo_block/ns_brick2.png
     q3map_nonplanar    q3map_shadeangle 179
 	{
-		map textures/cosmo_block/ns_brick2.tga
+		map textures/cosmo_block/ns_brick2.png
 		rgbGen identity
 	}
 	{
@@ -1712,7 +1712,7 @@ textures/cosmo_block/ns_brick2_soft
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1723,7 +1723,7 @@ textures/cosmo_block/ns_brick2_soft
 textures/cosmo_block/ns_brick3
 {
 	{
-		map textures/cosmo_block/ns_brick3.tga
+		map textures/cosmo_block/ns_brick3.png
 		rgbGen identity
 	}
 	{
@@ -1731,7 +1731,7 @@ textures/cosmo_block/ns_brick3
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1742,7 +1742,7 @@ textures/cosmo_block/ns_brick3
 textures/cosmo_block/ns_brick3f
 {
 	{
-		map textures/cosmo_block/ns_brick3.tga
+		map textures/cosmo_block/ns_brick3.png
 		rgbGen identity
 	}
 	{
@@ -1750,7 +1750,7 @@ textures/cosmo_block/ns_brick3f
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1771,7 +1771,7 @@ textures/cosmo_block/ns_brick3f
 textures/cosmo_block/ns_brick4
 {
 	{
-		map textures/cosmo_block/ns_brick4.tga
+		map textures/cosmo_block/ns_brick4.png
 		rgbGen identity
 	}
 	{
@@ -1779,7 +1779,7 @@ textures/cosmo_block/ns_brick4
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1790,7 +1790,7 @@ textures/cosmo_block/ns_brick4
 textures/cosmo_block/ns_brick5
 {
 	{
-		map textures/cosmo_block/ns_brick5.tga
+		map textures/cosmo_block/ns_brick5.png
 		rgbGen identity
 	}
 	{
@@ -1798,7 +1798,7 @@ textures/cosmo_block/ns_brick5
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2
@@ -1809,7 +1809,7 @@ textures/cosmo_block/ns_brick5
 textures/cosmo_block/ns_brick6
 {
 	{
-		map textures/cosmo_block/ns_brick6.tga
+		map textures/cosmo_block/ns_brick6.png
 		rgbGen identity
 	}
 	{
@@ -1817,7 +1817,7 @@ textures/cosmo_block/ns_brick6
 		blendfunc filter
 	}
 	{
-		map textures/detail/d_sandy.tga
+		map textures/detail/d_sandy.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 		tcMod scale 2 2

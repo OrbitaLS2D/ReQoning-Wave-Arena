@@ -179,7 +179,7 @@ textures/ecop1_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -200,7 +200,7 @@ textures/ecop1_4
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -221,7 +221,7 @@ textures/ecop1_6
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -242,7 +242,7 @@ textures/ecop1_7
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -263,7 +263,7 @@ textures/ecop1_8
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -283,7 +283,7 @@ textures/ground1_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_rock.tga
+		map textures/detail/d_rock.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -303,7 +303,7 @@ textures/ground1_6
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_rock.tga
+		map textures/detail/d_rock.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -323,7 +323,7 @@ textures/rock1_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_rock.tga
+		map textures/detail/d_rock.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 16 16
 		detail
@@ -343,7 +343,7 @@ textures/sfloor3_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_rock.tga
+		map textures/detail/d_rock.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 16 16
 		detail
@@ -364,7 +364,7 @@ textures/sfloor4_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -385,7 +385,7 @@ textures/sfloor4_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -406,7 +406,7 @@ textures/sfloor4_5
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -427,7 +427,7 @@ textures/sfloor4_6
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -448,7 +448,7 @@ textures/sfloor4_7
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -469,7 +469,7 @@ textures/sfloor4_8
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -507,7 +507,7 @@ textures/tech01_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -528,7 +528,7 @@ textures/tech01_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -549,7 +549,7 @@ textures/tech01_3
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -570,7 +570,7 @@ textures/tech01_5
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -591,7 +591,7 @@ textures/tech01_6
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -612,7 +612,7 @@ textures/tech01_7
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -633,7 +633,7 @@ textures/tech01_9
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -654,7 +654,7 @@ textures/tech02_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -780,7 +780,7 @@ textures/tech03_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -801,7 +801,7 @@ textures/tech03_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -822,7 +822,7 @@ textures/tech04_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -843,7 +843,7 @@ textures/tech04_2
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -864,7 +864,7 @@ textures/tech04_3
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -885,7 +885,7 @@ textures/tech04_4
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -906,7 +906,7 @@ textures/tech04_5
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -927,7 +927,7 @@ textures/tech04_6
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -948,7 +948,7 @@ textures/tech04_7
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -969,7 +969,7 @@ textures/tech04_8
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 8 8
 		detail
@@ -990,7 +990,7 @@ textures/tech05_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -1011,7 +1011,7 @@ textures/tech06_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -1032,7 +1032,7 @@ textures/tech08_1
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 32 32
 		detail
@@ -1055,7 +1055,7 @@ textures/tlight01
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 16 16
 		detail
@@ -1079,7 +1079,7 @@ textures/tlight02
 		tcGen lightmap 
 	}
 	{
-		map textures/detail/d_met2.tga
+		map textures/detail/d_met2.png
 		blendfunc gl_dst_color gl_src_color
 		tcMod scale 16 16
 		detail
