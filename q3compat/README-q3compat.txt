@@ -48,7 +48,9 @@ Current status (where we left off, Dec 29, 2026):
   (assets/textures/acc_dm3 through bubctf1) to PNG, and stage 13
   converted the OpenArena textures clown through detail, and stage 14
   converted dsi through organics, and stage 15 converted
-  proto2, pulchr, and pxl_fx. Next is stage 16.
+  proto2, pulchr, and pxl_fx, and stage 16 converted sfx
+  through tim, so assets/textures has no TGA images left.
+  Next is stage 25 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

@@ -188,7 +188,7 @@ textures/sfx/beam_water2
 
 textures/sfx/beam_waterlight1
 {
-	qer_editorimage textures/sfx/beam_waterlight.tga
+	qer_editorimage textures/sfx/beam_waterlight.png
 	q3map_globaltexture
 	surfaceparm trans
 	surfaceparm nomarks
@@ -198,7 +198,7 @@ textures/sfx/beam_waterlight1
 	cull none
 	surfaceparm nomipmaps
 	{
-		map textures/sfx/beam_waterlight.tga
+		map textures/sfx/beam_waterlight.png
 		tcMod scale 0.35 0.35
 		tcMod turb 0 0.015 0.5 0.07
 		tcMod Scroll .15 0
@@ -1150,19 +1150,19 @@ textures/sfx/fishy
 
 textures/sfx/flame1_hell
 {
-	qer_editorimage textures/sfx/flame1.tga
+	qer_editorimage textures/sfx/flame1.png
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	surfaceparm trans
 	cull none
 	q3map_surfacelight 600
 	{
-		animMap 10 textures/sfx/flame1.tga textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga
+		animMap 10 textures/sfx/flame1.png textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 10
 	}
 	{
-		animMap 10 textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga textures/sfx/flame1.tga
+		animMap 10 textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png textures/sfx/flame1.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sawtooth 0 1 0 10
 	}
@@ -1558,7 +1558,7 @@ textures/sfx/metalfloor_glass
 
 textures/sfx/metalfloor_wall_14b_glow
 {
-	qer_editorimage textures/sfx/metalfloor_wall_14b.tga
+	qer_editorimage textures/sfx/metalfloor_wall_14b.png
 	q3map_lightimage textures/sfx/metalfloor_wall_14bglow.tga
 	q3map_surfacelight 100
 	{
@@ -1566,7 +1566,7 @@ textures/sfx/metalfloor_wall_14b_glow
 		rgbGen identity
 	}
 	{
-		map textures/sfx/metalfloor_wall_14b.tga
+		map textures/sfx/metalfloor_wall_14b.png
 		blendFunc gl_dst_color gl_zero
 		rgbGen identity
 	}
@@ -2689,18 +2689,18 @@ textures/sfx/xfiretest2
 
 textures/sfx/xflame1
 {
-	qer_editorimage textures/sfx/flame1.tga
+	qer_editorimage textures/sfx/flame1.png
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	cull none
 	q3map_surfacelight 7500
 	{
-		animMap 10 textures/sfx/flame1.tga textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga
+		animMap 10 textures/sfx/flame1.png textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 10
 	}
 	{
-		animMap 10 textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga textures/sfx/flame1.tga
+		animMap 10 textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png textures/sfx/flame1.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sawtooth 0 1 0 10
 	}
@@ -2713,18 +2713,18 @@ textures/sfx/xflame1
 
 textures/sfx/xflame1side
 {
-	qer_editorimage textures/sfx/flame1.tga
+	qer_editorimage textures/sfx/flame1.png
 	surfaceparm trans
 	surfaceparm nomarks
 	surfaceparm nolightmap
 	cull none
 	{
-		animMap 10 textures/sfx/flame1.tga textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga
+		animMap 10 textures/sfx/flame1.png textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 10
 	}
 	{
-		animMap 10 textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga textures/sfx/flame1.tga
+		animMap 10 textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png textures/sfx/flame1.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sawtooth 0 1 0 10
 	}
@@ -2737,7 +2737,7 @@ textures/sfx/xflame1side
 
 textures/sfx/xflamebright
 {
-	qer_editorimage textures/sfx/flame1.tga
+	qer_editorimage textures/sfx/flame1.png
 	deformVertexes autoSprite2
 	surfaceparm trans
 	surfaceparm nomarks
@@ -2745,12 +2745,12 @@ textures/sfx/xflamebright
 	cull none
 	q3map_surfacelight 3000
 	{
-		animMap 10 textures/sfx/flame1.tga textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga
+		animMap 10 textures/sfx/flame1.png textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave inverseSawtooth 0 1 0 10
 	}
 	{
-		animMap 10 textures/sfx/flame2.tga textures/sfx/flame3.tga textures/sfx/flame4.tga textures/sfx/flame5.tga textures/sfx/flame6.tga textures/sfx/flame7.tga textures/sfx/flame8.tga textures/sfx/flame1.tga
+		animMap 10 textures/sfx/flame2.png textures/sfx/flame3.png textures/sfx/flame4.png textures/sfx/flame5.png textures/sfx/flame6.png textures/sfx/flame7.png textures/sfx/flame8.png textures/sfx/flame1.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sawtooth 0 1 0 10
 	}

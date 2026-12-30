@@ -50,7 +50,7 @@ textures/suction/beam_red
 	surfaceparm trans
 	cull disable	
 	{
-		map textures/suction/beam_red.tga
+		map textures/suction/beam_red.png
 		blendfunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
@@ -69,7 +69,7 @@ textures/suction/beam_blue
 	surfaceparm trans
 	cull disable	
 	{
-		map textures/suction/beam_blue.tga
+		map textures/suction/beam_blue.png
 		blendfunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
@@ -104,12 +104,12 @@ textures/suction/greenfloor
 
 textures/suction/logo_red
 {
-	qer_editorimage textures/suction/logo.tga
+	qer_editorimage textures/suction/logo.png
 	surfaceparm nolightmap
 	surfaceparm trans
 	polygonOffset
 	{
-		clampmap textures/suction/logo.tga
+		clampmap textures/suction/logo.png
 		blendfunc blend
 		rgbGen const ( 1 0 0 )
 	}
@@ -117,12 +117,12 @@ textures/suction/logo_red
 
 textures/suction/logo_blue
 {
-	qer_editorimage textures/suction/logo.tga
+	qer_editorimage textures/suction/logo.png
 	surfaceparm nolightmap
 	surfaceparm trans
 	polygonOffset
 	{
-		clampmap textures/suction/logo.tga
+		clampmap textures/suction/logo.png
 		blendfunc blend
 		rgbGen const ( 0 0 1 )
 	}

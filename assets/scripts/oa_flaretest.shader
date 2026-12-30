@@ -5,7 +5,7 @@ sfx/flareGreen
 {
 	q3map_flare flareShader
 	{
-		map textures/sfx/flarebox.tga
+		map textures/sfx/flarebox.png
 		rgbGen const ( 0 1 0 )
 	}
 }

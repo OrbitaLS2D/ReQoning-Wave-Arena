@@ -361,7 +361,7 @@ menuback_blueish
 		tcMod scale 2 2
 	}
 	{
-		map textures/sfx/logo256.tga
+		map textures/sfx/logo256.png
 		blendfunc filter
 		tcMod scale 0.5 1
 	}
@@ -458,7 +458,7 @@ bfgsho
 explode11
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0000.tga
+		map textures/sfx/130boom/dpexplosion4_0000.png
 		blendfunc add
 	}
 }
@@ -466,7 +466,7 @@ explode11
 explode12
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0001.tga
+		map textures/sfx/130boom/dpexplosion4_0001.png
 		blendfunc add
 	}
 }
@@ -474,7 +474,7 @@ explode12
 explode13
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0002.tga
+		map textures/sfx/130boom/dpexplosion4_0002.png
 		blendfunc add
 	}
 }
@@ -482,7 +482,7 @@ explode13
 explode14
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0003.tga
+		map textures/sfx/130boom/dpexplosion4_0003.png
 		blendfunc add
 	}
 }
@@ -490,7 +490,7 @@ explode14
 explode15
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0004.tga
+		map textures/sfx/130boom/dpexplosion4_0004.png
 		blendfunc add
 	}
 }
@@ -498,7 +498,7 @@ explode15
 explode16
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0005.tga
+		map textures/sfx/130boom/dpexplosion4_0005.png
 		blendfunc add
 	}
 }
@@ -506,7 +506,7 @@ explode16
 explode17
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0006.tga
+		map textures/sfx/130boom/dpexplosion4_0006.png
 		blendfunc add
 	}
 }
@@ -514,7 +514,7 @@ explode17
 explode18
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0007.tga
+		map textures/sfx/130boom/dpexplosion4_0007.png
 		blendfunc add
 	}
 }
@@ -522,7 +522,7 @@ explode18
 explode19
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0008.tga
+		map textures/sfx/130boom/dpexplosion4_0008.png
 		blendfunc add
 	}
 }
@@ -530,7 +530,7 @@ explode19
 explode110
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0009.tga
+		map textures/sfx/130boom/dpexplosion4_0009.png
 		blendfunc add
 	}
 }
@@ -538,7 +538,7 @@ explode110
 explode111
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0010.tga
+		map textures/sfx/130boom/dpexplosion4_0010.png
 		blendfunc add
 	}
 }
@@ -546,7 +546,7 @@ explode111
 explode112
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0011.tga
+		map textures/sfx/130boom/dpexplosion4_0011.png
 		blendfunc add
 	}
 }
@@ -554,7 +554,7 @@ explode112
 explode113
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0012.tga
+		map textures/sfx/130boom/dpexplosion4_0012.png
 		blendfunc add
 	}
 }
@@ -562,7 +562,7 @@ explode113
 explode114
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0013.tga
+		map textures/sfx/130boom/dpexplosion4_0013.png
 		blendfunc add
 	}
 }
@@ -570,7 +570,7 @@ explode114
 explode115
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0014.tga
+		map textures/sfx/130boom/dpexplosion4_0014.png
 		blendfunc add
 	}
 }
@@ -578,7 +578,7 @@ explode115
 explode116
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0015.tga
+		map textures/sfx/130boom/dpexplosion4_0015.png
 		blendfunc add
 	}
 }
@@ -586,7 +586,7 @@ explode116
 explode117
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0016.tga
+		map textures/sfx/130boom/dpexplosion4_0016.png
 		blendfunc add
 	}
 }
@@ -594,7 +594,7 @@ explode117
 explode118
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0017.tga
+		map textures/sfx/130boom/dpexplosion4_0017.png
 		blendfunc add
 	}
 }
@@ -602,7 +602,7 @@ explode118
 explode119
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0018.tga
+		map textures/sfx/130boom/dpexplosion4_0018.png
 		blendfunc add
 	}
 }
@@ -610,7 +610,7 @@ explode119
 explode120
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0019.tga
+		map textures/sfx/130boom/dpexplosion4_0019.png
 		blendfunc add
 	}
 }
@@ -618,7 +618,7 @@ explode120
 explode121
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0020.tga
+		map textures/sfx/130boom/dpexplosion4_0020.png
 		blendfunc add
 	}
 }
@@ -626,7 +626,7 @@ explode121
 explode122
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0021.tga
+		map textures/sfx/130boom/dpexplosion4_0021.png
 		blendfunc add
 	}
 }
@@ -634,7 +634,7 @@ explode122
 explode123
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0022.tga
+		map textures/sfx/130boom/dpexplosion4_0022.png
 		blendfunc add
 	}
 }
@@ -642,7 +642,7 @@ explode123
 explode124
 {
 	{
-		map textures/sfx/130boom/dpexplosion4_0023.tga
+		map textures/sfx/130boom/dpexplosion4_0023.png
 		blendfunc add
 	}
 }

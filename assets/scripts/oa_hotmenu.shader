@@ -34,7 +34,7 @@ menuback_blueiNO
 		alphaGen wave sin 0.3 0 0 1 
 	}
 	{
-		map textures/sfx/jcb2.tga
+		map textures/sfx/jcb2.png
 		blendfunc add
 		rgbGen wave triangle 0 0.2 0 0.1 
 		tcMod rotate 360

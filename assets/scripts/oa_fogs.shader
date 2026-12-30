@@ -88,7 +88,7 @@ textures/sfx2/ouchfog
 	cull none
 	fogparms ( 1 0 0 ) 50
 	{
-		map textures/skies/s2.tga
+		map textures/skies/s2.png
 		blendfunc filter
 		tcmod scale 0.4 0.4
 		tcmod turb .01 .5 0 .05

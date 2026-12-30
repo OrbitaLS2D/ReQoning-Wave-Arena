@@ -392,7 +392,7 @@ textures/cosmo_trim/leaves4
 textures/cosmo_skies/killsky_r
 {
 	qer_editorimage textures/skies/killsky_1.jpg
-	q3map_lightimage textures/skies/skywater.tga
+	q3map_lightimage textures/skies/skywater.png
 	surfaceparm nomarks
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -481,8 +481,8 @@ textures/cosmo_sfx/creepymist
 
 textures/cosmo_sfx/portal_blue
 {
-	qer_editorimage textures/sfx2/b_blur.tga
-	q3map_lightimage textures/sfx2/b_blur.tga
+	qer_editorimage textures/sfx2/b_blur.png
+	q3map_lightimage textures/sfx2/b_blur.png
 	surfaceparm nodamage
     surfaceparm nonsolid
     surfaceparm trans
@@ -491,13 +491,13 @@ textures/cosmo_sfx/portal_blue
 	q3map_surfacelight 75
 	cull none
 	{
-		clampmap textures/sfx2/b_blur.tga
+		clampmap textures/sfx2/b_blur.png
 		blendFunc GL_SRC_ALPHA GL_ONE
 		tcmod rotate 300
 		rgbgen identity
 	}
 	{
-		clampmap textures/sfx/jcb2.tga
+		clampmap textures/sfx/jcb2.png
 		blendfunc add
 		tcmod rotate -100
 		tcmod stretch sin 1.25 .25 0 0.04
@@ -1063,22 +1063,22 @@ textures/cosmo_sfx/decal4{	qer_editorimage textures/cosmo_sfx/decal4.png	nopi
 
 textures/cosmo_skies/tim_tourney2
 {
-	qer_editorimage textures/skies/s18.tga
+	qer_editorimage textures/skies/s18.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm nomarks
 	surfaceparm sky
-	q3map_lightimage textures/skies/s17.tga
+	q3map_lightimage textures/skies/s17.png
 	q3map_surfacelight 100
 	q3map_sun .5 .5 .5 120 65 90
 	skyparms - 1024 -
 	{
-		map textures/skies/s18.tga
+		map textures/skies/s18.png
 		tcmod scale 2 3
 		tcmod scroll 0.03 0.03
 	}
 	{
-		map textures/skies/s14.tga
+		map textures/skies/s14.png
 		blendfunc add
 		tcmod scale 3 2
 		tcmod scroll 0.015 0.015

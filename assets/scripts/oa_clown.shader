@@ -743,13 +743,13 @@ textures/ctf/blue_telep2
 		tcMod rotate 46
 	}
 	{
-		clampmap textures/sfx/jcb2.tga
+		clampmap textures/sfx/jcb2.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.9 -0.3 0 0.5 
 	}
 	{
-		clampmap textures/sfx/jcb2.tga
+		clampmap textures/sfx/jcb2.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.5 0.3 0 0.5 
@@ -773,13 +773,13 @@ textures/ctf/red_telep2
 		tcMod rotate 46
 	}
 	{
-		clampmap textures/sfx/jcr2.tga
+		clampmap textures/sfx/jcr2.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.9 -0.3 0 0.5 
 	}
 	{
-		clampmap textures/sfx/jcr2.tga
+		clampmap textures/sfx/jcr2.png
 		blendfunc add
 		tcMod rotate -80
 		tcMod stretch sin 0.5 0.3 0 0.5 
@@ -1199,14 +1199,14 @@ textures/base_wall/bluemetalsupport2fline
 
 textures/tim/redmetalsupport2fline
 {
-	qer_editorimage textures/tim/redmetalsupport2fline.tga
+	qer_editorimage textures/tim/redmetalsupport2fline.png
 	q3map_lightimage textures/clown/bms2fl_rglow.png
 	surfaceparm nomarks
 	surfaceparm metalsteps
 	q3map_surfacelight 400
 	{
 		
-		map textures/tim/redmetalsupport2fline.tga
+		map textures/tim/redmetalsupport2fline.png
 		rgbGen Identity
 	}
 	
@@ -1217,7 +1217,7 @@ textures/tim/redmetalsupport2fline
 		blendfunc gl_dst_color gl_zero 
 	}
 	{
-		map textures/tim/redmetalsupport2fline.tga
+		map textures/tim/redmetalsupport2fline.png
 		blendfunc add
 		
 	}
@@ -1574,7 +1574,7 @@ textures/base_wall/concrete_ow
 
 textures/tim/rconcrete_ow
 {
-	qer_editorimage textures/tim/rconcrete_ow.tga
+	qer_editorimage textures/tim/rconcrete_ow.png
 
 	{
 		map textures/sfx/fireswirl2.jpg
@@ -1584,7 +1584,7 @@ textures/tim/rconcrete_ow
 		rgbgen identity
 	}
 	{
-		map textures/tim/rconcrete_ow.tga
+		map textures/tim/rconcrete_ow.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -1769,7 +1769,7 @@ textures/skin/skin6move
 
 textures/skin/chapthroatooz
 {
-	qer_editorimage textures/skin/chapthroatooz.jpg
+	qer_editorimage textures/skin/chapthroatooz.png
 	
 	{
 		map textures/liquids/proto_gruel2.png
@@ -1779,7 +1779,7 @@ textures/skin/chapthroatooz
 		rgbgen identity
 	}
 	{
-		map textures/skin/chapthroatooz.jpg
+		map textures/skin/chapthroatooz.png
 		blendfunc add
 		rgbgen identity
 	}

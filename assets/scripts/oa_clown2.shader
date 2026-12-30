@@ -547,7 +547,7 @@ textures/sfx2/redgoal2
 	surfaceparm trans
 	cull none
 	{
-		map textures/sfx2/redgoal2.tga
+		map textures/sfx2/redgoal2.png
 		tcgen environment
 		blendfunc add
 		tcmod turb .1 .3 .5 .4
@@ -561,7 +561,7 @@ textures/sfx2/bluegoal2
 	surfaceparm trans
 	cull none
 	{
-		map textures/sfx2/bluegoal2.tga
+		map textures/sfx2/bluegoal2.png
 		tcgen environment
 		blendfunc add
 		tcmod turb .1 .3 .5 .4

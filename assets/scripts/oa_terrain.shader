@@ -13,7 +13,7 @@ textures/castle/terrain_0
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15
@@ -38,7 +38,7 @@ textures/castle/terrain_1
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15
@@ -64,7 +64,7 @@ textures/castle/terrain_2
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15
@@ -95,7 +95,7 @@ textures/castle/terrain_0to1
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15
@@ -126,7 +126,7 @@ textures/castle/terrain_0to2
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15
@@ -157,7 +157,7 @@ textures/castle/terrain_1to2
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15
@@ -201,7 +201,7 @@ textures/castle/ter_rock-mud
 		alphaGen vertex
 	}
 	{
-		map textures/skies/clouds.tga
+		map textures/skies/clouds.png
 		blendfunc filter
 		tcmod scale .2 .2
 		tcMod scroll -0.15 0.15

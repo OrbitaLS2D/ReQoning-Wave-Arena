@@ -30,7 +30,7 @@ textures/skies/dc_hell
 
 textures/skies/gallery_sky
 {
-	qer_editorimage textures/skies/pjbasesky.tga
+	qer_editorimage textures/skies/pjbasesky.png
 	q3map_lightimage textures/skies/topclouds.tga
 	surfaceparm noimpact
 	surfaceparm nolightmap
@@ -132,7 +132,7 @@ textures/skies/hellskyteam
 
 textures/skies/jimsky
 {
-	qer_editorimage textures/skies/pjbasesky.tga
+	qer_editorimage textures/skies/pjbasesky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm sky
@@ -146,7 +146,7 @@ textures/skies/jimsky
 		depthWrite
 	}
 	{
-		map textures/skies/pjbasesky.tga
+		map textures/skies/pjbasesky.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll -0.01 -0.012
 		tcMod scale 5 5
@@ -178,7 +178,7 @@ textures/skies/kc_dm10sky
 
 textures/skies/kcbasesky_arena1_sky
 {
-	qer_editorimage textures/skies/pjbasesky.tga
+	qer_editorimage textures/skies/pjbasesky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_globaltexture
@@ -193,7 +193,7 @@ textures/skies/kcbasesky_arena1_sky
 		depthWrite
 	}
 	{
-		map textures/skies/pjbasesky.tga
+		map textures/skies/pjbasesky.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll -0.01 -0.01
 		tcMod scale 5 5
@@ -248,7 +248,7 @@ textures/skies/mkc_dm4sky
 
 textures/skies/mkc_sky
 {
-	qer_editorimage textures/skies/pjbasesky.tga
+	qer_editorimage textures/skies/pjbasesky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_sun 0.266383 0.274632 0.358662 150 60 80
@@ -261,7 +261,7 @@ textures/skies/mkc_sky
 		depthWrite
 	}
 	{
-		map textures/skies/pjbasesky.tga
+		map textures/skies/pjbasesky.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll -0.01 -0.01
 		tcMod scale 5 5
@@ -385,7 +385,7 @@ textures/skies/nightsky_xian_dm4
 
 textures/skies/pj_arena2sky
 {
-	qer_editorimage textures/skies/pjbasesky.tga
+	qer_editorimage textures/skies/pjbasesky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_globaltexture
@@ -400,7 +400,7 @@ textures/skies/pj_arena2sky
 		depthWrite
 	}
 	{
-		map textures/skies/pjbasesky.tga
+		map textures/skies/pjbasesky.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll -0.01 -0.012
 		tcMod scale 5 5
@@ -409,7 +409,7 @@ textures/skies/pj_arena2sky
 
 textures/skies/pj_ctf1sky
 {
-	qer_editorimage textures/skies/pjbasesky.tga
+	qer_editorimage textures/skies/pjbasesky.png
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	q3map_globaltexture
@@ -424,7 +424,7 @@ textures/skies/pj_ctf1sky
 		depthWrite
 	}
 	{
-		map textures/skies/pjbasesky.tga
+		map textures/skies/pjbasesky.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll -0.01 -0.012
 		tcMod scale 5 5
