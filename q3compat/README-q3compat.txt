@@ -36,11 +36,11 @@ Current status (where we left off, Dec 29, 2026):
   gothic_floor, and gothic_light, stage 4 converted gothic_trim,
   gothic_trim2, gothic_wall, liquids, liquids2, and organics, stage 5
   converted proto2, and stage 6 converted sfx, sfx2, skies, skies2, skin,
-  stone, and tim, and stage 8 converted the first half of the map-object
-  textures (models/mapobjects/Skull through podium/podiumfx1b). The shaders
+  stone, and tim, and stages 8 and 9 converted the map-object textures
+  (models/mapobjects/Skull through xlamp/xlamp_red). The shaders
   and MD3 models that name them now use .png. Stage 7 (the standalone
   compatibility JPG textures) is deferred with the later JPG decision. Next
-  is stage 9 (compatibility map objects 2). The Bitch/bitch
+  is stage 10 (the compatibility Bitch/bitch case variants). The Bitch/bitch
   case pairs are decided: keep lowercase bitch/ and drop the capital Bitch/
   folder at stage 10. Earlier TGA notes below are history.
 

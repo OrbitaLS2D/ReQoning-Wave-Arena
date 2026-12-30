@@ -1042,7 +1042,7 @@ models/mapobjects/podium/podium
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/mapobjects/podium/podiumglo.tga
+		map models/mapobjects/podium/podiumglo.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 1 1 0 .2
 	}
@@ -1129,7 +1129,7 @@ models/mapobjects/podium/podiumfx3
 models/mapobjects/podium/podskull
 {
 	{
-		map models/mapobjects/podium/podskull.tga
+		map models/mapobjects/podium/podskull.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen lightingDiffuse
 	}
@@ -1141,12 +1141,12 @@ models/mapobjects/podium/podskull
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/podium/podskull.tga
+		map models/mapobjects/podium/podskull.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/mapobjects/podium/podskullfx.tga
+		map models/mapobjects/podium/podskullfx.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 1 1 0 .2
 	}
@@ -1155,11 +1155,11 @@ models/mapobjects/podium/podskull
 models/mapobjects/portal_2/portal_3
 {
 	{
-		map models/mapobjects/portal_2/portal_3.tga
+		map models/mapobjects/portal_2/portal_3.png
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/portal_2/portal_3_glo.tga
+		map models/mapobjects/portal_2/portal_3_glo.png
 		blendfunc gl_one gl_one
 		rgbgen wave inversesawtooth 0 1 .2 .5
 	}
@@ -1168,11 +1168,11 @@ models/mapobjects/portal_2/portal_3
 models/mapobjects/portal_2/portal_3_edge
 {
 	{
-		map models/mapobjects/portal_2/portal_3_edge.tga
+		map models/mapobjects/portal_2/portal_3_edge.png
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/portal_2/portal_3_edge_glo.tga
+		map models/mapobjects/portal_2/portal_3_edge_glo.png
 		blendFunc GL_ONE GL_ONE
 		tcMod scroll 9.7 .5
 	}
@@ -1206,7 +1206,7 @@ models/mapobjects/signs/bioh
 {
 	cull disable
 	{
-		map models/mapobjects/signs/bioh.tga
+		map models/mapobjects/signs/bioh.png
 		rgbGen vertex
 	}
 }
@@ -1216,7 +1216,7 @@ models/mapobjects/skel/skel
 	cull disable
 	surfaceparm alphashadow
 	{
-		map models/mapobjects/skel/skel.tga
+		map models/mapobjects/skel/skel.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1229,7 +1229,7 @@ models/mapobjects/skel/xray
 	cull disable
 	q3map_surfacelight 300
 	{
-		map models/mapobjects/skel/xray.tga
+		map models/mapobjects/skel/xray.png
 		blendfunc add
 		rgbGen wave sin 1 .8 0 .3
 	}
@@ -1289,7 +1289,7 @@ models/mapobjects/slamp/slamp2
 	surfaceparm nomarks
 	surfaceparm nolightmap // RWA: keep directive on one line
 	{
-		map models/mapobjects/slamp/slamp2.tga
+		map models/mapobjects/slamp/slamp2.png
 		blendFunc GL_ONE GL_ONE
 	}
 	{
@@ -1308,7 +1308,7 @@ models/mapobjects/slamp/slamp3
 	cull none
 	q3map_surfacelight 100
 	{
-		map models/mapobjects/slamp/slamp3.tga
+		map models/mapobjects/slamp/slamp3.png
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -1322,7 +1322,7 @@ models/mapobjects/spotlamp/beam
 	cull none
 	nomipmaps
 	{
-		map models/mapobjects/spotlamp/beam.tga
+		map models/mapobjects/spotlamp/beam.png
 		tcMod Scroll .3 0
 		blendFunc GL_ONE GL_ONE
 	}
@@ -1333,7 +1333,7 @@ models/mapobjects/spotlamp/spotlamp
 	cull disable
 	surfaceparm alphashadow
 	{
-		map models/mapobjects/spotlamp/spotlamp.tga
+		map models/mapobjects/spotlamp/spotlamp.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1345,7 +1345,7 @@ models/mapobjects/spotlamp/spotlamp_l
 	cull disable
 	q3map_surfacelight 200
 	{
-		map models/mapobjects/spotlamp/spotlamp_l.tga
+		map models/mapobjects/spotlamp/spotlamp_l.png
 		rgbGen identity
 	}
 }
@@ -1368,19 +1368,19 @@ models/mapobjects/teleporter/energy
 {
 	cull disable
 	{
-		map models/mapobjects/teleporter/energy.tga
+		map models/mapobjects/teleporter/energy.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll 2.2 1.3
 		rgbGen wave inversesawtooth -.3 1.3 0 1.3
 	}
 	{
-		map models/mapobjects/teleporter/energy2.tga
+		map models/mapobjects/teleporter/energy2.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll -1 .5
 		rgbGen wave inversesawtooth -.2 1.2 0 .5
 	}
 	{
-		map models/mapobjects/teleporter/energy3.tga
+		map models/mapobjects/teleporter/energy3.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll 3 0
 		rgbGen wave triangle 1 1 0 5.3
@@ -1390,11 +1390,11 @@ models/mapobjects/teleporter/energy
 models/mapobjects/teleporter/teleporter_edge
 {
 	{
-		map models/mapobjects/teleporter/teleporter_edge.tga
+		map models/mapobjects/teleporter/teleporter_edge.png
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/teleporter/teleporter_edge2.tga
+		map models/mapobjects/teleporter/teleporter_edge2.png
 		blendfunc GL_ONE GL_ONE
 		rgbgen wave inversesawtooth 0 1 .2 1.5
 	}
@@ -1404,11 +1404,11 @@ models/mapobjects/teleporter/transparency
 {
 	cull disable
 	{
-		map models/mapobjects/teleporter/transparency.tga
+		map models/mapobjects/teleporter/transparency.png
 		blendfunc GL_ONE GL_ONE
 	}
 	{
-		map models/mapobjects/teleporter/transparency2.tga
+		map models/mapobjects/teleporter/transparency2.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll .1 .2
 	}
@@ -1418,7 +1418,7 @@ models/mapobjects/teleporter/transparency2
 {
 	cull disable
 	{
-		map models/mapobjects/teleporter/transparency2.tga
+		map models/mapobjects/teleporter/transparency2.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll .1 .2
 	}
@@ -1428,11 +1428,11 @@ models/mapobjects/teleporter/widget
 {
 	cull disable
 	{
-		map models/mapobjects/teleporter/widget.tga
+		map models/mapobjects/teleporter/widget.png
 		blendfunc GL_ONE GL_ONE
 	}
 	{
-		map models/mapobjects/teleporter/transparency2.tga
+		map models/mapobjects/teleporter/transparency2.png
 		blendfunc GL_ONE GL_ONE
 		tcMod scroll -.1 -.2
 	}
@@ -1443,7 +1443,7 @@ models/mapobjects/timlamp/timlamp
 	cull disable
 	surfaceparm alphashadow
 	{
-		map models/mapobjects/timlamp/timlamp.tga
+		map models/mapobjects/timlamp/timlamp.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1482,7 +1482,7 @@ models/mapobjects/wallhead/femhead
 models/mapobjects/wallhead/lion_m
 {
 	{
-		map models/mapobjects/wallhead/lion_m.tga
+		map models/mapobjects/wallhead/lion_m.png
 		blendFunc GL_ONE GL_ZERO
 		rgbGen vertex
 	}
@@ -1492,7 +1492,7 @@ models/mapobjects/wallhead/lion_m
 		tcmod scroll 0.1 1
 	}
 	{
-		map models/mapobjects/wallhead/lion_m.tga
+		map models/mapobjects/wallhead/lion_m.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen vertex
 	}
@@ -1533,7 +1533,7 @@ models/mapobjects/weeds/weed02
 	surfaceparm nolightmap // RWA: keep directive on one line
 	deformVertexes wave 100 sin 0 2 0 .7
 	{
-		map models/mapobjects/weeds/weed02.tga
+		map models/mapobjects/weeds/weed02.png
 		blendfunc gl_src_alpha gl_one_minus_src_alpha
 	}
 }
@@ -1775,7 +1775,7 @@ models/mapobjects/slamp/slamp3x
 	surfaceparm nolightmap // RWA: keep directive on one line
 	cull none
 	{
-		map models/mapobjects/slamp/slamp3x.tga
+		map models/mapobjects/slamp/slamp3x.png
 		blendFunc GL_ONE GL_ONE
 	}
 }
@@ -1784,12 +1784,12 @@ models/mapobjects/spawn/spawn3
 {
 	cull disable
 	{
-		clampmap models/mapobjects/spawn/spawn3_b.tga
+		clampmap models/mapobjects/spawn/spawn3_b.png
 		tcmod rotate 222
 		rgbGen identity
 	}
 	{
-		clampmap models/mapobjects/spawn/spawn3.tga
+		clampmap models/mapobjects/spawn/spawn3.png
 		blendfunc Blend
 		rgbGen vertex
 	}
@@ -1799,12 +1799,12 @@ models/mapobjects/spawn/spawn3_r
 {
 	cull disable
 	{
-		clampmap models/mapobjects/spawn/spawn3_r.tga
+		clampmap models/mapobjects/spawn/spawn3_r.png
 		tcmod rotate 222
 		rgbGen identity
 	}
 	{
-		clampmap models/mapobjects/spawn/spawn3.tga
+		clampmap models/mapobjects/spawn/spawn3.png
 		blendfunc Blend
 		rgbGen vertex
 	}
@@ -1814,7 +1814,7 @@ models/mapobjects/statues/flagbits_stat
 {
 	cull none
 	{
-		map models/mapobjects/statues/flagbits_stat.tga
+		map models/mapobjects/statues/flagbits_stat.png
 		alphaFunc GE128
 		rgbGen lightingDiffuse
 		depthWrite
@@ -1848,14 +1848,14 @@ models/mapobjects/techlamp/techlamp_pole
 {
 	deformVertexes normal .1 .03
 	{
-		map models/mapobjects/techlamp/techlamp_pole2.tga
+		map models/mapobjects/techlamp/techlamp_pole2.png
 		tcmod Scale 1 2
 		tcGen environment
 		tcmod scroll 0 .3
 		rgbGen identity
 	}
 	{
-		map models/mapobjects/techlamp/techlamp_pole.tga
+		map models/mapobjects/techlamp/techlamp_pole.png
 		blendFunc blend
 		rgbGen Vertex
 	}
@@ -1866,7 +1866,7 @@ models/mapobjects/techlamp/techlamp_rail
 	cull disable
 	surfaceparm alphashadow
 	{
-		map models/mapobjects/techlamp/techlamp_rail.tga
+		map models/mapobjects/techlamp/techlamp_rail.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1879,7 +1879,7 @@ models/mapobjects/techlamp/techlamp_rail2
 	surfaceparm alphashadow
 	cull disable
 	{
-		map models/mapobjects/techlamp/techlamp_rail2.tga
+		map models/mapobjects/techlamp/techlamp_rail2.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1892,7 +1892,7 @@ models/mapobjects/techlamp/techlamp_rail2b
 	surfaceparm alphashadow
 	cull disable
 	{
-		map models/mapobjects/techlamp/techlamp_rail2b.tga
+		map models/mapobjects/techlamp/techlamp_rail2b.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -1943,7 +1943,7 @@ models/mapobjects/tree2/branch2
 	cull none
 	sort 10
 	{
-		clampmap models/mapobjects/tree2/branch2.tga
+		clampmap models/mapobjects/tree2/branch2.png
 		blendFunc GL_ZERO GL_ONE_MINUS_SRC_COLOR
 	}
 }
@@ -2049,7 +2049,7 @@ models/mapobjects/xlamp/xlamp
 		rgbGen vertex
 	}
 	{
-		map models/mapobjects/xlamp/xlamp.tga
+		map models/mapobjects/xlamp/xlamp.png
 		blendFunc Blend
 		rgbGen vertex
 	}
@@ -2062,7 +2062,7 @@ models/mapobjects/xlamp/xlamp_blue
 	surfaceparm nomarks
 	cull none
 	{
-		map models/mapobjects/xlamp/xlamp_blue.tga
+		map models/mapobjects/xlamp/xlamp_blue.png
 		blendFunc add
 		rgbGen identity
 	}
@@ -2073,7 +2073,7 @@ models/mapobjects/xlamp/xlamp_grate
 	cull disable
 	surfaceParm Trans
 	{
-		map models/mapobjects/xlamp/xlamp_grate.tga
+		map models/mapobjects/xlamp/xlamp_grate.png
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -2087,7 +2087,7 @@ models/mapobjects/xlamp/xlamp_ntrl
 	surfaceparm nomarks
 	cull none
 	{
-		map models/mapobjects/xlamp/xlamp_ntrl.tga
+		map models/mapobjects/xlamp/xlamp_ntrl.png
 		blendFunc add
 		rgbGen identity
 	}
@@ -2100,7 +2100,7 @@ models/mapobjects/xlamp/xlamp_red
 	surfaceparm nomarks
 	cull none
 	{
-		map models/mapobjects/xlamp/xlamp_red.tga
+		map models/mapobjects/xlamp/xlamp_red.png
 		blendFunc add
 		rgbGen identity
 	}
