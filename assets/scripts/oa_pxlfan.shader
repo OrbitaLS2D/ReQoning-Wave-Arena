@@ -89,7 +89,7 @@ textures/pxl_fx/weaponbase_iconrl
 	nomipmaps
 	polygonoffset
 	{
-		clampmap icons/iconw_rocket.tga
+		clampmap icons/iconw_rocket.png
 		blendfunc blend
 		rgbGen wave sin 0.5 0.5 0 1 
 		tcMod rotate -90
@@ -112,7 +112,7 @@ textures/pxl_fx/weaponbase_iconlg
 	nomipmaps
 	polygonoffset
 	{
-		clampmap icons/iconw_lightning.tga
+		clampmap icons/iconw_lightning.png
 		blendfunc blend
 		rgbGen wave sin 0.5 0.5 0 1 
 		tcMod rotate -90
@@ -135,7 +135,7 @@ textures/pxl_fx/weaponbase_iconrg
 	nomipmaps
 	polygonoffset
 	{
-		clampmap icons/iconw_railgun.tga
+		clampmap icons/iconw_railgun.png
 		blendfunc blend
 		rgbGen wave sin 0.5 0.5 0 1 
 		tcMod rotate -90

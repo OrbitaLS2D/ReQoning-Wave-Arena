@@ -1137,7 +1137,7 @@ static void CG_RegisterGraphics( void ) {
 
 	// RWA: team marker triangle and dead teammate skull
 	cgs.media.rwaMarkerTriShader = trap_R_RegisterShaderNoMip( "gfx/2d/rwa_marker_tri.png" );	// RWA
-	cgs.media.rwaDeadSkullShader = trap_R_RegisterShaderNoMip( "icons/rwa_skull_dead.tga" );	// RWA
+	cgs.media.rwaDeadSkullShader = trap_R_RegisterShaderNoMip( "icons/rwa_skull_dead.png" );	// RWA
 }
 
 

@@ -176,7 +176,7 @@ icons/teleporter
 {
 	nopicmip
 	{
-		map icons/teleporter.tga
+		map icons/teleporter.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -184,7 +184,7 @@ icons/medkit
 {
 	nopicmip
 	{
-		map icons/medkit.tga
+		map icons/medkit.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -192,7 +192,7 @@ icons/kamikaze
 {
 	nopicmip
 	{
-		map icons/kamikaze.tga
+		map icons/kamikaze.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -200,7 +200,7 @@ icons/portal
 {
 	nopicmip
 	{
-		map icons/portal.tga
+		map icons/portal.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -212,7 +212,7 @@ icons/envirosuit
 {
 	nopicmip
 	{
-		map icons/envirosuit.tga
+		map icons/envirosuit.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -220,7 +220,7 @@ icons/quad
 {
 	nopicmip
 	{
-		map icons/quad.tga
+		map icons/quad.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -228,7 +228,7 @@ icons/haste
 {
 	nopicmip
 	{
-		map icons/haste.tga
+		map icons/haste.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -236,7 +236,7 @@ icons/invis
 {
 	nopicmip
 	{
-		map icons/invis.tga
+		map icons/invis.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -244,7 +244,7 @@ icons/regen
 {
 	nopicmip
 	{
-		map icons/regen.tga
+		map icons/regen.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -252,7 +252,7 @@ icons/flight
 {
 	nopicmip
 	{
-		map icons/flight.tga
+		map icons/flight.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -264,7 +264,7 @@ icons/scout
 {
 	nopicmip
 	{
-		map icons/scout.tga
+		map icons/scout.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -272,7 +272,7 @@ icons/guard
 {
 	nopicmip
 	{
-		map icons/guard.tga
+		map icons/guard.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -280,7 +280,7 @@ icons/doubler
 {
 	nopicmip
 	{
-		map icons/doubler.tga
+		map icons/doubler.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -296,7 +296,7 @@ icons/ammo_regen
 {
 	nopicmip
 	{
-		map icons/ammo_regen.tga
+		map icons/ammo_regen.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -304,7 +304,7 @@ icons/invulnerability
 {
 	nopicmip
 	{
-		map icons/invulnerability.tga
+		map icons/invulnerability.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -607,7 +607,7 @@ icons/iconw_gauntlet
 {
 	nopicmip
 	{
-		map icons/iconw_gauntlet.tga
+		map icons/iconw_gauntlet.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -615,7 +615,7 @@ icons/iconw_machinegun
 {
 	nopicmip
 	{
-		map icons/iconw_machinegun.tga
+		map icons/iconw_machinegun.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -623,7 +623,7 @@ icons/iconw_rocket
 {
 	nopicmip
 	{
-		map icons/iconw_rocket.tga
+		map icons/iconw_rocket.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -631,7 +631,7 @@ icons/iconw_shotgun
 {
 	nopicmip
 	{
-		map icons/iconw_shotgun.tga
+		map icons/iconw_shotgun.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identitylighting
 	}
@@ -640,7 +640,7 @@ icons/iconw_grenade
 {
 	nopicmip
 	{
-		map icons/iconw_grenade.tga
+		map icons/iconw_grenade.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -648,7 +648,7 @@ icons/iconw_lightning
 {
 	nopicmip
 	{
-		map icons/iconw_lightning.tga
+		map icons/iconw_lightning.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -656,7 +656,7 @@ icons/iconw_plasma
 {
 	nopicmip
 	{
-		map icons/iconw_plasma.tga
+		map icons/iconw_plasma.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -664,7 +664,7 @@ icons/iconw_railgun
 {
 	nopicmip
 	{
-		map icons/iconw_railgun.tga
+		map icons/iconw_railgun.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -672,7 +672,7 @@ icons/iconw_bfg
 {
 	nopicmip
 	{
-		map icons/iconw_bfg.tga
+		map icons/iconw_bfg.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -680,7 +680,7 @@ icons/iconw_grapple
 {
 	nopicmip
 	{
-		map icons/iconw_grapple.tga
+		map icons/iconw_grapple.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -688,7 +688,7 @@ icons/iconw_nailgun
 {
 	nopicmip
 	{
-		map icons/iconw_nailgun.tga	// RWA: was icons/nailgun128.tga, which has a solid white background
+		map icons/iconw_nailgun.png	// RWA: was icons/nailgun128.tga, which has a solid white background
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -696,7 +696,7 @@ icons/iconw_chaingun
 {
 	nopicmip
 	{
-		map icons/chaingun128.tga
+		map icons/chaingun128.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -704,7 +704,7 @@ icons/iconw_proxlauncher
 {
 	nopicmip
 	{
-		map icons/iconw_proxlauncher.tga	// RWA: was icons/proxmine.tga, which is not shipped
+		map icons/iconw_proxlauncher.png	// RWA: was icons/proxmine.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -712,7 +712,7 @@ icons/icona_machinegun
 {
 	nopicmip
 	{
-		map icons/icona_machinegun.tga
+		map icons/icona_machinegun.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -720,7 +720,7 @@ icons/icona_rocket
 {
 	nopicmip
 	{
-		map icons/icona_rocket.tga
+		map icons/icona_rocket.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -728,7 +728,7 @@ icons/icona_shotgun
 {
 	nopicmip
 	{
-		map icons/icona_shotgun.tga
+		map icons/icona_shotgun.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identitylighting
 	}
@@ -737,7 +737,7 @@ icons/icona_grenade
 {
 	nopicmip
 	{
-		map icons/icona_grenade.tga
+		map icons/icona_grenade.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -745,7 +745,7 @@ icons/icona_lightning
 {
 	nopicmip
 	{
-		map icons/icona_lightning.tga
+		map icons/icona_lightning.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -753,7 +753,7 @@ icons/icona_plasma
 {
 	nopicmip
 	{
-		map icons/icona_plasma.tga
+		map icons/icona_plasma.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -761,7 +761,7 @@ icons/icona_railgun
 {
 	nopicmip
 	{
-		map icons/icona_railgun.tga
+		map icons/icona_railgun.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -769,7 +769,7 @@ icons/icona_bfg
 {
 	nopicmip
 	{
-		map icons/icona_bfg.tga
+		map icons/icona_bfg.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -777,7 +777,7 @@ icons/icona_nailgun
 {
 	nopicmip
 	{
-		map icons/icona_nailgun.tga	// RWA: was icons/ammo_nailgun.tga, which is not shipped
+		map icons/icona_nailgun.png	// RWA: was icons/ammo_nailgun.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -785,7 +785,7 @@ icons/icona_chaingun
 {
 	nopicmip
 	{
-		map icons/icona_chaingun.tga	// RWA: HMG (chaingun) ammo; was icons/ammo_chaingun.tga, which is not shipped
+		map icons/icona_chaingun.png	// RWA: HMG (chaingun) ammo; was icons/ammo_chaingun.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -793,7 +793,7 @@ icons/icona_proxlauncher
 {
 	nopicmip
 	{
-		map icons/icona_proxlauncher.tga	// RWA: was icons/ammo_proxmine.tga, which is not shipped
+		map icons/icona_proxlauncher.png	// RWA: was icons/ammo_proxmine.tga, which is not shipped
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -804,7 +804,7 @@ icons/iconr_shard
 {
 	nopicmip
 	{
-		map icons/iconr_shard.tga
+		map icons/iconr_shard.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -812,7 +812,7 @@ icons/iconr_yellow
 {
 	nopicmip
 	{
-		map icons/iconr_yellow.tga
+		map icons/iconr_yellow.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -820,7 +820,7 @@ icons/iconr_red
 {
 	nopicmip
 	{
-		map icons/iconr_red.tga
+		map icons/iconr_red.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -831,7 +831,7 @@ icons/iconh_green
 {
 	nopicmip
 	{
-		map icons/iconh_green.tga
+		map icons/iconh_green.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -839,7 +839,7 @@ icons/iconh_yellow
 {
 	nopicmip
 	{
-		map icons/iconh_yellow.tga
+		map icons/iconh_yellow.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -847,7 +847,7 @@ icons/iconh_red
 {
 	nopicmip
 	{
-		map icons/iconh_red.tga
+		map icons/iconh_red.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -855,7 +855,7 @@ icons/iconh_mega
 {
 	nopicmip
 	{
-		map icons/iconh_mega.tga
+		map icons/iconh_mega.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -866,7 +866,7 @@ icons/iconf_red
 {
 	nopicmip
 	{
-		map icons/iconf_red.tga
+		map icons/iconf_red.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -874,7 +874,7 @@ icons/iconf_blu
 {
 	nopicmip
 	{
-		map icons/iconf_blu.tga
+		map icons/iconf_blu.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }

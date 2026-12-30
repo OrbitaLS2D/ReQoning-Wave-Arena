@@ -35,7 +35,7 @@ icons/iconw_chaingun_cl1
 {
 	nopicmip
 	{
-		map icons/iconw_chaingun_cl1.tga
+		map icons/iconw_chaingun_cl1.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -44,7 +44,7 @@ icons/iconw_chaingun_cl2
 {
 	nopicmip
 	{
-		map icons/iconw_chaingun_cl2.tga
+		map icons/iconw_chaingun_cl2.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -53,7 +53,7 @@ icons/icona_red
 {
 	nopicmip
 	{
-		map icons/icona_red.tga
+		map icons/icona_red.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -62,7 +62,7 @@ icons/icona_blue
 {
 	nopicmip
 	{
-		map icons/icona_blue.tga
+		map icons/icona_blue.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -71,7 +71,7 @@ icons/icona_white
 {
 	nopicmip
 	{
-		map icons/icona_white.tga
+		map icons/icona_white.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -80,7 +80,7 @@ icons/iconb_red
 {
 	nopicmip
 	{
-		map icons/iconb_red.tga
+		map icons/iconb_red.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -89,7 +89,7 @@ icons/iconb_blue
 {
 	nopicmip
 	{
-		map icons/iconb_blue.tga
+		map icons/iconb_blue.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
@@ -98,7 +98,7 @@ icons/iconb_white
 {
 	nopicmip
 	{
-		map icons/iconb_white.tga
+		map icons/iconb_white.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }
