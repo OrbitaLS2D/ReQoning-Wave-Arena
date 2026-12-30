@@ -33,12 +33,12 @@ Current status (where we left off, Dec 29, 2026):
   base_light, base_object, base_support, and base_trim from TGA to PNG,
   stage 2 converted base_wall, base_wall2, common, ctf, ctf2, and effects2,
   stage 3 converted gothic_block, gothic_cath, gothic_ceiling, gothic_door,
-  gothic_floor, and gothic_light, and stage 4 converted gothic_trim,
-  gothic_trim2, gothic_wall, liquids, liquids2, and organics.
-  The shaders that name them now use .png. Next is stage 5 (proto2). JPG
-  images are deferred. The Bitch/bitch case pairs are decided: keep
-  lowercase bitch/ and drop the capital Bitch/ folder at stage 10. Earlier
-  TGA notes below are history.
+  gothic_floor, and gothic_light, stage 4 converted gothic_trim,
+  gothic_trim2, gothic_wall, liquids, liquids2, and organics, and stage 5
+  converted proto2. The shaders that name them now use .png. Next is
+  stage 6 (sfx through tim). JPG images are deferred. The Bitch/bitch case
+  pairs are decided: keep lowercase bitch/ and drop the capital Bitch/
+  folder at stage 10. Earlier TGA notes below are history.
 
 Earlier status (Dec 28, 2026):
 - Removed 3 unused exact-text OpenArena shader overlaps; kept the 2 mpteam8

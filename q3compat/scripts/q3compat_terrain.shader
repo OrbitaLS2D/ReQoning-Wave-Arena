@@ -320,11 +320,11 @@ textures/terrain/vxmpterra2
 
 textures/terrain/vxmpterra3
 {
-	qer_editorimage textures/proto2/px02.tga
+	qer_editorimage textures/proto2/px02.png
 	surfaceparm nolightmap
 	surfaceparm dust
 	{
-		map textures/proto2/px02.tga
+		map textures/proto2/px02.png
 		tcMod scale .1 .1
 		rgbGen vertex
 	}
