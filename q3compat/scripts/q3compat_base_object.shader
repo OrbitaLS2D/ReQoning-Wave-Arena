@@ -6,13 +6,13 @@
 
 textures/base_object/boxQ3_1
 {
-	qer_editorimage textures/base_object/boxQ3_1.tga
+	qer_editorimage textures/base_object/boxQ3_1.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_object/boxQ3_1.tga
+		map textures/base_object/boxQ3_1.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -21,20 +21,20 @@ textures/base_object/boxQ3_1
 
 textures/base_object/boxQ3_2
 {
-	qer_editorimage textures/base_object/boxQ3_2.tga
+	qer_editorimage textures/base_object/boxQ3_2.png
 	q3map_surfacelight 200
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_object/boxQ3_2.tga
+		map textures/base_object/boxQ3_2.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
 	}
 	{
-		map textures/base_object/boxQ3_2.blend.tga
+		map textures/base_object/boxQ3_2.blend.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave sin 0.5 0.5 0 .2
 	}
@@ -42,13 +42,13 @@ textures/base_object/boxQ3_2
 
 textures/base_object/boxQ3_3
 {
-	qer_editorimage textures/base_object/boxQ3_3.tga
+	qer_editorimage textures/base_object/boxQ3_3.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_object/boxQ3_3.tga
+		map textures/base_object/boxQ3_3.png
 		rgbGen identity
 		alphaGen lightingSpecular
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
@@ -57,13 +57,13 @@ textures/base_object/boxQ3_3
 
 textures/base_object/boxq3_4
 {
-	qer_editorimage textures/base_object/boxq3_4.tga
+	qer_editorimage textures/base_object/boxq3_4.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_object/boxq3_4.tga
+		map textures/base_object/boxq3_4.png
 		rgbGen identity
 		alphaGen lightingSpecular
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA

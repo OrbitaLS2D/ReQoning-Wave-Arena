@@ -27,7 +27,15 @@ the source repository, not in this pak:
   https://github.com/OrbitaLS2D/ReQoning-Wave-Arena
   folder: q3compat-reference/
 
-Current status (where we left off, Dec 28, 2026):
+Current status (where we left off, Dec 29, 2026):
+- Converting game images to PNG in stages, same base names. Stage 1 converted
+  the compatibility textures in textures/base_door, base_floor, base_floor2,
+  base_light, base_object, base_support, and base_trim from TGA to PNG, and
+  the shaders that name them now use .png. JPG images are deferred. The
+  Bitch/bitch case pairs are still undecided. Earlier TGA notes below are
+  history.
+
+Earlier status (Dec 28, 2026):
 - Removed 3 unused exact-text OpenArena shader overlaps; kept the 2 mpteam8
   compat shaders under their compat names.
 - Pruned 949 unused compat files (extra JPG siblings, unreferenced images,

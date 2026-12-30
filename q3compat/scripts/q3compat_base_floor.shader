@@ -140,7 +140,7 @@ textures/base_floor/clangdark_ow3
 
 textures/base_floor/clangdarkspot
 {
-	qer_editorimage textures/base_floor/clangdarkspot.tga
+	qer_editorimage textures/base_floor/clangdarkspot.png
 	surfaceparm metalsteps
 	{
 		map textures/liquids/proto_grueldark.tga
@@ -155,7 +155,7 @@ textures/base_floor/clangdarkspot
 		tcGen environment
 	}
 	{
-		map textures/base_floor/clangdarkspot.tga
+		map textures/base_floor/clangdarkspot.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -183,7 +183,7 @@ textures/base_floor/clangfloor_noisy
 
 textures/base_floor/clangspot
 {
-	qer_editorimage textures/base_floor/clangdarkspot.tga
+	qer_editorimage textures/base_floor/clangdarkspot.png
 	surfaceparm metalsteps
 	{
 		map textures/liquids/proto_grueldark.tga
@@ -256,7 +256,7 @@ textures/base_floor/cybergrate
 
 textures/base_floor/diamond2c_ow
 {
-	qer_editorimage textures/base_floor/diamond2c_ow.tga
+	qer_editorimage textures/base_floor/diamond2c_ow.png
 	surfaceparm metalsteps
 	{
 		map textures/sfx/proto_zzztblu2.tga
@@ -267,7 +267,7 @@ textures/base_floor/diamond2c_ow
 		rgbGen identity
 	}
 	{
-		map textures/base_floor/diamond2c_ow.tga
+		map textures/base_floor/diamond2c_ow.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -557,13 +557,13 @@ textures/base_floor/proto_grate2
 
 textures/base_floor/proto_grate3
 {
-	qer_editorimage textures/base_floor/proto_grate3.tga
+	qer_editorimage textures/base_floor/proto_grate3.png
 	surfaceparm metalsteps
 	surfaceparm trans
 	cull none
 	nopicmip
 	{
-		map textures/base_floor/proto_grate3.tga
+		map textures/base_floor/proto_grate3.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		depthWrite
@@ -655,7 +655,7 @@ textures/base_floor/rusty_baphograte
 
 textures/base_floor/techfloor
 {
-	qer_editorimage textures/base_floor/techfloor.tga
+	qer_editorimage textures/base_floor/techfloor.png
 	surfaceparm metalsteps
 	{
 		map textures/sfx/proto_zzztpink.tga
@@ -666,14 +666,14 @@ textures/base_floor/techfloor
 		rgbGen identity
 	}
 	{
-		clampMap textures/base_floor/techfloor2.tga
+		clampMap textures/base_floor/techfloor2.png
 		blendFunc blend
 		tcMod rotate 170
 		tcMod stretch sin .8 0.2 0 .4
 		rgbGen identity
 	}
 	{
-		map textures/base_floor/techfloor.tga
+		map textures/base_floor/techfloor.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -687,25 +687,25 @@ textures/base_floor/techfloor
 
 textures/base_floor/techfloor2
 {
-	qer_editorimage textures/base_floor/techfloor2.tga
+	qer_editorimage textures/base_floor/techfloor2.png
 	cull disable
 	surfaceparm nomarks
 	{
-		clampMap textures/base_floor/techfloor2.tga
+		clampMap textures/base_floor/techfloor2.png
 		alphaFunc GE128
 		tcMod rotate 70
 		tcMod stretch sin .8 0.2 0 .3
 		rgbGen identity
 	}
 	{
-		clampMap textures/base_floor/techfloor2.tga
+		clampMap textures/base_floor/techfloor2.png
 		alphaFunc GE128
 		tcMod rotate -50
 		tcMod stretch sin .8 0.2 0 .2
 		rgbGen identity
 	}
 	{
-		clampMap textures/base_floor/techfloor2.tga
+		clampMap textures/base_floor/techfloor2.png
 		alphaFunc GE128
 		tcMod rotate 30
 		tcMod stretch sin .8 0.2 0 .1

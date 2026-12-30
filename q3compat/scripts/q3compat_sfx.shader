@@ -399,11 +399,11 @@ textures/sfx/bluestripe
 
 textures/sfx/border11c
 {
-	qer_editorimage textures/base_trim/border11c.tga
+	qer_editorimage textures/base_trim/border11c.png
 	q3map_surfacelight 300
 	q3map_lightimage textures/base_trim/border11c_pulse1.tga
 	{
-		map textures/base_trim/border11c.tga
+		map textures/base_trim/border11c.png
 		rgbGen identity
 	}
 	{
@@ -412,12 +412,12 @@ textures/sfx/border11c
 		blendFunc gl_dst_color gl_zero
 	}
 	{
-		map textures/base_trim/border11c_light.tga
+		map textures/base_trim/border11c_light.png
 		blendFunc gl_one gl_one
 		rgbGen wave sin 1 .1 0 5
 	}
 	{
-		map textures/base_trim/border11c_pulse1b.tga
+		map textures/base_trim/border11c_pulse1b.png
 		blendFunc gl_one gl_one
 		tcMod scale .035 1
 		tcMod scroll -0.65 0

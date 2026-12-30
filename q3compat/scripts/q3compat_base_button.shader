@@ -15,7 +15,7 @@ textures/base_button/shootme2
 		rgbGen identity
 	}
 	{
-		map textures/base_support/metal3_3.tga
+		map textures/base_support/metal3_3.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}

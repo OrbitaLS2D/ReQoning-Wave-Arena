@@ -6,13 +6,13 @@
 
 textures/base_support/grate1_3
 {
-	qer_editorimage textures/base_support/grate1_3.tga
+	qer_editorimage textures/base_support/grate1_3.png
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/base_support/grate1_3.tga
+		map textures/base_support/grate1_3.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		alphaGen lightingSpecular
 		rgbGen identity
@@ -83,13 +83,13 @@ textures/base_support/shinysupport2
 
 textures/base_support/support1rust
 {
-	qer_editorimage textures/base_support/support1rust.tga
+	qer_editorimage textures/base_support/support1rust.png
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/base_support/support1rust.tga
+		map textures/base_support/support1rust.png
 		blendFunc GL_DST_COLOR GL_SRC_ALPHA
 		rgbGen identity
 		alphaGen lightingSpecular
@@ -101,7 +101,7 @@ textures/base_support/support1rust
 		rgbGen identity
 	}
 	{
-		map textures/base_support/support1rust.tga
+		map textures/base_support/support1rust.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -109,14 +109,14 @@ textures/base_support/support1rust
 
 textures/base_support/support1shiny
 {
-	qer_editorimage textures/base_support/support1shiny.tga
+	qer_editorimage textures/base_support/support1shiny.png
 	{
 		map textures/effects/tinfx.tga
 		tcGen environment
 		rgbGen identity
 	}
 	{
-		map textures/base_support/support1shiny.tga
+		map textures/base_support/support1shiny.png
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
@@ -129,13 +129,13 @@ textures/base_support/support1shiny
 
 textures/base_support/support2rust
 {
-	qer_editorimage textures/base_support/support1rust.tga
+	qer_editorimage textures/base_support/support1rust.png
 	{
 		rgbGen identity
 		map $lightmap
 	}
 	{
-		map textures/base_support/support1rust.tga
+		map textures/base_support/support1rust.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -143,7 +143,7 @@ textures/base_support/support2rust
 
 textures/base_support/x_support3
 {
-	qer_editorimage textures/base_support/x_support3.tga
+	qer_editorimage textures/base_support/x_support3.png
 	surfaceparm metalsteps
 	surfaceparm trans
 	surfaceparm alphashadow
@@ -151,7 +151,7 @@ textures/base_support/x_support3
 	cull none
 	nopicmip
 	{
-		map textures/base_support/x_support3.tga
+		map textures/base_support/x_support3.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		depthWrite
@@ -191,7 +191,7 @@ textures/base_support/x_support4
 
 textures/base_support/z_support
 {
-	qer_editorimage textures/base_support/z_support.tga
+	qer_editorimage textures/base_support/z_support.png
 	surfaceparm metalsteps
 	surfaceparm trans
 	surfaceparm alphashadow
@@ -199,7 +199,7 @@ textures/base_support/z_support
 	cull none
 	nopicmip
 	{
-		map textures/base_support/z_support.tga
+		map textures/base_support/z_support.png
 		blendFunc GL_ONE GL_ZERO
 		alphaFunc GE128
 		depthWrite

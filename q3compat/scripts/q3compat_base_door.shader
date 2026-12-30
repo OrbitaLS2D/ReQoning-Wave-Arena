@@ -27,7 +27,7 @@ textures/base_door/shinymetaldoor_outside3a
 
 textures/base_door/shinymetaldoor_outside3a2
 {
-	qer_editorimage textures/base_door/shinymetaldoor_outside3a2.tga
+	qer_editorimage textures/base_door/shinymetaldoor_outside3a2.png
 	{
 		map textures/base_wall/chrome_env.tga
 		tcGen environment
@@ -35,7 +35,7 @@ textures/base_door/shinymetaldoor_outside3a2
 		rgbGen identity
 	}
 	{
-		map textures/base_door/shinymetaldoor_outside3a2.tga
+		map textures/base_door/shinymetaldoor_outside3a2.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -45,7 +45,7 @@ textures/base_door/shinymetaldoor_outside3a2
 		blendFunc filter
 	}
 	{
-		map textures/base_door/shinymetaldoor_outside3glow.tga
+		map textures/base_door/shinymetaldoor_outside3glow.png
 		blendFunc add
 		rgbGen wave sin .9 .1 0 5
 	}
