@@ -1,15 +1,6 @@
 // OpenArena 0.8.8 shaders (GNU GPL v2), imported for RWA.
 // May replace id Quake 3 shaders of the same name; RWA and Ratmod shaders are kept.
 
-models/players/beret/cooldude
-{
-	{
-		map models/players/beret/cooldude.png
-		rgbGen lightingDiffuse
-		tcGen environment 
-	}
-}
-
 models/players/beret/headcrash1
 {
 	{

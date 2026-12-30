@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Player skin cleanup, Beret cooldude: removed the hidden Beret `cooldude` chrome skin. Deleted `head_cooldude.skin`, `upper_cooldude.skin`, `lower_cooldude.skin`, `iconh_cooldude.png`, and `cooldude.png`, and removed the `models/players/beret/cooldude` shader entry, which only that skin used, from `assets/scripts/oa_player_beret.shader`. Nothing else referenced them.
+
 - Player skin cleanup, Grism deimos: renamed the Grism `indigo` alternate skin to `deimos` as an homage to Doom. `head_indigo.skin`, `upper_indigo.skin`, `lower_indigo.skin`, `icon_indigo.png`, and the texture `indigo.png` were renamed with git mv to `head_deimos.skin`, `upper_deimos.skin`, `lower_deimos.skin`, `icon_deimos.png`, and `deimos.png`, and the three deimos `.skin` files now name `deimos.png`. No shader named the indigo texture. The image itself is unchanged.
 
 - Player skin cleanup, Neko luna: the hidden Neko `old` skin is kept and renamed `luna`. `head_old.skin`, `upper_old.skin`, `lower_old.skin`, `neko_old.png`, and `iconh_old.png` were renamed with git mv to `head_luna.skin`, `upper_luna.skin`, `lower_luna.skin`, `neko_luna.png`, and `iconh_luna.png`; the luna `.skin` files and the `neko_old` shader in `assets/scripts/oa_player_neko.shader` now name `neko_luna`. The skin had only a head icon (`iconh_`), and the player menu lists a skin only when it has an `icon_` image, so a new `icon_luna.png` was made by cropping and scaling the head from `iconh_luna.png`. Also removed `assets/models/players/neko/NekoHairspec.png`, which no skin or shader used (the hair shaders use `hair_spec.png`).
