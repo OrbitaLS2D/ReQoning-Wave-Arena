@@ -28,8 +28,12 @@ the source repository, not in this pak:
   folder: q3compat-reference/
 
 Current status (where we left off, Dec 30, 2026):
-- Released RWA 1.15 beta. Next queued items: Clan Arena scoreboard widths,
-  OpenAL/HRTF scoping, and deferred standalone JPG conversion.
+- OrbitaL v3 with the Eyedol skin and the OrbitaL and Eyedol bots is pushed,
+  after the unreleased medal timing, plasma impact, grenade projectile, and
+  snow and wood footstep changes. Custom OrbitaL sounds are deferred;
+  OrbitaL uses Grism's sounds for now. Next queued items: Praetor swim
+  animation, Clan Arena scoreboard widths, OpenAL/HRTF scoping, and deferred
+  standalone JPG conversion.
 
 PNG conversion status (Dec 29, 2026):
 - Converting game images to PNG in stages, same base names. Stage 1 converted

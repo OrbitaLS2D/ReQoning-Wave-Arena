@@ -95,3 +95,13 @@ name		Ember
 model		praetor/ember
 aifile	bots/ember_c.c
 }
+{
+name		OrbitaL
+model		orbital
+aifile	bots/orbital_c.c
+}
+{
+name		Eyedol
+model		orbital/eyedol
+aifile	bots/eyedol_c.c
+}

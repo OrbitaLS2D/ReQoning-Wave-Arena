@@ -273,7 +273,9 @@ and pak6-patch088.pk3), GNU GPL v2, based on Mr. Elusive's Quake III bot
 files. scripts/bots.txt is based on the OpenArena scripts/bots.txt and
 lists the 10 shipped RWA bots plus one bot for each alternate
 skin (Ghost, Headcrash, Macho, Deimos, Ankha, Luna, Herzog, Skulldroid,
-and Ember), whose files are copies of their model's bot files. New trash-talk lines were added to the
+and Ember), whose files are copies of their model's bot files. It also
+lists the OrbitaL and Eyedol bots for the original OrbitaL model; their
+character, item, and weapon files follow Praetor's OpenArena-derived files. New trash-talk lines were added to the
 per-bot chat files (botfiles/bots/*_t.c) by Pew Pew Productions.
 
 Q3/Q3TA compatibility pack (rwapak5-q3compat.pk3)
@@ -326,6 +328,14 @@ RWA is not UI Enhanced and is not endorsed by its author.
 
 RWA original art
 ----------------
+The OrbitaL player model (assets/models/players/orbital/) is an original
+clean-room model by Pew Pew Productions: the model, its animations, the
+default, red, blue, bright, and fullbright skins and icons, the Eyedol
+alternate skin, and the animated robotic iris shutter
+(scripts/orbital_players.shader, iris_shutter.png). The OrbitaL and Eyedol
+bot chat lines (botfiles/bots/orbital_t.c, eyedol_t.c) are also by Pew Pew
+Productions. OrbitaL has no sounds of its own yet and uses Grism's sounds.
+
 Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in assets/menu/ (buttons,
 frames, tabs, medal_victory, cursor, unknownmap, rwa_loadback, the connecting-screen
 shot rwa_connectshot), the themed controls in assets/menu/uie_art/, and

@@ -637,7 +637,7 @@ static qboolean CG_RegisterClientModelname( clientInfo_t *ci, const char *modelN
 
 
 /* advance this function on any new pm skin added */
-/* RWA: the 10 shipped player models, which all have pm and fb skins (was the id Q3 model list) */
+/* RWA: the shipped player models, which all have pm and fb skins (was the id Q3 model list) */
 static qboolean CG_IsKnownModel( const char *modelName ) {
 
 	if ( Q_stricmp(modelName, "assassin") &&
@@ -649,7 +649,8 @@ static qboolean CG_IsKnownModel( const char *modelName ) {
 		 Q_stricmp(modelName, "penguin") &&
 		 Q_stricmp(modelName, "sergei") &&
 		 Q_stricmp(modelName, "skelebot") &&
-		 Q_stricmp(modelName, "praetor") )
+		 Q_stricmp(modelName, "praetor") &&
+		 Q_stricmp(modelName, "orbital") )
 		return qfalse;
 	else
 		return qtrue;

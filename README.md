@@ -52,7 +52,7 @@ Each mode has its own fixed rules for weapons, health, and armor, so the way a m
 
 RWA's game images are primarily PNG. TGA and JPG images from third-party maps still load as fallbacks; see [game folders](docs/folders.md). `/screenshot levelshot` saves `levelshots/<map>.png`.
 
-The former `smarine` player model is now **Praetor** (`praetor`), and there are 19 bots. Old saved configs that select `smarine` fall back to the default model. See [player models, skins, and bots](docs/players.md).
+The former `smarine` player model is now **Praetor** (`praetor`). The original clean-room model **OrbitaL** (`orbital`) adds the `eyedol` alternate skin, and there are 21 bots. Old saved configs that select `smarine` fall back to the default model. See [player models, skins, and bots](docs/players.md).
 
 ## Player wiki
 
