@@ -371,12 +371,12 @@ boomzor
 {
 	deformVertexes autosprite
 	{
-		animmap 8 models/weaphits/rlboom/rlboom_1.tga models/weaphits/rlboom/rlboom_2.tga models/weaphits/rlboom/rlboom_3.tga models/weaphits/rlboom/rlboom_4.tga models/weaphits/rlboom/rlboom_5.tga models/weaphits/rlboom/rlboom_6.tga models/weaphits/rlboom/rlboom_7.tga models/weaphits/rlboom/rlboom_8.tga 
+		animmap 8 models/weaphits/rlboom/rlboom_1.png models/weaphits/rlboom/rlboom_2.png models/weaphits/rlboom/rlboom_3.png models/weaphits/rlboom/rlboom_4.png models/weaphits/rlboom/rlboom_5.png models/weaphits/rlboom/rlboom_6.png models/weaphits/rlboom/rlboom_7.png models/weaphits/rlboom/rlboom_8.png 
 		blendfunc gl_one gl_src_alpha
 		rgbGen wave inversesawtooth 0 1 0 8 
 	}
 	{
-		animmap 8 models/weaphits/rlboom/rlboom_2.tga models/weaphits/rlboom/rlboom_3.tga models/weaphits/rlboom/rlboom_4.tga models/weaphits/rlboom/rlboom_5.tga models/weaphits/rlboom/rlboom_6.tga models/weaphits/rlboom/rlboom_7.tga models/weaphits/rlboom/rlboom_8.tga models/weaphits/rlboom/rlboom_8.tga 
+		animmap 8 models/weaphits/rlboom/rlboom_2.png models/weaphits/rlboom/rlboom_3.png models/weaphits/rlboom/rlboom_4.png models/weaphits/rlboom/rlboom_5.png models/weaphits/rlboom/rlboom_6.png models/weaphits/rlboom/rlboom_7.png models/weaphits/rlboom/rlboom_8.png models/weaphits/rlboom/rlboom_8.png 
 		blendfunc gl_one gl_src_alpha
 		rgbGen wave sawtooth 0 1 0 8 
 	}

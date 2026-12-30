@@ -58,7 +58,10 @@ Current status (where we left off, Dec 29, 2026):
   Stage 27 converted the OpenArena model textures in
   assets/models/ammo, flags, gibs, mapobjects, and powerups to PNG
   and updated 14 MD3 models.
-  Next is stage 28 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 28 converted the OpenArena model textures in
+  assets/models/weaphits and assets/models/weapons to PNG,
+  including the rlboom JPG+TGA pairs.
+  Next is stage 29 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

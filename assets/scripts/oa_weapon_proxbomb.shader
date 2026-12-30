@@ -25,7 +25,7 @@ models/weaphits/proxlite
 {
 	cull disable
 	{
-		map models/weaphits/proxbomb.tga
+		map models/weaphits/proxbomb.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 	}
@@ -35,7 +35,7 @@ models/weaphits/proxlite_b
 {
 	cull disable
 	{
-		map models/weaphits/proxbomb_b.tga
+		map models/weaphits/proxbomb_b.png
 		blendfunc gl_dst_color gl_src_color
 		rgbGen identity
 	}

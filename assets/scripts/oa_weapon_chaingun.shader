@@ -6,26 +6,26 @@ vulcanFlash
 	cull disable
 	deformVertexes bulge 3 3 76
 	{
-		clampmap models/weapons/vulcan/muzzy.tga
+		clampmap models/weapons/vulcan/muzzy.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 30 
 		tcMod rotate 1554
 	}
 	{
-		clampmap models/weapons/vulcan/muzzy.tga
+		clampmap models/weapons/vulcan/muzzy.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 30 
 		tcMod rotate -2640
 	}
 	{
-		clampmap models/weapons/vulcan/muzzy.tga
+		clampmap models/weapons/vulcan/muzzy.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 30 
 		tcMod rotate 7402
 		tcMod stretch sin 0 1 0 1 
 	}
 	{
-		clampmap models/weapons/vulcan/muzzy.tga
+		clampmap models/weapons/vulcan/muzzy.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 30 
 		tcMod rotate -6403
@@ -36,7 +36,7 @@ vulcanFlash
 models/weapons/vulcan/skin
 {
 	{
-		map models/weapons/vulcan/skin.tga
+		map models/weapons/vulcan/skin.png
 		rgbGen lightingDiffuse
 	}
 	{

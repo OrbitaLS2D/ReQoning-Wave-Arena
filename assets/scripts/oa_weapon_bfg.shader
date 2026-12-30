@@ -106,19 +106,19 @@ BFGNexus
 {
 	deformVertexes autosprite
 	{
-		clampmap models/weaphits/bfg.tga
+		clampmap models/weaphits/bfg.png
 		blendfunc add
 		tcMod rotate 999
 	}
 	{
-		clampmap models/weaphits/bfg3.tga
+		clampmap models/weaphits/bfg3.png
 		blendfunc add
 		rgbGen const ( 0.188235 0.247059 0.180392 )
 		tcMod rotate 700
 		tcMod stretch sin 1.3 0.3 0 4 
 	}
 	{
-		clampmap models/weaphits/bfg2.tga
+		clampmap models/weaphits/bfg2.png
 		blendfunc add
 		rgbGen const ( 0.254902 0.352941 0.227451 )
 		tcMod rotate 244
@@ -130,13 +130,13 @@ BFGTrail
 {
 	cull disable
 	{
-		clampmap models/weaphits/bfg2.tga
+		clampmap models/weaphits/bfg2.png
 		blendfunc add
 		rgbGen const ( 0.694118 0.694118 0.694118 )
 		tcMod rotate 1522
 	}
 	{
-		clampmap models/weaphits/bfg2.tga
+		clampmap models/weaphits/bfg2.png
 		blendfunc add
 		rgbGen const ( 0.286275 0.54902 0.25098 )
 		tcMod rotate -1222

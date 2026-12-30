@@ -1506,12 +1506,12 @@ railExplosion
 {
 	cull disable
 	{
-		animmap 5 models/weaphits/ring02_1.tga models/weaphits/ring02_2.tga models/weaphits/ring02_3.tga models/weaphits/ring02_4.tga gfx/colors/black.tga
+		animmap 5 models/weaphits/ring02_1.png models/weaphits/ring02_2.png models/weaphits/ring02_3.png models/weaphits/ring02_4.png gfx/colors/black.tga
 		alphaGen wave inversesawtooth 0 1 0 5
 		blendFunc blend
 	}
 	{
-		animmap 5 models/weaphits/ring02_2.tga models/weaphits/ring02_3.tga models/weaphits/ring02_4.tga gfx/colors/black.tga gfx/colors/black.tga
+		animmap 5 models/weaphits/ring02_2.png models/weaphits/ring02_3.png models/weaphits/ring02_4.png gfx/colors/black.tga gfx/colors/black.tga
 		alphaGen wave sawtooth 0 1 0 5
 		blendFunc blend
 	}
@@ -1520,12 +1520,12 @@ lightningExplosion
 {
 	cull disable
 	{
-		animmap 5 models/weaphits/ring02_1.tga models/weaphits/ring02_3.tga models/weaphits/ring02_3.tga gfx/colors/black.tga
+		animmap 5 models/weaphits/ring02_1.png models/weaphits/ring02_3.png models/weaphits/ring02_3.png gfx/colors/black.tga
 		rgbGen wave inversesawtooth 0 1 0 5
 		blendFunc add
 	}
 	{
-		animmap 5 models/weaphits/ring02_2.tga models/weaphits/ring02_3.tga gfx/colors/black.tga gfx/colors/black.tga
+		animmap 5 models/weaphits/ring02_2.png models/weaphits/ring02_3.png gfx/colors/black.tga gfx/colors/black.tga
 		rgbGen wave sawtooth 0 1 0 5
 		blendFunc add
 	}
@@ -1548,12 +1548,12 @@ rocketExplosion
 {
 	cull disable
 	{
-		animmap 8 models/weaphits/rlboom/rlboom_1.tga models/weaphits/rlboom/rlboom_2.tga models/weaphits/rlboom/rlboom_3.tga models/weaphits/rlboom/rlboom_4.tga models/weaphits/rlboom/rlboom_5.tga models/weaphits/rlboom/rlboom_6.tga models/weaphits/rlboom/rlboom_7.tga models/weaphits/rlboom/rlboom_8.tga
+		animmap 8 models/weaphits/rlboom/rlboom_1.png models/weaphits/rlboom/rlboom_2.png models/weaphits/rlboom/rlboom_3.png models/weaphits/rlboom/rlboom_4.png models/weaphits/rlboom/rlboom_5.png models/weaphits/rlboom/rlboom_6.png models/weaphits/rlboom/rlboom_7.png models/weaphits/rlboom/rlboom_8.png
 		rgbGen wave inversesawtooth 0 1 0 8
 		blendFunc add
 	}
 	{
-		animmap 8 models/weaphits/rlboom/rlboom_2.tga models/weaphits/rlboom/rlboom_3.tga models/weaphits/rlboom/rlboom_4.tga models/weaphits/rlboom/rlboom_5.tga models/weaphits/rlboom/rlboom_6.tga models/weaphits/rlboom/rlboom_7.tga models/weaphits/rlboom/rlboom_8.tga gfx/colors/black.tga
+		animmap 8 models/weaphits/rlboom/rlboom_2.png models/weaphits/rlboom/rlboom_3.png models/weaphits/rlboom/rlboom_4.png models/weaphits/rlboom/rlboom_5.png models/weaphits/rlboom/rlboom_6.png models/weaphits/rlboom/rlboom_7.png models/weaphits/rlboom/rlboom_8.png gfx/colors/black.tga
 		rgbGen wave sawtooth 0 1 0 8
 		blendFunc add
 	}
@@ -1590,7 +1590,7 @@ bloodExplosion
 {
 	cull disable
 	{
-		animmap 5 models/weaphits/blood201.tga models/weaphits/blood202.tga models/weaphits/blood203.tga models/weaphits/blood204.tga models/weaphits/blood205.tga
+		animmap 5 models/weaphits/blood201.png models/weaphits/blood202.png models/weaphits/blood203.png models/weaphits/blood204.png models/weaphits/blood205.png
 		blendFunc blend
 	}
 }

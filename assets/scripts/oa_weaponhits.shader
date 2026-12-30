@@ -23,7 +23,7 @@ oldbulletExplosion
 {
 	cull disable
 	{
-		map models/weaphits/bulletscroll.tga
+		map models/weaphits/bulletscroll.png
 		blendfunc add
 		tcMod scroll -1.4 0
 	}
@@ -33,13 +33,13 @@ bitoutofdatebulletExplosion
 {
 	cull disable
 	{
-		map models/weaphits/bulletscroll2.tga
+		map models/weaphits/bulletscroll2.png
 		blendfunc gl_one gl_src_alpha
 		rgbGen wave inversesawtooth 0 1 0 2.8 
 		tcMod scroll -1.5 0
 	}
 	{
-		map models/weaphits/bulletscroll2.tga
+		map models/weaphits/bulletscroll2.png
 		blendfunc gl_one gl_src_alpha
 		rgbGen wave inversesawtooth 0 1 0 2.8 
 		tcMod scroll -1.5 0
@@ -50,12 +50,12 @@ bfgExplocsion
 {
 	cull disable
 	{
-		map models/weaphits/bfgscroll.tga
+		map models/weaphits/bfgscroll.png
 		blendfunc add
 		tcMod scroll -1.4 0
 	}
 	{
-		map models/weaphits/bfgscroll.tga
+		map models/weaphits/bfgscroll.png
 		blendfunc add
 		tcMod scroll -0.6 0
 	}
@@ -65,7 +65,7 @@ OLDplasmaExplosion
 {
 	cull disable
 	{
-		map models/weaphits/plasscroll2.tga
+		map models/weaphits/plasscroll2.png
 		blendfunc add
 		tcMod scroll -1.2 7
 	}
@@ -75,13 +75,13 @@ OLDrailExplosion
 {
 	cull disable
 	{
-		map models/weaphits/railscroll.tga
+		map models/weaphits/railscroll.png
 		blendfunc blend
 		rgbGen lightingDiffuse
 		tcMod scroll -1 -0.06
 	}
 	{
-		map models/weaphits/plasscroll2.tga
+		map models/weaphits/plasscroll2.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 0.6 
 		tcMod scroll 0 1
