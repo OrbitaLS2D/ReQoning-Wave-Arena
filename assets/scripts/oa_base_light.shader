@@ -542,7 +542,7 @@ textures/base_light/proto_lightred_flare
 
 textures/proto2/proto_lightblue_flare
 {
-	qer_editorimage textures/proto2/bluelight_on.tga
+	qer_editorimage textures/proto2/bluelight_on.png
 	surfaceparm nomarks
 	q3map_surfacelight 1500
 	q3map_flare flareShader-twilightflare
@@ -552,12 +552,12 @@ textures/proto2/proto_lightblue_flare
 		rgbGen identity
 	}
 	{	
-		map textures/proto2/bluelight_on.tga
+		map textures/proto2/bluelight_on.png
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
 	{
-		map textures/proto2/bluelight_on.tga
+		map textures/proto2/bluelight_on.png
 		blendFunc GL_ONE GL_ONE
 		rgbGen wave square  1 1 .5 1
 	}

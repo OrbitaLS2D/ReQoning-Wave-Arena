@@ -9,7 +9,7 @@ textures/proto2/bluea_dcl
 	polygonoffset
 	cull none
 	{
-		map textures/proto2/bluea_dcl.tga
+		map textures/proto2/bluea_dcl.png
 		alphafunc GE128
 		blendFunc GL_DST_COLOR GL_ONE
 	}
@@ -23,7 +23,7 @@ textures/proto2/blueat_dcl
 	polygonoffset
 	cull none
 	{
-		map textures/proto2/blueat_dcl.tga
+		map textures/proto2/blueat_dcl.png
 		alphafunc GE128
 		blendFunc GL_DST_COLOR GL_ONE
 	}
@@ -37,7 +37,7 @@ textures/proto2/redat_dcl
 	polygonoffset
 	cull none
 	{
-		map textures/proto2/redat_dcl.tga
+		map textures/proto2/redat_dcl.png
 		alphafunc GE128
 		blendFunc GL_DST_COLOR GL_ONE
 	}
@@ -51,7 +51,7 @@ textures/proto2/reda_dcl
 	polygonoffset
 	cull none
 	{
-		map textures/proto2/reda_dcl.tga
+		map textures/proto2/reda_dcl.png
 		alphafunc GE128
 		blendFunc GL_DST_COLOR GL_ONE
 	}

@@ -82,9 +82,9 @@ textures/base_floor/tilefloor7_ow
 
 textures/proto2/cheapfloor
 {
-	qer_editorimage textures/proto2/marble02b_floor.tga
+	qer_editorimage textures/proto2/marble02b_floor.png
 	{
-		map textures/proto2/marble02b_floor.tga
+		map textures/proto2/marble02b_floor.png
 		rgbgen identity
 	}
 	{
@@ -93,7 +93,7 @@ textures/proto2/cheapfloor
 		rgbgen vertex
 	}
 	{
-		map textures/proto2/marble02b_floor.tga
+		map textures/proto2/marble02b_floor.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -106,7 +106,7 @@ textures/proto2/cheapfloor
 
 textures/proto2/mirrorfloor
 {
-	qer_editorimage textures/proto2/marble02b_floor.tga
+	qer_editorimage textures/proto2/marble02b_floor.png
 	portal
 	{
 		map textures/common/invisible.png
@@ -114,7 +114,7 @@ textures/proto2/mirrorfloor
 		depthwrite
 	}
 	{
-		map textures/proto2/marble02b_floor.tga
+		map textures/proto2/marble02b_floor.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -127,10 +127,10 @@ textures/proto2/mirrorfloor
 
 textures/proto2/marble02b_s
 {
-	qer_editorimage textures/proto2/marble02b_s.tga
+	qer_editorimage textures/proto2/marble02b_s.png
 	surfaceparm metalsteps
 	{
-		map textures/proto2/marble02b_s.tga
+		map textures/proto2/marble02b_s.png
 		rgbgen identity
 	}
 	{
@@ -139,7 +139,7 @@ textures/proto2/marble02b_s
 		rgbgen vertex
 	}
 	{
-		map textures/proto2/marble02b_s.tga
+		map textures/proto2/marble02b_s.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -152,14 +152,14 @@ textures/proto2/marble02b_s
 
 textures/proto2/marble02b_s_green
 {
-	qer_editorimage textures/proto2/marble02b_s.tga
+	qer_editorimage textures/proto2/marble02b_s.png
 	surfaceparm metalsteps
 	{
 		map $lightmap
 		rgbgen identity
 	}
 	{
-		map textures/proto2/marble02b_s.tga
+		map textures/proto2/marble02b_s.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -200,13 +200,13 @@ textures/gothic_button/timbutton
 
 textures/proto2/steam01
 {
-	qer_editorimage textures/proto2/steam01.tga
+	qer_editorimage textures/proto2/steam01.png
 	cull none
 	surfaceparm trans
 	deformvertexes autosprite2
 	deformvertexes wave 30 sin 0.1 2 .5 .5
 	{
-		map textures/proto2/steam01.tga
+		map textures/proto2/steam01.png
 		tcmod scroll 0 0.4
 		blendfunc blend
 		rgbgen identity
@@ -780,7 +780,7 @@ textures/proto2/tin_panel
 		rgbgen identity
 	}
 	{
-		map textures/proto2/tin_panel.tga
+		map textures/proto2/tin_panel.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -799,7 +799,7 @@ textures/proto2/concrete_blue
 		rgbgen identity
 	}
 	{
-		map textures/proto2/concrete_blue.tga
+		map textures/proto2/concrete_blue.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -819,7 +819,7 @@ textures/proto2/concrete_red
 		rgbgen identity
 	}
 	{
-		map textures/proto2/concrete_red.tga
+		map textures/proto2/concrete_red.png
 		blendfunc gl_dst_color gl_src_alpha
 		rgbgen identitylighting
 		alphagen lightingspecular
@@ -829,10 +829,10 @@ textures/proto2/concrete_red
 
 textures/proto2/concrete_bluenfx
 {
-	qer_editorimage textures/proto2/concrete_blue.tga
+	qer_editorimage textures/proto2/concrete_blue.png
 	surfaceparm metalsteps
 	{
-		map textures/proto2/concrete_blue.tga
+		map textures/proto2/concrete_blue.png
 		rgbgen identity
 	}
 	{
@@ -843,10 +843,10 @@ textures/proto2/concrete_bluenfx
 
 textures/proto2/concrete_rednfx
 {
-	qer_editorimage textures/proto2/concrete_red.tga
+	qer_editorimage textures/proto2/concrete_red.png
 	surfaceparm metalsteps
 	{
-		map textures/proto2/concrete_red.tga
+		map textures/proto2/concrete_red.png
 		rgbgen identity
 	}
 	{
@@ -864,7 +864,7 @@ textures/proto2/concrete01wetwall
 		rgbgen identity
 	}
 	{
-		map textures/proto2/concrete01wetwall.tga
+		map textures/proto2/concrete01wetwall.png
 		blendfunc blend
 		rgbgen identity
 	}
@@ -958,7 +958,7 @@ textures/base_wall2/scuffs1
 
 textures/proto2/blue_zot
 {
-	qer_editorimage textures/proto2/blue_zot.tga
+	qer_editorimage textures/proto2/blue_zot.png
 	deformvertexes autosprite2
 	deformvertexes move 0.23 0.2 0.3 sin 0 5 0 1
 	deformvertexes move 0.3 0 0.3 sin 0 5 0 10
@@ -968,7 +968,7 @@ textures/proto2/blue_zot
 	surfaceparm nolightmap
 	cull none
 	{
-		map textures/proto2/blue_zot.tga
+		map textures/proto2/blue_zot.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -976,7 +976,7 @@ textures/proto2/blue_zot
 
 textures/proto2/red_zot
 {
-	qer_editorimage textures/proto2/red_zot.tga
+	qer_editorimage textures/proto2/red_zot.png
 	deformvertexes autosprite2
 	deformvertexes move 0.23 0.2 0.3 sin 0 5 0 1
 	deformvertexes move 0.3 0 0.3 sin 0 5 0 10
@@ -986,7 +986,7 @@ textures/proto2/red_zot
 	surfaceparm nolightmap
 	cull none
 	{
-		map textures/proto2/red_zot.tga
+		map textures/proto2/red_zot.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -1014,8 +1014,8 @@ textures/proto2/blue_zot2
 
 textures/proto2/red_zot2
 {
-	qer_editorimage textures/proto2/red_zot2.tga
-	q3map_lightimage textures/proto2/red_zot2.tga
+	qer_editorimage textures/proto2/red_zot2.png
+	q3map_lightimage textures/proto2/red_zot2.png
 	q3map_surfacelight 100
 	deformvertexes autosprite2
 	deformvertexes move 0.23 0.2 0.3 sin 0 5 0 1
@@ -1026,7 +1026,7 @@ textures/proto2/red_zot2
 	surfaceparm nolightmap
 	cull none
 	{
-		map textures/proto2/red_zot2.tga
+		map textures/proto2/red_zot2.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -1041,7 +1041,7 @@ textures/proto2/blueflare
 	surfaceparm nolightmap
 	cull none
 	{
-		clampmap textures/proto2/blueflare.tga
+		clampmap textures/proto2/blueflare.png
 		tcmod rotate 25
 		blendfunc add
 		rgbgen identity
@@ -1057,7 +1057,7 @@ textures/proto2/blueflare2
 	surfaceparm nolightmap
 	cull none
 	{
-		map textures/proto2/blueflare2.tga
+		map textures/proto2/blueflare2.png
 		blendfunc add
 		rgbgen identity
 	}
@@ -1072,7 +1072,7 @@ textures/proto2/redflare
 	surfaceparm nolightmap
 	cull none
 	{
-		clampmap textures/proto2/redflare.tga
+		clampmap textures/proto2/redflare.png
 		tcmod rotate 25
 		blendfunc add
 		rgbgen identity
@@ -1088,7 +1088,7 @@ textures/proto2/redflare2
 	surfaceparm nolightmap
 	cull none
 	{
-		map textures/proto2/redflare2.tga
+		map textures/proto2/redflare2.png
 		blendfunc add
 		rgbgen identity
 	}

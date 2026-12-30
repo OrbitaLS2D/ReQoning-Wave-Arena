@@ -92,38 +92,38 @@ textures/proto2/bluetrim01
 
 textures/proto2/bsbluelight_off
 {
-	qer_editorimage textures/proto2/bluelight_off.tga
+	qer_editorimage textures/proto2/bluelight_off.png
 	{
-		map textures/proto2/bluelight_off.tga
+		map textures/proto2/bluelight_off.png
 		rgbGen identity
 	}
 }
 
 textures/proto2/bsbluelight_on
 {
-	qer_editorimage textures/proto2/bluelight_on.tga
+	qer_editorimage textures/proto2/bluelight_on.png
 	surfaceparm nolightmap
 	{
-		map textures/proto2/bluelight_on.tga
+		map textures/proto2/bluelight_on.png
 		rgbGen identity
 	}
 }
 
 textures/proto2/bsredlight_off
 {
-	qer_editorimage textures/proto2/redlight_off.tga
+	qer_editorimage textures/proto2/redlight_off.png
 	{
-		map textures/proto2/redlight_off.tga
+		map textures/proto2/redlight_off.png
 		rgbGen identity
 	}
 }
 
 textures/proto2/bsredlight_on
 {
-	qer_editorimage textures/proto2/redlight_on.tga
+	qer_editorimage textures/proto2/redlight_on.png
 	surfaceparm nolightmap
 	{
-		map textures/proto2/redlight_on.tga
+		map textures/proto2/redlight_on.png
 		rgbGen identity
 	}
 }
@@ -1207,38 +1207,38 @@ textures/proto2/redtrim01
 
 textures/proto2/rsbluelight_off
 {
-	qer_editorimage textures/proto2/bluelight_off.tga
+	qer_editorimage textures/proto2/bluelight_off.png
 	{
-		map textures/proto2/bluelight_off.tga
+		map textures/proto2/bluelight_off.png
 		rgbGen identity
 	}
 }
 
 textures/proto2/rsbluelight_on
 {
-	qer_editorimage textures/proto2/bluelight_on.tga
+	qer_editorimage textures/proto2/bluelight_on.png
 	surfaceparm nolightmap
 	{
-		map textures/proto2/bluelight_on.tga
+		map textures/proto2/bluelight_on.png
 		rgbGen identity
 	}
 }
 
 textures/proto2/rsredlight_off
 {
-	qer_editorimage textures/proto2/redlight_off.tga
+	qer_editorimage textures/proto2/redlight_off.png
 	{
-		map textures/proto2/redlight_off.tga
+		map textures/proto2/redlight_off.png
 		rgbGen identity
 	}
 }
 
 textures/proto2/rsredlight_on
 {
-	qer_editorimage textures/proto2/redlight_on.tga
+	qer_editorimage textures/proto2/redlight_on.png
 	surfaceparm nolightmap
 	{
-		map textures/proto2/redlight_on.tga
+		map textures/proto2/redlight_on.png
 		rgbGen identity
 	}
 }
@@ -1470,14 +1470,14 @@ textures/proto2/terramap01
 
 textures/proto2/torchstone02_trans
 {
-	qer_editorimage textures/proto2/marbledge01.tga
+	qer_editorimage textures/proto2/marbledge01.png
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/proto2/marbledge01.tga
+		map textures/proto2/marbledge01.png
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -1485,14 +1485,14 @@ textures/proto2/torchstone02_trans
 
 textures/proto2/torchstone03_trans
 {
-	qer_editorimage textures/proto2/marble02b.tga
+	qer_editorimage textures/proto2/marble02b.png
 	surfaceparm nonsolid
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/proto2/marble02b.tga
+		map textures/proto2/marble02b.png
 		rgbGen identity
 		blendFunc GL_DST_COLOR GL_ZERO
 	}
@@ -1618,10 +1618,10 @@ textures/proto2/vertex_cavestone_mru
 
 textures/proto2/vertex_con
 {
-	qer_editorimage textures/proto2/concrete03c.tga
+	qer_editorimage textures/proto2/concrete03c.png
 	surfaceparm pointlight
 	{
-		map textures/proto2/concrete03c.tga
+		map textures/proto2/concrete03c.png
 		rgbGen vertex
 	}
 }
@@ -1747,12 +1747,12 @@ textures/proto2/x_smallpipe
 
 textures/proto2/xblueflare2
 {
-	qer_editorimage textures/proto2/blueflare2.tga
+	qer_editorimage textures/proto2/blueflare2.png
 	cull disable
 	surfaceparm trans
 	surfaceparm nolightmap
 	{
-		map textures/proto2/blueflare2.tga
+		map textures/proto2/blueflare2.png
 		blendFunc Add
 		rgbGen identity
 	}
@@ -1933,7 +1933,7 @@ textures/proto2/bluelight_on
 {
 	surfaceparm nolightmap
 	{
-		map textures/proto2/bluelight_on.tga
+		map textures/proto2/bluelight_on.png
 		rgbGen identity
 	}
 }
@@ -1942,7 +1942,7 @@ textures/proto2/concrete03c_aqua
 {
 	surfaceparm pointlight
 	{
-		map textures/proto2/concrete03c_aqua.tga
+		map textures/proto2/concrete03c_aqua.png
 		rgbGen vertex
 	}
 }
@@ -1951,7 +1951,7 @@ textures/proto2/redlight_on
 {
 	surfaceparm nolightmap
 	{
-		map textures/proto2/redlight_on.tga
+		map textures/proto2/redlight_on.png
 		rgbGen identity
 	}
 }

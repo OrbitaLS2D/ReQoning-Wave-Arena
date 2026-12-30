@@ -84,7 +84,7 @@ textures/liquids2/clear_ripple1v
 textures/liquids2/pjslime
 {
 	qer_editorimage textures/liquids2/pjslime.png
-	q3map_lightimage textures/proto2/concrete_blue.tga
+	q3map_lightimage textures/proto2/concrete_blue.png
 	q3map_globaltexture
 	qer_trans .5
 	surfaceparm noimpact

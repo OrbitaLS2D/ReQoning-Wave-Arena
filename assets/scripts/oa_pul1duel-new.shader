@@ -64,7 +64,7 @@ textures/pulchr/telebeam
 
 textures/pulchr/fivestepspindel
 {
-	qer_editorimage textures/pulchr/five-steps-ahead-pindel.tga
+	qer_editorimage textures/pulchr/five-steps-ahead-pindel.png
 	surfaceparm alphashadow
 	surfaceparm nolightmap
 	surfaceparm trans
@@ -77,7 +77,7 @@ textures/pulchr/fivestepspindel
 		tcGen environment 
 	}
 	{
-		map textures/pulchr/five-steps-ahead-pindel.tga
+		map textures/pulchr/five-steps-ahead-pindel.png
 		depthWrite
 		alphaFunc GE128
 	}
@@ -91,7 +91,7 @@ textures/pulchr/fivestepspindel
 
 textures/pulchr/fivestepsahead
 {
-	qer_editorimage textures/pulchr/five-steps-ahead.tga
+	qer_editorimage textures/pulchr/five-steps-ahead.png
 	surfaceparm alphashadow
 	surfaceparm nolightmap
 	surfaceparm trans
@@ -104,7 +104,7 @@ textures/pulchr/fivestepsahead
 		tcGen environment 
 	}
 	{
-		map textures/pulchr/five-steps-ahead.tga
+		map textures/pulchr/five-steps-ahead.png
 		depthWrite
 		alphaFunc GE128
 	}
@@ -131,23 +131,23 @@ textures/pulchr/teleenv
 
 textures/pulchr/telefront
 {
-	qer_editorimage textures/pulchr/telepulchr.tga
+	qer_editorimage textures/pulchr/telepulchr.png
 	surfaceparm nodlight
 	surfaceparm noimpact
 	surfaceparm nomarks
 	cull disable
 	q3map_surfacelight 200
 	{
-		map textures/pulchr/telepulchr.tga
+		map textures/pulchr/telepulchr.png
 		blendfunc blend
 	}
 	{
-		map textures/pulchr/tele-swirl.tga
+		map textures/pulchr/tele-swirl.png
 		blendfunc add
 		tcMod rotate -320
 	}
 	{
-		map textures/pulchr/telepulchr.tga
+		map textures/pulchr/telepulchr.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 0.5 0 0.25 
 	}
@@ -165,17 +165,17 @@ textures/pulchr/teleback
 		tcMod rotate 50
 	}
 	{
-		map textures/pulchr/twirl.tga
+		map textures/pulchr/twirl.png
 		blendfunc blend
 		tcMod rotate -540
 	}
 	{
-		clampmap textures/pulchr/tele-swirl.tga
+		clampmap textures/pulchr/tele-swirl.png
 		blendfunc add
 		tcMod rotate 573
 	}
 	{
-		clampmap textures/pulchr/tele-swirl.tga
+		clampmap textures/pulchr/tele-swirl.png
 		blendfunc add
 		tcMod rotate 573
 		tcMod stretch sin 0.52 0 0 0 
@@ -243,7 +243,7 @@ textures/pulchr/pulglass
 
 textures/pulchr/listlight
 {
-	qer_editorimage textures/pulchr/listlight.tga
+	qer_editorimage textures/pulchr/listlight.png
 	surfaceparm nomarks
 	q3map_surfacelight 800
 	{
@@ -252,12 +252,12 @@ textures/pulchr/listlight
 		tcGen lightmap 
 	}
 	{
-		map textures/pulchr/listlight.tga
+		map textures/pulchr/listlight.png
 		blendfunc filter
 		rgbGen identity
 	}
 	{
-		map textures/pulchr/listlight_blend.tga
+		map textures/pulchr/listlight_blend.png
 		blendfunc add
 		rgbGen wave sin 0.25 0.75 0 0.25 
 	}

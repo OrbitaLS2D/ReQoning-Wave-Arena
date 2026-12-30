@@ -47,7 +47,8 @@ Current status (where we left off, Dec 29, 2026):
   Stage 12 converted the first OpenArena texture batch
   (assets/textures/acc_dm3 through bubctf1) to PNG, and stage 13
   converted the OpenArena textures clown through detail, and stage 14
-  converted dsi through organics. Next is stage 15.
+  converted dsi through organics, and stage 15 converted
+  proto2, pulchr, and pxl_fx. Next is stage 16.
   Earlier TGA notes
   below are history.
 

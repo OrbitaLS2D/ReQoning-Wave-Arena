@@ -59,7 +59,7 @@ textures/pxl_fx/letter_a
 	surfaceparm trans
 	polygonoffset
 	{
-		map textures/pxl_fx/letter_a.tga
+		map textures/pxl_fx/letter_a.png
 		blendfunc blend
 		rgbGen Vertex
 	}
@@ -73,7 +73,7 @@ textures/pxl_fx/letter_b
 	surfaceparm trans
 	polygonoffset
 	{
-		map textures/pxl_fx/letter_b.tga
+		map textures/pxl_fx/letter_b.png
 		blendfunc blend
 		rgbGen Vertex
 	}
@@ -81,8 +81,8 @@ textures/pxl_fx/letter_b
 
 textures/pxl_fx/weaponbase_iconrl
 {
-	qer_editorimage textures/pxl_fx/weaponbase_spin_fx_rl.tga
-	q3map_lightimage textures/pxl_fx/weaponbase_spin_fx_rl.tga
+	qer_editorimage textures/pxl_fx/weaponbase_spin_fx_rl.png
+	q3map_lightimage textures/pxl_fx/weaponbase_spin_fx_rl.png
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	surfaceparm trans
@@ -96,7 +96,7 @@ textures/pxl_fx/weaponbase_iconrl
 		tcMod stretch sawtooth 0.15 0 0 1 
 	}
 	{
-		clampmap textures/pxl_fx/weaponbase_spin_fx_rl.tga
+		clampmap textures/pxl_fx/weaponbase_spin_fx_rl.png
 		blendfunc blend
 		tcMod rotate 90
 	}
@@ -104,8 +104,8 @@ textures/pxl_fx/weaponbase_iconrl
 
 textures/pxl_fx/weaponbase_iconlg
 {
-	qer_editorimage textures/pxl_fx/weaponbase_spin_fx_lg.tga
-	q3map_lightimage textures/pxl_fx/weaponbase_spin_fx_lg.tga
+	qer_editorimage textures/pxl_fx/weaponbase_spin_fx_lg.png
+	q3map_lightimage textures/pxl_fx/weaponbase_spin_fx_lg.png
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	surfaceparm trans
@@ -119,7 +119,7 @@ textures/pxl_fx/weaponbase_iconlg
 		tcMod stretch sawtooth 0.15 0 0 1 
 	}
 	{
-		clampmap textures/pxl_fx/weaponbase_spin_fx_lg.tga
+		clampmap textures/pxl_fx/weaponbase_spin_fx_lg.png
 		blendfunc blend
 		tcMod rotate 90
 	}
@@ -127,8 +127,8 @@ textures/pxl_fx/weaponbase_iconlg
 
 textures/pxl_fx/weaponbase_iconrg
 {
-	qer_editorimage textures/pxl_fx/weaponbase_spin_fx_rg.tga
-	q3map_lightimage textures/pxl_fx/weaponbase_spin_fx_rg.tga
+	qer_editorimage textures/pxl_fx/weaponbase_spin_fx_rg.png
+	q3map_lightimage textures/pxl_fx/weaponbase_spin_fx_rg.png
 	surfaceparm nomarks
 	surfaceparm nonsolid
 	surfaceparm trans
@@ -142,7 +142,7 @@ textures/pxl_fx/weaponbase_iconrg
 		tcMod stretch sawtooth 0.15 0 0 1 
 	}
 	{
-		clampmap textures/pxl_fx/weaponbase_spin_fx_rg.tga
+		clampmap textures/pxl_fx/weaponbase_spin_fx_rg.png
 		blendfunc blend
 		tcMod rotate 90
 	}

@@ -1243,7 +1243,7 @@ textures/cosmo_block/sand02
     q3map_alphaMod dotproduct2 ( 1.0 1.0 1.0 )
 
 	{
-		map textures/proto2/concrete01dark.jpg
+		map textures/proto2/concrete01dark.png
 		rgbGen identity
 	}
 	{
@@ -1286,7 +1286,7 @@ textures/cosmo_floor/sand01
     q3map_tcGen ivector ( 512 0 0 ) ( 0 512 0 )
     q3map_alphaMod dotproduct2 ( 0.0 0.0 1.0 )
 	{
-		map textures/proto2/concrete01dark.jpg
+		map textures/proto2/concrete01dark.png
 		rgbGen identity
 	}
     {        map textures/cosmo_floor/sand01.jpg

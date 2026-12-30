@@ -184,7 +184,7 @@ textures/ctf2/test2_trans_vert
 
 textures/ctf2/tin_blupanel
 {
-	qer_editorimage textures/proto2/tin_panel.tga
+	qer_editorimage textures/proto2/tin_panel.png
 	surfaceparm metalsteps
 	{
 		map textures/effects/envmapblue.tga
@@ -193,7 +193,7 @@ textures/ctf2/tin_blupanel
 		rgbGen identity
 	}
 	{
-		map textures/proto2/tin_panel.tga
+		map textures/proto2/tin_panel.png
 		blendFunc blend
 		rgbGen identity
 	}
@@ -206,7 +206,7 @@ textures/ctf2/tin_blupanel
 
 textures/ctf2/tin_redpanel
 {
-	qer_editorimage textures/proto2/tin_panel.tga
+	qer_editorimage textures/proto2/tin_panel.png
 	surfaceparm metalsteps
 	{
 		map textures/effects/envmapred.tga
@@ -215,7 +215,7 @@ textures/ctf2/tin_redpanel
 		rgbGen identity
 	}
 	{
-		map textures/proto2/tin_panel.tga
+		map textures/proto2/tin_panel.png
 		blendFunc blend
 		rgbGen identity
 	}
