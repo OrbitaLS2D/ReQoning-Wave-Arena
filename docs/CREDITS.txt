@@ -204,6 +204,11 @@ because it is identical to the id Quake III file.
 Sounds
 ------
 
+Footstep sounds:
+  - assets/sound/player/footsteps/snow1-4.wav and
+    assets/sound/player/footsteps/wood1-4.wav: original synthesized snow and
+    wood footsteps by Pew Pew Productions.
+
 Map sounds (1.13 beta):
   - assets/sound/world/fireloud.wav: made from our OpenArena
     firesoft.wav by raising the volume, the same way id's fireloud is a

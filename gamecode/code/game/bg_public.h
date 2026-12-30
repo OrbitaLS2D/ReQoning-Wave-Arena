@@ -634,6 +634,8 @@ typedef enum {
 	EV_TAUNT_GUARDBASE,
 	EV_TAUNT_PATROL,
 	EV_MISSILE_TELEPORT,	// RWA: a missile went through a teleporter (both ends)
+	EV_FOOTSTEP_SNOW,
+	EV_FOOTSTEP_WOOD,
 	EV_MAX
 
 } entity_event_t;

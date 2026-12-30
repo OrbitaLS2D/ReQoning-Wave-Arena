@@ -181,6 +181,8 @@ static void RWA_EntityEvent( gentity_t *ent, int ev, int source ) {
 	switch ( ev ) {
 	case EV_FOOTSTEP:
 	case EV_FOOTSTEP_METAL:
+	case EV_FOOTSTEP_SNOW:
+	case EV_FOOTSTEP_WOOD:
 	case EV_FOOTSPLASH:
 	case EV_FOOTWADE:
 	case EV_SWIM:

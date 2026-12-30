@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added snow and wood footstep surfaces matching Quake Live / FnQL: the snowsteps and woodsteps surface flags play four original footstep variations each (sound/player/footsteps/snow1-4.wav, sound/player/footsteps/wood1-4.wav), and bots can hear these footsteps.
+
 - Replaced the grenade projectile (`models/ammo/grenade1.md3`) with an original CPMA-style rounded gunmetal capsule with a rich green band matching the grenade weapon icon (`models/ammo/grenade1.png`, `scripts/rwa_grenade.shader`).
 
 - Recolored the plasma impact explosion (`models/weaphits/plasmaboom.png`, replacing the red-orange JPG) to blue matching the plasma projectile, and reduced the plasma wall mark radius from 16 to 10 so it matches the projectile size.

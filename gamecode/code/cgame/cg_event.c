@@ -603,6 +603,20 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 		}
 		break;
 
+	case EV_FOOTSTEP_SNOW:
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
+			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+				cgs.media.footsteps[ FOOTSTEP_SNOW ][rand()&3] );
+		}
+		break;
+
+	case EV_FOOTSTEP_WOOD:
+		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
+			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+				cgs.media.footsteps[ FOOTSTEP_WOOD ][rand()&3] );
+		}
+		break;
+
 	case EV_FOOTSPLASH:
 		if (cg_footsteps.integer && !( cgs.modeRules && cgs.modeRules->infected && ci->team == TEAM_RED ) ) {	// RWA: no zombie footsteps in Infected
 			trap_S_StartSound (NULL, es->number, CHAN_BODY, 
