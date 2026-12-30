@@ -105,14 +105,14 @@ models/players/neko/neko
 	}
 }
 
-models/players/neko/neko_old
+models/players/neko/neko_luna
 {
 	{
-		map models/players/neko/neko_old.png
+		map models/players/neko/neko_luna.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/neko/neko_old.png
+		map models/players/neko/neko_luna.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
