@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Player skin cleanup, Grism: removed the `classic`, `classic_blue`, and `classic_red` skins and kept `indigo`. Deleted their 9 `.skin` files (`head_`, `upper_`, and `lower_` for `classic`, `classicblue`, and `classicred`), their icons `icon_classic.png`, `icon_classicblue.png`, and `icon_classicred.png`, and the textures only they used, `morphedg.png`, `morphed2.png`, and `morphedr.png` (15 files). No other skin, shader, bot file, or script references them.
+
 - Player skin cleanup, Major: removed oamajor's broken `leth` skin, as decided: `upper_leth.skin`, `lower_leth.skin`, `head_leth.skin`, and `iconh_leth.png` (4 files). The leth skin had no `icon_leth` image, and its upper and lower skins named `models/players/oamajor/buh.tga`, which does not exist. No other file references the leth skin or `iconh_leth`. The shader `models/players/oamajor/buh` in `assets/scripts/oa_player_major.shader` was only used by leth and is left in place for now.
 
 - Player skin cleanup, Neko: removed the dead Hunter part lines from Neko's `.skin` files, which named surfaces that Neko's models do not have. `upper.md3` has no surfaces, so the `u_arm` and `u_blade` lines (pointing at the missing `models/players/hnt/skin.tga` and `hnt/blade.tga`) were removed from the 6 `upper_*.skin` files, which are kept in place and are now empty. `lower.md3` has only the Skirt, Hair, Hands, and Body surfaces, so the `claws` line (pointing at the missing `models/players/neko/claw.tga`) was removed from the 6 `lower_*.skin` files. The remaining lines are unchanged.
