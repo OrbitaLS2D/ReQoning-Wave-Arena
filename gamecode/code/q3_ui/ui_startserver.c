@@ -1124,7 +1124,7 @@ static void ServerOptions_InitBotNames( void ) {
 		s_serveroptions.playerType[4].curvalue = 2;
 		s_serveroptions.playerType[5].curvalue = 2;
 
-		Q_strncpyz( s_serveroptions.playerNameBuffers[6], "Smarine", 16 );	// RWA: was "sarge"
+		Q_strncpyz( s_serveroptions.playerNameBuffers[6], "Praetor", 16 );	// RWA: was "sarge"
 		Q_strncpyz( s_serveroptions.playerNameBuffers[7], "Sergei", 16 );	// RWA: was "grunt"
 		Q_strncpyz( s_serveroptions.playerNameBuffers[8], "Assassin", 16 );	// RWA: was "major"
 		if( s_serveroptions.gametype == GT_TEAM ) {

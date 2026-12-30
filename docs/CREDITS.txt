@@ -181,7 +181,7 @@ pak6-patch088; later paks win), all GNU GPL v2:
                  (enkithan@free.fr); voice: RottKing
       Skelebot   models/players/skelebot, sound/player/skelebot
                  voice: RottKing
-      Smarine    models/players/praetor, sound/player/praetor
+      Praetor    models/players/praetor, sound/player/praetor
                  voice: RottKing
   - artists named in the OpenArena CREDITS file for the imported art:
     FromHell, Multiplex, enki, JK Makowka, Democritus, jzero, mewse,

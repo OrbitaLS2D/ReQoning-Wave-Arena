@@ -26,7 +26,7 @@ model		assassin
 aifile	bots/assassin_c.c
 }
 {
-name		Smarine
+name		Praetor
 model		praetor
 aifile	bots/praetor_c.c
 }

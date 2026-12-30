@@ -16,7 +16,7 @@ type		"single ffa lms tourney elimination dd"
 {
 map		"pul1duel-oa"
 longname	"Five Steps Ahead"
-bots		"Major Assassin Smarine Penguin"
+bots		"Major Assassin Praetor Penguin"
 fraglimit	"20"
 type		"single ffa lms tourney"
 }
@@ -74,7 +74,7 @@ type		"single ffa lms team"
 {
 map		"am_underworks2"
 longname	"Under Working 2.0"
-bots		"Major Beret Sergei Assassin Smarine"
+bots		"Major Beret Sergei Assassin Praetor"
 fraglimit	"20"
 type	        "single ffa lms team elimination dom"
 }
@@ -118,7 +118,7 @@ type		"single ffa lms team"
 {
 map		"dm6ish"
 longname	"Darkest Hour"
-bots		"Smarine Penguin"
+bots		"Praetor Penguin"
 fraglimit	"20"
 type		"single ffa lms tourney"
 }
@@ -147,7 +147,7 @@ type		"single ffa lms tourney dom"
 {
 map		"oa_shouse"
 longname	"Strange House"
-bots		"Smarine Penguin"
+bots		"Praetor Penguin"
 fraglimit	"20"
 type		"single ffa lms team elimination tourney dd dom"
 }
@@ -183,21 +183,21 @@ type		"single ffa lms"
 {
 map		"oa_shine"
 longname	"Shine In The Atmosphere"
-bots		"Smarine Penguin"
+bots		"Praetor Penguin"
 fraglimit	"20"
 type		"single ffa lms"
 }
 {
 map		"am_spacecont"
 longname	"Space Contact"
-bots		"Grism Sergei Skelebot Smarine"
+bots		"Grism Sergei Skelebot Praetor"
 fraglimit	"30"
 type		"single ffa lms"
 }
 {
 map		"suspended"
 longname	"Suspended Satellite"
-bots		"Smarine"
+bots		"Praetor"
 fraglimit	"15"
 type		"single ffa lms"
 }
