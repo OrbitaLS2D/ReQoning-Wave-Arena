@@ -236,7 +236,7 @@ minimize                            minimize the game window
 modelist                            list the video modes (r_mode values)
 screenshot [silent|levelshot|clipboard|name]
                                     save a screenshot (r_screenshotFormat: 0 TGA default,
-                                    1 JPEG, 2 PNG); levelshot saves a 128x128 image;
+                                    1 JPEG, 2 PNG); levelshot saves a 128x128 PNG;
                                     clipboard copies without saving
 screenshotJPEG [silent|name]        save a JPEG screenshot (always JPEG)
 screenshotPNG [silent|name]         save a PNG screenshot (always PNG; replaces screenshotBMP)

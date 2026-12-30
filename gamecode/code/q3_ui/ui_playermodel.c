@@ -459,6 +459,60 @@ static void PlayerModel_UpdateSkinGrid( void )
 
 /*
 =================
+PlayerModel_ListIcons
+
+RWA: list icon images as PNG, TGA and JPG so converted player icons
+still show. Names that share a base name are listed once (PNG first).
+=================
+*/
+static int PlayerModel_ListIcons( const char *dir, char *filelist, int bufsize )
+{
+	static const char *exts[] = { "png", "tga", "jpg" };
+	char	tmp[2048];
+	char	base[MAX_QPATH];
+	char	seen[MAX_QPATH];
+	char	*src, *dst, *q;
+	int		ext, i, k, n, len, qlen, used, count, dup;
+
+	filelist[0] = '\0';
+	dst = filelist;
+	used = 0;
+	count = 0;
+
+	for ( ext = 0; ext < 3; ext++ ) {
+		n = trap_FS_GetFileList( dir, exts[ext], tmp, sizeof( tmp ) );
+		src = tmp;
+		for ( i = 0; i < n; i++, src += len + 1 ) {
+			len = strlen( src );
+			COM_StripExtension( src, base, sizeof( base ) );
+			dup = 0;
+			q = filelist;
+			for ( k = 0; k < count; k++, q += qlen + 1 ) {
+				qlen = strlen( q );
+				COM_StripExtension( q, seen, sizeof( seen ) );
+				if ( !Q_stricmp( base, seen ) ) {
+					dup = 1;
+					break;
+				}
+			}
+			if ( dup ) {
+				continue;
+			}
+			if ( used + len + 2 > bufsize ) {
+				return count;
+			}
+			strcpy( dst, src );
+			dst += len + 1;
+			used += len + 1;
+			count++;
+		}
+	}
+	*dst = '\0';
+	return count;
+}
+
+/*
+=================
 PlayerModel_BuildList
 =================
 */
@@ -497,7 +551,7 @@ static void PlayerModel_BuildList( void )
 
 		// iterate all skin tga files in directory
 		defaultskin = NULL;
-		numfiles = trap_FS_GetFileList( va(MODELDIR"/%s",dirptr), "tga", filelist, 2048 );
+		numfiles = PlayerModel_ListIcons( va(MODELDIR"/%s",dirptr), filelist, sizeof( filelist ) );
 		fileptr  = filelist;
 		for (j=0; j<numfiles && s_playermodel.nummodels < MAX_PLAYERMODELS;j++,fileptr+=filelen+1)
 		{
@@ -566,8 +620,8 @@ static void PlayerModel_LoadSkins( int modelnum )
 	fullmodelname = s_playermodel.modelnames[modelnum] + strlen(MODELDIR) + 1;
 
 	// iterate all skin files in directory
-	numfiles = trap_FS_GetFileList( va(MODELDIR"/%s",UIE_ModelName(fullmodelname)),
-		"tga", filelist, 2048 );
+	numfiles = PlayerModel_ListIcons( va(MODELDIR"/%s",UIE_ModelName(fullmodelname)),
+		filelist, sizeof( filelist ) );
 	fileptr  = filelist;
 
 	for (i=0; i<numfiles && s_playermodel.numskins < MAX_PLAYERSKINS; i++,fileptr+=filelen+1)

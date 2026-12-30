@@ -1092,17 +1092,12 @@ static void R_LevelShot( void ) {
 	float		xScale, yScale;
 	int			xx, yy;
 
-	Com_sprintf(checkname, sizeof(checkname), "levelshots/%s.tga", tr.world->baseName);
+	Com_sprintf(checkname, sizeof(checkname), "levelshots/%s.png", tr.world->baseName);	// RWA: levelshots are saved as PNG
 
 	allsource = RB_ReadPixels(0, 0, gls.captureWidth, gls.captureHeight, &offset, &padlen, 0 );
 	source = allsource + offset;
 
-	buffer = ri.Hunk_AllocateTempMemory(128 * 128*3 + 18);
-	Com_Memset (buffer, 0, 18);
-	buffer[2] = 2;		// uncompressed type
-	buffer[12] = 128;
-	buffer[14] = 128;
-	buffer[16] = 24;	// pixel size
+	buffer = ri.Hunk_AllocateTempMemory(128 * 128*3);	// RWA: RGB rows, bottom row first, for RE_SavePNG
 
 	// resample from source
 	xScale = glConfig.vidWidth / 512.0f;
@@ -1119,17 +1114,17 @@ static void R_LevelShot( void ) {
 					b += src[2];
 				}
 			}
-			dst = buffer + 18 + 3 * ( y * 128 + x );
-			dst[0] = b / 12;
+			dst = buffer + 3 * ( y * 128 + x );
+			dst[0] = r / 12;	// RWA: PNG stores RGB (the TGA stored BGR)
 			dst[1] = g / 12;
-			dst[2] = r / 12;
+			dst[2] = b / 12;
 		}
 	}
 
 	// gamma correction
-	R_GammaCorrect( buffer + 18, 128 * 128 * 3 );
+	R_GammaCorrect( buffer, 128 * 128 * 3 );
 
-	ri.FS_WriteFile( checkname, buffer, 128 * 128*3 + 18 );
+	RE_SavePNG( checkname, 128, 128, buffer, 0 );
 
 	ri.Hunk_FreeTempMemory(buffer);
 	ri.Hunk_FreeTempMemory(allsource);
