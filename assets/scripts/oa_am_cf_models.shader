@@ -21,7 +21,7 @@ models/mapobjects/cosmoflash/teleporter3{
         tcMod scroll 0 -5
 	}
     {
-        map models/mapobjects/cosmoflash/teleporter3.tga
+        map models/mapobjects/cosmoflash/teleporter3.png
         blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		alphaFunc GT0
 		depthWrite
@@ -38,7 +38,7 @@ models/mapobjects/cosmoflash/teleporter3{
 models/mapobjects/cosmoflash/torch1{
 
     {
-        map models/mapobjects/cosmoflash/torch1.tga
+        map models/mapobjects/cosmoflash/torch1.png
 		rgbGen identity
 	}
 	
@@ -58,7 +58,7 @@ models/mapobjects/weaponpod/weaponpod{    surfaceparm metalsteps
 models/mapobjects/cosmoflash/hand2{
 
     {
-        map models/mapobjects/cosmoflash/hand2_n1.tga
+        map models/mapobjects/cosmoflash/hand2_n1.png
 		rgbGen identity
 	}
 	
@@ -68,7 +68,7 @@ models/mapobjects/cosmoflash/hand2{
 models/mapobjects/cosmoflash/cholder1a{
 
     {
-        map models/mapobjects/cosmoflash/cholder1a.tga
+        map models/mapobjects/cosmoflash/cholder1a.png
 		rgbGen identity
 	}
 	
@@ -86,7 +86,7 @@ models/mapobjects/cosmoflash/menhir1
 
 	}
     {
-        map models/mapobjects/cosmoflash/menhir1.tga
+        map models/mapobjects/cosmoflash/menhir1.png
 		blendFunc GL_ONE GL_SRC_ALPHA
 
 		rgbGen identity
@@ -106,7 +106,7 @@ models/mapobjects/cosmoflash/menhir2
 
 	}
     {
-        map models/mapobjects/cosmoflash/menhir2.tga
+        map models/mapobjects/cosmoflash/menhir2.png
 		blendFunc GL_ONE GL_SRC_ALPHA
 		rgbGen identity
 	}
@@ -138,7 +138,7 @@ models/mapobjects/gargoyle/stoned{
 
 models/mapobjects/cosmoflash/tele4_portal{
     {
-        map models/mapobjects/cosmoflash/tele4_portal.tga
+        map models/mapobjects/cosmoflash/tele4_portal.png
         blendFunc GL_ONE GL_ZERO
 
 
@@ -165,7 +165,7 @@ models/mapobjects/cosmoflash/tele4_portal2{
 models/mapobjects/cosmoflash/tele4_portal3{
     cull none
     {
-        map models/mapobjects/cosmoflash/tele4_portal.tga
+        map models/mapobjects/cosmoflash/tele4_portal.png
 		blendfunc blend
 
 		rgbGen identity
@@ -178,7 +178,7 @@ models/mapobjects/cosmoflash/tele4_frame{
 	q3map_surfacelight 750
 	{		map $lightmap		rgbGen identity	}
     {
-        map models/mapobjects/cosmoflash/tele4_frame.tga
+        map models/mapobjects/cosmoflash/tele4_frame.png
 		blendfunc filter
 		rgbGen identity
 	}

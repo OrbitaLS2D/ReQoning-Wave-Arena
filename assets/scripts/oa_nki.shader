@@ -114,7 +114,7 @@ textures/nki_shaders/lavabright_1k5
 
 textures/mapobjects/palmtree1
 {
-	qer_editorimage models/mapobjects/palmier/palmier1.tga
+	qer_editorimage models/mapobjects/palmier/palmier1.png
 	surfaceparm nonsolid
 	surfaceparm noimpact
 
@@ -122,7 +122,7 @@ textures/mapobjects/palmtree1
 	surfaceparm alphashadow
 	cull disable
 	{
-		map models/mapobjects/palmier/palmier1.tga
+		map models/mapobjects/palmier/palmier1.png
 		alphaFunc GE128
 		RgbGen vertex
 	}

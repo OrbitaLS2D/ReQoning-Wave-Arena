@@ -172,7 +172,7 @@ textures/base_wall/glass01
 redArmor
 {
 	{
-		map models/powerups/armor/redarmor.tga
+		map models/powerups/armor/redarmor.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -193,7 +193,7 @@ redArmor
 yellowArmor
 {
 	{
-		map models/powerups/armor/yellowarmor.tga
+		map models/powerups/armor/yellowarmor.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -253,7 +253,7 @@ grassobj
 {
 	cull disable
 	{
-		map models/mapobjects/out/grass.tga
+		map models/mapobjects/out/grass.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
@@ -262,7 +262,7 @@ grassobj
 ameatygib
 {
 	{
-		map models/gibs/genericgibmeat.tga
+		map models/gibs/genericgibmeat.png
 		rgbGen lightingDiffuse
 	}
 	{
@@ -274,7 +274,7 @@ ameatygib
 		detail
 	}
 	{
-		map models/gibs/gibmeatspec.tga
+		map models/gibs/gibmeatspec.png
 		blendfunc gl_src_alpha gl_one
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular

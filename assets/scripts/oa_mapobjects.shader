@@ -6,7 +6,7 @@ models/mapobjects/torch/torchnew
  	cull disable
  	
  	{
- 		map models/mapobjects/torch/torchnew.tga
+ 		map models/mapobjects/torch/torchnew.png
 	
 	
  		rgbGen lightingDiffuse
@@ -34,7 +34,7 @@ models/mapobjects/torch/torchnew
 models/mapobjects/fan/fanbroken
 {
 	{
-		map models/mapobjects/fan/fan.tga
+		map models/mapobjects/fan/fan.png
 		rgbGen lightingDiffuse
 	}
 	{

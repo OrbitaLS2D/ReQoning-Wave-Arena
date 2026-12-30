@@ -55,7 +55,10 @@ Current status (where we left off, Dec 29, 2026):
   Stage 26 converted the OpenArena player skins and icons in
   assets/models/players/oamajor, penguin, sergei, skelebot, and
   smarine to PNG.
-  Next is stage 27 (stages 17 through 24, standalone JPGs, are deferred).
+  Stage 27 converted the OpenArena model textures in
+  assets/models/ammo, flags, gibs, mapobjects, and powerups to PNG
+  and updated 14 MD3 models.
+  Next is stage 28 (stages 17 through 24, standalone JPGs, are deferred).
   Earlier TGA notes
   below are history.
 

@@ -35,7 +35,7 @@ shieldjuiced
 {
 	cull disable
 	{
-		map models/powerups/shield/juiced-drip.tga
+		map models/powerups/shield/juiced-drip.png
 		tcMod scroll 0 -0.12
 		tcMod turb 0 0.01 0 0.1
 		alphaFunc GE128
@@ -43,7 +43,7 @@ shieldjuiced
 		detail
 	}
 	{
-		map models/powerups/shield/juiced-drip.tga
+		map models/powerups/shield/juiced-drip.png
 		tcMod scroll 0 -0.1
 		tcMod turb 0 0.02 0 0.03
 		tcMod scale -1 1
@@ -52,7 +52,7 @@ shieldjuiced
 		detail
 	}
 	{
-		map models/powerups/shield/juiced-splat.tga
+		map models/powerups/shield/juiced-splat.png
 		tcMod scroll 0 -0.01
 		alphaFunc GE128
 		alphaGen wave inversesawtooth 0 1 0 0.2 
@@ -79,7 +79,7 @@ shieldsphere
 		alphaGen lightingSpecular
 	}
 	{
-		map models/powerups/shield/shieldwire.tga
+		map models/powerups/shield/shieldwire.png
 		blendfunc gl_src_alpha gl_one
 		alphaGen wave sin 0.1 0 0 0.1 
 		detail
@@ -96,7 +96,7 @@ shieldimpact
 {
 	cull disable
 	{
-		map models/powerups/shield/impact.tga
+		map models/powerups/shield/impact.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 1 
 		tcMod rotate -32

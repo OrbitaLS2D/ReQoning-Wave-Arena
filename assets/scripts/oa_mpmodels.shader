@@ -10,7 +10,7 @@ models/flags/pole
 		tcGen environment 
 	}
 	{
-		map models/flags/pole.tga
+		map models/flags/pole.png
 		blendfunc filter
 		rgbGen identity
 	}
@@ -28,7 +28,7 @@ models/flags/n_flag
 		tcGen environment 
 	}
 	{
-		map models/flags/n_flag.tga
+		map models/flags/n_flag.png
 		depthFunc equal
 		depthWrite
 		alphaFunc GE128
@@ -175,7 +175,7 @@ scStrip
 {
 	cull disable
 	{
-		map models/powerups/scstrip.tga
+		map models/powerups/scstrip.png
 		blendfunc add
 		rgbGen const ( 0.368627 1 0.368627 )
 		tcMod scroll -2 0
@@ -186,7 +186,7 @@ gdStrip
 {
 	cull disable
 	{
-		map models/powerups/gdstrip.tga
+		map models/powerups/gdstrip.png
 		blendfunc add
 		rgbGen const ( 0.494118 0.372549 0.996078 )
 		tcMod scroll -2 0
@@ -197,7 +197,7 @@ arStrip
 {
 	cull disable
 	{
-		map models/powerups/arstrip.tga
+		map models/powerups/arstrip.png
 		blendfunc add
 		rgbGen const ( 1 0.780392 0.368627 )
 		tcMod scroll -2 0
@@ -208,7 +208,7 @@ dbStrip
 {
 	cull disable
 	{
-		map models/powerups/dblrstrip.tga
+		map models/powerups/dblrstrip.png
 		blendfunc add
 		rgbGen const ( 1 0.368627 0.384314 )
 		tcMod scroll -2 0
@@ -254,11 +254,11 @@ runeDoubler
 models/powerups/ammo/vulcammo
 {
 	{
-		map models/powerups/ammo/ammobox.tga
+		map models/powerups/ammo/ammobox.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/powerups/ammo/ammolights.tga
+		map models/powerups/ammo/ammolights.png
 		blendfunc blend
 		rgbGen const ( 0.560784 0.560784 0.560784 )
 		alphaGen wave sawtooth 0 1 0 1 
@@ -268,11 +268,11 @@ models/powerups/ammo/vulcammo
 models/powerups/ammo/nailammo
 {
 	{
-		map models/powerups/ammo/ammobox.tga
+		map models/powerups/ammo/ammobox.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/powerups/ammo/ammolights.tga
+		map models/powerups/ammo/ammolights.png
 		blendfunc blend
 		rgbGen const ( 1 0.309804 0.309804 )
 		alphaGen wave sawtooth 0 1 0 1 
@@ -282,11 +282,11 @@ models/powerups/ammo/nailammo
 models/powerups/ammo/proxammo
 {
 	{
-		map models/powerups/ammo/ammobox.tga
+		map models/powerups/ammo/ammobox.png
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/powerups/ammo/ammolights.tga
+		map models/powerups/ammo/ammolights.png
 		blendfunc blend
 		rgbGen const ( 0.921569 0.819608 0.588235 )
 		alphaGen wave sawtooth 0 1 0 1 
@@ -296,7 +296,7 @@ models/powerups/ammo/proxammo
 models/powerups/ammo/vulcammo2
 {
 	{
-		map models/powerups/ammo/vulcammo.tga
+		map models/powerups/ammo/vulcammo.png
 		rgbGen identity
 	}
 }
@@ -304,7 +304,7 @@ models/powerups/ammo/vulcammo2
 models/powerups/ammo/nailammo2
 {
 	{
-		map models/powerups/ammo/nailammo.tga
+		map models/powerups/ammo/nailammo.png
 		rgbGen identity
 	}
 }
@@ -312,7 +312,7 @@ models/powerups/ammo/nailammo2
 models/powerups/ammo/proxammo2
 {
 	{
-		map models/powerups/ammo/proxammo.tga
+		map models/powerups/ammo/proxammo.png
 		rgbGen identity
 	}
 }
@@ -321,7 +321,7 @@ popshaft
 {
 	cull disable
 	{
-		map models/powerups/telezap.tga
+		map models/powerups/telezap.png
 		blendfunc add
 		rgbGen wave inversesawtooth 0 1 0 1.8 
 		tcMod scroll 0.6 0

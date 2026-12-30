@@ -31,7 +31,7 @@ models/flags/b_flag
 		tcGen environment 
 	}
 	{
-		map models/flags/b_flag.tga
+		map models/flags/b_flag.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}
@@ -54,7 +54,7 @@ models/flags/r_flag
 		tcGen environment 
 	}
 	{
-		map models/flags/r_flag.tga
+		map models/flags/r_flag.png
 		rgbGen lightingDiffuse
 		alphaFunc GE128
 	}

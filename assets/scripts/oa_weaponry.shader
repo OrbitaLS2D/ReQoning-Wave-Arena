@@ -36,7 +36,7 @@ rocketProjectile
 {
 
 	{
-		map	models/ammo/rocket/rocket.tga
+		map	models/ammo/rocket/rocket.png
 	rgbGen lightingDiffuse
 	}
 	{

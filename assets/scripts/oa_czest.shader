@@ -24,7 +24,7 @@ models/mapobjects/czest2ctf/lamphanggrate
 {
 	cull none
 	{
-		map models/mapobjects/czest2ctf/lamphanggrate.tga
+		map models/mapobjects/czest2ctf/lamphanggrate.png
 		rgbGen identity
 	}
 	{
