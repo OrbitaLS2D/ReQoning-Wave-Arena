@@ -1,4 +1,4 @@
-# mappool_rctf.txt: RWA ReQoning CTF map pool (29 stock CTF maps, same maps as mappool_ctf.txt).
+# mappool_rctf.txt: RWA ReQoning CTF map pool (28 stock CTF maps: the ctf pool, with Some Bases (Improved TA) in place of Some Bases (Improved)).
 # One map|mode line per map. The Practice menu uses this file for rctf.
 # A server can use it too: set server_mapPoolFile "mappool_rctf.txt"
 am_lavactf|rctf
@@ -16,7 +16,6 @@ hydronex2|rctf
 islandctf|rctf
 mlctf1beta|rctf
 oa_bases3|rctf
-oa_bases3plus3|rctf
 oa_bases3p3ta|rctf
 oa_bases5|rctf
 oa_bases7|rctf

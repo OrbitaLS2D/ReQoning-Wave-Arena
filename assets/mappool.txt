@@ -6,7 +6,7 @@
 # "#" or "//" starts a comment. Modes: ffa iffa infected tdm itdm ctf rctf ictf 1fctf 1v1 2v2 mt ta ca rwa ft ift rft rfa.
 #
 # This default lists every stock map with each mode its arenas.txt type
-# supports, grouped by mode below.
+# supports, grouped by mode below. Exception: Some Bases (Improved) is only in ctf/ictf and Some Bases (Improved TA) only in 1fctf/rctf.
 #
 # With g_mapVote 1 the end-of-match vote offers up to 3 maps picked only
 # from this file (never the map just played, unless it is the only entry).
@@ -147,7 +147,6 @@ islandctf|ctf
 mlctf1beta|ctf
 oa_bases3|ctf
 oa_bases3plus3|ctf
-oa_bases3p3ta|ctf
 oa_bases5|ctf
 oa_bases7|ctf
 oa_ctf2|ctf
@@ -177,7 +176,6 @@ hydronex2|rctf
 islandctf|rctf
 mlctf1beta|rctf
 oa_bases3|rctf
-oa_bases3plus3|rctf
 oa_bases3p3ta|rctf
 oa_bases5|rctf
 oa_bases7|rctf
@@ -209,7 +207,6 @@ islandctf|ictf
 mlctf1beta|ictf
 oa_bases3|ictf
 oa_bases3plus3|ictf
-oa_bases3p3ta|ictf
 oa_bases5|ictf
 oa_bases7|ictf
 oa_ctf2|ictf
@@ -237,7 +234,6 @@ delta|1fctf
 hydronex2|1fctf
 mlctf1beta|1fctf
 oa_bases3|1fctf
-oa_bases3plus3|1fctf
 oa_bases3p3ta|1fctf
 oa_bases7|1fctf
 oa_ctf2|1fctf

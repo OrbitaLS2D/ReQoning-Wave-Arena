@@ -15,7 +15,6 @@ hydronex2|rctf
 islandctf|rctf
 mlctf1beta|rctf
 oa_bases3|rctf
-oa_bases3plus3|rctf
 oa_bases3p3ta|rctf
 oa_bases5|rctf
 oa_bases7|rctf

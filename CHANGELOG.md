@@ -9,6 +9,7 @@
 - Freeze Tag: a frozen player can be pushed by weapon knockback again. Death had marked the body as not knockable, so later shots did not move it.
 - Rebuilt the bot navigation files for ctf_compromise, oa_bases3plus3 and oa_bases3p3ta.
 - Removed oa_bases3cl (map, bot navigation, levelshot, arenas.txt and map pools).
+- Map pools: Some Bases (Improved) (oa_bases3plus3) is only in the ctf and ictf pools, and Some Bases (Improved TA) (oa_bases3p3ta) is only in the 1fctf and rctf pools.
 
 - Redid the four flesh footstep sounds as heel-toe steps made from bare-foot recordings, keeping the tone and length of the previous flesh footsteps, and converted them to Ogg (sound/player/footsteps/flesh1-4.ogg).
 

@@ -13,7 +13,6 @@ delta|1fctf
 hydronex2|1fctf
 mlctf1beta|1fctf
 oa_bases3|1fctf
-oa_bases3plus3|1fctf
 oa_bases3p3ta|1fctf
 oa_bases7|1fctf
 oa_ctf2|1fctf

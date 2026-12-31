@@ -1,4 +1,4 @@
-# mappool_1f.txt: RWA One Flag CTF map pool (26 stock maps tagged "oneflag" in arenas.txt).
+# mappool_1f.txt: RWA One Flag CTF map pool (25 stock maps tagged "oneflag" in arenas.txt; Some Bases (Improved) is in ctf and ictf only).
 # One map|mode line per map. The Practice menu uses this file for 1fctf.
 # A server can use it too: set server_mapPoolFile "mappool_1f.txt"
 am_lavactf|1fctf
@@ -14,7 +14,6 @@ delta|1fctf
 hydronex2|1fctf
 mlctf1beta|1fctf
 oa_bases3|1fctf
-oa_bases3plus3|1fctf
 oa_bases3p3ta|1fctf
 oa_bases7|1fctf
 oa_ctf2|1fctf
