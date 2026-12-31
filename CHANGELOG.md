@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Movement: jump pads no longer turn into a normal jump when holding jump. On straight-up pads with a rim or wall close by, such as mlca1's round pads, a player holding jump could brush the rim while rising; that counted as a step, and the step jump replaced the pad's launch with a normal jump. Steps now count only when the direct path is blocked, as in Quake Live.
 - Demos: removed `g_synchronousClients` and the Create Server "Sync clients" option. Players always use normal asynchronous movement with client prediction, and demos, including single-player auto-recording, record without the old warning.
 - Bots: Luna and Ankha load their own chat files (`bots/luna_t.c`, `bots/ankha_t.c`) instead of looking for their lines in `bots/Neko_t.c`, which caused "couldn't find chat" errors in the server console. Neko's chat file reference is now lowercase.
 - Movement: in ReQVM, a player rising in the air (for example from a jump pad) must hold jump to step up onto a ledge or platform. Holding only forward no longer steps up while rising. This differs from Quake Live's default air steps; ReQPM (Infected zombies), falling, and walking up stairs are unchanged.

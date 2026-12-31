@@ -335,6 +335,16 @@ void PM_StepSlideMove( qboolean gravity ) {
 		PM_ClipVelocity( pm->ps->velocity, trace.plane.normal, pm->ps->velocity, OVERCLIP );
 	}
 
+	// RWA: QL only counts a step when the direct path from the start to the
+	// stepped position is blocked (FnQL PM_StepSlideMove). Without this, a player
+	// launched by a jump pad who brushes the pad's rim or a wall while rising
+	// counted as stepping, and holding jump turned that into a step jump that
+	// replaced the pad's launch with a normal jump.
+	pm->trace( &trace, start_o, pm->mins, pm->maxs, pm->ps->origin, pm->ps->clientNum, pm->tracemask );
+	if ( !( trace.fraction < 1.0f ) ) {
+		return;
+	}
+
 	// use the step move
 	delta = pm->ps->origin[2] - start_o[2];
 	if ( delta > 2 && pm->ps->pm_type != PM_DEAD ) {
