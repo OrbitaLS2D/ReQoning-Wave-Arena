@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bots: Luna and Ankha load their own chat files (`bots/luna_t.c`, `bots/ankha_t.c`) instead of looking for their lines in `bots/Neko_t.c`, which caused "couldn't find chat" errors in the server console. Neko's chat file reference is now lowercase.
+
 ## 1.16 beta — 2026-12-30
 
 - Menus: the blinking arrow on a focused option in the Preferences, System and Controls rows now sits just left of that option's value. All menu TrueType text has the same drop shadow as the main menu.
