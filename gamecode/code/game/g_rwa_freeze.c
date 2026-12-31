@@ -189,6 +189,7 @@ void G_FreezePlayer( gentity_t *self, gentity_t *inflictor, gentity_t *attacker,
 
 	self->health = 1;
 	self->takedamage = qtrue;	// RWA: shots still hit the frozen body so they can knock it around
+	self->flags &= ~FL_NO_KNOCKBACK;	// RWA: death set this; frozen bodies still take weapon knockback
 	self->r.contents = CONTENTS_BODY;
 	self->s.loopSound = 0;
 
@@ -317,6 +318,7 @@ void G_FreezeThink( gentity_t *ent, int msec ) {
 	ent->health = 1;
 	cl->ps.stats[STAT_HEALTH] = 1;
 	ent->takedamage = qtrue;	// RWA: shots still hit the frozen body so they can knock it around
+	ent->flags &= ~FL_NO_KNOCKBACK;	// RWA: keep frozen bodies knockable
 
 	if ( !level.warmupTime && level.roundState != ROUND_ACTIVE ) {
 		return;

@@ -31,7 +31,6 @@ suspended|rfa
 czest1tourney|rfa
 oa_pvomit|rfa
 oa_dm2|rfa
-oa_bases3cl|rfa
 dm4ish|rfa
 islanddm|rfa
 q3dm6ish|rfa

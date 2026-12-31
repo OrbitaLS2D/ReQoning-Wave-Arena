@@ -220,6 +220,13 @@ GRAPHICS OPTIONS MENU
 // RWA: System page options besides the stock graphics controls
 static const char *sys_overbrightNames[] = { "0", "1", "2", "3", "4", NULL };
 static const char *sys_khzNames[] = { "22 kHz", "44 kHz", "48 kHz", NULL };
+// RWA: Rate is shown in KB/s (rate / 1000). A rate that is not one of these
+// choices is shown as its own "N KB/s" entry until the user picks a choice.
+static const char *sys_rateChoices[] = { "10 KB/s", "25 KB/s", "50 KB/s", "90 KB/s", "100 KB/s", NULL };
+static const int sys_rateChoiceValues[] = { 10000, 25000, 50000, 90000, 100000 };
+static const char *sys_rateNames[7];
+static int sys_rateValues[6];
+static char sys_rateCustom[24];
 static const int sys_khzValues[] = { 22, 44, 48 };
 // RWA: advanced video options (column 1)
 static const char *sys_msaaNames[] = { "Off", "2x", "4x", "8x", NULL };
@@ -269,7 +276,7 @@ static const rwaOption_t sys_items[] = {
 	{ PT_RADIO,		2, "Mute Minimized",	"s_muteWhenMinimized",	NULL, NULL, 0, 0, 0, 0, "Mute when the game is minimized" },
 
 	{ PT_SECTION,	2, "NETWORK" },
-	{ PT_FIELD,		2, "Rate",				"rate",					NULL, NULL, 1000, 9999999, 7, 0, "Bytes per second the server may send you" },
+	{ PT_LIST,		2, "Rate",				"rate",					sys_rateNames, sys_rateValues, 0, 0, 0, 0, "Network rate in KB/s" },
 	{ PT_FIELD,		2, "Snaps",				"snaps",				NULL, NULL, 1, 1000, 4, 0, "Snapshots per second you ask the server for" },
 	{ PT_FIELD,		2, "Max Packets",		"cl_maxpackets",		NULL, NULL, 1, 1000, 4, 0, "Packets per second you send" },
 	{ PT_RADIO,		2, "Allow Download",	"cl_allowDownload",		NULL, NULL, 0, 0, 0, 0, "Download missing maps and files from servers" },
@@ -512,11 +519,55 @@ static qboolean Sys_IsAniso( const rwaOption_t *o ) {
 	return o->cvar && !strcmp( o->cvar, SYS_ANISO_CVAR );
 }
 
+static void Sys_PrepareRateList( void ) {
+	int		rate, i, n, kb, frac;
+
+	rate = (int)trap_Cvar_VariableValue( "rate" );
+	n = 0;
+	for ( i = 0; sys_rateChoices[i]; i++ ) {
+		sys_rateNames[n] = sys_rateChoices[i];
+		sys_rateValues[n] = sys_rateChoiceValues[i];
+		n++;
+	}
+	for ( i = 0; i < n; i++ ) {
+		if ( sys_rateValues[i] == rate ) {
+			sys_rateNames[n] = NULL;
+			return;
+		}
+	}
+	kb = rate / 1000;
+	frac = rate % 1000;
+	if ( frac < 0 ) {
+		frac = -frac;
+	}
+	if ( frac == 0 ) {
+		Com_sprintf( sys_rateCustom, sizeof( sys_rateCustom ), "%i KB/s", kb );
+	} else {
+		Com_sprintf( sys_rateCustom, sizeof( sys_rateCustom ), "%i.%i KB/s", kb, frac / 100 );
+	}
+	sys_rateNames[n] = sys_rateCustom;
+	sys_rateValues[n] = rate;
+	n++;
+	sys_rateNames[n] = NULL;
+}
+
 static void Sys_LoadOption( int i ) {
 	const rwaOption_t	*o = &sys_items[i];
 	rwaOptionWidget_t	*w = &s_graphicsoptions.extra[i];
 	int		a, k, best = 1, bestd = 9999;
 
+	if ( o->cvar && !strcmp( o->cvar, "rate" ) ) {
+		int	n;
+
+		Sys_PrepareRateList();
+		// Menu_AddItem counts the choices before this list is filled in,
+		// and the custom entry can appear or go away on a later reload.
+		n = 0;
+		while ( sys_rateNames[n] ) {
+			n++;
+		}
+		w->list.numitems = n;
+	}
 	UI_RWA_OptionLoad( o, w );
 	if ( Sys_IsAniso( o ) ) {
 		// Off when anisotropic filtering is disabled, else the nearest level
@@ -2187,6 +2238,7 @@ void GraphicsOptions_MenuInit( void )
 		// RWA: place every row from sys_layout (approved VIDEO | QUALITY | SOUND+NETWORK order)
 		yy[0] = SYS_TOP + SYS_HEAD;	// VIDEO header is drawn at SYS_TOP
 		yy[1] = yy[2] = SYS_TOP;	// QUALITY / SOUND sections are rows of their own
+		Sys_PrepareRateList();	// RWA: fill Rate choices before Menu_AddItem counts them
 		for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 			UI_RWA_OptionSetup( &sys_items[i], &s_graphicsoptions.extra[i], ID_SYS_BASE + i, GraphicsOptions_Event, NULL );
 			if ( sys_items[i].type == PT_SLIDER ) {	// RWA: original look, mouse drag follows

@@ -18,6 +18,10 @@ Open items. Short on purpose.
     - Suicides and falling deaths drop no tag and give -1, like TDM.
     - Personal points (BO2 divided by 25): +2 kill, +4 confirm, +1 when a teammate confirms your kill, +1 deny.
     - Win: team score limit 100 or a 10-minute timelimit (most confirms wins).
+    - Domination becomes Kill Confirmed: revamp map dom tags (domination_point entities, 'dom' gametype keys) across maps as part of this work. Check the Threewave level requirements doc (docs/Threewave-Level-Requirements.pdf) for this work.
+    - KC replaces the Harvester gametype code; remove all leftover Harvester-only code. Map pool = TDM-tagged maps (like CA).
+    - After KC: retag shipped maps for the gametypes RWA actually ships (arenas.txt; if any .bsp entity edit, rebuild its .aas) and clean up the mappool files.
+    - Skulls drop straight down (no inherited momentum, even from jump pads/mid-air); lost in void/lava/death zones; never teleport (incl. void teleports).
 11. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio, and add the "pew" sound from `https://youtu.be/FDEg_yOIqAY` to the intro video (later).
 12. New player models (later): female Krokodylus **Caiman** (default) with **Sable** alt, built on `liz`'s md3 with `neko`'s breast jiggle added (use Xonotic `fricka` player sounds with `taunt1` as `taunt.wav`); male Felari **Kael** (default) with **Onyx** alt, built on `neko`'s md3, reshaped into a male body (flat, masculine chest and male proportions, no breasts or jiggle) (retro pilot-armor styling). Scale all of them correctly to the player bounding box (as done for OrbitaL). Each gets standardized `red`, `blue`, `pm`, and `fb` skins and matching bots.
 13. Praetor swim animation check and fix.

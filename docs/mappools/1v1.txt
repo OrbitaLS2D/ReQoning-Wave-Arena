@@ -14,7 +14,6 @@ am_galmevish2|1v1
 aggressor|1v1
 oa_shouse|1v1
 oa_dm4|1v1
-oa_bases3cl|1v1
 dm4ish|1v1
 oa_dm6|1v1
 q3dm6ish|1v1

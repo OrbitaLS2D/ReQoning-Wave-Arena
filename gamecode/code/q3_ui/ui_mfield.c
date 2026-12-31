@@ -350,9 +350,15 @@ void MenuField_Draw( menufield_s *f )
 
 	if ( focus )
 	{
+		int	cx = x;
+
 		// draw cursor
 		UI_FillRect( f->generic.left, f->generic.top, f->generic.right-f->generic.left+1, f->generic.bottom-f->generic.top+1, listbar_color ); 
-		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|style, color);
+		if ( f->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: arrow just left of the value box
+			int bw = ( f->generic.flags & QMF_RWA_COMPACT ) ? 36 : 54;
+			cx = f->generic.rwaRight - bw - SMALLCHAR_WIDTH;
+		}
+		UI_DrawChar( cx, y, 13, UI_CENTER|UI_BLINK|style, color);
 	}
 
 	if ( f->generic.name ) {

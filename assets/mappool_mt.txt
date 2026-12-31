@@ -15,7 +15,6 @@ am_galmevish2|mt
 aggressor|mt
 oa_shouse|mt
 oa_dm4|mt
-oa_bases3cl|mt
 dm4ish|mt
 oa_dm6|mt
 q3dm6ish|mt

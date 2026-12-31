@@ -530,9 +530,15 @@ static void RadioButton_Draw( menuradiobutton_s *rb )
 
 	if ( focus )
 	{
+		int	cx = x;
+
 		// draw cursor
 		UI_FillRect( rb->generic.left, rb->generic.top, rb->generic.right-rb->generic.left+1, rb->generic.bottom-rb->generic.top+1, listbar_color ); 
-		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
+		if ( rb->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: arrow just left of the switch
+			int pw = ( rb->generic.flags & QMF_RWA_COMPACT ) ? 28 : 38;
+			cx = rb->generic.rwaRight - pw - SMALLCHAR_WIDTH;
+		}
+		UI_DrawChar( cx, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
 	}
 
 	if ( rb->generic.name ) {
@@ -1094,9 +1100,14 @@ static void SpinControl_Draw( menulist_s *s )
 
 	if ( focus )
 	{
+		int	cx = x;
+
 		// draw cursor
 		UI_FillRect( s->generic.left, s->generic.top, s->generic.right-s->generic.left+1, s->generic.bottom-s->generic.top+1, listbar_color ); 
-		UI_DrawChar( x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
+		if ( ( s->generic.flags & QMF_RWA_COLALIGN ) && s->itemnames && s->itemnames[s->curvalue] ) {	// RWA: arrow just left of the value
+			cx = s->generic.rwaRight - UI_StringWidthN( s->itemnames[s->curvalue], -1, UI_MenuFont( s->generic.flags ) ) - SMALLCHAR_WIDTH;
+		}
+		UI_DrawChar( cx, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, color);
 	}
 
 	if ( s->generic.flags & QMF_RWA_CYCLER ) {	// RWA: Preferences: label left, plain value right-justified (no box or arrows)

@@ -298,11 +298,6 @@ longname	"Some Bases"
 type		"ctf oneflag harvester overload elimination ctfelimination dd"
 }
 {
-map		"oa_bases3cl"
-longname	"Some Bases (Classic)"
-type		"single ffa tourney lms"
-}
-{
 map		"oa_bases3plus3"
 longname	"Some Bases (Improved)"
 type		"ctf oneflag harvester overload elimination ctfelimination dd dom"

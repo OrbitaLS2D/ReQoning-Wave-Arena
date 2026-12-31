@@ -56,7 +56,6 @@ suspended|ffa
 czest1tourney|ffa
 oa_pvomit|ffa
 oa_dm2|ffa
-oa_bases3cl|ffa
 dm4ish|ffa
 islanddm|ffa
 q3dm6ish|ffa
@@ -93,7 +92,6 @@ suspended|iffa
 czest1tourney|iffa
 oa_pvomit|iffa
 oa_dm2|iffa
-oa_bases3cl|iffa
 dm4ish|iffa
 islanddm|iffa
 q3dm6ish|iffa
@@ -268,7 +266,6 @@ am_galmevish2|1v1
 aggressor|1v1
 oa_shouse|1v1
 oa_dm4|1v1
-oa_bases3cl|1v1
 dm4ish|1v1
 oa_dm6|1v1
 q3dm6ish|1v1
@@ -288,7 +285,6 @@ am_galmevish2|mt
 aggressor|mt
 oa_shouse|mt
 oa_dm4|mt
-oa_bases3cl|mt
 dm4ish|mt
 oa_dm6|mt
 q3dm6ish|mt
@@ -308,7 +304,6 @@ am_galmevish2|2v2
 aggressor|2v2
 oa_shouse|2v2
 oa_dm4|2v2
-oa_bases3cl|2v2
 dm4ish|2v2
 oa_dm6|2v2
 q3dm6ish|2v2
@@ -345,7 +340,6 @@ suspended|ca
 czest1tourney|ca
 oa_pvomit|ca
 oa_dm2|ca
-oa_bases3cl|ca
 dm4ish|ca
 islanddm|ca
 q3dm6ish|ca
@@ -374,7 +368,6 @@ aggressor|rwa
 oa_shouse|rwa
 oa_dm4|rwa
 kaos2|rwa
-oa_bases3cl|rwa
 dm4ish|rwa
 islanddm|rwa
 q3dm6ish|rwa
@@ -394,7 +387,6 @@ am_galmevish2|ta
 aggressor|ta
 oa_shouse|ta
 oa_dm4|ta
-oa_bases3cl|ta
 dm4ish|ta
 oa_dm6|ta
 q3dm6ish|ta
@@ -431,7 +423,6 @@ suspended|ft
 czest1tourney|ft
 oa_pvomit|ft
 oa_dm2|ft
-oa_bases3cl|ft
 dm4ish|ft
 islanddm|ft
 q3dm6ish|ft
@@ -468,7 +459,6 @@ suspended|ift
 czest1tourney|ift
 oa_pvomit|ift
 oa_dm2|ift
-oa_bases3cl|ift
 dm4ish|ift
 islanddm|ift
 q3dm6ish|ift
@@ -505,7 +495,6 @@ suspended|rft
 czest1tourney|rft
 oa_pvomit|rft
 oa_dm2|rft
-oa_bases3cl|rft
 dm4ish|rft
 islanddm|rft
 q3dm6ish|rft
@@ -542,7 +531,6 @@ suspended|rfa
 czest1tourney|rfa
 oa_pvomit|rfa
 oa_dm2|rfa
-oa_bases3cl|rfa
 dm4ish|rfa
 islanddm|rfa
 q3dm6ish|rfa
@@ -579,7 +567,6 @@ suspended|infected
 czest1tourney|infected
 oa_pvomit|infected
 oa_dm2|infected
-oa_bases3cl|infected
 dm4ish|infected
 islanddm|infected
 q3dm6ish|infected

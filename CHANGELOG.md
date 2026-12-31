@@ -4,6 +4,12 @@
 
 ## 1.16 beta — 2026-12-30
 
+- Menus: the blinking arrow on a focused option in the Preferences, System and Controls rows now sits just left of that option's value. All menu TrueType text has the same drop shadow as the main menu.
+- System > Network Rate is a pick list in KB/s: 10, 25 (default), 50, 90 and 100, which set rate to 10000, 25000, 50000, 90000 and 100000. If the current rate is not one of those, the row shows that value until a choice is picked.
+- Freeze Tag: a frozen player can be pushed by weapon knockback again. Death had marked the body as not knockable, so later shots did not move it.
+- Rebuilt the bot navigation files for ctf_compromise, oa_bases3plus3 and oa_bases3p3ta.
+- Removed oa_bases3cl (map, bot navigation, levelshot, arenas.txt and map pools).
+
 - Redid the four flesh footstep sounds as heel-toe steps made from bare-foot recordings, keeping the tone and length of the previous flesh footsteps, and converted them to Ogg (sound/player/footsteps/flesh1-4.ogg).
 
 - Fixed Practice Tourney Arena: clicking Fight did nothing because the match start commands exceeded the old 16 KB limit. Practice and Start Server now use the engine's 64 KB command buffer limit.

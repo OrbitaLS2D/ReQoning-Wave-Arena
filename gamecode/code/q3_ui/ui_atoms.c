@@ -528,7 +528,7 @@ void UI_DrawBannerString( int x, int y, const char* str, int style, vec4_t color
 			break;
 	}
 
-	if ( style & UI_DROPSHADOW ) {
+	if ( ( style & UI_DROPSHADOW ) || UI_TTFReady() ) {	// RWA: all menu TrueType text gets the main-menu drop shadow
 		drawcolor[0] = drawcolor[1] = drawcolor[2] = 0;
 		drawcolor[3] = color[3];
 		UI_DrawBannerString2( x+2, y+2, str, drawcolor );
@@ -736,7 +736,7 @@ void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t
 			break;
 	}
 
-	if ( style & UI_DROPSHADOW ) {
+	if ( ( style & UI_DROPSHADOW ) || UI_TTFReady() ) {	// RWA: all menu TrueType text gets the main-menu drop shadow
 		drawcolor[0] = drawcolor[1] = drawcolor[2] = 0;
 		drawcolor[3] = color[3];
 		UI_DrawProportionalString2( x+2, y+2, str, drawcolor, sizeScale, uis.charsetProp, qtrue );	// RWA: shadow stays dark
@@ -927,11 +927,10 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 	}
 
 	if ( useTTF ) {
-		if ( style & UI_DROPSHADOW ) {
-			dropcolor[0] = dropcolor[1] = dropcolor[2] = 0;
-			dropcolor[3] = drawcolor[3];
-			UI_DrawTTFString2( (float)(x+1), (float)(y+1), (float)charh, str, dropcolor, ttfH, qfalse, qtrue );
-		}
+		// RWA: every menu TrueType string gets a drop shadow, like the main menu
+		dropcolor[0] = dropcolor[1] = dropcolor[2] = 0;
+		dropcolor[3] = drawcolor[3];
+		UI_DrawTTFString2( (float)(x+1), (float)(y+1), (float)charh, str, dropcolor, ttfH, qfalse, qtrue );
 		UI_DrawTTFString2( (float)x, (float)y, (float)charh, str, drawcolor, ttfH, qfalse, qfalse );
 		return;
 	}
@@ -997,6 +996,10 @@ void UI_DrawSwitchString( int px, float py, int pw, int ph, const char *str, qbo
 	w = UI_SizedStringWidth( str, 8.0f );
 	x = on ? px + 3 : px + pw - 3 - w;
 	if ( UI_TTFReady() ) {
+		vec4_t	dropcolor;
+		dropcolor[0] = dropcolor[1] = dropcolor[2] = 0;
+		dropcolor[3] = color[3];
+		UI_DrawTTFString2( x + 1, py + 1, (float)ph, str, dropcolor, 8.0f, qfalse, qtrue );	// RWA: drop shadow
 		UI_DrawTTFString2( x, py, (float)ph, str, color, 8.0f, qfalse, qfalse );
 	} else {
 		UI_DrawString( (int)x, (int)( py + ( ph - SMALLCHAR_HEIGHT ) / 2.0f ), str, UI_LEFT|UI_TINYFONT, color );
