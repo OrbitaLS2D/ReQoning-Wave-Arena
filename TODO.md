@@ -29,6 +29,8 @@ Open items. Short on purpose.
 
 15. End-of-match map vote: a map wins once more than half of human players vote for it. The map changes early once more than half of humans are ready, after a 5 s minimum; otherwise it times out at 25 s total, including the result display, and loads the leader, with ties picked at random. Bots don't count.
 
+16. oa_dm4 (A Bad Place): rockets can explode on the thin floor teleporter pads instead of teleporting. Fix the map's teleporters later (rebuild the AAS if the BSP is edited).
+
 ## Ideas (not planned yet)
 
 - **Global MOTD on the connecting bar.**
