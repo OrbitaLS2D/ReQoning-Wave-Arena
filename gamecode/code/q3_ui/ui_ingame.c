@@ -552,7 +552,6 @@ enum {
 	IGCV_MAP,
 	IGCV_LEADER,
 	IGCV_GAMETYPE,
-	IGCV_RULESET,	// RWA: ruleset vote (vq3/ta)
 	IGCV_ABORT,	// RWA: abort vote (back to warmup)
 	IGCV_MISC
 };
@@ -781,51 +780,6 @@ static void IG_CallVoteMode_Event( int index )
 }
 
 
-
-// RWA: ruleset vote for the pickup modes (1v1, 2v2, mt, ffa, tdm, ft), warmup only
-static void IG_CallVoteRuleset_Event( int index )
-{
-	int id;
-
-	id = DynamicMenu_IdAtIndex(index);
-	UI_ForceMenuOff();
-
-	trap_Cmd_ExecuteText( EXEC_APPEND, va("callvote ruleset %s\n", id ? "ta" : "vq3"));
-}
-
-static void IG_CallVoteRuleset_SubMenu( void )
-{
-	char info[MAX_INFO_STRING];
-	int depth;
-
-	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
-
-	DynamicMenu_SubMenuInit();
-	DynamicMenu_AddItem("VQ3", 0, NULL, IG_CallVoteRuleset_Event);
-	DynamicMenu_AddItem("Team Arena", 1, NULL, IG_CallVoteRuleset_Event);
-
-	// RWA: grey the ruleset already in use
-	depth = DynamicMenu_Depth();
-	if (!Q_stricmp(Info_ValueForKey(info, "g_ruleset"), "ta"))
-		DynamicMenu_SetFlags(depth, 1, QMF_GRAYED);
-	else
-		DynamicMenu_SetFlags(depth, 0, QMF_GRAYED);
-
-	DynamicMenu_FinishSubMenuInit();
-}
-
-// RWA: qtrue in the pickup modes that follow g_ruleset
-static qboolean IG_ModeFollowsRuleset( void )
-{
-	char info[MAX_INFO_STRING];
-	const char *mode;
-
-	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
-	mode = Info_ValueForKey( info, "g_mode" );
-	return (qboolean)( !Q_stricmp(mode, "1v1") || !Q_stricmp(mode, "2v2") ||
-		!Q_stricmp(mode, "mt") || !Q_stricmp(mode, "ffa") ||
-		!Q_stricmp(mode, "tdm") || !Q_stricmp(mode, "ft") );
-}
 
 /*
 =================
@@ -1168,15 +1122,6 @@ static void IG_CallVote_SubMenu( void )
 	DynamicMenu_AddItem("Leader", IGCV_LEADER, NULL, IG_CallVote_Event);	// RWA: callteamvote, not this list
 	if (IG_VoteTypeAllowed("mode"))	// RWA
 		DynamicMenu_AddItem("Mode", IGCV_GAMETYPE, IG_CallVoteMode_SubMenu, NULL);	// RWA: mode vote replaces gametype vote
-	// RWA: ruleset vote, only in modes that follow g_ruleset; greyed outside warmup
-	if (IG_VoteTypeAllowed("ruleset") && IG_ModeFollowsRuleset()) {
-		char warm[16];
-
-		DynamicMenu_AddItem("Ruleset", IGCV_RULESET, IG_CallVoteRuleset_SubMenu, NULL);
-		trap_GetConfigString( CS_WARMUP, warm, sizeof(warm) );
-		if (!atoi(warm))
-			DynamicMenu_SetFlags(depth, IGCV_RULESET, QMF_GRAYED);
-	}
 	// RWA: abort vote, only when server_availableVotes lists abort; greyed in warmup
 	if (IG_VoteTypeAllowed("abort")) {
 		char warm[16];

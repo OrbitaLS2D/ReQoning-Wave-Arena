@@ -955,6 +955,7 @@ typedef struct playerState_s {
 	int			pmove_framecount;	// FIXME: don't transmit over the network
 	int			jumppad_frame;
 	int			entityEventSequence;
+	int			jumpTime;				// RWA: serverTime of the last jump (QL jumpTime); not networked; time since it is sent as stats[STAT_JUMPTIME]
 } playerState_t;
 
 

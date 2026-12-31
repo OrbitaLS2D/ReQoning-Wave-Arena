@@ -57,6 +57,12 @@ int SpawnTime( gentity_t *ent, qboolean firstSpawn )
 	case IT_AMMO:
 		if ( firstSpawn )
 			return SPAWN_AMMO;
+		{	// RWA: QL ammo respawn times per mode (g_ammoRespawn)
+			int qlAmmo = G_AmmoRespawnSeconds();
+			if ( qlAmmo > 0 ) {
+				return qlAmmo * 1000;
+			}
+		}
 		if ( g_gametype.integer == GT_TEAM )
 			return RWA_RESPAWN_AMMO_TEAM * 1000;	// RWA: was g_ammoTeamRespawn
 		else
@@ -702,6 +708,9 @@ gentity_t *LaunchItem( gitem_t *item, vec3_t origin, vec3_t velocity ) {
 #endif
 		dropped->think = Team_DroppedFlagThink;
 		dropped->nextthink = level.time + 30000;
+		if ( g_gametype.integer == GT_1FCTF ) {	// RWA: QL flag bounce and physics
+			dropped->physicsBounce = 0.25f;
+		}
 		Team_CheckDroppedItem( dropped );
 	} else { // auto-remove after 30 seconds
 		dropped->think = G_FreeEntity;
@@ -1060,6 +1069,30 @@ void G_BounceItem( gentity_t *ent, trace_t *trace ) {
 
 
 /*
+=================
+G_AmmoRespawnSeconds
+
+RWA: QL ammo respawn per mode. 0 = keep the stock RWA time.
+  ffa, 1v1, mt, 2v2, tdm: 40 s (QL default g_ammoRespawn 40)
+  ctf, rctf, 1fctf: 5 s
+  everything else: unchanged
+=================
+*/
+int G_AmmoRespawnSeconds( void ) {
+	const char *n = G_Mode()->name;
+
+	if ( !Q_stricmp( n, "ffa" ) || !Q_stricmp( n, "1v1" )
+		|| !Q_stricmp( n, "mt" ) || !Q_stricmp( n, "tdm" )
+		|| !Q_stricmp( n, "2v2" ) ) {
+		return 40;
+	}
+	if ( !Q_stricmp( n, "ctf" ) || !Q_stricmp( n, "rctf" ) || !Q_stricmp( n, "1fctf" ) ) {
+		return 5;
+	}
+	return 0;
+}
+
+/*
 ================
 G_RunItem
 
@@ -1070,6 +1103,16 @@ void G_RunItem( gentity_t *ent ) {
 	trace_t		tr;
 	int			contents;
 	int			mask;
+
+	// RWA: QL 1-Flag flag physics: dropped flags ride jump pads and
+	// teleporters, and a thrown flag can score in a capture zone
+	if ( g_gametype.integer == GT_1FCTF && ( ent->flags & FL_DROPPED_ITEM )
+		&& ent->item && ent->item->giType == IT_TEAM ) {
+		G_RunFlagPhysics( ent );
+		if ( !ent->inuse ) {
+			return;
+		}
+	}
 
 	// if its groundentity has been set to ENTITYNUM_NONE, it may have been pushed off an edge
 	if ( ent->s.groundEntityNum == ENTITYNUM_NONE ) {
@@ -1124,4 +1167,5 @@ void G_RunItem( gentity_t *ent ) {
 	}
 
 	G_BounceItem( ent, &tr );
+
 }

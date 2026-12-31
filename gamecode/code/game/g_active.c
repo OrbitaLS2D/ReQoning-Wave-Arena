@@ -300,6 +300,13 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 
 	client = ent->client;
 
+	// RWA: eliminated round players follow living teammates; no free flight
+	// while any teammate is alive (QL g_teamSpecFreeCam 0)
+	if ( client->rwaEliminated && client->sess.spectatorState != SPECTATOR_FOLLOW
+		&& G_RoundLockedToFollow( ent ) ) {
+		G_RoundPickFollowTarget( ent );
+	}
+
 	if ( client->sess.spectatorState != SPECTATOR_FOLLOW ) {
 		client->ps.pm_type = PM_SPECTATOR;
 		client->ps.speed = RWA_SPEED * 1.25f; // faster than normal // RWA: was g_speed
@@ -437,13 +444,17 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 #endif
 		} else {
 			// count down health when over max
-			if ( ent->health > client->ps.stats[STAT_MAX_HEALTH] ) {
+			// RWA: QL round modes only count health down while the round is in play
+			if ( ent->health > client->ps.stats[STAT_MAX_HEALTH]
+				&& ( !G_Mode()->roundBased || level.warmupTime || level.roundState == ROUND_ACTIVE ) ) {
 				ent->health--;
 			}
 		}
 
 		// count down armor when over max
-		if ( client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH] ) {
+		// RWA: QL CA has no armor countdown (keeps rwa and rfa 200 armor)
+		if ( client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH]
+			&& !( G_Mode()->roundBased && !G_Mode()->freeze && !G_Mode()->infected ) ) {
 			client->ps.stats[STAT_ARMOR]--;
 		}
 	}
@@ -972,6 +983,7 @@ void ClientThink_real( gentity_t *ent ) {
 	pm.pmove_float = pmove_float.integer;	// RWA
 	pm.grapplePull = G_GrapplePull();	// RWA: mode-scaled grapple pull (fast in rft)
 	pm.noFootsteps = !G_Mode()->footsteps || ( G_Mode()->infected && client->sess.sessionTeam == TEAM_RED );	// RWA: no zombie footsteps in Infected
+	pm.duelPhysics = G_Mode()->gametype == GT_TOURNAMENT && !G_Mode()->roundBased;	// RWA: QL duel movement settings for 1v1 and mt
 	pm.autoHop = client->pers.autoHop && pmove_AutoHop.integer;	// RWA: cg_autoHop (bots default on); server pmove_AutoHop 0 forces it off
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
@@ -1056,8 +1068,23 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// check for respawning
 	if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
+		// RWA: QL: a player whose frozen shell was removed by the environment
+		// respawns alive while the round is still going
+		if ( client->rwaFreezeRespawn && G_Mode()->freeze && !level.warmupTime
+			&& level.roundState == ROUND_ACTIVE ) {
+			if ( level.time >= client->respawnTime
+				&& ( ( ucmd->buttons & ( BUTTON_ATTACK | BUTTON_USE_HOLDABLE ) )
+					|| level.time - client->respawnTime > 2400 ) ) {
+				client->rwaFreezeRespawn = qfalse;
+				client->rwaThawSpawning = qtrue;	// not a mid-round join
+				respawn( ent );
+			}
+			return;
+		}
 		// RWA: in round-based elimination modes, dead players spectate until next round
-		if ( G_Mode()->roundBased && !level.warmupTime ) {
+		// RWA: Infected is not elimination: dead players respawn (QL), and a
+		// dead survivor comes back as a zombie (switched in G_RoundOnClientDeath)
+		if ( G_Mode()->roundBased && !G_Mode()->infected && !level.warmupTime ) {
 			if ( level.time > client->respawnTime ) {
 				G_RoundEliminateClient( ent );
 			}
@@ -1066,7 +1093,14 @@ void ClientThink_real( gentity_t *ent ) {
 		// wait for the attack button to be pressed
 		if ( level.time > client->respawnTime ) {
 			// forcerespawn is to prevent users from waiting out powerups
-			if ( g_forcerespawn.integer > 0 && 
+			// RWA: QL forces the respawn g_respawn_delay_max (2400 ms) after the
+			// minimum delay in respawn modes
+			if ( !G_Mode()->roundBased || G_Mode()->infected ) {	// RWA: Infected respawns like QL respawn modes
+				if ( level.time - client->respawnTime > 2400 ) {
+					respawn( ent );
+					return;
+				}
+			} else if ( g_forcerespawn.integer > 0 && 
 				( level.time - client->respawnTime ) > g_forcerespawn.integer * 1000 ) {
 				respawn( ent );
 				return;
@@ -1156,6 +1190,7 @@ void SpectatorClientEndFrame( gentity_t *ent ) {
 				flags = (cl->ps.eFlags & ~(EF_VOTED | EF_TEAMVOTED)) | (ent->client->ps.eFlags & (EF_VOTED | EF_TEAMVOTED));
 				ent->client->ps = cl->ps;
 				ent->client->ps.pm_flags |= PMF_FOLLOW;
+				ent->client->ps.pm_type = PM_SPECTATOR;	// RWA: followers are spectators (QL)
 				ent->client->ps.eFlags = flags;
 				if ( ent->client->rwaEliminated ) {	// RWA: never overwrite eliminated player's score/team
 					ent->client->ps.persistant[PERS_SCORE] = savedScore;

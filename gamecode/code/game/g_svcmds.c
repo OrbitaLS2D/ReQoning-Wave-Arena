@@ -715,24 +715,6 @@ qboolean	ConsoleCommand( void ) {
 		return qtrue;
 	}
 
-	// RWA: passed callvote ruleset runs this (sets g_ruleset, then map_restart)
-	if ( Q_stricmp( cmd, "applyruleset" ) == 0 ) {
-		char value[32];
-
-		if ( trap_Argc() < 2 ) {
-			G_Printf( "Usage: applyruleset <vq3|ta>\n" );
-			return qtrue;
-		}
-		trap_Argv( 1, value, sizeof( value ) );
-		if ( Q_stricmp( value, "vq3" ) && Q_stricmp( value, "ta" ) ) {
-			G_Printf( "Usage: applyruleset <vq3|ta>\n" );
-			return qtrue;
-		}
-		trap_Cvar_Set( "g_ruleset", Q_stricmp( value, "ta" ) ? "vq3" : "ta" );
-		trap_SendConsoleCommand( EXEC_APPEND, "map_restart\n" );
-		return qtrue;
-	}
-
 	if (g_dedicated.integer) {
 		if (Q_stricmp (cmd, "say") == 0) {
 			G_BroadcastServerCommand( -1, va("print \"server: %s\"", ConcatArgs(1) ) );

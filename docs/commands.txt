@@ -87,6 +87,12 @@ team <red|blue|free|spectator|scoreboard|follow1|follow2>
                             join a team or spectate (r, b, s also work); no argument
                             prints your team. Full game or team: join the queue.
                             team spectator leaves the queue. One change per 5 s.
+                            With g_teamForceBalance 1, a player cannot switch to the other team
+                            while the teams are even, and once the countdown or match is running a
+                            joining spectator goes to the smaller team (QL).
+dropflag                    1-Flag CTF: throw the carried flag 64 units ahead (QL); bind a key to it.
+                            It returns after 10 s if nobody picks it up. Dropped flags ride jump
+                            pads and teleporters, and a thrown flag can score in a capture zone.
 follow <player>             spectate a player (names or number). No argument stops following.
 follownext / followprev     follow the next / previous player
 kill                        suicide; blocked unless g_allowKill is 1
@@ -126,7 +132,6 @@ callvote types (server_availableVotes limits them; g_allowVote 0 turns votes off
     fraglimit <n>               change fraglimit for this map (FFA, TDM, duel and other frag-scored modes)
     capturelimit <n>            change capturelimit for this map (CTF modes)
     roundlimit <rounds>         change roundlimit for this map (round-based modes such as CA and Freeze)
-    ruleset <vq3|ta>            change the item ruleset (warmup only; 1v1, 2v2, mt, ffa, tdm, ft)
     abort                       abort the match and go back to warmup (match only; not allowed
                                 unless server_availableVotes lists abort)
 Voted match limits last for the current map, including map_restart.

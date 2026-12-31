@@ -38,10 +38,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 "Use " S_COLOR_CMD "mode " S_COLOR_HELP "or " S_COLOR_CMD "callvote mode <name> " S_COLOR_HELP "to switch modes."
 
 #define help_g_ruleset \
-"gameplay ruleset preset\n" \
-S_COLOR_VAL "    vq3 " S_COLOR_HELP "= Vanilla Quake 3 weapons and items\n" \
-S_COLOR_VAL "    ta  " S_COLOR_HELP "= Team Arena weapons and holdables\n" \
-"Latched; use " S_COLOR_CMD "callvote ruleset <vq3|ta> " S_COLOR_HELP "to change mid-match."
+"retired in RWA (ignored; map entities are fixed per mode)"
 
 #define help_server_availableModes \
 "space-separated list of modes allowed for voting and mode switching"
@@ -84,7 +81,8 @@ S_COLOR_VAL "    ta  " S_COLOR_HELP "= Team Arena weapons and holdables\n" \
 
 #define help_g_warmup \
 "warmup countdown duration in seconds once players are ready\n" \
-"Default is " S_COLOR_VAL "10" S_COLOR_HELP "; set to " S_COLOR_VAL "0 " S_COLOR_HELP "to skip warmup."
+"Default is " S_COLOR_VAL "10" S_COLOR_HELP "; set to " S_COLOR_VAL "0 " S_COLOR_HELP "to skip warmup." \
+"\nLocked/dev-only: 10. Only devmap or developer 1 can change it."
 
 #define help_sv_warmupReadyPercentage \
 "fraction of playing humans who must " S_COLOR_CMD "ready " S_COLOR_HELP "to start the warmup countdown\n" \
@@ -128,7 +126,8 @@ S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled\n" \
 S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 
 #define help_g_forcerespawn \
-"seconds before a dead player is forced to respawn (0 = disabled)"
+"seconds before a dead player is forced to respawn (0 = disabled)" \
+"\nLocked/dev-only: 20. Only devmap or developer 1 can change it."
 
 #define help_g_inactivity \
 "seconds of inactivity before a player is kicked (0 = disabled)"
@@ -144,15 +143,18 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 #define help_pmove_fixed \
 "runs player movement physics at a fixed " S_COLOR_CVAR "pmove_msec " S_COLOR_HELP "timestep\n" \
 S_COLOR_VAL "    0 " S_COLOR_HELP "= Disabled (use " S_COLOR_CVAR "pmove_float 1" S_COLOR_HELP ")\n" \
-S_COLOR_VAL "    1 " S_COLOR_HELP "= Fixed integer timestep"
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Fixed integer timestep" \
+"\nLocked/dev-only: 0. Only devmap or developer 1 can change it."
 
 #define help_pmove_msec \
-"timestep in milliseconds used when " S_COLOR_CVAR "pmove_fixed " S_COLOR_HELP "is 1 (default: " S_COLOR_VAL "8" S_COLOR_HELP ")"
+"timestep in milliseconds used when " S_COLOR_CVAR "pmove_fixed " S_COLOR_HELP "is 1 (default: " S_COLOR_VAL "8" S_COLOR_HELP ")" \
+"\nLocked/dev-only: 8. Only devmap or developer 1 can change it."
 
 #define help_pmove_float \
 "framerate-independent floating-point player movement physics\n" \
 S_COLOR_VAL "    0 " S_COLOR_HELP "= Classic integer rounding\n" \
-S_COLOR_VAL "    1 " S_COLOR_HELP "= Smooth framerate-independent physics (default)"
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Smooth framerate-independent physics (default)" \
+"\nLocked/dev-only: 1. Only devmap or developer 1 can change it."
 
 #define help_pmove_AutoHop \
 "server-side toggle allowing players to hold jump to auto-hop (" S_COLOR_CVAR "cg_autoHop" S_COLOR_HELP ")\n" \
@@ -171,7 +173,8 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Allow client " S_COLOR_CVAR "cg_autoHop"
 #define help_server_teleportMissiles \
 "allows rockets, grenades, and plasma projectiles to travel through teleporters\n" \
 S_COLOR_VAL "    0 " S_COLOR_HELP "= Projectiles stop at teleporters\n" \
-S_COLOR_VAL "    1 " S_COLOR_HELP "= Projectiles pass through teleporters"
+S_COLOR_VAL "    1 " S_COLOR_HELP "= Projectiles pass through teleporters" \
+"\nLocked/dev-only: 1. Only devmap or developer 1 can change it."
 
 // --- Voting, Rotation, Logging & Admin ---
 

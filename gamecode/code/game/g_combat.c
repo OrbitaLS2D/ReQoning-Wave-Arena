@@ -53,6 +53,9 @@ void AddScore( gentity_t *ent, vec3_t origin, int score ) {
 	ScorePlum(ent, origin, score);
 	//
 	ent->client->ps.persistant[PERS_SCORE] += score;
+	if ( G_Mode()->infected && ent->client->ps.persistant[PERS_SCORE] < 0 ) {
+		ent->client->ps.persistant[PERS_SCORE] = 0;	// RWA: Infected scores never go below 0 (QL)
+	}
 	// RWA: in round-based team modes (ca, rwa), teamScores tracks round wins, not frags
 	if ( g_gametype.integer == GT_TEAM && !G_Mode()->roundBased ) {
 		AddTeamScore( origin, ent->client->ps.persistant[PERS_TEAM], score );
@@ -105,7 +108,8 @@ void TossClientItems( gentity_t *self ) {
 	}
 
 	// drop all the powerups if not in teamplay
-	if ( g_gametype.integer != GT_TEAM ) {
+	// RWA: TDM drops powerups (Quad etc.) on death like QL; other GT_TEAM modes keep stock
+	if ( g_gametype.integer != GT_TEAM || !Q_stricmp( G_Mode()->name, "tdm" ) || !Q_stricmp( G_Mode()->name, "itdm" ) ) {
 		angle = 45;
 		for ( i = 1 ; i < PW_NUM_POWERUPS ; i++ ) {
 			if ( i == PW_FROZEN ) {	// RWA: never drop frozen state as an item
@@ -117,6 +121,9 @@ void TossClientItems( gentity_t *self ) {
 					continue;
 				}
 				drop = Drop_Item( self, item, angle );
+				if ( item->giType == IT_TEAM ) {	// RWA: remember who dropped the flag (thrown-flag capture)
+					drop->target_ent = self;
+				}
 				// decide how many seconds it has left
 				drop->count = ( self->client->ps.powerups[ i ] - level.time ) / 1000;
 				if ( drop->count < 1 ) {
@@ -544,6 +551,10 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			// RWA: Infected survivor killing a zombie earns +2 (QL g_rrInfectedZombieFragBonus)
 			int fragPoints = ( G_Mode()->infected && self->client->sess.sessionTeam == TEAM_RED ) ? 2 : 1;
 			AddScore( attacker, self->r.currentOrigin, fragPoints );
+			// RWA: QL Infected: the victim of an enemy kill loses 1
+			if ( G_Mode()->infected ) {
+				AddScore( self, self->r.currentOrigin, -1 );
+			}
 
 			// RWA: scoreboard kill counts (enemy kills only)
 			attacker->client->rwaStats.kills++;
@@ -608,10 +619,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	// if I committed suicide, the flag does not fall, it returns.
 	if (meansOfDeath == MOD_SUICIDE) {
 #ifdef MISSIONPACK
-		if ( self->client->ps.powerups[PW_NEUTRALFLAG] ) {		// only happens in One Flag CTF
-			Team_ReturnFlag( TEAM_FREE );
-			self->client->ps.powerups[PW_NEUTRALFLAG] = 0;
-		} else 
+		// RWA: QL 1-Flag: a suicide drops the flag instead of returning it
+		// (g_returnFlagOnSuicide 0); the drop happens in TossClientItems below
 #endif
 		if ( self->client->ps.powerups[PW_REDFLAG] ) {		// only happens in standard CTF
 			Team_ReturnFlag( TEAM_RED );
@@ -688,7 +697,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 	// don't allow respawn until the death anim is done
 	// g_forcerespawn may force spawning at some later time
-	self->client->respawnTime = level.time + 1700;
+	// RWA: QL g_respawn_delay_min 2100 in respawn modes; round modes keep 1700
+	self->client->respawnTime = level.time + ( ( G_Mode()->roundBased && !G_Mode()->infected ) ? 1700 : 2100 );
 
 	// remove powerups
 	memset( self->client->ps.powerups, 0, sizeof(self->client->ps.powerups) );
@@ -917,6 +927,34 @@ void G_RwaStatHit( gentity_t *ent, int weapon ) {
 
 
 /*
+================
+G_KnockbackScale
+
+RWA: QL g_knockback_<weapon> defaults for the means of death. Means of death
+without a weapon count as 1.
+================
+*/
+static float G_KnockbackScale( int mod ) {
+	switch ( mod ) {
+	case MOD_GRENADE:
+	case MOD_GRENADE_SPLASH:
+		return 1.10f;
+	case MOD_ROCKET:
+	case MOD_ROCKET_SPLASH:
+		return 0.90f;
+	case MOD_PLASMA:
+	case MOD_PLASMA_SPLASH:
+		return 1.10f;
+	case MOD_RAILGUN:
+		return 0.85f;
+	case MOD_LIGHTNING:
+		return 1.75f;
+	default:
+		return 1.0f;
+	}
+}
+
+/*
 ============
 G_Damage
 
@@ -1019,9 +1057,17 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		VectorNormalize(dir);
 	}
 
-	knockback = damage;
-	if ( knockback > 200 ) {
-		knockback = 200;
+	// RWA: QL knockback: per-weapon scales, rocket and plasma jumps have their own
+	// self scales, and the result is capped at g_max_knockback 120 (Q3: cap 200)
+	if ( targ->client && targ == attacker && ( mod == MOD_ROCKET || mod == MOD_ROCKET_SPLASH ) ) {
+		knockback = (int)( 1.10f * damage );
+	} else if ( targ->client && targ == attacker && ( mod == MOD_PLASMA || mod == MOD_PLASMA_SPLASH ) ) {
+		knockback = (int)( 1.30f * damage );
+	} else {
+		knockback = (int)( G_KnockbackScale( mod ) * damage );
+	}
+	if ( knockback > 120 ) {
+		knockback = 120;
 	}
 	if ( targ->flags & FL_NO_KNOCKBACK ) {
 		knockback = 0;
@@ -1074,6 +1120,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	// RWA: a frozen player takes no damage, but the knockback above still
 	// moves the body, so other players can shoot frozen players around
 	if ( client && client->rwaFrozen ) {
+		G_FreezeEnvironmentalDamage( targ, mod );	// RWA: QL removes the shell in lava/void/crush
 		return;
 	}
 
@@ -1114,14 +1161,17 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 #endif
 	}
 
-	// battlesuit protects from all radius damage (but takes knockback)
-	// and protects 50% against all damage
+	// RWA: QL battlesuit dampens all damage but falling, to 25%
+	// (33% in the CTF factories: ctf, oneflag). Knockback is unchanged.
 	if ( client && client->ps.powerups[PW_BATTLESUIT] ) {
 		G_AddEvent( targ, EV_POWERUP_BATTLESUIT, 0 );
-		if ( ( dflags & DAMAGE_RADIUS ) || ( mod == MOD_FALLING ) ) {
-			return;
+		if ( mod != MOD_FALLING ) {
+			float dampen = 0.25f;
+			if ( g_gametype.integer == GT_CTF || g_gametype.integer == GT_1FCTF ) {
+				dampen = 0.33f;
+			}
+			damage = (int)( (float)damage * dampen );
 		}
-		damage *= 0.5;
 	}
 
 	// always give half damage if hurting self
@@ -1195,6 +1245,23 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		}
 		attacker->client->rwaStats.damageGiven += dealt;
 		client->rwaStats.damageTaken += dealt;
+
+		// RWA: QL Clan Arena: +1 point per 100 damage (health + armor) to enemies
+		if ( G_Mode()->roundBased && !G_Mode()->freeze && !G_Mode()->infected
+			&& g_gametype.integer == GT_TEAM && !level.warmupTime
+			&& level.roundState == ROUND_ACTIVE ) {
+			int dmg = dealt;
+			if ( damage < RWA_HIT_MAX ) {
+				int hp = targ->health > 0 ? targ->health : 0;
+				// asave is already capped at the armor the target had
+				dmg = ( take < hp ? take : hp ) + asave;
+			}
+			attacker->client->rwaRoundDamage += dmg;
+			while ( attacker->client->rwaRoundDamage >= 100 ) {
+				attacker->client->rwaRoundDamage -= 100;
+				AddScore( attacker, attacker->r.currentOrigin, 1 );
+			}
+		}
 	}
 
 	// add to the attacker's hit counter (if the target isn't a general entity like a prox mine)

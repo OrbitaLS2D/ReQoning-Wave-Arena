@@ -1947,8 +1947,6 @@ static void StartServer_LoadServerScriptData(void)
 	int value, gametype;
 
 	s_scriptdata.server.pure = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_pure" ));
-	s_scriptdata.server.pmove_fixed = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_pmove_fixed" ));
-	s_scriptdata.server.pmove_msec = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( "uie_pmove_msec" ));
 
 	s_scriptdata.server.smoothclients = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_smoothclients" ));
 	s_scriptdata.server.syncClients = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_syncclients" ));
@@ -1986,9 +1984,6 @@ static void StartServer_LoadServerScriptData(void)
 	// reset server text control
 	Q_strncpyz( s_scriptdata.server.hostname, UI_Cvar_VariableString(va(s, "hostname")), MAX_HOSTNAME_LENGTH );
 
-	s_scriptdata.server.forceRespawn = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue(va(s, "ForceRespawn")));
-	// RWA: Start Server Warmup time field; default 10 matches g_warmup (was 20). 0 is allowed.
-	s_scriptdata.server.warmupTime = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( va(s, "WarmUp") ));
 
 	// RWA: Match Start values come straight from the server cvars (registered in ui_cvar.h)
 	s_scriptdata.server.minPlayers = (int)Com_Clamp(1, 64, trap_Cvar_VariableValue("g_minPlayers"));
@@ -2038,8 +2033,6 @@ static void StartServer_SaveServerScriptData(void)
 
 	trap_Cvar_SetValue( "uie_pure", s_scriptdata.server.pure);
 
-	trap_Cvar_SetValue( "uie_pmove_fixed", s_scriptdata.server.pmove_fixed);
-	trap_Cvar_SetValue( "uie_pmove_msec", s_scriptdata.server.pmove_msec);
 	trap_Cvar_SetValue( "uie_smoothclients", s_scriptdata.server.smoothclients);
 
 	trap_Cvar_SetValue( "uie_syncclients", s_scriptdata.server.syncClients);
@@ -2073,9 +2066,7 @@ static void StartServer_SaveServerScriptData(void)
 	//
 
 	trap_Cvar_Set(va(s, "hostname"), s_scriptdata.server.hostname);
-	trap_Cvar_SetValue(va(s, "ForceRespawn"), s_scriptdata.server.forceRespawn);
 
-	trap_Cvar_SetValue(va(s, "WarmUp"), s_scriptdata.server.warmupTime);
 
 	// RWA: Match Start values are the server cvars themselves
 	trap_Cvar_SetValue("g_minPlayers", s_scriptdata.server.minPlayers);

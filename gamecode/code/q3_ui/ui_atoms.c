@@ -954,6 +954,35 @@ RWA: measure up to maxChars characters of str (or full string if maxChars < 0)
 in virtual 640x480 pixels, matching UI_DrawString sizing for edit fields.
 =================
 */
+// RWA: centered, shadowed text at a custom size, used by the compact map vote
+int UI_SizedStringWidth( const char *str, float fontH ) {
+	if ( !str ) {
+		return 0;
+	}
+	if ( !UI_TTFReady() ) {
+		return UI_StringWidthN( str, -1, UI_SMALLFONT );
+	}
+	return (int)( UI_TTFStringWidth( str, fontH, qfalse, qtrue ) + 0.5f );
+}
+
+void UI_DrawCenteredSizedString( int x, int y, int boxH, float fontH, const char *str, vec4_t color ) {
+	vec4_t	dropcolor;
+	float	left;
+
+	if ( !str ) {
+		return;
+	}
+	if ( !UI_TTFReady() ) {
+		UI_DrawString( x, y, str, UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW, color );
+		return;
+	}
+	left = (float)( x - (int)( UI_TTFStringWidth( str, fontH, qfalse, qtrue ) * 0.5f + 0.5f ) );
+	dropcolor[0] = dropcolor[1] = dropcolor[2] = 0;
+	dropcolor[3] = color[3];
+	UI_DrawTTFString2( left + 1, (float)( y + 1 ), (float)boxH, str, dropcolor, fontH, qfalse, qtrue );
+	UI_DrawTTFString2( left, (float)y, (float)boxH, str, color, fontH, qfalse, qfalse );
+}
+
 int UI_StringWidthN( const char *str, int maxChars, int style ) {
 	float ttfH, sc, w = 0.0f;
 	int charw, count = 0;
@@ -1052,6 +1081,10 @@ void UI_KeyEvent( int key, int down ) {
 	sfxHandle_t		s;
 
 	UI_VideoCheck( trap_Milliseconds() );
+	if ( UI_EomMapVoteStatsKey( key, down ) ) {	// RWA
+		return;
+	}
+
 	if (!uis.activemenu) {
 		return;
 	}

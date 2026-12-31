@@ -972,6 +972,19 @@ static qboolean AllowTeamSwitch( int clientNum, team_t newTeam ) {
 		}
 
 		// It's ok, the team we are switching to has less or same number of players
+
+		// RWA: QL: a player on a team cannot switch to the other team while the
+		// teams are even (it would leave them two apart)
+		{
+			team_t oldTeam = level.clients[clientNum].sess.sessionTeam;
+			if ( ( oldTeam == TEAM_RED || oldTeam == TEAM_BLUE )
+				&& ( newTeam == TEAM_RED || newTeam == TEAM_BLUE ) && newTeam != oldTeam
+				&& counts[TEAM_RED] == counts[TEAM_BLUE] ) {
+				trap_SendServerCommand( clientNum, va( "cp \"%s team has too many players.\n\"",
+					newTeam == TEAM_RED ? "Red" : "Blue" ) );
+				return qfalse;
+			}
+		}
 	}
 
 	return qtrue;
@@ -1056,6 +1069,12 @@ qboolean SetTeam( gentity_t *ent, const char *s ) {
 		} else {
 			// pick the team with the least number of players
 			team = RWA_PickTeam( clientNum, ( ent->r.svFlags & SVF_BOT ) ? qtrue : qfalse );	// RWA: was PickTeam( clientNum )
+		}
+		// RWA: QL: a colour can be chosen only while the match waits for players;
+		// once the countdown or the match is under way, a joining spectator goes
+		// to the smaller team
+		if ( client->sess.sessionTeam == TEAM_SPECTATOR && level.warmupTime >= 0 ) {
+			team = RWA_PickTeam( clientNum, ( ent->r.svFlags & SVF_BOT ) ? qtrue : qfalse );
 		}
 
 		// RWA: queue (TODO 37): a spectator who finds no room on either team gets in line
@@ -1259,6 +1278,14 @@ void StopFollowing( gentity_t *ent, qboolean release ) {
 	client = ent->client;
 
 	if ( client->rwaEliminated ) {	// RWA: stay on team as free-roaming round spectator
+		// RWA: QL rule: only free-float once the whole team is out
+		if ( G_RoundLockedToFollow( ent ) ) {
+			if ( client->sess.spectatorState != SPECTATOR_FOLLOW
+				|| !G_RoundIsAlive( client->sess.spectatorClient ) ) {
+				G_RoundPickFollowTarget( ent );
+			}
+			return;
+		}
 		client->sess.spectatorState = SPECTATOR_FREE;
 		client->sess.spectatorClient = -1;
 		return;
@@ -1279,6 +1306,59 @@ void StopFollowing( gentity_t *ent, qboolean release ) {
 	client->ps.clientNum = ent - g_entities;
 }
 
+
+/*
+=================
+Cmd_DropFlag_f
+
+RWA: QL "dropflag" (bind a key to it). 1-Flag CTF only: the carried neutral
+flag is placed 64 units ahead (QL g_throwFlagVelocity 0), if the path is
+clear, and returns after 10 seconds unless picked up.
+=================
+*/
+static void Cmd_DropFlag_f( gentity_t *ent ) {
+	playerState_t	*ps;
+	vec3_t	angles = { 0, 0, 0 }, forward, origin, mins, maxs;
+	trace_t	trace;
+	gentity_t	*drop;
+	gitem_t	*item;
+	int		i;
+
+	if ( !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
+		return;
+	}
+	if ( g_gametype.integer != GT_1FCTF ) {
+		trap_SendServerCommand( ent - g_entities, "print \"DropFlag is not available in non-flag gametypes.\n\"" );
+		return;
+	}
+	ps = &ent->client->ps;
+	if ( ps->pm_type == PM_SPECTATOR || ent->health <= 0 || !ps->powerups[PW_NEUTRALFLAG] ) {
+		return;
+	}
+	item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
+	if ( !item ) {
+		return;
+	}
+	VectorSet( mins, -ITEM_RADIUS, -ITEM_RADIUS, -ITEM_RADIUS );
+	VectorSet( maxs, ITEM_RADIUS, ITEM_RADIUS, 35 );
+	angles[YAW] = ps->viewangles[YAW];
+	AngleVectors( angles, forward, NULL, NULL );
+	for ( i = 0; i < 3; i++ ) {
+		origin[i] = ps->origin[i] + forward[i] * 64.0f;
+	}
+	trap_Trace( &trace, ps->origin, mins, maxs, origin, ENTITYNUM_NONE, CONTENTS_SOLID );
+	if ( trace.fraction != 1.0f ) {
+		return;
+	}
+	drop = LaunchItem( item, origin, vec3_origin );
+	drop->nextthink = level.time + 10000;
+	drop->s.clientNum = ent->s.clientNum;
+	drop->s.time = level.time;
+	drop->physicsObject = qtrue;
+	drop->physicsBounce = 0.25f;
+	drop->target_ent = ent;
+	ps->powerups[PW_NEUTRALFLAG] = 0;
+}
 
 /*
 =================
@@ -1337,6 +1417,13 @@ static void Cmd_Follow_f( gentity_t *ent ) {
 	char	arg[MAX_TOKEN_CHARS];
 
 	if ( trap_Argc() != 2 ) {
+		// RWA: eliminated round players never free-float while a teammate lives
+		if ( ent->client->rwaEliminated && G_RoundLockedToFollow( ent ) ) {
+			if ( ent->client->sess.spectatorState != SPECTATOR_FOLLOW ) {
+				G_RoundPickFollowTarget( ent );
+			}
+			return;
+		}
 		if ( ent->client->sess.spectatorState == SPECTATOR_FOLLOW ) {
 			StopFollowing( ent, qtrue );
 		}
@@ -1365,6 +1452,19 @@ static void Cmd_Follow_f( gentity_t *ent ) {
 		ent->client->sess.losses++;
 	}
 
+	// RWA: an eliminated round player stays on their team and may only
+	// follow a living teammate
+	if ( ent->client->rwaEliminated && ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
+		if ( G_RoundLockedToFollow( ent ) ) {
+			if ( !G_RoundIsAlive( i ) ) {
+				return;
+			}
+			if ( g_gametype.integer >= GT_TEAM &&
+				level.clients[ i ].sess.sessionTeam != ent->client->sess.sessionTeam ) {
+				return;
+			}
+		}
+	} else
 	// first set them to spectator
 	if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
 		SetTeam( ent, "spectator" );
@@ -1753,7 +1853,6 @@ static const char *voteCommands[] = {
 	"fraglimit",
 	"capturelimit",
 	"roundlimit",	// RWA: round-based modes
-	"ruleset",	// RWA: g_ruleset vq3/ta, warmup only, pickup modes only
 	"abort",	// RWA: back to warmup, match only, only if server_availableVotes lists it
 	"spectate",	// RWA: move a player to spectator
 	"spec"		// RWA: alias of spectate
@@ -1800,7 +1899,6 @@ static void G_SendVoteCommandList( int clientNum, const char *heading ) {
 		"mode",
 		"nextmap",
 		"roundlimit",
-		"ruleset",
 		"spectate",
 		"timelimit"
 	};
@@ -1878,7 +1976,8 @@ void G_CheckAvailableVotes( void ) {
 			list++;
 		}
 		tok[n] = '\0';
-		if ( !n || !Q_stricmp( tok, "*" ) ) {
+		// RWA: old configs list the retired ruleset vote; ignore it silently
+		if ( !n || !Q_stricmp( tok, "*" ) || !Q_stricmp( tok, "ruleset" ) ) {
 			continue;
 		}
 		known = qfalse;
@@ -1934,6 +2033,12 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 	// point cmd on first argument
 	while ( *command == ' ' || *command == '\t' )
 		command++;
+
+	// RWA: map entities are fixed per mode
+	if ( !Q_stricmp( buf, "ruleset" ) ) {
+		trap_SendServerCommand( clientNum, "print \"Ruleset voting is removed. Map entities are fixed per mode.\n\"" );
+		return qfalse;
+	}
 
 	for ( i = 0; i < ARRAY_LEN( voteCommands ); i++ ) {
 		if ( !tooLong && !Q_stricmp( buf, voteCommands[i] ) ) { // RWA: tooLong never matches
@@ -2034,42 +2139,6 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		} else {
 			BG_sprintf( base, "applymode %s", m->name );
 		}
-		return qtrue;
-	}
-
-	// RWA: callvote ruleset <vq3|ta>. Only in the pickup modes that follow
-	// g_ruleset (1v1, 2v2, mt, ffa, tdm, ft), and only during warmup. A passed
-	// vote runs applyruleset, which sets g_ruleset and restarts the map.
-	if ( Q_stricmp( buf, "ruleset" ) == 0 ) {
-		const char	*mode = G_Mode()->name;
-		char		value[32];
-		const char	*p;
-		int			n;
-
-		if ( Q_stricmp( mode, "1v1" ) && Q_stricmp( mode, "2v2" ) &&
-			Q_stricmp( mode, "mt" ) && Q_stricmp( mode, "ffa" ) &&
-			Q_stricmp( mode, "tdm" ) && Q_stricmp( mode, "ft" ) ) {
-			trap_SendServerCommand( clientNum, "print \"Ruleset voting is not available in this mode.\n\"" );
-			return qfalse;
-		}
-		if ( !level.warmupTime ) {
-			trap_SendServerCommand( clientNum, "print \"Ruleset can only be voted during warmup.\n\"" );
-			return qfalse;
-		}
-		p = command;
-		n = 0;
-		while ( *p && *p != ' ' && *p != '\t' && n < (int)sizeof( value ) - 1 ) {
-			value[n++] = *p++;
-		}
-		value[n] = 0;
-		while ( *p == ' ' || *p == '\t' ) {
-			p++;
-		}
-		if ( *p || ( Q_stricmp( value, "vq3" ) && Q_stricmp( value, "ta" ) ) ) {
-			trap_SendServerCommand( clientNum, "print \"Usage: callvote ruleset <vq3|ta>\n\"" );
-			return qfalse;
-		}
-		BG_sprintf( base, "applyruleset %s", Q_stricmp( value, "ta" ) ? "vq3" : "ta" );
 		return qtrue;
 	}
 
@@ -2351,11 +2420,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 					"mode %s", m->title );
 			}
 		}
-	}
-	// RWA: passed ruleset votes execute "applyruleset <vq3|ta>", but the vote bar shows "ruleset <vq3|ta>"
-	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "applyruleset ", 13 ) ) {
-		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ),
-			"ruleset %s", level.voteString + 13 );
 	}
 	// RWA: passed nextmap votes execute "rotate", but the vote bar shows nextmap
 	if ( !strchr( level.voteString, ';' ) && !Q_strncmp( level.voteString, "rotate", 6 ) &&
@@ -2871,6 +2935,8 @@ void ClientCommand( int clientNum ) {
 		return;
 	}
 
+	if (Q_stricmp (cmd, "dropflag") == 0)	// RWA: QL 1-Flag flag throw
+		Cmd_DropFlag_f (ent);
 	if (Q_stricmp (cmd, "give") == 0)
 		Cmd_Give_f (ent);
 	else if (Q_stricmp (cmd, "loaded") == 0)

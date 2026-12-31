@@ -57,6 +57,7 @@ void G_FreezeClearClient( gclient_t *cl ) {
 		return;
 	}
 	cl->rwaFrozen = qfalse;
+	cl->rwaFreezeRespawn = qfalse;
 	cl->rwaFreezeTime = 0;
 	cl->rwaThawTimeLeft = 0;
 	cl->rwaThawHelper = -1;
@@ -65,23 +66,82 @@ void G_FreezeClearClient( gclient_t *cl ) {
 	cl->ps.stats[STAT_THAW] = 0;
 }
 
+#define RWA_FREEZE_ENV_RESPAWN_MS	5000	// QL g_freezeEnvironmentalRespawnDelay
+#define RWA_FREEZE_RESPAWN_MIN_MS	2100	// QL g_respawn_delay_min
+
 /*
 ==================
-G_FreezeRelocateEnvironmental
+G_FreezeRemove
 
-When a player freezes due to an environmental hazard (void pit, lava, slime,
-crush, telefrag), relocate their frozen shell to a spawn point so teammates
-can actually reach them to thaw them.
+RWA: QL G_FreezeRemove. The frozen shell is shattered and removed. If the
+team still has someone alive, the player becomes dead and respawns alive
+(after 2100 ms, on attack, or forced 2400 ms later). If nobody on the team
+is alive the round is lost and the player waits for the next round.
 ==================
 */
-static void G_FreezeRelocateEnvironmental( gentity_t *self ) {
-	vec3_t	spawnOrigin, spawnAngles;
+static void G_FreezeRemove( gentity_t *ent ) {
+	gclient_t	*cl = ent->client;
+	gentity_t	*te;
+	int			i, alive = 0;
 
-	SelectSpawnPoint( self, self->r.currentOrigin, spawnOrigin, spawnAngles );
-	G_SetOrigin( self, spawnOrigin );
-	VectorCopy( spawnOrigin, self->client->ps.origin );
-	self->client->ps.eFlags ^= EF_TELEPORT_BIT;
-	SetClientViewAngle( self, spawnAngles );
+	G_FreezeClearClient( cl );
+	cl->ps.pm_type = PM_DEAD;
+	ent->health = cl->ps.stats[STAT_HEALTH] = GIB_HEALTH;
+	cl->respawnTime = level.time + RWA_FREEZE_RESPAWN_MIN_MS;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		if ( i != ent - g_entities && G_RoundIsAlive( i )
+			&& level.clients[ i ].sess.sessionTeam == cl->sess.sessionTeam ) {
+			alive++;
+		}
+	}
+	if ( !alive || level.warmupTime ) {
+		cl->rwaFreezeRespawn = qfalse;
+		ent->takedamage = qfalse;
+		ent->r.contents = 0;
+		trap_UnlinkEntity( ent );
+		G_RoundRefreshCounts();
+		return;
+	}
+
+	te = G_TempEntity( ent->r.currentOrigin, EV_OBITUARY );
+	te->s.eventParm = MOD_THAW;
+	te->s.otherEntityNum = (int)( ent - g_entities );
+	te->s.otherEntityNum2 = ENTITYNUM_WORLD;
+	te->r.svFlags = SVF_BROADCAST;
+
+	te = G_TempEntity( ent->r.currentOrigin, EV_GLOBAL_TEAM_SOUND );
+	te->r.svFlags |= SVF_BROADCAST;
+	te->s.eventParm = ( cl->sess.sessionTeam == TEAM_RED ) ? GTS_RED_RETURN : GTS_BLUE_RETURN;
+
+	GibEntity( ent, ENTITYNUM_WORLD );
+	cl->rwaFreezeRespawn = qtrue;
+	G_RoundRefreshCounts();
+}
+
+/*
+==================
+G_FreezeEnvironmentalDamage
+
+RWA: QL rule for a frozen body hit by the environment. Falling, crush and
+telefrag shatter it at once; lava, slime and the void shatter it once it
+has been frozen for 5 s. Returns qtrue if the body was removed.
+==================
+*/
+qboolean G_FreezeEnvironmentalDamage( gentity_t *targ, int mod ) {
+	gclient_t	*cl;
+
+	if ( !targ || !targ->client || !targ->client->rwaFrozen || !G_Mode()->freeze ) {
+		return qfalse;
+	}
+	cl = targ->client;
+	if ( mod == MOD_FALLING || mod == MOD_TELEFRAG || mod == MOD_CRUSH
+		|| ( ( mod == MOD_SLIME || mod == MOD_LAVA || mod == MOD_SUICIDE || mod == MOD_TRIGGER_HURT )
+			&& level.time > cl->rwaFreezeTime + RWA_FREEZE_ENV_RESPAWN_MS ) ) {
+		G_FreezeRemove( targ );
+		return qtrue;
+	}
+	return qfalse;
 }
 
 /*
@@ -103,12 +163,7 @@ void G_FreezePlayer( gentity_t *self, gentity_t *inflictor, gentity_t *attacker,
 	}
 	cl = self->client;
 
-	// Relocate out of void/lava/slime/crush so teammates can reach the frozen shell.
-	if ( meansOfDeath == MOD_TRIGGER_HURT || meansOfDeath == MOD_LAVA ||
-		meansOfDeath == MOD_SLIME || meansOfDeath == MOD_CRUSH ||
-		meansOfDeath == MOD_TELEFRAG ) {
-		G_FreezeRelocateEnvironmental( self );
-	}
+	G_FreezeClearClient( cl );	// clears any old respawn flag
 
 	thawMs = G_Mode()->thawTime;
 	if ( thawMs <= 0 ) {
@@ -139,6 +194,12 @@ void G_FreezePlayer( gentity_t *self, gentity_t *inflictor, gentity_t *attacker,
 
 	BG_PlayerStateToEntityState( &cl->ps, &self->s, qtrue );
 	trap_LinkEntity( self );
+
+	// RWA: QL G_FreezeDeath: a freeze by falling, crush or telefrag shatters
+	// the shell at once (lava, slime and the void do it after 5 s, in G_Damage)
+	if ( meansOfDeath == MOD_FALLING || meansOfDeath == MOD_TELEFRAG || meansOfDeath == MOD_CRUSH ) {
+		G_FreezeRemove( self );
+	}
 
 	G_RoundOnClientDeath( self );
 }

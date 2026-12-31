@@ -562,7 +562,8 @@ static void CG_TouchTriggerPrediction( void ) {
 
 	spectator = ( cg.predictedPlayerState.pm_type == PM_SPECTATOR );
 
-	if ( cg.predictedPlayerState.pm_type != PM_NORMAL && !spectator ) {
+	// RWA: frozen players are launched by jump pads too (QL)
+	if ( cg.predictedPlayerState.pm_type != PM_NORMAL && !spectator && cg.predictedPlayerState.pm_type != PM_FREEZE ) {
 		return;
 	}
 
@@ -992,6 +993,7 @@ void CG_PredictPlayerState( void ) {
 	cg_pmove.pmove_float = cgs.pmove_float;	// RWA
 	cg_pmove.grapplePull = cgs.g_grapplePull;
 	cg_pmove.noFootsteps = cgs.noFootsteps || ( cgs.modeRules && cgs.modeRules->infected && cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED );	// RWA: no zombie footsteps in Infected
+	cg_pmove.duelPhysics = cgs.modeRules && cgs.modeRules->gametype == GT_TOURNAMENT && !cgs.modeRules->roundBased;	// RWA: QL duel movement settings for 1v1 and mt
 	cg_pmove.autoHop = cg_autoHop.integer != 0 && cgs.pmove_autoHop;	// RWA: cg_autoHop (userinfo) and server pmove_AutoHop, so both pmoves match
 
 	// Like the comments described above, a player's state is entirely
@@ -1164,7 +1166,11 @@ void CG_PredictPlayerState( void ) {
 		// modes, no weapon fire and no fire animation during the countdown
 		// before each round. Warmup, including the ready countdown, can fire.
 		if ( cgs.modeRules && cgs.modeRules->roundBased
-			&& !cg.warmup && cgs.roundState == ROUND_COUNTDOWN ) {
+			&& !cg.warmup && ( cgs.roundState == ROUND_COUNTDOWN || cgs.roundState == ROUND_OVER ) ) {	// RWA: also locked after the round ends (QL)
+			cg.predictedPlayerState.pm_flags |= PMF_ATTACK_LOCKOUT;
+		} else if ( ( !cgs.modeRules || !cgs.modeRules->roundBased )
+			&& atoi( CG_ConfigString( CS_WARMUP ) ) > 0 ) {
+			// RWA: non-round modes lock weapon fire during the pre-match ready countdown
 			cg.predictedPlayerState.pm_flags |= PMF_ATTACK_LOCKOUT;
 		} else {
 			cg.predictedPlayerState.pm_flags &= ~PMF_ATTACK_LOCKOUT;

@@ -937,7 +937,7 @@ static void G_FinishPendingMode( void ) {
 		return;
 	}
 	// RWA: devmap loads any existing map and still applies the named mode
-	if ( !trap_Cvar_VariableIntegerValue( "rwa_devmapLoad" ) &&
+	if ( trap_Cvar_VariableIntegerValue( "rwa_devmapLoad" ) <= 0 &&
 		!G_MapFitsMode( g_mapname.string, m ) ) {
 		G_Printf( "Map %s does not fit mode %s; ignored\n", g_mapname.string, m->name );
 		trap_Cvar_Set( "g_modePending", "" );
@@ -948,6 +948,75 @@ static void G_FinishPendingMode( void ) {
 	G_QueueMapCommand( "map_restart 0\n", g_mapname.string,
 		RWA_MAPCMD_SETPENDING | RWA_MAPCMD_LATCHGT );
 	G_Printf( "mode %s: g_gametype %i, restarting\n", m->name, m->gametype );
+}
+
+/*
+=================
+G_EnforceDevOnlyCvars
+
+RWA: keep servers consistent. These settings can only differ from their
+locked values on a devmap or with developer 1.
+=================
+*/
+typedef struct {
+	vmCvar_t	*cvar;
+	const char	*name;
+	const char	*locked;
+} devOnlyCvar_t;	// RWA
+
+extern vmCvar_t bot_rocketjump;
+static qboolean g_devOnlyNoted;
+static int g_effectiveWarmup;
+
+void G_EnforceDevOnlyCvars( void ) {	// RWA
+	static const devOnlyCvar_t locked[] = {
+		{ &g_warmup, "g_warmup", "10" },
+		{ &server_teleportMissiles, "server_teleportMissiles", "1" },
+		{ &bot_rocketjump, "bot_rocketjump", "1" },
+		{ &g_forcerespawn, "g_forcerespawn", "20" },
+		{ &pmove_fixed, "pmove_fixed", "0" },
+		{ &pmove_msec, "pmove_msec", "8" },
+		{ &pmove_float, "pmove_float", "1" }
+	};
+	vmCvar_t	*cv;
+	char		changed[256];
+	int			i, load, cheats;
+
+	if ( trap_Cvar_VariableIntegerValue( "developer" ) ) {
+		return;
+	}
+	// RWA: the engine sets sv_cheats only after SV_SpawnServer returns
+	load = trap_Cvar_VariableIntegerValue( "rwa_devmapLoad" );
+	if ( load > 0 ) {
+		cheats = 1;
+	} else if ( load < 0 ) {
+		cheats = 0;
+	} else {
+		cheats = trap_Cvar_VariableIntegerValue( "sv_cheats" );
+	}
+	if ( cheats ) {
+		return;
+	}
+
+	changed[0] = '\0';
+	for ( i = 0; i < (int)ARRAY_LEN( locked ); i++ ) {
+		cv = locked[i].cvar;
+		trap_Cvar_Update( cv );
+		if ( strcmp( cv->string, locked[i].locked ) ) {
+			trap_Cvar_Set( locked[i].name, locked[i].locked );
+			trap_Cvar_Update( cv );
+			if ( changed[0] ) {
+				Q_strcat( changed, sizeof( changed ), ", " );
+			}
+			Q_strcat( changed, sizeof( changed ), locked[i].name );
+			Q_strcat( changed, sizeof( changed ), " " );
+			Q_strcat( changed, sizeof( changed ), locked[i].locked );
+		}
+	}
+	if ( changed[0] && !g_devOnlyNoted ) {
+		g_devOnlyNoted = qtrue;
+		G_Printf( S_COLOR_YELLOW "Dev-only settings (devmap or developer 1), using locked values: %s\n", changed );
+	}
 }
 
 void G_RegisterCvars( void ) {
@@ -970,22 +1039,10 @@ void G_RegisterCvars( void ) {
 		G_RemapTeamShaders();
 	}
 
-	// RWA: one-time move of the old 20 second ready countdown to the new
-	// default of 10. A config saved before 1.11 keeps g_warmup 20, which wins
-	// over the new default. Only the exact old default is changed, and only
-	// once, so a later choice of 20 sticks. A dedicated server never saves
-	// rwa_warmup10, so there a g_warmup 20 in rwaserver.cfg is read as 10.
-	{
-		char done[8];
-		trap_Cvar_Register( NULL, "rwa_warmup10", "0", CVAR_ARCHIVE );
-		trap_Cvar_VariableStringBuffer( "rwa_warmup10", done, sizeof( done ) );
-		if ( !atoi( done ) ) {
-			if ( g_warmup.integer == 20 ) {
-				trap_Cvar_Set( "g_warmup", "10" );
-			}
-			trap_Cvar_Set( "rwa_warmup10", "1" );
-		}
-	}
+	// RWA: enforce before anything reads the settings
+	g_devOnlyNoted = qfalse;
+	trap_Cvar_Register( &bot_rocketjump, "bot_rocketjump", "1", 0 );
+	G_EnforceDevOnlyCvars();
 
 	// check some things
 	G_NormalizeGametype();
@@ -1051,14 +1108,14 @@ void G_RegisterCvars( void ) {
 			"g_splashRadiusRL", "g_velocityRL", "g_damageLG", "g_damageRG", "g_damagePG",
 			"g_splashDamagePG", "g_splashRadiusPG", "g_damageBFG", "g_splashDamageBFG",
 			"g_splashRadiusBFG", "g_damageNG", "g_damagePL", "g_splashRadiusPL", "g_damageCG",
-			"g_unlagged", "sv_mapPoolDir"
+			"g_unlagged", "sv_mapPoolDir", "g_ruleset"
 		};
 		char val[MAX_CVAR_VALUE_STRING];
 		int r;
 
 		for ( r = 0; r < (int)ARRAY_LEN( retired ); r++ ) {
 			trap_Cvar_VariableStringBuffer( retired[r], val, sizeof( val ) );
-			if ( val[0] ) {
+			if ( val[0] && !( !strcmp( retired[r], "g_ruleset" ) && !Q_stricmp( val, "vq3" ) ) ) {
 				G_Printf( S_COLOR_YELLOW "%s is ignored in RWA. Rules are set by the mode.\n", retired[r] );
 			}
 		}
@@ -1071,6 +1128,7 @@ void G_RegisterCvars( void ) {
 	}
 
 	level.warmupModificationCount = g_warmup.modificationCount;
+	g_effectiveWarmup = g_warmup.integer;	// RWA
 }
 
 /*
@@ -1258,6 +1316,21 @@ static void G_UpdateCvars( void ) {
 	trap_Cvar_Update( &g_roundlimit );
 	trap_Cvar_Update( &g_timelimit );
 	G_NoteLimitCvarChanges();
+
+	// RWA: force dev-only cvars and do not announce ignored changes
+	G_EnforceDevOnlyCvars();
+	if ( !trap_Cvar_VariableIntegerValue( "developer" ) &&
+		!trap_Cvar_VariableIntegerValue( "sv_cheats" ) ) {
+		for ( i = 0, cv = gameCvarTable ; i < ARRAY_LEN( gameCvarTable ) ; i++, cv++ ) {
+			if ( cv->vmCvar == &g_warmup || cv->vmCvar == &g_forcerespawn ) {
+				cv->modificationCount = cv->vmCvar->modificationCount;
+			}
+		}
+		if ( g_warmup.integer == g_effectiveWarmup ) {
+			level.warmupModificationCount = g_warmup.modificationCount;
+		}
+	}
+	g_effectiveWarmup = g_warmup.integer;
 
 	for ( i = 0, cv = gameCvarTable ; i < ARRAY_LEN( gameCvarTable ) ; i++, cv++ ) {
 		if ( cv->vmCvar ) {
@@ -2639,7 +2712,10 @@ static void CheckExitRules( void ) {
 		return;
 	}
 
-	if ( g_timelimit.integer && !level.warmupTime && G_Mode()->overtime <= 0 ) {	// RWA: overtime modes are handled above
+	if ( g_timelimit.integer && !level.warmupTime && G_Mode()->overtime <= 0	// RWA: overtime modes are handled above
+		// RWA: freeze modes check the timelimit only when a round ends (QL),
+		// so the clock never cuts a round short; a tie plays on (sudden death)
+		&& !( G_Mode()->freeze && G_Mode()->roundBased && level.roundState != ROUND_OVER ) ) {
 		if ( level.time - level.startTime >= g_timelimit.integer*60000 ) {
 			G_BroadcastServerCommand( -1, "print \"Timelimit hit.\n\"");
 			LogExit( "Timelimit hit." );

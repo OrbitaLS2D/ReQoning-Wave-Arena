@@ -25,7 +25,8 @@ Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
 
 #include "g_local.h"
 
-#define RWA_ROUND_COUNTDOWN_MS	5000
+#define RWA_ROUND_COUNTDOWN_MS	10000	// RWA: QL g_roundWarmupDelay (CA-style modes, and Round 1 in every round mode)
+#define RWA_FREEZE_COUNTDOWN_MS	4000	// RWA: QL g_freezeRoundDelay (freeze modes after Round 1)
 #define RWA_ROUND_OVER_MS		3500
 #define RWA_INFECTED_SPREAD_MS		40000	// QL g_rrInfectedSpreadTime (40s)
 #define RWA_INFECTED_SPREAD_WARN_MS	10000	// QL g_rrInfectedSpreadWarningTime (10s)
@@ -87,7 +88,17 @@ this command and is sent to the client for prediction.
 void G_RoundUpdateAttackLockout( gclient_t *client ) {
 	qboolean	locked = qfalse;
 
-	if ( !client || !G_Mode()->roundBased ) {
+	if ( !client ) {
+		return;
+	}
+	if ( !G_Mode()->roundBased ) {
+		// RWA: non-round modes lock weapon fire during the pre-match ready
+		// countdown ("3, 2, 1, Fight"); warmup itself stays free-fire
+		if ( level.warmupTime > 0 ) {
+			client->ps.pm_flags |= PMF_ATTACK_LOCKOUT;
+		} else {
+			client->ps.pm_flags &= ~PMF_ATTACK_LOCKOUT;
+		}
 		return;
 	}
 	// RWA: warmup, both while waiting for ready and during the ready
@@ -95,6 +106,12 @@ void G_RoundUpdateAttackLockout( gclient_t *client ) {
 	// round blocks it.
 	if ( !level.warmupTime && level.roundState == ROUND_COUNTDOWN ) {
 		locked = qtrue;		// countdown before a round
+	}
+	// RWA: QL also locks weapon fire once the round is over, so nobody
+	// (and nobody following them) sees shots or the LG beam after the
+	// deciding kill.
+	if ( !level.warmupTime && level.roundState == ROUND_OVER ) {
+		locked = qtrue;
 	}
 	if ( locked ) {
 		client->ps.pm_flags |= PMF_ATTACK_LOCKOUT;
@@ -146,13 +163,14 @@ static void G_RoundCountSides( int *aliveA, int *aliveB, int *totalA, int *total
 				aTotal++;
 				if ( G_RoundIsAlive( i ) ) {
 					aAlive++;
-					aHp += cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+					// RWA: freeze modes break a time-out tie on health only (QL)
+					aHp += cl->ps.stats[ STAT_HEALTH ] + ( G_Mode()->freeze ? 0 : cl->ps.stats[ STAT_ARMOR ] );
 				}
 			} else if ( cl->sess.sessionTeam == TEAM_BLUE ) {
 				bTotal++;
 				if ( G_RoundIsAlive( i ) ) {
 					bAlive++;
-					bHp += cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+					bHp += cl->ps.stats[ STAT_HEALTH ] + ( G_Mode()->freeze ? 0 : cl->ps.stats[ STAT_ARMOR ] );
 				}
 			}
 		}
@@ -171,14 +189,14 @@ static void G_RoundCountSides( int *aliveA, int *aliveB, int *totalA, int *total
 				aTotal = 1;
 				if ( G_RoundIsAlive( i ) ) {
 					aAlive = 1;
-					aHp = cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+					aHp = cl->ps.stats[ STAT_HEALTH ] + ( G_Mode()->freeze ? 0 : cl->ps.stats[ STAT_ARMOR ] );
 				}
 			} else if ( dB < 0 ) {
 				dB = i;
 				bTotal = 1;
 				if ( G_RoundIsAlive( i ) ) {
 					bAlive = 1;
-					bHp = cl->ps.stats[ STAT_HEALTH ] + cl->ps.stats[ STAT_ARMOR ];
+					bHp = cl->ps.stats[ STAT_HEALTH ] + ( G_Mode()->freeze ? 0 : cl->ps.stats[ STAT_ARMOR ] );
 				}
 			}
 		}
@@ -333,6 +351,11 @@ static void G_InfectedCheckSpread( void ) {
 	ClientUserinfoChanged( victim );
 	ClientSpawn( &g_entities[ victim ] );
 	G_BroadcastServerCommand( -1, va( "print \"^1%s" S_COLOR_WHITE " was infected by the spread!\n\"", cl->pers.netname ) );
+	{	// RWA: QL Infected announcer "Infected" (silent until recorded)
+		gentity_t *te = G_TempEntity( vec3_origin, EV_GLOBAL_TEAM_SOUND );
+		te->r.svFlags |= SVF_BROADCAST;
+		te->s.eventParm = GTS_INFECTED;
+	}
 	trap_SendServerCommand( victim, "cp \"^1You are INFECTED!\n\"" );
 	level.infectedSpreadTime = level.time;
 	level.infectedSpreadWarned = qfalse;
@@ -365,6 +388,59 @@ void G_RoundUpdateConfigstring( void ) {
 		level.roundAliveRed,
 		level.roundAliveBlue,
 		level.roundWinner ) );
+}
+
+/*
+==================
+G_RoundTeamHasLivingMate
+
+RWA: qtrue if another player on ent's team (or, in Tourney Arena, the
+other duelist) is alive in the current round.
+==================
+*/
+qboolean G_RoundTeamHasLivingMate( gentity_t *ent ) {
+	int	i;
+
+	if ( !ent || !ent->client ) {
+		return qfalse;
+	}
+	for ( i = 0; i < level.maxclients; i++ ) {
+		if ( i == ent - g_entities || !G_RoundIsAlive( i ) ) {
+			continue;
+		}
+		if ( g_gametype.integer >= GT_TEAM &&
+			level.clients[ i ].sess.sessionTeam != ent->client->sess.sessionTeam ) {
+			continue;
+		}
+		return qtrue;
+	}
+	return qfalse;
+}
+
+/*
+==================
+G_RoundLockedToFollow
+
+RWA: QL g_teamSpecFreeCam 0 rule. An eliminated player in a round mode
+may only follow living teammates while any of them is alive; free-float
+is allowed only once the whole team is out (until the next round).
+Real spectators (TEAM_SPECTATOR) are never locked.
+==================
+*/
+qboolean G_RoundLockedToFollow( gentity_t *ent ) {
+	gclient_t	*cl;
+
+	if ( !ent || !ent->client ) {
+		return qfalse;
+	}
+	cl = ent->client;
+	if ( !G_Mode()->roundBased || level.warmupTime || !cl->rwaEliminated ) {
+		return qfalse;
+	}
+	if ( cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+		return qfalse;
+	}
+	return G_RoundTeamHasLivingMate( ent );
 }
 
 /*
@@ -591,8 +667,7 @@ static void G_RoundPreparePlayers( int nextRoundNum ) {
 G_RoundBeginActive
 
 Makes the current round active ("Fight!"). Used when a round countdown
-ends, and for Round 1, which starts right when the ready countdown ends
-(no separate Round 1 countdown).
+ends.
 ==================
 */
 static void G_RoundRecordAwardBases( void );
@@ -629,6 +704,11 @@ static void G_RoundBeginActive( void ) {
 				}
 			}
 		}
+		{	// RWA: QL Infected announcer "BITE!" to the zombies (silent until recorded)
+			gentity_t *te = G_TempEntity( vec3_origin, EV_GLOBAL_TEAM_SOUND );
+			te->r.svFlags |= SVF_BROADCAST;
+			te->s.eventParm = GTS_INFECTED_BITE;
+		}
 	} else {
 		G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
 		G_RoundUpdateConfigstring();
@@ -642,6 +722,22 @@ static void G_RoundBeginActive( void ) {
 G_RoundStartCountdown
 ==================
 */
+/*
+==================
+G_RoundCountdownMs
+
+RWA: QL countdown lengths. Round 1 is always 10 s. Later rounds are 10 s
+in CA-style modes (ca, rwa, ta, infected) and 4 s in freeze modes (ft,
+ift, rfa, rft).
+==================
+*/
+static int G_RoundCountdownMs( int roundNum ) {
+	if ( roundNum <= 1 || !G_Mode()->freeze ) {
+		return RWA_ROUND_COUNTDOWN_MS;
+	}
+	return RWA_FREEZE_COUNTDOWN_MS;
+}
+
 static void G_RoundStartCountdown( int nextRoundNum ) {
 	// RWA: enter the countdown before respawning. After a round the state is
 	// still ROUND_OVER, and G_RoundOnClientSpawn() treats a spawn during
@@ -649,7 +745,7 @@ static void G_RoundStartCountdown( int nextRoundNum ) {
 	// player a ghost and ended the next round in an instant draw.
 	level.roundState = ROUND_COUNTDOWN;
 	G_RoundPreparePlayers( nextRoundNum );
-	level.roundStateTime = level.time + RWA_ROUND_COUNTDOWN_MS;
+	level.roundStateTime = level.time + G_RoundCountdownMs( level.roundNum );
 
 	G_BroadcastServerCommand( -1, va( "print \"Round %i starting...\\n\"", level.roundNum ) );
 
@@ -662,19 +758,13 @@ static void G_RoundStartCountdown( int nextRoundNum ) {
 ==================
 G_RoundBeginNext
 
-Begins the next round. Round 1 has no separate countdown: it goes active
-right away (when the ready countdown ends, or when enough players arrive
-if the match started waiting for players). Later rounds get the usual
-countdown.
+Begins the next round. QL plays the countdown before Round 1 too (after
+the ready-up restart, or when enough players arrive if the match started
+waiting for players): players move but cannot fire until Fight.
 ==================
 */
 static void G_RoundBeginNext( int nextRoundNum ) {
-	if ( nextRoundNum <= 1 ) {
-		G_RoundPreparePlayers( 1 );
-		G_RoundBeginActive();
-	} else {
-		G_RoundStartCountdown( nextRoundNum );
-	}
+	G_RoundStartCountdown( nextRoundNum );
 }
 
 /*
@@ -760,6 +850,110 @@ static void G_RoundEndAwards( int winner ) {
 
 /*
 ==================
+G_RoundAnnounceResult
+
+RWA: QL round-end announcer. The client picks the voice line for the
+result; Tourney Arena plays "You win" / "You lose" for the winner and loser.
+==================
+*/
+static void G_RoundAnnounceResult( int winner ) {
+	gentity_t	*te;
+
+	te = G_TempEntity( vec3_origin, EV_GLOBAL_TEAM_SOUND );
+	te->r.svFlags |= SVF_BROADCAST;
+	if ( winner < 0 ) {
+		te->s.eventParm = GTS_ROUND_DRAW;
+		return;
+	}
+	if ( g_gametype.integer >= GT_TEAM ) {
+		te->s.eventParm = ( winner == TEAM_RED ) ? GTS_REDTEAM_WINS_ROUND : GTS_BLUETEAM_WINS_ROUND;
+	} else {
+		te->s.eventParm = GTS_REDTEAM_WINS_ROUND;
+		te->s.modelindex2 = winner;
+	}
+}
+
+/*
+==================
+G_RoundLastStandingCheck
+
+RWA: QL last-standing warning. When a death leaves a side with exactly one
+living player while the other side still has someone alive, that player
+gets "You are the last standing", and that side hears the last-standing
+voice line when it has been recorded.
+==================
+*/
+static int roundLastAliveA = -1, roundLastAliveB = -1;
+static int roundLastNum = -1;
+
+static void G_RoundLastStandingCheck( void ) {
+	int			aliveA, aliveB, duelistA, duelistB;
+	int			i, side;
+	gclient_t	*cl;
+
+	if ( level.roundState != ROUND_ACTIVE ) {
+		return;
+	}
+	G_RoundCountSides( &aliveA, &aliveB, NULL, NULL, NULL, NULL, &duelistA, &duelistB );
+	if ( G_Mode()->infected ) {
+		// Infected: count the survivors still on TEAM_BLUE
+		aliveB = 0;
+		for ( i = 0; i < level.maxclients; i++ ) {
+			cl = &level.clients[ i ];
+			if ( g_entities[ i ].inuse && cl->pers.connected == CON_CONNECTED
+				&& cl->sess.sessionTeam == TEAM_BLUE && !cl->rwaEliminated ) {
+				aliveB++;
+			}
+		}
+		aliveA = 1;	// infected always have someone
+	}
+	if ( roundLastNum != level.roundNum ) {
+		roundLastNum = level.roundNum;
+		roundLastAliveA = aliveA;
+		roundLastAliveB = aliveB;
+		return;
+	}
+	for ( side = 0; side < 2; side++ ) {
+		int now = side ? aliveB : aliveA;
+		int was = side ? roundLastAliveB : roundLastAliveA;
+		int other = side ? aliveA : aliveB;
+		if ( now == 1 && was > 1 && other > 0 ) {
+			for ( i = 0; i < level.maxclients; i++ ) {
+				gentity_t *e = &g_entities[ i ];
+				cl = &level.clients[ i ];
+				if ( !e->inuse || cl->pers.connected != CON_CONNECTED
+					|| cl->sess.sessionTeam == TEAM_SPECTATOR ) {
+					continue;
+				}
+				if ( g_gametype.integer >= GT_TEAM ) {
+					if ( cl->sess.sessionTeam != ( side ? TEAM_BLUE : TEAM_RED ) ) {
+						continue;
+					}
+					if ( !G_Mode()->infected && !G_RoundIsAlive( i ) ) {
+						continue;
+					}
+				} else {
+					if ( i != ( side ? duelistB : duelistA ) || !G_RoundIsAlive( i ) ) {
+						continue;
+					}
+				}
+				trap_SendServerCommand( i, "cp \"You are the last standing\n\"" );
+				if ( g_gametype.integer >= GT_TEAM ) {
+					gentity_t *te = G_TempEntity( vec3_origin, EV_GLOBAL_TEAM_SOUND );
+					te->r.svFlags |= SVF_BROADCAST;
+					te->s.eventParm = GTS_LAST_STANDING;
+					te->s.modelindex2 = cl->sess.sessionTeam;
+				}
+				break;
+			}
+		}
+	}
+	roundLastAliveA = aliveA;
+	roundLastAliveB = aliveB;
+}
+
+/*
+==================
 G_RoundAwardWin
 
 Awards a round point to the winner (TEAM_RED / TEAM_BLUE in team modes,
@@ -815,6 +1009,8 @@ static void G_RoundAwardWin( int winner, qboolean byTime ) {
 	}
 
 	G_RoundEndAwards( winner );	// RWA: round-end Accuracy and Perfect
+
+	G_RoundAnnounceResult( winner );	// RWA: QL round-end announcer
 
 	G_RoundCountSides( &level.roundAliveRed, &level.roundAliveBlue, NULL, NULL, NULL, NULL, NULL, NULL );
 	G_RoundUpdateConfigstring();
@@ -942,7 +1138,7 @@ void G_RoundOnWarmupEnd( void ) {
 		return;
 	}
 	if ( G_RoundHasEnoughPlayers() ) {
-		G_RoundBeginNext( 1 );	// Round 1 starts as soon as the ready countdown ends
+		G_RoundBeginNext( 1 );	// Round 1 countdown starts as soon as the ready countdown ends (QL)
 	} else {
 		level.roundState = ROUND_WAITING;
 		level.roundNum = 0;
@@ -1015,6 +1211,11 @@ void G_RoundOnClientDeath( gentity_t *ent ) {
 			ent->client->sess.sessionTeam = TEAM_RED;
 			ClientUserinfoChanged( clientNum );
 			G_BroadcastServerCommand( -1, va( "print \"^1%s" S_COLOR_WHITE " was infected!\n\"", ent->client->pers.netname ) );
+			{	// RWA: QL Infected announcer "Infected" (silent until recorded)
+				gentity_t *te = G_TempEntity( vec3_origin, EV_GLOBAL_TEAM_SOUND );
+				te->r.svFlags |= SVF_BROADCAST;
+				te->s.eventParm = GTS_INFECTED;
+			}
 			trap_SendServerCommand( clientNum, "cp \"^1You are INFECTED!\n\"" );
 			level.infectedSpreadTime = level.time;
 			level.infectedSpreadWarned = qfalse;
@@ -1101,6 +1302,7 @@ void G_RoundFrame( void ) {
 	case ROUND_ACTIVE:
 		G_InfectedCheckSpread();
 		G_RoundCheckActiveEnd();
+		G_RoundLastStandingCheck();	// RWA: QL last-standing warning
 		break;
 
 	case ROUND_OVER:

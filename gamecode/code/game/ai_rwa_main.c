@@ -456,6 +456,7 @@ int BotAISetup( int restart ) {
 	trap_Cvar_Register( &bot_pause, "bot_pause", "0", CVAR_CHEAT );
 	trap_Cvar_Register( &bot_developer, "bot_developer", "0", CVAR_CHEAT );
 	trap_Cvar_Register( &bot_report, "bot_report", "0", CVAR_CHEAT );
+	G_EnforceDevOnlyCvars();	// RWA
 
 	if ( restart ) {
 		return qtrue;
@@ -796,6 +797,9 @@ int BotAIStartFrame( int time ) {
 	trap_Cvar_Update( &bot_nochat );
 	trap_Cvar_Update( &bot_fastchat );
 	trap_Cvar_Update( &bot_rocketjump );
+	if ( strcmp( bot_rocketjump.string, "1" ) ) {	// RWA
+		G_EnforceDevOnlyCvars();
+	}
 	trap_Cvar_Update( &bot_grapple );
 	trap_Cvar_Update( &bot_pause );
 	trap_Cvar_Update( &bot_report );

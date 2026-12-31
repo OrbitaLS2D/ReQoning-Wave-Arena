@@ -63,8 +63,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define ID_PRACTICE_FIGHT	11
 #define ID_PRACTICE_SKILL	20		// 20 = Random, 21..25 = skill 1..5
 #define ID_PRACTICE_TILE	40		// + tile index
-#define ID_PRACTICE_RULESET	60		// RWA: ruleset spin control
-#define PRACTICE_RULESET_Y	414	// RWA: under the bot skill row
 
 // RWA: tile name and bot count for each practice mode. The bot count gives
 // the mode's normal size with the human: 1v1, 2v2, 8-player FFA, 4v4 teams.
@@ -102,7 +100,7 @@ static const practiceMode_t practice_modes[] = {
 	{ "ictf",		"Instagib CTF",			7, 3 },
 	// RWA: FREEZE
 	{ "ft",			"Freeze Tag",			7, 4 },
-	{ "ift",		"Insta Freeze Tag",		7, 4 },	// RWA: "Instagib Freeze Tag" is too wide for a tile
+	{ "ift",		"Insta Freeze Tag",		7, 4 },	// RWA: same title as the mode table
 	{ "rft",		"ReQoning Freeze",		7, 4 },
 	{ "rfa",		"Freeze Arena",			7, 4 }	// RWA: Freeze Arena brought back
 };
@@ -131,7 +129,6 @@ typedef struct {
 	menubitmap_s	back;
 	menubitmap_s	fight;
 
-	menulist_s		ruleset;	// RWA: VQ3 / Team Arena, only for modes that follow g_ruleset
 
 	int				selected;		// tile
 	int				skill;			// 0 = Random, 1..5
@@ -139,13 +136,6 @@ typedef struct {
 } practiceMenu_t;
 
 static practiceMenu_t s_practice;
-
-// RWA: ruleset choices, same wording as the in-game Ruleset vote
-static const char *practice_rulesetItems[] = {
-	"VQ3",
-	"Team Arena",
-	NULL
-};
 
 
 /*
@@ -227,48 +217,11 @@ static void Practice_Fight( void ) {
 
 	s_scriptdata.server.dedicatedServer = SRVDED_OFF;
 
-	// RWA: ruleset picked on this screen (modes that follow g_ruleset only)
-	UI_RWA_ApplyRuleset( m->name );
-
 	if ( !StartServer_CreateServer( NULL ) ) {
 		Q_strncpyz( s_practice.error, "No maps with bot support for this mode", sizeof( s_practice.error ) );
 		return;
 	}
 	s_practice.error[0] = '\0';
-}
-
-/*
-=================
-Practice_RulesetEvent
-
-RWA: remember the picked ruleset
-=================
-*/
-static void Practice_RulesetEvent( void *ptr, int event ) {
-	if ( event != QM_ACTIVATED ) {
-		return;
-	}
-	UI_RWA_SetRulesetChoice( s_practice.ruleset.curvalue );
-}
-
-/*
-=================
-Practice_UpdateRuleset
-
-RWA: show the ruleset choice only for the modes that follow g_ruleset
-=================
-*/
-static void Practice_UpdateRuleset( void ) {
-	const char	*mode = NULL;
-
-	if ( s_practice.selected >= 0 && s_practice.selected < s_practice.numTiles ) {
-		mode = bg_modeTable[ s_practice.tileTable[ s_practice.selected ] ].name;
-	}
-	if ( UI_RWA_ModeFollowsRuleset( mode ) ) {
-		s_practice.ruleset.generic.flags &= ~( QMF_HIDDEN | QMF_INACTIVE );
-	} else {
-		s_practice.ruleset.generic.flags |= QMF_HIDDEN | QMF_INACTIVE;
-	}
 }
 
 /*
@@ -289,7 +242,6 @@ static void Practice_Event( void *ptr, int event ) {
 		// match starts from the Fight button, never from the tile itself
 		s_practice.selected = id - ID_PRACTICE_TILE;
 		s_practice.error[0] = '\0';
-		Practice_UpdateRuleset();	// RWA
 		return;
 	}
 	if ( id >= ID_PRACTICE_SKILL && id <= ID_PRACTICE_SKILL + MAX_SKILL ) {
@@ -613,19 +565,6 @@ void UI_PracticeMenu( void ) {
 	s_practice.fight.focuspic = ART_FIGHT1;
 	Menu_AddItem( &s_practice.menu, &s_practice.fight );
 
-	// RWA: ruleset choice under the bot skill row, between Back and Fight,
-	// shown only for modes that follow g_ruleset
-	s_practice.ruleset.generic.type		= MTYPE_SPINCONTROL;
-	s_practice.ruleset.generic.name		= "Ruleset:";
-	s_practice.ruleset.generic.flags	= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
-	s_practice.ruleset.generic.callback	= Practice_RulesetEvent;
-	s_practice.ruleset.generic.id		= ID_PRACTICE_RULESET;
-	s_practice.ruleset.generic.x		= 320 - 24;
-	s_practice.ruleset.generic.y		= PRACTICE_RULESET_Y;
-	s_practice.ruleset.itemnames		= practice_rulesetItems;
-	s_practice.ruleset.curvalue			= UI_RWA_RulesetChoice();
-	Menu_AddItem( &s_practice.menu, &s_practice.ruleset );
-	Practice_UpdateRuleset();
 
 	UI_PushMenu( &s_practice.menu );
 	Menu_SetCursorToItem( &s_practice.menu, &s_practice.tiles[ s_practice.selected ] );

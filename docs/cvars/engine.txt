@@ -534,6 +534,7 @@ bot_nochat <0|1> ; bot_fastchat <0|1>  [default: 0, 0; flags: none]
 
 bot_rocketjump <0|1> ; bot_grapple <0|1>  [default: 1, 0; flags: none]
     1 = bots may rocket jump, or use the grapple.
+    bot_rocketjump is locked/dev-only at 1; only devmap or developer 1 can change it.
 
 bot_challenge <0|1>  [default: 0; flags: none]
     1 = more accurate bot aiming when a bot has had its enemy in view for a while.

@@ -895,6 +895,38 @@ static qboolean CG_TeamMarkerPoint( const vec3_t origin, float height, float *x,
 	return qtrue;
 }
 
+/*
+=================
+CG_TeamMarkerBox
+
+RWA: QL teammate marker size and placement (FnQL CG_AddTeammateMarker and
+CG_ProjectWorldMarker), also used by Infected. The bottom of the icon sits
+48 units above the player. The icon is 24 world units wide and at least
+4 HUD units (640x480). Returns the box in real screen pixels.
+=================
+*/
+static qboolean CG_TeamMarkerBox( const vec3_t origin, float *x, float *y, float *px, float *py, float *size ) {
+	vec3_t	point, edge;
+	float	ex, ey;
+
+	if ( !CG_TeamMarkerPoint( origin, 48, x, y ) ) {
+		return qfalse;
+	}
+	VectorCopy( origin, point );
+	point[2] += 48.0f;
+	VectorMA( point, 24.0f * 0.5f, cg.refdef.viewaxis[2], edge );
+	if ( !CG_WorldToScreen( edge, &ex, &ey ) ) {
+		return qfalse;
+	}
+	*size = fabs( ey - *y ) * cgs.screenYScale * 2.0f;
+	if ( *size < 4.0f * cgs.screenYScale ) {
+		*size = 4.0f * cgs.screenYScale;
+	}
+	*px = *x * cgs.screenXScale + cgs.screenXBias - *size * 0.5f;
+	*py = *y * cgs.screenYScale + cgs.screenYBias - *size;	// bottom of the icon at the point
+	return qtrue;
+}
+
 void CG_DeadTeammateMark( const entityState_t *obituary ) {
 	int				target = obituary->otherEntityNum;
 	const char		*info;
@@ -921,7 +953,7 @@ void CG_DeadTeammateMark( const entityState_t *obituary ) {
 
 static void CG_DrawDeadTeamMarkers( int team ) {
 	int				i;
-	float			x, y, size = 20;
+	float			x, y, px, py, size;
 	static const vec4_t skullColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	for ( i = 0; i < MAX_CLIENTS; i++ ) {
@@ -933,11 +965,77 @@ static void CG_DrawDeadTeamMarkers( int team ) {
 			cg.rwaDeadMarkTime[i] = 0;
 			continue;
 		}
-		if ( !CG_TeamMarkerPoint( cg.rwaDeadMarkOrigin[i], 32, &x, &y ) ) {
-			continue;
+		if ( !CG_TeamMarkerBox( cg.rwaDeadMarkOrigin[i], &x, &y, &px, &py, &size ) ) {
+			continue;	// RWA: QL draws dead-teammate markers like living ones
 		}
 		trap_R_SetColor( skullColor );
-		CG_DrawPic( x - size * 0.5f, y - size * 0.5f, size, size, cgs.media.rwaDeadSkullShader );
+		trap_R_DrawStretchPic( px, py, size, size, 0, 0, 1, 1, cgs.media.rwaDeadSkullShader );
+		trap_R_SetColor( NULL );
+	}
+}
+
+/*
+=================
+CG_DrawInfectedMarkers
+
+RWA: QL Infected bite marker (FnQL cg_playerpresentation.c CG_PlayerSprites,
+CG_PlayerFloatSprite; cg_poi.c). Only the local zombie sees it, and only over
+survivors. It follows the survivor, 48 units above, through walls, for as
+long as the survivor is sent to the client. Size: 24 world units, at least
+4 HUD units. Alpha falls with the survivor's speed and reaches 0 at 500
+units/s (QL g_rrInfectedSurvivorMinSpeed).
+=================
+*/
+static void CG_DrawInfectedMarkers( void ) {
+	int				i, count = 0;
+	centity_t		*cent;
+	clientInfo_t	*ci;
+	vec3_t			point, edge;
+	float			x, y, ex, ey, px, py, size;
+	vec4_t			color;
+
+	if ( !cgs.media.rwaInfectedBiteShader || cg.clientNum < 0 || cg.clientNum >= MAX_CLIENTS
+		|| cgs.clientinfo[cg.clientNum].team != TEAM_RED ) {
+		return;
+	}
+	for ( i = 0; i < MAX_CLIENTS && count < 32; i++ ) {
+		cent = &cg_entities[i];
+		if ( !cent->currentValid || cent->currentState.eType != ET_PLAYER
+			|| cent->currentState.clientNum != i || i == cg.clientNum
+			|| ( cent->currentState.eFlags & ( EF_DEAD | EF_NODRAW ) ) ) {
+			continue;
+		}
+		ci = &cgs.clientinfo[i];
+		if ( !ci->infoValid || ci->team != TEAM_BLUE ) {
+			continue;
+		}
+		// QL: these higher-priority sprites replace the bite marker
+		if ( cent->currentState.eFlags & ( EF_CONNECTION | EF_AWARD_DEFEND | EF_AWARD_ASSIST | EF_AWARD_CAP ) ) {
+			continue;
+		}
+		count++;
+
+		color[0] = color[1] = color[2] = 1.0f;
+		color[3] = ( 500.0f - VectorLength( cent->currentState.pos.trDelta ) ) / 500.0f;
+		if ( color[3] < 0.0f ) {
+			color[3] = 0.0f;
+		}
+
+		VectorCopy( cent->lerpOrigin, point );
+		point[2] += 48.0f;
+		VectorMA( point, 24.0f * 0.5f, cg.refdef.viewaxis[2], edge );
+		if ( !CG_WorldToScreen( point, &x, &y ) || !CG_WorldToScreen( edge, &ex, &ey ) ) {
+			continue;
+		}
+		// draw in real screen pixels so the icon stays square
+		size = fabs( ey - y ) * cgs.screenYScale * 2.0f;
+		if ( size < 4.0f * cgs.screenYScale ) {
+			size = 4.0f * cgs.screenYScale;
+		}
+		px = x * cgs.screenXScale + cgs.screenXBias - size * 0.5f;
+		py = y * cgs.screenYScale + cgs.screenYBias - size;	// bottom of the icon at the point
+		trap_R_SetColor( color );
+		trap_R_DrawStretchPic( px, py, size, size, 0, 0, 1, 1, cgs.media.rwaInfectedBiteShader );
 		trap_R_SetColor( NULL );
 	}
 }
@@ -946,7 +1044,7 @@ static void CG_DrawTeamMarkers( void ) {
 	int				i, team, health, armor;
 	centity_t		*cent;
 	clientInfo_t	*ci;
-	float			x, y;
+	float			x, y, px, py, size;
 	const float		*healthColor;
 	const float		*armorColor;
 	static const vec4_t armorBlue = { 0.3f, 0.6f, 1.0f, 1.0f };
@@ -954,6 +1052,10 @@ static void CG_DrawTeamMarkers( void ) {
 	float			tri = 12, numH = 9, nameH = 11;
 
 	if ( cgs.gametype < GT_TEAM ) {
+		return;
+	}
+	if ( cgs.modeRules && cgs.modeRules->infected ) {
+		CG_DrawInfectedMarkers();	// RWA: QL Red Rover shows no teammate triangles or dead-teammate skulls
 		return;
 	}
 	team = cg.snap->ps.persistant[ PERS_TEAM ];
@@ -972,9 +1074,10 @@ static void CG_DrawTeamMarkers( void ) {
 		if ( !ci->infoValid || ci->team != team ) {
 			continue;
 		}
-		if ( !CG_TeamMarkerPoint( cent->lerpOrigin, 48, &x, &y ) ) {
+		if ( !CG_TeamMarkerBox( cent->lerpOrigin, &x, &y, &px, &py, &size ) ) {
 			continue;
 		}
+		tri = size / cgs.screenYScale;
 		health = ci->health;
 		armor = ci->armor;
 		if ( health > 50 ) {
@@ -988,7 +1091,7 @@ static void CG_DrawTeamMarkers( void ) {
 
 		// triangle at the marker point, numbers above it, name on top
 		trap_R_SetColor( healthColor );
-		CG_DrawPic( x - tri * 0.5f, y - tri, tri, tri, cgs.media.rwaMarkerTriShader );
+		trap_R_DrawStretchPic( px, py, size, size, 0, 0, 1, 1, cgs.media.rwaMarkerTriShader );
 		trap_R_SetColor( NULL );
 
 		Com_sprintf( text, sizeof( text ), "%i", health );
@@ -2655,6 +2758,14 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 			int sec = ( cgs.roundStateTime - cg.time + 999 ) / 1000;
 			if ( sec < 1 ) {
 				sec = 1;
+			}
+			// RWA: QL says "Round begins in" with 5 seconds left; the 4 second
+			// freeze countdowns never reach 5, so they skip it
+			if ( sec == 5 && cgs.roundCountSound != 5 ) {
+				cgs.roundCountSound = 5;
+				if ( cgs.media.roundBeginsInSound ) {
+					trap_S_StartLocalSound( cgs.media.roundBeginsInSound, CHAN_ANNOUNCER );
+				}
 			}
 			if ( sec <= 3 && sec != cgs.roundCountSound ) {
 				cgs.roundCountSound = sec;

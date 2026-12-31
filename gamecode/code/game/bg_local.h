@@ -4,7 +4,7 @@
 
 #define	MIN_WALK_NORMAL	0.7f		// can't walk on very steep slopes
 
-#define	JUMP_VELOCITY	270
+#define	JUMP_VELOCITY	275		// RWA: QL pmove_JumpVelocity 275 (was 270)
 
 #define	TIMER_LAND		130
 #define	TIMER_GESTURE	(34*66+50)
@@ -29,6 +29,9 @@ typedef struct {
 	vec3_t		previous_origin;
 	vec3_t		previous_velocity;
 	int			previous_waterlevel;
+
+	qboolean	stepJumping;	// RWA: inside a QL step jump
+	qboolean	noRampJump;		// RWA: crouch step jump (no ramp jump; ramp jumps are off in QL standard physics)
 } pml_t;
 
 extern	pmove_t		*pm;
@@ -54,6 +57,10 @@ extern	int		c_pmove;
 void PM_ClipVelocity( vec3_t in, vec3_t normal, vec3_t out, float overbounce );
 void PM_AddTouchEnt( int entityNum );
 void PM_AddEvent( int newEvent );
+
+qboolean	PM_CanJump( void );		// RWA: QL jump gate
+qboolean	PM_CanCrouchStepJump( void );	// RWA: QL crouch step jump
+void		PM_DoJump( void );		// RWA
 
 qboolean	PM_SlideMove( qboolean gravity );
 void		PM_StepSlideMove( qboolean gravity );

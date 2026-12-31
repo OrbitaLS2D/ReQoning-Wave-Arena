@@ -5,6 +5,7 @@ Player guide: [ReQoning Wave Arena wiki](https://github.com/OrbitaLS2D/ReQoning-
 | Path | What it is |
 |---|---|
 | [`players.md`](players.md) | Player models, skins, and bots |
+| [`voice-script.txt`](voice-script.txt) | Recorded announcer voice lines and recording script |
 | [`BUILD.md`](BUILD.md) | Linux and 64-bit Windows builds |
 | [`CREDITS.txt`](CREDITS.txt) | Credits and license pointers |
 | [`third-party/`](third-party/) | Library and font licenses |

@@ -42,13 +42,17 @@ g_teamAutoJoin <0|1>  [default: 0; flags: archived, not latched]
     connecting as spectator remains a spectator. Values: 0 or 1.
 
 g_teamForceBalance <0|1>  [default: 1; flags: archived, not latched]
-    1 = block joining a team already 2 or more players ahead; 0 = off. Values: 0 or 1.
+    1 = block joining a team already 2 or more players ahead, and block a player on a team
+    from switching to the other team while the teams are even (QL); 0 = off. Values: 0 or 1.
+    Once the countdown or match is running, a spectator who joins is put on the smaller team.
 
 g_redteam <name> ; g_blueteam <name>  [default: "", ""; flags: serverinfo, userinfo]
     Red and blue team names; empty = Red / Blue. CTF banners use team_icon/<name>_red and
     team_icon/<name>_blue if those exist.
 
 g_warmup <seconds>  [default: 10; flags: archived]
+    Locked/dev-only: 10. Only devmap or developer 1 can change it.
+    Admin and config changes are ignored outside those cases.
     Countdown seconds after enough playing humans are ready; 0 or less = start immediately. Every
     mode uses ready-up except single player.
 
@@ -95,7 +99,7 @@ Single player start
 
 RWA modes
 Modes are fixed rule sets in bg_modeTable. A mode applies on the next map change or map_restart.
-Only g_ruleset (in supported modes) and match limits can change; applying a mode sets its default
+Map entity spawn flags are hardcoded per mode. Match limits can change; applying a mode sets its default
 limits. /kill is controlled separately by g_allowKill. xpctf is unavailable; infected is hidden.
 
 name   title                 gametype   time frag cap  status
@@ -112,12 +116,12 @@ name   title                 gametype   time frag cap  status
   xpctf  Excessive Plus CTF    4 ctf       15    0   8   no
   ffa    Free For All          0 ffa       15   50   8   yes
   iffa   Instagib FFA          0 ffa       15   50   8   yes
-  infected Infected            3 ffa       15    0   0   yes (10 rounds, 180s; QL Infected;
+  infected Infected            3 ffa        0    0   0   yes (10 rounds, 180s; QL Infected;
                                                        hidden for now)
   tdm    Team Deathmatch       3 team      15  150   8   yes (QL stock tdm)
   itdm   Instagib TDM          3 team      15  150   8   yes
   ft     Freeze Tag            3 team      15    0   8   yes (10 rounds, 180s)
-  ift    Instagib Freeze Tag   3 team      15    0   8   yes (10 rounds, 180s)
+  ift    Insta Freeze Tag      3 team      15    0   8   yes (10 rounds, 180s)
   rft    ReQoning Freeze       3 team      15    0   8   yes (10 rounds, 180s)
   rfa    Freeze Arena          3 team       0    0   8   yes (10 rounds, 180s; CA with freezing)
 
@@ -140,7 +144,7 @@ Fixed rules per mode:
   infected 0    0    infected   7       100,50  no      0       SG
   tdm     1    3    stock      3       QL      yes     0       high
   itdm    0    0    stock     65       QL      no      1       high
-  ft      1    3    stock      7       QL      yes     0       high
+  ft      1    3    stock      3       QL      yes     0       high
   ift     0    0    stock     65       QL      no      1       high
   rft     0    0    stock     65       QL      no      1       high
   rfa     0    0    200/200  4351      CA      no      0       RL
@@ -165,7 +169,13 @@ Rule fields
     overtime: 2v2 adds 300 s periods while tied; other modes use sudden death.
     noDrops: dead players drop no weapon in 2v2.
     Footsteps are on in every mode.
-    Round modes: firing is allowed during warmup and blocked during the countdown before each round.
+    Round modes: firing is allowed during warmup and blocked during the countdown before each round
+    and after a round ends.
+    Other modes: firing is blocked during the pre-match ready countdown (3, 2, 1, Fight); warmup
+    itself stays free-fire.
+    Warmup in ffa, 1v1 and tdm gives every weapon the map places, with max ammo (QL).
+    Battle Suit: QL rules, all damage except falling is cut to 25% (33% in ctf, rctf, 1fctf, ictf).
+    TDM drops powerups such as Quad on death (QL). TDM has no loadouts (gauntlet + MG).
 
 mode [name]
     Server console / rcon: no argument prints the current mode, mode table and votable modes.
@@ -237,10 +247,16 @@ applymode <name> [map]
     panel.
     No usable pool line means no vote.
 
-g_ruleset <vq3|ta>  [default: vq3; flags: serverinfo, latched, archived]
-    Item ruleset for 1v1, 2v2, mt, ffa, tdm and ft: vq3 = Quake 3 Arena items; ta = include Team
-    Arena items. ctf always uses vq3; rctf and 1fctf always use ta. Applies on the next map load;
-    /callvote ruleset changes it during warmup.
+g_ruleset   (retired)
+    Removed and ignored. Map entity spawn flags are hardcoded per mode, with no cvar and no vote:
+    rctf and 1fctf use Team Arena flags (ta); every other mode, including ctf, ictf, xpctf, iffa
+    and itdm, uses Quake 3 Arena flags (vq3).
+
+g_forcerespawn <seconds>  [default: 20; flags: none]
+    Seconds before a dead player is forced to respawn in round modes (Infected uses the normal
+    respawn rules); 0 = never.
+    Locked/dev-only: 20. Only devmap or developer 1 can change it.
+    Also used when starting a game from the menu.
 
 roundlimit <rounds> ; roundtimelimit <seconds>  [default: 10, 180; flags: serverinfo, archived]
     Round modes: roundlimit = rounds needed to win (in infected, rounds played); roundtimelimit =
@@ -260,7 +276,7 @@ g_allowVote <0|1>  [default: 1; flags: archived]
     1 = allow votes listed in server_availableVotes; 0 = disable all call votes. Does not affect
     g_mapVote.
 
-server_availableVotes <list>  [default: "map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit ruleset"; flags: none (not serverinfo)]
+server_availableVotes <list>  [default: "map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit"; flags: none (not serverinfo)]
     Allowed /callvote types, separated by spaces or commas, case-insensitive; * = all; empty = none.
     abort must be added explicitly. Unknown names are ignored with a warning. Does not affect
     g_mapVote or team votes. Values: vote type names separated by spaces (or commas); "*" = every
@@ -271,13 +287,17 @@ sv_fps  [default: 40; flags: archived, serverinfo]
 
 pmove_fixed <0|1> ; pmove_msec <milliseconds>  [default: 0, 8; flags: systeminfo]
     pmove_fixed 1 = fixed physics timestep; pmove_msec = step length in milliseconds.
+    Locked/dev-only: pmove_fixed 0, pmove_msec 8. Only devmap or developer 1 can change them.
+    Client prediction reads the server's values.
 
 pmove_float <0|1>  [default: 1; flags: systeminfo]
     1 = keep fractional player velocity for consistent movement across frame rates; 0 = round
     velocity every frame. Slick surfaces always round velocity.
+    Locked/dev-only: 1. Only devmap or developer 1 can change it.
 
 pmove_AutoHop <0|1>  [default: 1; flags: systeminfo]
     1 = each player's cg_autoHop controls hold-to-hop; 0 = disable hold-to-hop for everyone.
+    Server admins can change this.
 
 g_smoothClients <0|1>  [default: 1; flags: archived]
     1 = server extrapolates lagged other players; 0 = off. Separate from client cg_smoothClients.
@@ -286,6 +306,11 @@ server_teleportMissiles <0|1>  [default: 1; flags: archived]
     1 = missiles pass through up to 3 teleporters, keeping speed; 0 = off. Does not apply to the
     grappling hook or spectator-only teleporters. A kill with a teleported missile gives the
     Interdimensional award.
+    Locked/dev-only: 1. Only devmap or developer 1 can change it.
+
+bot_rocketjump <0|1>  [default: 1; flags: none]
+    1 = bots may rocket jump; 0 = off.
+    Locked/dev-only: 1. Only devmap or developer 1 can change it.
 
 Retired rule cvars
     Removed; rules are fixed per mode. Old configs that set these print an ignored warning:
@@ -305,7 +330,8 @@ Locked tuning
 movement      g_speed 320, g_gravity 800, g_knockback 1000,
                 g_quadfactor 3
   respawn (s)   g_weaponrespawn / g_weaponTeamRespawn 5, g_ammoRespawn /
-                g_ammoTeamRespawn 5, g_armorRespawn / g_armorTeamRespawn 25,
+                g_ammoTeamRespawn 5 (ammo: 40 s in ffa, 1v1, mt, 2v2 and tdm;
+                5 s in ctf, rctf and 1fctf), g_armorRespawn / g_armorTeamRespawn 25,
                 g_healthRespawn / g_healthTeamRespawn 35,
                 g_megahealthRespawn / g_megahealthTeamRespawn 35,
                 g_powerupRespawn / g_powerupTeamRespawn 120,
@@ -327,7 +353,7 @@ movement      g_speed 320, g_gravity 800, g_knockback 1000,
                 the fixed QL-style pattern, see cg_trueShotgun in
                 client.txt), g_damageGL 100,
                 g_splashDamageGL 100, g_splashRadiusGL 150, g_damageRL 100,
-                g_splashDamageRL 100, g_splashRadiusRL 120, g_velocityRL 900,
+                g_splashDamageRL 84, g_splashRadiusRL 120, g_velocityRL 900,
                 g_damageLG 8, g_damageRG 100, g_damagePG 20,
                 g_splashDamagePG 15, g_splashRadiusPG 20, g_damageBFG 100,
                 g_splashDamageBFG 100, g_splashRadiusBFG 120, g_damageNG 20,
@@ -360,5 +386,10 @@ g_noSelfDamage   (retired)
 Start Server menu
     Selects a mode and filters maps by its gametype. Picking a mode sets the limit sliders to its
     presets;
-    the sliders can still be changed. Also sets auto-join, team balance and warmup time.
+    the sliders can still be changed. Also sets auto-join and team balance.
+    The warmup time, respawn time, fixed pmove and pmove step controls are no longer in the menu.
+    Those values are locked/dev-only (g_warmup 10, g_forcerespawn 20, pmove_fixed 0, pmove_msec 8).
+    Old saved menu cvars for these controls are unused and can be deleted.
+    The Ruleset choices in Create Server, Practice and the Call Vote menu are removed. An old
+    saved ui_rulesetChoice is harmless and can be deleted.
     Overload and Harvester are not listed. No mode has team damage.

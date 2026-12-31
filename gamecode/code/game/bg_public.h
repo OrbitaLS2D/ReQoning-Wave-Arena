@@ -6,7 +6,7 @@
 // second version that must match between game and cgame
 
 #define	GAME_VERSION		"baserwa-1"
-#define	RWA_GAMECODE_VERSION	"1.15 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
+#define	RWA_GAMECODE_VERSION	"1.16 beta" /* RWA-VER */	// RWA: gamecode version, keep in step with Q3_VERSION
 
 #define	DEFAULT_GRAVITY		800
 #define	GIB_HEALTH			-40
@@ -37,7 +37,7 @@
 #define CROUCH_VIEWHEIGHT	12
 #define	DEAD_VIEWHEIGHT		-16
 
-#define	PM_STEP_HEIGHT		18
+#define	PM_STEP_HEIGHT		22		// RWA: QL pmove_StepHeight 22 (was 18)
 
 //
 // config strings are a general means of communicating variable length strings
@@ -185,7 +185,7 @@ typedef enum {
 #define RWA_WEAPONS_INSTA	65		// RWA: gauntlet + railgun
 #define RWA_WEAPONS_CA		4351	// RWA: gauntlet..PG + CG (QL CA 8447 with CG for HMG)
 #define RWA_WEAPONS_INFECTED	7		// RWA: gauntlet + MG + SG (QL infected factory g_startingWeapons 7)
-#define RWA_WEAPONS_FT		7		// RWA: Freeze Tag (ft): gauntlet + MG + SG
+#define RWA_WEAPONS_FT		3		// RWA: Freeze Tag (ft): gauntlet + MG (QL default g_startingWeapons 3)
 
 // RWA: Quake Live default spawn ammo (g_startingAmmo_*): MG 100, SG 10, GL 10,
 // RL 5, LG 100, RG 5, PG 50, BFG 10. NG/PL/CG: QL has no NG/PL value, CG 100.
@@ -311,6 +311,8 @@ typedef struct {
 
 	qboolean	autoHop;	// RWA: cg_autoHop (this player's userinfo): 1 holding jump hops again, 0 release jump each time
 
+	qboolean	duelPhysics;	// RWA: QL duel factory movement: no bunny-hop boost, no crouch step jump, 50 ms between jumps (1v1, mt)
+
 	// callbacks to test the world
 	// these will be different functions during game and cgame
 	void		(*trace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask );
@@ -337,7 +339,8 @@ typedef enum {
 	STAT_DEAD_YAW,					// look this direction when dead (FIXME: get rid of?)
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
 	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
-	STAT_THAW						// RWA: Freeze Tag thaw progress (0..100) for frozen player or thawing helper
+	STAT_THAW,						// RWA: Freeze Tag thaw progress (0..100) for frozen player or thawing helper
+	STAT_JUMPTIME				// RWA: time since the last jump in ms, 0..32767 (QL jumpTime, for chained jumps); keeps protocol 75
 } statIndex_t;
 
 
@@ -655,7 +658,14 @@ typedef enum {
 	GTS_REDTEAM_TOOK_LEAD,
 	GTS_BLUETEAM_TOOK_LEAD,
 	GTS_TEAMS_ARE_TIED,
-	GTS_KAMIKAZE
+	GTS_KAMIKAZE,
+	// RWA: round modes (values after the stock ones so demos keep theirs)
+	GTS_REDTEAM_WINS_ROUND,	// modelindex2 = winning client in Tourney Arena
+	GTS_BLUETEAM_WINS_ROUND,	// modelindex2 = winning client in Tourney Arena
+	GTS_ROUND_DRAW,
+	GTS_LAST_STANDING,		// modelindex2 = team (or client in Tourney Arena) down to one
+	GTS_INFECTED_BITE,		// RWA: Infected round starts
+	GTS_INFECTED			// RWA: a survivor was infected
 } global_team_sound_t;
 
 // animations

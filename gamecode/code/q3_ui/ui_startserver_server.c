@@ -45,8 +45,6 @@ http://www.planetquake.com/uie
 
 #define ID_SERVER_GAMETYPE 300
 #define ID_SERVER_HOSTNAME 301
-#define ID_SERVER_RESPAWN 302
-#define ID_SERVER_WARMUP 303
 #define ID_SERVER_AUTOJOIN 305
 #define ID_SERVER_TEAMBALANCE 306
 #define ID_SERVER_PURE 307
@@ -54,8 +52,6 @@ http://www.planetquake.com/uie
 #define ID_SERVER_INACTIVITY 309
 #define ID_SERVER_SAVE 311
 #define ID_SERVER_LOAD 312
-#define ID_SERVER_PMOVEFIXED 313
-#define ID_SERVER_PMOVEMSEC 314
 #define ID_SERVER_SMOOTHCLIENTS 315
 #define ID_SERVER_MAXRATE 316
 #define ID_SERVER_ALLOWDOWNLOAD 317
@@ -248,13 +244,6 @@ static controlinit_t InitControls[] = {
 	{ SRVCTRL_BLANK, 0, SCRPOS_LEFT,
 		NULL, NULL, 0, 0, NULL, 0, 0, NULL },
 
-	// RWA: countdown seconds after ready-up (g_warmup); 0 = start immediately once ready. Default 10 (Quake Live ready countdown), was 20. The old Allow warmup on/off radio is gone.
-	{ SRVCTRL_NUMFIELD, ID_SERVER_WARMUP, SCRPOS_LEFT,
-		"Warmup time:", &s_scriptdata.server.warmupTime, 0, 999, NULL, 4, 4, NULL },
-
-	{ SRVCTRL_NUMFIELD, ID_SERVER_RESPAWN, SCRPOS_LEFT,
-		"Respawn time:", &s_scriptdata.server.forceRespawn, 0, 999, NULL, 4, 4, NULL },
-
 	{ SRVCTRL_RADIO, ID_SERVER_ALLOWVOTE, SCRPOS_LEFT,
 		"Allow voting:", &s_scriptdata.server.allowvote, 0, 0, NULL, 0, 0, NULL },
 
@@ -266,12 +255,6 @@ static controlinit_t InitControls[] = {
 
 	{ SRVCTRL_TEXTFIELD, ID_SERVER_PASSWORD, SCRPOS_LEFTOFFSET,
 		"password:", NULL, 0, 0, s_scriptdata.server.password, 10, MAX_PASSWORD_LENGTH, NULL },
-
-	{ SRVCTRL_RADIO, ID_SERVER_PMOVEFIXED, SCRPOS_LEFT,
-		"Pmove fixed:", &s_scriptdata.server.pmove_fixed, 0, 0, NULL, 0, 0, NULL },
-
-	{ SRVCTRL_NUMFIELD, ID_SERVER_PMOVEMSEC, SCRPOS_LEFTOFFSET,
-		"msec:", &s_scriptdata.server.pmove_msec, 8, 999, NULL, 4, 4, NULL },
 
 	{ SRVCTRL_RADIO, ID_SERVER_ALLOWMAXRATE, SCRPOS_LEFT,
 		"Server maxrate:", &s_scriptdata.server.allowmaxrate, 0, 0, NULL, 0, 0, NULL },
@@ -473,11 +456,6 @@ static void StartServer_ServerPage_UpdateInterface(void)
 	}
 
 	StartServer_SetIconFromGameType(&s_servercontrols.gameTypeIcon, s_scriptdata.gametype, qfalse);
-
-	if (s_scriptdata.server.pmove_fixed)
-		StartServer_ServerPage_SetControlFromId(ID_SERVER_PMOVEMSEC, 0);
-	else
-		StartServer_ServerPage_SetControlFromId(ID_SERVER_PMOVEMSEC, QMF_HIDDEN);
 
 	if (s_scriptdata.server.allowmaxrate)
 		StartServer_ServerPage_SetControlFromId(ID_SERVER_MAXRATE, 0);
@@ -999,10 +977,6 @@ static void StartServer_ServerPage_ControlListStatusBar(void* ptr)
 
 
 	switch (c->id) {
-	case ID_SERVER_PMOVEMSEC:
-		StartServer_ServerPage_SetStatusBar("pmove step time, minimum 8 (recommended)");
-		return;
-
 	case ID_SERVER_MINPLAYERS:	// RWA
 		StartServer_ServerPage_SetStatusBar("players needed before warmup can start (FFA-type modes)");
 		return;
@@ -1013,10 +987,6 @@ static void StartServer_ServerPage_ControlListStatusBar(void* ptr)
 
 	case ID_SERVER_READYPERCENT:	// RWA
 		StartServer_ServerPage_SetStatusBar("share of players that must /ready before the countdown");
-		return;
-
-	case ID_SERVER_PMOVEFIXED:
-		StartServer_ServerPage_SetStatusBar("on = same movement physics for all players");
 		return;
 
 	case ID_SERVER_ALLOWMAXRATE:

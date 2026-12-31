@@ -745,7 +745,14 @@ static void Team_CheckHeroAward( gentity_t *capturePlayer ) {
 	}
 }
 
+static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team );
+int Team_TouchOurFlagDropped( gentity_t *ent, gentity_t *other, team_t team, gentity_t *droppedFlag, int points );
+
 static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team ) {
+	return Team_TouchOurFlagDropped( ent, other, team, NULL, 1 );
+}
+
+int Team_TouchOurFlagDropped( gentity_t *ent, gentity_t *other, team_t team, gentity_t *droppedFlag, int points ) {
 	int			i;
 	gentity_t	*player, *tent;
 	gclient_t	*cl = other->client;
@@ -783,7 +790,9 @@ static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team ) {
 
 	// the flag is at home base.  if the player has the enemy
 	// flag, he's just won!
-	if (!cl->ps.powerups[enemy_flag])
+	// RWA: QL 1-Flag: a thrown flag that reaches the capture zone scores for its thrower
+	if (!cl->ps.powerups[enemy_flag]
+		&& !( g_gametype.integer == GT_1FCTF && droppedFlag && droppedFlag->target_ent ) )
 		return 0; // We don't have the flag
 #ifdef MISSIONPACK
 	if( g_gametype.integer == GT_1FCTF ) {
@@ -821,7 +830,7 @@ static int Team_TouchOurFlag( gentity_t *ent, gentity_t *other, team_t team ) {
 #endif
 
 	// Increase the team's score
-	AddTeamScore(ent->s.pos.trBase, other->client->sess.sessionTeam, 1);
+	AddTeamScore(ent->s.pos.trBase, other->client->sess.sessionTeam, points);	// RWA: capture zone count (1 at a flag stand)
 	Team_ForceGesture(other->client->sess.sessionTeam);
 
 	other->client->pers.teamState.captures++;
@@ -1119,6 +1128,20 @@ SelectCTFSpawnPoint
 */
 gentity_t *SelectCTFSpawnPoint( gentity_t *ent, team_t team, int teamstate, vec3_t origin, vec3_t angles ) {
 	gentity_t	*spot;
+
+	spot = NULL;
+	// RWA: QL ranked picker for CTF spawns: own team spots of the right kind
+	// (initial player starts at the beginning), enemies weigh 1.5
+	if ( ent && ent->client && ( team == TEAM_RED || team == TEAM_BLUE ) ) {
+		team_t enemy = ( team == TEAM_RED ) ? TEAM_BLUE : TEAM_RED;
+		spot = RWA_PickRankedSpawn( ent, team, teamstate == TEAM_BEGIN ? 1 : 0, enemy, origin, angles );
+		if ( !spot ) {
+			spot = RWA_PickRankedSpawn( ent, team, -1, enemy, origin, angles );
+		}
+		if ( spot ) {
+			return spot;
+		}
+	}
 
 	spot = SelectRandomTeamSpawnPoint( ent, teamstate, team );
 

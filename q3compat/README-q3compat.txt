@@ -34,9 +34,13 @@ Current status (where we left off, Dec 30, 2026):
   The last pushed work before the repost was the MOD_THAW obituaries. The 1.15 beta release now includes the Xonotic player voices for OrbitaL
   (reptilian), Praetor (soldier), Grism (marine), and Neko (pyria-skadi),
   and remixed footsteps. The last cleanup removed Neko's unused duplicate
-  .ogg files. Next queued items: Praetor swim
-  animation, Clan Arena scoreboard widths, OpenAL/HRTF scoping, and deferred
-  standalone JPG conversion.
+  .ogg files.
+- Later on Dec 30, 2026: v1.16-beta was released and pushed (scoreboard and
+  EOG vote rework, Vulkan/Wayland fix, QL rules/movement/locks, Infected
+  announcer lines and rott skin, ruleset removal). Next queued items: Praetor
+  swim animation, intro audio clicks/pew sound, Practice tourney Fight button,
+  OpenAL/HRTF scoping, islandctf .aas, ReQVM/ReQPM naming, rkc/irkc, PNG/OGG
+  asset conversion, and Caiman/Sable + Kael/Onyx models.
 
 PNG conversion status (Dec 29, 2026):
 - Converting game images to PNG in stages, same base names. Stage 1 converted

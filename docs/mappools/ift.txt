@@ -1,4 +1,4 @@
-# ift example map pool: Instagib Freeze Tag
+# ift example map pool: Insta Freeze Tag
 # Copy to baserwa/mappool.txt and set server_rotation 1. Source: assets/mappool_ift.txt.
 oa_rpg3dm2|ift
 oa_minia|ift

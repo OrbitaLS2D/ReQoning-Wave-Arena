@@ -357,6 +357,8 @@ struct gclient_s {
 	qboolean	noclip;
 	qboolean	rwaEliminated;		// RWA: out until next round (round-based modes)
 	qboolean	rwaFrozen;			// RWA: frozen in place (Freeze Tag modes)
+	qboolean	rwaFreezeRespawn;	// RWA: frozen shell removed by the environment; respawn alive (QL)
+	int			rwaRoundDamage;		// RWA: CA damage toward the next +1 per 100 (survives respawn)
 	qboolean	rwaThawSpawning;	// RWA: thawing respawn bypasses late-joiner elimination
 	int			rwaSpawnRetryTime;	// RWA: round modes: no free spawn spot yet, retry ClientSpawn at this level.time (0 = not waiting)
 	int			rwaSpawnRetries;	// RWA: spawns deferred in a row; after RWA_MAX_SPAWN_RETRIES a spot near a player is allowed
@@ -772,6 +774,7 @@ team_t RWA_PickTeam( int ignoreClientNum, qboolean isBot );	// RWA: PickTeam, bu
 int RWA_TeamHumanCount( int ignoreClientNum, team_t team );	// RWA: like TeamCount, humans only
 void SetClientViewAngle( gentity_t *ent, vec3_t angle );
 gentity_t *SelectSpawnPoint( gentity_t *ent, vec3_t avoidPoint, vec3_t origin, vec3_t angles );
+gentity_t *RWA_PickRankedSpawn( const gentity_t *ent, team_t classTeam, int initial, team_t enemyTeam, vec3_t origin, vec3_t angles );	// RWA: QL spawn picker
 void CopyToBodyQue( gentity_t *ent );
 void respawn (gentity_t *ent);
 void BeginIntermission (void);
@@ -827,6 +830,8 @@ void G_RoundOnClientDeath( gentity_t *ent );
 void G_RoundOnClientDisconnect( gentity_t *ent );
 void G_RoundEliminateClient( gentity_t *ent );
 void G_RoundPickFollowTarget( gentity_t *ent );
+qboolean G_RoundTeamHasLivingMate( gentity_t *ent );	// RWA
+qboolean G_RoundLockedToFollow( gentity_t *ent );	// RWA: eliminated player must follow a living teammate
 qboolean G_RoundIsAlive( int clientNum );
 qboolean G_RoundIsCountdown( void );
 void G_RoundUpdateAttackLockout( gclient_t *client );	// RWA: block weapon fire during the countdown before each round
@@ -839,6 +844,7 @@ void G_FreezePlayer( gentity_t *self, gentity_t *inflictor, gentity_t *attacker,
 void G_FreezeThaw( gentity_t *ent, gentity_t *helper );
 void G_FreezeThink( gentity_t *ent, int msec );
 void G_FreezeClearClient( gclient_t *cl );
+qboolean G_FreezeEnvironmentalDamage( gentity_t *targ, int mod );	// RWA: QL frozen body in lava/void/crush
 int G_GrappleSpeed( void );
 int G_GrapplePull( void );
 int G_GrappleDelayMs( void );
@@ -850,7 +856,11 @@ void G_UpdateRwaConfigstrings( void );	// RWA: CS_AVAILMODES + CS_GAMEFX
 const char *G_CurrentModeName( void );
 void G_ModeList( char *buf, int bufSize, qboolean votableOnly );
 void Svcmd_Mode_f( void );
-const bg_mode_t *G_Mode( void );				// RWA: rules of the running mode, never NULL
+const bg_mode_t *G_Mode( void );
+void G_RunFlagPhysics( gentity_t *flag );	// RWA: QL 1-Flag flag physics
+void Team_TouchCaptureZone( gentity_t *zone, gentity_t *other, trace_t *trace );	// RWA
+int Team_TouchOurFlagDropped( gentity_t *ent, gentity_t *other, team_t team, gentity_t *droppedFlag, int points );
+int G_AmmoRespawnSeconds( void );			// RWA: QL ammo respawn per mode, 0 = stock				// RWA: rules of the running mode, never NULL
 void G_CaptureLimitAdmin( void );			// RWA: remember admin score-limit overrides from config
 void G_ApplyLimitBaseline( int restart );	// RWA: next map restores mode default unless admin override
 void G_ShutdownLimitVotes( int restart );	// RWA: drop current-map score-limit votes on map change
@@ -903,6 +913,7 @@ void G_MapVotePulse( void );
 void Svcmd_MappoolReload_f( void );
 void Svcmd_ApplyMode_f( void );
 void G_CheckAvailableVotes( void );	// RWA: warn once about unknown server_availableVotes names
+void G_EnforceDevOnlyCvars( void );	// RWA
 
 //
 // g_client.c
@@ -1265,3 +1276,4 @@ extern int dll_trap_Cmd_SetHelp;	// RWA
 extern	int svf_self_portal2;
 extern	int svf_rwa_teammate_pvs;	// RWA: engine SVF_RWA_TEAMMATE_PVS flag, 0 if unsupported
 
+void InitTrigger( gentity_t *self );	// RWA

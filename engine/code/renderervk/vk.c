@@ -594,8 +594,12 @@ static void vk_create_swapchain( VkPhysicalDevice physical_device, VkDevice devi
 
 	image_extent = surface_caps.currentExtent;
 	if ( image_extent.width == 0xffffffff && image_extent.height == 0xffffffff ) {
-		image_extent.width = MIN( surface_caps.maxImageExtent.width, MAX( surface_caps.minImageExtent.width, (uint32_t) glConfig.vidWidth ) );
-		image_extent.height = MIN( surface_caps.maxImageExtent.height, MAX( surface_caps.minImageExtent.height, (uint32_t) glConfig.vidHeight ) );
+		// RWA: Wayland leaves currentExtent undefined. Use the window size, not
+		// glConfig.vidWidth/vidHeight, which supersampling (r_ext_supersample)
+		// or render scaling changes; otherwise the frame is presented into part
+		// of the window (quarter screen with supersampling at 1920x1080).
+		image_extent.width = MIN( surface_caps.maxImageExtent.width, MAX( surface_caps.minImageExtent.width, (uint32_t) gls.windowWidth ) );
+		image_extent.height = MIN( surface_caps.maxImageExtent.height, MAX( surface_caps.minImageExtent.height, (uint32_t) gls.windowHeight ) );
 	}
 
 	vk.clearAttachment = qtrue;

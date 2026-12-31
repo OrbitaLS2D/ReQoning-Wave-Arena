@@ -816,6 +816,7 @@ typedef struct {
 
 	qhandle_t	friendShader;
 	qhandle_t	rwaMarkerTriShader;	// RWA: team marker triangle
+	qhandle_t	rwaInfectedBiteShader;	// RWA: Infected marker over survivors
 	qhandle_t	rwaDeadSkullShader;	// RWA: dead teammate skull and crossbones
 
 	qhandle_t	balloonShader;
@@ -848,6 +849,7 @@ typedef struct {
 	qhandle_t	shadowMarkShader;
 
 	qhandle_t	botSkillShaders[5];
+	qhandle_t	readyCheckShader;	// RWA: green check for ready players on the scoreboard
 
 	// wall mark shaders
 	qhandle_t	wakeMarkShader;
@@ -1025,6 +1027,16 @@ typedef struct {
 	sfxHandle_t redLeadsSound;
 	sfxHandle_t blueLeadsSound;
 	sfxHandle_t teamsTiedSound;
+
+	// RWA: round announcer (Pew Pew Productions); fallback sounds until recorded
+	sfxHandle_t	redWinsRoundSound;
+	sfxHandle_t	blueWinsRoundSound;
+	sfxHandle_t	roundDrawSound;
+	sfxHandle_t	roundOverSound;
+	sfxHandle_t	roundBeginsInSound;
+	sfxHandle_t	lastStandingSound;
+	sfxHandle_t	biteSound;			// RWA: QL Infected BITE (0 = not recorded yet)
+	sfxHandle_t	infectedSound;		// RWA: QL Infected Infected (0 = not recorded yet)
 
 	sfxHandle_t	captureYourTeamSound;
 	sfxHandle_t	captureOpponentSound;

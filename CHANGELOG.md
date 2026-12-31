@@ -2,6 +2,85 @@
 
 ## Unreleased
 
+## 1.16 beta — 2026-12-30
+
+- Locked server settings for consistent games across servers: `g_warmup` 10, `server_teleportMissiles` 1, `bot_rocketjump` 1, `g_forcerespawn` 20, `pmove_fixed` 0, `pmove_msec` 8 and `pmove_float` 1. They can only change on a devmap or with `developer 1`; otherwise the game restores the locked value at map load and during play, and prints one console note. `pmove_AutoHop` is still admin-settable. Single player keeps its own countdown. Start Server and Skirmish no longer show or write the warmup, respawn and pmove controls, and menu-started games use `g_forcerespawn` 20. Saved old menu cvars have no effect.
+
+- Removed the selectable item ruleset: the `g_ruleset` cvar, the `ruleset` vote, the `applyruleset` command, and the Ruleset choices in Create Server, Practice and the Call Vote menu. Map entity spawn flags are now hardcoded per mode, like in id's game: `rctf` and `1fctf` use Team Arena flags, and every other mode (including `ctf`, `ictf` and the other instagib modes) uses Quake 3 Arena flags. An old saved `ui_rulesetChoice` is harmless and can be deleted.
+
+- Infected zombies (TODO 15): zombie movement now matches Quake Live's PQL profile. Ground acceleration is 15 (was 10), also in noclip, as in QL. Zombies use QL chain jump mode 3: for a jump less than 300 ms after the previous one, velocity is 385, or 323 for a step jump; from 300 ms to under 500 ms it falls from 385 toward about 312. The double jump now also waits the minimum time between jumps, and a jump pad uses it up, as in QL. The other PQL values were already in place. Survivors and all other modes keep standard VQ3 movement.
+
+- Movement (TODO 15): movement now follows Quake Live's standard (VQ3-style) physics.
+  - Jump pads: holding jump while riding a jump pad now lets you hop up onto the platform at the top instead of riding the full arc, as in QL. This comes from QL step jumps: steps are 22 units high (was 18), a rising player can step up onto a ledge, and holding jump then jumps off that step. Crouched players rising onto a step also jump again (crouch step jump). Stepping up in the air costs 3% of horizontal speed, as in QL.
+  - Jumps: jump velocity 275 (was 270). A jump within 500 ms of the previous jump is boosted by up to 40%, more the sooner it follows (QL chained jumps). Jumps are at least 100 ms apart. The last-jump time reaches the client in a spare stat slot, so network protocol 75 and old .dm_75 demos are unchanged.
+  - Bunny hop: running straight forward at or above run speed gains a little speed each move, tapering off at twice run speed (QL pmove_BunnyHop).
+  - Slopes: speed lost to sliding along a slope is no longer restored, as in QL.
+  - Knockback: QL per-weapon scales (LG 1.75, GL 1.10, PG 1.10, RL 0.90, RG 0.85; own rocket 1.10, own plasma 1.30) and a cap of 120 (was 200).
+  - Rocket splash damage is 84 (was 100), as in QL, for both damage and knockback.
+  - Weapon raise time 200 ms (was 250 ms), as in QL.
+  - Water: swim speed 0.6 and wading speed 0.8 of run speed (were 0.5).
+  - Falling damage: crouching no longer doubles it, and the thresholds are 42 and 62 (were 40 and 60), as in QL.
+  - Crouching on slick ground accelerates at 1.4, as in QL.
+  - Jump pads launch frozen players, as in QL, on the server and in client prediction.
+  - Infected zombies: the PQL air strafe cap is 35 (was 30), as in QL.
+  - 1v1 Duel and mt (ReQ1v1) use the QL duel factory settings: no bunny-hop boost, no crouch step jump, jumps 50 ms apart, swim 0.5 and wade 0.75. 2v2 uses standard QL movement and keeps its CPMA spawn and item rules.
+  - Skirmish: the menu default for pmove_fixed is 0 (was 1), matching QL and the dedicated server. uie_pmove_fixed is marked read-only, but the engine drops that flag because the cvar is also archived, so a saved config that has uie_pmove_fixed 1 keeps 1 for skirmish games started from the menu.
+
+- Infected rott zombie skin (TODO 23): Infected zombies (red team) now use OrbitaL with a new zombie-only `rott` skin instead of skelebot, forced client-side in `cg_players.c` the way retail QL forced its bones zombie skin. Survivors keep their own models with the default skin. `rott` is a reskin of OrbitaL: same meshes, new original textures `head_rott.png`, `upper_rott.png`, and `lower_rott.png` (512x512 RGB, like OrbitaL's default textures) with `head_rott.skin`, `upper_rott.skin`, and `lower_rott.skin`. It has rotted grey-green and purple-bruised flesh, torn flesh, exposed ribs, sternum, collarbones, spine, arm, leg, knuckle, and claw bones, and one milky eye plus one decayed eye. Infected uses the default-skin lookup for everyone, so no red or blue rott variants are needed, and the default head has no iris-shutter shader. There is no `icon_rott` image, and the player model and Team Enemy Models menus only list skins that have an `icon_` image, so rott cannot be picked in the menus. Art by Pew Pew Productions.
+
+- Team markers: teammate triangles (including over flag carriers and frozen teammates) and dead-teammate skulls now use Quake Live's size and placement, the same as the Infected marker. Each icon sits with its bottom 48 units above the player or death point, is 24 world units wide, shrinks with distance, and is never smaller than 4 units on a 640x480 HUD. Previously the triangle was a fixed 12 units and the skull a fixed 20 units, centered 32 units above the death point. Names and health and armor numbers stay above the triangle at their previous text size. Artwork and colors are unchanged.
+
+- Infected: a dead player now respawns instead of sitting out the round, and a dead survivor comes back as a zombie, as in QL (respawn after 2.1 s on attack, or forced 2.4 s later). Zombies see a new original brain icon marked "BITE!" (gfx/2d/infected/bite.png) over survivors only, as in QL. The icon follows the survivor through walls, shrinks with distance, and fades as the survivor moves faster, disappearing at 500 units/s. Scores never go below 0. The 15 minute timelimit is removed; the match ends on roundlimit (10 rounds), as in the QL factory. The QL announcer lines "BITE!" (to the zombies at round start) and "Infected" (when a survivor is infected) are wired to `sound/feedback/bite.ogg` and `sound/feedback/infected.ogg`; both are new Pew Pew Productions recordings, processed like the other announcer lines. Zombies use the new rott skin (see above).
+
+- 1-Flag CTF: new `dropflag` command (QL) throws the carried flag 64 units ahead; it returns after 10 s if nobody picks it up. Dropped flags ride jump pads and teleporters, and a thrown flag can score in a `trigger_capturezone`. A suicide drops the flag instead of returning it.
+
+- Team switching: with `g_teamForceBalance 1`, a player on a team can no longer switch to the other team while the teams are even, and once the countdown or match is running a joining spectator is put on the smaller team, as in QL.
+
+- Ammo respawn: 40 s in FFA, Duel, ReQ1v1, 2v2 and TDM (QL default); 5 s in CTF, ReQoning CTF and 1-Flag CTF. Other modes unchanged.
+
+- Warmup weapons: during warmup in FFA, Duel and TDM, players get every weapon the map places, with max ammo, as in QL.
+
+- Battle Suit: QL rules. All damage except falling is cut to 25% (33% in CTF, ReQoning CTF, 1-Flag CTF and Instagib CTF); splash and falling damage are no longer fully blocked.
+
+- Ready countdown: in all non-round modes, weapon fire is locked during the pre-match "3, 2, 1, Fight" countdown, on the server and in client prediction. Warmup itself stays free-fire.
+
+- TDM: a dead player drops powerups such as Quad, as in QL. TDM loadouts are not added; TDM still starts with gauntlet + MG.
+
+- Round modes, bug fixes: weapon fire is now locked after a round ends as well as during the countdown, on the server and in client prediction, so nobody (including a spectator following a teammate) sees shots or the LG beam between rounds. Followers now use the spectator movement type, as in QL.
+
+- Round modes, spectating: an eliminated player can only follow living teammates and cannot free-float while any teammate is alive (`follow` with no argument, `team s`, `follow <name>` and free flight are all covered). Free-float is allowed only once the whole team is out. Real spectators still free-float normally.
+
+- Round modes, announcer: the game now loads six new Pew Pew Productions announcer recordings from `sound/feedback/`: `red_wins_round.ogg`, `blue_wins_round.ogg`, `round_draw.ogg`, `round_over.ogg`, `round_begins_in.ogg` and `last_standing.ogg`. All six are now included and were processed with the same voice chain as the existing announcer (see `docs/voice-script.txt`). If a file is missing, the game falls back to its previous sound for that cue. Tourney Arena keeps "You win" / "You lose". "Round begins in" plays with 5 seconds left in a countdown, before three, two, one. "Round over" is used in Infected, as in QL. The last player on a side still sees "You are the last standing", and that side hears the last-standing line.
+
+- Freeze modes: the timelimit is checked only when a round ends, so it no longer cuts a round short. A time-out tie is broken on health only, not armor.
+
+- Round modes, countdowns: Round 1 now starts with QL's 10 second countdown after ready-up (players move but cannot fire, ending with Fight). Later rounds count down 10 seconds in Clan Arena, ReQoning Arena, Tourney Arena and Infected, and 4 seconds in Freeze Tag, Insta Freeze Tag, Freeze Arena and ReQoning Freeze.
+
+- Clan Arena style modes: max health is the mode's starting health, so the 200 starting health no longer counts down, and armor no longer counts down (ReQoning Arena and Freeze Arena keep their 200 armor). Health above max only counts down while a round is in play.
+
+- Freeze Tag (`ft`): players start with gauntlet and machine gun, as in QL; the shotgun is no longer a starting weapon. Insta Freeze Tag keeps rail and gauntlet.
+
+- Freeze modes, all of them: a frozen body that falls, is crushed or telefragged is shattered at once, and one in lava, slime or the void is shattered after 5 seconds frozen. The body is removed instead of being moved to a spawn, and the player respawns alive after 2.1 seconds (on attack, or forced 2.4 seconds later) if a teammate is still alive, as in QL.
+
+- Scoring: Clan Arena and ReQoning Arena give +1 per 100 damage to enemies. Freeze modes already scored +1 per freeze and -1 for a suicide or team freeze. In Infected, the victim of an enemy kill loses 1.
+
+- Spawns, non-round modes (FFA, duel, TDM, CTF and others): spawn spots are ranked by the distance to the nearest live player, enemies count 1.5 times as far in team modes, and the spawn is picked at random from the best half (at least 3), as in QL. Respawning waits at least 2.1 seconds and is forced 2.4 seconds later.
+
+- Vulkan on Wayland: with `r_fbo 1` and `r_ext_supersample 1`, the frame no longer draws into the top-left quarter of the window. When Wayland leaves the swapchain size undefined, the swapchain now uses the window size instead of the supersampled render size.
+
+- End-of-match map vote: the mode of a vote card is drawn on its own line under the vote count, in cyan, instead of being added after the map name where long names clipped it. The vote panel is smaller, with 64x48 levelshots, smaller text, tighter spacing, and a shorter countdown line. It occupies y 384 to 480 (96 units), and the scoreboard and stats panel stop above it, leaving room for 16 players per side at full row height, spectators, and awards.
+
+- Scoreboard, every mode: player rows are now at most 16 units tall (previously up to 24), shrinking to 14, 12 or 11 when needed. Text is 9.6 units, matching the 0.16 text scale of the QL reference's detailed end-of-match tables; the 16-unit row height matches its crowded fallback scoreboard. Duel card names, stats and weapon rows use the same smaller text. Each number column is at least as wide as its widest value (Score and Dmg 5 digits, the other counts 3 digits, Ping "CNCT"). The "Rdy" text is replaced by a translucent green check (`icons/ready_check.png`, 65% opacity) drawn over whatever is in the badge slot left of the name, so flags, bot skill icons and handicaps remain visible. On duel cards the check overlays the lower right of the player's head.
+
+- Modes: renamed the display title of `ift` from "Instagib Freeze Tag" to "Insta Freeze Tag". The internal name `ift` is unchanged.
+
+- Health icons `icons/iconh_yellow.png`, `iconh_green.png`, `iconh_red.png`, and `iconh_mega.png`: rebuilt the top point of the hexagon from the original images by copying intact pixels along the existing edges, keeping a crisp point and the original anti-aliasing, colors, PNG modes and 128x128 size. Everything outside the top point is unchanged.
+
+- Scoreboard K/D: every mode now combines kills and deaths into one K/D column such as 11/12, wide enough for three-digit counts on each side. Freeze Tag modes show freezes/deaths in that column. Duel cards use the same combined line.
+- End-of-match awards: each award count is drawn in white on a small translucent dark grey badge with a light edge over the lower-right corner of its medal, and the medals are packed closely together. The first medal starts after the measured width of the awards label.
+
+- End-of-match stats: pressing +wstats toggles the stats panel off or on, including bringing it back after it was dismissed. The key also works while the map vote menu is open. The panel still appears automatically at the start of intermission, and Escape keeps its existing behavior.
+
 ## 1.15 beta — 2026-12-30
 
 - Audio: OrbitaL uses Xonotic `reptilian` (`taunt1`), Praetor uses Xonotic `soldier` (`taunt3`), Grism uses Xonotic `marine` (`taunt3`), and Neko uses Xonotic `pyria-skadi` (`taunt3`). Remixed all 36 footsteps while keeping their original volume: `boot` is blended with Xonotic normal footsteps, `clank` and `mech` with Xonotic metal footsteps, and the other sets have minor edits. Removed the unused Neko `.ogg` files replaced by `.wav` files.

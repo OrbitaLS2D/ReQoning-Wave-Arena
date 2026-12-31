@@ -486,6 +486,33 @@ static void CG_RegisterItemSounds( int itemNum ) {
 
 /*
 =================
+CG_RegisterOptionalRoundSound
+
+RWA: use the recorded round announcer line if the file exists, otherwise
+the fallback. No placeholder files are shipped.
+=================
+*/
+static sfxHandle_t CG_RegisterOptionalRoundSound( const char *file, sfxHandle_t fallback ) {
+	fileHandle_t	f;
+	int				len;
+	sfxHandle_t		sound;
+
+	f = FS_INVALID_HANDLE;
+	len = trap_FS_FOpenFile( file, &f, FS_READ );
+	if ( f != FS_INVALID_HANDLE ) {
+		trap_FS_FCloseFile( f );
+		if ( len > 0 ) {
+			sound = trap_S_RegisterSound( file, qtrue );
+			if ( sound ) {
+				return sound;
+			}
+		}
+	}
+	return fallback;
+}
+
+/*
+=================
 CG_RegisterSounds
 
 called during a precache command
@@ -748,6 +775,25 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.winnerSound = trap_S_RegisterSound( "sound/feedback/voc_youwin.wav", qfalse );
 	cgs.media.loserSound = trap_S_RegisterSound( "sound/feedback/voc_youlose.wav", qfalse );
 
+	// RWA: round announcer; each missing recording falls back to an existing sound
+	if ( cgs.modeRules && cgs.modeRules->roundBased ) {
+		sfxHandle_t drawFallback = cgs.media.teamsTiedSound;
+
+		if ( !drawFallback ) {
+			drawFallback = trap_S_RegisterSound( "sound/feedback/teamstied.wav", qtrue );
+		}
+		cgs.media.redWinsRoundSound = CG_RegisterOptionalRoundSound( "sound/feedback/red_wins_round.ogg", cgs.media.redScoredSound );
+		cgs.media.blueWinsRoundSound = CG_RegisterOptionalRoundSound( "sound/feedback/blue_wins_round.ogg", cgs.media.blueScoredSound );
+		cgs.media.roundDrawSound = CG_RegisterOptionalRoundSound( "sound/feedback/round_draw.ogg", drawFallback );
+		cgs.media.roundOverSound = CG_RegisterOptionalRoundSound( "sound/feedback/round_over.ogg", 0 );
+		cgs.media.roundBeginsInSound = CG_RegisterOptionalRoundSound( "sound/feedback/round_begins_in.ogg", 0 );
+		cgs.media.lastStandingSound = CG_RegisterOptionalRoundSound( "sound/feedback/last_standing.ogg", 0 );
+		if ( cgs.modeRules->infected ) {	// RWA: QL Infected announcer; silent until recorded
+			cgs.media.biteSound = CG_RegisterOptionalRoundSound( "sound/feedback/bite.ogg", 0 );
+			cgs.media.infectedSound = CG_RegisterOptionalRoundSound( "sound/feedback/infected.ogg", 0 );
+		}
+	}
+
 	cgs.media.wstbimplSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbimpl.wav", qfalse);
 	cgs.media.wstbimpmSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbimpm.wav", qfalse);
 	cgs.media.wstbimpdSound = trap_S_RegisterSound("sound/weapons/proxmine/wstbimpd.wav", qfalse);
@@ -838,6 +884,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.botSkillShaders[2] = trap_R_RegisterShader( "menu/art/skill3.tga" );
 	cgs.media.botSkillShaders[3] = trap_R_RegisterShader( "menu/art/skill4.tga" );
 	cgs.media.botSkillShaders[4] = trap_R_RegisterShader( "menu/art/skill5.tga" );
+	cgs.media.readyCheckShader = trap_R_RegisterShaderNoMip( "icons/ready_check" );	// RWA: scoreboard ready check
 
 	cgs.media.viewBloodShader = trap_R_RegisterShader( "viewBloodBlend" );
 
@@ -1143,6 +1190,9 @@ static void CG_RegisterGraphics( void ) {
 
 	// RWA: team marker triangle and dead teammate skull
 	cgs.media.rwaMarkerTriShader = trap_R_RegisterShaderNoMip( "gfx/2d/rwa_marker_tri.png" );	// RWA
+	if ( cgs.modeRules && cgs.modeRules->infected ) {
+		cgs.media.rwaInfectedBiteShader = trap_R_RegisterShaderNoMip( "gfx/2d/infected/bite.png" );	// RWA
+	}
 	cgs.media.rwaDeadSkullShader = trap_R_RegisterShaderNoMip( "icons/rwa_skull_dead.png" );	// RWA
 }
 

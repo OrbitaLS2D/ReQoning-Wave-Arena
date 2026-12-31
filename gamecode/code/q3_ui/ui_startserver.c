@@ -70,7 +70,6 @@ START SERVER MENU *****
 #define ID_NEXTPAGE				41	// RWA: was 16
 #define ID_STARTSERVERBACK		42	// RWA: was 17
 #define ID_STARTSERVERNEXT		43	// RWA: was 18
-#define ID_RULESET				44	// RWA: ruleset spin control
 
 typedef struct {
 	menuframework_s	menu;
@@ -79,7 +78,6 @@ typedef struct {
 	// RWA: no bracket frames (frame2_l / frame1_r), like the other RWA menus
 
 	menulist_s		gametype;
-	menulist_s		ruleset;	// RWA: VQ3 / Team Arena, only for modes that follow g_ruleset
 	menubitmap_s	mappics[MAX_MAPSPERPAGE];
 	menubitmap_s	mapbuttons[MAX_MAPSPERPAGE];
 	menubitmap_s	arrows;
@@ -108,13 +106,6 @@ static const char *mode_items[MAX_MODE_ITEMS + 1];
 static int mode_remap[MAX_MODE_ITEMS];	// RWA: spin index -> bg_modeTable[] index
 static int mode_count;
 static int s_mode = -1;					// RWA: picked mode, index into bg_modeTable[]
-
-// RWA: ruleset choices, same wording as the in-game Ruleset vote
-static const char *ruleset_items[] = {
-	"VQ3",
-	"Team Arena",
-	NULL
-};
 
 static const bg_mode_t *StartServer_Mode( void ) {
 	if ( s_mode < 0 || s_mode >= bg_numModes ) {
@@ -176,34 +167,6 @@ static int StartServer_ModeSpinIndex( void ) {
 
 static void UI_ServerOptionsMenu( qboolean multiplayer );
 
-/*
-=================
-StartServer_RulesetEvent
-
-RWA: remember the picked ruleset
-=================
-*/
-static void StartServer_RulesetEvent( void* ptr, int event ) {
-	if( event != QM_ACTIVATED ) {
-		return;
-	}
-	UI_RWA_SetRulesetChoice( s_startserver.ruleset.curvalue );
-}
-
-/*
-=================
-StartServer_UpdateRuleset
-
-RWA: show the ruleset choice only for the modes that follow g_ruleset
-=================
-*/
-static void StartServer_UpdateRuleset( void ) {
-	if ( UI_RWA_ModeFollowsRuleset( StartServer_Mode()->name ) ) {
-		s_startserver.ruleset.generic.flags &= ~( QMF_HIDDEN | QMF_INACTIVE );
-	} else {
-		s_startserver.ruleset.generic.flags |= QMF_HIDDEN | QMF_INACTIVE;
-	}
-}
 static void UI_BotSelectMenu( char *bot );	// RWA: defined at the end of this file
 
 
@@ -336,7 +299,6 @@ static void StartServer_GametypeEvent( void* ptr, int event ) {
 		s_startserver.maplist[ s_startserver.nummaps ] = i;
 		s_startserver.nummaps++;
 	}
-	StartServer_UpdateRuleset();	// RWA
 
 	s_startserver.maxpages = (s_startserver.nummaps + MAX_MAPSPERPAGE-1)/MAX_MAPSPERPAGE;
 	s_startserver.page = 0;
@@ -492,16 +454,6 @@ static void StartServer_MenuInit( void ) {
 	s_startserver.gametype.itemnames		= mode_items;	// RWA: mode titles
 	s_startserver.gametype.curvalue			= StartServer_ModeSpinIndex();	// RWA
 
-	// RWA: ruleset choice under Game Type, shown only for modes that follow g_ruleset
-	s_startserver.ruleset.generic.type		= MTYPE_SPINCONTROL;
-	s_startserver.ruleset.generic.name		= "Ruleset:";
-	s_startserver.ruleset.generic.flags		= QMF_PULSEIFFOCUS|QMF_SMALLFONT;
-	s_startserver.ruleset.generic.callback	= StartServer_RulesetEvent;
-	s_startserver.ruleset.generic.id		= ID_RULESET;
-	s_startserver.ruleset.generic.x			= 320 - 24;
-	s_startserver.ruleset.generic.y			= 390;
-	s_startserver.ruleset.itemnames			= ruleset_items;
-	s_startserver.ruleset.curvalue			= UI_RWA_RulesetChoice();
 
 	for (i=0; i<MAX_MAPSPERPAGE; i++)
 	{
@@ -600,7 +552,6 @@ static void StartServer_MenuInit( void ) {
 	Menu_AddItem( &s_startserver.menu, &s_startserver.banner );
 
 	Menu_AddItem( &s_startserver.menu, &s_startserver.gametype );
-	Menu_AddItem( &s_startserver.menu, &s_startserver.ruleset );	// RWA
 	for (i=0; i<MAX_MAPSPERPAGE; i++)
 	{
 		Menu_AddItem( &s_startserver.menu, &s_startserver.mappics[i] );
@@ -854,8 +805,6 @@ static void ServerOptions_Start( void ) {
 	info = UI_GetArenaInfoByNumber( s_startserver.maplist[ s_startserver.currentmap ]);
 	// RWA: pick the mode for the first map load (mode presets and rules)
 	trap_Cvar_Set( "g_modePending", StartServer_Mode()->name );
-	// RWA: ruleset picked on the Game Server page (modes that follow g_ruleset only)
-	UI_RWA_ApplyRuleset( StartServer_Mode()->name );
 	trap_Cmd_ExecuteText( EXEC_APPEND, va( "wait ; wait ; map %s\n", Info_ValueForKey( info, "map" )));
 
 	// add bots

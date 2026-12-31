@@ -210,34 +210,87 @@ PM_StepSlideMove
 
 ==================
 */
+/*
+==================
+PM_StepJump
+
+RWA: QL pmove_StepJump (default 1): running up a step with jump held jumps
+off it, which is also what lets a player holding jump hop from a jump pad up
+onto the platform at the top. With QL pmove_CrouchStepJump (default 1, 0 in
+the QL duel factory) a crouched player rising onto a step jumps again.
+"end" is where the move was headed.
+==================
+*/
+static void PM_StepJump( const vec3_t end ) {
+	vec3_t		probeStart, probeEnd, mins, maxs, below;
+	trace_t		trace;
+	qboolean	crouchStep = pm->duelPhysics ? qfalse : qtrue;
+
+	if ( !PM_CanJump() && !( crouchStep && PM_CanCrouchStepJump() ) ) {
+		return;
+	}
+
+	// there must be walkable ground within a step of where the move was headed
+	VectorCopy( end, probeStart );
+	probeStart[2] = PM_STEP_HEIGHT + end[2];
+	VectorCopy( end, probeEnd );
+	probeEnd[2] = end[2] - PM_STEP_HEIGHT;
+	pm->trace( &trace, probeStart, pm->mins, pm->maxs, probeEnd, pm->ps->clientNum, pm->tracemask );
+	if ( trace.allsolid || trace.startsolid || trace.plane.normal[2] < MIN_WALK_NORMAL ) {
+		return;
+	}
+
+	if ( PM_CanJump() ) {
+		pml.stepJumping = qtrue;
+		PM_DoJump();
+		pml.stepJumping = qfalse;
+		return;
+	}
+
+	if ( crouchStep && PM_CanCrouchStepJump() ) {
+		// a slightly narrower box must find ground within 64 units below
+		VectorSet( mins, pm->mins[0] + 1.0f, pm->mins[1] + 1.0f, pm->mins[2] );
+		VectorSet( maxs, pm->maxs[0] - 1.0f, pm->maxs[1] - 1.0f, pm->maxs[2] );
+		VectorCopy( pm->ps->origin, below );
+		below[2] = pm->ps->origin[2] - 64.0f;
+		pm->trace( &trace, pm->ps->origin, mins, maxs, below, pm->ps->clientNum, pm->tracemask );
+		if ( trace.fraction != 1.0f ) {
+			pml.noRampJump = qtrue;
+			PM_DoJump();
+			pml.noRampJump = qfalse;
+		}
+	}
+}
+
+/*
+==================
+PM_StepSlideMove
+
+RWA: QL stepping: step height 22 (pmove_StepHeight), and with QL pmove_AirSteps 1
+a player can step up while still rising (Q3 refused that).
+==================
+*/
 void PM_StepSlideMove( qboolean gravity ) {
 	vec3_t		start_o, start_v;
-//	vec3_t		down_o, down_v;
+	vec3_t		end;
 	trace_t		trace;
-//	float		down_dist, up_dist;
-//	vec3_t		delta, delta2;
 	vec3_t		up, down;
-	float		stepSize;
+	float		stepSize, delta;
+	int			i;
 
 	VectorCopy (pm->ps->origin, start_o);
 	VectorCopy (pm->ps->velocity, start_v);
 
 	if ( PM_SlideMove( gravity ) == 0 ) {
-		return;		// we got exactly where we wanted to go first try	
+		return;		// we got exactly where we wanted to go first try
 	}
 
-	VectorCopy(start_o, down);
-	down[2] -= PM_STEP_HEIGHT;
-	pm->trace (&trace, start_o, pm->mins, pm->maxs, down, pm->ps->clientNum, pm->tracemask);
-	VectorSet(up, 0, 0, 1);
-	// never step up when you still have up velocity
-	if ( pm->ps->velocity[2] > 0 && (trace.fraction == 1.0 ||
-										DotProduct(trace.plane.normal, up) < 0.7)) {
-		return;
+	// where the move was headed
+	for ( i = 0; i < 3; i++ ) {
+		end[i] = pml.frametime * start_v[i] + start_o[i];
 	}
 
-	//VectorCopy (pm->ps->origin, down_o);
-	//VectorCopy (pm->ps->velocity, down_v);
+	// RWA: QL pmove_AirSteps 1: no "never step up while rising" check
 
 	VectorCopy (start_o, up);
 	up[2] += PM_STEP_HEIGHT;
@@ -269,37 +322,32 @@ void PM_StepSlideMove( qboolean gravity ) {
 		PM_ClipVelocity( pm->ps->velocity, trace.plane.normal, pm->ps->velocity, OVERCLIP );
 	}
 
-#if 0
-	// if the down trace can trace back to the original position directly, don't step
-	pm->trace( &trace, pm->ps->origin, pm->mins, pm->maxs, start_o, pm->ps->clientNum, pm->tracemask);
-	if ( trace.fraction == 1.0 ) {
-		// use the original move
-		VectorCopy (down_o, pm->ps->origin);
-		VectorCopy (down_v, pm->ps->velocity);
-		if ( pm->debugLevel ) {
-			Com_Printf("%i:bend\n", c_pmove);
-		}
-	} else 
-#endif
-	{
-		// use the step move
-		float	delta;
-
-		delta = pm->ps->origin[2] - start_o[2];
-		if ( delta > 2 && pm->ps->pm_type != PM_DEAD ) {
-			if ( delta < 7 ) {
-				PM_AddEvent( EV_STEP_4 );
-			} else if ( delta < 11 ) {
-				PM_AddEvent( EV_STEP_8 );
-			} else if ( delta < 15 ) {
-				PM_AddEvent( EV_STEP_12 );
-			} else {
-				PM_AddEvent( EV_STEP_16 );
-			}
-		}
-		if ( pm->debugLevel ) {
-			Com_Printf("%i:stepped\n", c_pmove);
+	// use the step move
+	delta = pm->ps->origin[2] - start_o[2];
+	if ( delta > 2 && pm->ps->pm_type != PM_DEAD ) {
+		if ( delta < 7 ) {
+			PM_AddEvent( EV_STEP_4 );
+		} else if ( delta < 11 ) {
+			PM_AddEvent( EV_STEP_8 );
+		} else if ( delta < 15 ) {
+			PM_AddEvent( EV_STEP_12 );
+		} else {
+			PM_AddEvent( EV_STEP_16 );
 		}
 	}
-}
 
+	// RWA: QL stepping up in the air (pmove_AirSteps) costs 3% of the horizontal speed
+	if ( !pml.groundPlane && delta > 0 && start_v[2] > 0 ) {
+		pm->ps->velocity[0] *= 1.0f - 0.03f;
+		pm->ps->velocity[1] *= 1.0f - 0.03f;
+	}
+
+	// RWA: QL pmove_StepJump
+	if ( pm->ps->pm_type == PM_NORMAL && delta > 0 && pm->waterlevel < 2 ) {
+		PM_StepJump( end );
+	}
+
+	if ( pm->debugLevel ) {
+		Com_Printf("%i:stepped\n", c_pmove);
+	}
+}

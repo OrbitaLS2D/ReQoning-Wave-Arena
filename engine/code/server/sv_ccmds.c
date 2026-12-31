@@ -392,7 +392,8 @@ static void SV_Map_f( void ) {
 	}
 	// RWA: tell the game this load came from devmap, so a pending mode is
 	// applied even when the map is not marked for it. Cleared on a normal map.
-	Cvar_Set( "rwa_devmapLoad", devmap ? "1" : "0" );
+	// RWA: -1 = a normal map is loading (sv_cheats still has the previous map's value)
+	Cvar_Set( "rwa_devmapLoad", devmap ? "1" : "-1" );
 	}
 
 	// force latched values to get set

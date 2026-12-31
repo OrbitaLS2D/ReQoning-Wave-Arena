@@ -436,7 +436,7 @@ dm4ish|ft
 islanddm|ft
 q3dm6ish|ft
 
-# Instagib Freeze Tag (ift)
+# Insta Freeze Tag (ift)
 oa_rpg3dm2|ift
 oa_minia|ift
 pul1duel-oa|ift

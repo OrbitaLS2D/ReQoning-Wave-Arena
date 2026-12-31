@@ -1008,11 +1008,13 @@ static void CG_SetSkinAndModel( clientInfo_t *newInfo,
 	team = newInfo->team;
 
 	// RWA: Infected: no brightskins for anyone (neither enemy nor team); plain drab
-	// default models for survivors and drab skelebot/default for infected zombies.
+	// default models for survivors and OrbitaL with the zombie-only rott skin for
+	// infected zombies (retail QL forced its bones zombie skin the same way).
+	// rott has no icon_rott image, so the model menus never list it.
 	if ( cgs.modeRules && cgs.modeRules->infected ) {
 		if ( team == TEAM_RED ) {
-			Q_strncpyz( modelName, "skelebot", modelNameSize );
-			Q_strncpyz( skinName, "default", skinNameSize );
+			Q_strncpyz( modelName, "orbital", modelNameSize );
+			Q_strncpyz( skinName, "rott", skinNameSize );
 		} else {
 			Q_strncpyz( modelName, infomodel, modelNameSize );
 			slash = strchr( modelName, '/' );

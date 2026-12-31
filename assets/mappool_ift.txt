@@ -1,4 +1,4 @@
-# Instagib Freeze Tag (ift) stock map pool (35 stock team/ffa maps from arenas.txt)
+# Insta Freeze Tag (ift) stock map pool (35 stock team/ffa maps from arenas.txt)
 oa_rpg3dm2|ift
 oa_minia|ift
 pul1duel-oa|ift

@@ -349,7 +349,8 @@ RWA original art
 The OrbitaL player model (assets/models/players/orbital/) is an original
 clean-room model by Pew Pew Productions: the model, its animations, the
 default, red, blue, bright, and fullbright skins and icons, the Eyedol
-alternate skin, and the animated robotic iris shutter
+alternate skin, the zombie-only rott skin (head_rott, upper_rott,
+lower_rott), and the animated robotic iris shutter
 (scripts/orbital_players.shader, iris_shutter.png). The OrbitaL and Eyedol
 bot chat lines (botfiles/bots/orbital_t.c, eyedol_t.c) are also by Pew Pew
 Productions. OrbitaL uses Xonotic's reptilian player sounds (see "Sounds").
@@ -365,7 +366,7 @@ OpenArena-branded art: textures/ctf2/redteam01-03 and blueteam01-03,
 team_icon/*, icons/iconf_red, iconf_blu, skull_red, skull_blue, iconh_rorb
 and iconh_borb (the skulls are OpenArena's, GPL v2),
 icons/rwa_skull_dead (dead teammate marker) and gfx/2d/rwa_marker_tri
-(team marker triangle), the rocket explosion
+(team marker triangle), gfx/2d/infected/bite (Infected marker over survivors, 1.16 beta), the rocket explosion
 models/weaphits/rlboom/rlboom_1-8 (drawn over OpenArena's sparks, GPL v2),
 textures/symbols/redteam and blueteam, textures/sfx/logo256, logo512 and
 flarebox, textures/cosmo_light/oa_logo01, textures/suction/logo,

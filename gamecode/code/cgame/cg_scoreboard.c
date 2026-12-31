@@ -28,7 +28,7 @@ static void CG_SB_DrawName( float x, float y, int client, const vec4_t color, fl
 #define SB_COLHDR_FFA_Y		60		// RWA: column header in FFA modes
 #define SB_COLHDR_H			10		// RWA: column header height (8x8 text)
 #define SB_BOTTOM			472		// RWA: nothing is drawn below this
-#define RWA_MV_BAND			90		// RWA: reserved for the compact UI vote strip; SB_* unchanged
+#define RWA_MV_BAND			96		// RWA: full height of the UI vote panel (EOM_BAND_Y 384 to 480)
 #define SB_STRIP_LINE_H		10		// RWA: spectator strip line height
 #define SB_STRIP_LINES		2		// RWA: spectator strip lines at most
 #define SB_STRIP_GAP		4		// RWA: gap above the spectator strip
@@ -49,13 +49,12 @@ static void CG_SB_DrawName( float x, float y, int client, const vec4_t color, fl
 #define SB_SetColor( v, r, g, b, a )	( (v)[0] = (r), (v)[1] = (g), (v)[2] = (b), (v)[3] = (a) )
 
 // RWA: row heights tried from tallest to shortest; the tallest that fits wins
-static const int sbRowHeights[] = { 24, 20, 18, 16, 14, 12, 11 };
+static const int sbRowHeights[] = { 16, 14, 12, 11 };	// RWA: QL crowded scoreboard uses 16; shrink further if needed
 
 // RWA: column ids
 typedef enum {
 	SBC_SCORE,
-	SBC_KILLS,
-	SBC_DEATHS,
+	SBC_KD,
 	SBC_DAMAGE,
 	SBC_ACCURACY,
 	SBC_PING,
@@ -63,7 +62,6 @@ typedef enum {
 	SBC_ASSISTS,
 	SBC_DEFENDS,
 	SBC_THAWS,
-	SBC_FREEZES,
 	SBC_NUM
 } sbColumnId_t;
 
@@ -77,8 +75,7 @@ typedef struct {
 
 static const sbColumnDef_t sbColumnDefs[ SBC_NUM ] = {
 	{ "Score",	50 },	// RWA: SBC_SCORE
-	{ "K",		30 },	// RWA: SBC_KILLS
-	{ "D",		30 },	// RWA: SBC_DEATHS
+	{ "K/D",	70 },	// RWA: SBC_KD (kills/deaths; freeze modes: freezes/deaths)
 	{ "Dmg",	50 },	// RWA: SBC_DAMAGE (5 digits fill the cell; 100000+ shows as 123k)
 	{ "Acc%",	35 },	// RWA: SBC_ACCURACY (no "%" in the cell so "100" fits)
 	{ "Ping",	40 },	// RWA: SBC_PING
@@ -86,7 +83,6 @@ static const sbColumnDef_t sbColumnDefs[ SBC_NUM ] = {
 	{ "Ast",	30 },	// RWA: SBC_ASSISTS
 	{ "Def",	30 },	// RWA: SBC_DEFENDS
 	{ "Thw",	40 },	// RWA: SBC_THAWS
-	{ "Frz",	40 },	// RWA: SBC_FREEZES
 };
 
 // RWA: column family of the running mode
@@ -103,13 +99,15 @@ typedef struct {
 	int		num;
 	int		width;		// RWA: sum of the column widths
 	int		glyphW;		// RWA: width of one number glyph in the cells (8, or narrower on packed boards)
+	int		cellW[ SB_MAX_COLUMNS ];	// RWA: cell width of each column, wide enough for its widest value
+	float	fontH;		// RWA: height the numbers are drawn at (sets their TrueType size)
 } sbColumns_t;
 
 // RWA: geometry of one row size
 typedef struct {
 	int		h;			// RWA: row height
-	int		fontW;		// RWA: character width for numbers
-	int		fontH;		// RWA: character height
+	float		fontW;		// RWA: character width for numbers
+	float		fontH;		// RWA: character height
 	qboolean	head;	// RWA: draw the player head
 	qboolean	compact;// RWA: compact row (8x8 text); objective modes drop K/D
 	int		markerW;	// RWA: width of the marker slot
@@ -188,12 +186,53 @@ static int CG_SB_ColWidth( int id, int glyphW ) {
 	return w > minW ? w : minW;
 }
 
+/*
+=================
+CG_SB_CellWidth
+
+RWA: stored cell width of column position i.
+=================
+*/
+static int CG_SB_CellWidth( const sbColumns_t *cols, int i ) {
+	return cols->cellW[ i ];
+}
+
+/*
+=================
+CG_SB_WidestValue
+
+RWA: the widest text a column has to hold (Michroma digits are wider than
+the nominal glyph, so large values used to spill into the next column).
+=================
+*/
+static const char *CG_SB_WidestValue( int id ) {
+	switch ( id ) {
+	case SBC_SCORE:		return "88888";	// RWA: up to 5 digits
+	case SBC_DAMAGE:	return "88888";		// RWA: 100000+ is shown as 123k
+	case SBC_KD:		return "333/333";	// RWA: three-digit counts; 3 is the widest Michroma digit
+	case SBC_PING:		return "CNCT";
+	case SBC_ACCURACY:	return "100";
+	default:			return "888";
+	}
+}
+
 static void CG_SB_AddColumn( sbColumns_t *cols, int id ) {
+	int w;
+	float need;
+
 	if ( cols->num >= SB_MAX_COLUMNS ) {
 		return;
 	}
-	cols->ids[ cols->num++ ] = id;
-	cols->width += CG_SB_ColWidth( id, cols->glyphW );
+	w = CG_SB_ColWidth( id, cols->glyphW );
+	// RWA: never narrower than the widest value drawn in this cell, plus padding
+	need = CG_DrawStringWidth( CG_SB_WidestValue( id ), cols->glyphW, cols->fontH, 0 ) + 2 * SB_CELL_PAD + 1;
+	if ( need > w ) {
+		w = (int)( need + 0.999f );
+	}
+	cols->ids[ cols->num ] = id;
+	cols->cellW[ cols->num ] = w;
+	cols->num++;
+	cols->width += w;
 }
 
 static qboolean CG_SB_DropColumn( sbColumns_t *cols, int id ) {
@@ -201,9 +240,10 @@ static qboolean CG_SB_DropColumn( sbColumns_t *cols, int id ) {
 
 	for ( i = 0; i < cols->num; i++ ) {
 		if ( cols->ids[ i ] == id ) {
-			cols->width -= CG_SB_ColWidth( id, cols->glyphW );
+			cols->width -= cols->cellW[ i ];
 			for ( j = i; j < cols->num - 1; j++ ) {
 				cols->ids[ j ] = cols->ids[ j + 1 ];
+				cols->cellW[ j ] = cols->cellW[ j + 1 ];
 			}
 			cols->num--;
 			return qtrue;
@@ -218,25 +258,26 @@ static qboolean CG_SB_DropColumn( sbColumns_t *cols, int id ) {
 CG_SB_BuildColumns
 
 RWA: the column set for the running mode, fitted to a panel.
-Objective first. Compact rows in objective modes drop K/D first. With fit,
+Objective first. Compact rows in objective modes drop accuracy first. With fit,
 columns are dropped (same order) until the name has SB_NAME_MIN_W; the
 caller tries narrower number glyphs before it asks for that.
 fixedW is the room taken by the rank and marker slots.
 =================
 */
-static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qboolean compact, int glyphW, qboolean fit ) {
+static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qboolean compact, int glyphW, float fontH, qboolean fit ) {
 	sbFamily_t	family;
 	qboolean	insta, inter;
 	const int	*drop;
 	int			i;
 	// RWA: drop order per family (-1 ends the list)
-	static const int dropFrag[] = { SBC_ACCURACY, SBC_DAMAGE, SBC_DEATHS, SBC_KILLS, -1 };
-	static const int dropCtf[] = { SBC_KILLS, SBC_DEATHS, SBC_ACCURACY, SBC_DEFENDS, SBC_ASSISTS, -1 };
-	static const int dropRound[] = { SBC_KILLS, SBC_DEATHS, SBC_ACCURACY, -1 };
-	static const int dropFreeze[] = { SBC_FREEZES, SBC_DEATHS, SBC_ACCURACY, SBC_DAMAGE, -1 };
+	static const int dropFrag[] = { SBC_ACCURACY, SBC_DAMAGE, SBC_KD, -1 };
+	static const int dropCtf[] = { SBC_ACCURACY, SBC_KD, SBC_DEFENDS, SBC_ASSISTS, -1 };
+	static const int dropRound[] = { SBC_ACCURACY, SBC_KD, -1 };
+	static const int dropFreeze[] = { SBC_ACCURACY, SBC_KD, SBC_DAMAGE, -1 };
 
 	memset( cols, 0, sizeof( *cols ) );
 	cols->glyphW = glyphW;
+	cols->fontH = fontH;
 	family = CG_SB_Family();
 	insta = CG_SB_Instagib();
 	inter = CG_SB_Intermission();
@@ -247,8 +288,7 @@ static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qbool
 		CG_SB_AddColumn( cols, SBC_CAPS );
 		CG_SB_AddColumn( cols, SBC_ASSISTS );
 		CG_SB_AddColumn( cols, SBC_DEFENDS );
-		CG_SB_AddColumn( cols, SBC_KILLS );
-		CG_SB_AddColumn( cols, SBC_DEATHS );
+		CG_SB_AddColumn( cols, SBC_KD );
 		if ( inter ) {
 			CG_SB_AddColumn( cols, SBC_ACCURACY );
 		}
@@ -260,8 +300,7 @@ static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qbool
 		if ( !insta ) {
 			CG_SB_AddColumn( cols, SBC_DAMAGE );
 		}
-		CG_SB_AddColumn( cols, SBC_KILLS );
-		CG_SB_AddColumn( cols, SBC_DEATHS );
+		CG_SB_AddColumn( cols, SBC_KD );
 		if ( inter ) {
 			CG_SB_AddColumn( cols, SBC_ACCURACY );
 		}
@@ -274,8 +313,7 @@ static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qbool
 		if ( !insta ) {
 			CG_SB_AddColumn( cols, SBC_DAMAGE );
 		}
-		CG_SB_AddColumn( cols, SBC_FREEZES );
-		CG_SB_AddColumn( cols, SBC_DEATHS );
+		CG_SB_AddColumn( cols, SBC_KD );
 		if ( inter ) {
 			CG_SB_AddColumn( cols, SBC_ACCURACY );
 		}
@@ -284,8 +322,7 @@ static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qbool
 		break;
 	default:
 		CG_SB_AddColumn( cols, SBC_SCORE );
-		CG_SB_AddColumn( cols, SBC_KILLS );
-		CG_SB_AddColumn( cols, SBC_DEATHS );
+		CG_SB_AddColumn( cols, SBC_KD );
 		if ( !insta ) {
 			CG_SB_AddColumn( cols, SBC_DAMAGE );
 		}
@@ -295,10 +332,10 @@ static void CG_SB_BuildColumns( sbColumns_t *cols, int panelW, int fixedW, qbool
 		break;
 	}
 
-	// RWA: compact rows: objective modes drop K/D (FT: freezes/deaths) first
+	// RWA: compact rows in objective modes drop accuracy first; K/D stays
+	// as one column unless the name needs more room
 	if ( compact && family != SBF_FRAG ) {
-		CG_SB_DropColumn( cols, drop[ 0 ] );
-		CG_SB_DropColumn( cols, drop[ 1 ] );
+		CG_SB_DropColumn( cols, SBC_ACCURACY );
 	}
 
 	// RWA: last resort: make room for the name by dropping columns
@@ -315,29 +352,20 @@ CG_SB_RowStyle
 RWA: text size and decorations for a row height.
 =================
 */
+#define SB_QL_FONT_H		7.68f	// RWA: 7.68 * 1.25 = 9.6, QL text scale 0.16 * 60
+
 static void CG_SB_RowStyle( sbRowStyle_t *st, int h ) {
 	st->h = h;
-	if ( h >= 20 ) {
-		st->fontW = SMALLCHAR_WIDTH;
-		st->fontH = SMALLCHAR_HEIGHT;
-		st->head = qtrue;
-		st->compact = qfalse;
-	} else if ( h >= 14 ) {
-		st->fontW = 8;
-		st->fontH = 12;
-		st->head = qfalse;
-		st->compact = qfalse;
-	} else {
-		st->fontW = TINYCHAR_WIDTH;
-		st->fontH = TINYCHAR_HEIGHT;
-		st->head = qfalse;
-		st->compact = qtrue;
-	}
+	// RWA: compact rows and small text for every player count, matching the
+	// QL reference (16-unit rows for crowded boards; 0.16 text in detailed tables)
+	st->fontW = 6;
+	st->fontH = SB_QL_FONT_H;
+	st->head = ( h >= 16 ) ? qtrue : qfalse;
+	st->compact = ( h < 14 ) ? qtrue : qfalse;
 	// RWA: slots next to the name; smaller on the packed rows
 	st->markerW = st->compact ? SB_MARKER_W_TINY : SB_MARKER_W;
 	st->rankW = st->compact ? SB_RANK_W_TINY : SB_RANK_W;
 }
-
 
 /*
 =================
@@ -392,10 +420,11 @@ static const char *CG_SB_ColumnText( const score_t *score, int id ) {
 	switch ( id ) {
 	case SBC_SCORE:
 		return va( "%i", score->score );
-	case SBC_KILLS:
-		return cg.scoresExtended ? va( "%i", score->kills ) : "-";
-	case SBC_DEATHS:
-		return cg.scoresExtended ? va( "%i", score->deaths ) : "-";
+	case SBC_KD:
+		if ( !cg.scoresExtended ) {
+			return "-";
+		}
+		return va( "%i/%i", CG_SB_Family() == SBF_FREEZE ? score->freezes : score->kills, score->deaths );
 	case SBC_DAMAGE:
 		if ( !cg.scoresExtended ) {
 			return "-";
@@ -413,8 +442,6 @@ static const char *CG_SB_ColumnText( const score_t *score, int id ) {
 		return va( "%i", score->defendCount );
 	case SBC_THAWS:
 		return cg.scoresExtended ? va( "%i", score->thaws ) : "-";		// RWA: phase C fills this
-	case SBC_FREEZES:
-		return cg.scoresExtended ? va( "%i", score->freezes ) : "-";	// RWA: phase C fills this
 	default:
 		return "";
 	}
@@ -479,7 +506,7 @@ static void CG_SB_DrawColumnHeader( int x, int y, int w, int nameX, const sbColu
 	for ( i = cols->num - 1; i >= 0; i-- ) {
 		// RWA: JetBrains Mono ExtraBold labels so neighbouring labels ("Acc" "Ping") stay sharp with a gap
 		CG_DrawString( cx - SB_CELL_PAD, y + 1, sbColumnDefs[ cols->ids[ i ] ].label, c, SB_LABEL_W, TINYCHAR_HEIGHT, 0, DS_RIGHT | DS_MONO );
-		cx -= CG_SB_ColWidth( cols->ids[ i ], cols->glyphW );
+		cx -= CG_SB_CellWidth( cols, i );
 	}
 }
 
@@ -497,6 +524,8 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 	vec4_t			c, bg;
 	vec3_t			headAngles;
 	int				i, cx, ty, mx, nameX, nameW, icon, flagTeam, state;
+	qboolean		ready;
+	vec4_t			g;
 	const char		*s;
 
 	if ( score->client < 0 || score->client >= cgs.maxclients ) {
@@ -533,7 +562,14 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 		mx += st->rankW;
 	}
 
-	// RWA: marker slot: flag, else bot skill, else handicap
+	// RWA: ready marker on the end screen and during warmup ready-up: a small
+	// translucent green check over the left badge slot (was "Rdy" at the end of the name,
+	// where it overlapped long names)
+	ready = ( ( cg.scoresExtended && ( score->sbFlags & RWA_SBF_READY ) )
+		|| ( !cg.scoresExtended && score->client < 16
+			&& ( cg.snap->ps.stats[ STAT_CLIENTS_READY ] & ( 1 << score->client ) ) ) ) ? qtrue : qfalse;
+
+	// RWA: marker slot: flag, else bot skill, else handicap; ready check overlays it
 	icon = st->h - 4;
 	if ( icon > st->markerW ) {
 		icon = st->markerW;
@@ -545,6 +581,13 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 		CG_DrawPic( mx, y + ( st->h - icon ) / 2, icon, icon, cgs.media.botSkillShaders[ ci->botSkill - 1 ] );
 	} else if ( ci->handicap < 100 ) {
 		CG_DrawString( mx, y + ( st->h - TINYCHAR_HEIGHT ) / 2, va( "%i", ci->handicap ), c, 5, TINYCHAR_HEIGHT, 0, 0 );
+	}
+	// RWA: translucent green check over the badge, whatever is underneath
+	if ( ready && cgs.media.readyCheckShader ) {
+		SB_SetColor( g, 1.0f, 1.0f, 1.0f, c[3] );
+		trap_R_SetColor( g );
+		CG_DrawPic( mx + ( st->markerW - icon ) / 2, y + ( st->h - icon ) / 2, icon, icon, cgs.media.readyCheckShader );
+		trap_R_SetColor( NULL );
 	}
 	nameX = mx + st->markerW + 2;
 
@@ -565,16 +608,6 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 			nameFlags |= DS_SHADOW;
 		}
 		CG_SB_DrawName( nameX, ty, score->client, c, st->fontW, st->fontH, nameW, nameFlags );	// RWA: + clan tag, one step smaller
-	}
-
-	// RWA: ready marker on the end screen and during warmup ready-up
-	if ( ( cg.scoresExtended && ( score->sbFlags & RWA_SBF_READY ) )
-		|| ( !cg.scoresExtended && score->client < 16
-			&& ( cg.snap->ps.stats[ STAT_CLIENTS_READY ] & ( 1 << score->client ) ) ) ) {
-		vec4_t g;
-		SB_SetColor( g, 0.4f, 1.0f, 0.4f, fade );
-		CG_DrawString( x + w - cols->width - 6, y + ( st->h - TINYCHAR_HEIGHT ) / 2, "Rdy", g,	// RWA: was READY
-			TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_RIGHT );
 	}
 
 	// RWA: columns, right-aligned in their cells
@@ -601,7 +634,7 @@ static void CG_SB_DrawRow( int x, int y, int w, const sbRowStyle_t *st, score_t 
 		}
 		// RWA: numbers use the board's glyph width (narrower than the name font on packed boards)
 		CG_DrawString( cx - SB_CELL_PAD, ty, s, cc, cols->glyphW, st->fontH, 0, DS_RIGHT );
-		cx -= CG_SB_ColWidth( id, cols->glyphW );
+		cx -= CG_SB_CellWidth( cols, i );
 	}
 
 	// RWA: click bounds for "follow"
@@ -946,8 +979,9 @@ static int CG_SB_AwardRowHeight( void ) {
 }
 
 static void CG_SB_DrawAwardRow( int y, float fade ) {
-	vec4_t		label, c;
+	vec4_t		label, c, badge, edge;
 	int			i, x;
+	float		numW, numH, bw, bh, bx, by;
 	qhandle_t	shader;
 	const char	*s;
 
@@ -958,21 +992,49 @@ static void CG_SB_DrawAwardRow( int y, float fade ) {
 	SB_SetColor( c, 1.0f, 1.0f, 1.0f, fade );
 	s = va( "AWARDS ^7%s", cgs.clientinfo[ cg.awardClient ].name );
 	CG_DrawString( SB_MARGIN, y + 2, s, label, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, 0 );
-	x = SB_MARGIN + ( CG_DrawStrlen( s ) + 2 ) * TINYCHAR_WIDTH;
+	// RWA: start after the label's actual drawn width
+	x = SB_MARGIN + (int)( CG_DrawStringWidth( s, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0 ) + 0.999f ) + 6;
 	for ( i = 0; i < RWA_AWARD_NUM; i++ ) {
 		shader = CG_SB_AwardShader( i );
 		if ( cg.awardCounts[ i ] <= 0 || !shader ) {
 			continue;
 		}
-		if ( x + 20 + 4 * TINYCHAR_WIDTH > SB_MARGIN + SB_FULL_W ) {
+		if ( x + 20 > SB_MARGIN + SB_FULL_W ) {
 			break;
 		}
 		trap_R_SetColor( c );
 		CG_DrawPic( x, y, 20, 20, shader );
 		trap_R_SetColor( NULL );
+		// RWA: count on a translucent bevelled badge in the medal's lower-right corner
 		s = va( "%i", cg.awardCounts[ i ] );
-		CG_DrawString( x + 21, y + 12, s, c, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, DS_SHADOW );
-		x += 21 + ( CG_DrawStrlen( s ) + 1 ) * TINYCHAR_WIDTH;
+		numW = 5;
+		numH = 7;
+		while ( CG_DrawStringWidth( s, numW, numH, 0 ) > 17 && numW > 1 ) {
+			numW -= 0.5f;
+			numH -= 0.7f;
+		}
+		bw = CG_DrawStringWidth( s, numW, numH, 0 ) + 3;
+		if ( bw < 8 ) {
+			bw = 8;
+		}
+		bh = 9;
+		bx = x + 20 - bw;
+		by = y + 20 - bh;
+		SB_SetColor( badge, 0.12f, 0.12f, 0.13f, 0.60f * fade );
+		SB_SetColor( edge, 0.75f, 0.75f, 0.75f, 0.40f * fade );
+		CG_FillRect( bx + 1, by, bw - 2, 0.5f, edge );
+		CG_FillRect( bx + 1, by + bh - 0.5f, bw - 2, 0.5f, edge );
+		CG_FillRect( bx + 0.5f, by + 0.5f, 0.5f, 0.5f, edge );
+		CG_FillRect( bx + bw - 1, by + 0.5f, 0.5f, 0.5f, edge );
+		CG_FillRect( bx + 0.5f, by + bh - 1, 0.5f, 0.5f, edge );
+		CG_FillRect( bx + bw - 1, by + bh - 1, 0.5f, 0.5f, edge );
+		CG_FillRect( bx, by + 1, 0.5f, bh - 2, edge );
+		CG_FillRect( bx + bw - 0.5f, by + 1, 0.5f, bh - 2, edge );
+		CG_FillRect( bx + 1, by + 0.5f, bw - 2, 0.5f, badge );
+		CG_FillRect( bx + 0.5f, by + 1, bw - 1, bh - 2, badge );
+		CG_FillRect( bx + 1, by + bh - 1, bw - 2, 0.5f, badge );
+		CG_DrawString( bx + bw * 0.5f, by + ( bh - numH ) * 0.5f, s, c, numW, numH, 0, DS_CENTER | DS_FORCE_COLOR );
+		x += 22;
 	}
 }
 
@@ -1219,12 +1281,12 @@ then the stat lines. "score" NULL draws an empty "waiting" card.
 #define SB_DUEL_CARD_H		48		// RWA: card height (head, name, score)
 #define SB_DUEL_STAT_Y		112		// RWA: first stat line
 #define SB_DUEL_STAT_H		14		// RWA: stat line height
-#define SB_DUEL_STATS		5		// RWA: stat lines
+#define SB_DUEL_STATS		4		// RWA: stat lines
 #define SB_DUEL_GRID_Y		( SB_DUEL_STAT_Y + SB_DUEL_STATS * SB_DUEL_STAT_H + 8 )	// RWA: weapon grid labels
 #define SB_DUEL_GRID_H		16		// RWA: weapon grid row height
 
 static void CG_SB_DuelCard( int x, score_t *score, float fade ) {
-	static const char *labels[ SB_DUEL_STATS ] = { "Kills", "Deaths", "Damage given", "Damage taken", "Accuracy" };
+	static const char *labels[ SB_DUEL_STATS ] = { "K/D", "Damage given", "Damage taken", "Accuracy" };
 	clientInfo_t	*ci;
 	vec4_t			c, grey, bg, cc;
 	vec3_t			headAngles;
@@ -1253,17 +1315,20 @@ static void CG_SB_DuelCard( int x, score_t *score, float fade ) {
 	headAngles[YAW] = 180;
 	CG_DrawHead( x + 4, SB_DUEL_CARD_Y + 4, SB_DUEL_CARD_H - 8, SB_DUEL_CARD_H - 8, score->client, headAngles );
 
-	// RWA: name, clipped left of the score
-	CG_SB_DrawName( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 6, score->client, c, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT,	// RWA: + clan tag, one step smaller
+	// RWA: duel card has no separate badge, so overlay the translucent ready
+	// check on the lower right of the head, leaving the name in its usual place
+	if ( cg.scoresExtended && ( score->sbFlags & RWA_SBF_READY ) && cgs.media.readyCheckShader ) {
+		SB_SetColor( cc, 1.0f, 1.0f, 1.0f, fade );
+		trap_R_SetColor( cc );
+		CG_DrawPic( x + SB_DUEL_CARD_H - 20, SB_DUEL_CARD_Y + SB_DUEL_CARD_H - 20, 16, 16, cgs.media.readyCheckShader );
+		trap_R_SetColor( NULL );
+	}
+	CG_SB_DrawName( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 8, score->client, c, 6, SB_QL_FONT_H,
 		w - SB_DUEL_CARD_H - 2 - 80, DS_SHADOW | DS_PROPORTIONAL );
 
 	// RWA: wins / losses (tourney session counts), ready on the end screen
 	s = va( "W %i  L %i", ci->wins, ci->losses );
-	CG_DrawString( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 28, s, grey, 8, 12, 0, 0 );
-	if ( cg.scoresExtended && ( score->sbFlags & RWA_SBF_READY ) ) {
-		SB_SetColor( cc, 0.4f, 1.0f, 0.4f, fade );
-		CG_DrawString( x + SB_DUEL_CARD_H + 2 + 12 * 8, SB_DUEL_CARD_Y + 30, "Rdy", cc, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0, 0 );	// RWA: was READY
-	}
+	CG_DrawString( x + SB_DUEL_CARD_H + 2, SB_DUEL_CARD_Y + 29, s, grey, 6, SB_QL_FONT_H, 0, 0 );
 
 	// RWA: big score and ping on the right
 	SB_SetColor( cc, 1.0f, 0.85f, 0.3f, fade );
@@ -1284,14 +1349,13 @@ static void CG_SB_DuelCard( int x, score_t *score, float fade ) {
 			CG_FillRect( x, y, w, SB_DUEL_STAT_H, bg );
 		}
 		switch ( i ) {
-		case 0: s = cg.scoresExtended ? va( "%i", score->kills ) : "-"; break;
-		case 1: s = cg.scoresExtended ? va( "%i", score->deaths ) : "-"; break;
-		case 2: s = cg.scoresExtended ? va( "%i", score->damage ) : "-"; break;
-		case 3: s = cg.scoresExtended ? va( "%i", score->damageTaken ) : "-"; break;
+		case 0: s = CG_SB_ColumnText( score, SBC_KD ); break;
+		case 1: s = cg.scoresExtended ? va( "%i", score->damage ) : "-"; break;
+		case 2: s = cg.scoresExtended ? va( "%i", score->damageTaken ) : "-"; break;
 		default: s = va( "%i%%", score->accuracy ); break;
 		}
-		CG_DrawString( x + 8, y + 1, labels[ i ], grey, 8, 12, 0, DS_PROPORTIONAL );
-		CG_DrawString( x + w - 8, y + 1, s, c, 8, 12, 0, DS_RIGHT );
+		CG_DrawString( x + 8, y + 1, labels[ i ], grey, 6, SB_QL_FONT_H, 0, DS_PROPORTIONAL );
+		CG_DrawString( x + w - 8, y + 1, s, c, 6, SB_QL_FONT_H, 0, DS_RIGHT );
 	}
 }
 
@@ -1373,18 +1437,18 @@ static void CG_SB_DuelGrid( int x, score_t *score, const int *rows, int numRows,
 			CG_DrawPic( x + 4, y + 2, 12, 12, cg_weapons[ wp ].weaponIcon );
 			trap_R_SetColor( NULL );
 		}
-		CG_DrawString( x + 20, y + 2, CG_SB_WeaponAbbrev( wp ), c, 8, 12, 0, 0 );
+		CG_DrawString( x + 20, y + 2, CG_SB_WeaponAbbrev( wp ), c, 6, SB_QL_FONT_H, 0, 0 );
 		// RWA: gauntlet shots are not counted (as in the stock accuracy), so only kills
 		if ( ws->shots[ wp ] > 0 ) {
 			// RWA: a missile fired before a stats reset can land after it, so cap at 100%
 			i2 = ws->hits[ wp ] < ws->shots[ wp ] ? ws->hits[ wp ] : ws->shots[ wp ];
-			CG_DrawString( x + 120, y + 2, va( "%i%%", i2 * 100 / ws->shots[ wp ] ), c, 8, 12, 0, DS_RIGHT );
-			CG_DrawString( x + 230, y + 2, va( "%i/%i", ws->hits[ wp ], ws->shots[ wp ] ), c, 8, 12, 0, DS_RIGHT );
+			CG_DrawString( x + 120, y + 2, va( "%i%%", i2 * 100 / ws->shots[ wp ] ), c, 6, SB_QL_FONT_H, 0, DS_RIGHT );
+			CG_DrawString( x + 230, y + 2, va( "%i/%i", ws->hits[ wp ], ws->shots[ wp ] ), c, 6, SB_QL_FONT_H, 0, DS_RIGHT );
 		} else {
-			CG_DrawString( x + 120, y + 2, "-", grey, 8, 12, 0, DS_RIGHT );
-			CG_DrawString( x + 230, y + 2, "-", grey, 8, 12, 0, DS_RIGHT );
+			CG_DrawString( x + 120, y + 2, "-", grey, 6, SB_QL_FONT_H, 0, DS_RIGHT );
+			CG_DrawString( x + 230, y + 2, "-", grey, 6, SB_QL_FONT_H, 0, DS_RIGHT );
 		}
-		CG_DrawString( x + w - 6, y + 2, va( "%i", ws->kills[ wp ] ), c, 8, 12, 0, DS_RIGHT );
+		CG_DrawString( x + w - 6, y + 2, va( "%i", ws->kills[ wp ] ), c, 6, SB_QL_FONT_H, 0, DS_RIGHT );
 	}
 }
 
@@ -1600,7 +1664,7 @@ static void CG_SB_DrawBoard( float *fadeColor, float fade ) {
 	// RWA: leave a band for the UI map-vote menu; do not change SB_BOTTOM
 	avail = SB_BOTTOM - stripH - rowsTop;
 	if ( CG_SB_MapVoteActive() ) {
-		avail -= RWA_MV_BAND;
+		avail = SCREEN_HEIGHT - RWA_MV_BAND - stripH - rowsTop;	// RWA: end exactly at the top of the vote panel
 	}
 	h = CG_SB_PickRowHeight( rows, avail );
 	maxRows = avail / h;
@@ -1627,14 +1691,14 @@ static void CG_SB_DrawBoard( float *fadeColor, float fade ) {
 	// narrowest do not leave SB_NAME_MIN_W are columns dropped (last resort,
 	// Acc first). This is what makes 50+ player FFA boards fit.
 	{
-		static const int glyphs[] = { 8, 7, 6 };
+		static const int glyphs[] = { 6, 5 };	// RWA: narrower numbers only when needed to keep names readable
 		int g;
 
 		for ( g = 0; g < ARRAY_LEN( glyphs ); g++ ) {
 			int gw = glyphs[ g ] < st.fontW ? glyphs[ g ] : st.fontW;
 			qboolean last = ( g == ARRAY_LEN( glyphs ) - 1 ) ? qtrue : qfalse;
 
-			CG_SB_BuildColumns( &cols, w, fixedW, st.compact, gw, last );
+			CG_SB_BuildColumns( &cols, w, fixedW, st.compact, gw, st.fontH, last );
 			if ( w - fixedW - cols.width >= SB_NAME_PREF_W ) {
 				break;
 			}
@@ -1819,7 +1883,8 @@ RWA: STATS PANEL (TODO 12, TODO 43)
 CPMA style: slides in from the left at the bottom left in 0.15 s. While
 +wstats is held it shows live stats (asked from the server every 2 s); at
 the end of the match it comes up by itself and goes away on Tab or after
-cg_wstatsTime seconds (0 = until Tab). Stats the server already sends:
+cg_wstatsTime seconds (0 = until Tab). At the end of the match each press
+of +wstats toggles it off or on. Stats the server already sends:
 score, kills, deaths, efficiency, CTF caps/assists/defends, accuracy and
 per-weapon hits/attacks/kills, damage given/taken. In duel both players
 are shown side by side (the OSP-style duel panel).
@@ -1844,7 +1909,32 @@ static void CG_WStatsRequest( void ) {
 	}
 }
 
+static void CG_WStatsStartIntermission( void ) {
+	cg.wstatsAutoTime = cg.time ? cg.time : 1;
+	cg.wstatsAutoDone = qfalse;
+	cg.wstatsLastShowScores = cg.showScores;
+	CG_WStatsRequest();
+}
+
 void CG_WStatsDown_f( void ) {
+	if ( CG_SB_Intermission() ) {
+		// RWA: each press toggles the end-of-match panel; release does nothing here
+		if ( !cg.wstatsAutoTime && !cg.wstatsAutoDone ) {
+			CG_WStatsStartIntermission();
+		}
+		cg.wstatsAutoDone = !cg.wstatsAutoDone;
+		cg.wstatsHeld = qfalse;
+		if ( cg.wstatsAutoDone ) {
+			trap_Cvar_Set( "ui_wstatsOverlay", "0" );
+		} else {
+			// give a reopened panel its normal display time and refresh its data
+			cg.wstatsAutoTime = cg.time ? cg.time : 1;
+			if ( cg.wstatsRequestTime + 1000 < cg.time || cg.wstatsRequestTime > cg.time ) {
+				CG_WStatsRequest();
+			}
+		}
+		return;
+	}
 	cg.wstatsHeld = qtrue;
 	if ( cg.wstatsRequestTime + 1000 < cg.time || cg.wstatsRequestTime > cg.time ) {
 		CG_WStatsRequest();
@@ -2008,9 +2098,7 @@ void CG_DrawStatsPanel( void ) {
 	// Escape in the map vote menu, above)
 	if ( intermission ) {
 		if ( !cg.wstatsAutoTime && !cg.wstatsAutoDone ) {
-			cg.wstatsAutoTime = cg.time;
-			cg.wstatsLastShowScores = cg.showScores;
-			CG_WStatsRequest();
+			CG_WStatsStartIntermission();
 		}
 		if ( cg.wstatsAutoTime && !cg.wstatsAutoDone ) {
 			if ( cg.showScores && !cg.wstatsLastShowScores ) {
@@ -2026,7 +2114,7 @@ void CG_DrawStatsPanel( void ) {
 	}
 	cg.wstatsLastShowScores = cg.showScores;
 
-	want = cg.wstatsHeld || ( intermission && cg.wstatsAutoTime && !cg.wstatsAutoDone );
+	want = intermission ? ( cg.wstatsAutoTime && !cg.wstatsAutoDone ) : cg.wstatsHeld;
 	if ( want != cg.wstatsShown ) {
 		// turn around mid-slide without a jump
 		frac = ( cg.time - cg.wstatsSlideTime ) / (float)WSTATS_SLIDE_TIME;
@@ -2096,7 +2184,7 @@ void CG_DrawStatsPanel( void ) {
 	w = num * WSTATS_W + ( num - 1 ) * 4;
 	bottom = intermission ? SB_BOTTOM - 4 : cgs.screenYmax + 1 - 60 - 4;	// above the status bar
 	if ( intermission && CG_SB_MapVoteActive() ) {
-		bottom -= RWA_MV_BAND;	// above the map vote
+		bottom = SCREEN_HEIGHT - RWA_MV_BAND - 4;	// above the map vote
 	}
 	if ( !intermission && cg_drawSpeed.integer == 2 ) {
 		bottom -= BIGCHAR_HEIGHT + 4;	// and the speed

@@ -788,10 +788,6 @@ extern void			UI_PracticeMenu( void );	// RWA: ui_practice.c, mode grid + bot sk
 extern void			UI_PracticeMenu_Cache( void );	// RWA
 extern void			UI_PracticeRestorePool( void );	// RWA: undo the Practice pool settings on Leave Arena
 extern void			UI_PracticeInGameMenu( void );	// RWA: ui_ingame.c, the Esc menu in a Practice game
-qboolean	UI_RWA_ModeFollowsRuleset( const char *mode );	// RWA: ui_rwa.c, modes that follow g_ruleset
-int		UI_RWA_RulesetChoice( void );			// RWA: 0 = VQ3, 1 = Team Arena
-void	UI_RWA_SetRulesetChoice( int choice );	// RWA
-void	UI_RWA_ApplyRuleset( const char *mode );	// RWA: sets g_ruleset if the mode follows it
 
 // RWA: option tables (ui_rwa.c), used by Preferences and System
 #define PT_SECTION				0		// section header
@@ -862,6 +858,8 @@ extern int			UI_ProportionalStringWidth( const char* str );
 extern void			UI_DrawString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawChar( int x, int y, int ch, int style, vec4_t color );
 extern int			UI_StringWidthN( const char *str, int maxChars, int style );	// RWA: TrueType edit field width
+extern int			UI_SizedStringWidth( const char *str, float fontH );	// RWA
+extern void			UI_DrawCenteredSizedString( int x, int y, int boxH, float fontH, const char *str, vec4_t color );	// RWA
 extern qboolean 	UI_CursorInRect (int x, int y, int width, int height);
 extern void			UI_AdjustFrom640( float *x, float *y, float *w, float *h );
 extern void			UI_DrawTextBox (int x, int y, int width, int lines);
@@ -1048,6 +1046,7 @@ int UI_BuildMapListByType(int* list, int listmax, int gametype, callbackMapList)
 
 // RWA: end-of-match pool map vote (ui_eom_mapvote.c)
 void UI_EomMapVote_f( void );
+qboolean UI_EomMapVoteStatsKey( int key, int down );	// RWA
 
 
 #endif

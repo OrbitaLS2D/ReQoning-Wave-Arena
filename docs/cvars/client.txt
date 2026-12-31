@@ -226,6 +226,7 @@ shortName <name>  [default: "" (the first 5 letters/digits of your name); flags:
 cg_wstatsTime <seconds>  [default: 15; flags: archived]
     Seconds the end-of-match stats panel stays visible; 0 = until the scoreboard key is pressed.
     During the map vote, a mouse click or Esc dismisses the panel.
+    Pressing +wstats at the end of the match hides or shows the panel again.
 
 cg_stats <0|1>  [default: 0; flags: none]
     1 = print the client frame counter every frame; 0 = off.

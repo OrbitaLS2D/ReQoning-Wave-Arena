@@ -60,8 +60,8 @@ static const char* saveparam_list[] = {
 	// RWA: uie_mode persists the Start Server mode pick (alongside uie_gametype)
 	"uie_gametype", "uie_mode", "uie_pure", "uie_inactivity", "uie_allowmaxrate",
 	"uie_maxrate", "uie_allowpass","uie_password", "uie_allowvote",
-	"uie_allowdownload", "uie_smoothclients", "uie_pmove_fixed",
-	"uie_pmove_msec", "uie_syncclients", "uie_minPing", "uie_maxPing",
+	"uie_allowdownload", "uie_smoothclients",
+	"uie_syncclients", "uie_minPing", "uie_maxPing",
 	"uie_allowMinPing", "uie_allowMaxPing",
 
 	// uie_<gametype>_*
@@ -70,9 +70,8 @@ static const char* saveparam_list[] = {
 	"*MapSource", "*RandomMapCount", "*RandomMapType", "*slottype",
 	"*botname", "*botexclude", "*botskill", "*BotSelection", "*BotCount",
 	"*BotChange", "*OpenSlotCount", "*BotSkillType", "*BotSkillValue",
-	"*BotSkillBias", "*PlayerJoinAs", "*hostname", "*ForceRespawn",
-	// RWA: Warmup script key
-	"*itemGroups", "*itemsHidden", "*Warmup",
+	"*BotSkillBias", "*PlayerJoinAs", "*hostname",
+	"*itemGroups", "*itemsHidden",
 
 	// many of these are specific to a gametype, but since we
 	// check for the existance of the Cvar they won't appear in
@@ -361,12 +360,6 @@ static qboolean StartServer_WriteServerParams( void )
 		AddScript(va("set g_inactivity %i\n", s_scriptdata.server.inactivityTime));
 	}
 
-	AddScript(va("set g_forcerespawn %i\n", s_scriptdata.server.forceRespawn));
-
-	// RWA: ready-up is always on; this writes the countdown length (g_warmup).
-	// 0 means the match starts as soon as enough humans are ready, with no countdown.
-	AddScript(va("set g_warmup %i\n", s_scriptdata.server.warmupTime));
-
 	// RWA: Match Start
 	AddScript(va("set g_minPlayers %i\n", s_scriptdata.server.minPlayers));
 	AddScript(va("set g_maxPlayers %i\n", s_scriptdata.server.maxPlayers));
@@ -439,14 +432,6 @@ static qboolean StartServer_WriteServerParams( void )
 	s_serverexec.player_client = botcount;
 
 	AddScript(va("sv_maxclients %i\n",value));
-
-	// pmove
-	value = s_scriptdata.server.pmove_fixed;
-	// RWA: start server script lines
-	AddScript(va("set pmove_fixed %i\n", value));
-	if (value) {
-		AddScript(va("set pmove_msec %i\n", s_scriptdata.server.pmove_msec));
-	}
 
 	// smoothclients
 	// RWA: start server script lines

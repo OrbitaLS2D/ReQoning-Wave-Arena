@@ -192,12 +192,145 @@ __search:
 
 /*
 ===========
+RWA_PickRankedSpawn
+
+RWA: Quake Live spawn picker for non-round modes (FFA, duel, TDM, CTF...).
+Each spot of the wanted class is scored by the distance, along the longest
+axis, to the nearest live player; in team modes enemy players count
+g_enemyTeamRespawnRatio (1.5) times as far. The pick is random among the
+best ceil(spots * 0.5) (at least 3). classTeam: TEAM_FREE for deathmatch
+spots, TEAM_RED/TEAM_BLUE for that team's spots. initial: 1 = team player
+starts (initial), 0 = team respawn spots, -1 = either. Spots that would
+telefrag are skipped. Returns NULL if no spot of the class is usable.
+============
+*/
+#define RWA_MAX_RANKED_SPAWNS	26
+
+gentity_t *RWA_PickRankedSpawn( const gentity_t *ent, team_t classTeam, int initial,
+		team_t enemyTeam, vec3_t origin, vec3_t angles ) {
+	gentity_t	*spot, *pick;
+	gentity_t	*rankedSpot[ RWA_MAX_RANKED_SPAWNS ];
+	float		rankedDist[ RWA_MAX_RANKED_SPAWNS ];
+	float		best, score, d;
+	int			ranked = 0, spots = 0, selection = 3, i, j, n;
+	gclient_t	*cl;
+	qboolean	isBot = ( ent && ( ent->r.svFlags & SVF_BOT ) ) ? qtrue : qfalse;
+
+	for ( n = 0; n < level.numSpawnSpots; n++ ) {
+		spot = level.spawnSpots[ n ];
+		if ( !spot || spot->fteam != classTeam ) {
+			continue;
+		}
+		if ( classTeam == TEAM_FREE && level.numSpawnSpotsFFA <= 0 ) {
+			continue;
+		}
+		if ( classTeam != TEAM_FREE && initial >= 0 ) {
+			if ( initial && spot->count != 0 ) {
+				continue;
+			}
+			if ( !initial && spot->count == 0 ) {
+				continue;
+			}
+		}
+		if ( ( spot->flags & FL_NO_BOTS ) && isBot ) {
+			continue;
+		}
+		if ( ( spot->flags & FL_NO_HUMANS ) && !isBot ) {
+			continue;
+		}
+		if ( SpotWouldTelefrag( spot ) ) {
+			continue;
+		}
+		spots++;
+		selection = ( spots + 1 ) / 2;	// ceil( spots * 0.5 )
+		if ( selection > RWA_MAX_RANKED_SPAWNS ) {
+			selection = RWA_MAX_RANKED_SPAWNS;
+		} else if ( selection < 3 ) {
+			selection = 3;
+		}
+
+		best = -1.0f;
+		for ( i = 0; i < level.maxclients; i++ ) {
+			float	w = 1.0f;
+			cl = &level.clients[ i ];
+			if ( !g_entities[ i ].inuse || cl->pers.connected != CON_CONNECTED
+				|| cl->sess.sessionTeam == TEAM_SPECTATOR || cl->ps.stats[ STAT_HEALTH ] <= 0 ) {
+				continue;
+			}
+			if ( ent && cl == ent->client ) {
+				continue;
+			}
+			if ( enemyTeam != TEAM_FREE && cl->sess.sessionTeam == enemyTeam ) {
+				w = 1.5f;
+			}
+			score = 0.0f;
+			for ( j = 0; j < 3; j++ ) {
+				d = (float)fabs( spot->s.origin[ j ] - cl->ps.origin[ j ] );
+				if ( d > score ) {
+					score = d;
+				}
+			}
+			score *= w;
+			if ( best < 0.0f || score < best ) {
+				best = score;
+			}
+		}
+		if ( best < 0.0f ) {
+			best = 0.0f;	// nobody alive to avoid
+		}
+
+		// insert, furthest first
+		for ( j = ranked < RWA_MAX_RANKED_SPAWNS ? ranked : RWA_MAX_RANKED_SPAWNS - 1; j > 0; j-- ) {
+			if ( rankedDist[ j - 1 ] >= best ) {
+				break;
+			}
+			if ( j < RWA_MAX_RANKED_SPAWNS ) {
+				rankedDist[ j ] = rankedDist[ j - 1 ];
+				rankedSpot[ j ] = rankedSpot[ j - 1 ];
+			}
+		}
+		if ( j < RWA_MAX_RANKED_SPAWNS ) {
+			rankedDist[ j ] = best;
+			rankedSpot[ j ] = spot;
+		}
+		if ( ranked < RWA_MAX_RANKED_SPAWNS ) {
+			ranked++;
+		}
+	}
+
+	if ( !spots ) {
+		return NULL;
+	}
+	if ( selection > ranked ) {
+		selection = ranked;
+	}
+	if ( selection < 1 ) {
+		selection = 1;
+	}
+	pick = rankedSpot[ (int)( random() * selection ) % selection ];
+	VectorCopy( pick->s.angles, angles );
+	VectorCopy( pick->s.origin, origin );
+	origin[ 2 ] += 9.0f;
+	return pick;
+}
+
+/*
+===========
 SelectSpawnPoint
 
 Chooses a player start, deathmatch start, etc
 ============
 */
 gentity_t *SelectSpawnPoint( gentity_t *ent, vec3_t avoidPoint, vec3_t origin, vec3_t angles ) {
+	gentity_t	*spot;
+
+	// RWA: non-round modes use the QL ranked picker
+	if ( ent && ent->client && !G_Mode()->roundBased ) {
+		spot = RWA_PickRankedSpawn( ent, TEAM_FREE, -1, TEAM_FREE, origin, angles );
+		if ( spot ) {
+			return spot;
+		}
+	}
 	return SelectRandomFurthestSpawnPoint( ent, avoidPoint, origin, angles );
 }
 
@@ -992,6 +1125,7 @@ void ClientBegin( int clientNum ) {
 	// world to the new position
 	flags = client->ps.eFlags;
 	memset( &client->ps, 0, sizeof( client->ps ) );
+	client->ps.stats[STAT_JUMPTIME] = 32767;	// RWA: no recent jump (QL chained jumps)
 	client->ps.eFlags = flags;
 	client->ps.persistant[PERS_SPAWN_COUNT] = spawns;
 	if ( keepStats ) {
@@ -1377,10 +1511,12 @@ void ClientSpawn(gentity_t *ent) {
 	int		savedPing;
 //	char	*savedAreaBits;
 	int		accuracy_hits, accuracy_shots;
+	gitem_t	*wi;	// RWA: warmup weapons
 	rwaStats_t	rwaStats;	// RWA: scoreboard stats survive the respawn
 	rwaAwardTrack_t	awardTrack;	// RWA
 	qboolean		rwaThawSpawning;	// RWA: preserve thaw respawn flag across Com_Memset: Ratmod award state survives the respawn
 	qboolean		rwaRoundStartSpawn;	// RWA: preserve round-start deferred spawn across the respawn clear
+	int			rwaRoundDamage;	// RWA
 	int		eventSequence;
 	char	userinfo[MAX_INFO_STRING];
 	qboolean isSpectator;
@@ -1411,7 +1547,13 @@ void ClientSpawn(gentity_t *ent) {
 		// fall back to the deathmatch selection below.
 		spawnPoint = NULL;	// RWA
 		if ( RWA_UseTeamSpawns( ent ) ) {	// RWA
-			spawnPoint = RWA_SelectAvailableTeamSpawn( ent, spawn_origin, spawn_angles );	// RWA
+			if ( !G_Mode()->roundBased ) {	// RWA: QL ranked picker, enemies weigh 1.5
+				team_t enemy = ( client->sess.sessionTeam == TEAM_RED ) ? TEAM_BLUE : TEAM_RED;	// RWA
+				spawnPoint = RWA_PickRankedSpawn( ent, client->sess.sessionTeam, -1, enemy, spawn_origin, spawn_angles );	// RWA
+			}	// RWA
+			if ( !spawnPoint ) {	// RWA
+				spawnPoint = RWA_SelectAvailableTeamSpawn( ent, spawn_origin, spawn_angles );	// RWA
+			}	// RWA
 		}	// RWA
 		if ( !spawnPoint ) {	// RWA
 		do {
@@ -1502,6 +1644,7 @@ void ClientSpawn(gentity_t *ent) {
 	awardTrack = client->awardTrack;	// RWA
 	rwaThawSpawning = client->rwaThawSpawning;	// RWA
 	rwaRoundStartSpawn = client->rwaRoundStartSpawn;	// RWA
+	rwaRoundDamage = client->rwaRoundDamage;	// RWA
 	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
 		persistant[i] = client->ps.persistant[i];
 	}
@@ -1519,6 +1662,7 @@ void ClientSpawn(gentity_t *ent) {
 	client->awardTrack = awardTrack;	// RWA
 	client->rwaThawSpawning = rwaThawSpawning;	// RWA
 	client->rwaRoundStartSpawn = rwaRoundStartSpawn;	// RWA
+	client->rwaRoundDamage = rwaRoundDamage;	// RWA
 	client->rwaThawHelper = -1;	// RWA
 	client->lastkilled_client = -1;
 
@@ -1540,6 +1684,13 @@ void ClientSpawn(gentity_t *ent) {
 	}
 	// clear entity values
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+	// RWA: QL CA: max health is the mode's starting health (200 in ca, rwa,
+	// ta, rfa), so the starting health and armor do not count down
+	if ( G_Mode()->roundBased && !G_Mode()->infected && G_Mode()->startHealth > 0
+		&& client->pers.maxHealth >= HEALTH_SOFT_LIMIT ) {
+		client->pers.maxHealth = G_Mode()->startHealth;
+		client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
+	}
 	client->ps.eFlags = flags;
 
 	ent->s.groundEntityNum = ENTITYNUM_NONE;
@@ -1573,6 +1724,31 @@ void ClientSpawn(gentity_t *ent) {
 	// RWA: spawn loadout comes from the running mode's table row; the
 	// gauntlet is always given. Instagib modes spawn rail + gauntlet.
 	G_GiveStartWeapons( client );
+	// RWA: QL warmup hands players (not spectators) every weapon the map
+	// places, with max ammo, in FFA, Duel and TDM (FnQL g_client.c:1671-1683)
+	if ( level.warmupTime && !isSpectator && !G_Mode()->instagib
+		&& ( !Q_stricmp( G_Mode()->name, "ffa" ) || !Q_stricmp( G_Mode()->name, "1v1" )
+			|| !Q_stricmp( G_Mode()->name, "tdm" ) ) ) {
+		for ( i = WP_MACHINEGUN; i < WP_NUM_WEAPONS; i++ ) {
+			wi = BG_FindItemForWeapon( i );
+			if ( !wi || !Registered( wi ) ) {
+				continue;
+			}
+			if ( ( i == WP_MACHINEGUN || i == WP_GRAPPLING_HOOK )
+				&& !( client->ps.stats[STAT_WEAPONS] & ( 1 << i ) ) ) {
+				continue;
+			}
+			client->ps.stats[STAT_WEAPONS] |= 1 << i;
+			switch ( i ) {	// RWA: QL bg_weaponMaxAmmo
+			case WP_MACHINEGUN: case WP_LIGHTNING: case WP_PLASMAGUN: case WP_CHAINGUN: client->ps.ammo[i] = 150; break;
+			case WP_BFG: client->ps.ammo[i] = 25; break;
+			case WP_NAILGUN: client->ps.ammo[i] = 25; break;
+			case WP_PROX_LAUNCHER: client->ps.ammo[i] = 5; break;
+
+			default: client->ps.ammo[i] = 25; break;
+			}
+		}
+	}
 	if ( G_Mode()->instagib ) {
 		client->ps.ammo[WP_RAILGUN] = -1;	// RWA: infinite ammo in instagib modes (was 999)
 	}

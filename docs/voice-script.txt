@@ -1,0 +1,75 @@
+==============================================================================
+ReQoning Wave Arena - voice recording script
+==============================================================================
+
+New announcer lines recorded by Pew Pew Productions on Dec 30, 2026.
+All eight are processed like the existing announcer and installed in assets/.
+Save each finished file in assets/ at the lowercase path below, as .ogg
+(Ogg Vorbis, mono, quality 5-6). Keep the raw master recordings as .wav.
+Trim leading silence so each call starts right away. Nothing here is packed
+into a pk3.
+
+Until a file is present, the game keeps its current sound for that cue. It
+loads the new recording automatically once the file is present. All eight
+announcer lines below (the six round lines plus the two Infected lines) are
+recorded and installed in assets/.
+
+==============================================================================
+ANNOUNCER
+==============================================================================
+
+The announcer is a single voice. Only one recording of each line is needed;
+there are no separate [M] male, [F] female or [N] neutral versions.
+
+Round start
+------------------------------------------------------------------------------
+  sound/feedback/round_begins_in.ogg
+      Line:    "Round begins in..."
+      Note:    With 5 seconds left before a round, followed by "Three",
+               "Two", "One". Leave the ending open for the count.
+      Status:  [RECORDED - Dec 30, 2026]
+
+Round end
+------------------------------------------------------------------------------
+  sound/feedback/red_wins_round.ogg
+      Line:    "Red wins the round"
+      Note:    Red team wins a round.
+      Status:  [RECORDED - Dec 30, 2026]
+  sound/feedback/blue_wins_round.ogg
+      Line:    "Blue wins the round"
+      Note:    Blue team wins a round.
+      Status:  [RECORDED - Dec 30, 2026]
+  sound/feedback/round_draw.ogg
+      Line:    "Round draw"
+      Note:    A round ends in a draw.
+      Status:  [RECORDED - Dec 30, 2026]
+  sound/feedback/round_over.ogg
+      Line:    "Round over"
+      Note:    Infected round ends; heard by players who did not survive.
+      Status:  [RECORDED - Dec 30, 2026]
+
+Infected
+------------------------------------------------------------------------------
+  sound/feedback/bite.ogg
+      Line:    "BITE!"
+      Note:    Quake Live Infected: played to the zombies when a round starts.
+               QL also shows "BITE! Infect the survivors!".
+      Status:  [RECORDED by Pew Pew Productions, Dec 30, 2026]
+  sound/feedback/infected.ogg
+      Line:    "Infected"
+      Note:    Quake Live Infected: played to everyone when a survivor is
+               infected. QL also shows "You are INFECTED!" to that player.
+      Status:  [RECORDED by Pew Pew Productions, Dec 30, 2026]
+
+Warnings
+------------------------------------------------------------------------------
+  sound/feedback/last_standing.ogg
+      Line:    "Last standing"
+      Note:    Played to the side that has only one player left in the round.
+      Status:  [RECORDED - Dec 30, 2026]
+
+==============================================================================
+VOICE CHAT (VOCHAT) and PLAYER VOCALS - [M] [F] [N]
+==============================================================================
+
+No new [M], [F] or [N] lines are needed for these announcer calls.

@@ -30,16 +30,19 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define ART_UNKNOWNMAP		"menu/art/unknownmap"
 
 #define EOM_COUNT			3
-// RWA: bottom strip, kept low so most of the scoreboard stays visible.
-// RWA: levelshots are true 4:3 (104x78). The countdown line sits above the
-// shots (BAND_Y+2..+18) and the map name and vote count sit under each shot,
-// all inside the band. Do not change uis.scale / SB_* constants.
-#define EOM_BAND_Y			340	// RWA: raised for 4:3 shots (was 386)
-#define EOM_BAND_H			140	// RWA
-#define EOM_SHOT_W			104	// RWA: 4:3
-#define EOM_SHOT_H			78	// RWA: 4:3
-#define EOM_SHOT_Y			( EOM_BAND_Y + 22 )	// RWA: clear of the countdown line
-#define EOM_GUTTER			24	// RWA
+// RWA: compact bottom strip so 16 players per side fit above it.
+// RWA: levelshots are true 4:3 (64x48). Keep the band height in sync with
+// RWA_MV_BAND in cg_scoreboard.c. Do not change uis.scale.
+#define EOM_BAND_Y			384	// RWA
+#define EOM_BAND_H			( SCREEN_HEIGHT - EOM_BAND_Y )	// RWA: 96
+#define EOM_SHOT_W			64	// RWA: 4:3
+#define EOM_SHOT_H			48	// RWA: 4:3
+#define EOM_SHOT_Y			( EOM_BAND_Y + 14 )	// RWA: clear of the countdown line
+#define EOM_GUTTER			44	// RWA: leaves room for the longest mode titles
+#define EOM_TEXT_H			10	// RWA: height of each text line
+#define EOM_TEXT_FONT		11.0f	// RWA
+#define EOM_HEADER_FONT		10.0f	// RWA
+#define EOM_TEXT_STEP		10	// RWA
 
 #define ID_SHOT0			10
 #define ID_SHOT1			11
@@ -53,6 +56,7 @@ typedef struct {
 	char			maps[EOM_COUNT][MAX_QPATH];
 	char			titles[EOM_COUNT][MAX_QPATH];
 	char			shotName[EOM_COUNT][MAX_QPATH];
+	char			modes[EOM_COUNT][MAX_QPATH];	// RWA: mode the slot plays in ("mode_%i")
 	int				tally[EOM_COUNT];
 	int				pick;		// 1-based, 0 = none
 	int				left;
@@ -98,6 +102,7 @@ static qboolean EOM_ReadState( void ) {
 		if ( !v || !v[0] ) {
 			s_eom.maps[i][0] = 0;
 			s_eom.titles[i][0] = 0;
+			s_eom.modes[i][0] = 0;
 			s_eom.tally[i] = 0;
 			continue;
 		}
@@ -107,6 +112,29 @@ static qboolean EOM_ReadState( void ) {
 			Q_strncpyz( s_eom.titles[i], v, MAX_QPATH );
 		} else {
 			Q_strncpyz( s_eom.titles[i], s_eom.maps[i], MAX_QPATH );
+		}
+		// RWA: the server adds " (mode)" to the title when the slot switches
+		// mode; show the mode on its own line instead, so it is not clipped
+		// away with the end of a long map name
+		v = Info_ValueForKey( maps, va( "mode_%i", i ) );
+		if ( v && v[0] ) {
+			const bg_mode_t *m;
+			int len = strlen( s_eom.titles[i] );
+			int slen = strlen( v );
+			Q_strncpyz( s_eom.modes[i], v, MAX_QPATH );
+			if ( len > slen + 3 && s_eom.titles[i][len - 1] == ')'
+				&& !Q_stricmp( s_eom.titles[i] + len - slen - 1, va( "%s)", v ) )
+				&& !Q_strncmp( s_eom.titles[i] + len - slen - 2, " (", 2 ) ) {
+				s_eom.titles[i][len - slen - 2] = 0;
+			}
+			for ( m = bg_modeTable; m < bg_modeTable + bg_numModes; m++ ) {
+				if ( !Q_stricmp( m->name, v ) ) {
+					Q_strncpyz( s_eom.modes[i], m->title, MAX_QPATH );
+					break;
+				}
+			}
+		} else {
+			s_eom.modes[i][0] = 0;
 		}
 		v = Info_ValueForKey( tally, va( "%i", i ) );
 		s_eom.tally[i] = v && v[0] ? atoi( v ) : 0;
@@ -209,7 +237,7 @@ static void EOM_MenuDraw( void ) {
 	EOM_ApplyShots();
 
 	// RWA: solid dark backing so titles and counts stay readable on any map
-	UI_FillRect( 0, EOM_BAND_Y, SCREEN_WIDTH, SCREEN_HEIGHT - EOM_BAND_Y, eom_back );
+	UI_FillRect( 0, EOM_BAND_Y, SCREEN_WIDTH, EOM_BAND_H, eom_back );
 
 	sec = s_eom.left;
 	if ( sec < 0 ) {
@@ -218,14 +246,13 @@ static void EOM_MenuDraw( void ) {
 	// RWA: always show the countdown while the vote is up, including 0.
 	// Spectators can vote at the end of the match (like QL).
 	if ( s_eom.locked ) {
-		s = va( "Voting closed.  Next map in %i second%s.", sec, sec == 1 ? "" : "s" );
+		s = va( "Voting closed.  Next map in %is.", sec );
 	} else {
 		// RWA: 1-N matches the number of cards actually on the ballot
-		s = va( "Voting ends in %i second%s.  Click a levelshot or press 1-%i.  Esc closes.",
-			sec, sec == 1 ? "" : "s", s_eom.nmaps );
+		s = va( "Vote: %is left.  Click or press 1-%i.  Esc closes.", sec, s_eom.nmaps );
 	}
-	UI_DrawString( SCREEN_WIDTH / 2, EOM_BAND_Y + 2, s,
-		UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW, s_eom.locked ? eom_dim : eom_text );
+	UI_DrawCenteredSizedString( SCREEN_WIDTH / 2, EOM_BAND_Y + 1, EOM_TEXT_H, EOM_HEADER_FONT, s,
+		s_eom.locked ? eom_dim : eom_text );
 
 	Menu_Draw( &s_eom.menu );
 
@@ -242,25 +269,33 @@ static void EOM_MenuDraw( void ) {
 		EOM_DrawBorder( x, y, EOM_SHOT_W, EOM_SHOT_H, *border );
 
 		s = s_eom.titles[i][0] ? s_eom.titles[i] : s_eom.maps[i];
-		// RWA: clip long titles to the shot width plus gutter so names never overlap
+		// RWA: clip long titles to the card width so names never overlap
 		{
 			static char	clip[EOM_COUNT][MAX_QPATH];
-			int			maxChars;
-			maxChars = ( EOM_SHOT_W + EOM_GUTTER ) / SMALLCHAR_WIDTH - 1;
+			int			maxW = EOM_SHOT_W + EOM_GUTTER - 4;
 			Q_strncpyz( clip[i], s, sizeof( clip[i] ) );
 			Q_CleanStr( clip[i] );
-			if ( strlen( clip[i] ) > (size_t)maxChars ) {
-				clip[i][maxChars] = 0;
+			while ( clip[i][0] && UI_SizedStringWidth( clip[i], EOM_TEXT_FONT ) > maxW ) {
+				clip[i][strlen( clip[i] ) - 1] = 0;
 			}
 			s = clip[i];
 		}
-		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 4, s,	// RWA: below the 2px border
-			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
+		UI_DrawCenteredSizedString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 3, EOM_TEXT_H, EOM_TEXT_FONT, s,
 			s_eom.locked ? eom_dim : eom_text );
-		UI_DrawString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 20,	// RWA
+		UI_DrawCenteredSizedString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 3 + EOM_TEXT_STEP, EOM_TEXT_H, EOM_TEXT_FONT,
 			va( "Votes: %i", s_eom.tally[i] ),
-			UI_CENTER | UI_SMALLFONT | UI_DROPSHADOW,
 			s_eom.pick == i + 1 ? eom_picked : eom_text );
+		// RWA: mode on its own line under the votes, clipped to the card width
+		if ( s_eom.modes[i][0] ) {
+			static char	mclip[EOM_COUNT][MAX_QPATH];
+			int			maxW = EOM_SHOT_W + EOM_GUTTER - 4;
+			Q_strncpyz( mclip[i], s_eom.modes[i], sizeof( mclip[i] ) );
+			while ( mclip[i][0] && UI_SizedStringWidth( mclip[i], EOM_TEXT_FONT ) > maxW ) {
+				mclip[i][strlen( mclip[i] ) - 1] = 0;
+			}
+			UI_DrawCenteredSizedString( x + EOM_SHOT_W / 2, y + EOM_SHOT_H + 3 + 2 * EOM_TEXT_STEP,
+				EOM_TEXT_H, EOM_TEXT_FONT, mclip[i], eom_focus );
+		}
 	}
 
 	// RWA: draw the end-of-match stats panel again, on top of this vote.
@@ -284,6 +319,40 @@ static qboolean EOM_StatsOverlayUp( void ) {
 static void EOM_DismissStatsOverlay( void ) {
 	trap_Cvar_Set( "ui_wstatsDismiss", "1" );
 	trap_Cvar_Set( "ui_wstatsOverlay", "0" );	// RWA: a second click or Esc reaches the vote right away
+}
+
+// RWA: the vote menu catches the keyboard; pass only the bound +wstats key
+// through to cgame. Ignore auto-repeat and release for toggling.
+static int		eomStatsKey = 0;
+static qboolean	eomStatsDown = qfalse;
+
+qboolean UI_EomMapVoteStatsKey( int key, int down ) {
+	char	binding[256];
+
+	if ( !down ) {
+		if ( eomStatsDown && key == eomStatsKey ) {
+			eomStatsDown = qfalse;
+		}
+		return qfalse;
+	}
+	if ( uis.activemenu != &s_eom.menu || ( key & K_CHAR_FLAG ) ) {
+		return qfalse;
+	}
+	// keep the vote's own click, Escape and number keys
+	if ( key == K_MOUSE1 || key == K_MOUSE2 || key == K_MOUSE3 || key == K_MOUSE4 || key == K_MOUSE5
+		|| key == K_ESCAPE || key == '1' || key == '2' || key == '3' ) {
+		return qfalse;
+	}
+	trap_Key_GetBindingBuf( key, binding, sizeof( binding ) );
+	if ( Q_stricmp( binding, "+wstats" ) ) {
+		return qfalse;
+	}
+	if ( !eomStatsDown || eomStatsKey != key ) {
+		eomStatsDown = qtrue;
+		eomStatsKey = key;
+		trap_Cmd_ExecuteText( EXEC_APPEND, "+wstats\n-wstats\n" );
+	}
+	return qtrue;
 }
 
 static sfxHandle_t EOM_MenuKey( int key ) {
@@ -335,6 +404,7 @@ static void EOM_MenuInit( void ) {
 
 	memset( &s_eom, 0, sizeof( s_eom ) );
 
+	eomStatsDown = qfalse;
 	s_eom.menu.fullscreen = qfalse;	// RWA: keep the intermission scoreboard visible
 	s_eom.menu.wrapAround = qtrue;
 	s_eom.menu.draw = EOM_MenuDraw;

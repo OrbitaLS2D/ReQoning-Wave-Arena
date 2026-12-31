@@ -28,6 +28,15 @@ float	pm_spectatorfriction = 5.0f;
 
 int		c_pmove = 0;
 
+#define PM_BUNNYHOP_ACCEL			0.55f	// RWA: QL forward bunny-hop boost per move
+#define PM_SLICK_CROUCH_ACCEL		1.4f	// RWA: QL ground acceleration crouched on SURF_SLICK
+#define PM_JUMP_CHAIN_WINDOW		500		// RWA: QL pmove_JumpVelocityTimeThreshold (ms)
+#define PM_JUMP_CHAIN_SCALE_ADD		0.4f	// RWA: QL pmove_JumpVelocityScaleAdd
+#define PM_PQL_WALK_ACCEL			15.0f	// RWA: QL PQL ground acceleration (Infected zombies)
+#define PM_PQL_CHAIN_OFFSET			0.6f	// RWA: QL pmove_JumpVelocityTimeThresholdOffset
+#define PM_PQL_CHAIN_VELOCITY		110.0f	// RWA: QL pmove_ChainJumpVelocity
+#define PM_PQL_STEP_JUMP_VELOCITY	48.0f	// RWA: QL pmove_StepJumpVelocity
+
 #define NO_RESPAWN_OVERBOUNCE 250
 
 static int pm_respawntimer = 0;
@@ -245,6 +254,25 @@ static void PM_Accelerate( vec3_t wishdir, float wishspeed, float accel ) {
 	currentspeed = DotProduct (pm->ps->velocity, wishdir);
 	addspeed = wishspeed - currentspeed;
 	if (addspeed <= 0) {
+		// RWA: QL pmove_BunnyHop (default 1, 0 in the QL duel factory): moving
+		// straight ahead at or past the wish speed still gains a little each move,
+		// tapering to nothing at twice the run speed
+		if ( !pm->duelPhysics && pm->ps->movementDir == 0 ) {
+			float hspeed = sqrt( pm->ps->velocity[0] * pm->ps->velocity[0]
+				+ pm->ps->velocity[1] * pm->ps->velocity[1] );
+			float limit = pm->ps->speed + pm->ps->speed;
+			float boost;
+
+			if ( hspeed <= limit ) {
+				boost = PM_BUNNYHOP_ACCEL;
+				if ( hspeed > pm->ps->speed ) {
+					boost = ( limit - hspeed ) / pm->ps->speed * PM_BUNNYHOP_ACCEL;
+				}
+				for (i=0 ; i<3 ; i++) {
+					pm->ps->velocity[i] += boost * wishdir[i];
+				}
+			}
+		}
 		return;
 	}
 	accelspeed = accel*pml.frametime*wishspeed;
@@ -355,13 +383,86 @@ static void PM_SetMovementDir( void ) {
 PM_CheckJump
 =============
 */
-static qboolean PM_CheckJump( void ) {
+/*
+=============
+PM_JumpVelocity
+
+RWA: QL jump strength. Base pmove_JumpVelocity 275. A jump within 500 ms of
+the previous one is boosted by up to pmove_JumpVelocityScaleAdd (0.4), in
+proportion to how soon it follows (QL VQL chain jump mode 1). Infected
+zombies (PMF_AIR_CONTROL) use QL PQL chain jump mode 3 instead.
+=============
+*/
+static float PM_JumpVelocity( void ) {
+	int since = pm->cmd.serverTime - pm->ps->jumpTime;
+
+	if ( since <= 0 || since >= PM_JUMP_CHAIN_WINDOW ) {
+		return JUMP_VELOCITY;
+	}
+	// RWA: QL PQL chain jump mode 3, Infected zombies only. Before 60% of the
+	// window a fixed amount is added (smaller for a step jump); from then on
+	// the added amount tapers down until the window ends.
+	if ( pm->ps->pm_flags & PMF_AIR_CONTROL ) {
+		double fullWindow = (double)PM_JUMP_CHAIN_WINDOW * PM_PQL_CHAIN_OFFSET;
+
+		if ( since < fullWindow ) {
+			return JUMP_VELOCITY + ( pml.stepJumping ? PM_PQL_STEP_JUMP_VELOCITY : PM_PQL_CHAIN_VELOCITY );
+		}
+		return (float)( JUMP_VELOCITY + PM_PQL_CHAIN_VELOCITY * ( 1.0 + ( fullWindow - since ) / fullWindow ) );
+	}
+	return ( (float)( PM_JUMP_CHAIN_WINDOW - since ) / PM_JUMP_CHAIN_WINDOW * PM_JUMP_CHAIN_SCALE_ADD + 1.0f ) * JUMP_VELOCITY;
+}
+
+/*
+=============
+PM_DoJump
+
+RWA: shared by the ground jump, the QL step jump and the crouch step jump.
+=============
+*/
+void PM_DoJump( void ) {
+	pml.groundPlane = qfalse;		// jumping away
+	pml.walking = qfalse;
+	pm->ps->pm_flags |= PMF_JUMP_HELD;
+
+	pm->ps->groundEntityNum = ENTITYNUM_NONE;
+	pm->ps->velocity[2] = PM_JumpVelocity();
+	PM_AddEvent( EV_JUMP );
+
+	if ( pm->cmd.forwardmove >= 0 ) {
+		PM_ForceLegsAnim( LEGS_JUMP );
+		pm->ps->pm_flags &= ~PMF_BACKWARDS_JUMP;
+	} else {
+		PM_ForceLegsAnim( LEGS_JUMPB );
+		pm->ps->pm_flags |= PMF_BACKWARDS_JUMP;
+	}
+
+	pm->ps->jumpTime = pm->cmd.serverTime;
+}
+
+/*
+=============
+PM_CanJump
+
+RWA: QL jump gate. Jumps are at least pmove_JumpTimeDeltaMin apart (100 ms,
+50 ms in the QL duel factory). A held jump that may not re-jump clears
+upmove so PM_CmdScale doesn't lower the running speed.
+=============
+*/
+qboolean PM_CanJump( void ) {
+	int since = pm->cmd.serverTime - pm->ps->jumpTime;
+	int deltaMin = pm->duelPhysics ? 50 : 100;
+
 	if ( pm->ps->pm_flags & PMF_RESPAWNED ) {
 		return qfalse;		// don't allow jump until all buttons are up
 	}
 
 	if ( pm->cmd.upmove < 10 ) {
 		// not holding jump
+		return qfalse;
+	}
+
+	if ( pm->ps->jumpTime && since < deltaMin ) {
 		return qfalse;
 	}
 
@@ -372,22 +473,30 @@ static qboolean PM_CheckJump( void ) {
 		pm->cmd.upmove = 0;
 		return qfalse;
 	}
+	return qtrue;
+}
 
-	pml.groundPlane = qfalse;		// jumping away
-	pml.walking = qfalse;
-	pm->ps->pm_flags |= PMF_JUMP_HELD;
+/*
+=============
+PM_CanCrouchStepJump
 
-	pm->ps->groundEntityNum = ENTITYNUM_NONE;
-	pm->ps->velocity[2] = JUMP_VELOCITY;
-	PM_AddEvent( EV_JUMP );
-
-	if ( pm->cmd.forwardmove >= 0 ) {
-		PM_ForceLegsAnim( LEGS_JUMP );
-		pm->ps->pm_flags &= ~PMF_BACKWARDS_JUMP;
-	} else {
-		PM_ForceLegsAnim( LEGS_JUMPB );
-		pm->ps->pm_flags |= PMF_BACKWARDS_JUMP;
+RWA: QL pmove_CrouchStepJump (default 1, 0 in the QL duel factory): a crouched
+player rising through the air at least 500 ms after the last jump.
+=============
+*/
+qboolean PM_CanCrouchStepJump( void ) {
+	if ( !( pm->ps->pm_flags & PMF_DUCKED ) || pml.groundPlane || pm->ps->velocity[2] < 0.0f ) {
+		return qfalse;
 	}
+	return ( pm->cmd.serverTime - pm->ps->jumpTime ) < PM_JUMP_CHAIN_WINDOW ? qfalse : qtrue;
+}
+
+static qboolean PM_CheckJump( void ) {
+	if ( !PM_CanJump() ) {
+		return qfalse;
+	}
+
+	PM_DoJump();
 
 	return qtrue;
 }
@@ -514,8 +623,13 @@ static void PM_WaterMove( void ) {
 	VectorCopy (wishvel, wishdir);
 	wishspeed = VectorNormalize(wishdir);
 
-	if ( wishspeed > pm->ps->speed * pm_swimScale ) {
-		wishspeed = pm->ps->speed * pm_swimScale;
+	// RWA: QL pmove_WaterSwimScale 0.6 (0.5 in the QL duel factory), was pm_swimScale 0.5
+	{
+		float swimScale = pm->duelPhysics ? 0.5f : 0.6f;
+
+		if ( wishspeed > pm->ps->speed * swimScale ) {
+			wishspeed = pm->ps->speed * swimScale;
+		}
 	}
 
 	PM_Accelerate (wishdir, wishspeed, pm_wateraccelerate);
@@ -646,9 +760,13 @@ static void PM_CheckDoubleJump( void ) {
 		pm->cmd.upmove = 0;
 		return;
 	}
+	// RWA: QL applies the minimum time between jumps to the double jump too
+	if ( pm->ps->jumpTime && pm->cmd.serverTime - pm->ps->jumpTime < ( pm->duelPhysics ? 50 : 100 ) ) {
+		return;
+	}
 
 	pm->ps->pm_flags |= PMF_JUMP_HELD | PMF_DOUBLE_JUMPED;
-	pm->ps->velocity[2] = JUMP_VELOCITY;
+	pm->ps->velocity[2] = PM_JumpVelocity();	// RWA: QL jump strength (275, chained boost)
 	PM_AddEvent( EV_JUMP );
 	if ( pm->cmd.forwardmove >= 0 ) {
 		PM_ForceLegsAnim( LEGS_JUMP );
@@ -657,6 +775,7 @@ static void PM_CheckDoubleJump( void ) {
 		PM_ForceLegsAnim( LEGS_JUMPB );
 		pm->ps->pm_flags |= PMF_BACKWARDS_JUMP;
 	}
+	pm->ps->jumpTime = pm->cmd.serverTime;	// RWA
 }
 
 /*
@@ -711,8 +830,8 @@ static void PM_AirMove( void ) {
 			accel = 2.5f;
 		}
 		if ( pm->ps->movementDir == 2 || pm->ps->movementDir == 6 ) {
-			if ( wishspeed > 30.0f ) {
-				wishspeed = 30.0f;
+			if ( wishspeed > 35.0f ) {	// RWA: QL PQL strafe wish speed 35
+				wishspeed = 35.0f;
 			}
 			accel = 70.0f;
 		}
@@ -849,8 +968,14 @@ static void PM_WalkMove( void ) {
 	if ( pm->waterlevel ) {
 		float	waterScale;
 
+		// RWA: QL pmove_WaterWadeScale 0.8 at waterlevel 1, pmove_WaterSwimScale 0.6
+		// deeper (QL duel factory: 0.75 / 0.5)
 		waterScale = pm->waterlevel / 3.0;
-		waterScale = 1.0 - ( 1.0 - pm_swimScale ) * waterScale;
+		if ( pm->waterlevel == 1 ) {
+			waterScale = 1.0 - ( 1.0 - ( pm->duelPhysics ? 0.75f : 0.8f ) ) * waterScale;
+		} else {
+			waterScale = 1.0 - ( 1.0 - ( pm->duelPhysics ? 0.5f : 0.6f ) ) * waterScale;
+		}
 		if ( wishspeed > pm->ps->speed * waterScale ) {
 			wishspeed = pm->ps->speed * waterScale;
 		}
@@ -861,7 +986,12 @@ static void PM_WalkMove( void ) {
 	if ( ( pml.groundTrace.surfaceFlags & SURF_SLICK ) || pm->ps->pm_flags & PMF_TIME_KNOCKBACK ) {
 		accelerate = pm_airaccelerate;
 	} else {
-		accelerate = pm_accelerate;
+		// RWA: QL PQL ground acceleration for Infected zombies; everyone else keeps 10
+		accelerate = ( pm->ps->pm_flags & PMF_AIR_CONTROL ) ? PM_PQL_WALK_ACCEL : pm_accelerate;
+	}
+	// RWA: QL crouched acceleration on slick ground
+	if ( ( pm->ps->pm_flags & PMF_DUCKED ) && ( pml.groundTrace.surfaceFlags & SURF_SLICK ) ) {
+		accelerate = PM_SLICK_CROUCH_ACCEL;
 	}
 
 	PM_Accelerate (wishdir, wishspeed, accelerate);
@@ -876,21 +1006,10 @@ static void PM_WalkMove( void ) {
 //		pm->ps->velocity[2] = 0;
 	}
  
-	if ( pm_respawntimer ) { // no more overbounce at respawn
-		// slide along the ground plane
-		PM_ClipVelocity (pm->ps->velocity, pml.groundTrace.plane.normal,
-			pm->ps->velocity, OVERCLIP );
-	} else {
-		vel = VectorLength(pm->ps->velocity);
-
-		// slide along the ground plane
-		PM_ClipVelocity (pm->ps->velocity, pml.groundTrace.plane.normal,
-			pm->ps->velocity, OVERCLIP );
-
-		// don't decrease velocity when going up or down a slope
-		VectorNormalize(pm->ps->velocity);
-		VectorScale(pm->ps->velocity, vel, pm->ps->velocity);
-	}
+	// slide along the ground plane
+	// RWA: QL does not restore the speed lost to the slope (Q3 kept it)
+	PM_ClipVelocity (pm->ps->velocity, pml.groundTrace.plane.normal,
+		pm->ps->velocity, OVERCLIP );
 
 	// don't do anything if standing still
 	if (!pm->ps->velocity[0] && !pm->ps->velocity[1]) {
@@ -983,7 +1102,7 @@ static void PM_NoclipMove( void ) {
 	wishspeed = VectorNormalize(wishdir);
 	wishspeed *= scale;
 
-	PM_Accelerate( wishdir, wishspeed, pm_accelerate );
+	PM_Accelerate( wishdir, wishspeed, ( pm->ps->pm_flags & PMF_AIR_CONTROL ) ? PM_PQL_WALK_ACCEL : pm_accelerate );
 
 	// move
 	VectorMA (pm->ps->origin, pml.frametime, pm->ps->velocity, pm->ps->origin);
@@ -1056,10 +1175,7 @@ static void PM_CrashLand( void ) {
 	delta = vel + t * acc;
 	delta = delta*delta * 0.0001;
 
-	// ducking while falling doubles damage
-	if ( pm->ps->pm_flags & PMF_DUCKED ) {
-		delta *= 2;
-	}
+	// RWA: QL does not double the fall for a ducked player
 
 	// never take falling damage if completely underwater
 	if ( pm->waterlevel == 3 ) {
@@ -1083,9 +1199,9 @@ static void PM_CrashLand( void ) {
 	// SURF_NODAMAGE is used for bounce pads where you don't ever
 	// want to take damage or play a crunch sound
 	if ( !(pml.groundTrace.surfaceFlags & SURF_NODAMAGE) )  {
-		if ( delta > 60 ) {
+		if ( delta > 62 ) {	// RWA: QL thresholds 62 / 42 (were 60 / 40)
 			PM_AddEvent( EV_FALL_FAR );
-		} else if ( delta > 40 ) {
+		} else if ( delta > 42 ) {
 			// this is a pain grunt, so don't play it if dead
 			if ( pm->ps->stats[STAT_HEALTH] > 0 ) {
 				PM_AddEvent( EV_FALL_MEDIUM );
@@ -1612,7 +1728,7 @@ static void PM_FinishWeaponChange( void ) {
 	pm->ps->weapon = weapon;
 	pm->ps->weaponstate = WEAPON_RAISING;
 	pm->ps->eFlags &= ~EF_FIRING;
-	pm->ps->weaponTime += 250;
+	pm->ps->weaponTime += 200;	// RWA: QL pmove_WeaponRaiseTime 200 (was 250)
 	PM_StartTorsoAnim( TORSO_RAISE );
 }
 
@@ -1923,8 +2039,35 @@ PmoveSingle
 */
 void trap_SnapVector( float *v );
 
+/*
+=============
+PM_StoreJumpAge
+
+RWA: publish the time since the last jump (0..32767 ms) in stats[STAT_JUMPTIME],
+which is sent to the client, so prediction sees the same last-jump time as the
+server without a new networked playerState field (protocol stays 75). Chained
+jumps only care about the first 500 ms.
+=============
+*/
+static void PM_StoreJumpAge( void ) {
+	// relative to ps->commandTime, which is the previous slice's end time when the
+	// next slice (or the client) restores it
+	int age = pm->ps->commandTime - pm->ps->jumpTime;
+
+	if ( age < 0 ) {
+		age = 0;
+	} else if ( age > 32767 ) {
+		age = 32767;
+	}
+	pm->ps->stats[STAT_JUMPTIME] = age;
+}
+
 void PmoveSingle (pmove_t *pmove) {
 	pm = pmove;
+
+	// RWA: restore the last-jump time from the networked age (the client gets
+	// jumpTime only this way; on the server it is the same value)
+	pm->ps->jumpTime = pm->ps->commandTime - pm->ps->stats[STAT_JUMPTIME];
 
 	// this counter lets us debug movement problems with a journal
 	// by setting a conditional breakpoint fot the previous frame
@@ -2063,6 +2206,7 @@ void PmoveSingle (pmove_t *pmove) {
 		if ( !pm->pmove_float || ( pml.groundTrace.surfaceFlags & SURF_SLICK ) ) {
 			trap_SnapVector( pm->ps->velocity );
 		}
+		PM_StoreJumpAge();	// RWA
 		return;
 	}
 
@@ -2133,6 +2277,8 @@ void PmoveSingle (pmove_t *pmove) {
 		// don't snap velocity in free-fly or we will be not able to stop via flight friction
 		return;
 	}
+
+	PM_StoreJumpAge();	// RWA
 
 	// snap some parts of playerstate to save network bandwidth
 	// RWA: not with pmove_float (Ratmod/OpenArena, GPL): the velocity keeps its

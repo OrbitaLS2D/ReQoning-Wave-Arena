@@ -114,7 +114,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_SPLASH_DAMAGE_GL		100		// RWA: grenade splash
 #define RWA_SPLASH_RADIUS_GL		150		// RWA: grenade splash radius
 #define RWA_DAMAGE_RL				100		// RWA: rocket direct
-#define RWA_SPLASH_DAMAGE_RL		100		// RWA: rocket splash
+#define RWA_SPLASH_DAMAGE_RL		84		// RWA: rocket splash (QL g_splashdamage_rl 84; was 100)
 #define RWA_SPLASH_RADIUS_RL		120		// RWA: rocket splash radius
 #define RWA_VELOCITY_RL				900		// RWA: rocket speed
 #define RWA_DAMAGE_LG				8		// RWA: lightning per hit

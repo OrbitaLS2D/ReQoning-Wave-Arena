@@ -508,8 +508,6 @@ enum {
 
 typedef struct serverparameters_s {
 	char hostname[MAX_HOSTNAME_LENGTH];
-	int pmove_fixed;
-	int pmove_msec;
 	int smoothclients;
 
 	int allowmaxrate;
@@ -521,8 +519,6 @@ typedef struct serverparameters_s {
 
 	char password[MAX_PASSWORD_LENGTH];
 
-	int forceRespawn;
-	int warmupTime;
 
 	int minPlayers;		// RWA: g_minPlayers
 	int maxPlayers;		// RWA: g_maxPlayers

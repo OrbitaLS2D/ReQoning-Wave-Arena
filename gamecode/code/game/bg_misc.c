@@ -1459,7 +1459,8 @@ void BG_TouchJumpPad( playerState_t *ps, entityState_t *jumppad ) {
 	int effectNum;
 
 	// spectators don't use jump pads
-	if ( ps->pm_type != PM_NORMAL ) {
+	// RWA: QL also launches frozen players
+	if ( ps->pm_type != PM_NORMAL && ps->pm_type != PM_FREEZE ) {
 		return;
 	}
 
@@ -1484,6 +1485,10 @@ void BG_TouchJumpPad( playerState_t *ps, entityState_t *jumppad ) {
 	// remember hitting this jumppad this frame
 	ps->jumppad_ent = jumppad->number;
 	ps->jumppad_frame = ps->pmove_framecount;
+	// RWA: QL uses up the double jump on a jump pad (Infected zombies)
+	if ( ps->pm_flags & PMF_DOUBLE_JUMP ) {
+		ps->pm_flags |= PMF_DOUBLE_JUMPED;
+	}
 	// give the player the velocity from the jumppad
 	VectorCopy( jumppad->origin2, ps->velocity );
 }
@@ -2670,11 +2675,11 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
 	// RWA: infected: Quake Live Infected (round-based Red Rover variant on GT_TEAM):
 	// TEAM_RED = zombies (gauntlet-only 666 dmg bite, 200 HP, 1.15x speed, PQL air
-	// control + double jump, drab skelebot/default, no footsteps), TEAM_BLUE = survivors
+	// control + double jump, drab orbital/rott, no footsteps), TEAM_BLUE = survivors
 	// (gauntlet + MG 100 + SG 50, 150 HP, 0 AP, drab default models, no brightskins).
 	// QL infected factory: dmflags 28 (no fall/self damage), no pickups/drops.
 	{ "infected", "Infected", "FFA", GT_TEAM, qtrue,
-		15, 0, 0,
+		0, 0, 0,	// RWA: no match timelimit; ends on roundlimit (QL infected)
 		0, RWA_DMG_NONE,
 		150, 0, RWA_WEAPONS_INFECTED, "100,50,0,0,0,0,0,0,0,0,0",
 		1, 0, 1, WP_SHOTGUN,
@@ -2724,7 +2729,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	{ "ft", "Freeze Tag", "Freeze", GT_TEAM, qtrue,
 		15, 0, 8,
 		1, RWA_DMG_FULL,
-		0, 0, RWA_WEAPONS_FT, NULL,	// RWA: start with shotgun, machine gun and gauntlet (was gauntlet + MG)
+		0, 0, RWA_WEAPONS_FT, NULL,	// RWA: start with machine gun and gauntlet, like QL ft
 		0, 0, 1, 0,
 		0, 0,	// RWA: railJump, grapple
 		0, 0, 0, 0,	// RWA: teamSize, weaponRespawn, overtime, noDrops
@@ -2735,7 +2740,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	// RWA: ift: QL stock ift with the instagib rule: rail + gauntlet, no pickups,
 	// dmflags 28, 15 min, frag 0.
 	// RWA: later step: freeze, thaw 1 s.
-	{ "ift", "Instagib Freeze Tag", "Freeze", GT_TEAM, qtrue,
+	{ "ift", "Insta Freeze Tag", "Freeze", GT_TEAM, qtrue,
 		15, 0, 8,
 		0, RWA_DMG_NONE,
 		0, 0, RWA_WEAPONS_INSTA, NULL,

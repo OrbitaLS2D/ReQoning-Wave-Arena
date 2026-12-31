@@ -1207,6 +1207,54 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 				case GTS_TEAMS_ARE_TIED:
 					CG_AddBufferedSound( cgs.media.teamsTiedSound );
 					break;
+				// RWA: round-end announcer (QL)
+				case GTS_REDTEAM_WINS_ROUND:
+				case GTS_BLUETEAM_WINS_ROUND:
+					if ( cgs.modeRules && cgs.modeRules->infected && cgs.media.roundOverSound ) {
+						// RWA: QL Infected: a surviving player hears "You win", everyone else "Round over"
+						if ( cg.clientNum >= 0 && cg.clientNum < MAX_CLIENTS
+							&& cgs.clientinfo[cg.clientNum].team == TEAM_BLUE
+							&& es->eventParm == GTS_BLUETEAM_WINS_ROUND ) {
+							CG_AddBufferedSound( cgs.media.winnerSound );
+						} else {
+							CG_AddBufferedSound( cgs.media.roundOverSound );
+						}
+					} else if ( cgs.gametype == GT_TOURNAMENT ) {
+						int local = cg.snap->ps.clientNum;
+						if ( cg.snap->ps.pm_flags & PMF_FOLLOW ) {
+							local = cg.snap->ps.clientNum;
+						}
+						if ( cgs.clientinfo[ local ].team == TEAM_SPECTATOR ) {
+							CG_AddBufferedSound( cgs.media.winnerSound );
+						} else {
+							CG_AddBufferedSound( local == es->modelindex2 ? cgs.media.winnerSound : cgs.media.loserSound );
+						}
+					} else {
+						CG_AddBufferedSound( es->eventParm == GTS_REDTEAM_WINS_ROUND ? cgs.media.redWinsRoundSound : cgs.media.blueWinsRoundSound );
+					}
+					break;
+				case GTS_ROUND_DRAW:
+					CG_AddBufferedSound( cgs.media.roundDrawSound );
+					break;
+				case GTS_LAST_STANDING:
+					// RWA: QL plays this only to the local client's own side
+					if ( cg.clientNum >= 0 && cg.clientNum < MAX_CLIENTS
+						&& cgs.clientinfo[cg.clientNum].team == es->modelindex2 ) {
+						CG_AddBufferedSound( cgs.media.lastStandingSound );
+					}
+					break;
+				// RWA: QL Infected announcer; silent until the lines are recorded
+				case GTS_INFECTED_BITE:
+					if ( cgs.media.biteSound && cg.snap
+						&& cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
+						CG_AddBufferedSound( cgs.media.biteSound );
+					}
+					break;
+				case GTS_INFECTED:
+					if ( cgs.media.infectedSound ) {
+						CG_AddBufferedSound( cgs.media.infectedSound );
+					}
+					break;
 #ifdef MISSIONPACK
 				case GTS_KAMIKAZE:
 					trap_S_StartLocalSound(cgs.media.kamikazeFarSound, CHAN_ANNOUNCER);

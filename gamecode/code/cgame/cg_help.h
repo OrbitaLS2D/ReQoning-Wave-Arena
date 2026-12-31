@@ -383,7 +383,7 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Follow killer"
 // --- CGame Console Commands ---
 
 #define help_gt \
-"prints the current gametype/mode name and ruleset"
+"prints the current gametype and mode name"
 
 #define help_scores \
 "displays the match scoreboard while held (" S_COLOR_CMD "+scores" S_COLOR_HELP " / " S_COLOR_CMD "-scores" S_COLOR_HELP ")"

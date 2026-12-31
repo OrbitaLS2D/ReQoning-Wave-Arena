@@ -48,7 +48,7 @@ set com_hunkMegs "128"    // hunk memory in MB; minimum 48; latched; client defa
 
 // ---- Modes ----
 set server_availableModes "1v1 2v2 mt ta ca rwa ffa iffa tdm itdm ctf rctf 1fctf ictf ft ift rft rfa"    // modes allowed for votes and rotation, separated by spaces or commas; * = every available mode; infected is hidden
-set g_ruleset "vq3"    // items: vq3 or ta in 1v1, 2v2, mt, ffa, tdm, ft; ctf always vq3; rctf and 1fctf always ta; other modes ignore it; applies on map load or restart
+// g_ruleset is removed and ignored. Map entities are fixed per mode: rctf and 1fctf use ta; every other mode uses vq3.
 
 // ---- Rotation and map pool ----
 set server_rotation "0"    // 0 = random allowed mode and fitting map (admin nextmap chain wins); 1 = follow server_mapPoolFile
@@ -58,7 +58,7 @@ set nextmap ""    // console command chain run at match end when server_rotation
 // ---- Voting ----
 set g_allowVote "1"    // 1 = players may call votes; 0 = off
 set g_mapVote "1"    // 1 = end-of-match vote on up to three maps from the pool; 0 = off
-set server_availableVotes "map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit ruleset"    // allowed /callvote types, separated by spaces or commas; * = all; abort must be added explicitly; does not affect g_mapVote or team votes
+set server_availableVotes "map_restart map nextmap kick clientkick spectate mode timelimit fraglimit capturelimit roundlimit"    // allowed /callvote types, separated by spaces or commas; * = all; abort must be added explicitly; does not affect g_mapVote or team votes
 
 // ---- Teams and joining ----
 set g_autoJoin "0"    // FFA and tourney: 0 = humans start as spectators; 1 = auto-join; bots and single player always auto-join
@@ -78,10 +78,10 @@ set sv_warmupReadyPercentage "0.51"    // share of playing humans that must read
 set timelimit "0"    // match time in minutes; 0 = none; mode presets may change this
 set fraglimit "20"    // frag limit; 0 = none; mode presets may change this
 set capturelimit "8"    // flag-capture limit; 0 = none; mode presets may change this
-set g_warmup "10"    // countdown seconds after enough humans are ready; 0 = start immediately; single player uses a fixed 5 s start
+set g_warmup "10"    // countdown seconds after enough humans are ready; 0 = start immediately; single player uses a fixed 5 s start; locked/dev-only at 10: only devmap or developer 1 can change it
 set g_allowKill "0"    // 1 = allow /kill; 0 = block it
-set g_forcerespawn "20"    // seconds until automatic respawn; 0 = never
-set server_teleportMissiles "1"    // 1 = missiles pass through up to 3 teleporters, keeping speed; 0 = off
+set g_forcerespawn "20"    // seconds until automatic respawn; 0 = never; locked/dev-only at 20: only devmap or developer 1 can change it
+set server_teleportMissiles "1"    // 1 = missiles pass through up to 3 teleporters, keeping speed; 0 = off; locked/dev-only at 1: only devmap or developer 1 can change it
 
 // ---- Bots ----
 set bot_enable "1"    // 1 = enable bots; 0 = disable; latched
@@ -90,7 +90,7 @@ set bot_skill "3"    // default bot skill: 0 = random (1-4, never Nightmare), 1-
 set bot_thinktime "100"    // milliseconds between bot thinks
 set bot_nochat "0"    // 1 = disable bot chat; 0 = allow
 set bot_fastchat "0"    // 1 = bots chat more often; 0 = normal
-set bot_rocketjump "1"    // 1 = bots may rocket-jump; 0 = off
+set bot_rocketjump "1"    // 1 = bots may rocket-jump; 0 = off; locked/dev-only at 1: only devmap or developer 1 can change it
 set bot_grapple "0"    // 1 = bots may use the hook (rft only); 0 = off
 set bot_challenge "0"    // 1 = challenging bot behavior; 0 = off
 set bot_reloadcharacters "0"    // 1 = reload bot characters each time; 0 = cache
@@ -103,8 +103,9 @@ set logfile "0"    // engine console log: 0 off, 1 overwrite buffered, 2 overwri
 // ---- Anti-lag (Unlagged is always on) ----
 set g_predictPVS "1"    // 1 = send entities visible from a moving player's predicted position; 0 = off
 set g_smoothClients "1"    // 1 = extrapolate lagged other players; 0 = off
-set pmove_fixed "0"    // 1 = fixed physics timestep; 0 = off
-set pmove_msec "8"    // physics step in milliseconds when pmove_fixed is on
+set pmove_fixed "0"    // 1 = fixed physics timestep; 0 = off; locked/dev-only at 0: only devmap or developer 1 can change it
+set pmove_msec "8"    // physics step in milliseconds when pmove_fixed is on; locked/dev-only at 8: only devmap or developer 1 can change it
+// pmove_float "1"    // locked/dev-only at 1 (fractional velocity): only devmap or developer 1 can change it
 set g_synchronousClients "0"    // 1 = lockstep clients; 0 = off
 
 // ---- Admin / rcon ----
