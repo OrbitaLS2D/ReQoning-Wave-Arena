@@ -2364,8 +2364,9 @@ static void PlayerInfo_SetupNewModel( modelAnim_t* m)
 	sfxModel.drop = trap_S_RegisterSound( "sound/weapons/change.wav", qfalse );
 
 	for (i = 0; i < 4; i++) {
-		sfxModel.step[i] = trap_S_RegisterSound( va("sound/player/footsteps/%s%i.wav",
-			ui_footstepName[sfxModel.footsteps], i+1), qfalse );
+		sfxModel.step[i] = trap_S_RegisterSound( va("sound/player/footsteps/%s%i.%s",
+			ui_footstepName[sfxModel.footsteps], i+1,
+			sfxModel.footsteps == FOOTSTEP_FLESH ? "ogg" : "wav"), qfalse );
 	}
 
 	// update animation

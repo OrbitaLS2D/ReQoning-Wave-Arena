@@ -10,19 +10,18 @@ Open items. Short on purpose.
 6. Q3/Q3TA compat audio: 91 missing map/ambient sounds (list: `q3compat-reference/missing-audio.txt`). Never copy id assets.
 7. Stats tracking and logging: everything QL, CPMA, and OSP track (pickups, per-weapon deaths/pickups/drops, returns, flag time, suicides, team kills, rounds, time frozen, OSP duel Wins/Losses). Stats panel uses server-sent stats, not a log. Later: OSP-style `games.log` stats lines plus a QL-style `zmq_stats` feed (Linux dedicated server only) for ReQWAstat; needs a stable player ID and an RWA mode to qlstats gametype mapping. Open: `zmq_rcon` not decided.
 8. Unlagged (credit Ratmod): projectile lag compensation on server and client, capped at default 100 ms, server setting. Keep safe-once-teleported behavior and `MISSIONPACK` ifdefs.
-9. Redo RWA's flesh footsteps using `https://freesound.org/people/tothrec2/sounds/596538/` (check its license and credit requirements when we do it).
-10. Headshots.
-11. ReQoning Kill Confirmed (`rkc`), plus an instagib version (`irkc`): reworks the hidden Harvester gametype, based on Call of Duty: Black Ops II Kill Confirmed (planned Dec 30, 2026).
+9. Headshots.
+10. ReQoning Kill Confirmed (`rkc`), plus an instagib version (`irkc`): reworks the hidden Harvester gametype, based on Call of Duty: Black Ops II Kill Confirmed (planned Dec 30, 2026).
     - Base rules: TDM (respawns, gauntlet + MG, QL spawn picking and respawn timing). No skull generator and no carrying skulls to a base.
     - Tag: each death by an enemy drops the victim's Harvester skull in their team color. One tag per player; dying again replaces the old tag. A tag vanishes after about 30 s if nobody picks it up.
     - Confirm: an enemy picks up the tag, and their team gets +1. Deny: a teammate picks it up, and nobody scores.
     - Suicides and falling deaths drop no tag and give -1, like TDM.
     - Personal points (BO2 divided by 25): +2 kill, +4 confirm, +1 when a teammate confirms your kill, +1 deny.
     - Win: team score limit 100 or a 10-minute timelimit (most confirms wins).
-12. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio, and add the "pew" sound from `https://youtu.be/FDEg_yOIqAY` to the intro video (later).
-13. New player models (later): female Krokodylus **Caiman** (default) with **Sable** alt, built on `liz`'s md3 with `neko`'s breast jiggle added (use Xonotic `fricka` player sounds with `taunt1` as `taunt.wav`); male Felari **Kael** (default) with **Onyx** alt, built on `neko`'s md3, reshaped into a male body (flat, masculine chest and male proportions, no breasts or jiggle) (retro pilot-armor styling). Scale all of them correctly to the player bounding box (as done for OrbitaL). Each gets standardized `red`, `blue`, `pm`, and `fb` skins and matching bots.
-14. Praetor swim animation check and fix.
-15. Movement names (decided Dec 30, 2026): ReQVM (ReQoning Vanilla Movement) is the QL-standard VQ3-style movement used in every mode except Infected zombies; ReQPM (ReQoning Pro Movement) is the PQL-style movement Infected zombies use. Still to do: use these names in the docs and anywhere movement is named in game.
+11. Intro audio: fix clicks and pops in `rwa_intro.RoQ` audio, and add the "pew" sound from `https://youtu.be/FDEg_yOIqAY` to the intro video (later).
+12. New player models (later): female Krokodylus **Caiman** (default) with **Sable** alt, built on `liz`'s md3 with `neko`'s breast jiggle added (use Xonotic `fricka` player sounds with `taunt1` as `taunt.wav`); male Felari **Kael** (default) with **Onyx** alt, built on `neko`'s md3, reshaped into a male body (flat, masculine chest and male proportions, no breasts or jiggle) (retro pilot-armor styling). Scale all of them correctly to the player bounding box (as done for OrbitaL). Each gets standardized `red`, `blue`, `pm`, and `fb` skins and matching bots.
+13. Praetor swim animation check and fix.
+14. Movement names (decided Dec 30, 2026): ReQVM (ReQoning Vanilla Movement) is the QL-standard VQ3-style movement used in every mode except Infected zombies; ReQPM (ReQoning Pro Movement) is the PQL-style movement Infected zombies use. Still to do: use these names in the docs and anywhere movement is named in game.
 
 ## Ideas (not planned yet)
 

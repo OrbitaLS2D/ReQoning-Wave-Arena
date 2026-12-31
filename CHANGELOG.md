@@ -4,6 +4,8 @@
 
 ## 1.16 beta — 2026-12-30
 
+- Redid the four flesh footstep sounds as heel-toe steps made from bare-foot recordings, keeping the tone and length of the previous flesh footsteps, and converted them to Ogg (sound/player/footsteps/flesh1-4.ogg).
+
 - Fixed Practice Tourney Arena: clicking Fight did nothing because the match start commands exceeded the old 16 KB limit. Practice and Start Server now use the engine's 64 KB command buffer limit.
 
 - Weapons now use more Quake Live standard values:

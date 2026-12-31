@@ -213,6 +213,11 @@ Footstep sounds:
   - assets/sound/player/footsteps/clank1-4.wav and
     assets/sound/player/footsteps/mech1-4.wav: blended with Xonotic's
     sound/misc/metalfootstep01-04.wav (GPL v2 or later). https://xonotic.org
+  - assets/sound/player/footsteps/flesh1-4.ogg: "Bare Feet on Linoleum
+    Walking Away Medium Fast - Foley.wav" by tothrec2, Freesound 596538,
+    CC0 1.0 (edited into heel-toe steps, EQ-matched, faded and
+    level-adjusted).
+    https://freesound.org/people/tothrec2/sounds/596538/
 
 Map sounds (1.13 beta):
   - assets/sound/world/fireloud.wav: made from our OpenArena
