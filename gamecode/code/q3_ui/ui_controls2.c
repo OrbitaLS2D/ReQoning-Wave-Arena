@@ -1125,6 +1125,18 @@ static void Controls_MenuEvent( void* ptr, int event )
 Controls_ActionEvent
 =================
 */
+void UI_ControlsPublishCapture( void )
+{
+	static int last = -1;
+	int waiting = ( uis.activemenu == &s_controls.menu && s_controls.waitingforkey
+		&& ( trap_Key_GetCatcher() & KEYCATCH_UI ) ) ? 1 : 0;
+
+	if ( waiting != last ) {
+		last = waiting;
+		trap_Cvar_Set( "ui_controlsWaitingForKey", waiting ? "1" : "0" );
+	}
+}
+
 static void Controls_ActionEvent( void* ptr, int event )
 {
 	if ((event == QM_ACTIVATED) && !s_controls.waitingforkey)	// RWA: no model to animate on focus

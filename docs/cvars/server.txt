@@ -243,9 +243,12 @@ applymode <name> [map]
     Spectators may vote; bots do not. Ties are random; no votes selects the first map.
     Voting lasts 20 seconds, then shows the result for 3 seconds. Selecting a map also marks you
     ready.
-    Esc closes the menu; /mapvotemenu or bare /mapvote reopens it.
-    The end-of-match stats panel appears above the menu; the first click or Esc dismisses that
-    panel.
+    The menu cannot be closed until the vote ends, and the scoreboard always stays visible during
+    intermission. /mapvotemenu or bare /mapvote opens the menu.
+    The end-of-match stats panel appears above the menu; a click or Esc dismisses only that panel.
+    +wstats shows or hides only the stats panel on every press.
+    Click Leave Server twice on the right of the vote panel to leave the server, or use /disconnect
+    or /quit in the console.
     No usable pool line means no vote.
 
 g_ruleset   (retired)

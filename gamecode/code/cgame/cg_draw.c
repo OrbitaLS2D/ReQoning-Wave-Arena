@@ -2426,6 +2426,7 @@ static void CG_DrawIntermission( void ) {
 	}
 	cg.scoreFadeTime = cg.time;
 	cg.scoreBoardShowing = CG_DrawScoreboard();
+	CG_UpdateIntermissionMapVote();	// RWA
 }
 
 
@@ -2693,7 +2694,12 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 	}
 
 	if ( cg_draw2D.integer == 0 ) {
-		CG_SB_NotifyHidden( qfalse );	// RWA: no board is drawn
+		CG_SB_NotifyHidden( qfalse );
+		// RWA: hiding the HUD does not hide the end-of-match scoreboard
+		if ( cg.snap->ps.pm_type == PM_INTERMISSION && cgs.gametype != GT_SINGLE_PLAYER ) {
+			CG_DrawIntermission();
+			CG_DrawStatsPanel();
+		}
 		return;
 	}
 
@@ -3104,7 +3110,8 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 
 	// optionally draw the tournement scoreboard instead
 	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
-		( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) ) {
+		( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) &&
+		( cg.snap->ps.pm_type != PM_INTERMISSION || cgs.gametype == GT_SINGLE_PLAYER ) ) {
 		CG_DrawTourneyScoreboard();
 		return;
 	}

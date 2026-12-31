@@ -1057,7 +1057,11 @@ int UI_BuildMapListByType(int* list, int listmax, int gametype, callbackMapList)
 
 // RWA: end-of-match pool map vote (ui_eom_mapvote.c)
 void UI_EomMapVote_f( void );
-qboolean UI_EomMapVoteStatsKey( int key, int down );	// RWA
+qboolean UI_EomMapVoteLocked( void );	// RWA
+qboolean UI_EomMapVoteIs( menuframework_s *menu );	// RWA
+void UI_EomMapVoteRestore( void );	// RWA
+void UI_EomMapVoteReset( void );	// RWA
+void UI_ControlsPublishCapture( void );	// RWA
 
 
 #endif

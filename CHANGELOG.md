@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- End-of-match screen: the map vote menu cannot be closed while the vote is running, and the scoreboard always stays visible during intermission. Each press of +wstats shows or hides only the stats panel, including while the vote menu has focus. A click or Esc can still dismiss the stats panel, and cg_wstatsTime still hides it automatically. To leave during the vote, click Leave Server twice on the right side of the vote panel, or use /disconnect or /quit in the console.
 - Movement: jump pads no longer turn into a normal jump when holding jump. On straight-up pads with a rim or wall close by, such as mlca1's round pads, a player holding jump could brush the rim while rising; that counted as a step, and the step jump replaced the pad's launch with a normal jump. Steps now count only when the direct path is blocked, as in Quake Live.
 - Demos: removed `g_synchronousClients` and the Create Server "Sync clients" option. Players always use normal asynchronous movement with client prediction, and demos, including single-player auto-recording, record without the old warning.
 - Bots: Luna and Ankha load their own chat files (`bots/luna_t.c`, `bots/ankha_t.c`) instead of looking for their lines in `bots/Neko_t.c`, which caused "couldn't find chat" errors in the server console. Neko's chat file reference is now lowercase.

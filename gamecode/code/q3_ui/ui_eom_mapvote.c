@@ -64,6 +64,63 @@ typedef struct {
 } eomMapVote_t;
 
 static eomMapVote_t	s_eom;
+static qboolean	eomOpen;
+static qboolean	eomLeaveConfirm;
+
+#define EOM_LEAVE_X 496
+#define EOM_LEAVE_W 136
+#define EOM_LEAVE_Y 402
+#define EOM_LEAVE_H 20
+
+qboolean UI_EomMapVoteLocked( void ) {
+	uiClientState_t	cs;
+	char			maps[MAX_STRING_CHARS];
+
+	if ( !eomOpen ) {
+		return qfalse;
+	}
+	trap_GetClientState( &cs );
+	if ( cs.connState != CA_ACTIVE ) {
+		return qfalse;
+	}
+	trap_GetConfigString( CS_MAPVOTE, maps, sizeof( maps ) );
+	return maps[0] ? qtrue : qfalse;
+}
+
+qboolean UI_EomMapVoteIs( menuframework_s *menu ) {
+	return menu == &s_eom.menu ? qtrue : qfalse;
+}
+
+void UI_EomMapVoteRestore( void ) {
+	int catcher;
+
+	uis.menusp = 1;
+	uis.stack[0] = &s_eom.menu;
+	uis.activemenu = &s_eom.menu;
+	trap_Cvar_Set( "cl_paused", "0" );
+	catcher = trap_Key_GetCatcher();
+	if ( !( catcher & KEYCATCH_UI ) ) {
+		trap_Key_SetCatcher( catcher | KEYCATCH_UI );
+	}
+}
+
+void UI_EomMapVoteReset( void ) {
+	eomOpen = qfalse;
+	eomLeaveConfirm = qfalse;
+}
+
+static qboolean EOM_InRect( int x, int y, int w, int h ) {
+	return ( uis.cursorx >= x && uis.cursorx < x + w &&
+		uis.cursory >= y && uis.cursory < y + h ) ? qtrue : qfalse;
+}
+
+static void EOM_LeaveServer( void ) {
+	if ( trap_Cvar_VariableValue( "ui_practice" ) && trap_Cvar_VariableValue( "sv_running" ) ) {
+		trap_Cvar_Set( "ui_practice", "0" );
+		UI_PracticeRestorePool();
+	}
+	trap_Cmd_ExecuteText( EXEC_APPEND, "disconnect\n" );
+}
 
 static vec4_t	eom_back     = { 0.00f, 0.00f, 0.00f, 0.88f };
 static vec4_t	eom_border   = { 0.85f, 0.85f, 0.85f, 1.00f };
@@ -230,6 +287,7 @@ static void EOM_MenuDraw( void ) {
 	if ( !EOM_ReadState() ) {
 		// RWA: vote ended or the map changed
 		if ( uis.activemenu == &s_eom.menu ) {
+			eomOpen = qfalse;
 			UI_PopMenu();
 		}
 		return;
@@ -249,7 +307,7 @@ static void EOM_MenuDraw( void ) {
 		s = va( "Voting closed.  Next map in %is.", sec );
 	} else {
 		// RWA: 1-N matches the number of cards actually on the ballot
-		s = va( "Vote: %is left.  Click or press 1-%i.  Esc closes.", sec, s_eom.nmaps );
+		s = va( "Vote: %is left.  Click or press 1-%i.", sec, s_eom.nmaps );
 	}
 	UI_DrawCenteredSizedString( SCREEN_WIDTH / 2, EOM_BAND_Y + 1, EOM_TEXT_H, EOM_HEADER_FONT, s,
 		s_eom.locked ? eom_dim : eom_text );
@@ -298,6 +356,11 @@ static void EOM_MenuDraw( void ) {
 		}
 	}
 
+	// RWA: leaving is possible without closing the vote
+	EOM_DrawBorder( EOM_LEAVE_X, EOM_LEAVE_Y, EOM_LEAVE_W, EOM_LEAVE_H,
+		EOM_InRect( EOM_LEAVE_X, EOM_LEAVE_Y, EOM_LEAVE_W, EOM_LEAVE_H ) ? eom_focus : eom_border );
+	UI_DrawCenteredSizedString( EOM_LEAVE_X + EOM_LEAVE_W / 2, EOM_LEAVE_Y + 5, EOM_TEXT_H, EOM_TEXT_FONT,
+		eomLeaveConfirm ? "Click again to leave" : "Leave Server", eom_text );
 	// RWA: draw the end-of-match stats panel again, on top of this vote.
 	// cgame draws it before the UI, so otherwise the vote covers its bottom.
 	trap_Cmd_ExecuteText( EXEC_NOW, "rwa_drawstatsoverlay\n" );
@@ -309,7 +372,7 @@ EOM_StatsOverlayUp
 
 RWA: true while the end-of-match stats panel is up (cgame publishes
 ui_wstatsOverlay). While it is up, a click or Esc dismisses the panel
-instead of voting or closing the menu.
+and leaves the vote open.
 =================
 */
 static qboolean EOM_StatsOverlayUp( void ) {
@@ -319,40 +382,6 @@ static qboolean EOM_StatsOverlayUp( void ) {
 static void EOM_DismissStatsOverlay( void ) {
 	trap_Cvar_Set( "ui_wstatsDismiss", "1" );
 	trap_Cvar_Set( "ui_wstatsOverlay", "0" );	// RWA: a second click or Esc reaches the vote right away
-}
-
-// RWA: the vote menu catches the keyboard; pass only the bound +wstats key
-// through to cgame. Ignore auto-repeat and release for toggling.
-static int		eomStatsKey = 0;
-static qboolean	eomStatsDown = qfalse;
-
-qboolean UI_EomMapVoteStatsKey( int key, int down ) {
-	char	binding[256];
-
-	if ( !down ) {
-		if ( eomStatsDown && key == eomStatsKey ) {
-			eomStatsDown = qfalse;
-		}
-		return qfalse;
-	}
-	if ( uis.activemenu != &s_eom.menu || ( key & K_CHAR_FLAG ) ) {
-		return qfalse;
-	}
-	// keep the vote's own click, Escape and number keys
-	if ( key == K_MOUSE1 || key == K_MOUSE2 || key == K_MOUSE3 || key == K_MOUSE4 || key == K_MOUSE5
-		|| key == K_ESCAPE || key == '1' || key == '2' || key == '3' ) {
-		return qfalse;
-	}
-	trap_Key_GetBindingBuf( key, binding, sizeof( binding ) );
-	if ( Q_stricmp( binding, "+wstats" ) ) {
-		return qfalse;
-	}
-	if ( !eomStatsDown || eomStatsKey != key ) {
-		eomStatsDown = qtrue;
-		eomStatsKey = key;
-		trap_Cmd_ExecuteText( EXEC_APPEND, "+wstats\n-wstats\n" );
-	}
-	return qtrue;
 }
 
 static sfxHandle_t EOM_MenuKey( int key ) {
@@ -366,6 +395,25 @@ static sfxHandle_t EOM_MenuKey( int key ) {
 			EOM_DismissStatsOverlay();
 			return menu_out_sound;
 		}
+	}
+
+	// RWA: Esc (also controller back/start), right click and other close keys
+	// only dismiss the stats panel above; the vote stays until the map changes
+	if ( key == K_ESCAPE || key == K_MOUSE2 || key == K_PAD0_B || key == K_PAD0_START ) {
+		eomLeaveConfirm = qfalse;
+		return menu_null_sound;
+	}
+
+	if ( key == K_MOUSE1 || key == K_MOUSE3 ) {
+		if ( EOM_InRect( EOM_LEAVE_X, EOM_LEAVE_Y, EOM_LEAVE_W, EOM_LEAVE_H ) ) {
+			if ( eomLeaveConfirm ) {
+				EOM_LeaveServer();
+			} else {
+				eomLeaveConfirm = qtrue;
+			}
+			return menu_move_sound;
+		}
+		eomLeaveConfirm = qfalse;
 	}
 
 	// RWA: hit-test the levelshot rects ourselves so a click still
@@ -403,8 +451,7 @@ static void EOM_MenuInit( void ) {
 	int	i, x;
 
 	memset( &s_eom, 0, sizeof( s_eom ) );
-
-	eomStatsDown = qfalse;
+	eomLeaveConfirm = qfalse;
 	s_eom.menu.fullscreen = qfalse;	// RWA: keep the intermission scoreboard visible
 	s_eom.menu.wrapAround = qtrue;
 	s_eom.menu.draw = EOM_MenuDraw;
@@ -431,8 +478,8 @@ static void EOM_MenuInit( void ) {
 =================
 UI_EomMapVote_f
 
-RWA: open (or re-open) the end-of-match map vote menu. Esc pops it;
-this command brings it back. Named mapvotemenu so /mapvote N still
+RWA: open (or re-open) the end-of-match map vote menu. It stays open
+until the vote ends. Named mapvotemenu so /mapvote N still
 reaches the game as a vote alias.
 =================
 */
@@ -446,5 +493,7 @@ void UI_EomMapVote_f( void ) {
 	// RWA: always re-init so a later vote reloads levelshot shaders
 	EOM_MenuInit();
 	EOM_ApplyShots();
+	eomOpen = qfalse;
 	UI_PushMenu( &s_eom.menu );
+	eomOpen = qtrue;
 }

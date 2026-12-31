@@ -641,6 +641,48 @@ static void CL_KeyDownEvent( int key, unsigned time )
 		return;
 	}
 
+	// RWA: during intermission the bound +wstats key always toggles the stats
+	// panel, even when the map vote or another menu has the keyboard. Console
+	// and chat still receive text, and Controls can still capture a new binding.
+	if ( cls.state == CA_ACTIVE && cgvm && cl.snap.ps.pm_type == PM_INTERMISSION
+		&& ( Key_GetCatcher() & ( KEYCATCH_UI | KEYCATCH_CGAME ) )
+		&& !( Key_GetCatcher() & ( KEYCATCH_CONSOLE | KEYCATCH_MESSAGE ) )
+		&& !Cvar_VariableIntegerValue( "ui_controlsWaitingForKey" ) ) {
+		const char *binding = Key_GetBinding( key );
+		qboolean stats = qfalse;
+
+		if ( binding ) {
+			char buf[MAX_STRING_CHARS];
+			char *p, *end, *last;
+
+			Q_strncpyz( buf, binding, sizeof( buf ) );
+			p = buf;
+			while ( p ) {
+				end = strchr( p, ';' );
+				if ( end ) {
+					*end = '\0';
+				}
+				while ( *p && isspace( (unsigned char)*p ) ) {
+					p++;
+				}
+				last = p + strlen( p );
+				while ( last > p && isspace( (unsigned char)last[-1] ) ) {
+					*--last = '\0';
+				}
+				if ( !Q_stricmp( p, "+wstats" ) ) {
+					stats = qtrue;
+				}
+				p = end ? end + 1 : NULL;
+			}
+		}
+		if ( stats ) {
+			if ( keys[key].repeats <= 1 ) {
+				Cbuf_AddText( "+wstats\n-wstats\n" );
+			}
+			return;
+		}
+	}
+
 	// distribute the key down event to the appropriate handler
 	if ( Key_GetCatcher( ) & KEYCATCH_CONSOLE ) {
 		Console_Key( key );

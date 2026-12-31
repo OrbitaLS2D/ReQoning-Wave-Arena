@@ -52,7 +52,7 @@ lastweapon                  switch back to the previous weapon
 sizeup                      cg_viewsize + 10
 sizedown                    cg_viewsize - 10
 +scores / -scores           show / hide the scoreboard (asks the server for scores)
-+wstats / -wstats           show match statistics and weapon accuracy while held
++wstats / -wstats           show match statistics and weapon accuracy while held; at the end of the match each press toggles the stats panel
 shortname <name>            set your short name (the shortName cvar, see client cvars)
 viewpos                     print the view position and yaw
 gt                          print the gametype and the RWA mode running on it

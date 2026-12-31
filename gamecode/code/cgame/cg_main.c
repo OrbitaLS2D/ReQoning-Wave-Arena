@@ -1494,6 +1494,7 @@ void CG_Shutdown( void ) {
 
 	// RWA: never leave the notify lines hidden after the cgame is gone
 	trap_Cvar_Set( "con_hideNotify", "0" );
+	trap_Cvar_Set( "ui_intermission", "0" );	// RWA
 }
 
 

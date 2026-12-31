@@ -1521,6 +1521,7 @@ void CG_DrawInformation( void );
 // cg_scoreboard.c
 //
 qboolean CG_DrawOldScoreboard( void );
+void CG_UpdateIntermissionMapVote( void );	// RWA
 void CG_DrawOldTourneyScoreboard( void );
 void CG_SB_NotifyHidden( qboolean hide );	// RWA: hide the engine notify lines while the board is up
 void CG_ScoreboardClick( void );

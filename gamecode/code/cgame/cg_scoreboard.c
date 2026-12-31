@@ -1537,10 +1537,8 @@ static qboolean CG_SB_MapVoteActive( void ) {
 CG_SB_DrawMapVote
 
 RWA: the clickable vote itself is a q3_ui menu (ui_eom_mapvote.c).
-This only auto-opens that menu once per intermission, publishes the
-countdown for the UI, and if the player closed it with Esc, draws a
-small readable hint to type /mapvotemenu or /vote 1-N. The old text
-strip is gone. SB_* layout constants are unchanged.
+This opens that menu at intermission, keeps it open, and publishes the
+countdown for the UI. SB_* layout constants are unchanged.
 =================
 */
 static void CG_SB_DrawMapVote( float fade ) {
@@ -1563,10 +1561,15 @@ static void CG_SB_DrawMapVote( float fade ) {
 	}
 	trap_Cvar_Set( "ui_mapVoteLeft", va( "%i", left ) );
 
-	// RWA: open the UI menu once; Esc pops it, /mapvotemenu reopens it
-	if ( !openedThisVote ) {
-		openedThisVote = qtrue;
-		trap_SendConsoleCommand( "mapvotemenu\n" );
+	// RWA: open the UI menu and restore it if anything removed it
+	{
+		static int lastOpen;
+		if ( !openedThisVote || ( !( trap_Key_GetCatcher() & KEYCATCH_UI )
+			&& ( cg.time - lastOpen > 500 || cg.time < lastOpen ) ) ) {
+			openedThisVote = qtrue;
+			lastOpen = cg.time;
+			trap_SendConsoleCommand( "mapvotemenu\n" );
+		}
 	}
 
 	// RWA: hint only when the UI menu is not already up
@@ -1742,7 +1745,12 @@ static void CG_SB_DrawBoard( float *fadeColor, float fade ) {
 	}
 	CG_SB_DrawAwardRow( i + SB_STRIP_GAP, fade );
 
-	CG_SB_DrawMapVote( fade );
+}
+
+// RWA: independent of the scoreboard layout, so duel and every other mode
+// open the end-of-match vote
+void CG_UpdateIntermissionMapVote( void ) {
+	CG_SB_DrawMapVote( 1.0f );
 }
 
 
@@ -1791,7 +1799,7 @@ static qboolean CG_DrawOldScoreboardBody( void ) {
 	int		i;
 
 	// don't draw anything if the menu or console is up
-	if ( cg_paused.integer ) {
+	if ( cg_paused.integer && !CG_SB_Intermission() ) {
 		cg.deferredPlayerLoading = 0;
 		return qfalse;
 	}
@@ -1802,12 +1810,12 @@ static qboolean CG_DrawOldScoreboardBody( void ) {
 	}
 
 	// don't draw scoreboard during death while warmup up
-	if ( cg.warmup && !cg.showScores ) {
+	if ( cg.warmup && !cg.showScores && !CG_SB_Intermission() ) {
 		return qfalse;
 	}
 
 	if ( cg.showScores || cg.predictedPlayerState.pm_type == PM_DEAD ||
-		 cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
+		 cg.predictedPlayerState.pm_type == PM_INTERMISSION || CG_SB_Intermission() ) {
 		fade = 1.0;
 		fadeColor = colorWhite;
 	} else {
@@ -1918,6 +1926,20 @@ static void CG_WStatsStartIntermission( void ) {
 
 void CG_WStatsDown_f( void ) {
 	if ( CG_SB_Intermission() ) {
+		char dismiss[8];
+
+		// RWA: apply a dismissal or timeout that happened before this press
+		trap_Cvar_VariableStringBuffer( "ui_wstatsDismiss", dismiss, sizeof( dismiss ) );
+		if ( atoi( dismiss ) ) {
+			trap_Cvar_Set( "ui_wstatsDismiss", "0" );
+			if ( cg.wstatsAutoTime ) {
+				cg.wstatsAutoDone = qtrue;
+			}
+		}
+		if ( cg.wstatsAutoTime && !cg.wstatsAutoDone && cg_wstatsTime.integer > 0
+			&& cg.time - cg.wstatsAutoTime > cg_wstatsTime.integer * 1000 ) {
+			cg.wstatsAutoDone = qtrue;
+		}
 		// RWA: each press toggles the end-of-match panel; release does nothing here
 		if ( !cg.wstatsAutoTime && !cg.wstatsAutoDone ) {
 			CG_WStatsStartIntermission();

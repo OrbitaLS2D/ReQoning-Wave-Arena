@@ -96,10 +96,18 @@ void UI_StartDemoLoop( void ) {
 UI_PushMenu
 =================
 */
+static qboolean uiLeavingEomVote;
+
 void UI_PushMenu( menuframework_s *menu )
 {
 	int				i;
 	menucommon_s*	item;
+
+	// RWA: other menus cannot replace an end-of-match vote while it is running
+	if ( !uiLeavingEomVote && UI_EomMapVoteLocked() && !UI_EomMapVoteIs( menu ) ) {
+		UI_EomMapVoteRestore();
+		return;
+	}
 
 	// avoid stacking menus invoked by hotkeys
 	for (i=0 ; i<uis.menusp ; i++)
@@ -151,6 +159,13 @@ UI_PopMenu
 */
 void UI_PopMenu (void)
 {
+	if ( UI_EomMapVoteLocked() ) {
+		UI_EomMapVoteRestore();
+		return;
+	}
+	if ( UI_EomMapVoteIs( uis.activemenu ) ) {
+		UI_EomMapVoteReset();
+	}
 	trap_S_StartLocalSound( menu_out_sound, CHAN_LOCAL_SOUND );
 
 	uis.menusp--;
@@ -169,6 +184,11 @@ void UI_PopMenu (void)
 
 void UI_ForceMenuOff (void)
 {
+	if ( UI_EomMapVoteLocked() ) {
+		UI_EomMapVoteRestore();
+		return;
+	}
+	UI_EomMapVoteReset();
 	uis.menusp     = 0;
 	uis.activemenu = NULL;
 
@@ -1058,8 +1078,19 @@ void UI_DrawChar( int x, int y, int ch, int style, vec4_t color )
 }
 
 
+static qboolean UI_InIntermission( void ) {
+	uiClientState_t cs;
+
+	trap_GetClientState( &cs );
+	return ( cs.connState == CA_ACTIVE && trap_Cvar_VariableValue( "ui_intermission" ) ) ? qtrue : qfalse;
+}
+
 qboolean UI_IsFullscreen( void ) {
 	if ( uis.activemenu && ( trap_Key_GetCatcher() & KEYCATCH_UI ) ) {
+		// RWA: keep rendering the intermission scoreboard under every menu
+		if ( UI_InIntermission() ) {
+			return qfalse;
+		}
 		return uis.activemenu->fullscreen;
 	}
 
@@ -1079,7 +1110,10 @@ void UI_SetActiveMenu( uiMenuCommand_t menu ) {
 	case UIMENU_MAIN:
 	case UIMENU_NEED_CD:		// RWA: no CD key / CD check; enum values kept for the engine ABI
 	case UIMENU_BAD_CD_KEY:
+		uiLeavingEomVote = qtrue;
+		UI_EomMapVoteReset();
 		UI_MainMenu();
+		uiLeavingEomVote = qfalse;
 		return;
 	case UIMENU_INGAME:
 		trap_Cvar_Set( "cl_paused", "1" );
@@ -1107,10 +1141,6 @@ void UI_KeyEvent( int key, int down ) {
 	sfxHandle_t		s;
 
 	UI_VideoCheck( trap_Milliseconds() );
-	if ( UI_EomMapVoteStatsKey( key, down ) ) {	// RWA
-		return;
-	}
-
 	if (!uis.activemenu) {
 		return;
 	}
@@ -1133,6 +1163,8 @@ void UI_KeyEvent( int key, int down ) {
 		s = uis.activemenu->key( key );
 	else
 		s = Menu_DefaultKey( uis.activemenu, key );
+
+	UI_ControlsPublishCapture();	// RWA
 
 	if ((s > 0) && (s != menu_null_sound))
 		trap_S_StartLocalSound( s, CHAN_LOCAL_SOUND );
@@ -1347,6 +1379,7 @@ void UI_Init( void ) {
 
 	uis.activemenu = NULL;
 	uis.menusp     = 0;
+	UI_EomMapVoteReset();
 }
 
 
@@ -1464,6 +1497,7 @@ UI_Refresh
 */
 void UI_Refresh( int realtime )
 {
+	UI_ControlsPublishCapture();	// RWA
 	uis.frametime = realtime - uis.realtime;
 	uis.realtime  = realtime;
 
@@ -1477,7 +1511,7 @@ void UI_Refresh( int realtime )
 	
 	if ( uis.activemenu )
 	{
-		if (uis.activemenu->fullscreen)
+		if (uis.activemenu->fullscreen && !UI_InIntermission())
 		{
 			// draw the background
 			trap_R_DrawStretchPic( 0, 0, uis.glconfig.vidWidth, uis.glconfig.vidHeight, 0, 0, 1, 1, uis.menuBackNoLogoShader );

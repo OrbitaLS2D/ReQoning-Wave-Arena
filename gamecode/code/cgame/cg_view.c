@@ -849,6 +849,16 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		return;
 	}
 
+	// RWA: the UI keeps the scoreboard visible during intermission
+	{
+		char published[8];
+		int inter = ( cg.snap->ps.pm_type == PM_INTERMISSION && cgs.gametype != GT_SINGLE_PLAYER ) ? 1 : 0;
+		trap_Cvar_VariableStringBuffer( "ui_intermission", published, sizeof( published ) );
+		if ( atoi( published ) != inter ) {
+			trap_Cvar_Set( "ui_intermission", inter ? "1" : "0" );
+		}
+	}
+
 	// let the client system know what our weapon and zoom settings are
 	trap_SetUserCmdValue( cg.weaponSelect, cg.zoomSensitivity );
 

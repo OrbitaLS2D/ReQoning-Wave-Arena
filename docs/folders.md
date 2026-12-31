@@ -83,7 +83,7 @@ ctf_compromise|ctf
 - Lines with a disallowed mode, or a missing or unsuitable map, are skipped with a reason. `mappool_reload` re-reads and lists the pool.
 - `server_rotation 1` plays the lines in order; a map or mode vote changes only the next map. `server_rotation 0` picks a random allowed mode and fitting map.
 - A dedicated server started without a map loads a bootstrap map, then the rotation picks the first map.
-- `g_mapVote 1` offers up to three maps from the pool at the end of a match, excluding the map just played unless it is the only one. No usable pool line means no vote. `/mapvotemenu` reopens the vote menu.
+- `g_mapVote 1` offers up to three maps from the pool at the end of a match, excluding the map just played unless it is the only one. No usable pool line means no vote. `/mapvotemenu` opens the vote menu, which stays open until the vote ends.
 
 Examples: [`mappools/`](mappools/). Details: [`cvars/server.txt`](cvars/server.txt).
 
