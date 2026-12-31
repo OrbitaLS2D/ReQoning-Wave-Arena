@@ -134,9 +134,9 @@ static const int botChange_frequency[BOTCHANGE_COUNT + 1] = {
 
 
 
-// internal Q3 exe script buffer is limited to 16K in size
-// so there's no benefit in increasing our script buffer
-#define SCRIPT_BUFFER (1024 * 16 - 1)
+// RWA: the engine command buffer is 64K (MAX_CMD_BUFFER). The old 16K limit
+// silently truncated longer scripts, such as Practice Tourney Arena.
+#define SCRIPT_BUFFER (1024 * 64 - 1)
 
 // RWA: skirmish sv_maxclients floor, the engine's sv_maxclients default
 #define RWA_SKIRMISH_MIN_CLIENTS 8

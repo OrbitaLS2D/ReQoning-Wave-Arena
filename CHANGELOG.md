@@ -4,6 +4,8 @@
 
 ## 1.16 beta — 2026-12-30
 
+- Fixed Practice Tourney Arena: clicking Fight did nothing because the match start commands exceeded the old 16 KB limit. Practice and Start Server now use the engine's 64 KB command buffer limit.
+
 - Weapons now use more Quake Live standard values:
   - Machinegun damage is 5 in every mode (was 7 outside the team-deathmatch gametype), and its spread is 150 (was 200). Lightning gun damage is 6 (was 8); railgun damage is 80 (was 100).
   - Rocket speed is 1000 (was 900). BFG fires every 300 ms (was 200), with splash radius 80 (was 120) and speed 1800 (was 2000).
