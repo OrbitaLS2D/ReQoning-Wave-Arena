@@ -479,6 +479,7 @@ static void Controls_Layout( void ) {
 			continue;
 		}
 		c = r->item;
+		r->y      = y[col];
 		c->x      = x;
 		c->y      = y[col];
 		c->left   = cx + 4;	// RWA
@@ -487,7 +488,7 @@ static void Controls_Layout( void ) {
 		c->bottom = y[col] + CTRL_ROW - 1;
 		// RWA: System page look: label left in line with the section header,
 		// control right-justified with a gap before the panel edge
-		c->flags |= QMF_RWA_COLALIGN;
+		c->flags |= QMF_RWA_COLALIGN | QMF_RWA_COMPACT;
 		c->rwaLabelX = cx + 8;
 		c->rwaRight = cx + s_controls.colW - 16;
 		if ( c->type == MTYPE_SLIDER ) {	// RWA: short slider ending at the column's right edge
@@ -618,7 +619,7 @@ static void Controls_DrawKeyBinding( void *self )
 	// the full binding is on the hint line while the row is selected
 	maxChars = ( a->generic.right - ( x + SMALLCHAR_WIDTH ) ) / SMALLCHAR_WIDTH;
 	if ( a->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: binding right-justified, room up to the label
-		maxChars = ( a->generic.rwaRight - a->generic.rwaLabelX - UI_StringWidthN( g_bindings[a->generic.id].label, -1, UI_SMALLFONT ) - 12 ) / SMALLCHAR_WIDTH;
+		maxChars = ( a->generic.rwaRight - a->generic.rwaLabelX - UI_StringWidthN( g_bindings[a->generic.id].label, -1, UI_MenuFont( a->generic.flags ) ) - 12 ) / SMALLCHAR_WIDTH;
 	}
 	if ( maxChars < 1 ) {
 		maxChars = 1;
@@ -636,25 +637,25 @@ static void Controls_DrawKeyBinding( void *self )
 		UI_FillRect( a->generic.left, a->generic.top, a->generic.right-a->generic.left+1, a->generic.bottom-a->generic.top+1, listbar_color ); 
 
 		if ( a->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: label left, binding right
-			UI_DrawString( a->generic.rwaLabelX, y, g_bindings[a->generic.id].label, UI_LEFT|UI_SMALLFONT, text_color_highlight );
-			UI_DrawString( a->generic.rwaRight, y, shown, UI_RIGHT|UI_SMALLFONT|UI_PULSE, text_color_highlight );
+			UI_DrawString( a->generic.rwaLabelX, y, g_bindings[a->generic.id].label, UI_LEFT|UI_MenuFont( a->generic.flags ), text_color_highlight );
+			UI_DrawString( a->generic.rwaRight, y, shown, UI_RIGHT|UI_MenuFont( a->generic.flags )|UI_PULSE, text_color_highlight );
 		} else {
-		UI_DrawString( x - SMALLCHAR_WIDTH, y, g_bindings[a->generic.id].label, UI_RIGHT|UI_SMALLFONT, text_color_highlight );
-		UI_DrawString( x + SMALLCHAR_WIDTH, y, shown, UI_LEFT|UI_SMALLFONT|UI_PULSE, text_color_highlight );
+		UI_DrawString( x - SMALLCHAR_WIDTH, y, g_bindings[a->generic.id].label, UI_RIGHT|UI_MenuFont( a->generic.flags ), text_color_highlight );
+		UI_DrawString( x + SMALLCHAR_WIDTH, y, shown, UI_LEFT|UI_MenuFont( a->generic.flags )|UI_PULSE, text_color_highlight );
 		}
 
 		// RWA: hints on the status lines under the panels (was mid screen)
 		if (s_controls.waitingforkey)
 		{
-			UI_DrawChar( ( a->generic.flags & QMF_RWA_COLALIGN ) ? a->generic.rwaRight - UI_StringWidthN( shown, -1, UI_SMALLFONT ) - SMALLCHAR_WIDTH : x, y, '=', UI_CENTER|UI_BLINK|UI_SMALLFONT, text_color_highlight);	// RWA
-			UI_DrawString( 320, CTRL_STATUS_Y, va( "%s: waiting for new key", g_bindings[a->generic.id].label ), UI_SMALLFONT|UI_CENTER|UI_PULSE, colorWhite );
-			UI_DrawString( 320, CTRL_STATUS_Y + SMALLCHAR_HEIGHT, "ESCAPE to cancel", UI_SMALLFONT|UI_CENTER, rwa_hintColor );
+			UI_DrawChar( ( a->generic.flags & QMF_RWA_COLALIGN ) ? a->generic.rwaRight - UI_StringWidthN( shown, -1, UI_MenuFont( a->generic.flags ) ) - SMALLCHAR_WIDTH : x, y, '=', UI_CENTER|UI_BLINK|UI_MenuFont( a->generic.flags ), text_color_highlight);	// RWA
+			UI_DrawString( 320, CTRL_STATUS_Y, va( "%s: waiting for new key", g_bindings[a->generic.id].label ), UI_MenuFont( a->generic.flags )|UI_CENTER|UI_PULSE, colorWhite );
+			UI_DrawString( 320, CTRL_STATUS_Y + SMALLCHAR_HEIGHT, "ESCAPE to cancel", UI_MenuFont( a->generic.flags )|UI_CENTER, rwa_hintColor );
 		}
 		else
 		{
-			UI_DrawChar( ( a->generic.flags & QMF_RWA_COLALIGN ) ? a->generic.rwaRight - UI_StringWidthN( shown, -1, UI_SMALLFONT ) - SMALLCHAR_WIDTH : x, y, 13, UI_CENTER|UI_BLINK|UI_SMALLFONT, text_color_highlight);	// RWA
-			UI_DrawString( 320, CTRL_STATUS_Y, va( "%s: %s", g_bindings[a->generic.id].label, name ), UI_SMALLFONT|UI_CENTER, text_color_highlight );
-			UI_DrawString( 320, CTRL_STATUS_Y + SMALLCHAR_HEIGHT, "ENTER or CLICK to change, BACKSPACE to clear", UI_SMALLFONT|UI_CENTER, rwa_hintColor );
+			UI_DrawChar( ( a->generic.flags & QMF_RWA_COLALIGN ) ? a->generic.rwaRight - UI_StringWidthN( shown, -1, UI_MenuFont( a->generic.flags ) ) - SMALLCHAR_WIDTH : x, y, 13, UI_CENTER|UI_BLINK|UI_MenuFont( a->generic.flags ), text_color_highlight);	// RWA
+			UI_DrawString( 320, CTRL_STATUS_Y, va( "%s: %s", g_bindings[a->generic.id].label, name ), UI_MenuFont( a->generic.flags )|UI_CENTER, text_color_highlight );
+			UI_DrawString( 320, CTRL_STATUS_Y + SMALLCHAR_HEIGHT, "ENTER or CLICK to change, BACKSPACE to clear", UI_MenuFont( a->generic.flags )|UI_CENTER, rwa_hintColor );
 		}
 	}
 	else
@@ -662,21 +663,21 @@ static void Controls_DrawKeyBinding( void *self )
 		if (a->generic.flags & QMF_GRAYED)
 		{
 			if ( a->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: label left, binding right
-				UI_DrawString( a->generic.rwaLabelX, y, g_bindings[a->generic.id].label, UI_LEFT|UI_SMALLFONT, text_color_disabled );
-				UI_DrawString( a->generic.rwaRight, y, shown, UI_RIGHT|UI_SMALLFONT, text_color_disabled );
+				UI_DrawString( a->generic.rwaLabelX, y, g_bindings[a->generic.id].label, UI_LEFT|UI_MenuFont( a->generic.flags ), text_color_disabled );
+				UI_DrawString( a->generic.rwaRight, y, shown, UI_RIGHT|UI_MenuFont( a->generic.flags ), text_color_disabled );
 			} else {
-			UI_DrawString( x - SMALLCHAR_WIDTH, y, g_bindings[a->generic.id].label, UI_RIGHT|UI_SMALLFONT, text_color_disabled );
-			UI_DrawString( x + SMALLCHAR_WIDTH, y, shown, UI_LEFT|UI_SMALLFONT, text_color_disabled );
+			UI_DrawString( x - SMALLCHAR_WIDTH, y, g_bindings[a->generic.id].label, UI_RIGHT|UI_MenuFont( a->generic.flags ), text_color_disabled );
+			UI_DrawString( x + SMALLCHAR_WIDTH, y, shown, UI_LEFT|UI_MenuFont( a->generic.flags ), text_color_disabled );
 			}
 		}
 		else
 		{
 			if ( a->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: label left, binding right
-				UI_DrawString( a->generic.rwaLabelX, y, g_bindings[a->generic.id].label, UI_LEFT|UI_SMALLFONT, controls_binding_color );
-				UI_DrawString( a->generic.rwaRight, y, shown, UI_RIGHT|UI_SMALLFONT, controls_binding_color );
+				UI_DrawString( a->generic.rwaLabelX, y, g_bindings[a->generic.id].label, UI_LEFT|UI_MenuFont( a->generic.flags ), controls_binding_color );
+				UI_DrawString( a->generic.rwaRight, y, shown, UI_RIGHT|UI_MenuFont( a->generic.flags ), controls_binding_color );
 			} else {
-			UI_DrawString( x - SMALLCHAR_WIDTH, y, g_bindings[a->generic.id].label, UI_RIGHT|UI_SMALLFONT, controls_binding_color );
-			UI_DrawString( x + SMALLCHAR_WIDTH, y, shown, UI_LEFT|UI_SMALLFONT, controls_binding_color );
+			UI_DrawString( x - SMALLCHAR_WIDTH, y, g_bindings[a->generic.id].label, UI_RIGHT|UI_MenuFont( a->generic.flags ), controls_binding_color );
+			UI_DrawString( x + SMALLCHAR_WIDTH, y, shown, UI_LEFT|UI_MenuFont( a->generic.flags ), controls_binding_color );
 			}
 		}
 	}
@@ -1174,7 +1175,26 @@ static void Controls_Draw( void )
 	for ( i = 0; i < NUM_CTRL_ROWS; i++ ) {
 		r = &g_ctrlRows[i];
 		if ( !r->item && Controls_RowPage( r ) == s_controls.page ) {	// RWA: headers of the shown page
-			UI_RWA_DrawSection( s_controls.colX[r->column] + 4, r->y, s_controls.colW - 22, r->title );
+			UI_RWA_DrawSettingsSection( s_controls.colX[r->column] + 4, r->y, s_controls.colW - 22, r->title );
+		}
+	}
+
+	// RWA: alternating scoreboard-style row shading, under the highlight
+	{
+		int	stripe[CTRL_COLUMNS] = { 0 };
+		for ( i = 0; i < NUM_CTRL_ROWS; i++ ) {
+			r = &g_ctrlRows[i];
+			if ( !r->item ) {
+				continue;
+			}
+			if ( Controls_RowPage( r ) != s_controls.page ) {
+				stripe[r->column]++;
+				continue;
+			}
+			if ( stripe[r->column] & 1 ) {
+				UI_RWA_DrawRowShade( s_controls.colX[r->column] + 2, r->item->y - 1, s_controls.colW - 7, CTRL_ROW );
+			}
+			stripe[r->column]++;
 		}
 	}
 

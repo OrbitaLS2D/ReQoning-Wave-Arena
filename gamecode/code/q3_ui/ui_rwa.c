@@ -65,6 +65,18 @@ UI_RWA_DrawPanel
 RWA: see-through dark panel with a 1-unit cyan edge.
 =================
 */
+/*
+=================
+UI_RWA_DrawRowShade
+
+RWA: alternating option-row shade, same white 0.06 as the scoreboard stripes
+=================
+*/
+void UI_RWA_DrawRowShade( float x, float y, float w, float h ) {
+	static vec4_t shade = { 1.0f, 1.0f, 1.0f, 0.06f };
+	UI_FillRect( x, y, w, h, shade );
+}
+
 void UI_RWA_DrawPanel( float x, float y, float w, float h ) {
 	UI_FillRect( x, y, w, h, rwa_panelFill );
 	UI_FillRect( x, y, w, 1, rwa_panelEdge );
@@ -95,6 +107,12 @@ UI_RWA_DrawSection
 RWA: section header (small menu font, cyan) with a thin line under it.
 =================
 */
+// RWA: section titles on Preferences, System and Controls; slightly larger than the setting rows
+void UI_RWA_DrawSettingsSection( float x, float y, float w, const char *title ) {
+	UI_DrawString( (int)x, (int)y, title, UI_LEFT | UI_SMALLFONT, rwa_headerColor );
+	UI_FillRect( x, y + 13, w, 1, rwa_panelEdge );
+}
+
 void UI_RWA_DrawSection( float x, float y, float w, const char *title ) {
 	UI_DrawProportionalString( x, y, title, UI_LEFT | UI_SMALLFONT, rwa_headerColor );
 	UI_FillRect( x, y + RWA_SECTION_H - 3, w, 1, rwa_panelEdge );
@@ -138,6 +156,7 @@ void UI_RWA_OptionSetup( const rwaOption_t *o, rwaOptionWidget_t *w, int id, voi
 	c->flags = QMF_PULSEIFFOCUS|QMF_SMALLFONT;
 	c->callback = callback;
 	c->statusbar = statusbar;
+	c->help = o->status;	// RWA: hover tooltip
 	c->id = id;
 	c->x = w->x;
 	c->y = w->y;
@@ -157,7 +176,7 @@ void UI_RWA_OptionSetup( const rwaOption_t *o, rwaOptionWidget_t *w, int id, voi
 		break;
 	case PT_FIELD:
 		c->type = MTYPE_FIELD;
-		if ( !( o->flags & PF_FLOAT ) ) {
+		if ( !( o->flags & ( PF_FLOAT | PF_SECONDS ) ) ) {
 			c->flags |= QMF_NUMBERSONLY;
 		}
 		w->field.field.widthInChars = (int)o->scale + 1;
@@ -212,6 +231,18 @@ void UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		while ( o->names[n] ) {
 			n++;
 		}
+		if ( o->flags & PF_STRING ) {	// RWA: cg_damagePlum is a weapon-token string
+			char buf[MAX_CVAR_VALUE_STRING];
+			trap_Cvar_VariableStringBuffer( o->cvar, buf, sizeof( buf ) );
+			if ( !buf[0] ) {
+				w->list.curvalue = 2;	// Off
+			} else if ( !Q_stricmp( buf, "sg gl rl pg bfg" ) ) {
+				w->list.curvalue = 1;	// AoE Weapons
+			} else {
+				w->list.curvalue = 0;	// All Weapons
+			}
+			break;
+		}
 		if ( o->flags & PF_KEEPSIGN ) {
 			v = fabs( v );
 		}
@@ -233,7 +264,17 @@ void UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		}
 		break;
 	case PT_FIELD:
-		trap_Cvar_VariableStringBuffer( o->cvar, w->field.field.buffer, sizeof( w->field.field.buffer ) );
+		if ( o->flags & PF_SECONDS ) {
+			int ms = (int)( trap_Cvar_VariableValue( o->cvar ) + 0.5f );
+			float sec = ms / 1000.0f;
+			if ( ms % 1000 == 0 ) {
+				Com_sprintf( w->field.field.buffer, sizeof( w->field.field.buffer ), "%i", ms / 1000 );
+			} else {
+				Com_sprintf( w->field.field.buffer, sizeof( w->field.field.buffer ), "%.1f", sec );
+			}
+		} else {
+			trap_Cvar_VariableStringBuffer( o->cvar, w->field.field.buffer, sizeof( w->field.field.buffer ) );
+		}
 		w->field.field.buffer[ w->field.field.maxchars ] = 0;
 		w->field.field.cursor = strlen( w->field.field.buffer );
 		break;
@@ -272,6 +313,19 @@ void UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		}
 		break;
 	case PT_LIST:
+		if ( o->flags & PF_STRING ) {	// RWA: cg_damagePlum
+			static const char *plumStrings[] = {
+				"g mg sg gl rl lg rg pg bfg gh cg ng pl hmg",
+				"sg gl rl pg bfg",
+				""
+			};
+			int k = w->list.curvalue;
+			if ( k < 0 || k > 2 ) {
+				k = 0;
+			}
+			trap_Cvar_Set( o->cvar, plumStrings[k] );
+			break;
+		}
 		v = o->values ? o->values[w->list.curvalue] : w->list.curvalue;
 		if ( ( o->flags & PF_KEEPSIGN ) && trap_Cvar_VariableValue( o->cvar ) < 0 ) {
 			v = -v;
@@ -287,6 +341,9 @@ void UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 			trap_Cvar_Reset( o->cvar );
 		} else {
 			v = atof( w->field.field.buffer );
+			if ( o->flags & PF_SECONDS ) {
+				v *= 1000.0f;
+			}
 			if ( v < o->min ) {
 				v = o->min;
 			}
@@ -325,14 +382,85 @@ void UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 	} else {
 		s = va( "%i", (int)( w->slider.curvalue * o->scale ) );
 	}
-	if ( w->slider.generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page value right-justified to the column
-		UI_DrawString( w->slider.generic.rwaRight, w->y, s, UI_RIGHT|UI_SMALLFONT, text_color_normal );
-	} else
-	// RWA: follow a shortened slider bar
-	if ( w->slider.width > 0 ) {
-		UI_DrawString( w->x + SMALLCHAR_WIDTH + w->slider.width + 2, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );
-	} else {
-		UI_DrawString( w->x + SMALLCHAR_WIDTH + 98, w->y, s, UI_LEFT|UI_SMALLFONT, text_color_normal );
+	{
+		int font = UI_MenuFont( w->slider.generic.flags );
+		int gap = ( w->slider.generic.flags & QMF_RWA_COMPACT ) ? 6 : 2;	// RWA: keep the value off the bar and thumb
+		if ( w->slider.generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page value right-justified to the column
+			UI_DrawString( w->slider.generic.rwaRight, w->y, s, UI_RIGHT|font, text_color_normal );
+		} else
+		// RWA: follow a shortened slider bar
+		if ( w->slider.width > 0 ) {
+			UI_DrawString( w->x + SMALLCHAR_WIDTH + w->slider.width + gap, w->y, s, UI_LEFT|font, text_color_normal );
+		} else {
+			UI_DrawString( w->x + SMALLCHAR_WIDTH + 98, w->y, s, UI_LEFT|font, text_color_normal );
+		}
 	}
 }
 
+
+/*
+=================
+UI_RWA_Tooltip
+
+RWA: after the mouse rests on a setting for about 1.2 seconds, show that
+setting's help text in a small box near the cursor. Moving the mouse or
+pressing a key hides it.
+=================
+*/
+static menucommon_s	*tooltipItem;
+static int			tooltipSince;
+static qboolean		tooltipHidden;
+
+void UI_RWA_TooltipMoved( void ) {
+	// RWA: moving hides the box, but resting again on the same setting shows it
+	tooltipSince = uis.realtime;
+	tooltipHidden = qfalse;
+}
+
+void UI_RWA_TooltipKey( void ) {
+	tooltipSince = uis.realtime;
+	tooltipHidden = qtrue;
+}
+
+void UI_RWA_DrawTooltip( void ) {
+	menucommon_s	*item;
+	const char		*text;
+	float			x, y, w, h;
+	int				tw;
+
+	if ( !uis.activemenu ) {
+		return;
+	}
+	item = (menucommon_s *)Menu_ItemAtCursor( uis.activemenu );
+	if ( item != tooltipItem ) {
+		tooltipItem = item;
+		tooltipSince = uis.realtime;
+		tooltipHidden = qfalse;
+	}
+	if ( !item || !item->help || !item->help[0] || tooltipHidden ) {
+		return;
+	}
+	if ( uis.realtime - tooltipSince < 1200 ) {
+		return;
+	}
+	text = item->help;
+	tw = UI_StringWidthN( text, -1, UI_SMALLFONT );
+	w = tw + 12;
+	h = 20;
+	x = uis.cursorx + 14;
+	y = uis.cursory + 18;
+	if ( x + w > uis.screenXmax - 2 ) {
+		x = uis.screenXmax - 2 - w;
+	}
+	if ( x < uis.screenXmin + 2 ) {
+		x = uis.screenXmin + 2;
+	}
+	if ( y + h > uis.screenYmax - 2 ) {
+		y = uis.cursory - h - 8;
+	}
+	if ( y < uis.screenYmin + 2 ) {
+		y = uis.screenYmin + 2;
+	}
+	UI_RWA_DrawPanel( x, y, w, h );
+	UI_DrawString( (int)( x + 6 ), (int)( y + 3 ), text, UI_LEFT|UI_SMALLFONT, color_white );
+}

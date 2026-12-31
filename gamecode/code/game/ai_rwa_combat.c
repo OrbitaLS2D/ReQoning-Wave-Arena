@@ -49,7 +49,7 @@ static const rwaWeapon_t rwaWeapons[WP_NUM_WEAPONS] = {
 	{ 0,    qfalse, 0,   740,  0.85f, qfalse, 1.7f, 0.30f, 25 },	// WP_LIGHTNING
 	{ 0,    qfalse, 220, 4000, 0.80f, qfalse, 1.6f, 0.45f, 2 },	// WP_RAILGUN, fire tolerance 1.6: shoot once near the target
 	{ 2000, qfalse, 90,  900,  0.70f, qtrue,  1.8f, 0.25f, 20 },	// WP_PLASMAGUN
-	{ 2000, qfalse, 220, 1600, 1.00f, qtrue,  2.2f, 0.40f, 2 },	// WP_BFG
+	{ RWA_VELOCITY_BFG, qfalse, 220, 1600, 1.00f, qtrue,  2.2f, 0.40f, 2 },	// WP_BFG
 	{ 0,    qfalse, 0,   0,    0.00f, qfalse, 1.0f, 0.10f, 0 },	// WP_GRAPPLING_HOOK
 	{ 1000, qfalse, 0,   600,  0.65f, qfalse, 2.4f, 0.30f, 5 },	// WP_NAILGUN
 	{ 700,  qtrue,  160, 600,  0.35f, qtrue,  2.0f, 0.10f, 3 },	// WP_PROX_LAUNCHER

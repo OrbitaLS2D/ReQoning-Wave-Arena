@@ -320,20 +320,18 @@ static void CG_OffsetFirstPersonView( void ) {
 	VectorAdd (angles, cg.kick_angles, angles);
 
 	// add angles based on damage kick
-	// RWA: cg_kickScale scales the kick angles (strength), not the timing
-	if ( cg.damageTime && cg_kickScale.value > 0 ) {	// RWA: 0 = no damage kick
-		float kick = cg_kickScale.value;	// RWA
+	// RWA: QL kick curve: cg_kickScale scales only the first 100 ms, then the
+	// return starts from the full angle. 0 disables the shake completely.
+	if ( cg.damageTime && cg_kickScale.value != 0.0f ) {
 		ratio = cg.time - cg.damageTime;
 		if ( ratio < DAMAGE_DEFLECT_TIME ) {
-			ratio /= DAMAGE_DEFLECT_TIME;
-			angles[PITCH] += ratio * cg.v_dmg_pitch * kick;	// RWA: * cg_kickScale
-			angles[ROLL] += ratio * cg.v_dmg_roll * kick;	// RWA: * cg_kickScale
-		} else {
+			ratio = ratio * cg_kickScale.value / DAMAGE_DEFLECT_TIME;
+			angles[PITCH] += ratio * cg.v_dmg_pitch;
+			angles[ROLL] += ratio * cg.v_dmg_roll;
+		} else if ( ratio < DAMAGE_DEFLECT_TIME + DAMAGE_RETURN_TIME ) {
 			ratio = 1.0 - ( ratio - DAMAGE_DEFLECT_TIME ) / DAMAGE_RETURN_TIME;
-			if ( ratio > 0 ) {
-				angles[PITCH] += ratio * cg.v_dmg_pitch * kick;	// RWA: * cg_kickScale
-				angles[ROLL] += ratio * cg.v_dmg_roll * kick;	// RWA: * cg_kickScale
-			}
+			angles[PITCH] += ratio * cg.v_dmg_pitch;
+			angles[ROLL] += ratio * cg.v_dmg_roll;
 		}
 	}
 
@@ -345,30 +343,31 @@ static void CG_OffsetFirstPersonView( void ) {
 	angles[PITCH] += ratio * cg.fall_value;
 #endif
 
+	// RWA: QL drives lean and bob from cg_bob alone. 0 turns both off.
+	if ( cg_bob.value != 0.0f ) {
 	// add angles based on velocity
 	VectorCopy( cg.predictedPlayerState.velocity, predictedVelocity );
 
 	delta = DotProduct ( predictedVelocity, cg.refdef.viewaxis[0]);
-	angles[PITCH] += delta * cg_runpitch.value;
+	angles[PITCH] += delta * 0.002f;
 	
 	delta = DotProduct ( predictedVelocity, cg.refdef.viewaxis[1]);
-	angles[ROLL] -= delta * cg_runroll.value;
+	angles[ROLL] -= delta * 0.005f;
 
 	// add angles based on bob
 
 	// make sure the bob is visible even at low speeds
 	speed = cg.xyspeed > 200 ? cg.xyspeed : 200;
 
-	delta = cg.bobfracsin * cg_bobpitch.value * speed * cg_bob.value;	// RWA: * cg_bob
+	delta = cg.bobfracsin * cg_bob.value * speed;
 	if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
-		delta *= 3;		// crouching
-	angles[PITCH] += delta;
-	delta = cg.bobfracsin * cg_bobroll.value * speed * cg_bob.value;	// RWA: * cg_bob
-	if (cg.predictedPlayerState.pm_flags & PMF_DUCKED)
-		delta *= 3;		// crouching accentuates roll
+		delta += delta;		// RWA: QL crouch doubles the swing
+	angles[PITCH] += delta * 0.002f;
 	if (cg.bobcycle & 1)
-		delta = -delta;
-	angles[ROLL] += delta;
+		angles[ROLL] -= delta * 0.002f;
+	else
+		angles[ROLL] += delta * 0.002f;
+	}
 
 //===================================
 
@@ -383,13 +382,22 @@ static void CG_OffsetFirstPersonView( void ) {
 	}
 
 	// add bob height
-	bob = cg.bobfracsin * cg.xyspeed * cg_bobup.value;
-	if (bob > 6) {
-		bob = 6;
+	// RWA: QL: same swing as the angle bob, including the low-speed floor,
+	// crouch doubling and a 5 unit cap; negative swing does not lower the view
+	if ( cg_bob.value != 0.0f ) {
+		speed = cg.xyspeed > 200 ? cg.xyspeed : 200;
+		bob = cg.bobfracsin * cg_bob.value * speed;
+		if ( cg.predictedPlayerState.pm_flags & PMF_DUCKED ) {
+			bob += bob;
+		}
+		bob *= 0.005f;
+		if ( bob < 0 ) {
+			bob = 0;
+		} else if ( bob > 5 ) {
+			bob = 5;
+		}
+		origin[2] += bob;
 	}
-	bob *= cg_bob.value;	// RWA: cg_bob scale
-
-	origin[2] += bob;
 
 
 	// add fall height
@@ -518,7 +526,7 @@ static int CG_CalcFov( void ) {
 
 	// warp if underwater
 	contents = CG_PointContents( cg.refdef.vieworg, -1 );
-	if ( contents & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ){
+	if ( ( contents & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ) && cg_waterWarp.integer ) {	// RWA: cg_waterWarp
 		//phase = cg.time / 1000.0 * WAVE_FREQUENCY * M_PI * 2;
 		//v = WAVE_AMPLITUDE * sin( phase );
 		v = WAVE_AMPLITUDE * sin( (cg.time % 16419587) / 397.87735f ); // result is very close to original

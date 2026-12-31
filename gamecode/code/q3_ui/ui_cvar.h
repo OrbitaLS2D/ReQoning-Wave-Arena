@@ -83,7 +83,15 @@ UI_CVAR( ui_pref_bubbleTrail, "cg_bubbleTrail", "1", CVAR_ARCHIVE )	// RWA: Pref
 UI_CVAR( ui_pref_smoke_SG, "cg_smoke_SG", "1", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_smokeRadius_RL, "cg_smokeRadius_RL", "32", CVAR_ARCHIVE )	// RWA: Preferences
 UI_CVAR( ui_pref_smokeRadius_GL, "cg_smokeRadius_GL", "64", CVAR_ARCHIVE )	// RWA: Preferences
-UI_CVAR( ui_pref_trueShotgun, "cg_trueShotgun", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_trueShotgun, "cg_trueShotgun", "0", CVAR_ARCHIVE )
+UI_CVAR( ui_pref_scorePlums, "cg_scorePlums", "1", CVAR_USERINFO | CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_damagePlum, "cg_damagePlum", "g mg sg gl rl lg rg pg bfg gh cg ng pl hmg", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_damagePlumColorStyle, "cg_damagePlumColorStyle", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_crosshairHitStyle, "cg_crosshairHitStyle", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_crosshairHealth, "cg_crosshairHealth", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_waterWarp, "cg_waterWarp", "1", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_vignette, "cg_vignette", "0", CVAR_ARCHIVE )	// RWA: Preferences
+UI_CVAR( ui_pref_gunY, "cg_gunY", "0", CVAR_ARCHIVE )	// RWA: Preferences	// RWA: Preferences
 // RWA: Start Server > Server "Match Start" values are these server cvars (same defaults as g_cvar.h)
 // RWA: Practice: 1 while a game started from the Practice menu runs (the
 // Esc menu shows the practice version), and the last mode and bot skill picked

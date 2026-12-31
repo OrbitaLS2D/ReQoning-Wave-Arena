@@ -324,7 +324,7 @@ void MenuField_Draw( menufield_s *f )
 	{
 		w = SMALLCHAR_WIDTH;
 		//h = SMALLCHAR_HEIGHT;
-		style = UI_SMALLFONT;
+		style = UI_MenuFont( f->generic.flags );
 	}
 	else
 	{
@@ -363,14 +363,15 @@ void MenuField_Draw( menufield_s *f )
 	}
 
 	if ( f->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page value in a box, right-justified to the column
-		int bw = 54, bh = SMALLCHAR_HEIGHT + 2;
+		int compact = f->generic.flags & QMF_RWA_COMPACT;
+		int bw = compact ? 36 : 54, bh = compact ? 12 : SMALLCHAR_HEIGHT + 2;
 		int bx = f->generic.rwaRight - bw;
 
-		UI_FillRect( bx, y - 1, bw, bh, rwa_panelFill );
-		UI_FillRect( bx, y - 1, bw, 1, rwa_panelEdge );
-		UI_FillRect( bx, y - 2 + bh, bw, 1, rwa_panelEdge );
-		UI_FillRect( bx, y - 1, 1, bh, rwa_panelEdge );
-		UI_FillRect( bx + bw - 1, y - 1, 1, bh, rwa_panelEdge );
+		UI_FillRect( bx, y + (compact ? 1 : -1), bw, bh, rwa_panelFill );
+		UI_FillRect( bx, y + (compact ? 1 : -1), bw, 1, rwa_panelEdge );
+		UI_FillRect( bx, y + (compact ? 0 : -2) + bh, bw, 1, rwa_panelEdge );
+		UI_FillRect( bx, y + (compact ? 1 : -1), 1, bh, rwa_panelEdge );
+		UI_FillRect( bx + bw - 1, y + (compact ? 1 : -1), 1, bh, rwa_panelEdge );
 		MField_Draw( &f->field, f->generic.rwaRight - 4, y, style|UI_RIGHT, color );
 		return;
 	}

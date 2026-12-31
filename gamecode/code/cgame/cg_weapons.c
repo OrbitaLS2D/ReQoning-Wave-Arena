@@ -1347,6 +1347,13 @@ CG_AddWeaponWithPowerups
 ========================
 */
 static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups ) {
+	// RWA: cg_drawGun 3 draws the first-person gun see-through
+	if ( !( powerups & ( 1 << PW_INVIS ) ) && ( gun->renderfx & RF_FIRST_PERSON )
+		&& cg_drawGun.integer == 3 && cgs.media.ghostWeaponShader ) {
+		gun->customShader = cgs.media.ghostWeaponShader;
+		trap_R_AddRefEntityToScene( gun );
+		return;
+	}
 	// add powerup effects
 	if ( powerups & ( 1 << PW_INVIS ) ) {
 		gun->customShader = cgs.media.invisShader;
@@ -2324,8 +2331,7 @@ void CG_ShotgunPattern( vec3_t origin, vec3_t origin2, int seed, int otherEntNum
 	// derive the right and up vectors from the forward vector, because
 	// the client won't have any other information
 	VectorNormalize2( origin2, forward );
-	PerpendicularVector( right, forward );
-	CrossProduct( forward, right, up );
+	BG_ShotgunBasis( forward, right, up );	// RWA: same QL orientation as the game
 
 	// RWA: same g_tuning.h numbers as the game (they were read from serverinfo keys that were never sent)
 	for ( i = 0 ; i < RWA_SG_PELLETS ; i++ ) {

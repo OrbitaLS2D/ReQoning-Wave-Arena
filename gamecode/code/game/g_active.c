@@ -53,8 +53,10 @@ void P_DamageFeedback( gentity_t *player ) {
 	if ( (level.time > player->pain_debounce_time) && !(player->flags & FL_GODMODE) ) {
 		player->pain_debounce_time = level.time + 700;
 		G_AddEvent( player, EV_PAIN, player->health );
-		client->ps.damageEvent++;
 	}
+	// RWA: QL advances the damage sequence on every hit, so the kick and
+	// red flash are not limited by the 700 ms pain-sound debounce
+	client->ps.damageEvent++;
 
 
 	client->ps.damageCount = count;
@@ -984,6 +986,7 @@ void ClientThink_real( gentity_t *ent ) {
 	pm.grapplePull = G_GrapplePull();	// RWA: mode-scaled grapple pull (fast in rft)
 	pm.noFootsteps = !G_Mode()->footsteps || ( G_Mode()->infected && client->sess.sessionTeam == TEAM_RED );	// RWA: no zombie footsteps in Infected
 	pm.duelPhysics = G_Mode()->gametype == GT_TOURNAMENT && !G_Mode()->roundBased;	// RWA: QL duel movement settings for 1v1 and mt
+	pm.chaingunHMG = G_Mode()->chaingunHMG ? qtrue : qfalse;	// RWA: mode rule
 	pm.autoHop = client->pers.autoHop && pmove_AutoHop.integer;	// RWA: cg_autoHop (bots default on); server pmove_AutoHop 0 forces it off
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
@@ -1390,8 +1393,8 @@ void ClientEndFrame( gentity_t *ent ) {
 	if ( client->damage.enemy && client->damage.amount ) {
 		client->ps.persistant[PERS_HITS] += client->damage.enemy;
 		client->damage.enemy = 0;
-		// scale damage by max.health
-		i = client->damage.amount * 100 / client->ps.stats[STAT_MAX_HEALTH];
+		// RWA: actual damage dealt, as QL hit tiers
+		i = client->damage.amount;
 		// avoid high-byte setup
 		if ( i > 255 )
 			i = 255;

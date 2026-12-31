@@ -164,6 +164,7 @@ Rule fields
     instagib: 1 = infinite-ammo railgun and gauntlet, one-hit kills.
     held: starting weapon; high = highest weapon held, RL = rocket launcher.
     railJump: iffa, itdm, ictf, ift, rft. grapple: rft only.
+    chaingunHMG: ca, rwa, ta, rfa; the chaingun fires like QL's Heavy Machinegun there.
     teamSize: 2 in 2v2, 3 in rwa; g_maxTeamPlayers can only lower a mode's cap.
     weaponRespawn: 10 s in 2v2, otherwise 5 s.
     overtime: 2v2 adds 300 s periods while tied; other modes use sudden death.
@@ -348,16 +349,26 @@ movement      g_speed 320, g_gravity 800, g_knockback 1000,
                 removeammo / removeitem / removepowerup 0
   effects       g_enableDust, g_enableBreath -> the map's worldspawn keys
                 enableDust / enableBreath (CS_GAMEFX)
-  weapons       g_damageG 50, g_damageMG 7, g_damageTeamMG 5, g_damageSG 10,
-                g_sgPellets 11, g_sgPelletSpread 700 (now 5, 20 and 800:
-                the fixed QL-style pattern, see cg_trueShotgun in
+  weapons       g_damageG 50, g_damageMG 5, g_damageTeamMG 5, g_damageSG 10,
+                g_sgPellets 11, g_sgPelletSpread 700 (now 5, 20 and 750:
+                the fixed QL pattern, see cg_trueShotgun in
                 client.txt), g_damageGL 100,
                 g_splashDamageGL 100, g_splashRadiusGL 150, g_damageRL 100,
-                g_splashDamageRL 84, g_splashRadiusRL 120, g_velocityRL 900,
-                g_damageLG 8, g_damageRG 100, g_damagePG 20,
+                g_splashDamageRL 84, g_splashRadiusRL 120, g_velocityRL 1000,
+                g_damageLG 6, g_damageRG 80, g_damagePG 20,
                 g_splashDamagePG 15, g_splashRadiusPG 20, g_damageBFG 100,
-                g_splashDamageBFG 100, g_splashRadiusBFG 120, g_damageNG 20,
-                g_damagePL 100, g_splashRadiusPL 150, g_damageCG 7
+                g_splashDamageBFG 100, g_splashRadiusBFG 80, g_damageNG 12,
+                g_damagePL 100, g_splashRadiusPL 150, g_damageCG 8
+  more weapons  Quake Live standard values, fixed in g_tuning.h:
+                machinegun spread 150; gauntlet reach 48 standing, 46 ducked;
+                shotgun 20 pellets in rings of 6, 6 and 8 at 250, 500 and 750;
+                BFG every 300 ms, speed 1800;
+                nailgun 10 nails per shot, spread 400, speed 1000-2800,
+                lifetime 4500 ms, no bounce;
+                chaingun in ca, rwa, ta and rfa: QL Heavy Machinegun,
+                8 damage every 75 ms, spread 350, no spin-up;
+                chaingun elsewhere: 8 damage, every 100 ms for 10 shots then
+                every 50 ms, spread 700 widening to 1400
   also removed  g_unlagged (always on), sv_mapPoolDir (see server_mapPoolFile)
   also locked   sv_levelTimeReset is read-only 1 (level time always resets
                 when a new map loads, not on map_restart)

@@ -201,6 +201,8 @@ qboolean UI_IsValidCvar(const char* cvar);
 #define QMF_RWA_CYCLER			0x00400000u	// RWA: Preferences: multi-choice value as plain right-aligned text
 #define QMF_RWA_COLORBAR		0x00800000u	// RWA: color bar that jumps to the clicked color and follows a mouse drag
 #define QMF_RWA_DRAGSLIDER	0x01000000u	// RWA: original-looking slider that can be dragged
+#define QMF_RWA_COMPACT		0x02000000u	// RWA: smaller font and widgets fitted to the row
+#define UI_MenuFont(flags)	( UI_SMALLFONT + ( ( (flags) & QMF_RWA_COMPACT ) != 0 ) * ( UI_TINYFONT - UI_SMALLFONT ) )
 
 // callback notifications
 #define QM_GOTFOCUS				1
@@ -248,6 +250,7 @@ typedef struct
 	int		rwaLabelX;		// RWA: QMF_RWA_COLALIGN label left
 	int		rwaRight;		// RWA: QMF_RWA_COLALIGN option right edge
 	int		rwaBoxW;		// RWA: QMF_RWA_CYCLER box width
+	const char	*help;		// RWA: hover tooltip text, NULL = none
 } menucommon_s;
 
 typedef struct {
@@ -781,8 +784,10 @@ extern vec4_t		rwa_hintColor;
 float	UI_RWA_Width( void );
 float	UI_RWA_Left( void );
 void	UI_RWA_DrawPanel( float x, float y, float w, float h );
+void	UI_RWA_DrawRowShade( float x, float y, float w, float h );
 void	UI_RWA_DrawBanner( const char *title );
 void	UI_RWA_DrawSection( float x, float y, float w, const char *title );
+void	UI_RWA_DrawSettingsSection( float x, float y, float w, const char *title );
 extern void			UI_CreditsMenu( void );	// RWA: Credits from the main menu (Esc goes back)
 extern void			UI_PracticeMenu( void );	// RWA: ui_practice.c, mode grid + bot skill
 extern void			UI_PracticeMenu_Cache( void );	// RWA
@@ -803,6 +808,8 @@ extern void			UI_PracticeInGameMenu( void );	// RWA: ui_ingame.c, the Esc menu i
 #define PF_FLOAT				8		// field: allow a decimal point
 #define PF_SNDRESTART			16		// run snd_restart after a change
 #define PF_APPLY				32		// written only by the page's Apply (needs vid_restart)
+#define PF_STRING				64		// RWA: list stores a string cvar (cg_damagePlum)
+#define PF_SECONDS				128		// RWA: field shows seconds, cvar stays milliseconds
 
 typedef struct {
 	int			type;
@@ -834,6 +841,9 @@ void	UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w );
 int		UI_RWA_OptionValue( const rwaOption_t *o, rwaOptionWidget_t *w );
 void	UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w );
 void	UI_RWA_DrawCycler( int labelX, int right, int y, const char *label, const char *value, int boxW, int style, float *color );	// RWA: Preferences multi-choice value
+void	UI_RWA_TooltipMoved( void );	// RWA: hover help
+void	UI_RWA_TooltipKey( void );	// RWA
+void	UI_RWA_DrawTooltip( void );	// RWA
 
 
 extern void			UI_Init( void );
@@ -858,6 +868,7 @@ extern int			UI_ProportionalStringWidth( const char* str );
 extern void			UI_DrawString( int x, int y, const char* str, int style, vec4_t color );
 extern void			UI_DrawChar( int x, int y, int ch, int style, vec4_t color );
 extern int			UI_StringWidthN( const char *str, int maxChars, int style );	// RWA: TrueType edit field width
+extern void			UI_DrawSwitchString( int px, float py, int pw, int ph, const char *str, qboolean on, vec4_t color );
 extern int			UI_SizedStringWidth( const char *str, float fontH );	// RWA
 extern void			UI_DrawCenteredSizedString( int x, int y, int boxH, float fontH, const char *str, vec4_t color );	// RWA
 extern qboolean 	UI_CursorInRect (int x, int y, int width, int height);

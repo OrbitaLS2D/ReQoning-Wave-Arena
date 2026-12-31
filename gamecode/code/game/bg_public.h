@@ -160,6 +160,7 @@ typedef struct {
 	int			autoThawTime;	// RWA: rule: automatic thaw delay (ms, 0 = none)
 	int			infected;		// RWA: rule: QL Infected (Red = zombies, Blue = survivors)
 	int			multitourney;	// RWA: rule: Multitourney (ReQ1v1: multiple simultaneous isolated 1v1 duels)
+	int			chaingunHMG;	// RWA: rule: chaingun acts as QL's Heavy Machinegun, no spin-up (ca, rwa, ta, rfa)
 } bg_mode_t;
 
 // RWA: shared round state machine values (published via CS_ROUNDSTATE)
@@ -204,6 +205,7 @@ const bg_mode_t	*BG_DefaultModeForGametype( int gametype );	// RWA
 qboolean		BG_ModeListHas( const char *list, const char *name );	// RWA
 const bg_mode_t	*BG_RulesForMode( const char *name, int gametype );	// RWA: never NULL
 int				BG_ModeStartAmmo( const bg_mode_t *m, int weapon );	// RWA: -1 = no start ammo value
+void			BG_ShotgunBasis( const vec3_t forward, vec3_t right, vec3_t up );	// RWA: QL shotgun orientation, shared by game and cgame
 void			BG_ShotgunPelletOffset( int pellet, float *right, float *up );	// RWA: fixed shotgun pattern (g_tuning.h), shared by game and cgame
 
 // RWA: scoreboard player flags, sent per player in the "rwscores" command
@@ -312,6 +314,7 @@ typedef struct {
 	qboolean	autoHop;	// RWA: cg_autoHop (this player's userinfo): 1 holding jump hops again, 0 release jump each time
 
 	qboolean	duelPhysics;	// RWA: QL duel factory movement: no bunny-hop boost, no crouch step jump, 50 ms between jumps (1v1, mt)
+	qboolean	chaingunHMG;	// RWA: mode rule chaingunHMG (game and cgame)
 
 	// callbacks to test the world
 	// these will be different functions during game and cgame
@@ -340,7 +343,8 @@ typedef enum {
 	STAT_CLIENTS_READY,				// bit mask of clients wishing to exit the intermission (FIXME: configstring?)
 	STAT_MAX_HEALTH,				// health / armor limit, changable by handicap
 	STAT_THAW,						// RWA: Freeze Tag thaw progress (0..100) for frozen player or thawing helper
-	STAT_JUMPTIME				// RWA: time since the last jump in ms, 0..32767 (QL jumpTime, for chained jumps); keeps protocol 75
+	STAT_JUMPTIME,				// RWA: time since the last jump in ms, 0..32767 (QL jumpTime, for chained jumps); keeps protocol 75
+	STAT_CHAINGUN_SPINUP		// RWA: chaingun spin, 0..1000 (QL); spare stat slot, keeps protocol 75
 } statIndex_t;
 
 
@@ -639,6 +643,7 @@ typedef enum {
 	EV_MISSILE_TELEPORT,	// RWA: a missile went through a teleporter (both ends)
 	EV_FOOTSTEP_SNOW,
 	EV_FOOTSTEP_WOOD,
+	EV_DAMAGEPLUM,			// RWA: floating damage number (QL)
 	EV_MAX
 
 } entity_event_t;

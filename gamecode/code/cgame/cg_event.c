@@ -983,6 +983,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position, int entityNum ) {
 		CG_ScorePlum( cent->currentState.otherEntityNum, cent->lerpOrigin, cent->currentState.time );
 		break;
 
+	case EV_DAMAGEPLUM:	// RWA: QL damage numbers
+		CG_DamagePlum( cent );
+		break;
+
 	//
 	// missile impacts
 	//

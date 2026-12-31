@@ -50,7 +50,8 @@ cg_fovAdjust <0|1>  [default: 0; flags: archived]
     1 = rescale cg_fov from 4:3 to widescreen; 0 = off.
 
 cg_gunX ; cg_gunY ; cg_gunZ  [default: 0, 0, 0; flags: archived]
-    Weapon view offsets; available without cheats.
+    Weapon view offsets; available without cheats. Preferences sets cg_gunY to 18 (left), 3
+    (center), 0 (default) or -10 (right).
 
 Miscellaneous
     Click on a score line to follow that player.
@@ -75,8 +76,8 @@ cg_autoHop <0|1>  [default: 1; flags: archived, userinfo]
 cg_autoswitch <0|1>  [default: 1; flags: archived]
     1 = switch to a picked-up weapon, except the machinegun; 0 = keep the current weapon.
 
-cg_drawGun <0|1|2>  [default: 1; flags: archived]
-    First-person weapon: 0 hidden; 1 swaying; 2 stable.
+cg_drawGun <0|1|2|3>  [default: 1; flags: archived]
+    First-person weapon: 0 hidden; 1 swaying; 2 stable; 3 see-through (swaying).
 
 cg_fov <degrees>  [default: 100; flags: archived]
     Horizontal field of view in degrees, 1..160; fixed at 90 during intermission. See cg_fovAdjust
@@ -132,6 +133,15 @@ cg_crosshairColor <0-9>  [default: 7; flags: archived]
 
 cg_crosshairHealth <0|1>  [default: 1; flags: archived]
     1 = crosshair color shows health; 0 = use cg_crosshairColor.
+    Preferences > Crosshair: Health Color.
+
+cg_crosshairHitStyle <0-5>  [default: 1; flags: archived]
+    Crosshair reaction when you hit: 0 none; 1 damage color; 2 red flash; 3 pulse; 4 damage
+    color and pulse sized by damage; 5 red flash and pulse. Damage colors: blue below 25,
+    yellow from 25, orange from 50, red from 75.
+
+cg_crosshairHitTime <milliseconds>  [default: 200; flags: archived]
+    How long the crosshair hit reaction lasts; 0 = no reaction.
 
 cg_crosshairSize <pixels>  [default: 24; flags: archived]
     Crosshair size in 640x480 units.
@@ -161,15 +171,14 @@ cg_railTrailTime <milliseconds>  [default: 400; flags: archived]
     Railgun trail duration in milliseconds.
 
 cg_runpitch <value> ; cg_runroll <value>  [default: 0.002, 0.005; flags: archived]
-    View tilt from forward/back movement (cg_runpitch) and sideways movement (cg_runroll); 0 = no
-    tilt.
+    No longer changes the view. Movement tilt uses fixed values and is disabled with cg_bob 0.
 
 cg_bobup <value> ; cg_bobpitch <value> ; cg_bobroll <value>  [default: 0.005, 0.002, 0.002; flags: archived]
-    View bob while moving: vertical (cg_bobup, limited to 6 units), pitch (cg_bobpitch) and roll
-    (cg_bobroll); 0 disables that part. Crouching triples pitch and roll bob.
+    No longer changes the view. View bob is controlled by cg_bob.
 
 cg_bob <value>  [default: 0.25; flags: archived]
-    Scale for all view bob; 0 = no bob.
+    Quake Live-style view bob and movement tilt; 1 = full effect, 0 = off. Crouching doubles the
+    bob; vertical bob is at most 5 units.
 
 cg_errordecay <milliseconds>  [default: 100; flags: none]
     Time in milliseconds to smooth server position corrections; 0 = apply immediately.
@@ -188,11 +197,13 @@ cg_thirdPerson <0|1>  [default: 0; flags: none]
 cg_teamChatTime <milliseconds> ; cg_teamChatHeight <lines>  [default: 3000, 8; flags: archived]
     Team chat box: display time in milliseconds and number of lines (maximum 8). Either value 0 or
     less moves team chat to the notification lines.
+    Preferences displays this time in seconds; the console cvar remains in milliseconds.
 
 cg_chatTime <milliseconds> ; cg_chatHeight <lines> ; cg_chatPosition <0|1>  [default: 3000, 8, 0; flags: archived]
     Chat box: display time in milliseconds, number of lines (maximum 8), and position (0 bottom
     left, 1 top left). Time or height 0 or less moves chat to the notification lines. Both chat
     boxes move to the top left at match end.
+    Preferences displays this time in seconds; the console cvar remains in milliseconds.
 
 cg_drawHudscore <0|1>  [default: 0; flags: archived]
     1 = show a mini scoreboard for up to 6 players; 0 = hide it.
@@ -261,8 +272,17 @@ cg_timescaleFadeEnd <value> ; cg_timescaleFadeSpeed <value>  [default: 1, 0; fla
     Move timescale toward cg_timescaleFadeEnd by cg_timescaleFadeSpeed per second; speed 0 = no
     change.
 
+cg_damagePlum <weapons>  [default: g mg sg gl rl lg rg pg bfg gh cg ng pl hmg; flags: archived]
+    Floating numbers show damage you deal to other players. List the weapons to show, separated
+    by spaces. Default: all weapons; "sg gl rl pg bfg" = area-weapon menu choice; empty = off.
+    Numbers last one second.
+
+cg_damagePlumColorStyle <1|2|3>  [default: 1; flags: archived]
+    Damage number colors: 1 single color fading out; 2 by damage; 3 by weapon.
+
 cg_scorePlums <0|1>  [default: 1; flags: archived (also sent to the server as userinfo)]
     1 = show floating score numbers; 0 = hide them.
+    Score numbers are placed separately from damage numbers.
 
 cg_smoothClients <0|1>  [default: 0; flags: archived (also sent to the server as userinfo)]
     1 = extrapolate other players between snapshots; 0 = interpolate only. Separate from server
@@ -301,8 +321,15 @@ cg_oldRocket <0|1>  [default: 1; flags: archived]
 cg_oldPlasma <0|1>  [default: 1; flags: archived]
     Plasma trail: 1 = no trail; 0 = trail unless cg_noProjectileTrail is 1.
 
+cg_waterWarp <0|1>  [default: 1; flags: archived]
+    1 = warp the view while in water, slime or lava; 0 = no warp.
+
+cg_vignette <0|1>  [default: 0; flags: archived]
+    1 = darken the edges of the screen; 0 = off.
+
 cg_kickScale <value>  [default: 0.25; flags: archived]
-    Scale of the view kick when taking damage; 0 = no kick.
+    View kick when taking damage, using the Quake Live curve: scales the first 100 ms, then the
+    view returns from the full angle. 0 = no kick.
 
 cg_projectileNudge <milliseconds>  [default: 0; flags: archived]
     Draw other players' missiles this many milliseconds further ahead, approximately your ping.

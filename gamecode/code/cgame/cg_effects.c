@@ -773,3 +773,191 @@ void CG_BigExplode( vec3_t playerOrigin ) {
 	CG_LaunchExplode( origin, velocity, cgs.media.smoke2 );
 }
 
+
+/*
+==================
+RWA: QL damage numbers (cg_damagePlum)
+
+Written for RWA from the published FnQL behavior notes. Digits are RWA's
+own gfx/2d/numbers art. Placement, drift, size and fade follow QL:
+origin jitter +/-10, sideways drift +/-50 per second, upward 120-140 per
+second plus 150*t*t, one second life, full alpha for 600 ms.
+==================
+*/
+#define CG_MAX_DAMAGE_PLUMS 32
+
+typedef struct {
+	qboolean	active;
+	int			startedAt;
+	vec3_t		origin;
+	vec4_t		color;
+	float		horizontalSpeed, verticalSpeed;
+	char		text[16];
+} cgDamagePlum_t;
+
+static cgDamagePlum_t cg_damagePlums[CG_MAX_DAMAGE_PLUMS];
+static unsigned cg_damagePlumRandom = 0x92;
+
+static const float cg_weaponPlumColors[15][4] = {
+	{0.0f, 0.0f, 0.0f, 1.0f},
+	{0.0f, 0.847f, 1.0f, 1.0f},
+	{1.0f, 1.0f, 0.0f, 1.0f},
+	{1.0f, 0.49f, 0.0f, 1.0f},
+	{0.007f, 0.564f, 0.07f, 1.0f},
+	{1.0f, 0.003f, 0.003f, 1.0f},
+	{1.0f, 1.0f, 0.729f, 1.0f},
+	{0.0f, 1.0f, 0.0f, 1.0f},
+	{0.772f, 0.0f, 1.0f, 1.0f},
+	{0.003f, 0.352f, 1.0f, 1.0f},
+	{0.317f, 0.666f, 0.862f, 1.0f},
+	{0.0f, 1.0f, 0.701f, 1.0f},
+	{1.0f, 0.0f, 0.486f, 1.0f},
+	{0.721f, 0.721f, 0.721f, 1.0f},
+	{0.807f, 0.647f, 0.0f, 1.0f}
+};
+
+static float CG_PlumRandom( void ) {
+	cg_damagePlumRandom = cg_damagePlumRandom * 69069u + 1u;
+	return ( cg_damagePlumRandom & 65535u ) * ( 1.0f / 65536.0f );
+}
+
+static qboolean CG_PlumWeaponEnabled( int weapon ) {
+	static const char *const tokens[] = {
+		"", "g", "mg", "sg", "gl", "rl", "lg", "rg", "pg", "bfg", "gh", "ng", "pl", "cg", "hmg"
+	};
+	char buf[MAX_CVAR_VALUE_STRING];
+	char *cursor;
+	int i;
+
+	if ( weapon <= WP_NONE || weapon >= 15 ) {
+		return qfalse;
+	}
+	trap_Cvar_VariableStringBuffer( "cg_damagePlum", buf, sizeof( buf ) );
+	cursor = buf;
+	for ( i = 0; i < 16; i++ ) {
+		char *token = COM_ParseExt( &cursor, qfalse );
+		if ( !token[0] ) {
+			break;
+		}
+		if ( !Q_stricmp( token, tokens[weapon] ) ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+void CG_DamagePlum( centity_t *cent ) {
+	entityState_t	*event = &cent->currentState;
+	cgDamagePlum_t	*plum = NULL;
+	int				i, damage = event->time;
+	int				weapon = event->generic1;
+	float			fraction;
+
+	if ( !cg.snap || event->clientNum != cg.snap->ps.clientNum ) {
+		return;
+	}
+	if ( !CG_PlumWeaponEnabled( weapon ) ) {
+		return;
+	}
+	for ( i = 0; i < CG_MAX_DAMAGE_PLUMS; i++ ) {
+		cgDamagePlum_t *candidate = &cg_damagePlums[i];
+		if ( !candidate->active || (unsigned)cg.time - (unsigned)candidate->startedAt >= 1000u ) {
+			plum = candidate;
+			break;
+		}
+	}
+	if ( !plum ) {
+		return;
+	}
+	memset( plum, 0, sizeof( *plum ) );
+	plum->active = qtrue;
+	plum->startedAt = cg.time;
+	Com_sprintf( plum->text, sizeof( plum->text ), "%i", damage );
+	if ( cg_damagePlumColorStyle.integer == 3 ) {
+		if ( weapon < 0 || weapon >= 15 ) {
+			weapon = 0;
+		}
+		memcpy( plum->color, cg_weaponPlumColors[weapon], sizeof( plum->color ) );
+	} else if ( cg_damagePlumColorStyle.integer == 2 ) {
+		plum->color[0] = damage > 25 ? 1.0f : 0.25f;
+		plum->color[1] = damage > 75 ? 0.0f : damage > 50 ? 0.5f : damage > 25 ? 1.0f : 0.5f;
+		plum->color[2] = damage > 25 ? 0.0f : 1.0f;
+		plum->color[3] = 1.0f;
+	} else {
+		fraction = damage * 0.01f;
+		if ( fraction < 0 ) {
+			fraction = 0;
+		}
+		if ( fraction > 1 ) {
+			fraction = 1;
+		}
+		plum->color[0] = plum->color[3] = 1;
+		plum->color[1] = plum->color[2] = 1 - fraction;
+	}
+	for ( i = 0; i < 3; i++ ) {
+		plum->origin[i] = cent->lerpOrigin[i] + CG_PlumRandom() * 20 - 10;
+	}
+	plum->horizontalSpeed = CG_PlumRandom() * 100 - 50;
+	plum->verticalSpeed = -120 - CG_PlumRandom() * 20;
+}
+
+void CG_DrawDamagePlums( void ) {
+	float	size = 0.15f * 480.0f / 8.0f;	// QL: 0.15 * vidHeight / 8 pixels = 9 virtual units
+	int		i;
+
+	for ( i = 0; i < CG_MAX_DAMAGE_PLUMS; i++ ) {
+		cgDamagePlum_t	*plum = &cg_damagePlums[i];
+		unsigned		elapsed = (unsigned)cg.time - (unsigned)plum->startedAt;
+		vec4_t			color;
+		float			seconds, x, y, dx, dy;
+		int				d, n, digits[8], numdigits, negative;
+		float			dw;
+
+		if ( !plum->active ) {
+			continue;
+		}
+		if ( elapsed >= 1000u ) {
+			plum->active = qfalse;
+			continue;
+		}
+		if ( !CG_WorldToScreen( plum->origin, &x, &y ) ) {
+			continue;
+		}
+		seconds = elapsed * 0.001f;
+		// QL offsets are vx*t and vy*t + 150*t*t on the 640x480 canvas,
+		// x scaled by vidWidth/640 and y by vidHeight/480.
+		dx = plum->horizontalSpeed * seconds * ( cgs.glconfig.vidWidth / 640.0f ) / cgs.screenXScale;
+		dy = ( plum->verticalSpeed * seconds + 150.0f * seconds * seconds ) * ( cgs.glconfig.vidHeight / 480.0f ) / cgs.screenYScale;
+		x += dx;
+		y += dy;
+		memcpy( color, plum->color, sizeof( color ) );
+		if ( elapsed > 600u ) {
+			color[3] *= ( 1000u - elapsed ) / 400.0f;
+		}
+		d = atoi( plum->text );
+		negative = qfalse;
+		if ( d < 0 ) {
+			negative = qtrue;
+			d = -d;
+		}
+		numdigits = 0;
+		do {
+			digits[numdigits++] = d % 10;
+			d /= 10;
+		} while ( d && numdigits < 7 );
+		if ( negative && numdigits < 8 ) {
+			digits[numdigits++] = 10;
+		}
+		dw = size;
+		trap_R_SetColor( color );
+		for ( n = 0; n < numdigits; n++ ) {
+			float px = x + ( numdigits - 1 - n ) * dw;
+			float py = y;
+			float pw = dw;
+			float ph = size;
+			CG_AdjustFrom640( &px, &py, &pw, &ph );
+			trap_R_DrawStretchPic( px, py, pw, ph, 0, 0, 1, 1, cgs.media.numberShaders[digits[n]] );
+		}
+		trap_R_SetColor( NULL );
+	}
+}

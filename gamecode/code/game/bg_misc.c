@@ -2461,7 +2461,9 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 	//   railJump, grapple,
 	//   teamSize, weaponRespawn, overtime, noDrops,
 	//   readyUp, startCountdown, startTimeout,
-	//   taWeapons, taRunes
+	//   taWeapons, taRunes,
+	//   roundBased, roundLimit, roundTimeLimit, noKill,
+	//   freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: there is no team damage in any mode (TODO 41): teammates never
 	// hurt each other, so the row has no team damage rule.
 	// RWA: every mode uses the QL ready-up warmup (readyUp 1); startCountdown
@@ -2500,7 +2502,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: 2v2: CPMA 2v2 rules (TODO 36): 2 per team, 100 health / 0 armor,
 	// 15 min, 300 s overtime periods, weapons respawn in 10 s, powerups in
 	// 120 s (the default), dead players drop nothing. Gauntlet + MG with
@@ -2515,7 +2517,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: mt: Multitourney, display name ReQ1v1 (clean-room port of Ratmod's
 	// Multitournament: multiple simultaneous isolated 1v1 duels on one map).
 	// Duel rules matching 1v1.
@@ -2529,7 +2531,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 1 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 1, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: ta: Tourney Arena (TODO 26): round-based 1v1, all weapons, CA
 	// health/armor, ammo and damage rules; winner stays, loser specs.
 	// Needs the round system (later step).
@@ -2543,14 +2545,14 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 1 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 
 	// RWA: Clan Arena. All need the round system and their own gametype
 	// (later step); GT_TEAM is a placeholder until then.
 	// RWA: ca: QL stock ca: 200/100, gauntlet..PG + HMG (our chaingun),
 	// QL CA ammo, no pickups, dmflags 28, no match timelimit.
-	// RWA: later step: first to 10 rounds, round time 180 s, HMG stats for
-	// the chaingun, no /kill.
+	// RWA: the chaingun uses QL HMG stats with no spin-up (chaingunHMG).
+	// RWA: later step: first to 10 rounds, round time 180 s, no /kill.
 	{ "ca", "Clan Arena", "Clan Arena", GT_TEAM, qtrue,
 		0, 0, 8,
 		0, RWA_DMG_NONE,
@@ -2561,7 +2563,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 1 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: rwa: ReQoning Arena, RA3 style: starts 1v1, max 3v3, die = spec.
 	// 200/200 is the user spec; weapons and ammo copy CA (TODO verify).
 	{ "rwa", "ReQoning Arena", "Clan Arena", GT_TEAM, qtrue,
@@ -2574,7 +2576,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 1 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 
 	// RWA: CTF
 	// RWA: ctf: QL stock ctf: 15 min, cap 8.
@@ -2588,7 +2590,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: rctf: ReQoning CTF, Team Arena CTF: same limits as ctf (15 min,
 	// cap 8) but keeps the TA runes, TA weapons/ammo and TA holdables.
 	{ "rctf", "ReQoning CTF", "CTF", GT_CTF, qtrue,
@@ -2601,7 +2603,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 1,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: 1fctf: QL stock oneflag (user pick): 15 min, cap 8.
 	// RWA: this row is NOT under #ifdef MISSIONPACK: the q3_ui QVM is built
 	// without it, and a row that exists in game and cgame only gives q3_ui a
@@ -2618,7 +2620,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 1,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: ictf: QL stock ictf rules on the instagib rule: rail +
 	// gauntlet, no pickups, dmflags 28 (no fall, no self damage), 15 min,
 	// capturelimit 5 (QL stock ictf factory).
@@ -2632,7 +2634,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: xpctf: Excessive Plus CTF. TODO verify all (E+ CTF not researched yet).
 	{ "xpctf", "Excessive Plus CTF", "CTF", GT_CTF, qfalse,
 		15, 0, 8,	// RWA: TODO verify
@@ -2644,7 +2646,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 
 	// RWA: FFA
 	// RWA: ffa: QL stock ffa: 15 min, frag 50.
@@ -2658,7 +2660,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: iffa: QL stock iffa rules on the instagib rule: rail +
 	// gauntlet, no pickups, dmflags 28, 15 min, frag 50.
 	// RWA: later step: no /kill.
@@ -2672,7 +2674,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: infected: Quake Live Infected (round-based Red Rover variant on GT_TEAM):
 	// TEAM_RED = zombies (gauntlet-only 666 dmg bite, 200 HP, 1.15x speed, PQL air
 	// control + double jump, drab orbital/rott, no footsteps), TEAM_BLUE = survivors
@@ -2688,7 +2690,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes (noPickups)
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 1, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 1, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 
 	// RWA: TDM
 	// RWA: tdm: QL stock tdm factory: 15 min, frag 150, self and fall
@@ -2705,7 +2707,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: itdm: Insta TDM: TDM teams on the instagib rule: rail + gauntlet,
 	// one hit kills, rail jump, no items, dmflags 28. QL has no stock itdm
 	// factory; limits copy tdm (15 min, frag 150, TODO verify).
@@ -2719,7 +2721,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		0, 0, 0, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 
 	// RWA: Freeze. All need the freeze system and their own gametype
 	// (later step); GT_TEAM is a placeholder until then.
@@ -2736,7 +2738,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		1, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		1, 2000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		1, 2000, 120000, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: ift: QL stock ift with the instagib rule: rail + gauntlet, no pickups,
 	// dmflags 28, 15 min, frag 0.
 	// RWA: later step: freeze, thaw 1 s.
@@ -2750,7 +2752,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		1, 1000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		1, 1000, 120000, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: rft: ReQoning Freeze, ufreeze style: instagib rail + gauntlet,
 	// rail jump, very fast off-hand hook, no items, dmflags 28, 15 min,
 	// frag 0 (as ift).
@@ -2765,7 +2767,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		1, 1000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		1, 1000, 120000, 0, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 	// RWA: rfa: Freeze Arena, brought back: Clan Arena with freezing.
 	// 200/200, CA weapons and ammo, no pickups, no fall/self damage, hold
 	// the RL at spawn (the old row); CA/FT round limits (first to 10 rounds,
@@ -2781,7 +2783,7 @@ const bg_mode_t bg_modeTable[] = {	// RWA
 		1, 0, 0,	// RWA: readyUp, startCountdown, startTimeout
 		0, 0,	// RWA: taWeapons, taRunes
 		1, 10, 180, 1,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-		1, 2000, 120000, 0, 0 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+		1, 2000, 120000, 0, 0, 1 },	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 };
 
 const int bg_numModes = ARRAY_LEN( bg_modeTable );	// RWA
@@ -2857,7 +2859,7 @@ const bg_mode_t bg_modeStock = {	// RWA
 	1, 0, 0,	// RWA: ready-up on (Overload, Harvester)
 	1, 0,	// RWA: taWeapons, taRunes: TA weapons stay, no TA runes/holdables
 	0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-	0, 0, 0, 0, 0	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+	0, 0, 0, 0, 0, 0	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 };
 
 
@@ -2881,7 +2883,7 @@ const bg_mode_t bg_modeSinglePlayer = {	// RWA
 	0, 5, 15,	// RWA: no ready-up; 5 s countdown after the last bot joins; 15 s safety net
 	1, 0,	// RWA: taWeapons, taRunes: TA weapons stay, no TA runes/holdables
 	0, 0, 0, 0,	// RWA: roundBased, roundLimit, roundTimeLimit, noKill
-	0, 0, 0, 0, 0	// RWA: freeze, thawTime, autoThawTime, infected, multitourney
+	0, 0, 0, 0, 0, 0	// RWA: freeze, thawTime, autoThawTime, infected, multitourney, chaingunHMG
 };
 
 
@@ -3239,7 +3241,7 @@ BG_ShotgunPelletOffset
 RWA: offset of one shotgun pellet in the fixed pattern, in the same units the
 stock spread used (end = start + 8192 * 16 * forward + right * r + up * u),
 so a pellet lands dist * RWA_SG_PELLET_SPREAD / 8192 * fraction from the
-center at distance dist. Pellet 0 is the center; the rest fill the rings in
+center at distance dist. There is no center pellet; the 20 pellets fill the rings in
 order. The pattern is the same every shot. Game (hits) and cgame
 (cg_trueShotgun 1 marks) both call this, so they always match.
 ==================
@@ -3253,9 +3255,9 @@ void BG_ShotgunPelletOffset( int pellet, float *right, float *up ) {	// RWA
 
 	*right = 0.0f;
 	*up = 0.0f;
-	n = pellet - 1;
+	n = pellet;
 	if ( n < 0 ) {
-		return;		// RWA: center pellet
+		return;
 	}
 	for ( ring = 0; ring < 3; ring++ ) {
 		if ( n < counts[ring] ) {
@@ -3267,6 +3269,31 @@ void BG_ShotgunPelletOffset( int pellet, float *right, float *up ) {	// RWA
 		}
 		n -= counts[ring];
 	}
+}
+
+/*
+==================
+BG_ShotgunBasis
+
+RWA: orientation of the shotgun pattern, as QL: project the world axis that is
+least aligned with the aim onto the plane perpendicular to the aim.
+==================
+*/
+void BG_ShotgunBasis( const vec3_t forward, vec3_t right, vec3_t up ) {
+	vec3_t	axis;
+	int		i, j;
+
+	j = 0;
+	for ( i = 1; i < 3; i++ ) {
+		if ( fabs( forward[i] ) < fabs( forward[j] ) ) {
+			j = i;
+		}
+	}
+	VectorClear( axis );
+	axis[j] = 1.0f;
+	ProjectPointOnPlane( right, axis, forward );
+	VectorNormalize( right );
+	CrossProduct( forward, right, up );
 }
 
 

@@ -926,6 +926,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.frozenShader = trap_R_RegisterShader( "powerups/frozen" );	// RWA: Freeze Tag ice shell
 	cgs.media.battleWeaponShader = trap_R_RegisterShader("powerups/battleWeapon" );
 	cgs.media.invisShader = trap_R_RegisterShader("powerups/invisibility" );
+	cgs.media.ghostWeaponShader = trap_R_RegisterShader( "ghostWeaponShader" );	// RWA
+	cgs.media.vignetteShader = trap_R_RegisterShader( "gfx/2d/vignette" );	// RWA
 	cgs.media.regenShader = trap_R_RegisterShader("powerups/regen" );
 	cgs.media.hastePuffShader = trap_R_RegisterShader("hasteSmokePuff" );
 

@@ -994,6 +994,7 @@ void CG_PredictPlayerState( void ) {
 	cg_pmove.grapplePull = cgs.g_grapplePull;
 	cg_pmove.noFootsteps = cgs.noFootsteps || ( cgs.modeRules && cgs.modeRules->infected && cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED );	// RWA: no zombie footsteps in Infected
 	cg_pmove.duelPhysics = cgs.modeRules && cgs.modeRules->gametype == GT_TOURNAMENT && !cgs.modeRules->roundBased;	// RWA: QL duel movement settings for 1v1 and mt
+	cg_pmove.chaingunHMG = cgs.modeRules && cgs.modeRules->chaingunHMG;	// RWA: mode rule, same chaingun timing as the server
 	cg_pmove.autoHop = cg_autoHop.integer != 0 && cgs.pmove_autoHop;	// RWA: cg_autoHop (userinfo) and server pmove_AutoHop, so both pmoves match
 
 	// Like the comments described above, a player's state is entirely

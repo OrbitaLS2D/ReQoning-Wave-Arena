@@ -10,7 +10,7 @@ static	vec3_t	forward, right, up;
 static	vec3_t	muzzle;
 static	vec3_t	muzzle_origin; // for hitscan weapon trace
 
-#define NUM_NAILSHOTS 15
+#define NUM_NAILSHOTS	RWA_NAIL_COUNT	// RWA: nails per shot
 
 
 /*
@@ -74,7 +74,7 @@ qboolean CheckGauntletAttack( gentity_t *ent ) {
 
 	CalcMuzzlePointOrigin( ent, muzzle_origin, forward, right, up, muzzle );
 
-	VectorMA( muzzle_origin, ( 32.0 + 14.0 ), forward, end );
+	VectorMA( muzzle_origin, ( ent->client->ps.pm_flags & PMF_DUCKED ) ? RWA_GAUNTLET_RANGE_DUCKED : RWA_GAUNTLET_RANGE, forward, end );	// RWA: QL reach
 
 	G_DoTimeShiftFor( ent );	// RWA: Ratmod gauntlet lag rewind (TODO 33): trace against where the target was on the attacker's screen
 	trap_Trace( &tr, muzzle_origin, NULL, NULL, end, ent->s.number, MASK_SHOT );
@@ -156,10 +156,7 @@ void SnapVectorTowards( vec3_t v, vec3_t to ) {
 	}
 }
 
-#ifdef MISSIONPACK
-#define CHAINGUN_SPREAD		600
-#endif
-#define MACHINEGUN_SPREAD	200
+#define MACHINEGUN_SPREAD	RWA_SPREAD_MG	// RWA: QL
 #define	MACHINEGUN_DAMAGE	7
 #define	MACHINEGUN_TEAM_DAMAGE	5		// wimpier MG in teamplay
 
@@ -344,8 +341,7 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, gentity_t
 	// derive the right and up vectors from the forward vector, because
 	// the client won't have any other information
 	VectorNormalize2( origin2, forward );
-	PerpendicularVector( right, forward );
-	CrossProduct( forward, right, up );
+	BG_ShotgunBasis( forward, right, up );	// RWA: QL orientation, shared with cgame
 
 	// unlagged
 	G_DoTimeShiftFor( ent ); /* RWA-UNLAGGED */
@@ -377,6 +373,23 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, gentity_t
 
 	// unlagged
 	G_UndoTimeShiftFor( ent );
+
+	// RWA: one damage number per player hit by the blast
+	{
+		int i;
+		for ( i = 0; i < level.maxclients; i++ ) {
+			if ( rwaShotgunPlum[i] ) {
+				gentity_t *victim = &g_entities[i];
+				if ( victim->inuse && victim->client ) {
+					vec3_t at;
+					VectorCopy( victim->client->ps.origin, at );
+					at[2] += 32;
+					G_DamagePlum( ent, at, rwaShotgunPlum[i], WP_SHOTGUN );
+				}
+				rwaShotgunPlum[i] = 0;
+			}
+		}
+	}
 }
 
 
@@ -1033,13 +1046,7 @@ void FireWeapon( gentity_t *ent ) {
 		weapon_supershotgun_fire( ent );
 		break;
 	case WP_MACHINEGUN:
-		if ( g_gametype.integer != GT_TEAM ) {
-			//Bullet_Fire( ent, MACHINEGUN_SPREAD, MACHINEGUN_DAMAGE, MOD_MACHINEGUN );
-			Bullet_Fire( ent, MACHINEGUN_SPREAD, RWA_DAMAGE_MG, MOD_MACHINEGUN );	// RWA: was g_damageMG
-		} else {
-			//Bullet_Fire( ent, MACHINEGUN_SPREAD, MACHINEGUN_TEAM_DAMAGE, MOD_MACHINEGUN );
-			Bullet_Fire( ent, MACHINEGUN_SPREAD, RWA_DAMAGE_TEAM_MG, MOD_MACHINEGUN );	// RWA: was g_damageTeamMG
-		}
+		Bullet_Fire( ent, MACHINEGUN_SPREAD, RWA_DAMAGE_MG, MOD_MACHINEGUN );	// RWA: same MG damage in every mode
 		break;
 	case WP_GRENADE_LAUNCHER:
 		weapon_grenadelauncher_fire( ent );
@@ -1067,8 +1074,21 @@ void FireWeapon( gentity_t *ent ) {
 		weapon_proxlauncher_fire( ent );
 		break;
 	case WP_CHAINGUN:
-		//Bullet_Fire( ent, CHAINGUN_SPREAD, MACHINEGUN_DAMAGE, MOD_CHAINGUN );
-		Bullet_Fire( ent, CHAINGUN_SPREAD, RWA_DAMAGE_CG, MOD_CHAINGUN );	// RWA: was g_damageCG
+		if ( G_Mode()->chaingunHMG ) {
+			// RWA: ca-type modes: QL Heavy Machinegun, fixed spread, no spin-up
+			Bullet_Fire( ent, RWA_SPREAD_HMG, RWA_DAMAGE_HMG, MOD_CHAINGUN );
+		} else {
+			// RWA: QL chaingun: the spread widens as the barrel spins up
+			float spread = (float)(int)( ( (float)ent->client->ps.stats[STAT_CHAINGUN_SPINUP] / RWA_CG_SPIN_MAX )
+				* RWA_SPREAD_CG_MIN + RWA_SPREAD_CG_MIN );
+
+			if ( spread < 0 ) {
+				spread = 0;
+			} else if ( spread > 2 * RWA_SPREAD_CG_MIN ) {
+				spread = 2 * RWA_SPREAD_CG_MIN;
+			}
+			Bullet_Fire( ent, spread, RWA_DAMAGE_CG, MOD_CHAINGUN );
+		}
 		break;
 #endif
 	default:

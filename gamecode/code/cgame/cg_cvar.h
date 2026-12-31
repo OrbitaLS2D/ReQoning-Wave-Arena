@@ -147,6 +147,12 @@ CG_CVAR( cg_timescaleFadeEnd, "cg_timescaleFadeEnd", "1", 0 )
 CG_CVAR( cg_timescaleFadeSpeed, "cg_timescaleFadeSpeed", "0", 0 )
 CG_CVAR( cg_timescale, "timescale", "1", 0 )
 CG_CVAR( cg_scorePlum, "cg_scorePlums", "1", CVAR_USERINFO | CVAR_ARCHIVE )
+CG_CVAR( cg_damagePlum, "cg_damagePlum", "g mg sg gl rl lg rg pg bfg gh cg ng pl hmg", CVAR_ARCHIVE )	// RWA: QL damage numbers, all weapons
+CG_CVAR( cg_damagePlumColorStyle, "cg_damagePlumColorStyle", "1", CVAR_ARCHIVE )	// RWA: 1 fade, 2 damage colors, 3 weapon colors
+CG_CVAR( cg_crosshairHitStyle, "cg_crosshairHitStyle", "1", CVAR_ARCHIVE )	// RWA: QL default Damage Color
+CG_CVAR( cg_crosshairHitTime, "cg_crosshairHitTime", "200", CVAR_ARCHIVE )	// RWA: ms
+CG_CVAR( cg_waterWarp, "cg_waterWarp", "1", CVAR_ARCHIVE )	// RWA: QL default on
+CG_CVAR( cg_vignette, "cg_vignette", "0", CVAR_ARCHIVE )	// RWA: QL default off
 CG_CVAR( cg_smoothClients, "cg_smoothClients", "0", CVAR_USERINFO | CVAR_ARCHIVE )
 CG_CVAR( cg_cameraMode, "com_cameraMode", "0", CVAR_CHEAT )
 CG_CVAR( cg_noTaunt, "cg_noTaunt", "0", CVAR_ARCHIVE )

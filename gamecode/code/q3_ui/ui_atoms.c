@@ -856,7 +856,13 @@ void UI_DrawString( int x, int y, const char* str, int style, vec4_t color )
 	if ((style & UI_BLINK) && ((uis.realtime/BLINK_DIVISOR) & 1))
 		return;
 
-	if (style & UI_SMALLFONT)
+	if (style & UI_TINYFONT)
+	{
+		charw =	SMALLCHAR_WIDTH;
+		charh =	SMALLCHAR_HEIGHT;
+		ttfH  = 11.0f;	// RWA: smaller than UI_SMALLFONT (14)
+	}
+	else if (style & UI_SMALLFONT)
 	{
 		charw =	SMALLCHAR_WIDTH;
 		charh =	SMALLCHAR_HEIGHT;
@@ -983,6 +989,20 @@ void UI_DrawCenteredSizedString( int x, int y, int boxH, float fontH, const char
 	UI_DrawTTFString2( left, (float)y, (float)boxH, str, color, fontH, qfalse, qfalse );
 }
 
+// RWA: ON/OFF text centered in the compact switch
+void UI_DrawSwitchString( int px, float py, int pw, int ph, const char *str, qboolean on, vec4_t color ) {
+	float	x;
+	int		w;
+
+	w = UI_SizedStringWidth( str, 8.0f );
+	x = on ? px + 3 : px + pw - 3 - w;
+	if ( UI_TTFReady() ) {
+		UI_DrawTTFString2( x, py, (float)ph, str, color, 8.0f, qfalse, qfalse );
+	} else {
+		UI_DrawString( (int)x, (int)( py + ( ph - SMALLCHAR_HEIGHT ) / 2.0f ), str, UI_LEFT|UI_TINYFONT, color );
+	}
+}
+
 int UI_StringWidthN( const char *str, int maxChars, int style ) {
 	float ttfH, sc, w = 0.0f;
 	int charw, count = 0;
@@ -990,7 +1010,10 @@ int UI_StringWidthN( const char *str, int maxChars, int style ) {
 	if ( !str ) {
 		return 0;
 	}
-	if ( style & UI_SMALLFONT ) {
+	if ( style & UI_TINYFONT ) {
+		charw = SMALLCHAR_WIDTH;
+		ttfH  = 11.0f;
+	} else if ( style & UI_SMALLFONT ) {
 		charw = SMALLCHAR_WIDTH;
 		ttfH  = UI_SMALL_TTF_H;
 	} else if ( style & UI_GIANTFONT ) {
@@ -1088,6 +1111,9 @@ void UI_KeyEvent( int key, int down ) {
 	if (!uis.activemenu) {
 		return;
 	}
+	if ( down ) {
+		UI_RWA_TooltipKey();	// RWA: a key press hides the hover help; key-up does not
+	}
 
 	if (!down) {
 		if ( key == K_MOUSE1 ) {
@@ -1126,6 +1152,9 @@ void UI_MouseEvent( int dx, int dy )
 	// update virtual mouse cursor coordinates
 	uis.cursorx += dx * uis.cursorScaleR;
 	uis.cursory += dy * uis.cursorScaleR;
+	if ( dx || dy ) {
+		UI_RWA_TooltipMoved();	// RWA: moving the mouse hides the hover help
+	}
 	
 	// clamp virtual coordinates
 	if ( uis.cursorx < uis.screenXmin )
@@ -1466,6 +1495,8 @@ void UI_Refresh( int realtime )
 			uis.activemenu->draw();
 		else
 			Menu_Draw( uis.activemenu );
+
+		UI_RWA_DrawTooltip();	// RWA: hover help, above the page
 
 		if( uis.firstdraw ) {
 			UI_MouseEvent( 0, 0 );

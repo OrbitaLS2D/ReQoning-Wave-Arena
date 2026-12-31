@@ -570,6 +570,7 @@ enum {
 enum {
 	IGS_PLAYER,
 	IGS_MODEL,
+	IGS_TEAMENEMY,	// RWA: Team/Enemy Models
 	IGS_CONTROLS,
 	IGS_OPTIONS,
 	IGS_GRAPHICS,
@@ -727,6 +728,9 @@ static void IG_Setup_Event( int index )
 		break;
 	case IGS_MODEL:
 		UI_PlayerModelMenu();
+		break;
+	case IGS_TEAMENEMY:	// RWA: existing Team Enemy Models menu
+		UI_TeamEnemyModelsMenu();
 		break;
 	case IGS_CONTROLS:
 		UI_ControlsMenu();
@@ -1176,6 +1180,7 @@ static void IG_Setup_SubMenu( void )
 	DynamicMenu_SubMenuInit();
 
 	DynamicMenu_AddItem("Player", IGS_PLAYER, NULL, IG_Setup_Event);
+	DynamicMenu_AddItem("Team / Enemy Models", IGS_TEAMENEMY, NULL, IG_Setup_Event);	// RWA
 	DynamicMenu_AddItem("Model", IGS_MODEL, NULL, IG_Setup_Event);
 	DynamicMenu_AddItem("Controls", IGS_CONTROLS, NULL, IG_Setup_Event);
 	DynamicMenu_AddItem("Preferences", IGS_OPTIONS, NULL, IG_Setup_Event);

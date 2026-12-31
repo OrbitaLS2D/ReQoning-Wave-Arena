@@ -54,15 +54,15 @@ http://www.planetquake.com/uie
 #define	NUM_CROSSHAIRS			10
 
 // RWA: layout
-#define PREF_TOP				62		// first row of the panels
-#define PREF_ROW				15		// row height
+#define PREF_TOP				59      // first row of the panels
+#define PREF_ROW				14		// row height; 14 fits the screen-effect and plum rows
 #define PREF_SLIDER_BOX_GAP		3		// RWA: extra space between a slider and a boxed value below it
 #define PREF_SLIDER_SLIDER_GAP	6		// RWA: extra space between two sliders in a row
 #define PREF_FIELD_SLIDER_GAP	5		// RWA: extra space between a boxed value and a slider below it
 #define PREF_SLIDER_SECTION_GAP	4		// RWA: extra space between a slider and the next section header
 #define PREF_SLIDER_NEXT_GAP	3		// RWA: extra space between a slider and a plain value below it
 #define PREF_PREV_SLIDER_GAP	3		// RWA: extra space between a plain value and a slider below it
-#define PREF_HEAD				20		// section header height
+#define PREF_HEAD				15      // section header height
 #define PREF_COLW_MIN			276		// narrowest column that fits label + control + slider value
 #define PREF_LABELW				128		// label area (right-aligned) before the control, 16 chars
 #define PREF_PANEL_BOTTOM		410
@@ -80,7 +80,13 @@ static const char *pref_overlayNames[] = { "Off", "Top Right", "Bottom Right", N
 static const char *pref_autoActionNames[] = { "Off", "Record Demo", "Screenshot", "Both", NULL };
 static const char *pref_demoMsgNames[] = { "Off", "Full", "Short", NULL };
 static const char *pref_shotFormatNames[] = { "TGA", "JPEG", "PNG", NULL };	// RWA: r_screenshotFormat
-static const char *pref_gunNames[] = { "Off", "Swaying", "Stable", NULL };
+static const char *pref_gunNames[] = { "Off", "Swaying", "Stable", "See-through", NULL };
+static const char *pref_gunPosNames[] = { "Left", "Center", "Default", "Right", NULL };
+static const int pref_gunPosValues[] = { 18, 3, 0, -10 };
+static const char *pref_plumNames[] = { "All Weapons", "AoE Weapons", "Off", NULL };
+static const char *pref_plumStyleNames[] = { "1-Color Fade", "Damage Colors", "Weap Colors", NULL };
+static const int pref_plumStyleValues[] = { 1, 2, 3 };
+static const char *pref_hitStyleNames[] = { "No", "Damage Color", "Color Flash", "Pulse", "Damage Pulse", "Color Pulse", NULL };
 static const char *pref_chatPosNames[] = { "Bottom Left", "Top Left", NULL };
 static const char *pref_hitBeepNames[] = { "Off", "Single Tone", "By Damage", NULL };
 static const char *pref_killBeepNames[] = { "Off", "Ding", "Cha-Ching", "Gong", "Rimshot", NULL };
@@ -111,6 +117,9 @@ static const rwaOption_t pref_items[] = {
 	{ PT_LIST,		0, "Team Overlay",		"cg_drawTeamOverlay",	pref_overlayNames, NULL, 0, 0, 0, 0, "Teammates' health, armor, weapon and place" },
 	{ PT_RADIO,		0, "Medals",			"cg_drawRewards",		NULL, NULL, 0, 0, 0, 0, "Award medals and their announcer voice" },
 	{ PT_RADIO,		0, "Center Prints",		"cg_drawCenterPrint",	NULL, NULL, 0, 0, 0, 0, "Messages in the middle of the screen" },
+	{ PT_LIST,		0, "Damage Numbers",	"cg_damagePlum",		pref_plumNames, NULL, 0, 0, 0, PF_STRING, "Floating damage numbers: all weapons, area weapons, or off" },
+	{ PT_LIST,		0, "Damage Num Style",	"cg_damagePlumColorStyle", pref_plumStyleNames, pref_plumStyleValues, 0, 0, 0, 0, "Damage number colors: fade, by damage, or by weapon" },
+	{ PT_RADIO,		0, "Score Numbers",		"cg_scorePlums",		NULL, NULL, 0, 0, 0, 0, "Floating score numbers when you score" },
 
 	{ PT_SECTION,	0, "GAME" },
 	{ PT_RADIO,		0, "Predict Items",		"cg_predictItems",		NULL, NULL, 0, 0, 0, 0, "Item pickup predicted" },
@@ -125,27 +134,30 @@ static const rwaOption_t pref_items[] = {
 	{ PT_SECTION,	1, "VIEW & WEAPON" },
 	{ PT_RADIO,		1, "Widescreen FOV",	"cg_fovAdjust",			NULL, NULL, 0, 0, 0, 0, "Treat the FOV as 4:3 and widen it on wide screens" },
 	{ PT_SLIDER,	1, "View Bobbing",		"cg_bob",				NULL, NULL, 0, 20, 0.05f, 0, "View bob while running (0 = none, 1 = stock)" },
-	{ PT_SLIDER,	1, "Damage Flash",		"cg_screenDamageAlpha",	NULL, NULL, 0, 51, 5, 0, "Red flash when hit (200 = stock, 0 = none)" },
-	{ PT_LIST,		1, "Gun",				"cg_drawGun",			pref_gunNames, NULL, 0, 0, 0, 0, "Your gun: hidden, swaying or held still" },
+	{ PT_LIST,		1, "Gun",				"cg_drawGun",			pref_gunNames, NULL, 0, 0, 0, 0, "Your gun: hidden, swaying, held still, or see-through" },
+	{ PT_LIST,		1, "Gun Position",		"cg_gunY",				pref_gunPosNames, pref_gunPosValues, 0, 0, 0, 0, "Gun on the left, center, default, or right" },
 	{ PT_LIST,		1, "LG Beam",			"cg_lightningStyle",	pref_lgNames, NULL, 0, 0, 0, 0, "Lightning gun beam" },
 	{ PT_LIST,		1, "Rail Style",		"cg_oldRail",			pref_railNames, pref_railValues, 0, 0, 0, 0, "Railgun trail: core only, or core and rings" },
 	{ PT_SLIDER,	1, "Field of View",		"cg_fov",				NULL, NULL, 60, 140, 1, 0, "Field of view angle (default 100)" },
 	{ PT_FIELD,		1, "Zoom FOV",			"cg_zoomfov",			NULL, NULL, 1, 160, 5, PF_FLOAT, "Zoomed view angle (default 22.5)" },
-	{ PT_SLIDER,	1, "Weapon Kick",		"cg_kickScale",			NULL, NULL, 0, 20, 0.05f, 0, "View kick when hit (0 = none, 1 = stock)" },
 
 	{ PT_SECTION,	1, "CHAT & SOUND" },
 	{ PT_RADIO,		1, "Team Chats Only",	"cg_teamChatsOnly",		NULL, NULL, 0, 0, 0, 0, "Ignore chat that is not team chat" },
 	{ PT_LIST,		1, "Chat Position",		"cg_chatPosition",		pref_chatPosNames, NULL, 0, 0, 0, 0, "Where everyone's chat is drawn" },
 	{ PT_FIELD,		1, "Team Chat Lines",	"cg_teamChatHeight",	NULL, NULL, 0, 8, 2, 0, "Lines of team chat shown (0-8)" },
-	{ PT_FIELD,		1, "Team Chat Time",	"cg_teamChatTime",		NULL, NULL, 0, 60000, 5, 0, "How long team chat stays (milliseconds)" },
+	{ PT_FIELD,		1, "Team Chat Time",	"cg_teamChatTime",		NULL, NULL, 0, 60000, 5, PF_SECONDS, "How long team chat stays, in seconds" },
 	{ PT_FIELD,		1, "Chat Lines",		"cg_chatHeight",		NULL, NULL, 0, 8, 2, 0, "Lines of chat shown (0-8)" },
-	{ PT_FIELD,		1, "Chat Time",			"cg_chatTime",			NULL, NULL, 0, 60000, 5, 0, "How long chat stays (milliseconds)" },
+	{ PT_FIELD,		1, "Chat Time",			"cg_chatTime",			NULL, NULL, 0, 60000, 5, PF_SECONDS, "How long chat stays, in seconds" },
 	{ PT_LIST,		1, "Hit Beep",			"cg_hitBeep",			pref_hitBeepNames, NULL, 0, 0, 0, 0, "Sound when your shots hit" },
 	{ PT_LIST,		1, "Kill Beep",			"cg_killBeep",			pref_killBeepNames, NULL, 0, 0, 0, 0, "Sound when you frag someone" },
 	{ PT_RADIO,		1, "Ambient Sounds",	"s_ambient",			NULL, NULL, 0, 0, 0, 0, "Map background sounds (wind, machines)" },
 
 	{ PT_SECTION,	2, "EFFECTS" },
 	{ PT_RADIO,		2, "Blood",				"com_blood",			NULL, NULL, 0, 0, 0, 0, "Blood when players are hit" },
+	{ PT_SLIDER,	2, "Screen Shake On Hit",	"cg_kickScale",		NULL, NULL, 0, 20, 0.05f, 0, "Screen shake when hit (0 = off)" },
+	{ PT_SLIDER,	2, "Damage Flash",		"cg_screenDamageAlpha",	NULL, NULL, 0, 51, 5, 0, "Red flash when hit (200 = stock, 0 = none)" },
+	{ PT_RADIO,		2, "Water Warp",		"cg_waterWarp",			NULL, NULL, 0, 0, 0, 0, "View warp while underwater" },
+	{ PT_RADIO,		2, "Vignette",			"cg_vignette",			NULL, NULL, 0, 0, 0, 0, "Darken the edges of the screen" },
 	{ PT_RADIO,		2, "Grey Dead Bodies",	"cg_deadBodyDarken",	NULL, NULL, 0, 0, 0, 0, "Dead bodies turn grey (with an enemy model)" },
 	{ PT_RADIO,		2, "Marks On Walls",	"cg_marks",				NULL, NULL, 0, 0, 0, 0, "Bullet holes and scorch marks" },
 	{ PT_RADIO,		2, "Ejecting Brass",	"cg_brassTime",			NULL, NULL, 0, 0, 0, PF_RESET, "Shell casings from MG and SG" },
@@ -161,6 +173,8 @@ static const rwaOption_t pref_items[] = {
 	{ PT_SECTION,	2, "CROSSHAIR" },
 	{ PT_CROSSHAIR,	2, "Crosshair",			"cg_drawCrosshair",		NULL, NULL, 0, NUM_CROSSHAIRS, 0, 0, "Click or use the arrows to change" },
 	{ PT_LIST,		2, "Identify Target",	"cg_drawCrosshairNames", pref_identifyNames, NULL, 0, 0, 0, 0, "Name of the player under the crosshair" },
+	{ PT_LIST,		2, "Hit Style",			"cg_crosshairHitStyle",	pref_hitStyleNames, NULL, 0, 0, 0, 0, "Crosshair reaction when your shots hit" },
+	{ PT_RADIO,		2, "Health Color",		"cg_crosshairHealth",	NULL, NULL, 0, 0, 0, 0, "Crosshair color follows your health" },
 };
 #define NUM_PREF_ITEMS	( sizeof( pref_items ) / sizeof( pref_items[0] ) )
 
@@ -352,7 +366,7 @@ static void Crosshair_Draw( void *self ) {
 	x = s->generic.x;
 	y =	s->generic.y;
 
-	style = UI_SMALLFONT;
+	style = UI_MenuFont( s->generic.flags );
 	focus = (s->generic.parent->cursor == s->generic.menuPosition);
 
 	if ( s->generic.flags & QMF_GRAYED )
@@ -417,6 +431,8 @@ Preferences_Draw
 RWA: background panels, section headers and slider values, then the items
 =================
 */
+static int Preferences_Slot( int i );
+
 static void Preferences_Draw( void ) {
 	const rwaOption_t	*p;
 	rwaOptionWidget_t	*w;
@@ -438,7 +454,27 @@ static void Preferences_Draw( void ) {
 		}
 		if ( p->type == PT_SECTION ) {
 			x = w->x - PREF_LABELW - 6;
-			UI_RWA_DrawSection( x, w->y, s_preferences.colW - 22, p->label );
+			UI_RWA_DrawSettingsSection( x, w->y, s_preferences.colW - 22, p->label );
+		}
+	}
+
+	// RWA: alternating scoreboard-style row shading, drawn under the highlight
+	{
+		int		stripe[3] = { 0, 0, 0 };
+		int		slot2;
+		float	rh;
+		for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+			p = &pref_items[i];
+			w = &s_preferences.w[i];
+			if ( w->page != s_preferences.page || p->type == PT_SECTION ) {
+				continue;
+			}
+			slot2 = Preferences_Slot( i );
+			rh = ( p->type == PT_CROSSHAIR ) ? PREF_ROW + 8 : PREF_ROW;
+			if ( stripe[slot2] & 1 ) {
+				UI_RWA_DrawRowShade( s_preferences.colX[slot2] + 2, w->y - 1, s_preferences.colW - 7, rh );
+			}
+			stripe[slot2]++;
 		}
 	}
 
@@ -543,7 +579,7 @@ static void Preferences_AlignColumns( void ) {
 		}
 		w = &s_preferences.w[i];
 		slot = Preferences_Slot( i );
-		c->flags |= QMF_RWA_COLALIGN;
+		c->flags |= QMF_RWA_COLALIGN | QMF_RWA_COMPACT;
 		c->rwaLabelX = (int)( s_preferences.colX[slot] + 4 );
 		c->rwaRight = (int)( s_preferences.colX[slot] + s_preferences.colW - 3 - PREF_RIGHT_MARGIN );
 		c->left = c->rwaLabelX - 2;
@@ -611,7 +647,7 @@ static void Preferences_MenuInit( void ) {
 		w->x = s_preferences.colX[slot] + 4 + PREF_LABELW + 6;
 		if ( p->type == PT_SECTION ) {
 			if ( y[col] > PREF_TOP ) {
-				y[col] += 6;
+				y[col] += 4;
 			}
 			w->y = y[col];
 			y[col] += PREF_HEAD;

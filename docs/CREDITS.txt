@@ -358,7 +358,8 @@ Productions. OrbitaL uses Xonotic's reptilian player sounds (see "Sounds").
 Original RWA menu art is by OrbitaLS2D. Copyright Pew Pew Productions. It is the themed art in assets/menu/ (buttons,
 frames, tabs, medal_victory, cursor, unknownmap, rwa_loadback, the connecting-screen
 shot rwa_connectshot), the themed controls in assets/menu/uie_art/, and
-assets/ui/assets/rwa_menuback.jpg.
+assets/ui/assets/rwa_menuback.png and assets/ui/assets/rwa_menuback_wordless.png.
+The ghost gun and vignette images (assets/gfx/2d/ghostgun.png, assets/gfx/2d/vignette.png) are also RWA art.
 
 RWA in-game art (1.02) is by OrbitaLS2D. Copyright Pew Pew Productions. It
 is the RWA crests, marks and wordmarks that replace id-derived and

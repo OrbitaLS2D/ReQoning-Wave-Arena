@@ -774,7 +774,7 @@ returns qfalse in case of invalid userinfo
 */
 qboolean ClientUserinfoChanged( int clientNum ) {
 	gentity_t *ent;
-	int		teamTask, teamLeader, health;
+	int		teamTask, teamLeader;
 	char	*s;
 	char	model[MAX_QPATH];
 	char	headModel[MAX_QPATH];
@@ -842,22 +842,21 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 		}
 	}
 
-	// set max health
+	// RWA: handicap is always 100; the userinfo value is ignored.
+	// Keep the mode's max health, as QL does, when userinfo changes.
+	client->pers.maxHealth = HEALTH_SOFT_LIMIT;
+	if ( G_Mode()->infected && client->ps.stats[STAT_MAX_HEALTH] > 0
+		&& ( client->sess.sessionTeam == TEAM_RED || client->sess.sessionTeam == TEAM_BLUE ) ) {
+		client->pers.maxHealth = G_Mode()->startHealth;
+		if ( client->sess.sessionTeam == TEAM_RED ) {
+			client->pers.maxHealth += 50;
+		}
+	} else if ( G_Mode()->roundBased && !G_Mode()->infected && G_Mode()->startHealth > 0 ) {
+		client->pers.maxHealth = G_Mode()->startHealth;
+	}
 #ifdef MISSIONPACK
 	if (client->ps.powerups[PW_GUARD]) {
 		client->pers.maxHealth = HEALTH_SOFT_LIMIT*2;
-	} else {
-		health = atoi( Info_ValueForKey( userinfo, "handicap" ) );
-		client->pers.maxHealth = health;
-		if ( client->pers.maxHealth < 1 || client->pers.maxHealth > HEALTH_SOFT_LIMIT ) {
-			client->pers.maxHealth = HEALTH_SOFT_LIMIT;
-		}
-	}
-#else
-	health = atoi( Info_ValueForKey( userinfo, "handicap" ) );
-	client->pers.maxHealth = health;
-	if ( client->pers.maxHealth < 1 || client->pers.maxHealth > HEALTH_SOFT_LIMIT ) {
-		client->pers.maxHealth = HEALTH_SOFT_LIMIT;
 	}
 #endif
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
@@ -886,6 +885,9 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	// set model
 	Q_strncpyz( model, Info_ValueForKey( userinfo, "model" ), sizeof( model ) );
 	Q_strncpyz( headModel, Info_ValueForKey( userinfo, "headmodel" ), sizeof( headModel ) );
+	// RWA: split models are not allowed; publish the body model as the head.
+	// The saved headmodel cvar is left alone and ignored.
+	Q_strncpyz( headModel, model, sizeof( headModel ) );
 
 	// team task (0 = none, 1 = offence, 2 = defence)
 	teamTask = atoi(Info_ValueForKey(userinfo, "teamtask"));
@@ -1677,11 +1679,8 @@ void ClientSpawn(gentity_t *ent) {
 	client->airOutTime = level.time + 12000;
 
 	trap_GetUserinfo( index, userinfo, sizeof(userinfo) );
-	// set max health
-	client->pers.maxHealth = atoi( Info_ValueForKey( userinfo, "handicap" ) );
-	if ( client->pers.maxHealth < 1 || client->pers.maxHealth > HEALTH_SOFT_LIMIT ) {
-		client->pers.maxHealth = HEALTH_SOFT_LIMIT;
-	}
+	// set max health; RWA: fixed handicap 100, userinfo value ignored
+	client->pers.maxHealth = HEALTH_SOFT_LIMIT;
 	// clear entity values
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 	// RWA: QL CA: max health is the mode's starting health (200 in ca, rwa,

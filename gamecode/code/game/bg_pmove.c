@@ -6,6 +6,7 @@
 #include "q_shared.h"
 #include "bg_public.h"
 #include "bg_local.h"
+#include "g_tuning.h"	// RWA: shared weapon fire timing
 
 pmove_t		*pm;
 pml_t		pml;
@@ -1729,6 +1730,7 @@ static void PM_FinishWeaponChange( void ) {
 	pm->ps->weaponstate = WEAPON_RAISING;
 	pm->ps->eFlags &= ~EF_FIRING;
 	pm->ps->weaponTime += 200;	// RWA: QL pmove_WeaponRaiseTime 200 (was 250)
+	pm->ps->stats[STAT_CHAINGUN_SPINUP] = 0;	// RWA: QL resets chaingun spin on a weapon change
 	PM_StartTorsoAnim( TORSO_RAISE );
 }
 
@@ -1750,6 +1752,26 @@ static void PM_TorsoAnimation( void ) {
 	}
 }
 
+
+#ifdef MISSIONPACK
+/*
+==================
+PM_ChaingunSpin
+
+RWA: as QL, the chaingun spins up while firing and down while idle, 0..1000.
+==================
+*/
+static void PM_ChaingunSpin( int change ) {
+	int spin = pm->ps->stats[STAT_CHAINGUN_SPINUP] + change;
+
+	if ( spin < 0 ) {
+		spin = 0;
+	} else if ( spin > RWA_CG_SPIN_MAX ) {
+		spin = RWA_CG_SPIN_MAX;
+	}
+	pm->ps->stats[STAT_CHAINGUN_SPINUP] = spin;
+}
+#endif
 
 /*
 ==============
@@ -1844,6 +1866,11 @@ static void PM_Weapon( void ) {
 	if ( ! (pm->cmd.buttons & BUTTON_ATTACK) ) {
 		pm->ps->weaponTime = 0;
 		pm->ps->weaponstate = WEAPON_READY;
+#ifdef MISSIONPACK
+		if ( !pm->chaingunHMG ) {
+			PM_ChaingunSpin( -pml.msec );	// RWA: QL chaingun spins down while idle
+		}
+#endif
 		return;
 	}
 
@@ -1904,7 +1931,7 @@ static void PM_Weapon( void ) {
 		addTime = 1500;
 		break;
 	case WP_BFG:
-		addTime = 200;
+		addTime = RWA_FIRE_BFG_MS;	// RWA: QL
 		break;
 	case WP_GRAPPLING_HOOK:
 		addTime = 400;
@@ -1917,7 +1944,15 @@ static void PM_Weapon( void ) {
 		addTime = 800;
 		break;
 	case WP_CHAINGUN:
-		addTime = 30;
+		if ( pm->chaingunHMG ) {
+			addTime = RWA_FIRE_HMG_MS;	// RWA: ca-type modes, QL Heavy Machinegun, no spin-up
+		} else {
+			addTime = RWA_FIRE_CG_MS;	// RWA: QL chaingun, half rate until spun up
+			if ( pm->ps->stats[STAT_CHAINGUN_SPINUP] < RWA_CG_SPIN_MAX ) {
+				addTime *= 2;
+			}
+			PM_ChaingunSpin( addTime );
+		}
 		break;
 #endif
 	}

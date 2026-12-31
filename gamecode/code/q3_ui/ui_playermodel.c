@@ -724,17 +724,13 @@ static void PlayerModel_SaveChanges( void )
 	Q_strlwr(model);
 	trap_Cvar_Set( "team_model", model );
 
-	strcpy(model, s_playermodel.model.team_headskin);
-	Q_strlwr(model);
-	trap_Cvar_Set( "team_headmodel", model );
+	// RWA: leave the saved team_headmodel alone; it is ignored
 
 	strcpy(model, s_playermodel.model.modelskin);
 	Q_strlwr(model);
 	trap_Cvar_Set( "model", model );
 
-	strcpy(model, s_playermodel.model.headskin);
-	Q_strlwr(model);
-	trap_Cvar_Set( "headmodel", model );
+	// RWA: leave the saved headmodel alone; it is ignored
 }
 
 
@@ -747,6 +743,10 @@ PlayerModel_ShowControls
 static void PlayerModel_ShowControls( void )
 {
 	int i;
+
+	// RWA: split models are not allowed
+	s_playermodel.forceHeadMatch.curvalue = 1;
+	s_playermodel.modelChange.curvalue = MODELCHANGE_BODY;
 
 	if (s_playermodel.showAnim) {
 		// background artwork, already inactive
@@ -1061,7 +1061,7 @@ static void PlayerModel_MenuEvent( void* ptr, int event )
 
 			tmp = s_playermodel.otherheadstate;
 			s_playermodel.otherheadstate = s_playermodel.forceHeadMatch.curvalue;
-			s_playermodel.forceHeadMatch.curvalue = tmp;
+			s_playermodel.forceHeadMatch.curvalue = 1;	// RWA: no split models
 
 			UIE_PlayerInfo_DrawTeamModel( &s_playermodel.model, s_playermodel.teamModel.curvalue);
 
@@ -2031,8 +2031,10 @@ static void PlayerModel_MenuInit( void )
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.reset );	// RWA: RESET button
 	// RWA: no Animate button / animation list (its panel covered the model
 	// grid); the preview keeps its rotate and stop controls
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.forceHeadMatch );
-	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.modelChange );
+	// RWA: split models are gone, so Choose Body / Choose Head and
+	// Split model / Simple model are not shown
+	s_playermodel.forceHeadMatch.curvalue = 1;
+	s_playermodel.modelChange.curvalue = MODELCHANGE_BODY;
 	Menu_AddItem( &s_playermodel.menu,	&s_playermodel.teamModel );
 
 	// set initial states

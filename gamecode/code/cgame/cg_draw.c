@@ -2202,6 +2202,13 @@ static void CG_DrawCrosshair( void ) {
 		h *= ( 1 + f );
 	}
 
+	{
+		vec4_t hitColor;
+		if ( CG_CrosshairHitStyle( &w, &h, hitColor ) ) {	// RWA: QL crosshair hit style
+			trap_R_SetColor( hitColor );
+		}
+	}
+
 	x = cg_crosshairX.integer;
 	y = cg_crosshairY.integer;
 
@@ -2690,6 +2697,12 @@ static void CG_Draw2D( stereoFrame_t stereoFrame )
 		return;
 	}
 
+	if ( cg_vignette.integer && cgs.media.vignetteShader ) {	// RWA: under the HUD
+		trap_R_DrawStretchPic( 0, 0, cgs.glconfig.vidWidth, cgs.glconfig.vidHeight, 0, 0, 1, 1, cgs.media.vignetteShader );
+	}
+
+	CG_DrawDamagePlums();	// RWA: QL damage numbers, also while following
+
 	if ( cg.snap->ps.pm_type == PM_INTERMISSION ) {
 		CG_DrawIntermission();
 		CG_DrawStatsPanel();	// RWA: end-of-match stats panel (TODO 12)
@@ -3107,4 +3120,68 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 
 	// draw status bar and other floating elements
  	CG_Draw2D( stereoView );
+}
+
+/*
+==================
+RWA: QL crosshair hit styles
+0 No, 1 Damage Color, 2 Color Flash, 3 Pulse, 4 Damage Pulse, 5 Color Pulse
+==================
+*/
+static int cg_crosshairHitAt;
+static int cg_crosshairHitLevel;
+
+void CG_RecordCrosshairHit( void ) {
+	int damage = cg.snap ? ( cg.snap->ps.persistant[PERS_ATTACKEE_ARMOR] & 0xFF ) : 0;
+
+	if ( damage >= 75 ) {
+		cg_crosshairHitLevel = 4;
+	} else if ( damage >= 50 ) {
+		cg_crosshairHitLevel = 3;
+	} else if ( damage >= 25 ) {
+		cg_crosshairHitLevel = 2;
+	} else {
+		cg_crosshairHitLevel = 1;
+	}
+	cg_crosshairHitAt = cg.time;
+}
+
+qboolean CG_CrosshairHitStyle( float *w, float *h, vec4_t color ) {
+	int style = cg_crosshairHitStyle.integer;
+	float elapsed, fraction;
+	qboolean tint, grow, damageSized, custom;
+
+	if ( style < 1 || style > 5 ) {
+		return qfalse;
+	}
+	elapsed = (float)( cg.time - cg_crosshairHitAt );
+	if ( !( elapsed > 0 ) || !( cg_crosshairHitTime.value > elapsed ) ) {
+		return qfalse;
+	}
+	fraction = elapsed / cg_crosshairHitTime.value;
+	tint = ( style == 1 || style == 2 || style == 4 || style == 5 );
+	grow = ( style == 3 || style == 4 || style == 5 );
+	damageSized = ( style == 4 );
+	custom = ( style == 2 || style == 5 );
+	if ( grow ) {
+		float amount = damageSized ? (float)cg_crosshairHitLevel : 1.0f;
+		float factor = amount * fraction + 1.0f;
+		*w *= factor;
+		*h *= factor;
+	}
+	if ( !tint ) {
+		return qfalse;
+	}
+	if ( custom ) {
+		color[0] = 1; color[1] = 0; color[2] = 0; color[3] = 1;	// QL default hit color is red
+		return qtrue;
+	}
+	color[0] = 0.25f; color[1] = 0.5f; color[2] = 1; color[3] = 1;
+	switch ( cg_crosshairHitLevel ) {
+	case 2: color[0] = 1; color[1] = 1; color[2] = 0; break;
+	case 3: color[0] = 1; color[1] = 0.5f; color[2] = 0; break;
+	case 4: color[0] = 1; color[1] = 0; color[2] = 0; break;
+	default: break;
+	}
+	return qtrue;
 }

@@ -402,19 +402,22 @@ name <text>  [default: UnnamedPlayer; flags: archived, not in config, userinfo]
     your player name.
 
 model <model/skin> ; headmodel <model/skin>  [default: grism, grism; flags: archived, not in config, userinfo]
-    your player model and head model, optionally with a skin after a slash. The model command sets
+    your player model, optionally with a skin after a slash. The head always matches the body model
+    and skin; a different headmodel is ignored. The model command sets
     these. Old saved configs that select smarine fall back to the default model; that model is now
     praetor. See docs/players.md.
 
 team_model <model/skin> ; team_headmodel <model/skin>  [default: grism, grism; flags: archived, not in config, userinfo]
-    player model and head model chosen for team games in the player model menu.
+    player model chosen for team games in the player model menu. The head always matches the body
+    model and skin; a different team_headmodel is ignored.
 
 color1 <0-9> ; color2 <0-9>  [default: 4, 5; flags: archived, userinfo]
     Railgun colors: color1 core, color2 rings. 1 red, 2 green, 3 yellow, 4 blue, 5 magenta, 6 cyan,
     7 white, 8 orange, 9 indigo, 0 violet; other characters = white.
 
 handicap <1-100>  [default: 100; flags: archived, not in config, userinfo]
-    starting and maximum health. Values outside 1-100 count as 100.
+    Ignored. The server uses 100 for every player and bot, and damage is not
+    scaled by handicap or maximum health. An old saved handicap value is harmless.
 
 sex <male|female|neuter>  [default: male; flags: archived, not in config, userinfo]
     Player gender sent to the server; bots set it from their character.

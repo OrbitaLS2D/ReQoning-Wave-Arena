@@ -92,22 +92,21 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 // RWA: weapon numbers (were g_damage* / g_splash* / g_velocityRL / g_sgPellets*)
 #define RWA_DAMAGE_G				50		// RWA: gauntlet
-#define RWA_DAMAGE_MG				7		// RWA: machinegun
-#define RWA_DAMAGE_TEAM_MG			5		// RWA: machinegun in team modes
+#define RWA_DAMAGE_MG	5	// RWA: machinegun, every mode (QL g_damage_mg)
+#define RWA_DAMAGE_TEAM_MG	5	// RWA: machinegun in team modes, same as every mode
 #define RWA_DAMAGE_SG				5		// RWA: shotgun, per pellet (QL value; was 10)
-#define RWA_SG_PELLETS				20		// RWA: shotgun pellet count, 1 center + the three rings below (QL count; was 11)
-#define RWA_SG_PELLET_SPREAD		800		// RWA: shotgun spread, outer ring radius in DEFAULT_SHOTGUN_SPREAD units (was 700, random square)
-// RWA: fixed shotgun pattern, the same every shot (BG_ShotgunPelletOffset).
-// Ring radius is a fraction of RWA_SG_PELLET_SPREAD; pellets in a ring are
-// evenly spaced from the start angle, and the start angles are staggered so
-// the rings do not line up. Counts must add up to RWA_SG_PELLETS - 1.
-#define RWA_SG_RING1_COUNT			4		// RWA: inner ring pellets
-#define RWA_SG_RING1_FRACTION		0.33f	// RWA: inner ring radius / spread
-#define RWA_SG_RING1_START			5.0f	// RWA: inner ring first pellet angle, degrees
+#define RWA_SG_PELLETS				20		// RWA: shotgun pellet count, the three rings below, no center pellet (QL)
+#define RWA_SG_PELLET_SPREAD		750		// RWA: shotgun spread, outer ring radius in DEFAULT_SHOTGUN_SPREAD units (QL; was 800)
+// RWA: fixed shotgun pattern, the same every shot (BG_ShotgunPelletOffset), as QL.
+// Ring radii are 250, 500 and 750; pellets in a ring are evenly spaced from the
+// start angle. Counts must add up to RWA_SG_PELLETS.
+#define RWA_SG_RING1_COUNT			6		// RWA: inner ring pellets
+#define RWA_SG_RING1_FRACTION		( 250.0f / 750.0f )	// RWA: inner ring radius / spread
+#define RWA_SG_RING1_START			0.0f	// RWA: inner ring first pellet angle, degrees
 #define RWA_SG_RING2_COUNT			6		// RWA: middle ring pellets
-#define RWA_SG_RING2_FRACTION		0.66f	// RWA: middle ring radius / spread
-#define RWA_SG_RING2_START			10.0f	// RWA: middle ring first pellet angle, degrees
-#define RWA_SG_RING3_COUNT			9		// RWA: outer ring pellets
+#define RWA_SG_RING2_FRACTION		( 500.0f / 750.0f )	// RWA: middle ring radius / spread
+#define RWA_SG_RING2_START			38.873f	// RWA: middle ring first pellet angle, degrees (QL offset: 30 radians, less full turns)
+#define RWA_SG_RING3_COUNT			8		// RWA: outer ring pellets
 #define RWA_SG_RING3_FRACTION		1.0f	// RWA: outer ring radius / spread
 #define RWA_SG_RING3_START			0.0f	// RWA: outer ring first pellet angle, degrees
 #define RWA_DAMAGE_GL				100		// RWA: grenade direct
@@ -116,18 +115,40 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_DAMAGE_RL				100		// RWA: rocket direct
 #define RWA_SPLASH_DAMAGE_RL		84		// RWA: rocket splash (QL g_splashdamage_rl 84; was 100)
 #define RWA_SPLASH_RADIUS_RL		120		// RWA: rocket splash radius
-#define RWA_VELOCITY_RL				900		// RWA: rocket speed
-#define RWA_DAMAGE_LG				8		// RWA: lightning per hit
-#define RWA_DAMAGE_RG				100		// RWA: railgun
+#define RWA_VELOCITY_RL	1000	// RWA: rocket speed (QL g_velocity_rl)
+#define RWA_DAMAGE_LG	6	// RWA: lightning per hit (QL g_damage_lg)
+#define RWA_DAMAGE_RG	80	// RWA: railgun (QL g_damage_rg)
 #define RWA_DAMAGE_PG				20		// RWA: plasma direct
 #define RWA_SPLASH_DAMAGE_PG		15		// RWA: plasma splash
 #define RWA_SPLASH_RADIUS_PG		20		// RWA: plasma splash radius
 #define RWA_DAMAGE_BFG				100		// RWA: BFG direct
 #define RWA_SPLASH_DAMAGE_BFG		100		// RWA: BFG splash
-#define RWA_SPLASH_RADIUS_BFG		120		// RWA: BFG splash radius
-#define RWA_DAMAGE_NG				20		// RWA: nailgun
+#define RWA_SPLASH_RADIUS_BFG	80	// RWA: BFG splash radius (QL g_splashradius_bfg)
+#define RWA_DAMAGE_NG	12	// RWA: nailgun, per nail (QL g_damage_ng)
 #define RWA_DAMAGE_PL				100		// RWA: prox mine
 #define RWA_SPLASH_RADIUS_PL		150		// RWA: prox mine splash radius
-#define RWA_DAMAGE_CG				7		// RWA: chaingun
+#define RWA_DAMAGE_CG	8	// RWA: chaingun (QL g_damage_cg)
+
+#define RWA_VELOCITY_BFG			1800	// RWA: BFG speed (QL g_velocity_bfg)
+#define RWA_FIRE_BFG_MS				300		// RWA: BFG fire interval (QL weapon_reload_bfg)
+#define RWA_SPREAD_MG				150		// RWA: machinegun spread (QL)
+#define RWA_GAUNTLET_RANGE			48.0f	// RWA: gauntlet reach from the eye, standing (QL 5 + 43)
+#define RWA_GAUNTLET_RANGE_DUCKED	46.0f	// RWA: gauntlet reach from the eye, ducked (QL 3 + 43)
+
+#define RWA_NAIL_COUNT				10		// RWA: nails per shot (QL g_nailcount)
+#define RWA_NAIL_SPREAD				400		// RWA: nail spread (QL g_nailspread)
+#define RWA_NAIL_SPEED				1000	// RWA: minimum nail speed (QL g_nailspeed)
+#define RWA_NAIL_SPEED_RANDOM		1800	// RWA: added random nail speed: 1000 to 2800 (QL)
+#define RWA_NAIL_LIFETIME_MS		4500	// RWA: nail lifetime (QL); RWA nails do not bounce
+
+// RWA: chaingun in ca-type modes acts as QL's Heavy Machinegun, without spin-up
+#define RWA_DAMAGE_HMG				8		// RWA: QL g_damage_hmg
+#define RWA_FIRE_HMG_MS				75		// RWA: QL weapon_reload_hmg
+#define RWA_SPREAD_HMG				350		// RWA: QL HMG_SPREAD
+
+// RWA: chaingun in every other mode, QL's chaingun with spin-up
+#define RWA_FIRE_CG_MS				50		// RWA: QL weapon_reload_cg; doubled until fully spun up
+#define RWA_SPREAD_CG_MIN			700		// RWA: QL CHAINGUN_SPREAD_MIN, widening to twice this
+#define RWA_CG_SPIN_MAX				1000	// RWA: fully spun up
 
 #endif

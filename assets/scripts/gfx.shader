@@ -66,7 +66,7 @@ menuback
 		// RWA: textures/sfx/logo2048.tga is not in RWA or the id paks
 		// (this file came from a high-res gfx.shader; id only ships logo512).
 		// Same art as rwa_menuback, used if that shader fails to load.
-		map ui/assets/rwa_menuback.jpg
+		map ui/assets/rwa_menuback.png
 		rgbGen identity
 	}
 }
@@ -85,7 +85,7 @@ menubackRagePro	// blends turn to shit on rage pro, so skip it
 	nomipmaps
 	{
 		// RWA: textures/sfx/logo1024.tga is also missing; same fallback art
-		map ui/assets/rwa_menuback.jpg
+		map ui/assets/rwa_menuback.png
 	}
 }
 levelShotDetail
@@ -1592,5 +1592,27 @@ bloodExplosion
 	{
 		animmap 5 models/weaphits/blood201.png models/weaphits/blood202.png models/weaphits/blood203.png models/weaphits/blood204.png models/weaphits/blood205.png
 		blendFunc blend
+	}
+}
+
+// RWA: see-through first-person gun (cg_drawGun 3)
+ghostWeaponShader
+{
+	nopicmip
+	{
+		map gfx/2d/ghostgun.png
+		blendfunc add
+		tcGen environment
+	}
+}
+
+// RWA: screen vignette (cg_vignette)
+gfx/2d/vignette
+{
+	nopicmip
+	nomipmaps
+	{
+		map gfx/2d/vignette.png
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 	}
 }

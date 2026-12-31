@@ -4,6 +4,24 @@
 
 ## 1.16 beta — 2026-12-30
 
+- Weapons now use more Quake Live standard values:
+  - Machinegun damage is 5 in every mode (was 7 outside the team-deathmatch gametype), and its spread is 150 (was 200). Lightning gun damage is 6 (was 8); railgun damage is 80 (was 100).
+  - Rocket speed is 1000 (was 900). BFG fires every 300 ms (was 200), with splash radius 80 (was 120) and speed 1800 (was 2000).
+  - Shotgun uses Quake Live's fixed 20-pellet pattern: no center pellet, rings of 6, 6 and 8, outer spread 750 (was 800). The server and client use the same pattern.
+  - Gauntlet reach is 48 units standing and 46 ducked (was 46).
+  - Nailgun fires 10 nails of 12 damage (was 15 of 20), with spread 400 (was 500), speed 1000–2800 (was 555–2355) and a 4.5 s lifetime (was 10 s). Nails still do not bounce.
+  - Chaingun damage is 8 (was 7). In ca, rwa, ta and rfa it fires like Quake Live's Heavy Machinegun: every 75 ms with spread 350 and no spin-up. In other modes it is Quake Live's chaingun: every 100 ms for the first 10 shots, then every 50 ms, with spread widening from 700 to 1400 (was a fixed 30 ms and spread 600).
+  - Ammo, Scout, Doubler, and the grapple are unchanged.
+
+- Weapons now do their base damage and knockback for every player, as in Quake Live by default: no 2x damage in ca, rwa, ta and rfa (a railgun hit does 80) and no 1.5x damage for Infected survivors. Hit sounds use the actual damage. The Guard rune no longer halves outgoing damage; as in Quake Live, it halves damage received by its holder.
+- Handicap is fixed at 100 for all players and bots, and bots no longer get reduced health at lower skill levels. The server ignores the client's handicap value; an old saved handicap cvar is harmless.
+
+- Hit feedback and view effects now follow Quake Live's damage kick timing and view bob, while keeping RWA's red damage flash and zoom. New options add floating damage numbers for your own hits, crosshair reactions to hits, a switch for underwater view warp, an optional vignette, and a see-through or repositioned first-person weapon. See the client cvar docs for values.
+
+- Menus: Preferences, System and Controls use compact, consistent setting rows, smaller on/off switches and alternating row shading. Chat times are shown in seconds in Preferences; the cvars still use milliseconds. Screen effects are grouped together, and Crosshair has a Health Color switch. Hovering over a menu option with help shows a tooltip. Menu text is rendered at the screen's resolution, and menu backgrounds and controls use higher-resolution RWA artwork.
+
+- The in-game ESC menu has Team / Enemy Models under Player. Player heads always match the body model and skin, for humans and bots, including forced team and enemy models; the separate head choice was removed from the menus.
+
 - Locked server settings for consistent games across servers: `g_warmup` 10, `server_teleportMissiles` 1, `bot_rocketjump` 1, `g_forcerespawn` 20, `pmove_fixed` 0, `pmove_msec` 8 and `pmove_float` 1. They can only change on a devmap or with `developer 1`; otherwise the game restores the locked value at map load and during play, and prints one console note. `pmove_AutoHop` is still admin-settable. Single player keeps its own countdown. Start Server and Skirmish no longer show or write the warmup, respawn and pmove controls, and menu-started games use `g_forcerespawn` 20. Saved old menu cvars have no effect.
 
 - Removed the selectable item ruleset: the `g_ruleset` cvar, the `ruleset` vote, the `applyruleset` command, and the Ruleset choices in Create Server, Practice and the Call Vote menu. Map entity spawn flags are now hardcoded per mode, like in id's game: `rctf` and `1fctf` use Team Arena flags, and every other mode (including `ctf`, `ictf` and the other instagib modes) uses Quake 3 Arena flags. An old saved `ui_rulesetChoice` is harmless and can be deleted.

@@ -515,17 +515,17 @@ static void RadioButton_Draw( menuradiobutton_s *rb )
 	if ( rb->generic.flags & QMF_GRAYED )
 	{
 		color = text_color_disabled;
-		style = UI_LEFT|UI_SMALLFONT;
+		style = UI_LEFT|UI_MenuFont( rb->generic.flags );
 	}
 	else if ( focus )
 	{
 		color = text_color_highlight;
-		style = UI_LEFT|UI_PULSE|UI_SMALLFONT;
+		style = UI_LEFT|UI_PULSE|UI_MenuFont( rb->generic.flags );
 	}
 	else
 	{
 		color = text_color_normal;
-		style = UI_LEFT|UI_SMALLFONT;
+		style = UI_LEFT|UI_MenuFont( rb->generic.flags );
 	}
 
 	if ( focus )
@@ -537,9 +537,9 @@ static void RadioButton_Draw( menuradiobutton_s *rb )
 
 	if ( rb->generic.name ) {
 		if ( rb->generic.flags & QMF_RWA_COLALIGN ) {	// RWA: System page label left-justified to its column
-			UI_DrawString( rb->generic.rwaLabelX, y, rb->generic.name, UI_LEFT|UI_SMALLFONT, color );
+			UI_DrawString( rb->generic.rwaLabelX, y, rb->generic.name, UI_LEFT|UI_MenuFont( rb->generic.flags ), color );
 		} else
-		UI_DrawString( x - SMALLCHAR_WIDTH, y, rb->generic.name, UI_RIGHT|UI_SMALLFONT, color );
+		UI_DrawString( x - SMALLCHAR_WIDTH, y, rb->generic.name, UI_RIGHT|UI_MenuFont( rb->generic.flags ), color );
 	}
 
 	if ( rb->generic.flags & QMF_RWA_COLALIGN )
@@ -548,20 +548,43 @@ static void RadioButton_Draw( menuradiobutton_s *rb )
 		static vec4_t pillOn = { 0.10f, 0.55f, 0.75f, 0.9f };
 		static vec4_t knobOff = { 0.45f, 0.55f, 0.65f, 1.0f };
 		static vec4_t knobOn = { 0.55f, 0.92f, 1.0f, 1.0f };
-		int pw = 38, ph = 14;
+		int compact = rb->generic.flags & QMF_RWA_COMPACT;
+		int pw = compact ? 30 : 38, ph = compact ? 11 : 14;
 		int px = rb->generic.rwaRight - pw;
 		int py = y + 1;
+		int font = UI_MenuFont( rb->generic.flags );
+
+		if ( compact ) {	// RWA: smaller switch, centered fully inside the 14-unit row
+			float top = y + 3.5f;
+			float *fill = rb->curvalue ? pillOn : pillOff;
+			pw = 28;
+			ph = 9;
+			px = rb->generic.rwaRight - pw;
+			UI_FillRect( px + 2, top, pw - 4, ph, rwa_panelEdge );
+			UI_FillRect( px + 1, top + 1, pw - 2, ph - 2, rwa_panelEdge );
+			UI_FillRect( px, top + 2, pw, ph - 4, rwa_panelEdge );
+			UI_FillRect( px + 2, top + 1, pw - 4, ph - 2, fill );
+			UI_FillRect( px + 1, top + 2, pw - 2, ph - 4, fill );
+			if ( rb->curvalue ) {
+				UI_DrawSwitchString( px, top, pw, ph, "ON", qtrue, color );
+				UI_FillRect( px + pw - 8, top + 2, 5, 5, knobOn );
+			} else {
+				UI_FillRect( px + 3, top + 2, 5, 5, knobOff );
+				UI_DrawSwitchString( px, top, pw, ph, "OFF", qfalse, color );
+			}
+			return;
+		}
 
 		UI_FillRect( px + 2, py, pw - 4, ph, rwa_panelEdge );
 		UI_FillRect( px, py + 2, pw, ph - 4, rwa_panelEdge );
 		UI_FillRect( px + 3, py + 1, pw - 6, ph - 2, rb->curvalue ? pillOn : pillOff );
 		UI_FillRect( px + 1, py + 3, pw - 2, ph - 6, rb->curvalue ? pillOn : pillOff );
 		if ( rb->curvalue ) {
-			UI_DrawString( px + 5, y, "ON", UI_LEFT|UI_SMALLFONT, color );
-			UI_FillRect( px + pw - 12, py + 3, 9, ph - 6, knobOn );
+			UI_DrawString( px + 4, y, "ON", UI_LEFT|font, color );
+			UI_FillRect( px + pw - (compact ? 10 : 12), py + 2, compact ? 7 : 9, ph - 5, knobOn );
 		} else {
-			UI_FillRect( px + 3, py + 3, 9, ph - 6, knobOff );
-			UI_DrawString( px + pw - 4, y, "OFF", UI_RIGHT|UI_SMALLFONT, color );
+			UI_FillRect( px + 3, py + 2, compact ? 7 : 9, ph - 5, knobOff );
+			UI_DrawString( px + pw - 3, y, "OFF", UI_RIGHT|font, color );
 		}
 		return;
 	}
@@ -794,15 +817,15 @@ static void Slider_Draw( menuslider_s *s ) {
 
 	if( s->generic.flags & QMF_GRAYED ) {
 		color = text_color_disabled;
-		style = UI_SMALLFONT;
+		style = UI_MenuFont( s->generic.flags );
 	}
 	else if( focus ) {
 		color  = text_color_highlight;
-		style = UI_SMALLFONT | UI_PULSE;
+		style = UI_MenuFont( s->generic.flags ) | UI_PULSE;
 	}
 	else {
 		color = text_color_normal;
-		style = UI_SMALLFONT;
+		style = UI_MenuFont( s->generic.flags );
 	}
 
 	// draw label
@@ -813,6 +836,9 @@ static void Slider_Draw( menuslider_s *s ) {
 
 	// draw slider
 	UI_SetColor( color );
+	if ( s->generic.flags & QMF_RWA_COMPACT ) {	// RWA: bar fitted to the smaller row
+		UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y + 2, s->width > 0 ? s->width : 96, 10, sliderBar );
+	} else
 	UI_DrawHandlePic( x + SMALLCHAR_WIDTH, y, s->width > 0 ? s->width : 96, 16, sliderBar );	// RWA: optional width
 	UI_SetColor( NULL );
 
@@ -838,7 +864,13 @@ static void Slider_Draw( menuslider_s *s ) {
 		button = sliderButton_0;
 	}
 
-	if ( s->width > 0 ) {	// RWA: thumb travel scaled to the custom bar width
+	if ( s->generic.flags & QMF_RWA_COMPACT ) {	// RWA: smaller thumb, centered on the fitted bar
+		if ( s->width > 0 ) {
+			UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + ( s->width - 3*SMALLCHAR_WIDTH ) * s->range ) - 1, y + 1, 9, 13, button );
+		} else {
+			UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + (SLIDER_RANGE-1)*SMALLCHAR_WIDTH* s->range ) - 1, y + 1, 9, 13, button );
+		}
+	} else if ( s->width > 0 ) {	// RWA: thumb travel scaled to the custom bar width
 		UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + ( s->width - 3*SMALLCHAR_WIDTH ) * s->range ) - 2, y - 2, 12, 20, button );
 	} else
 	UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + (SLIDER_RANGE-1)*SMALLCHAR_WIDTH* s->range ) - 2, y - 2, 12, 20, button );
@@ -1042,7 +1074,7 @@ static void SpinControl_Draw( menulist_s *s )
 	x = s->generic.x;
 	y =	s->generic.y;
 
-	style = UI_SMALLFONT;
+	style = UI_MenuFont( s->generic.flags );
 	focus = (s->generic.parent->cursor == s->generic.menuPosition);
 
 	if ( s->generic.flags & QMF_GRAYED )
@@ -2149,7 +2181,27 @@ void Menu_Cache( void )
 	uis.charsetProp		= trap_R_RegisterShaderNoMip( "menu/art/font1_prop.tga" );
 	uis.charsetPropGlow	= trap_R_RegisterShaderNoMip( "menu/art/font1_prop_glo.tga" );
 	uis.charsetPropB	= trap_R_RegisterShaderNoMip( "menu/art/font2_prop.tga" );
-	trap_R_RegisterFont( "fonts/michroma.ttf", 64, &uis.ttfFont );	// RWA: Michroma TrueType menu font
+	{
+		// RWA: rasterize Michroma at the real screen scale so menu text is not
+		// a 64px atlas stretched up from the 640x480 virtual size.
+		int pt = 64;
+		float sc;
+		if ( uis.glconfig.vidHeight > 0 ) {
+			if ( uis.glconfig.vidWidth * 480 > uis.glconfig.vidHeight * 640 ) {
+				sc = uis.glconfig.vidHeight * ( 1.0f / 480.0f );
+			} else {
+				sc = uis.glconfig.vidWidth * ( 1.0f / 640.0f );
+			}
+			pt = (int)( 64.0f * sc + 0.5f );
+		}
+		if ( pt < 64 ) {
+			pt = 64;
+		}
+		if ( pt > 512 ) {
+			pt = 512;
+		}
+		trap_R_RegisterFont( "fonts/michroma.ttf", pt, &uis.ttfFont );
+	}
 	uis.cursor          = trap_R_RegisterShaderNoMip( "menu/art/3_cursor2" );
 	uis.rb_on           = trap_R_RegisterShaderNoMip( "menu/art/switch_on" );
 	uis.rb_off          = trap_R_RegisterShaderNoMip( "menu/art/switch_off" );

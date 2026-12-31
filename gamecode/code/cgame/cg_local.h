@@ -864,6 +864,8 @@ typedef struct {
 	qhandle_t	redQuadShader;
 	qhandle_t	quadWeaponShader;
 	qhandle_t	invisShader;
+	qhandle_t	ghostWeaponShader;	// RWA: cg_drawGun 3
+	qhandle_t	vignetteShader;	// RWA: cg_vignette
 	qhandle_t	regenShader;
 	qhandle_t	battleSuitShader;
 	qhandle_t	frozenShader;		// RWA: Freeze Tag ice shell
@@ -1490,6 +1492,10 @@ void CG_InvulnerabilityJuiced( vec3_t org );
 void CG_LightningBoltBeam( vec3_t start, vec3_t end );
 #endif
 void CG_ScorePlum( int client, const vec3_t origin, int score );
+void CG_DamagePlum( centity_t *cent );	// RWA: QL damage numbers
+void CG_DrawDamagePlums( void );	// RWA
+void CG_RecordCrosshairHit( void );	// RWA: QL crosshair hit style
+qboolean CG_CrosshairHitStyle( float *w, float *h, vec4_t color );	// RWA
 
 void CG_GibPlayer( const vec3_t playerOrigin );
 void CG_BigExplode( vec3_t playerOrigin );

@@ -2460,12 +2460,14 @@ void UIE_PlayerInfo_InitModel(modelAnim_t* m)
 
 	trap_Cvar_VariableStringBuffer( "headmodel", buffer, MODELNAME_BUFFER );
 	strcpy(m->headskin, buffer);
+	Q_strncpyz( m->headskin, m->modelskin, sizeof( m->headskin ) );	// RWA: no split models
 
 	trap_Cvar_VariableStringBuffer( "team_model", buffer, MODELNAME_BUFFER );
 	strcpy(m->team_modelskin, buffer);
 
 	trap_Cvar_VariableStringBuffer( "team_headmodel", buffer, MODELNAME_BUFFER );
 	strcpy(m->team_headskin, buffer);
+	Q_strncpyz( m->team_headskin, m->team_modelskin, sizeof( m->team_headskin ) );	// RWA: no split models
 
 	// init the recent animations history
 	for (i = 0; i < MAX_RECENT_ANIMS; i++) {
@@ -2665,7 +2667,7 @@ void UIE_PlayerInfo_AnimateModel( modelAnim_t* m)
 			modelchange = qtrue;
 		}
 
-		trap_Cvar_VariableStringBuffer( "headmodel", buffer, MODELNAME_BUFFER );
+		trap_Cvar_VariableStringBuffer( "model", buffer, MODELNAME_BUFFER );	// RWA: head follows the body
 		if (Q_stricmp(buffer, m->headskin) ) {
 			strcpy(m->headskin, buffer);
 			modelchange = qtrue;
@@ -2677,7 +2679,7 @@ void UIE_PlayerInfo_AnimateModel( modelAnim_t* m)
 			team_modelchange = qtrue;
 		}
 
-		trap_Cvar_VariableStringBuffer( "team_headmodel", buffer, MODELNAME_BUFFER );
+		trap_Cvar_VariableStringBuffer( "team_model", buffer, MODELNAME_BUFFER );	// RWA: head follows the body
 		if (Q_stricmp(buffer, m->team_headskin) ) {
 			strcpy(m->team_headskin, buffer);
 			team_modelchange = qtrue;

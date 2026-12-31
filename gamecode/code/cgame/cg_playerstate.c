@@ -289,8 +289,9 @@ void CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops ) {
 
 	// hit changes
 	if ( ps->persistant[PERS_HITS] > ops->persistant[PERS_HITS] ) {
+		CG_RecordCrosshairHit();	// RWA: QL crosshair hit style
 		// RWA: cg_hitBeep (TODO 32): 1 = one tone, 2 = by damage. The server
-		// sends the damage dealt this server frame, scaled to 100 max health,
+		// sends the damage dealt this server frame, not scaled by max health,
 		// in PERS_ATTACKEE_ARMOR (g_active.c). Tiers: 25 or less, more than
 		// 25, more than 50, more than 75.
 		if ( cg_hitBeep.integer == 1 ) {	// RWA

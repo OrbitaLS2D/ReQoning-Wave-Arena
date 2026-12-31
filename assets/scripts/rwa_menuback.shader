@@ -13,7 +13,7 @@ rwa_menuback
 	nopicmip
 	nomipmaps
 	{
-		map ui/assets/rwa_menuback.jpg
+		map ui/assets/rwa_menuback.png
 		rgbGen identity
 	}
 }
@@ -25,7 +25,7 @@ rwa_menuback_wordless
 	nopicmip
 	nomipmaps
 	{
-		map ui/assets/rwa_menuback_wordless.jpg
+		map ui/assets/rwa_menuback_wordless.png
 		rgbGen identity
 	}
 }

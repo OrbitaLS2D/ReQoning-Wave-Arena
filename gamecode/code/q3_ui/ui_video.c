@@ -1481,7 +1481,7 @@ default bounds.
 #define SYS_VALUE_GAP		4	// RWA: gap between a slider bar and its value
 
 static void GraphicsOptions_ColAlign( menucommon_s *c, int slot ) {
-	c->flags |= QMF_RWA_COLALIGN;
+	c->flags |= QMF_RWA_COLALIGN | QMF_RWA_COMPACT;
 	c->rwaLabelX = (int)( s_graphicsoptions.colX[slot] + 4 );
 	c->rwaRight = (int)( s_graphicsoptions.colX[slot] + s_graphicsoptions.colW[slot] - 3 - SYS_RIGHT_MARGIN );
 	c->left = c->rwaLabelX - 2;
@@ -1593,10 +1593,10 @@ void GraphicsOptions_MenuDraw (void)
 	// RWA: one outer frame around the three columns, as in the approved mockup
 	UI_RWA_DrawPanel( s_graphicsoptions.colX[0], SYS_TOP - 6,
 		s_graphicsoptions.colX[2] + s_graphicsoptions.colW[2] - 3 - s_graphicsoptions.colX[0], SYS_PANEL_BOTTOM - SYS_TOP + 6 );
-	UI_RWA_DrawSection( s_graphicsoptions.colX[0] + 4, SYS_TOP, s_graphicsoptions.colW[0] - 12, "VIDEO" );
+	UI_RWA_DrawSettingsSection( s_graphicsoptions.colX[0] + 4, SYS_TOP, s_graphicsoptions.colW[0] - 12, "VIDEO" );
 	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
 		if ( sys_items[i].type == PT_SECTION ) {
-			UI_RWA_DrawSection( s_graphicsoptions.colX[sys_items[i].column] + 4, s_graphicsoptions.extra[i].y,
+			UI_RWA_DrawSettingsSection( s_graphicsoptions.colX[sys_items[i].column] + 4, s_graphicsoptions.extra[i].y,
 				s_graphicsoptions.colW[sys_items[i].column] - 12, sys_items[i].label );
 		}
 	}
@@ -1620,6 +1620,29 @@ void GraphicsOptions_MenuDraw (void)
 		frac = (float)s_graphicsoptions.infoScroll / ( s_graphicsoptions.numInfo - SYS_INFO_LINES );
 		UI_FillRect( x + w - 8, SYS_INFO_TOP + 4, 3, bar, rwa_panelFill );
 		UI_FillRect( x + w - 8, SYS_INFO_TOP + 4 + frac * bar * 0.75f, 3, bar * 0.25f, rwa_panelEdge );
+	}
+
+	// RWA: alternating scoreboard-style row shading, under the highlight
+	{
+		int	stripe[3] = { 0, 0, 0 };
+		int	j;
+		for ( j = 0; j < SYS_NUM_ROWS; j++ ) {
+			const sysRow_t	*row = &sys_layout[j];
+			menucommon_s	*c;
+			int				col = row->column;
+
+			if ( row->stock >= 0 ) {
+				c = GraphicsOptions_StockControl( row->stock );
+			} else if ( sys_items[row->sys].type == PT_SECTION ) {
+				continue;
+			} else {
+				c = UI_RWA_OptionCommon( &sys_items[row->sys], &s_graphicsoptions.extra[row->sys] );
+			}
+			if ( c && ( stripe[col] & 1 ) ) {
+				UI_RWA_DrawRowShade( s_graphicsoptions.colX[col] + 2, c->y - 1, s_graphicsoptions.colW[col] - 7, SYS_ROW );
+			}
+			stripe[col]++;
+		}
 	}
 
 	Menu_Draw( &s_graphicsoptions.menu );

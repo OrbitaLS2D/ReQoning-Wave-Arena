@@ -978,13 +978,54 @@ dflags		these flags are used to control how T_Damage works
 ============
 */
 
+
+/*
+================
+RWA: QL damage numbers
+================
+*/
+int rwaShotgunPlum[MAX_CLIENTS];
+
+static int G_WeaponForMod( int mod ) {
+	switch ( mod ) {
+	case MOD_SHOTGUN:			return WP_SHOTGUN;
+	case MOD_GAUNTLET:			return WP_GAUNTLET;
+	case MOD_MACHINEGUN:		return WP_MACHINEGUN;
+	case MOD_GRENADE:
+	case MOD_GRENADE_SPLASH:	return WP_GRENADE_LAUNCHER;
+	case MOD_ROCKET:
+	case MOD_ROCKET_SPLASH:		return WP_ROCKET_LAUNCHER;
+	case MOD_PLASMA:
+	case MOD_PLASMA_SPLASH:		return WP_PLASMAGUN;
+	case MOD_RAILGUN:			return WP_RAILGUN;
+	case MOD_LIGHTNING:			return WP_LIGHTNING;
+	case MOD_BFG:
+	case MOD_BFG_SPLASH:		return WP_BFG;
+#ifdef MISSIONPACK
+	case MOD_NAIL:				return WP_NAILGUN;
+	case MOD_CHAINGUN:			return G_Mode()->chaingunHMG ? 14 : WP_CHAINGUN;
+	case MOD_PROXIMITY_MINE:	return WP_PROX_LAUNCHER;
+#endif
+	case MOD_GRAPPLE:			return WP_GRAPPLING_HOOK;
+	default:					return WP_NONE;
+	}
+}
+
+void G_DamagePlum( gentity_t *attacker, const vec3_t origin, int damage, int weapon ) {
+	gentity_t *plum = G_TempEntity( (float *)origin, EV_DAMAGEPLUM );
+
+	plum->r.svFlags |= SVF_BROADCAST;
+	plum->s.clientNum = attacker->s.number;
+	plum->s.time = damage;
+	plum->s.generic1 = weapon;
+}
+
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			   vec3_t dir, vec3_t point, int damage, int dflags, int mod ) {
 	gclient_t	*client;
 	int			take;
 	int			asave;
 	int			knockback;
-	int			max;
 	int			rule;	// RWA: selfDamage mode rule for this hit
 #ifdef MISSIONPACK
 	vec3_t		bouncedir, impactpoint;
@@ -1031,18 +1072,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		return;
 	}
 #endif
-	// reduce damage by the attacker's handicap value
-	// unless they are rocket jumping
-	if ( attacker->client && attacker != targ ) {
-		max = attacker->client->ps.stats[STAT_MAX_HEALTH];
-#ifdef MISSIONPACK
-		if( bg_itemlist[attacker->client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
-			max /= 2;
-		}
-#endif
-		damage = damage * max / 100;
-	}
-
+	// RWA: damage and knockback are not scaled by max health or handicap (QL default)
 	client = targ->client;
 
 	if ( client ) {
@@ -1183,6 +1213,12 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	if ( damage < 1 ) {
 		damage = 1;
 	}
+#ifdef MISSIONPACK
+	// RWA: QL Guard halves incoming damage, after knockback; outgoing damage is full
+	if ( client && bg_itemlist[client->ps.stats[STAT_PERSISTANT_POWERUP]].giTag == PW_GUARD ) {
+		damage = (int)( (float)damage * 0.5f );
+	}
+#endif
 	take = damage;
 
 	// RWA: selfDamage mode rule: health only, armor only or both
@@ -1222,6 +1258,19 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 	if ( g_debugDamage.integer ) {
 		G_Printf( "%i: client:%i health:%i damage:%i armor:%i\n", level.time, targ->s.number,
 			targ->health, take, asave );
+	}
+
+	// RWA: QL damage numbers, one per hit, sent to the attacker.
+	// Shotgun pellets are summed and sent once per blast.
+	if ( client && attacker->client && attacker != targ && targ->health > 0 && ( take || asave ) ) {
+		if ( mod == MOD_SHOTGUN ) {
+			rwaShotgunPlum[client->ps.clientNum] += damage;
+		} else {
+			vec3_t plumOrigin;
+			VectorCopy( client->ps.origin, plumOrigin );
+			plumOrigin[2] += 32;
+			G_DamagePlum( attacker, plumOrigin, damage, G_WeaponForMod( mod ) );
+		}
 	}
 
 	// RWA: scoreboard damage: enemies only (no self, no team, no world). The
