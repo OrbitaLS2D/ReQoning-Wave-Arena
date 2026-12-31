@@ -255,7 +255,7 @@ void UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		}
 		break;
 	case PT_SLIDER:
-		w->slider.curvalue = (int)( v / o->scale + 0.5f );
+		w->slider.curvalue = v / o->scale;	// RWA: keep the actual saved value
 		if ( w->slider.curvalue < o->min ) {
 			w->slider.curvalue = o->min;
 		}
@@ -286,6 +286,30 @@ void UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		break;
 	}
 	w->loaded = UI_RWA_OptionValue( o, w );
+}
+
+/*
+=================
+UI_RWA_SliderStoredValue
+
+RWA: the actual cvar value, within the slider's range and at the precision
+shown beside it. Both saving and drawing use this value.
+=================
+*/
+static float UI_RWA_SliderStoredValue( const rwaOption_t *o, rwaOptionWidget_t *w ) {
+	float position = w->slider.curvalue;
+	float v;
+
+	if ( position < o->min ) {
+		position = o->min;
+	} else if ( position > o->max ) {
+		position = o->max;
+	}
+	v = position * o->scale;
+	if ( o->scale < 1.0f ) {
+		return (float)(int)( v * 100.0f + 0.5f ) / 100.0f;
+	}
+	return (float)(int)( v + 0.5f );
 }
 
 /*
@@ -333,7 +357,7 @@ void UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		trap_Cvar_SetValue( o->cvar, v );
 		break;
 	case PT_SLIDER:
-		trap_Cvar_SetValue( o->cvar, (int)w->slider.curvalue * o->scale );
+		trap_Cvar_SetValue( o->cvar, UI_RWA_SliderStoredValue( o, w ) );
 		break;
 	case PT_FIELD:
 		if ( !w->field.field.buffer[0] ) {
@@ -378,9 +402,9 @@ void UI_RWA_OptionDrawValue( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		return;
 	}
 	if ( o->scale < 1.0f ) {
-		s = va( "%.2f", w->slider.curvalue * o->scale );
+		s = va( "%.2f", UI_RWA_SliderStoredValue( o, w ) );
 	} else {
-		s = va( "%i", (int)( w->slider.curvalue * o->scale ) );
+		s = va( "%i", (int)UI_RWA_SliderStoredValue( o, w ) );
 	}
 	{
 		int font = UI_MenuFont( w->slider.generic.flags );

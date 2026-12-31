@@ -1614,7 +1614,10 @@ static void GraphicsOptions_AlignColumns( void ) {
 			c->x = c->rwaRight - SMALLCHAR_WIDTH - 16 - UI_StringWidthN( "off", -1, UI_SMALLFONT );
 			break;
 		case PT_SLIDER:
-			numw = UI_StringWidthN( sys_items[i].scale < 1.0f ? "0.00" : "100", -1, UI_SMALLFONT );
+			numw = UI_StringWidthN( "0.00", -1, UI_SMALLFONT );
+			if ( UI_StringWidthN( "100", -1, UI_SMALLFONT ) > numw ) {
+				numw = UI_StringWidthN( "100", -1, UI_SMALLFONT );
+			}
 			barw = GraphicsOptions_FitSlider( c, slot, numw );
 			w->slider.width = barw;
 			c->x = c->rwaRight - SYS_VALUE_GAP - numw - barw - SMALLCHAR_WIDTH;
@@ -1622,6 +1625,24 @@ static void GraphicsOptions_AlignColumns( void ) {
 			break;
 		default:
 			break;
+		}
+	}
+
+	// RWA: all columns use the same slider width and distance from the right edge
+	barw = s_graphicsoptions.tq.width;
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].type == PT_SLIDER && s_graphicsoptions.extra[i].slider.width < barw ) {
+			barw = s_graphicsoptions.extra[i].slider.width;
+		}
+	}
+	s_graphicsoptions.tq.generic.x += s_graphicsoptions.tq.width - barw;
+	s_graphicsoptions.tq.width = barw;
+	for ( i = 0; i < SYS_NUM_ITEMS; i++ ) {
+		if ( sys_items[i].type == PT_SLIDER ) {
+			w = &s_graphicsoptions.extra[i];
+			w->slider.generic.x += w->slider.width - barw;
+			w->x = w->slider.generic.x;
+			w->slider.width = barw;
 		}
 	}
 }

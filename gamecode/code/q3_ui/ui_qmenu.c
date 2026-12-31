@@ -630,21 +630,26 @@ static void Slider_Init( menuslider_s *s )
 
 /*
 =================
-RWA: draggable System sliders
+RWA: draggable sliders
 
-These keep the original slider drawing. Pressing the thumb holds it without
-moving it; pressing elsewhere on the bar moves it there. Holding the mouse
-button then moves the thumb with the mouse.
+Pressing the thumb holds it without moving it; pressing elsewhere on the bar
+moves it there. Holding the mouse button then moves the thumb with the mouse.
+The thumb's outer edges meet the ends of the track at the minimum and maximum.
 =================
 */
 static menuslider_s	*rwa_sliderDrag;
 static float		rwa_sliderOffset;
+static float UI_RWA_SliderWidth( menuslider_s *s ) {
+	return s->width > 0 ? (float)s->width : 96.0f;
+}
+
+static float UI_RWA_SliderThumbWidth( menuslider_s *s ) {
+	return ( s->generic.flags & QMF_RWA_COMPACT ) ? 9.0f : 12.0f;
+}
 
 static float UI_RWA_SliderTravel( menuslider_s *s ) {
-	if ( s->width > 0 ) {
-		return (float)( s->width - 3 * SMALLCHAR_WIDTH );
-	}
-	return (float)( ( SLIDER_RANGE - 1 ) * SMALLCHAR_WIDTH );
+	float travel = UI_RWA_SliderWidth( s ) - UI_RWA_SliderThumbWidth( s );
+	return travel > 0 ? travel : 0;
 }
 
 static float UI_RWA_SliderThumb( menuslider_s *s ) {
@@ -658,14 +663,37 @@ static float UI_RWA_SliderThumb( menuslider_s *s ) {
 			range = 1;
 		}
 	}
-	return s->generic.x + 2 * SMALLCHAR_WIDTH + UI_RWA_SliderTravel( s ) * range;
+	return s->generic.x + SMALLCHAR_WIDTH + UI_RWA_SliderTravel( s ) * range;
+}
+
+static float UI_RWA_SliderValueAt( menuslider_s *s, float offset ) {
+	float left = s->generic.x + SMALLCHAR_WIDTH;
+	float right = left + UI_RWA_SliderWidth( s );
+	float range;
+
+	if ( UI_RWA_SliderTravel( s ) <= 0 ) {
+		return s->minvalue;
+	}
+	if ( uis.cursorx <= left ) {
+		return s->minvalue;
+	}
+	if ( uis.cursorx >= right ) {
+		return s->maxvalue;
+	}
+	range = ( uis.cursorx - offset - left ) / UI_RWA_SliderTravel( s );
+	if ( range < 0 ) {
+		range = 0;
+	} else if ( range > 1 ) {
+		range = 1;
+	}
+	return s->minvalue + range * ( s->maxvalue - s->minvalue );
 }
 
 static void UI_RWA_SliderPress( menucommon_s *item ) {
 	menuslider_s	*s;
-	float			thumb, left, right;
+	float			thumb, left, right, width;
 
-	if ( !item || item->type != MTYPE_SLIDER || !( item->flags & QMF_RWA_DRAGSLIDER ) ||
+	if ( !item || item->type != MTYPE_SLIDER || ( item->flags & QMF_RWA_COLORBAR ) ||
 		( item->flags & ( QMF_GRAYED | QMF_INACTIVE | QMF_HIDDEN ) ) ) {
 		return;
 	}
@@ -678,23 +706,17 @@ static void UI_RWA_SliderPress( menucommon_s *item ) {
 		return;
 	}
 	thumb = UI_RWA_SliderThumb( s );
+	width = UI_RWA_SliderThumbWidth( s );
 	left = item->x + SMALLCHAR_WIDTH;
-	right = left + ( s->width > 0 ? s->width : 96 );
-	if ( thumb - 2 < left ) {
-		left = thumb - 2;
-	}
-	if ( thumb + 10 > right ) {
-		right = thumb + 10;
-	}
+	right = left + UI_RWA_SliderWidth( s );
 	if ( uis.cursorx < left || uis.cursorx > right ) {
 		return;
 	}
 	rwa_sliderDrag = s;
-	// the 12-wide thumb is drawn from thumb - 2, so its center is thumb + 4
-	if ( uis.cursorx >= thumb - 2 && uis.cursorx <= thumb + 10 ) {
+	if ( uis.cursorx >= thumb && uis.cursorx <= thumb + width ) {
 		rwa_sliderOffset = uis.cursorx - thumb;
 	} else {
-		rwa_sliderOffset = 4;
+		rwa_sliderOffset = width * 0.5f;
 	}
 }
 
@@ -710,18 +732,11 @@ static void UI_RWA_SliderDrag( void ) {
 		return;
 	}
 	if ( !trap_Key_IsDown( K_MOUSE1 ) || s->generic.parent != uis.activemenu ||
-		!( s->generic.flags & QMF_RWA_DRAGSLIDER ) ||
 		( s->generic.flags & ( QMF_GRAYED | QMF_INACTIVE | QMF_HIDDEN ) ) ) {
 		rwa_sliderDrag = NULL;
 		return;
 	}
-	value = ( ( uis.cursorx - rwa_sliderOffset - s->generic.x - 2 * SMALLCHAR_WIDTH ) /
-		UI_RWA_SliderTravel( s ) ) * ( s->maxvalue - s->minvalue ) + s->minvalue;
-	if ( value < s->minvalue ) {
-		value = s->minvalue;
-	} else if ( value > s->maxvalue ) {
-		value = s->maxvalue;
-	}
+	value = UI_RWA_SliderValueAt( s, rwa_sliderOffset );
 	if ( value != s->curvalue ) {
 		s->curvalue = value;
 		if ( s->generic.callback ) {
@@ -735,7 +750,7 @@ static void UI_RWA_SliderDrag( void ) {
 Slider_Key
 =================
 */
-static sfxHandle_t Slider_Key( menuslider_s *s, int key )
+static sfxHandle_t UI_RWA_ColorSlider_Key( menuslider_s *s, int key )
 {
 	sfxHandle_t	sound;
 	int			x;
@@ -788,6 +803,78 @@ static sfxHandle_t Slider_Key( menuslider_s *s, int key )
 			else
 				sound = menu_buzz_sound;
 			break;			
+
+		default:
+			// key not handled
+			sound = 0;
+			break;
+	}
+
+	// RWA: fire the callback when the value changes, not when the sound
+	// handle is non-zero (the handle is 0 when s_initsound is 0)
+	if ( s->curvalue != oldvalue && s->generic.callback )
+		s->generic.callback( s, QM_ACTIVATED );
+
+	return (sound);
+}
+
+static sfxHandle_t Slider_Key( menuslider_s *s, int key )
+{
+	sfxHandle_t	sound;
+	float		oldvalue;
+
+	// RWA: snapshot before the switch so every key path can fire the
+	// change callback below (not only mouse-1, which used to set oldvalue)
+	oldvalue = s->curvalue;
+	if ( key == K_MOUSE1 && rwa_sliderDrag == s ) {
+		UI_RWA_SliderDrag();
+		return s->curvalue != oldvalue ? menu_move_sound : 0;
+	}
+	if ( s->generic.flags & QMF_RWA_COLORBAR ) {
+		return UI_RWA_ColorSlider_Key( s, key );
+	}
+	switch (key)
+	{
+		case K_MOUSE1:
+			// RWA: only the track itself changes the slider
+			if ( uis.cursorx < s->generic.x + SMALLCHAR_WIDTH ||
+				uis.cursorx > s->generic.x + SMALLCHAR_WIDTH + UI_RWA_SliderWidth( s ) ) {
+				return 0;
+			}
+			s->curvalue = UI_RWA_SliderValueAt( s, UI_RWA_SliderThumbWidth( s ) * 0.5f );
+			if (s->curvalue != oldvalue)
+				sound = menu_move_sound;
+			else
+				sound = 0;
+			break;
+
+		case K_KP_LEFTARROW:
+		case K_LEFTARROW:
+			if (s->curvalue > s->minvalue)
+			{
+				s->curvalue--;
+				if ( s->curvalue < s->minvalue ) {
+					s->curvalue = s->minvalue;
+				}
+				sound = menu_move_sound;
+			}
+			else
+				sound = menu_buzz_sound;
+			break;
+
+		case K_KP_RIGHTARROW:
+		case K_RIGHTARROW:
+			if (s->curvalue < s->maxvalue)
+			{
+				s->curvalue++;
+				if ( s->curvalue > s->maxvalue ) {
+					s->curvalue = s->maxvalue;
+				}
+				sound = menu_move_sound;
+			}
+			else
+				sound = menu_buzz_sound;
+			break;
 
 		default:
 			// key not handled
@@ -871,15 +958,10 @@ static void Slider_Draw( menuslider_s *s ) {
 	}
 
 	if ( s->generic.flags & QMF_RWA_COMPACT ) {	// RWA: smaller thumb, centered on the fitted bar
-		if ( s->width > 0 ) {
-			UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + ( s->width - 3*SMALLCHAR_WIDTH ) * s->range ) - 1, y + 1, 9, 13, button );
-		} else {
-			UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + (SLIDER_RANGE-1)*SMALLCHAR_WIDTH* s->range ) - 1, y + 1, 9, 13, button );
-		}
-	} else if ( s->width > 0 ) {	// RWA: thumb travel scaled to the custom bar width
-		UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + ( s->width - 3*SMALLCHAR_WIDTH ) * s->range ) - 2, y - 2, 12, 20, button );
-	} else
-	UI_DrawHandlePic( (int)( x + 2*SMALLCHAR_WIDTH + (SLIDER_RANGE-1)*SMALLCHAR_WIDTH* s->range ) - 2, y - 2, 12, 20, button );
+		UI_DrawHandlePic( UI_RWA_SliderThumb( s ), y + 1, UI_RWA_SliderThumbWidth( s ), 13, button );
+	} else {
+		UI_DrawHandlePic( UI_RWA_SliderThumb( s ), y - 2, UI_RWA_SliderThumbWidth( s ), 20, button );
+	}
 }
 #else
 /*

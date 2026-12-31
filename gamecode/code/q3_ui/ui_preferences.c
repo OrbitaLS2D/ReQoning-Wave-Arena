@@ -155,7 +155,7 @@ static const rwaOption_t pref_items[] = {
 	{ PT_SECTION,	2, "EFFECTS" },
 	{ PT_RADIO,		2, "Blood",				"com_blood",			NULL, NULL, 0, 0, 0, 0, "Blood when players are hit" },
 	{ PT_SLIDER,	2, "Screen Shake On Hit",	"cg_kickScale",		NULL, NULL, 0, 20, 0.05f, 0, "Screen shake when hit (0 = off)" },
-	{ PT_SLIDER,	2, "Damage Flash",		"cg_screenDamageAlpha",	NULL, NULL, 0, 51, 5, 0, "Red flash when hit (200 = stock, 0 = none)" },
+	{ PT_SLIDER,	2, "Damage Flash",		"cg_screenDamageAlpha",	NULL, NULL, 0, 255, 1, 0, "Red flash when hit (200 = stock, 0 = none)" },
 	{ PT_RADIO,		2, "Water Warp",		"cg_waterWarp",			NULL, NULL, 0, 0, 0, 0, "View warp while underwater" },
 	{ PT_RADIO,		2, "Vignette",			"cg_vignette",			NULL, NULL, 0, 0, 0, 0, "Darken the edges of the screen" },
 	{ PT_RADIO,		2, "Grey Dead Bodies",	"cg_deadBodyDarken",	NULL, NULL, 0, 0, 0, 0, "Dead bodies turn grey (with an enemy model)" },
@@ -595,7 +595,11 @@ static void Preferences_AlignColumns( void ) {
 		c->right = c->rwaRight + 2;
 
 		if ( pref_items[i].type == PT_SLIDER ) {
-			numw = UI_StringWidthN( pref_items[i].scale < 1.0f ? "0.00" : "255", -1, UI_SMALLFONT );
+			// RWA: every slider reserves the same space for its value
+			numw = UI_StringWidthN( "0.00", -1, UI_SMALLFONT );
+			if ( UI_StringWidthN( "255", -1, UI_SMALLFONT ) > numw ) {
+				numw = UI_StringWidthN( "255", -1, UI_SMALLFONT );
+			}
 			barEnd = c->rwaRight - PREF_VALUE_GAP - numw;
 			avail = barEnd - ( c->rwaLabelX + Preferences_MaxLabelWidth( slot ) + PREF_LABEL_GAP );
 			barw = avail < PREF_SLIDER_MAX ? avail : PREF_SLIDER_MAX;
@@ -610,6 +614,22 @@ static void Preferences_AlignColumns( void ) {
 		if ( pref_items[i].type == PT_LIST || pref_items[i].type == PT_CROSSHAIR ) {	// RWA: boxed arrow cycler
 			c->flags |= QMF_RWA_CYCLER;
 			c->rwaBoxW = Preferences_CyclerWidth( i, slot );
+		}
+	}
+
+	// RWA: all columns use the same slider width and distance from the right edge
+	barw = PREF_SLIDER_MAX;
+	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+		if ( pref_items[i].type == PT_SLIDER && s_preferences.w[i].slider.width < barw ) {
+			barw = s_preferences.w[i].slider.width;
+		}
+	}
+	for ( i = 0; i < NUM_PREF_ITEMS; i++ ) {
+		if ( pref_items[i].type == PT_SLIDER ) {
+			w = &s_preferences.w[i];
+			w->slider.generic.x += w->slider.width - barw;
+			w->x = w->slider.generic.x;
+			w->slider.width = barw;
 		}
 	}
 }
