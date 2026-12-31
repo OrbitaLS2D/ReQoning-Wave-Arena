@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Bots: Luna and Ankha load their own chat files (`bots/luna_t.c`, `bots/ankha_t.c`) instead of looking for their lines in `bots/Neko_t.c`, which caused "couldn't find chat" errors in the server console. Neko's chat file reference is now lowercase.
+- Movement: in ReQVM, a player rising in the air (for example from a jump pad) must hold jump to step up onto a ledge or platform. Holding only forward no longer steps up while rising. This differs from Quake Live's default air steps; ReQPM (Infected zombies), falling, and walking up stairs are unchanged.
 
 ## 1.16 beta — 2026-12-30
 

@@ -266,8 +266,10 @@ static void PM_StepJump( const vec3_t end ) {
 ==================
 PM_StepSlideMove
 
-RWA: QL stepping: step height 22 (pmove_StepHeight), and with QL pmove_AirSteps 1
-a player can step up while still rising (Q3 refused that).
+RWA: step height 22 (QL pmove_StepHeight). In ReQVM a rising player must hold
+jump to step up; otherwise Q3's check applies (QL pmove_AirSteps 0). This
+intentionally differs from QL's default pmove_AirSteps 1. ReQPM keeps the
+QL pmove_AirSteps 1 behavior.
 ==================
 */
 void PM_StepSlideMove( qboolean gravity ) {
@@ -290,7 +292,18 @@ void PM_StepSlideMove( qboolean gravity ) {
 		end[i] = pml.frametime * start_v[i] + start_o[i];
 	}
 
-	// RWA: QL pmove_AirSteps 1: no "never step up while rising" check
+	// RWA: ReQVM rising without jump: Q3 check (FnQL pmove_AirSteps 0).
+	// Never step up while rising unless the move was headed for ground within a step.
+	if ( !( pm->ps->pm_flags & PMF_AIR_CONTROL ) && start_v[2] > 0 && pm->cmd.upmove <= 0 ) {
+		pm->trace( &trace, start_o, pm->mins, pm->maxs, end, pm->ps->clientNum, pm->tracemask );
+		VectorCopy( trace.endpos, end );
+		VectorCopy( end, down );
+		down[2] = end[2] - PM_STEP_HEIGHT;
+		pm->trace( &trace, end, pm->mins, pm->maxs, down, pm->ps->clientNum, pm->tracemask );
+		if ( trace.fraction == 1.0f || trace.plane.normal[2] < MIN_WALK_NORMAL ) {
+			return;
+		}
+	}
 
 	VectorCopy (start_o, up);
 	up[2] += PM_STEP_HEIGHT;
