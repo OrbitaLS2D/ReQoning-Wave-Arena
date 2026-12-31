@@ -59,7 +59,6 @@ http://www.planetquake.com/uie
 #define ID_SERVER_ALLOWPASS 319
 #define ID_SERVER_ALLOWVOTE 320
 #define ID_SERVER_ALLOWMAXRATE 321
-#define ID_SERVER_SYNCCLIENTS 323
 #define ID_SERVER_MINPING 324
 #define ID_SERVER_MAXPING 325
 #define ID_SERVER_ALLOWMINPING 326
@@ -293,9 +292,6 @@ static controlinit_t InitControls[] = {
 
 	{ SRVCTRL_RADIO, ID_SERVER_SMOOTHCLIENTS, SCRPOS_RIGHT,
 		"Smooth clients:", &s_scriptdata.server.smoothclients, 0, 0, NULL, 0, 0, NULL },
-
-	{ SRVCTRL_RADIO, ID_SERVER_SYNCCLIENTS, SCRPOS_RIGHT,
-		"Sync clients:", &s_scriptdata.server.syncClients, 0, 0, NULL, 0, 0, NULL },
 
 	// RWA: Match Start (in place of three blank rows): players needed before
 	// warmup advances, the player cap (FFA-type modes) and the share of humans
@@ -1003,10 +999,6 @@ static void StartServer_ServerPage_ControlListStatusBar(void* ptr)
 
 	case ID_SERVER_SMOOTHCLIENTS:
 		StartServer_ServerPage_SetStatusBar("on = server allows a client to predict other player movement");
-		return;
-
-	case ID_SERVER_SYNCCLIENTS:
-		StartServer_ServerPage_SetStatusBar("on = allows client to record demos, may affect performance");
 		return;
 
 	case ID_SERVER_ALLOWMINPING:

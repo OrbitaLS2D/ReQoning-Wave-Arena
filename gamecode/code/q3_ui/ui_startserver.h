@@ -528,8 +528,6 @@ typedef struct serverparameters_s {
 	int teamBalance;
 	int autoJoin;
 
-    int syncClients;
-
 	int allowMinPing;
 	int minPing;
 	int allowMaxPing;

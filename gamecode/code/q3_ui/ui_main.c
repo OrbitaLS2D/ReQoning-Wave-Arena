@@ -184,7 +184,6 @@ vmCvar_t	uie_mapicons;
 vmCvar_t	uie_autoclosebotmenu;
 vmCvar_t	uie_config_showid;
 vmCvar_t	uie_smoothclients;
-vmCvar_t	uie_syncclients;
 vmCvar_t	uie_allowmaxrate;
 vmCvar_t	uie_maxrate;
 vmCvar_t	uie_allowdownload;
@@ -476,7 +475,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &uie_autoclosebotmenu, "uie_autoclosebotmenu", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_config_showid, "uie_config_showid", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_smoothclients, "uie_smoothclients", "1", CVAR_ARCHIVE|CVAR_ROM },
-	{ &uie_syncclients, "uie_syncclients", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_allowmaxrate, "uie_allowmaxrate", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_maxrate, "uie_maxrate", "0", CVAR_ARCHIVE|CVAR_ROM },
 	{ &uie_allowdownload, "uie_allowdownload", "0", CVAR_ARCHIVE|CVAR_ROM },

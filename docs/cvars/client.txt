@@ -262,8 +262,7 @@ ui_singlePlayerActive <0|1>  [default: 0; flags: userinfo]
     Set by the menus to 1 during a single player game.
 
 ui_recordSPDemo <0|1> ; ui_recordSPDemoName <name>  [default: 0, ""; flags: archived]
-    ui_recordSPDemo 1 records a single player demo named by ui_recordSPDemoName, with synchronous
-    clients.
+    ui_recordSPDemo 1 records a single player demo named by ui_recordSPDemoName.
 
 cg_cameraOrbitDelay <milliseconds>  [default: 50; flags: archived]
     Delay between steps of the orbiting camera, in milliseconds.

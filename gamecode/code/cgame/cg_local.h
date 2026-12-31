@@ -1231,8 +1231,6 @@ typedef struct {
 	qboolean		pmove_autoHop;	// RWA: server pmove_AutoHop (systeminfo); qfalse forces hold-to-hop off
 	int				svFps;			// RWA: server sv_fps (serverinfo), for the projectile nudge
 
-	qboolean		synchronousClients;
-
 	int				ospEnc;
 	qboolean		defrag;
 

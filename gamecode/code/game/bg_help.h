@@ -167,9 +167,6 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Allow client " S_COLOR_CVAR "cg_autoHop"
 #define help_g_smoothClients \
 "allows client-side extrapolation/smoothing of player movement"
 
-#define help_g_synchronousClients \
-"locks client updates to server frames (needed for certain server-side demos)"
-
 #define help_server_teleportMissiles \
 "allows rockets, grenades, and plasma projectiles to travel through teleporters\n" \
 S_COLOR_VAL "    0 " S_COLOR_HELP "= Projectiles stop at teleporters\n" \
@@ -410,7 +407,6 @@ static const rwaHelpEntry_t rwaGameCvarHelp[] = {
 			{ "pmove_AutoHop", help_pmove_AutoHop },
 			{ "g_predictPVS", help_g_predictPVS },
 			{ "g_smoothClients", help_g_smoothClients },
-			{ "g_synchronousClients", help_g_synchronousClients },
 			{ "server_teleportMissiles", help_server_teleportMissiles },
 			{ "g_allowVote", help_g_allowVote },
 			{ "g_allowSpecVote", help_g_allowSpecVote },

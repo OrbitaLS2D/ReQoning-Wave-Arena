@@ -106,7 +106,6 @@ set g_smoothClients "1"    // 1 = extrapolate lagged other players; 0 = off
 set pmove_fixed "0"    // 1 = fixed physics timestep; 0 = off; locked/dev-only at 0: only devmap or developer 1 can change it
 set pmove_msec "8"    // physics step in milliseconds when pmove_fixed is on; locked/dev-only at 8: only devmap or developer 1 can change it
 // pmove_float "1"    // locked/dev-only at 1 (fractional velocity): only devmap or developer 1 can change it
-set g_synchronousClients "0"    // 1 = lockstep clients; 0 = off
 
 // ---- Admin / rcon ----
 set rconPassword ""    // remote console password; empty disables rcon

@@ -79,7 +79,6 @@ G_CVAR( g_capturelimit, "capturelimit", "8", CVAR_SERVERINFO | CVAR_ARCHIVE | CV
 G_CVAR( g_roundlimit, "roundlimit", "10", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )	// RWA: rounds to win (round-based modes)
 G_CVAR( g_roundtimelimit, "roundtimelimit", "180", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue, qfalse )	// RWA: seconds per round (round-based modes)
 
-G_CVAR( g_synchronousClients, "g_synchronousClients", "0", CVAR_SYSTEMINFO, 0, qfalse, qfalse )
 
 // RWA: rules per mode (damage, spawn loadout, pickups, instagib, FOV, footsteps,
 // /kill) are hard-coded in bg_modeTable and have no cvars.

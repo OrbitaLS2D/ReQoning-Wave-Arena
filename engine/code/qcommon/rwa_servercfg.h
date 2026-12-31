@@ -138,7 +138,6 @@ static const char rwa_defaultServerCfg[] =
 	"set pmove_fixed \"0\"\n"
 	"// RWA: locked/dev-only at 8; only devmap or developer 1 can change it\n"
 	"set pmove_msec \"8\"\n"
-	"set g_synchronousClients \"0\"\n"
 	"\n"
 	"// ---- Admin / rcon ----\n"
 	"set rconPassword \"\"\n";

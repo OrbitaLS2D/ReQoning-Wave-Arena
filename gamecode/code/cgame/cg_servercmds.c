@@ -371,7 +371,6 @@ void CG_ParseSysteminfo( void ) {
 		cgs.pmove_msec = 33;
 	}
 
-	cgs.synchronousClients = ( atoi( Info_ValueForKey( info, "g_synchronousClients" ) ) ) ? qtrue : qfalse;
 }
 
 
@@ -811,7 +810,7 @@ static void CG_MapRestart( void ) {
 	if (cg_singlePlayerActive.integer) {
 		trap_Cvar_Set("ui_matchStartTime", va("%i", cg.time));
 		if (cg_recordSPDemo.integer && *cg_recordSPDemoName.string) {
-			trap_SendConsoleCommand(va("set g_synchronousclients 1 ; record %s \n", cg_recordSPDemoName.string));
+			trap_SendConsoleCommand(va("record %s \n", cg_recordSPDemoName.string));
 		}
 	}
 #endif

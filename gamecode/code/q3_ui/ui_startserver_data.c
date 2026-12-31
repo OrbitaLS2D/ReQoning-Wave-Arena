@@ -1949,7 +1949,6 @@ static void StartServer_LoadServerScriptData(void)
 	s_scriptdata.server.pure = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_pure" ));
 
 	s_scriptdata.server.smoothclients = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_smoothclients" ));
-	s_scriptdata.server.syncClients = (int)Com_Clamp(0, 1, trap_Cvar_VariableValue( "uie_syncclients" ));
 
 	s_scriptdata.server.minPing = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( "uie_minping" ));
 	s_scriptdata.server.maxPing = (int)Com_Clamp(0, 999, trap_Cvar_VariableValue( "uie_maxping" ));
@@ -2034,8 +2033,6 @@ static void StartServer_SaveServerScriptData(void)
 	trap_Cvar_SetValue( "uie_pure", s_scriptdata.server.pure);
 
 	trap_Cvar_SetValue( "uie_smoothclients", s_scriptdata.server.smoothclients);
-
-	trap_Cvar_SetValue( "uie_syncclients", s_scriptdata.server.syncClients);
 
 	trap_Cvar_SetValue( "uie_minping", s_scriptdata.server.minPing);
 	trap_Cvar_SetValue( "uie_maxping", s_scriptdata.server.maxPing);

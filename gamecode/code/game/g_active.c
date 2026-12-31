@@ -749,8 +749,6 @@ ClientThink
 This will be called once for each client frame, which will
 usually be a couple times for each server frame on fast clients.
 
-If "g_synchronousClients 1" is set, this will be called exactly
-once for each server frame, which makes for smooth demo recording.
 ==============
 */
 void ClientThink_real( gentity_t *ent ) {
@@ -1141,14 +1139,14 @@ void ClientThink( int clientNum ) {
 	ent->client->lastCmdTime = level.time;
 #endif
 
-	if ( !(ent->r.svFlags & SVF_BOT) && !g_synchronousClients.integer ) {
+	if ( !(ent->r.svFlags & SVF_BOT) ) {
 		ClientThink_real( ent );
 	}
 }
 
 
 void G_RunClient( gentity_t *ent ) {
-	if ( !(ent->r.svFlags & SVF_BOT) && !g_synchronousClients.integer ) {
+	if ( !(ent->r.svFlags & SVF_BOT) ) {
 		return;
 	}
 	ent->client->pers.cmd.serverTime = level.time;
@@ -1279,14 +1277,6 @@ void ClientEndFrame( gentity_t *ent ) {
 	}
 	if ( ent->client->invulnerabilityTime > level.time ) {
 		ent->client->ps.powerups[PW_INVULNERABILITY] = level.time;
-	}
-#endif
-
-	// save network bandwidth
-#if 0
-	if ( !g_synchronousClients->integer && ent->client->ps.pm_type == PM_NORMAL ) {
-		// FIXME: this must change eventually for non-sync demo recording
-		VectorClear( ent->client->ps.viewangles );
 	}
 #endif
 

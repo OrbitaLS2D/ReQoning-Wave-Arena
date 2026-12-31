@@ -61,7 +61,7 @@ static const char* saveparam_list[] = {
 	"uie_gametype", "uie_mode", "uie_pure", "uie_inactivity", "uie_allowmaxrate",
 	"uie_maxrate", "uie_allowpass","uie_password", "uie_allowvote",
 	"uie_allowdownload", "uie_smoothclients",
-	"uie_syncclients", "uie_minPing", "uie_maxPing",
+	"uie_minPing", "uie_maxPing",
 	"uie_allowMinPing", "uie_allowMaxPing",
 
 	// uie_<gametype>_*
@@ -436,9 +436,6 @@ static qboolean StartServer_WriteServerParams( void )
 	// smoothclients
 	// RWA: start server script lines
 	AddScript(va("set g_smoothClients %i\n", s_scriptdata.server.smoothclients));
-
-	// syncclients
-	AddScript(va("set g_synchronousClients %i\n", s_scriptdata.server.syncClients));
 
 	// ping limits
 	useping = qtrue;
