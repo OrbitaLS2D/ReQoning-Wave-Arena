@@ -64,14 +64,16 @@ typedef struct {
 } eomMapVote_t;
 
 static eomMapVote_t	s_eom;
-static qboolean	eomOpen;
-static qboolean	eomLeaveConfirm;
+static qboolean	eomOpen;			// RWA: the end-of-match vote menu is up
+static qboolean	eomLeaveConfirm;	// RWA: Leave Server was clicked once; a second click leaves
 
 #define EOM_LEAVE_X 496
 #define EOM_LEAVE_W 136
 #define EOM_LEAVE_Y 402
 #define EOM_LEAVE_H 20
 
+// RWA: true while the end-of-match vote is running and its menu is up; the menu
+// then cannot be closed, and other menus cannot replace it
 qboolean UI_EomMapVoteLocked( void ) {
 	uiClientState_t	cs;
 	char			maps[MAX_STRING_CHARS];
@@ -91,6 +93,7 @@ qboolean UI_EomMapVoteIs( menuframework_s *menu ) {
 	return menu == &s_eom.menu ? qtrue : qfalse;
 }
 
+// RWA: put the end-of-match vote menu back after something tried to close it
 void UI_EomMapVoteRestore( void ) {
 	int catcher;
 
@@ -114,6 +117,7 @@ static qboolean EOM_InRect( int x, int y, int w, int h ) {
 		uis.cursory >= y && uis.cursory < y + h ) ? qtrue : qfalse;
 }
 
+// RWA: leaving is possible without closing the vote (Leave Server, twice)
 static void EOM_LeaveServer( void ) {
 	if ( trap_Cvar_VariableValue( "ui_practice" ) && trap_Cvar_VariableValue( "sv_running" ) ) {
 		trap_Cvar_Set( "ui_practice", "0" );

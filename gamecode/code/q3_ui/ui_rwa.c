@@ -264,6 +264,7 @@ void UI_RWA_OptionLoad( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 		}
 		break;
 	case PT_FIELD:
+		// RWA: chat times are shown in seconds; the cvar stays in milliseconds
 		if ( o->flags & PF_SECONDS ) {
 			int ms = (int)( trap_Cvar_VariableValue( o->cvar ) + 0.5f );
 			float sec = ms / 1000.0f;
@@ -365,7 +366,7 @@ void UI_RWA_OptionStore( const rwaOption_t *o, rwaOptionWidget_t *w ) {
 			trap_Cvar_Reset( o->cvar );
 		} else {
 			v = atof( w->field.field.buffer );
-			if ( o->flags & PF_SECONDS ) {
+			if ( o->flags & PF_SECONDS ) {	// RWA: seconds back to milliseconds
 				v *= 1000.0f;
 			}
 			if ( v < o->min ) {

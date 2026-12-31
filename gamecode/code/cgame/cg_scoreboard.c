@@ -1799,6 +1799,7 @@ static qboolean CG_DrawOldScoreboardBody( void ) {
 	int		i;
 
 	// don't draw anything if the menu or console is up
+	// RWA: except during intermission, when the scoreboard always stays visible
 	if ( cg_paused.integer && !CG_SB_Intermission() ) {
 		cg.deferredPlayerLoading = 0;
 		return qfalse;

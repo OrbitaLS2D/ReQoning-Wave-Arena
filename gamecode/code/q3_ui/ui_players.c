@@ -2366,7 +2366,7 @@ static void PlayerInfo_SetupNewModel( modelAnim_t* m)
 	for (i = 0; i < 4; i++) {
 		sfxModel.step[i] = trap_S_RegisterSound( va("sound/player/footsteps/%s%i.%s",
 			ui_footstepName[sfxModel.footsteps], i+1,
-			sfxModel.footsteps == FOOTSTEP_FLESH ? "ogg" : "wav"), qfalse );
+			sfxModel.footsteps == FOOTSTEP_FLESH ? "ogg" : "wav"), qfalse );	// RWA: flesh footsteps are Ogg
 	}
 
 	// update animation

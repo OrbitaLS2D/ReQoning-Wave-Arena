@@ -159,6 +159,7 @@ UI_PopMenu
 */
 void UI_PopMenu (void)
 {
+	// RWA: the end-of-match vote menu cannot be closed while the vote is running
 	if ( UI_EomMapVoteLocked() ) {
 		UI_EomMapVoteRestore();
 		return;
@@ -184,6 +185,7 @@ void UI_PopMenu (void)
 
 void UI_ForceMenuOff (void)
 {
+	// RWA: the end-of-match vote menu cannot be closed while the vote is running
 	if ( UI_EomMapVoteLocked() ) {
 		UI_EomMapVoteRestore();
 		return;
@@ -1511,6 +1513,7 @@ void UI_Refresh( int realtime )
 	
 	if ( uis.activemenu )
 	{
+		// RWA: during intermission the scoreboard stays visible under the menu
 		if (uis.activemenu->fullscreen && !UI_InIntermission())
 		{
 			// draw the background

@@ -3111,7 +3111,7 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	// optionally draw the tournement scoreboard instead
 	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
 		( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) &&
-		( cg.snap->ps.pm_type != PM_INTERMISSION || cgs.gametype == GT_SINGLE_PLAYER ) ) {
+		( cg.snap->ps.pm_type != PM_INTERMISSION || cgs.gametype == GT_SINGLE_PLAYER ) ) {	// RWA: intermission uses the normal scoreboard in every mode
 		CG_DrawTourneyScoreboard();
 		return;
 	}

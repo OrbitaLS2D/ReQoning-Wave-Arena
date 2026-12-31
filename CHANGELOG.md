@@ -2,14 +2,14 @@
 
 ## Unreleased
 
+## 1.17 beta — 2026-12-31
+
 - Menus: regular sliders now reach both ends of their tracks, line up with each other on each settings page, and follow the mouse while holding and dragging. Damage Flash shows its actual value from 0 to 255, and all settings sliders show the same value they save.
 - End-of-match screen: the map vote menu cannot be closed while the vote is running, and the scoreboard always stays visible during intermission. Each press of +wstats shows or hides only the stats panel, including while the vote menu has focus. A click or Esc can still dismiss the stats panel, and cg_wstatsTime still hides it automatically. To leave during the vote, click Leave Server twice on the right side of the vote panel, or use /disconnect or /quit in the console.
 - Movement: jump pads no longer turn into a normal jump when holding jump. On straight-up pads with a rim or wall close by, such as mlca1's round pads, a player holding jump could brush the rim while rising; that counted as a step, and the step jump replaced the pad's launch with a normal jump. Steps now count only when the direct path is blocked, as in Quake Live.
 - Demos: removed `g_synchronousClients` and the Create Server "Sync clients" option. Players always use normal asynchronous movement with client prediction, and demos, including single-player auto-recording, record without the old warning.
 - Bots: Luna and Ankha load their own chat files (`bots/luna_t.c`, `bots/ankha_t.c`) instead of looking for their lines in `bots/Neko_t.c`, which caused "couldn't find chat" errors in the server console. Neko's chat file reference is now lowercase.
 - Movement: in ReQVM, a player rising in the air (for example from a jump pad) must hold jump to step up onto a ledge or platform. Holding only forward no longer steps up while rising. This differs from Quake Live's default air steps; ReQPM (Infected zombies), falling, and walking up stairs are unchanged.
-
-## 1.16 beta — 2026-12-30
 
 - Menus: the blinking arrow on a focused option in the Preferences, System and Controls rows now sits just left of that option's value. All menu TrueType text has the same drop shadow as the main menu.
 - System > Network Rate is a pick list in KB/s: 10, 25 (default), 50, 90 and 100, which set rate to 10000, 25000, 50000, 90000 and 100000. If the current rate is not one of those, the row shows that value until a choice is picked.
@@ -39,6 +39,8 @@
 - Menus: Preferences, System and Controls use compact, consistent setting rows, smaller on/off switches and alternating row shading. Chat times are shown in seconds in Preferences; the cvars still use milliseconds. Screen effects are grouped together, and Crosshair has a Health Color switch. Hovering over a menu option with help shows a tooltip. Menu text is rendered at the screen's resolution, and menu backgrounds and controls use higher-resolution RWA artwork.
 
 - The in-game ESC menu has Team / Enemy Models under Player. Player heads always match the body model and skin, for humans and bots, including forced team and enemy models; the separate head choice was removed from the menus.
+
+## 1.16 beta — 2026-12-30
 
 - Locked server settings for consistent games across servers: `g_warmup` 10, `server_teleportMissiles` 1, `bot_rocketjump` 1, `g_forcerespawn` 20, `pmove_fixed` 0, `pmove_msec` 8 and `pmove_float` 1. They can only change on a devmap or with `developer 1`; otherwise the game restores the locked value at map load and during play, and prints one console note. `pmove_AutoHop` is still admin-settable. Single player keeps its own countdown. Start Server and Skirmish no longer show or write the warmup, respawn and pmove controls, and menu-started games use `g_forcerespawn` 20. Saved old menu cvars have no effect.
 
