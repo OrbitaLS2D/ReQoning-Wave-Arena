@@ -8,7 +8,7 @@ models/players/beret/headcrash1
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/beret/spec_headcrash1.tga
+		map models/players/beret/spec_headcrash1.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -23,7 +23,7 @@ models/players/beret/skin1
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/beret/spec_skin1.tga
+		map models/players/beret/spec_skin1.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -38,7 +38,7 @@ models/players/beret/skin1blue
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/beret/spec_skin1.tga
+		map models/players/beret/spec_skin1.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
@@ -53,7 +53,7 @@ models/players/beret/skin1red
 		rgbGen lightingDiffuse
 	}
 	{
-		map models/players/beret/spec_skin1.tga
+		map models/players/beret/spec_skin1.png
 		blendfunc gl_dst_color gl_dst_alpha
 		rgbGen lightingDiffuse
 		alphaGen lightingSpecular
