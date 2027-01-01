@@ -401,9 +401,20 @@ static sfxHandle_t EOM_MenuKey( int key ) {
 		}
 	}
 
-	// RWA: Esc (also controller back/start), right click and other close keys
-	// only dismiss the stats panel above; the vote stays until the map changes
-	if ( key == K_ESCAPE || key == K_MOUSE2 || key == K_PAD0_B || key == K_PAD0_START ) {
+	// RWA: Esc opens the normal in-game menu (the Practice one in Practice)
+	// over the vote; closing that menu brings the vote back (UI_PopMenu).
+	// The vote itself still cannot be closed while it is running.
+	if ( key == K_ESCAPE ) {
+		eomLeaveConfirm = qfalse;
+		uiEomAllowInGameMenu = qtrue;
+		UI_InGameMenu();
+		uiEomAllowInGameMenu = qfalse;
+		return menu_out_sound;
+	}
+
+	// RWA: controller back/start and right click only dismiss the stats panel
+	// above; the vote stays until the map changes
+	if ( key == K_MOUSE2 || key == K_PAD0_B || key == K_PAD0_START ) {
 		eomLeaveConfirm = qfalse;
 		return menu_null_sound;
 	}

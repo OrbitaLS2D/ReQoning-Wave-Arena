@@ -1061,6 +1061,7 @@ qboolean UI_EomMapVoteLocked( void );	// RWA
 qboolean UI_EomMapVoteIs( menuframework_s *menu );	// RWA
 void UI_EomMapVoteRestore( void );	// RWA
 void UI_EomMapVoteReset( void );	// RWA
+extern qboolean uiEomAllowInGameMenu;	// RWA
 void UI_ControlsPublishCapture( void );	// RWA
 
 

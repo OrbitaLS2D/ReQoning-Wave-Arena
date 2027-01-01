@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Warmup: reaching the capture limit during warmup, for example with 8 captures in CTF, Instagib CTF, One Flag CTF or ReQoning CTF, no longer ends the match and starts the end-of-match map vote before anyone has readied up. The timelimit, fraglimit, roundlimit and capturelimit now only apply to the real match after ready-up, in every mode. Scores from warmup still reset when the match starts.
+- End of match: Esc now opens the in-game menu during the end-of-match map vote, the Practice menu in Practice and the normal in-game menu on a server. Esc again closes it and returns to the vote. The scoreboard and the vote stay as they were.
 - Bright skins (pm): Assassin, Beret, Grism, Neko, Major, OrbitaL, Penguin, Sergei and Skelebot now have white eyes, lenses or glowing eye sockets and shaded team-colored clothing, armor, hair and fur. Bare skin keeps its natural color, Neko keeps her untinted leopard spots, and OrbitaL keeps his animated shutter.
 - Bright skins (pm): Praetor now has white goggle lenses and more consistent shaded armor; Liz now has white eyes and shaded team-colored scales, keeping her existing yellow chest and belly markings.
 - Beret: added specular masks for the default, red, blue and headcrash skins, fixing the console warnings about missing specular textures and giving his gear a subtle shine.

@@ -2686,6 +2686,15 @@ static void CheckExitRules( void ) {
 		return;
 	}
 
+	// RWA: warmup is free practice: the timelimit, fraglimit, roundlimit and
+	// capturelimit only apply to the real match after ready-up (QL returns
+	// here during warmup). Flag captures add to the team score during warmup,
+	// and without this check reaching capturelimit ended the match and
+	// started the end-of-match map vote before anyone readied up.
+	if ( level.warmupTime ) {
+		return;
+	}
+
 	// RWA: overtime mode rule (2v2, CPMA): a tied score when the time runs
 	// out adds an overtime period; the match ends at the end of the first
 	// period that is not tied. Modes with overtime 0 keep sudden death.

@@ -97,6 +97,7 @@ UI_PushMenu
 =================
 */
 static qboolean uiLeavingEomVote;
+qboolean uiEomAllowInGameMenu;	// RWA: Esc at the end-of-match vote opens the in-game menu
 
 void UI_PushMenu( menuframework_s *menu )
 {
@@ -104,7 +105,9 @@ void UI_PushMenu( menuframework_s *menu )
 	menucommon_s*	item;
 
 	// RWA: other menus cannot replace an end-of-match vote while it is running
-	if ( !uiLeavingEomVote && UI_EomMapVoteLocked() && !UI_EomMapVoteIs( menu ) ) {
+	if ( !uiLeavingEomVote && !uiEomAllowInGameMenu && UI_EomMapVoteLocked() && !UI_EomMapVoteIs( menu )
+		&& UI_EomMapVoteIs( uis.activemenu ) ) {
+		// RWA: while the in-game menu (opened with Esc) is up, its own submenus still open
 		UI_EomMapVoteRestore();
 		return;
 	}
@@ -160,7 +163,8 @@ UI_PopMenu
 void UI_PopMenu (void)
 {
 	// RWA: the end-of-match vote menu cannot be closed while the vote is running
-	if ( UI_EomMapVoteLocked() ) {
+	if ( UI_EomMapVoteLocked() && ( UI_EomMapVoteIs( uis.activemenu ) || uis.menusp <= 1 ) ) {
+		// RWA: closing the in-game menu (or its last level) brings the vote back
 		UI_EomMapVoteRestore();
 		return;
 	}
