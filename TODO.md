@@ -34,6 +34,10 @@ Open items. Short on purpose.
 18. Bot skill by level: 3 starts light strafe-jumping, 4 more, 5 strafes nearly everywhere; 3–5 mix weapons more and go for combo kills. Extra behavior, not harder.
 19. In-game (Esc) menu revamp in Quake Live style: first research how QL's in-game UI works and how to adapt ours; team modes get Join Match/Red/Blue/Spectate, non-team modes get Server Settings/Return to Match/Spectate;
     Admin tab (incl. Add Bot) works via rcon when /rconpassword is set. No Quake logo; use the RWA skull emblem.
+20. Bot orders, in stages: (1) match QL's commands (add taskOwnFlag, nextOrder/confirmOrder/denyOrder) and make bots obey task* and chat orders;
+    (2) menu like QL: commands stay bindable, no Team Orders menu entry; (3) a wiki page for team tasks/orders. "harvest" becomes the KC collect-tags order.
+21. VoIP (research first): our Quake3e-based engine has no VoIP, so this means porting ioquake3's Opus VoIP if it's easy.
+    Settings: push-to-talk in Controls, VoIP on/volume in Sound.
 
 ## Ideas (not planned yet)
 
