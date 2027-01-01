@@ -37,7 +37,7 @@ Open items. Short on purpose.
 20. Wiki page for team tasks/orders (commands, what bots do, callouts). "harvest" becomes the KC collect-tags order.
 21. VoIP (research first): our Quake3e-based engine has no VoIP, so this means porting ioquake3's Opus VoIP if it's easy.
     Settings: push-to-talk in Controls, VoIP on/volume in Sound.
-22. Secure rcon: password plus per-admin key check; admin can add moderators with permission levels (like minqlx).
+22. Signed player IDs, permission levels and `!` admin commands (like minqlx).
 23. Timeout/timein like QL: players or teams can pause the match for a limited time, and `!timeout`/`!timein` for admins.
 
 ## Ideas (not planned yet)
