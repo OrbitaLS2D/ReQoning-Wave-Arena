@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- islandctf: added the missing bot navigation file so bots can play Capture the Flag on this map.
 - OrbitaL: fixed the standing idle animation so both feet stay planted on the floor while the body sways.
 
 ## 1.17 beta — 2026-12-31

@@ -39,7 +39,7 @@ Current status (where we left off, Dec 30, 2026):
   EOG vote rework, Vulkan/Wayland fix, QL rules/movement/locks, Infected
   announcer lines and rott skin, ruleset removal). Next queued items: Praetor
   swim animation, intro audio clicks/pew sound, Practice tourney Fight button,
-  OpenAL/HRTF scoping, islandctf .aas, ReQVM/ReQPM naming, rkc/irkc, PNG/OGG
+  OpenAL/HRTF scoping, ReQVM/ReQPM naming, rkc/irkc, PNG/OGG
   asset conversion, and Caiman/Sable + Kael/Onyx models.
 
 PNG conversion status (Dec 29, 2026):
