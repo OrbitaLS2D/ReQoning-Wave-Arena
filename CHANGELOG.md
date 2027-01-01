@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bright skins (pm): Assassin, Beret, Grism, Neko, Major, OrbitaL, Penguin, Sergei and Skelebot now have white eyes, lenses or glowing eye sockets and shaded team-colored clothing, armor, hair and fur. Bare skin keeps its natural color, Neko keeps her untinted leopard spots, and OrbitaL keeps his animated shutter.
 - Bright skins (pm): Praetor now has white goggle lenses and more consistent shaded armor; Liz now has white eyes and shaded team-colored scales, keeping her existing yellow chest and belly markings.
 - Beret: added specular masks for the default, red, blue and headcrash skins, fixing the console warnings about missing specular textures and giving his gear a subtle shine.
 - islandctf: added the missing bot navigation file so bots can play Capture the Flag on this map.

@@ -27,7 +27,7 @@ Open items. Short on purpose.
 13. Praetor swim animation check and fix.
 14. Movement names (decided Dec 30, 2026): ReQVM (ReQoning Vanilla Movement) is the QL-standard VQ3-style movement used in every mode except Infected zombies; ReQPM (ReQoning Pro Movement) is the PQL-style movement Infected zombies use. Still to do: use these names in the docs and anywhere movement is named in game.
 
-15. End-of-match map vote: a map wins once more than half of human players vote for it. The map changes early once more than half of humans are ready, after a 5 s minimum; otherwise it times out at 25 s total, including the result display, and loads the leader, with ties picked at random. Bots don't count.
+15. End-of-game map vote: a map wins once more than half of human players vote for it. The map changes early once more than half of humans are ready, after a 5 s minimum; otherwise it times out at 25 s total, including the result display, and loads the leader, with ties picked at random. Bots don't count.
 
 16. oa_dm4 (A Bad Place): rockets can explode on the thin floor teleporter pads instead of teleporting. Fix the map's teleporters later (rebuild the AAS if the BSP is edited).
 17. Bots: avoid lava/hazards, especially when thawing teammates in FT (they try to thaw teammates in lava).

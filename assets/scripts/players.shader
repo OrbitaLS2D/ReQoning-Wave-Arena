@@ -273,6 +273,17 @@ models/players/sergei/pm
 	}
 }
 
+models/players/sergei/pm_hair
+{
+	nopicmip
+	cull disable
+	{
+		map models/players/sergei/pm_hair.png
+		alphaFunc GE128
+		rgbGen entity
+	}
+}
+
 models/players/sergei/pmh
 {
 	nopicmip
