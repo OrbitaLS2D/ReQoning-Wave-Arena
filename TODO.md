@@ -31,8 +31,6 @@ Open items. Short on purpose.
 
 16. oa_dm4 (A Bad Place): rockets can explode on the thin floor teleporter pads instead of teleporting. Fix the map's teleporters later (rebuild the AAS if the BSP is edited).
 
-17. Orbital player model: the standing (idle) animation looks like he's floating. Fix it so his feet stay planted.
-
 ## Ideas (not planned yet)
 
 - **Global MOTD on the connecting bar.**

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- OrbitaL: fixed the standing idle animation so both feet stay planted on the floor while the body sways.
+
 ## 1.17 beta — 2026-12-31
 
 - Menus: regular sliders now reach both ends of their tracks, line up with each other on each settings page, and follow the mouse while holding and dragging. Damage Flash shows its actual value from 0 to 255, and all settings sliders show the same value they save.
