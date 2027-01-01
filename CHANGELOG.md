@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bright skins (pm): Praetor now has white goggle lenses and more consistent shaded armor; Liz now has white eyes and shaded team-colored scales, keeping her existing yellow chest and belly markings.
 - Beret: added specular masks for the default, red, blue and headcrash skins, fixing the console warnings about missing specular textures and giving his gear a subtle shine.
 - islandctf: added the missing bot navigation file so bots can play Capture the Flag on this map.
 - OrbitaL: fixed the standing idle animation so both feet stay planted on the floor while the body sways.

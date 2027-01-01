@@ -32,6 +32,8 @@ Open items. Short on purpose.
 16. oa_dm4 (A Bad Place): rockets can explode on the thin floor teleporter pads instead of teleporting. Fix the map's teleporters later (rebuild the AAS if the BSP is edited).
 17. Bots: avoid lava/hazards, especially when thawing teammates in FT (they try to thaw teammates in lava).
 18. Bot skill by level: 3 starts light strafe-jumping, 4 more, 5 strafes nearly everywhere; 3–5 mix weapons more and go for combo kills. Extra behavior, not harder.
+19. In-game (Esc) menu revamp in Quake Live style: first research how QL's in-game UI works and how to adapt ours; team modes get Join Match/Red/Blue/Spectate, non-team modes get Server Settings/Return to Match/Spectate;
+    Admin tab (incl. Add Bot) works via rcon when /rconpassword is set. No Quake logo; use the RWA skull emblem.
 
 ## Ideas (not planned yet)
 
