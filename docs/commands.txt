@@ -67,15 +67,18 @@ nextframe / prevframe       step the test model's frame
 nextskin / prevskin         step the test model's skin
 
 Team Arena build (MISSIONPACK, built in):
-taskOffense                 set your task to offense (or get flag in CTF)
-taskDefense                 set your task to defense
-taskPatrol                  set your task to patrol
-taskCamp                    set your task to camp
-taskFollow                  set your task to follow
-taskRetrieve                set your task to retrieve the flag
-taskEscort                  set your task to escort the carrier
+taskOffense                 set your task to offense (or get flag in CTF) and tell your team
+taskDefense                 set your task to defense and tell your team
+taskPatrol                  set your task to patrol and tell your team
+taskCamp                    set your task to camp and tell your team
+taskFollow                  set your task to follow and tell your team
+taskRetrieve                set your task to retrieve the flag and tell your team
+taskEscort                  set your task to escort the carrier and tell your team
+taskOwnFlag                 tell your team "I've got the flag!"
 taskSuicide                 tell the player under the crosshair "suicide" (bot order)
-spWin / spLose              single player end camera, "YOU WIN!" / "YOU LOSE..."
+nextOrder                   cycle the pending order; given after 3 seconds (leader: whole team, else your task)
+confirmOrder                give the pending order now
+denyOrder                   cancel the pending order
 
 ========================
 3. Chat, teams, ready-up and voting (game, sent to the server)
@@ -327,6 +330,5 @@ freeze <seconds>                    freeze the program
 
 ui_cache                            preload the main menu, in-game menu and related menus
 ui_cinematics                       open the cinematics menu
-ui_teamOrders                       open the team orders menu
 mapvotemenu                         open the end-of-match map vote menu
 mapvote                             with no number: open the end-of-match map vote menu

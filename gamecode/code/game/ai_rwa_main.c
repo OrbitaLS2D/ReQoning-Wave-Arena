@@ -858,6 +858,8 @@ int BotAIStartFrame( int time ) {
 		}
 	}
 
+	RWA_TeamOrdersFrame();	// RWA: team tasks and bot team callouts (TODO 20)
+
 	// noises are collected every frame so short events are not missed
 	RWA_SenseFrame();
 

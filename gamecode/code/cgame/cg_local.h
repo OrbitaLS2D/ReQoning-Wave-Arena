@@ -1367,6 +1367,7 @@ void CG_WStatsUp_f( void );			// RWA: -wstats
 void CG_DrawChat( qboolean intermission );	// RWA: cg_draw.c, HUD chat (TODO 28)
 void CG_AddLagometerSnapshotInfo( snapshot_t *snap );
 void CG_CenterPrint( const char *str, int y, int charWidth );
+void CG_CheckOrderPending( void );	// RWA: nextOrder pending order (cg_consolecmds.c)
 void CG_DrawHead( float x, float y, float w, float h, int clientNum, vec3_t headAngles );
 void CG_DrawActive( stereoFrame_t stereoView );
 void CG_DrawFlagModel( float x, float y, float w, float h, int team, qboolean force2D );

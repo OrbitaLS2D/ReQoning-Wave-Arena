@@ -3103,6 +3103,7 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	}
 
 	CG_AutoAction();	// RWA: cg_autoAction
+	CG_CheckOrderPending();	// RWA: nextOrder gives its order after 3 seconds
 
 	if ( !cg.demoPlayback ) {
 		CG_CalculatePing();

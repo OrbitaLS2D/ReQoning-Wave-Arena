@@ -79,7 +79,6 @@ typedef struct {
 	menutext_s		restart;
 	menutext_s		addbots;
 	menutext_s		removebots;
-	menutext_s		teamorders;
 	menutext_s		quit;
 	menutext_s		resume;
 	menutext_s		nextmap;
@@ -223,10 +222,6 @@ static void InGame_EventHandler(int id)
 		UI_RemoveBotsMenu(RBM_KICKBOT);
 		break;
 
-	case ID_TEAMORDERS:
-		UI_BotCommandMenu_f();
-		break;
-
 	case ID_RESUME:
 		UI_ForceMenuOff();
 		break;
@@ -350,26 +345,6 @@ void InGame_MenuInit( void ) {
 	}
 
 	y += INGAME_MENU_VERTICAL_SPACING;
-	s_ingame.teamorders.generic.type		= MTYPE_PTEXT;
-	s_ingame.teamorders.generic.flags		= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
-	s_ingame.teamorders.generic.x			= 320;
-	s_ingame.teamorders.generic.y			= y;
-	s_ingame.teamorders.generic.id			= ID_TEAMORDERS;
-	s_ingame.teamorders.generic.callback	= InGame_Event; 
-	s_ingame.teamorders.string				= "TEAM ORDERS";
-	// RWA: RWA menu theme color
-	s_ingame.teamorders.color				= color_menu;
-	s_ingame.teamorders.style				= UI_CENTER|UI_SMALLFONT;
-
-	if( trap_Cvar_VariableValue( "ui_gametype" ) < GT_TEAM )
-	{
-		s_ingame.teamorders.generic.flags |= QMF_GRAYED;
-	}
-	else if( UI_CurrentPlayerTeam() == TEAM_SPECTATOR ) {
-		s_ingame.teamorders.generic.flags |= QMF_GRAYED;
-	}
-
-	y += INGAME_MENU_VERTICAL_SPACING;
     s_ingame.scroll_y[ s_ingame.num_scrolls++ ] = y;
 
     y += SCROLL_HEIGHT + 2;
@@ -488,7 +463,6 @@ void InGame_MenuInit( void ) {
 	Menu_AddItem( &s_ingame.menu, &s_ingame.team );
 	Menu_AddItem( &s_ingame.menu, &s_ingame.addbots );
 	Menu_AddItem( &s_ingame.menu, &s_ingame.removebots );
-	Menu_AddItem( &s_ingame.menu, &s_ingame.teamorders );
 	Menu_AddItem( &s_ingame.menu, &s_ingame.setup );
 	Menu_AddItem( &s_ingame.menu, &s_ingame.server );
 	Menu_AddItem( &s_ingame.menu, &s_ingame.enableditems );
@@ -886,18 +860,6 @@ static void IG_Vote_Event( int index )
 	trap_Cmd_ExecuteText( EXEC_APPEND, s);
 }
 
-
-
-/*
-=================
-IG_TeamOrders_Event
-=================
-*/
-static void IG_TeamOrders_Event( int index )
-{
-	UI_PopMenu();
-	UI_BotCommandMenu_f();
-}
 
 
 /*
@@ -1302,7 +1264,6 @@ static void InGameDynamic_InitPrimaryMenu( void )
 	DynamicMenu_AddItem("Close!", IGM_CLOSE, NULL, IG_Close_Event);
 	DynamicMenu_AddItem("Start", IGM_START, IG_Start_SubMenu, NULL);
 	DynamicMenu_AddItem("Bots", IGM_BOTS, IG_AddBot_SubMenu, NULL);
-	DynamicMenu_AddItem("Team Orders", IGM_TEAMORDERS, NULL, IG_TeamOrders_Event);
 	DynamicMenu_AddItem("Setup", IGM_SETUP, IG_Setup_SubMenu, NULL);
 	DynamicMenu_AddItem("Map", IGM_MAP, IG_Map_SubMenu, NULL);
 	DynamicMenu_AddItem("Vote", IGM_VOTE, IG_Vote_SubMenu, NULL);
@@ -1311,9 +1272,6 @@ static void InGameDynamic_InitPrimaryMenu( void )
 
 	depth = DynamicMenu_Depth();
 	gametype = trap_Cvar_VariableValue("g_gametype");
-	if (gametype < GT_TEAM || team == TEAM_SPECTATOR) {
-		DynamicMenu_SetFlags(depth, IGM_TEAMORDERS, QMF_GRAYED);
-	}
 
 	localserver = trap_Cvar_VariableValue( "sv_running" );
 	if( !localserver) {
@@ -1392,7 +1350,7 @@ RWA: PRACTICE ESC MENU
 
 A game started from the Practice menu gets this shorter Esc menu: Resume
 Game, Change Gametype (back to the Practice grid), Restart Arena, Next Map,
-Team Orders (team modes), Setup, Leave Arena and Exit Game. Start, the bot
+Setup, Leave Arena and Exit Game. Start, the bot
 menus, Server Info, Disable Items and voting are only hidden here; every
 other game keeps the full Esc menu.
 
@@ -1501,7 +1459,6 @@ RWA
 =================
 */
 void UI_PracticeInGameMenu( void ) {
-	qboolean	team;
 	int			rows;
 
 	memset( &s_practiceInGame, 0, sizeof( s_practiceInGame ) );
@@ -1511,8 +1468,7 @@ void UI_PracticeInGameMenu( void ) {
 	s_practiceInGame.menu.fullscreen = qfalse;
 	s_practiceInGame.menu.draw = PracticeInGame_Draw;
 
-	team = ( trap_Cvar_VariableValue( "g_gametype" ) >= GT_TEAM );
-	rows = team ? 8 : 7;
+	rows = 7;	// RWA: no Team Orders entry (like QL)
 	s_practiceInGame.panelTop = ( SCREEN_HEIGHT - ( 56 + rows * PRACTICE_IG_SPACING + 12 ) ) / 2;
 	s_practiceInGame.panelBottom = s_practiceInGame.panelTop + 56 + rows * PRACTICE_IG_SPACING + 12;
 
@@ -1520,10 +1476,6 @@ void UI_PracticeInGameMenu( void ) {
 	PracticeInGame_AddItem( "CHANGE GAMETYPE", ID_PRACTICE_CHANGEMODE, 0 );
 	PracticeInGame_AddItem( "RESTART ARENA", ID_RESTART, 0 );
 	PracticeInGame_AddItem( "NEXT MAP", ID_NEXTMAP, 0 );
-	if ( team ) {
-		PracticeInGame_AddItem( "TEAM ORDERS", ID_TEAMORDERS,
-			( UI_CurrentPlayerTeam() == TEAM_SPECTATOR ) ? QMF_GRAYED : 0 );
-	}
 	PracticeInGame_AddItem( "SETUP", ID_SETUP, 0 );
 	PracticeInGame_AddItem( "LEAVE ARENA", ID_LEAVEARENA, 0 );
 	PracticeInGame_AddItem( "EXIT GAME", ID_QUIT, 0 );

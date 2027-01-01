@@ -395,6 +395,7 @@ void	RWA_TeamLevelInit( void );
 void	RWA_TeamThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *priority );
 void	RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text );
 qboolean RWA_IsFlagCarrier( int client );
+void	RWA_TeamOrdersFrame( void );	// RWA: team tasks and bot team callouts
 int		RWA_ObjectiveTarget( rwaBot_t *bs );	// attackable objective entity (obelisk) or -1
 
 // ai_rwa_chat.c

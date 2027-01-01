@@ -1333,10 +1333,7 @@ qboolean UI_ConsoleCommand( int realTime ) {
 		return qtrue;
 	}
 
-	if ( Q_stricmp (cmd, "ui_teamOrders") == 0 ) {
-		UI_BotCommandMenu_f();
-		return qtrue;
-	}
+	// RWA: the Team Orders menu is gone (like QL); the task and order commands stay bindable
 
 	// RWA: Single Player unlock cheats (iamacheater, iamamonkey) and uie_kickdupe removed
 

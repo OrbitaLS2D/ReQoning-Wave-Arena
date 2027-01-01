@@ -337,7 +337,6 @@ static ctrlRow_t g_ctrlRows[] = {
 	{ NULL, 1, (menucommon_s *)&s_controls.chat2, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.chat3, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.chat4, 0 },
-	{ NULL, 1, (menucommon_s *)&s_controls.botmenu, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.ready, 0 },
 	{ NULL, 1, (menucommon_s *)&s_controls.showstats, 0 },	// RWA
 	{ NULL, 1, (menucommon_s *)&s_controls.offhandgrapple, 0 },	// RWA

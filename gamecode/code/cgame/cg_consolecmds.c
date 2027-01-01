@@ -140,31 +140,6 @@ static void CG_ScoresUp_f( void ) {
 
 
 
-// RWA: Team Arena HUD loading removed; single player commands stay Team Arena only
-#ifdef MISSIONPACK
-static void CG_spWin_f( void) {
-	trap_Cvar_Set("cg_cameraOrbit", "2");
-	trap_Cvar_Set("cg_cameraOrbitDelay", "35");
-	trap_Cvar_Set("cg_thirdPerson", "1");
-	trap_Cvar_Set("cg_thirdPersonAngle", "0");
-	trap_Cvar_Set("cg_thirdPersonRange", "100");
-	CG_AddBufferedSound(cgs.media.winnerSound);
-	//trap_S_StartLocalSound(cgs.media.winnerSound, CHAN_ANNOUNCER);
-	CG_CenterPrint("YOU WIN!", SCREEN_HEIGHT * .30, 0);
-}
-
-static void CG_spLose_f( void) {
-	trap_Cvar_Set("cg_cameraOrbit", "2");
-	trap_Cvar_Set("cg_cameraOrbitDelay", "35");
-	trap_Cvar_Set("cg_thirdPerson", "1");
-	trap_Cvar_Set("cg_thirdPersonAngle", "0");
-	trap_Cvar_Set("cg_thirdPersonRange", "100");
-	CG_AddBufferedSound(cgs.media.loserSound);
-	//trap_S_StartLocalSound(cgs.media.loserSound, CHAN_ANNOUNCER);
-	CG_CenterPrint("YOU LOSE...", SCREEN_HEIGHT * .30, 0);
-}
-
-#endif
 
 /*
 ==================
@@ -210,32 +185,188 @@ static void CG_TellAttacker_f( void ) {
 
 #ifdef MISSIONPACK
 
+// RWA: bot orders match QL (TODO 20). The task commands set the player's team
+// task and announce it in team chat (QL used voice chat, which RWA removed),
+// so teammates see it and the bots react and reply.
+
+static qboolean CG_InTeamPlay( void ) {
+	int team = cg.snap ? cg.snap->ps.persistant[PERS_TEAM] : TEAM_SPECTATOR;
+	return ( cgs.gametype >= GT_TEAM && team != TEAM_SPECTATOR ) ? qtrue : qfalse;
+}
+
+static void CG_TaskSay( const char *text ) {
+	if ( CG_InTeamPlay() ) {
+		trap_SendClientCommand( va( "say_team %s\n", text ) );
+	}
+}
+
+static void CG_SetTask( int task, const char *text ) {
+	trap_SendClientCommand( va( "teamtask %d\n", task ) );
+	CG_TaskSay( text );
+}
+
 static void CG_TaskOffense_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_OFFENSE));
+	if ( cgs.gametype == GT_CTF || cgs.gametype == GT_1FCTF ) {
+		CG_SetTask( TEAMTASK_OFFENSE, "Getting the flag" );
+	} else {
+		CG_SetTask( TEAMTASK_OFFENSE, "I'm taking offense" );
+	}
 }
 
 static void CG_TaskDefense_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_DEFENSE));
+	CG_SetTask( TEAMTASK_DEFENSE, "I'm on defense" );
 }
 
 static void CG_TaskPatrol_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_PATROL));
+	CG_SetTask( TEAMTASK_PATROL, "I'm on patrol" );
 }
 
 static void CG_TaskCamp_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_CAMP));
+	CG_SetTask( TEAMTASK_CAMP, "I'm camping here" );
 }
 
 static void CG_TaskFollow_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_FOLLOW));
+	CG_SetTask( TEAMTASK_FOLLOW, "I'm following" );
 }
 
 static void CG_TaskRetrieve_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_RETRIEVE));
+	CG_SetTask( TEAMTASK_RETRIEVE, "Getting our flag back" );
 }
 
 static void CG_TaskEscort_f (void ) {
-	trap_SendClientCommand(va("teamtask %d\n", TEAMTASK_ESCORT));
+	CG_SetTask( TEAMTASK_ESCORT, "I'm escorting the flag carrier" );
+}
+
+// RWA: QL's taskOwnFlag only announces; it does not change the team task
+static void CG_TaskOwnFlag_f (void ) {
+	CG_TaskSay( "I've got the flag!" );
+}
+
+/*
+==================
+nextOrder / confirmOrder / denyOrder
+
+RWA: like QL, nextOrder cycles a pending order (offense, defense, patrol,
+follow, retrieve, escort, camp) and shows it; after 3 seconds without
+another press the order is given. QL picked the receiver on its team HUD
+(yourself, one teammate or everyone). RWA has no team HUD, so the order is
+for yourself when you are not the team leader, and for the whole team when
+you are the leader. confirmOrder gives a pending order right away;
+denyOrder cancels it.
+==================
+*/
+#define CG_ORDER_PENDING_MS		3000
+
+static const char *CG_OrderName( int task ) {
+	switch ( task ) {
+	case TEAMTASK_OFFENSE:	return ( cgs.gametype == GT_CTF || cgs.gametype == GT_1FCTF ) ? "Get the flag" : "Offense";
+	case TEAMTASK_DEFENSE:	return "Defense";
+	case TEAMTASK_PATROL:	return "Patrol";
+	case TEAMTASK_FOLLOW:	return "Follow me";
+	case TEAMTASK_RETRIEVE:	return "Return our flag";
+	case TEAMTASK_ESCORT:	return "Escort the flag carrier";
+	case TEAMTASK_CAMP:		return "Camp";
+	}
+	return "None";
+}
+
+// team chat order for the whole team (the bots answer to "everyone <order>")
+static const char *CG_OrderTeamText( int task ) {
+	switch ( task ) {
+	case TEAMTASK_OFFENSE:	return ( cgs.gametype == GT_CTF || cgs.gametype == GT_1FCTF ) ? "everyone get the flag" : "everyone attack";
+	case TEAMTASK_DEFENSE:	return "everyone defend the base";
+	case TEAMTASK_PATROL:	return "everyone patrol";
+	case TEAMTASK_FOLLOW:	return "everyone follow me";
+	case TEAMTASK_RETRIEVE:	return "everyone return the flag";
+	case TEAMTASK_ESCORT:	return "everyone escort the flag carrier";
+	case TEAMTASK_CAMP:		return "everyone camp";
+	}
+	return NULL;
+}
+
+// RWA: is flagTeam's flag carried by the other team? (One Flag: the neutral flag)
+static qboolean CG_FlagTaken( int flagTeam ) {
+	const char *s = CG_ConfigString( CS_FLAGSTATUS );
+	if ( cgs.gametype == GT_1FCTF ) {
+		// '2' red has it, '3' blue has it
+		return ( s[0] - '0' == ( flagTeam == TEAM_RED ? FLAG_TAKEN_BLUE : FLAG_TAKEN_RED ) ) ? qtrue : qfalse;
+	}
+	return ( s[flagTeam == TEAM_RED ? 0 : 1] == '1' ) ? qtrue : qfalse;
+}
+
+static void CG_ApplyOrder( int task ) {
+	clientInfo_t	*ci = cgs.clientinfo + cg.snap->ps.clientNum;
+	const char		*text;
+
+	if ( ci->teamLeader ) {
+		text = CG_OrderTeamText( task );
+		if ( text ) {
+			trap_SendClientCommand( va( "say_team %s\n", text ) );
+		}
+		return;
+	}
+	switch ( task ) {
+	case TEAMTASK_OFFENSE:	CG_TaskOffense_f(); break;
+	case TEAMTASK_DEFENSE:	CG_TaskDefense_f(); break;
+	case TEAMTASK_PATROL:	CG_TaskPatrol_f(); break;
+	case TEAMTASK_FOLLOW:	CG_TaskFollow_f(); break;
+	case TEAMTASK_RETRIEVE:	CG_TaskRetrieve_f(); break;
+	case TEAMTASK_ESCORT:	CG_TaskEscort_f(); break;
+	case TEAMTASK_CAMP:		CG_TaskCamp_f(); break;
+	}
+}
+
+static void CG_NextOrder_f( void ) {
+	int		team;
+
+	if ( !cg.snap || cgs.gametype < GT_CTF ) {
+		return;
+	}
+	team = cg.snap->ps.persistant[PERS_TEAM];
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		return;
+	}
+	if ( !cgs.orderPending ) {
+		cgs.currentOrder = cgs.clientinfo[cg.snap->ps.clientNum].teamTask;
+	}
+	if ( cgs.currentOrder < TEAMTASK_OFFENSE || cgs.currentOrder >= TEAMTASK_CAMP ) {
+		cgs.currentOrder = TEAMTASK_OFFENSE;
+	} else {
+		cgs.currentOrder++;
+	}
+	if ( cgs.currentOrder == TEAMTASK_RETRIEVE && !CG_FlagTaken( team ) ) {
+		cgs.currentOrder++;		// our flag is not taken
+	}
+	if ( cgs.currentOrder == TEAMTASK_ESCORT && !CG_FlagTaken( team == TEAM_RED ? TEAM_BLUE : TEAM_RED ) ) {
+		cgs.currentOrder++;		// we do not have their flag
+	}
+	cgs.orderPending = qtrue;
+	cgs.orderTime = cg.time + CG_ORDER_PENDING_MS;
+	CG_CenterPrint( va( "Order: %s\nconfirmOrder gives it, denyOrder cancels", CG_OrderName( cgs.currentOrder ) ), SCREEN_HEIGHT * 0.30, SMALLCHAR_WIDTH );
+}
+
+// called every frame from CG_DrawActive
+void CG_CheckOrderPending( void ) {
+	if ( !cgs.orderPending || !cg.snap ) {
+		return;
+	}
+	if ( cg.time > cgs.orderTime ) {
+		cgs.orderPending = qfalse;
+		if ( cgs.gametype >= GT_CTF ) {
+			CG_ApplyOrder( cgs.currentOrder );
+		}
+	}
+}
+
+static void CG_ConfirmOrder_f( void ) {
+	if ( cgs.orderPending ) {
+		cgs.orderPending = qfalse;
+		CG_ApplyOrder( cgs.currentOrder );
+	}
+}
+
+static void CG_DenyOrder_f( void ) {
+	cgs.orderPending = qfalse;
 }
 
 static void CG_TaskSuicide_f (void ) {
@@ -251,7 +382,7 @@ static void CG_TaskSuicide_f (void ) {
 	trap_SendClientCommand( command );
 }
 
-
+#endif
 
 /*
 ==================
@@ -282,7 +413,6 @@ static void CG_EditHud_f( void ) {
 }
 */
 
-#endif
 
 /*
 ==================
@@ -353,6 +483,9 @@ static consoleCommand_t	commands[] = {
 	{ "tell_target", CG_TellTarget_f },
 	{ "tell_attacker", CG_TellAttacker_f },
 #ifdef MISSIONPACK
+	{ "nextOrder", CG_NextOrder_f },
+	{ "confirmOrder", CG_ConfirmOrder_f },
+	{ "denyOrder", CG_DenyOrder_f },
 	{ "taskOffense", CG_TaskOffense_f },
 	{ "taskDefense", CG_TaskDefense_f },
 	{ "taskPatrol", CG_TaskPatrol_f },
@@ -361,8 +494,7 @@ static consoleCommand_t	commands[] = {
 	{ "taskRetrieve", CG_TaskRetrieve_f },
 	{ "taskEscort", CG_TaskEscort_f },
 	{ "taskSuicide", CG_TaskSuicide_f },
-	{ "spWin", CG_spWin_f },
-	{ "spLose", CG_spLose_f },
+	{ "taskOwnFlag", CG_TaskOwnFlag_f },
 #endif
 	{ "startOrbit", CG_StartOrbit_f },
 	//{ "camera", CG_Camera_f },

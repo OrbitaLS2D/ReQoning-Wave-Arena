@@ -29,6 +29,12 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define RWA_ORDER_TIME		120000	// orders last two minutes
 #define RWA_ROLE_RECHECK	6000
 
+// RWA: team tasks and callouts (defined at the end of this file)
+static int		rwaTaskTeam[TEAM_NUM_TEAMS];
+static int		rwaTaskUntil[TEAM_NUM_TEAMS];
+static qboolean RWA_TeamBroadcast( rwaBot_t *bs, int sender, const char *msg );
+static const char *RWA_TaskName( rwaBot_t *bs );
+
 static int RWA_EnemyTeam( int team ) {
 	return ( team == TEAM_RED ) ? TEAM_BLUE : TEAM_RED;
 }
@@ -187,7 +193,7 @@ Roles
 */
 
 static void RWA_AssignRole( rwaBot_t *bs ) {
-	int		i, n, bots, index, defenders, team;
+	int		i, n, bots, index, defenders, team, humanTask;
 	gentity_t *ent;
 
 	if ( bs->order == RWA_ORDER_DEFEND && level.time < bs->orderUntil ) {
@@ -220,6 +226,11 @@ static void RWA_AssignRole( rwaBot_t *bs ) {
 			bots++;
 		}
 	}
+	// RWA: a human teammate's task shifts the bots (taskOffense: more bots defend, taskDefense: more attack)
+	humanTask = TEAMTASK_NONE;
+	if ( ( team == TEAM_RED || team == TEAM_BLUE ) && level.time < rwaTaskUntil[team] ) {
+		humanTask = rwaTaskTeam[team];
+	}
 	// about a third defends; one midfielder on bigger teams; the rest attack
 	if ( n <= 1 ) {
 		defenders = 0;
@@ -227,6 +238,11 @@ static void RWA_AssignRole( rwaBot_t *bs ) {
 		defenders = 1;
 	} else {
 		defenders = ( n + 1 ) / 3;
+	}
+	if ( humanTask == TEAMTASK_OFFENSE && defenders < bots ) {
+		defenders++;
+	} else if ( humanTask == TEAMTASK_DEFENSE && defenders > 0 ) {
+		defenders--;
 	}
 	if ( index < defenders ) {
 		bs->role = RWA_ROLE_DEFEND;
@@ -551,6 +567,11 @@ void RWA_TeamThink( rwaBot_t *bs, bot_goal_t *goal, int *goalEnt, float *prio ) 
 	}
 	RWA_AssignRole( bs );
 
+	// RWA: a patrol order roams the map instead of taking a team objective
+	if ( bs->order == RWA_ORDER_PATROL && level.time < bs->orderUntil ) {
+		return;
+	}
+
 	// personal orders first
 	switch ( bs->order ) {
 	case RWA_ORDER_FOLLOW:
@@ -690,7 +711,6 @@ static void RWA_SetOrder( rwaBot_t *bs, int order, int target, int sender, const
 void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text ) {
 	char		msg[MAX_SAY_TEXT], me[MAX_NETNAME], *cmd;
 	int			len, t;
-	static const char *roleNames[4] = { "roaming", "attacking", "defending the base", "holding the middle" };
 
 	if ( !RWA_IsTeamGame() || sender == bs->client || !RWA_SameTeam( sender, bs->client ) ) {
 		return;
@@ -706,6 +726,8 @@ void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text ) {
 		cmd = msg + len;
 	} else if ( !Q_stricmpn( msg, "everyone ", 9 ) ) {
 		cmd = msg + 8;
+	} else if ( RWA_TeamBroadcast( bs, sender, msg ) ) {
+		return;		// RWA: leader questions, "what is my job", taskOwnFlag
 	} else {
 		return;
 	}
@@ -723,7 +745,10 @@ void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text ) {
 	} else if ( strstr( cmd, "return the flag" ) ) {
 		RWA_SetOrder( bs, RWA_ORDER_RETURN, -1, sender, "Going for our flag." );
 	} else if ( strstr( cmd, "get the flag" ) || strstr( cmd, "attack" ) || strstr( cmd, "lead the way" )
-		|| strstr( cmd, "harvest" ) || strstr( cmd, "offense" ) ) {
+		|| strstr( cmd, "offense" ) ) {
+		RWA_SetOrder( bs, RWA_ORDER_ATTACK, -1, sender, "Heading out on offense." );
+	} else if ( strstr( cmd, "harvest" ) ) {
+		// RWA: "harvest" is kept parsed; it becomes the Kill Confirmed collect-tags order. KC isn't built yet.
 		RWA_SetOrder( bs, RWA_ORDER_ATTACK, -1, sender, "Heading out on offense." );
 	} else if ( strstr( cmd, "defend" ) || strstr( cmd, "guard" ) ) {
 		RWA_SetOrder( bs, RWA_ORDER_DEFEND, -1, sender, "I'll hold the base." );
@@ -750,8 +775,405 @@ void RWA_TeamCommand( rwaBot_t *bs, int sender, const char *text ) {
 	} else if ( !Q_stricmpn( cmd, "dismissed", 9 ) ) {
 		RWA_SetOrder( bs, RWA_ORDER_NONE, -1, sender, "Okay." );
 		bs->orderUntil = 0;
-	} else if ( !Q_stricmpn( cmd, "report", 6 ) ) {
+	} else if ( !Q_stricmpn( cmd, "report", 6 ) || strstr( cmd, "what is my job" ) ) {	// RWA: "What is my job" from the old Team Orders menu
 		bs->lastTeamSay = 0;
-		RWA_Ack( bs, va( "I'm %s.", roleNames[( bs->role >= 0 && bs->role < 4 ) ? bs->role : 0] ) );
+		RWA_Ack( bs, va( "I'm %s.", RWA_TaskName( bs ) ) );
+	}
+}
+
+/*
+==========================================================================
+RWA: team tasks, bot orders and team callouts (TODO 20)
+==========================================================================
+*/
+
+#define RWA_TASK_TIME		120000	// a teammate's task shapes the bot roles for two minutes
+#define RWA_CALLOUT_BOT_MS	8000	// per bot
+#define RWA_CALLOUT_TEAM_MS	4000	// per team
+
+static int	rwaSeenTask[MAX_CLIENTS];
+static int	rwaTaskWho[TEAM_NUM_TEAMS];
+static int	rwaTeamSayAt[TEAM_NUM_TEAMS];		// last bot team callout
+static int	rwaCarrier[3];						// who carries each flag (0 neutral, 1 red, 2 blue), -1 none
+static int	rwaCarrierInit;
+static int	rwaBaseAlertAt[TEAM_NUM_TEAMS];
+static int	rwaCallFlags[MAX_CLIENTS];			// what this bot already announced this carry
+static int	rwaOrdersInit;
+
+static qboolean RWA_IsBot( int client ) {
+	return ( g_entities[client].r.svFlags & SVF_BOT ) ? qtrue : qfalse;
+}
+
+static qboolean RWA_FlagMode( void ) {
+	return ( g_gametype.integer == GT_CTF || g_gametype.integer == GT_1FCTF ) ? qtrue : qfalse;
+}
+
+// team callout with per-bot and per-team rate limits
+static qboolean RWA_Callout( rwaBot_t *bs, const char *text, qboolean force ) {
+	int	team = RWA_Team( bs->client );
+
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		return qfalse;
+	}
+	if ( !force && ( level.time - bs->lastTeamSay < RWA_CALLOUT_BOT_MS
+		|| level.time - rwaTeamSayAt[team] < RWA_CALLOUT_TEAM_MS ) ) {
+		return qfalse;
+	}
+	if ( force && level.time - bs->lastTeamSay < 3000 ) {
+		return qfalse;
+	}
+	bs->lastTeamSay = level.time;
+	rwaTeamSayAt[team] = level.time;
+	RWA_Say( bs, text, qtrue );
+	return qtrue;
+}
+
+// first bot on the team (answers team-wide questions, so only one bot replies)
+static rwaBot_t *RWA_Speaker( int team ) {
+	int	i;
+
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		if ( rwaBots[i] && rwaBots[i]->inuse && g_entities[i].client
+			&& g_entities[i].client->pers.connected == CON_CONNECTED && (int)RWA_Team( i ) == team ) {
+			return rwaBots[i];
+		}
+	}
+	return NULL;
+}
+
+static int RWA_TeamLeaderOf( int team ) {
+	int	i;
+
+	for ( i = 0; i < level.maxclients; i++ ) {
+		if ( level.clients[i].pers.connected == CON_CONNECTED && level.clients[i].sess.sessionTeam == team
+			&& level.clients[i].sess.teamLeader ) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+static const char *RWA_TaskName( rwaBot_t *bs ) {
+	static const char *roleNames[4] = { "roaming", "on offense", "defending the base", "holding the middle" };
+
+	if ( bs->order != RWA_ORDER_NONE && level.time < bs->orderUntil ) {
+		switch ( bs->order ) {
+		case RWA_ORDER_FOLLOW:	return "following a teammate";
+		case RWA_ORDER_ATTACK:	return "on offense";
+		case RWA_ORDER_DEFEND:	return "defending the base";
+		case RWA_ORDER_RETURN:	return "getting our flag back";
+		case RWA_ORDER_ESCORT:	return "escorting the flag carrier";
+		case RWA_ORDER_CAMP:	return "camping";
+		case RWA_ORDER_PATROL:	return "on patrol";
+		default:				break;
+		}
+	}
+	return roleNames[( bs->role >= 0 && bs->role < 4 ) ? bs->role : 0];
+}
+
+// a human teammate set a team task (taskOffense etc.)
+static void RWA_HumanTask( int who, int task ) {
+	int			team = RWA_Team( who );
+	int			i, n = 0;
+	rwaBot_t	*bs, *speaker;
+	char		name[MAX_NETNAME];
+	const char	*reply = NULL;
+
+	if ( team != TEAM_RED && team != TEAM_BLUE ) {
+		return;
+	}
+	rwaTaskTeam[team] = task;
+	rwaTaskWho[team] = who;
+	rwaTaskUntil[team] = level.time + RWA_TASK_TIME;
+	RWA_Name( who, name, sizeof( name ) );
+
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		bs = rwaBots[i];
+		if ( !bs || !bs->inuse || !g_entities[i].client || g_entities[i].client->pers.connected != CON_CONNECTED
+			|| (int)RWA_Team( i ) != team ) {
+			continue;
+		}
+		n++;
+		bs->roleTime = 0;	// pick roles again with the new task
+		switch ( task ) {
+		case TEAMTASK_RETRIEVE:
+			RWA_SetOrder( bs, RWA_ORDER_RETURN, -1, who, NULL );
+			break;
+		case TEAMTASK_ESCORT:
+			RWA_SetOrder( bs, RWA_ORDER_ESCORT, -1, who, NULL );
+			break;
+		case TEAMTASK_FOLLOW:
+			RWA_SetOrder( bs, RWA_ORDER_FOLLOW, who, who, NULL );
+			break;
+		default:
+			break;
+		}
+	}
+	if ( !n ) {
+		return;
+	}
+	speaker = RWA_Speaker( team );
+	if ( !speaker ) {
+		return;
+	}
+	switch ( task ) {
+	case TEAMTASK_OFFENSE:
+		reply = RWA_FlagMode() ? "Okay, I'll cover the base." : "Okay, I'll back you up.";
+		break;
+	case TEAMTASK_DEFENSE:
+		reply = RWA_FlagMode() ? "Okay, I'll get the flag." : "Okay, I'll take offense.";
+		break;
+	case TEAMTASK_PATROL:
+		reply = "Roger, patrolling too.";
+		break;
+	case TEAMTASK_CAMP:
+		reply = "Copy.";
+		break;
+	case TEAMTASK_FOLLOW:
+		reply = va( "Following %s.", name );
+		break;
+	case TEAMTASK_RETRIEVE:
+		reply = "Getting our flag back.";
+		break;
+	case TEAMTASK_ESCORT:
+		reply = "Escorting the flag carrier.";
+		break;
+	default:
+		break;
+	}
+	if ( reply ) {
+		speaker->lastTeamSay = 0;
+		RWA_Callout( speaker, reply, qtrue );
+	}
+}
+
+void RWA_TeamTaskChanged( int client, int task ) {
+	if ( client < 0 || client >= MAX_CLIENTS || !g_entities[client].client ) {
+		return;
+	}
+	if ( !RWA_IsTeamGame() || RWA_IsBot( client ) || task == rwaSeenTask[client] ) {
+		rwaSeenTask[client] = task;
+		return;
+	}
+	rwaSeenTask[client] = task;
+	if ( task != TEAMTASK_NONE ) {
+		RWA_HumanTask( client, task );
+	}
+}
+
+// unaddressed team chat: leader questions, "what is my job", taskOwnFlag
+static qboolean RWA_TeamBroadcast( rwaBot_t *bs, int sender, const char *msg ) {
+	int			team = RWA_Team( bs->client );
+	int			leader;
+	char		name[MAX_NETNAME];
+	rwaBot_t	*speaker = RWA_Speaker( team );
+	qboolean	answer = ( speaker == bs ) ? qtrue : qfalse;
+
+	if ( strstr( msg, "who is the leader" ) || strstr( msg, "who's the leader" ) || strstr( msg, "who is leader" )
+		|| strstr( msg, "who is our leader" ) ) {
+		if ( answer ) {
+			leader = RWA_TeamLeaderOf( team );
+			bs->lastTeamSay = 0;
+			if ( leader >= 0 ) {
+				RWA_Name( leader, name, sizeof( name ) );
+				RWA_Callout( bs, va( "%s is our leader.", name ), qtrue );
+			} else {
+				RWA_Callout( bs, "We have no leader right now.", qtrue );
+			}
+		}
+		return qtrue;
+	}
+	if ( strstr( msg, "i am the leader" ) || strstr( msg, "i'm the leader" ) ) {
+		if ( answer ) {
+			RWA_Name( sender, name, sizeof( name ) );
+			bs->lastTeamSay = 0;
+			RWA_Callout( bs, va( "Okay %s, you're the leader.", name ), qtrue );
+		}
+		return qtrue;
+	}
+	if ( strstr( msg, "quit being the leader" ) || strstr( msg, "not the leader" ) ) {
+		if ( answer ) {
+			bs->lastTeamSay = 0;
+			RWA_Callout( bs, "Okay.", qtrue );
+		}
+		return qtrue;
+	}
+	if ( strstr( msg, "what is my job" ) || strstr( msg, "what's my job" ) || !Q_stricmp( msg, "report" ) ) {
+		// every bot reports its own job
+		bs->lastTeamSay = 0;
+		RWA_Callout( bs, va( "I'm %s.", RWA_TaskName( bs ) ), qtrue );
+		return qtrue;
+	}
+	if ( strstr( msg, "got the flag" ) || strstr( msg, "have the flag" ) || strstr( msg, "have your flag" ) ) {
+		// taskOwnFlag: a teammate has the enemy flag, escort them
+		if ( RWA_FlagMode() && RWA_IsFlagCarrier( sender ) ) {
+			RWA_SetOrder( bs, RWA_ORDER_ESCORT, -1, sender, NULL );
+			if ( answer ) {
+				RWA_Name( sender, name, sizeof( name ) );
+				RWA_Callout( bs, va( "Escorting %s.", name ), qtrue );
+			}
+		}
+		return qtrue;
+	}
+	return qfalse;
+}
+
+static int RWA_FlagCarrierIdx( int idx ) {
+	int		i, pw;
+	static const int pwFor[3] = { PW_NEUTRALFLAG, PW_REDFLAG, PW_BLUEFLAG };
+
+	pw = pwFor[idx];
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		if ( RWA_IsAlive( &g_entities[i] ) && g_entities[i].client->ps.powerups[pw] ) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+static void RWA_AnnounceCarry( int idx, int carrier ) {
+	int			flagTeam, botTeam, i;
+	rwaBot_t	*bs;
+	char		name[MAX_NETNAME];
+
+	RWA_Name( carrier, name, sizeof( name ) );
+	if ( g_gametype.integer == GT_1FCTF ) {
+		botTeam = RWA_Team( carrier );
+		bs = RWA_IsBot( carrier ) ? rwaBots[carrier] : NULL;
+		if ( bs && bs->inuse ) {
+			RWA_Callout( bs, "I've got the flag!", qfalse );
+		}
+		for ( i = 0; i < MAX_CLIENTS; i++ ) {
+			if ( rwaBots[i] && rwaBots[i]->inuse && i != carrier && (int)RWA_Team( i ) != botTeam
+				&& g_entities[i].client->pers.connected == CON_CONNECTED ) {
+				if ( RWA_Callout( rwaBots[i], va( "%s is carrying the flag!", name ), qfalse ) ) {
+					break;
+				}
+			}
+		}
+		return;
+	}
+	flagTeam = ( idx == 1 ) ? TEAM_RED : TEAM_BLUE;
+	if ( (int)RWA_Team( carrier ) == flagTeam ) {
+		return;		// carrying own flag (not in CTF)
+	}
+	// the carrier's team: the carrier bot says it has the flag
+	if ( RWA_IsBot( carrier ) && rwaBots[carrier] && rwaBots[carrier]->inuse ) {
+		RWA_Callout( rwaBots[carrier], "I've got the enemy flag!", qfalse );
+	}
+	// the flag's team: one bot warns
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		bs = rwaBots[i];
+		if ( bs && bs->inuse && g_entities[i].client->pers.connected == CON_CONNECTED && (int)RWA_Team( i ) == flagTeam ) {
+			if ( RWA_Callout( bs, va( "Enemy has our flag! %s is carrying our flag.", name ), qfalse ) ) {
+				break;
+			}
+		}
+	}
+}
+
+// called once per server frame
+void RWA_TeamOrdersFrame( void ) {
+	int			i, t, team, enemy, carrier, c;
+	rwaBot_t	*bs;
+	char		name[MAX_NETNAME];
+	char		userinfo[MAX_INFO_STRING];
+
+	if ( !rwaOrdersInit ) {
+		rwaOrdersInit = 1;
+		for ( i = 0; i < TEAM_NUM_TEAMS; i++ ) {
+			rwaTeamSayAt[i] = -100000;
+			rwaBaseAlertAt[i] = -100000;
+			rwaTaskUntil[i] = 0;
+		}
+	}
+	if ( !RWA_IsTeamGame() ) {
+		return;
+	}
+
+	// humans: notice team task changes (also catches userinfo set at connect)
+	for ( i = 0; i < level.maxclients; i++ ) {
+		if ( level.clients[i].pers.connected != CON_CONNECTED || RWA_IsBot( i ) ) {
+			continue;
+		}
+		trap_GetUserinfo( i, userinfo, sizeof( userinfo ) );
+		t = atoi( Info_ValueForKey( userinfo, "teamtask" ) );
+		if ( t != rwaSeenTask[i] ) {
+			RWA_TeamTaskChanged( i, t );
+		}
+	}
+
+	if ( !RWA_FlagMode() ) {
+		return;
+	}
+
+	// flag pickups
+	for ( i = 0; i < 3; i++ ) {
+		c = RWA_FlagCarrierIdx( i );
+		if ( !rwaCarrierInit ) {
+			rwaCarrier[i] = c;
+			continue;
+		}
+		if ( c != rwaCarrier[i] ) {
+			rwaCarrier[i] = c;
+			if ( c >= 0 ) {
+				RWA_AnnounceCarry( i, c );
+			}
+		}
+	}
+	rwaCarrierInit = 1;
+
+	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+		bs = rwaBots[i];
+		if ( !bs || !bs->inuse || !g_entities[i].client || g_entities[i].client->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		team = RWA_Team( i );
+		if ( ( team != TEAM_RED && team != TEAM_BLUE ) || !RWA_IsAlive( &g_entities[i] ) ) {
+			rwaCallFlags[i] = 0;
+			continue;
+		}
+		enemy = RWA_EnemyTeam( team );
+
+		// escorting a teammate who has the flag
+		carrier = ( g_gametype.integer == GT_1FCTF ) ? RWA_FlagCarrierIdx( 0 ) : RWA_FlagCarrierIdx( enemy == TEAM_RED ? 1 : 2 );
+		if ( carrier >= 0 && carrier != i && (int)RWA_Team( carrier ) == team ) {
+			if ( !( rwaCallFlags[i] & 1 ) && bs->goalEnt == carrier
+				&& Distance( bs->origin, g_entities[carrier].client->ps.origin ) < 800 ) {
+				RWA_Name( carrier, name, sizeof( name ) );
+				if ( RWA_Callout( bs, va( "Escorting %s.", name ), qfalse ) ) {
+					rwaCallFlags[i] |= 1;
+				}
+			}
+		} else {
+			rwaCallFlags[i] &= ~1;
+		}
+
+		// going for our flag
+		if ( g_gametype.integer == GT_CTF ) {
+			carrier = RWA_FlagCarrierIdx( team == TEAM_RED ? 1 : 2 );
+			if ( carrier >= 0 && ( bs->goalEnt == carrier || bs->role == RWA_ROLE_DEFEND ) ) {
+				if ( !( rwaCallFlags[i] & 2 ) ) {
+					if ( RWA_Callout( bs, "Getting our flag back.", qfalse ) ) {
+						rwaCallFlags[i] |= 2;
+					}
+				}
+			} else {
+				rwaCallFlags[i] &= ~2;
+			}
+
+			// base under attack: an enemy near our flag stand
+			if ( rwaLevel.haveBase[team] && level.time - rwaBaseAlertAt[team] > 30000 ) {
+				for ( t = 0; t < MAX_CLIENTS; t++ ) {
+					if ( t != i && RWA_IsAlive( &g_entities[t] ) && (int)RWA_Team( t ) == enemy
+						&& Distance( g_entities[t].client->ps.origin, rwaLevel.basePos[team] ) < 600 ) {
+						if ( RWA_Callout( bs, "Base under attack!", qfalse ) ) {
+							rwaBaseAlertAt[team] = level.time;
+						}
+						break;
+					}
+				}
+			}
+		}
 	}
 }
