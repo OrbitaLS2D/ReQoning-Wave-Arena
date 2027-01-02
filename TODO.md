@@ -43,8 +43,3 @@ Open items. Short on purpose.
 23. In-game (Esc) menu revamp in Quake Live style, after 21 and 22: one join/Current Match page with server info, MOTD and player lists; no loadouts.
     Admin tab by permission level using `!` commands. No Quake logo; use the RWA skull emblem.
     Tabs: Current Match, Call Vote, Admin, Add Bot (host/L5), Settings, Leave Server. `/quit` asks to confirm; add `/ragequit`.
-
-## Ideas (not planned yet)
-
-- **Global MOTD on the connecting bar.**
-- **XPCTF** (Excessive Plus CTF): needs more research.
