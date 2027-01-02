@@ -190,13 +190,21 @@ say <text>                          dedicated console: chat as "server"
 tell <client number> <text>         dedicated console: private message as the server
 locations                           dedicated console: print client locations (needs sv_clientTLD)
 
-Bans and filters
-addip <ip-mask>                     add an IP to g_banIPs
-removeip <ip-mask>                  remove an IP from g_banIPs
-listip                              print g_banIPs
-filter <id> [keys] [date +<duration>|<date>] [reason <text>]
-                                    add a userinfo filter line (see docs/filter.txt)
-filtercmd <format string>           add a filter from a raw filter line
+Bans, center-print, and ! admin commands
+ban <clientnum|id|ip> <time|perm> [-noip] [reason]
+                                    ban a player in banlist.txt (ID + optional IP)
+unban <id|ip|#index>                remove a ban or kick entry from banlist.txt
+banlist                             list active bans and kicks in banlist.txt
+cp [clientnum] <text>               center-print text to all players or one client
+
+In-game ! admin commands (chat or console; replies go to issuer only; see !help):
+  L0: !help !myperm !players !checkban !mappool
+  L1: protected player (cannot be vote-kicked by L0-L3)
+  L2: !lock !unlock !mute !unmute !red !blue !spectate !free !switch !shuffle
+  L3: !kick !yes !no !allready !abort !map !teamsize !slap !slay
+  L4: !ban !unban !banlist !alias !setperm !getperm (+ client#/IDs in !players)
+  L5: !rcon !addbot !removebot
+  Owner: !moveid <old_id> <clientnum>
 
 Server info
 serverinfo                          print the serverinfo string (also a client command)
@@ -209,6 +217,7 @@ game_memory                         print game module memory use
 ========================
 6. Connection, demos and video (engine, client)
 
+myid                                print your signed RWA player ID (works offline)
 connect [-4|-6] <server>            connect to a server
 reconnect                           reconnect to the last server
 disconnect                          leave the server

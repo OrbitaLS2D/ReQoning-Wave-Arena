@@ -640,8 +640,8 @@ static void SV_Kick_f( void ) {
 		}
 		return;
 	}
-	if ( cl->netchan.remoteAddress.type == NA_LOOPBACK ) {
-		Com_Printf( "Cannot kick host player\n" );
+	if ( SV_Admin_IsClientOwner( (int)( cl - svs.clients ) ) ) {
+		Com_Printf( "Cannot kick server owner\n" );
 		return;
 	}
 
@@ -701,7 +701,7 @@ static void SV_KickAll_f( void ) {
 			continue;
 		}
 
-		if ( cl->netchan.remoteAddress.type == NA_LOOPBACK ) {
+		if ( SV_Admin_IsClientOwner( i ) ) {
 			continue;
 		}
 
@@ -735,8 +735,8 @@ static void SV_KickNum_f( void ) {
 	if ( !cl ) {
 		return;
 	}
-	if ( cl->netchan.remoteAddress.type == NA_LOOPBACK ) {
-		Com_Printf("Cannot kick host player\n");
+	if ( SV_Admin_IsClientOwner( (int)( cl - svs.clients ) ) ) {
+		Com_Printf("Cannot kick server owner\n");
 		return;
 	}
 
@@ -1142,8 +1142,7 @@ void SV_AddOperatorCommands( void ) {
 	Cmd_SetCommandCompletionFunc( "spdevmap", SV_CompleteMapName );
 #endif
 	Cmd_AddCommand ("killserver", SV_KillServer_f);
-	Cmd_AddCommand( "filter", SV_AddFilter_f );
-	Cmd_AddCommand( "filtercmd", SV_AddFilterCmd_f );
+	// RWA: filter / filtercmd retired (replaced by ban / unban / banlist in sv_admin.c)
 }
 
 

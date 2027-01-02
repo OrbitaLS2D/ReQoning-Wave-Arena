@@ -55,7 +55,7 @@ cvar_t	*sv_floodProtect;
 cvar_t	*sv_lanForceRate; // dedicated 1 (LAN) server forces local client rates to 99999 (bug #491)
 
 cvar_t *sv_levelTimeReset;
-cvar_t *sv_filter;
+// RWA: sv_filter retired (replaced by banlist.txt in sv_admin.c)
 
 /*
 =============================================================================
@@ -890,7 +890,10 @@ static void SVC_RemoteCommand( const netadr_t *from ) {
 		while ( *cmd_aux == ' ' )
 			cmd_aux++;
 
+		// RWA: mark rcon execution so secret cvars (reqserverowner) are hidden/locked
+		com_inRcon = qtrue;
 		Cmd_ExecuteString( cmd_aux );
+		com_inRcon = qfalse;
 	}
 
 	Com_EndRedirect();
@@ -1119,6 +1122,13 @@ static void SV_CheckTimeouts( void ) {
 			SV_PrintClientStateChange( cl, CS_FREE );
 			cl->state = CS_FREE;	// can now be reused
 			continue;
+		}
+		// RWA: drop clients that fail to answer a map-change player ID challenge
+		if ( cl->state >= CS_CONNECTED && cl->netchan.remoteAddress.type != NA_BOT && cl->idReauthPending ) {
+			if ( svs.time - cl->idReauthSentTime > 15000 ) {
+				SV_DropClient( cl, "Player ID verification timed out." );
+				continue;
+			}
 		}
 		if ( cl->justConnected && svs.time - cl->lastPacketTime > 4000 ) {
 			// for real client 4 seconds is more than enough to respond

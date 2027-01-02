@@ -259,6 +259,7 @@ typedef struct {
 	qboolean	inGame;
 	int			scoreRequestTime;	// RWA: level.time of the last "score" answer (rate limit)
 	qboolean	ready;				// RWA: ready-up during warmup (/ready)
+	qboolean	muted;				// RWA: muted by !mute
 } clientPersistant_t;
 
 // RWA: per-player match stats for the scoreboard ("rwscores" / "rwwstats").
@@ -522,6 +523,8 @@ typedef struct {
 	int			voteExecuteTime;		// time the vote is executed
 	int			voteYes;
 	int			voteNo;
+	int			voteKickTarget;		// RWA: target client for kick/clientkick vote (-1 if none)
+	qboolean	voteKickByAdmin;	// RWA: L4+ vote-kick on protected player -> 'You were kicked by admin'
 	int			numVotingClients;		// set by CalculateRanks
 
 	// team voting state
@@ -794,8 +797,7 @@ qboolean SpotWouldTelefrag( gentity_t *spot );
 // g_svcmds.c
 //
 qboolean	ConsoleCommand( void );
-void G_ProcessIPBans(void);
-qboolean G_FilterPacket (char *from);
+// RWA: G_ProcessIPBans / G_FilterPacket retired (replaced by banlist.txt in engine sv_admin.c)
 
 //
 // g_weapon.c
@@ -913,6 +915,9 @@ qboolean G_CastMapVote( gentity_t *ent, int choice );
 void G_MapVoteSetCS( void );
 void G_MapVotePulse( void );
 void Svcmd_MappoolReload_f( void );
+void G_MappoolPrintToClient( int clientNum );	// RWA: !mappool
+void Svcmd_ReadyAll_f( void );	// RWA: !allready
+void Svcmd_Abort_f( void );	// RWA: !abort
 void Svcmd_ApplyMode_f( void );
 void G_CheckAvailableVotes( void );	// RWA: warn once about unknown server_availableVotes names
 void G_EnforceDevOnlyCvars( void );	// RWA
@@ -1266,13 +1271,16 @@ void G_RailgunRadiusDamage (vec3_t origin, gentity_t *ent);
 #ifdef Q3_VM
 extern void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );	// RWA
 extern void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );	// RWA
+extern int (*trap_RWA_Admin)( int op, int a1, int a2, const char *s1, const char *s2, char *out, int outSize );	// RWA
 #else
 qboolean trap_GetValue( char *value, int valueSize, const char *key );
 void trap_Cvar_SetHelp( const char *var_name, const char *help );	// RWA
 void trap_Cmd_SetHelp( const char *cmd_name, const char *help );	// RWA
+int trap_RWA_Admin( int op, int a1, int a2, const char *s1, const char *s2, char *out, int outSize );	// RWA
 extern int dll_com_trapGetValue;
 extern int dll_trap_Cvar_SetHelp;	// RWA
 extern int dll_trap_Cmd_SetHelp;	// RWA
+extern int dll_trap_RWA_Admin;	// RWA
 #endif
 
 extern	int svf_self_portal2;

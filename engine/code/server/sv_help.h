@@ -88,6 +88,21 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 #define help_systeminfo \
 "prints all CVAR_SYSTEMINFO cvars synchronized to clients"
 
+#define help_cp \
+"sends a center-print message to all players or one client\n" \
+"Usage: " S_COLOR_CMD "cp " S_COLOR_VAL "[clientnum] <text>"
+
+#define help_ban \
+"bans a player by client number, player ID, or IP in banlist.txt\n" \
+"Usage: " S_COLOR_CMD "ban " S_COLOR_VAL "<clientnum|id|ip> <duration|perm> [-noip] [reason]"
+
+#define help_unban \
+"removes a ban or kick entry from banlist.txt\n" \
+"Usage: " S_COLOR_CMD "unban " S_COLOR_VAL "<id|ip|#index>"
+
+#define help_banlist \
+"lists active bans and kicks stored in banlist.txt"
+
 #define help_killserver \
 "shuts down the running server"
 

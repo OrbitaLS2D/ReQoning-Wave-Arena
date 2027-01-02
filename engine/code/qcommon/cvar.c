@@ -615,6 +615,10 @@ static const char *Cvar_GTDesc( int gt ) { /* RWA-GT */
 }
 
 static void Cvar_Print( const cvar_t *v ) {
+	// RWA: never print secret cvars (e.g. reqserverowner)
+	if ( v->flags & CVAR_SECRET ) {
+		return;
+	}
 
 	if ( !Q_stricmp( v->name, "g_gametype" ) ) {
 		int cur = atoi( v->string );
@@ -686,6 +690,11 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force ) {
 			return Cvar_Get( var_name, value, CVAR_USER_CREATED );
 		else
 			return Cvar_Get( var_name, value, 0 );
+	}
+
+	// RWA: secret cvars (reqserverowner) cannot be modified via rcon or !rcon
+	if ( ( var->flags & CVAR_SECRET ) && !force && com_inRcon ) {
+		return var;
 	}
 
 	if ( var->flags & (CVAR_ROM | CVAR_INIT | CVAR_CHEAT | CVAR_DEVELOPER) && !force )
@@ -973,6 +982,15 @@ qboolean Cvar_Command( void ) {
 	v = Cvar_FindVar (Cmd_Argv(0));
 	if (!v) {
 		return qfalse;
+	}
+
+	// RWA: hide secret cvars from rcon and console inspection
+	if ( v->flags & CVAR_SECRET ) {
+		if ( com_inRcon || Cmd_Argc() == 1 ) {
+			return qtrue;
+		}
+		Cvar_Set2( v->name, Cmd_ArgsFrom( 1 ), qfalse );
+		return qtrue;
 	}
 
 	// perform a variable print or set
@@ -1335,7 +1353,7 @@ static void Cvar_Func_f( void ) {
 			Com_Printf( "Cvar '%s' does not exist.\n", cvar_name );
 			return; // FIXME: allow cvar creation for some functions?
 		}
-	} else if ( cvar->flags & ( CVAR_INIT | CVAR_ROM | CVAR_PROTECTED ) ) {
+	} else if ( cvar->flags & ( CVAR_INIT | CVAR_ROM | CVAR_PROTECTED | CVAR_SECRET ) ) {
 		Com_Printf( "Cvar '%s' is write-protected.\n", cvar_name );
 		return;
 	}
@@ -1436,7 +1454,7 @@ static void Cvar_List_f( void ) {
 	i = 0;
 	for (var = cvar_vars ; var ; var = var->next, i++)
 	{
-		if(!var->name || (match && !Com_Filter(match, var->name)))
+		if(!var->name || (var->flags & CVAR_SECRET) || (match && !Com_Filter(match, var->name)))
 			continue;
 
 		if (var->flags & CVAR_SERVERINFO) {
@@ -1515,7 +1533,7 @@ static void Cvar_ListModified_f( void ) {
 	totalModified = 0;
 	for (var = cvar_vars ; var ; var = var->next)
 	{
-		if ( !var->name || !var->modificationCount )
+		if ( !var->name || (var->flags & CVAR_SECRET) || !var->modificationCount )
 			continue;
 
 		value = var->latchedString ? var->latchedString : var->string;
@@ -2151,7 +2169,7 @@ void Cvar_EnumHelp( helpSearchCallback_t callback, const char *pattern ) {
 		Cvar_Sort();
 	}
 	for ( var = cvar_vars; var; var = var->next ) {
-		if ( !var->name ) continue;
+		if ( !var->name || (var->flags & CVAR_SECRET) ) continue;
 		callback( var->name, var->description, var->help, pattern, qtrue );
 	}
 }

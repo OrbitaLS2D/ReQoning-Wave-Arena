@@ -433,6 +433,10 @@ static void Cmd_Vstr_f( void ) {
 		Com_Printf( "vstr <variablename> : execute a variable command\n" );
 		return;
 	}
+	// RWA: never expand secret cvars via vstr
+	if ( ( Cvar_Flags( Cmd_Argv( 1 ) ) & CVAR_SECRET ) && Cvar_Flags( Cmd_Argv( 1 ) ) != CVAR_NONEXISTENT ) {
+		return;
+	}
 
 	v = Cvar_VariableString( Cmd_Argv( 1 ) );
 	Cbuf_InsertText( v );
@@ -1102,8 +1106,13 @@ void Cmd_EnumHelp( helpSearchCallback_t callback, const char *pattern ) {
 
 static void Cmd_Help_f( void ) {
 	const char *arg0 = Cmd_Argv( 0 );
+	if ( Cmd_Argc() == 1 ) {
+		// RWA: bare /help prints the boxed console guide
+		Com_Printf( "%s\n", help_help_guide );
+		return;
+	}
 	if ( Cmd_Argc() != 2 ) {
-		Com_Printf( "usage: %s <cvar|cmd>\n", arg0 );
+		Com_Printf( "usage: %s [cvar|cmd]\n", arg0 );
 		return;
 	}
 	Com_PrintHelp( Cmd_Argv( 1 ), Com_Printf, qtrue, qtrue, qtrue );

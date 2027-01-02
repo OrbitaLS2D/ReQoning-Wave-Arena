@@ -380,6 +380,11 @@ static qboolean SV_GetValue( char* value, int valueSize, const char* key )
 		Com_sprintf( value, valueSize, "%i", G_CMD_SETHELP );
 		return qtrue;
 	}
+	if ( !Q_stricmp( key, "trap_RWA_Admin" ) )	// RWA: server-side admin backend
+	{
+		Com_sprintf( value, valueSize, "%i", G_RWA_ADMIN );
+		return qtrue;
+	}
 
 	return qfalse;
 }
@@ -1011,6 +1016,14 @@ static intptr_t SV_GameSystemCalls( intptr_t *args ) {
 		Cmd_SetModule( (const char*)VMA(1), HELP_MOD_GAME );
 		return 0;
 
+	case G_RWA_ADMIN:	// RWA: server-side admin backend syscall
+		if ( args[6] && args[7] > 0 ) {
+			VM_CHECKBOUNDS( gvm, args[6], args[7] );
+		}
+		return SV_Admin_Syscall( (int)args[1], (int)args[2], (int)args[3],
+			(const char *)VMA(4), (const char *)VMA(5),
+			(char *)VMA(6), (int)args[7] );
+
 	case G_TRAP_GETVALUE:
 		VM_CHECKBOUNDS( gvm, args[1], args[2] );
 		return SV_GetValue( VMA(1), args[2], VMA(3) );
@@ -1114,8 +1127,7 @@ void SV_RestartGameProgs( void ) {
 
 	SV_InitGameVM( qtrue );
 
-	// load userinfo filters
-	SV_LoadFilters( sv_filter->string );
+	// RWA: sv_filter retired (banlist.txt is loaded on demand in sv_admin.c)
 }
 
 
@@ -1147,8 +1159,7 @@ void SV_InitGameProgs( void ) {
 
 	SV_InitGameVM( qfalse );
 
-	// load userinfo filters
-	SV_LoadFilters( sv_filter->string );
+	// RWA: sv_filter retired (banlist.txt is loaded on demand in sv_admin.c)
 }
 
 

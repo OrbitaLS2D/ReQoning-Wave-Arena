@@ -1,6 +1,7 @@
 // Copyright (C) 1999-2000 Id Software, Inc.
 //
 #include "g_local.h"
+#include "g_admin.h"
 
 
 /*
@@ -1601,6 +1602,12 @@ static void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chat
 	char		text[MAX_SAY_TEXT];
 	char		location[64];
 
+	// RWA: block chat from muted players (!mute)
+	if ( ent && ent->client && ent->client->pers.muted ) {
+		trap_SendServerCommand( (int)( ent - g_entities ), "print \"^1You are muted.\n\"" );
+		return;
+	}
+
 	if ( g_gametype.integer < GT_TEAM && mode == SAY_TEAM ) {
 		mode = SAY_ALL;
 	}
@@ -1672,6 +1679,11 @@ static void Cmd_Say_f( gentity_t *ent, int mode, qboolean arg0 ) {
 	else
 	{
 		p = ConcatArgs( 1 );
+	}
+
+	// RWA: hidden ! admin commands in chat (only if first word after ! is a real command)
+	if ( G_Admin_TryCommand( ent, p ) ) {
+		return;
 	}
 
 	G_Say( ent, NULL, mode, p );
@@ -2071,6 +2083,13 @@ static qboolean ValidVoteCommand( int clientNum, char *command )
 		return qfalse;
 	}
 
+	// RWA: vote-kick permission rules (TODO 21)
+	if ( Q_stricmp( buf, "kick" ) == 0 || Q_stricmp( buf, "clientkick" ) == 0 ) {
+		if ( !G_Admin_CheckVoteKick( clientNum, buf, command ) ) {
+			return qfalse;
+		}
+	}
+
 	// RWA: callvote mode <name> [map]; passed votes apply immediately (applymode)
 	if ( Q_stricmp( buf, "mode" ) == 0 ) {
 		const bg_mode_t *m;
@@ -2365,6 +2384,10 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		G_SendVoteCommandList( ent - g_entities, "Vote commands are: \n" );
 		return;
 	}
+
+	// RWA: reset vote-kick tracking before validating
+	level.voteKickTarget = -1;
+	level.voteKickByAdmin = qfalse;
 
 	// validate all split commands
 	for ( i = 0; i < n; i++ ) {
@@ -2889,6 +2912,11 @@ void ClientCommand( int clientNum ) {
 			}
 		}
 		return;	// not fully in game yet
+	}
+
+	// RWA: ! admin commands from console (e.g. /!myperm, /!players)
+	if ( cmd[0] == '!' && G_Admin_TryConsoleCommand( ent, cmd ) ) {
+		return;
 	}
 
 	if (Q_stricmp (cmd, "say") == 0) {

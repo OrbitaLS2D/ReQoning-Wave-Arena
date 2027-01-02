@@ -429,9 +429,6 @@ cl_dlURL <url> ; cl_dlDirectory <0|1> ; cl_cURLLib <file>  [default: http://ws.q
 cl_anonymous <0|1>  [default: 0; flags: archived (sent to the server as userinfo)]
     Anonymous setting sent to the server as userinfo.
 
-cl_guidServerUniq <0|1>  [default: 1; flags: archived]
-    1 = different client GUID per server; 0 = same GUID for every server.
-
 cl_autoRecordDemo <0|1> ; cl_drawRecording <0|1|2>  [default: 0, 1; flags: archived]
     cl_autoRecordDemo: 1 = record when starting or joining a game. cl_drawRecording: 0 hidden; 1
     show demo name and size; 2 show size only.

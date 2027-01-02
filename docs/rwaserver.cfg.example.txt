@@ -21,9 +21,8 @@ set sv_reconnectlimit "3"    // seconds before a dropped client may reconnect; 0
 set sv_floodProtect "1"    // 1 = limit flooding of client commands; 0 = off
 set g_maxGameClients "0"    // maximum active players; 0 = no extra limit; latched
 set g_inactivity "0"    // seconds without input before a player is dropped; 0 = off
-set g_filterBan "1"    // 1 = use g_banIPs; 0 = ignore it
-set g_banIPs ""    // space-separated banned IP list
-set sv_filter "filter.txt"    // userinfo filter file (docs/filter.txt); empty disables filtering
+// Admin files (permcheck.txt, banlist.txt, aliases.txt) live in the server home folder (fs_homepath root).
+// Legacy filter.txt and g_banIPs entries are imported once into banlist.txt and retired.
 
 // ---- Network ----
 set net_ip "0.0.0.0"    // IPv4 bind address; 0.0.0.0 = all interfaces; latched
@@ -108,4 +107,6 @@ set pmove_msec "8"    // physics step in milliseconds when pmove_fixed is on; lo
 // pmove_float "1"    // locked/dev-only at 1 (fractional velocity): only devmap or developer 1 can change it
 
 // ---- Admin / rcon ----
+// Run /myid in your client and paste your 32-char ID here to claim server owner (hidden from rcon/cvarlist/serverinfo)
+// set reqserverowner ""
 set rconPassword ""    // remote console password; empty disables rcon

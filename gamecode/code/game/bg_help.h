@@ -208,11 +208,7 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Enabled"
 #define help_g_needpass \
 "read-only flag indicating whether the server requires a password"
 
-#define help_g_banIPs \
-"space-separated list of banned IP addresses/masks"
-
-#define help_g_filterBan \
-"enables IP ban filtering using " S_COLOR_CVAR "g_banIPs"
+// RWA: g_banIPs / g_filterBan retired (replaced by banlist.txt)
 
 #define help_g_log \
 "filename for server match logs (default: " S_COLOR_VAL "games.log" S_COLOR_HELP "; empty disables)"
@@ -350,14 +346,7 @@ S_COLOR_VAL "    5 " S_COLOR_HELP "= Nightmare"
 #define help_entitylist \
 "server command: dumps all active game entities for debugging"
 
-#define help_addip \
-"server command: adds an IP address or mask to " S_COLOR_CVAR "g_banIPs"
-
-#define help_removeip \
-"server command: removes an IP address or mask from " S_COLOR_CVAR "g_banIPs"
-
-#define help_listip \
-"server command: prints currently banned IP addresses"
+// RWA: addip / removeip / listip retired (replaced by ban / unban / banlist)
 
 #define help_players \
 "lists connected players: client number, team (f, r, b, s) and name"
@@ -370,6 +359,55 @@ typedef struct {
 	const char *name;
 	const char *help;
 } rwaHelpEntry_t;
+
+
+// --- RWA Admin ! Commands ---
+
+#define help_admin_help \
+"lists ! admin commands available at your level or shows full usage\n" \
+"Usage: " S_COLOR_CMD "!help " S_COLOR_VAL "[command]" S_COLOR_HELP "\n" \
+"Permission levels:\n" \
+"  L0: !help !myperm !players !checkban !mappool\n" \
+"  L1: protected player (cannot be vote-kicked by L0)\n" \
+"  L2: !lock !unlock !mute !unmute !red !blue !spectate !free !switch !shuffle\n" \
+"  L3: !kick !yes !no !allready !abort !map !teamsize !slap !slay\n" \
+"  L4: !ban !unban !banlist !alias !setperm !getperm (+ IDs in !players)\n" \
+"  L5: !rcon !addbot !removebot\n" \
+"  Owner: !moveid (and full immunity)"
+
+#define help_admin_myperm "shows your server permission level (L0)"
+#define help_admin_players "lists connected players; L4+ see client numbers, levels, and IDs (L0)"
+#define help_admin_checkban "checks active ban/kick status for yourself or an ID/IP (L0)"
+#define help_admin_mappool "lists usable maps in the server map pool (L0)"
+#define help_admin_lock "locks red, blue, or all teams (L2)\nUsage: " S_COLOR_CMD "!lock " S_COLOR_VAL "<red|blue|all>"
+#define help_admin_unlock "unlocks red, blue, or all teams (L2)\nUsage: " S_COLOR_CMD "!unlock " S_COLOR_VAL "<red|blue|all>"
+#define help_admin_mute "mutes a player's chat (L2)\nUsage: " S_COLOR_CMD "!mute " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_unmute "unmutes a player's chat (L2)\nUsage: " S_COLOR_CMD "!unmute " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_red "moves a player to the red team (L2)\nUsage: " S_COLOR_CMD "!red " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_blue "moves a player to the blue team (L2)\nUsage: " S_COLOR_CMD "!blue " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_spectate "moves a player to spectators (L2)\nUsage: " S_COLOR_CMD "!spectate " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_free "moves a player to free/playing (L2)\nUsage: " S_COLOR_CMD "!free " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_switch "swaps teams of two players (L2)\nUsage: " S_COLOR_CMD "!switch " S_COLOR_VAL "<playerA> <playerB>"
+#define help_admin_shuffle "shuffles teams evenly during warmup (L2)"
+#define help_admin_kick "kicks a player until map end or up to 1h (L3)\nUsage: " S_COLOR_CMD "!kick " S_COLOR_VAL "<player|clientnum> [time] [reason]"
+#define help_admin_yes "force-passes the active vote (L3)"
+#define help_admin_no "cancels the active vote (L3)"
+#define help_admin_allready "readies up all playing humans in warmup (L3)"
+#define help_admin_abort "aborts the running match back to warmup (L3)"
+#define help_admin_map "changes map and optional mode, suggesting close matches on typo (L3)\nUsage: " S_COLOR_CMD "!map " S_COLOR_VAL "<mapname> [mode]"
+#define help_admin_teamsize "sets max players per team, 0 = unlimited (L3)\nUsage: " S_COLOR_CMD "!teamsize " S_COLOR_VAL "<0-16>"
+#define help_admin_slap "slaps a player with knockback and damage (L3)\nUsage: " S_COLOR_CMD "!slap " S_COLOR_VAL "<player|clientnum> [damage]"
+#define help_admin_slay "slays a player immediately (L3)\nUsage: " S_COLOR_CMD "!slay " S_COLOR_VAL "<player|clientnum>"
+#define help_admin_ban "bans a player by ID and optional IP (L4)\nUsage: " S_COLOR_CMD "!ban " S_COLOR_VAL "<player|clientnum|id> <time|perm> [-noip] [reason]"
+#define help_admin_unban "removes a ban or kick entry from banlist.txt (L4)\nUsage: " S_COLOR_CMD "!unban " S_COLOR_VAL "<id|ip|#index>"
+#define help_admin_banlist "lists active bans and kicks in banlist.txt (L4)"
+#define help_admin_alias "shows a player's known aliases (L4)\nUsage: " S_COLOR_CMD "!alias " S_COLOR_VAL "<player|clientnum|id>"
+#define help_admin_setperm "sets a player's permission level 0-5 (L4; cannot grant >= own level)\nUsage: " S_COLOR_CMD "!setperm " S_COLOR_VAL "<clientnum|id> <0-5>"
+#define help_admin_getperm "shows a player's permission level (L4)\nUsage: " S_COLOR_CMD "!getperm " S_COLOR_VAL "<clientnum|id>"
+#define help_admin_rcon "executes a server console command (L5)\nUsage: " S_COLOR_CMD "!rcon " S_COLOR_VAL "<command>"
+#define help_admin_addbot "adds a bot to the server (L5)\nUsage: " S_COLOR_CMD "!addbot " S_COLOR_VAL "<botname> [skill] [team]"
+#define help_admin_removebot "removes a bot or all bots (L5)\nUsage: " S_COLOR_CMD "!removebot " S_COLOR_VAL "<botname|clientnum|all>"
+#define help_admin_moveid "transfers level, aliases, and active bans from an old ID to a connected client (Owner)\nUsage: " S_COLOR_CMD "!moveid " S_COLOR_VAL "<old_id> <clientnum>"
 
 static const rwaHelpEntry_t rwaGameCvarHelp[] = {
 			{ "g_gametype", help_g_gametype },
@@ -416,8 +454,7 @@ static const rwaHelpEntry_t rwaGameCvarHelp[] = {
 			{ "g_motd", help_g_motd },
 			{ "g_password", help_g_password },
 			{ "g_needpass", help_g_needpass },
-			{ "g_banIPs", help_g_banIPs },
-			{ "g_filterBan", help_g_filterBan },
+			// RWA: g_banIPs / g_filterBan retired
 			{ "g_log", help_g_log },
 			{ "g_logSync", help_g_logSync },
 			{ "bot_skill", help_bot_skill }
@@ -463,9 +500,40 @@ static const rwaHelpEntry_t rwaGameCmdHelp[] = {
 			{ "botlist", help_botlist },
 			{ "forceteam", help_forceteam },
 			{ "entitylist", help_entitylist },
-			{ "addip", help_addip },
-			{ "removeip", help_removeip },
-			{ "listip", help_listip }
+			{ "!help", help_admin_help },
+			{ "!myperm", help_admin_myperm },
+			{ "!players", help_admin_players },
+			{ "!checkban", help_admin_checkban },
+			{ "!mappool", help_admin_mappool },
+			{ "!lock", help_admin_lock },
+			{ "!unlock", help_admin_unlock },
+			{ "!mute", help_admin_mute },
+			{ "!unmute", help_admin_unmute },
+			{ "!red", help_admin_red },
+			{ "!blue", help_admin_blue },
+			{ "!spectate", help_admin_spectate },
+			{ "!free", help_admin_free },
+			{ "!switch", help_admin_switch },
+			{ "!shuffle", help_admin_shuffle },
+			{ "!kick", help_admin_kick },
+			{ "!yes", help_admin_yes },
+			{ "!no", help_admin_no },
+			{ "!allready", help_admin_allready },
+			{ "!abort", help_admin_abort },
+			{ "!map", help_admin_map },
+			{ "!teamsize", help_admin_teamsize },
+			{ "!slap", help_admin_slap },
+			{ "!slay", help_admin_slay },
+			{ "!ban", help_admin_ban },
+			{ "!unban", help_admin_unban },
+			{ "!banlist", help_admin_banlist },
+			{ "!alias", help_admin_alias },
+			{ "!setperm", help_admin_setperm },
+			{ "!getperm", help_admin_getperm },
+			{ "!rcon", help_admin_rcon },
+			{ "!addbot", help_admin_addbot },
+			{ "!removebot", help_admin_removebot },
+			{ "!moveid", help_admin_moveid }
 		};
 
 #endif // BG_HELP_H

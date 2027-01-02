@@ -186,6 +186,12 @@ void SV_SetUserinfo( int index, const char *val ) {
 	}
 
 	Q_strncpyz( svs.clients[index].userinfo, val, sizeof( svs.clients[ index ].userinfo ) );
+	// RWA: keep server-verified cl_guid locked even if gamecode updates userinfo
+	if ( svs.clients[index].idVerified ) {
+		Info_SetValueForKey( svs.clients[index].userinfo, "cl_guid", svs.clients[index].verifiedId );
+	} else if ( svs.clients[index].netchan.remoteAddress.type == NA_BOT ) {
+		Info_RemoveKey( svs.clients[index].userinfo, "cl_guid" );
+	}
 	Q_strncpyz( svs.clients[index].name, Info_ValueForKey( val, "name" ), sizeof(svs.clients[index].name) );
 }
 
@@ -504,6 +510,12 @@ void SV_SpawnServer( const char *mapname, qboolean killBots ) {
 		} else {
 			svs.clients[i].oldServerTime = 0;
 		}
+		// RWA: require fresh Ed25519 nonce re-verification on every map change (bots skip)
+		if ( svs.clients[i].state >= CS_CONNECTED && svs.clients[i].netchan.remoteAddress.type != NA_BOT ) {
+			svs.clients[i].idNeedReauth = qtrue;
+			svs.clients[i].idReauthPending = qfalse;
+			Com_Memset( svs.clients[i].idNonce, 0, sizeof( svs.clients[i].idNonce ) );
+		}
 	}
 
 	// preserve maxclients
@@ -563,6 +575,10 @@ void SV_SpawnServer( const char *mapname, qboolean killBots ) {
 
 	// make sure that level time is not zero
 	//sv.time = sv.time ? sv.time : 8;
+
+	// RWA: clear map-end kicks and import legacy bans once on map load
+	SV_Admin_OnMapChange();
+	SV_Admin_ImportLegacyBans();
 
 	// load and spawn all other entities
 	SV_InitGameProgs();
@@ -838,8 +854,8 @@ void SV_Init( void )
 	Cvar_Set2( "sv_levelTimeReset", "1", qtrue );
 	Cvar_SetDescription( sv_levelTimeReset, "RWA: always enabled. Resets level time when a new map loads (not map_restart)." );
 
-	sv_filter = Cvar_Get( "sv_filter", "filter.txt", CVAR_ARCHIVE );
-	Cvar_SetDescription( sv_filter, "Cvar that point on filter file, if it is "" then filtering will be disabled." );
+	// RWA: initialize admin system (reqserverowner, cp, ban/unban/banlist; replaces sv_filter)
+	SV_Admin_Init();
 
 	// initialize bot cvars so they are listed and can be set before loading the botlib
 	SV_BotInitCvars();
@@ -875,6 +891,10 @@ void SV_Init( void )
 	Cmd_SetHelp( "serverinfo", help_serverinfo ); Cmd_SetModule( "serverinfo", HELP_MOD_SERVER );
 	Cmd_SetHelp( "systeminfo", help_systeminfo ); Cmd_SetModule( "systeminfo", HELP_MOD_SERVER );
 	Cmd_SetHelp( "killserver", help_killserver ); Cmd_SetModule( "killserver", HELP_MOD_SERVER );
+	Cmd_SetHelp( "cp", help_cp ); Cmd_SetModule( "cp", HELP_MOD_SERVER );
+	Cmd_SetHelp( "ban", help_ban ); Cmd_SetModule( "ban", HELP_MOD_SERVER );
+	Cmd_SetHelp( "unban", help_unban ); Cmd_SetModule( "unban", HELP_MOD_SERVER );
+	Cmd_SetHelp( "banlist", help_banlist ); Cmd_SetModule( "banlist", HELP_MOD_SERVER );
 }
 
 

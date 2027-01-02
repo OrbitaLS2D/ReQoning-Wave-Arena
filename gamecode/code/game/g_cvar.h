@@ -123,8 +123,7 @@ G_CVAR( g_logSync, "g_logSync", "0", CVAR_ARCHIVE, 0, qfalse, qfalse )
 
 G_CVAR( g_password, "g_password", "", CVAR_USERINFO, 0, qfalse, qfalse )
 
-G_CVAR( g_banIPs, "g_banIPs", "", CVAR_ARCHIVE, 0, qfalse, qfalse )
-G_CVAR( g_filterBan, "g_filterBan", "1", CVAR_ARCHIVE, 0, qfalse, qfalse )
+// RWA: g_banIPs / g_filterBan retired (imported once into banlist.txt by engine)
 
 G_CVAR( g_needpass, "g_needpass", "0", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse, qfalse )
 

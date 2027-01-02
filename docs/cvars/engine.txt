@@ -499,8 +499,8 @@ sv_timeout <seconds> ; sv_zombietime <seconds> ; sv_reconnectlimit <0-12>  [defa
     seconds to retain a disconnected slot (minimum 1). sv_reconnectlimit: seconds before
     reconnecting.
 
-sv_filter <file>  [default: filter.txt; flags: archived]
-    userinfo filter file; empty = no filtering. Format in docs/filter.txt.
+reqserverowner <id>  [default: ""; flags: secret, server-console/cfg only]
+    32-char signed player ID of the server owner. Settable only in server cfg or local server console; hidden from rcon, cvarlist, serverinfo, and all output. (Replaces retired sv_filter/filter.txt; bans now live in banlist.txt in the server home folder.)
 
 sv_clientTLD <0|1>  [default: 0; flags: archived, not in config]
     1 = look up the country of connecting IPv4 clients; enables the location commands.

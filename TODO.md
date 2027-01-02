@@ -5,7 +5,7 @@ Open items. Short on purpose.
 1. Controller analog look: untested on real hardware.
 2. Vulkan start-failure fallback to OpenGL: untested in a real game.
 3. Skill-based team balance: later, balance or auto-join teams by skill, not only counts.
-4. Menu design (later): on/off settings use on/off buttons; string or number settings keep a field or slider. Rename "Team/Enemy Models" to "Team Models". Merge model selection into the main-menu Player page (live model preview, model icons, skins). Switch menus to code-drawn buttons (no button art); delete each button image once unused.
+4. Menu design (later): on/off settings use on/off buttons; string or number settings keep a field or slider. Rename "Team/Enemy Models" to "Team Models". Merge model selection into the main-menu Player page (live model preview, model icons, skins). Switch menus to code-drawn buttons (no button art); delete each button image once unused. Revamp cleanup: remove the 59 unused UI images from the Jan 1 audit, and any image replaced by code drawing, with their load calls and shader entries. One slider style everywhere, matching the in-game sliders, including the color sliders (fx_ art; their knob is a hollow outline so the picked color shows through).
 5. Build some maps; official maps go in `rwapak4-maps` (now holds the OpenArena maps).
 6. Q3/Q3TA compat audio: 91 missing map/ambient sounds (list: `q3compat-reference/missing-audio.txt`). Never copy id assets.
 7. Stats tracking and logging: everything QL, CPMA, and OSP track (pickups, per-weapon deaths/pickups/drops, returns, flag time, suicides, team kills, rounds, time frozen, OSP duel Wins/Losses). Stats panel uses server-sent stats, not a log. Later: OSP-style `games.log` stats lines plus a QL-style `zmq_stats` feed (Linux dedicated server only) for ReQWAstat; needs a stable player ID and an RWA mode to qlstats gametype mapping. Open: `zmq_rcon` not decided.
@@ -35,11 +35,10 @@ Open items. Short on purpose.
 19. Wiki page for team tasks/orders (commands, what bots do, callouts). "harvest" becomes the KC collect-tags order.
 20. VoIP (research first): our Quake3e-based engine has no VoIP, so this means porting ioquake3's Opus VoIP if it's easy.
     Settings: push-to-talk in Controls, VoIP on/volume in Sound.
-21. Signed player IDs, permission levels and `!` admin commands (like minqlx).
-22. Timeout/timein like QL: players or teams can pause the match for a limited time, and `!timeout`/`!timein` for admins.
+21. Timeout/timein like QL: players or teams can pause the match for a limited time, and `!timeout`/`!timein` for admins.
     Calling one is a vote. Time in by vote (passes at 51%) or when 90% of players press ready, then a 3-2-1 countdown.
     HUD overlay (cgame) with the countdown and a ready board; spectators keep free movement.
     Server setting `g_allowTimeout 0/1` turns timeouts and time-ins on or off; add it to the server cfg example.
-23. In-game (Esc) menu revamp in Quake Live style, after 21 and 22: one join/Current Match page with server info, MOTD and player lists; no loadouts.
+22. In-game (Esc) menu revamp in Quake Live style, after 21: one join/Current Match page with server info, MOTD and player lists; no loadouts.
     Admin tab by permission level using `!` commands. No Quake logo; use the RWA skull emblem.
     Tabs: Current Match, Call Vote, Admin, Add Bot (host/L5), Settings, Leave Server. `/quit` asks to confirm; add `/ragequit`.

@@ -15,7 +15,6 @@ Player guide: [ReQoning Wave Arena wiki](https://github.com/OrbitaLS2D/ReQoning-
 | [`cvars/server.txt`](cvars/server.txt) | Server settings, modes and map rotation |
 | [`mappools/`](mappools/) | Example map pools for each playable mode |
 | [`rwaserver.cfg.example.txt`](rwaserver.cfg.example.txt) | Annotated dedicated server settings |
-| [`filter.txt`](filter.txt) | Userinfo filter syntax |
 | [`folders.md`](folders.md) | Install folders, search order and config |
 | [`Threewave-Level-Requirements.pdf`](Threewave-Level-Requirements.pdf) | ThreeWave level requirements v1.2 (Casey, 2001), for reference |
 

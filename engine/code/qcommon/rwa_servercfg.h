@@ -46,9 +46,6 @@ static const char rwa_defaultServerCfg[] =
 	"set sv_floodProtect \"1\"\n"
 	"set g_maxGameClients \"0\"\n"
 	"set g_inactivity \"0\"\n"
-	"set g_filterBan \"1\"\n"
-	"set g_banIPs \"\"\n"
-	"set sv_filter \"filter.txt\"\n"
 	"\n"
 	"// ---- Network ----\n"
 	"set net_ip \"0.0.0.0\"\n"
@@ -140,6 +137,8 @@ static const char rwa_defaultServerCfg[] =
 	"set pmove_msec \"8\"\n"
 	"\n"
 	"// ---- Admin / rcon ----\n"
+	"// Run /myid in your client and paste your 32-char ID here to claim server owner\n"
+	"// set reqserverowner \"\"\n"
 	"set rconPassword \"\"\n";
 
 #endif

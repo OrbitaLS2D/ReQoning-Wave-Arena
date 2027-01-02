@@ -44,6 +44,7 @@ SCRIPTS_SRC := assets/default.cfg docs/CREDITS.txt \
 	$(ENGINE)/code/libogg/COPYING $(ENGINE)/code/libvorbis/COPYING \
 	$(ENGINE)/code/libjpeg/README \
 	docs/third-party/libsdl-COPYING docs/third-party/libcurl-COPYING \
+	docs/third-party/monocypher-LICENSE.txt \
 	$(wildcard assets/scripts/*) $(wildcard assets/botfiles/*) $(wildcard assets/botfiles/*/*) \
 	$(wildcard assets/mappool*.txt)
 # RWA: assets/mappool.txt above is the default server_mapPoolFile (pak root);
@@ -75,6 +76,7 @@ define STAGE_DOCS
 	@cp -a docs/third-party/michroma-OFL.txt $(1)/docs/third-party/michroma-OFL.txt
 	@cp -a docs/third-party/jetbrainsmono-OFL.txt $(1)/docs/third-party/jetbrainsmono-OFL.txt
 	@cp -a docs/third-party/stb-LICENSE.txt $(1)/docs/third-party/stb-LICENSE.txt
+	@cp -a docs/third-party/monocypher-LICENSE.txt $(1)/docs/third-party/monocypher-LICENSE.txt
 endef
 
 .PHONY: all engine engine-ded gamecode pak menus compat dirs install ded clean help \

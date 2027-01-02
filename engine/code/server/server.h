@@ -23,6 +23,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../qcommon/q_shared.h"
 #include "../qcommon/qcommon.h"
+#include "../qcommon/rwa_id.h"
+#include "sv_admin.h"
 #include "../qcommon/vm_local.h"
 #include "../game/g_public.h"
 #include "../game/bg_public.h"
@@ -215,7 +217,6 @@ typedef struct client_s {
 
 	int				oldServerTime;
 	qboolean		csUpdated[MAX_CONFIGSTRINGS];
-	qboolean		compat;
 
 	// flood protection
 	rateLimit_t		cmd_rate;
@@ -229,6 +230,15 @@ typedef struct client_s {
 
 	char			tld[3]; // "XX\0"
 	const char		*country;
+
+	// RWA: verified Ed25519 player ID (locked on connect, re-verified on map change)
+	qboolean		idVerified;
+	byte			idPubKey[RWA_ID_PUBKEY_BYTES];
+	char			verifiedId[RWA_ID_HEX_SIZE];
+	qboolean		idNeedReauth;
+	qboolean		idReauthPending;
+	char			idNonce[RWA_ID_NONCE_HEX_SIZE];
+	int				idReauthSentTime;
 
 } client_t;
 
@@ -297,7 +307,7 @@ extern	cvar_t	*sv_floodProtect;
 extern	cvar_t	*sv_lanForceRate;
 
 extern	cvar_t *sv_levelTimeReset;
-extern	cvar_t *sv_filter;
+// RWA: sv_filter retired; banlist.txt in sv_admin.c replaces filter.txt
 
 //===========================================================
 
@@ -473,10 +483,4 @@ int SV_Netchan_TransmitNextFragment( client_t *client );
 qboolean SV_Netchan_Process( client_t *client, msg_t *msg );
 void SV_Netchan_FreeQueue( client_t *client );
 
-//
-// sv_filter.c
-//
-void SV_LoadFilters( const char *filename );
-const char *SV_RunFilters( const char *userinfo, const netadr_t *addr );
-void SV_AddFilter_f( void );
-void SV_AddFilterCmd_f( void );
+// RWA: sv_filter.c retired (replaced by sv_admin.c / banlist.txt)

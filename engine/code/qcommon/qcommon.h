@@ -267,13 +267,12 @@ typedef struct {
 	int			lastSentTime;
 	int			lastSentSize;
 
-	qboolean	compat; // ioq3 extension
 	qboolean	isLANAddress;
 
 } netchan_t;
 
 void Netchan_Init( int qport );
-void Netchan_Setup( netsrc_t sock, netchan_t *chan, const netadr_t *adr, int port, int challenge, qboolean compat );
+void Netchan_Setup( netsrc_t sock, netchan_t *chan, const netadr_t *adr, int port, int challenge );
 
 void Netchan_Transmit( netchan_t *chan, int length, const byte *data );
 void Netchan_TransmitNextFragment( netchan_t *chan );
@@ -290,14 +289,9 @@ PROTOCOL
 ==============================================================
 */
 
-// legacy id protocol (no UDP spoofing checksum); kept only so that
-// .dm_66/.dm_67/.dm_68 demo playback uses the legacy netchan
-#define	OLD_PROTOCOL_VERSION	68
-// 1.31 - 67
-// RWA: 75 is ReQoning Wave Arena's own network protocol. It always uses the
-// netchan with UDP spoofing protection (checksum); live client/server
-// connections never fall back to the legacy 68 netchan.
-#define	NEW_PROTOCOL_VERSION	75
+// RWA: 76 is ReQoning Wave Arena's standalone network protocol (adds Ed25519
+// signed player ID handshake; legacy Q3 protocols 66-71 are removed).
+#define	NEW_PROTOCOL_VERSION	76
 
 #define DEFAULT_PROTOCOL_VERSION	NEW_PROTOCOL_VERSION
 
@@ -1100,6 +1094,7 @@ extern	cvar_t	*com_protocol;
 extern	cvar_t	*sv_paused;
 extern	cvar_t	*sv_packetdelay;
 extern	cvar_t	*com_sv_running;
+extern	qboolean	com_inRcon; // RWA: true while executing rcon or !rcon
 
 #ifndef DEDICATED
 extern	cvar_t	*cl_paused;

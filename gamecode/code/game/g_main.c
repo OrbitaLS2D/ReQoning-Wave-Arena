@@ -2,6 +2,7 @@
 //
 
 #include "g_local.h"
+#include "g_admin.h"
 #include "bg_help.h"	// RWA: cnq3-style game help text
 
 level_locals_t	level;
@@ -54,10 +55,12 @@ static void SendScoreboardMessageToAllClients( void );
 qboolean (*trap_GetValue)( char *value, int valueSize, const char *key );
 void (*trap_Cvar_SetHelp)( const char *var_name, const char *help );	// RWA
 void (*trap_Cmd_SetHelp)( const char *cmd_name, const char *help );	// RWA
+int (*trap_RWA_Admin)( int op, int a1, int a2, const char *s1, const char *s2, char *out, int outSize );	// RWA
 #else
 int dll_com_trapGetValue;
 int dll_trap_Cvar_SetHelp;	// RWA
 int dll_trap_Cmd_SetHelp;	// RWA
+int dll_trap_RWA_Admin;	// RWA
 #endif
 
 int	svf_self_portal2;
@@ -1490,12 +1493,18 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {	// RWA
 			trap_Cmd_SetHelp = (void (*)( const char *, const char * ))~atoi( value );
 		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_RWA_Admin" ) ) {	// RWA
+			trap_RWA_Admin = (int (*)( int, int, int, const char *, const char *, char *, int ))~atoi( value );
+		}
 #else
 		if ( trap_GetValue( value, sizeof( value ), "trap_Cvar_SetHelp" ) ) {	// RWA
 			dll_trap_Cvar_SetHelp = atoi( value );
 		}
 		if ( trap_GetValue( value, sizeof( value ), "trap_Cmd_SetHelp" ) ) {	// RWA
 			dll_trap_Cmd_SetHelp = atoi( value );
+		}
+		if ( trap_GetValue( value, sizeof( value ), "trap_RWA_Admin" ) ) {	// RWA
+			dll_trap_RWA_Admin = atoi( value );
 		}
 #endif
 	}
@@ -1507,7 +1516,7 @@ static void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// RWA: show whether PVS prediction can work (0 = engine lacks SVF_SELF_PORTAL2)
 	G_Printf( "RWA: g_predictPVS %i, engine SVF_SELF_PORTAL2 flag %i\n", g_predictPVS.integer, svf_self_portal2 );
 
-	G_ProcessIPBans();
+	// RWA: G_ProcessIPBans retired (engine imports g_banIPs once into banlist.txt)
 
 	G_InitMemory();
 
@@ -3263,7 +3272,18 @@ static void CheckVote( void ) {
 	if ( level.voteExecuteTime ) {
 		 if ( level.voteExecuteTime < level.time ) {
 			level.voteExecuteTime = 0;
-			trap_SendConsoleCommand( EXEC_APPEND, va( "%s\n", level.voteString ) );
+			// RWA: enforce vote-kick admin reason and owner protection on execution
+			if ( level.voteKickTarget >= 0 &&
+				( !Q_strncmp( level.voteString, "kick ", 5 ) || !Q_strncmp( level.voteString, "clientkick ", 11 ) ) ) {
+				if ( trap_RWA_Admin ) {
+					trap_RWA_Admin( RWA_ADMIN_DROP_CLIENT, level.voteKickTarget, 0,
+						level.voteKickByAdmin ? "You were kicked by admin" : "was kicked by vote", NULL, NULL, 0 );
+				}
+				level.voteKickTarget = -1;
+				level.voteKickByAdmin = qfalse;
+			} else {
+				trap_SendConsoleCommand( EXEC_APPEND, va( "%s\n", level.voteString ) );
+			}
 		 }
 		 return;
 	}

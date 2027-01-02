@@ -1199,6 +1199,26 @@ qboolean G_CastMapVote( gentity_t *ent, int choice ) {
 	return qtrue;
 }
 
+void G_MappoolPrintToClient( int clientNum ) {	// RWA: !mappool
+	int i, shown = 0;
+	if ( !rwaPoolLoaded ) {
+		G_MappoolReload( qtrue );
+	}
+	if ( rwaPoolLines <= 0 ) {
+		trap_SendServerCommand( clientNum, "print \"Map pool is empty.\n\"" );
+		return;
+	}
+	trap_SendServerCommand( clientNum, va( "print \"^5Map pool (%s): %d usable / %d lines\n\"", rwaPoolLoadedFile, rwaPoolUsable, rwaPoolLines ) );
+	for ( i = 0; i < rwaPoolLines && shown < 40; i++ ) {
+		if ( !rwaPool[i].usable ) continue;
+		trap_SendServerCommand( clientNum, va( "print \"  %2d. %s | %s\n\"", i + 1, rwaPool[i].map, rwaPool[i].mode ? rwaPool[i].mode->name : "?" ) );
+		shown++;
+	}
+	if ( rwaPoolUsable > shown ) {
+		trap_SendServerCommand( clientNum, va( "print \"  ... and %d more entries.\n\"", rwaPoolUsable - shown ) );
+	}
+}
+
 void Svcmd_MappoolReload_f( void ) {
 	G_MappoolReload( qfalse );	// RWA: reads server_mapPoolFile and lists every line
 }

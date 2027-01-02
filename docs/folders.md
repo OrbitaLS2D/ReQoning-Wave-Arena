@@ -17,7 +17,7 @@ One game folder. `make` installs to `~/RWA` on Linux (`PREFIX=~/RWA`). `play.sh`
   maps/                         added and auto-downloaded map pk3s
 ```
 
-`fs_basepath` is the install folder. `fs_homepath` receives config, downloads and the `rwakey` file (hashed into `cl_guid`).
+`fs_basepath` is the install folder. `fs_homepath` receives config, downloads, and the `rwakey` / `rwakey.bak` Ed25519 player identity key files (stored in the homepath root, outside `baserwa/`).
 
 ## baserwa/
 

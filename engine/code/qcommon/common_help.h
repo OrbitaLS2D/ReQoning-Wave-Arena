@@ -33,11 +33,23 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 "The star character (*) matches 0, 1, or more characters.\n" \
 "\n"
 
+#define help_help_guide \
+"^5****************************************************************^7\n" \
+"^5*                    RWA Console Help Guide                    *^7\n" \
+"^5****************************************************************^7\n" \
+"^5* ^7" S_COLOR_CMD "help " S_COLOR_VAL "<cvar|cmd>" S_COLOR_HELP "     - full help, defaults, and range       ^5*^7\n" \
+"^5* ^7" S_COLOR_CMD "searchhelp " S_COLOR_VAL "<text>" S_COLOR_HELP "  - search all cvars and commands        ^5*^7\n" \
+"^5* ^7" S_COLOR_CMD "cmdlist " S_COLOR_VAL "[filter]" S_COLOR_HELP "   - list console commands                ^5*^7\n" \
+"^5* ^7" S_COLOR_CMD "cvarlist " S_COLOR_VAL "[filter]" S_COLOR_HELP "  - list console variables               ^5*^7\n" \
+"^5* ^7" S_COLOR_CMD "myid" S_COLOR_HELP "               - print your permanent player ID         ^5*^7\n" \
+"^5* ^7" S_COLOR_CMD "!help " S_COLOR_VAL "[cmd]" S_COLOR_HELP "        - list server admin ! commands           ^5*^7\n" \
+"^5****************************************************************^7"
+
 #define help_help \
-"displays help for a cvar or command\n" \
-"Usage: " S_COLOR_CMD "help " S_COLOR_VAL "<cvar|command>" S_COLOR_HELP "\n" \
+"displays help for a cvar or command (bare /help shows the guide)\n" \
+"Usage: " S_COLOR_CMD "help " S_COLOR_VAL "[cvar|command]" S_COLOR_HELP "\n" \
 "Alias: " S_COLOR_CMD "man" S_COLOR_HELP "\n" \
-"Shows type/range, default and current values, owning modules, attributes, and full help text."
+help_help_guide
 
 #define help_searchhelp \
 "searches all cvars and commands by name, description, or help text\n" \

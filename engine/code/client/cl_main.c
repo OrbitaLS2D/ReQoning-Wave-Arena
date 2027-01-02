@@ -65,7 +65,7 @@ cvar_t	*cl_serverStatusResendTime;
 
 cvar_t	*cl_lanForcePackets;
 
-cvar_t	*cl_guidServerUniq;
+// RWA: cl_guidServerUniq retired; signed Ed25519 player ID is global across servers
 
 cvar_t	*cl_dlURL;
 cvar_t	*cl_dlDirectory;
@@ -243,14 +243,8 @@ void CL_StopRecord_f( void ) {
 		FS_FCloseFile( clc.recordfile );
 		clc.recordfile = FS_INVALID_HANDLE;
 
-		// select proper extension
-		// RWA: live recordings always use our protocol (.dm_75); only a
-		// re-recording of a legacy (66/67/68) demo playback keeps .dm_68
-		if ( clc.demoplaying && clc.compat ) {
-			protocol = OLD_PROTOCOL_VERSION;
-		} else {
-			protocol = com_protocol->integer;
-		}
+		// RWA: recordings always use the current RWA protocol (.dm_76)
+		protocol = com_protocol->integer;
 
 		Com_sprintf( tempName, sizeof( tempName ), "%s.tmp", clc.recordName );
 
@@ -568,9 +562,8 @@ static void CL_Record_f( void ) {
 		Q_strncpyz( demoName, Cmd_Argv( 1 ), sizeof( demoName ) );
 		ext = COM_GetExtension( demoName );
 		if ( *ext ) {
-			// strip demo extension (dm_68, dm_71, dm_75 or current protocol)
-			// RWA: demo names: strip dm_68, dm_71, dm_75 and the current protocol extension
-			const int stripProtocols[] = { OLD_PROTOCOL_VERSION, 71, NEW_PROTOCOL_VERSION, com_protocol->integer };
+			// RWA: strip RWA demo extensions (dm_75, dm_76 / current protocol)
+			const int stripProtocols[] = { 75, NEW_PROTOCOL_VERSION, com_protocol->integer };
 			int n;
 			for ( n = 0; n < (int)ARRAY_LEN( stripProtocols ); n++ ) {
 				sprintf( demoExt, "%s%d", DEMOEXT, stripProtocols[ n ] );
@@ -791,13 +784,15 @@ static qboolean CL_DemoNameCallback_f( const char *filename, int length )
 		return qfalse;
 
 	version = atoi( filename + length - num_len );
-	if ( version == com_protocol->integer )
-		return qtrue;
-
-	if ( version < 66 || version > NEW_PROTOCOL_VERSION )
-		return qfalse;
-
-	return qtrue;
+	// RWA: accept only RWA demo protocols (75 and 76)
+	{
+		int i;
+		for ( i = 0; demo_protocols[ i ]; i++ ) {
+			if ( demo_protocols[ i ] == version )
+				return qtrue;
+		}
+	}
+	return ( version == com_protocol->integer ) ? qtrue : qfalse;
 }
 
 
@@ -915,10 +910,6 @@ static void CL_PlayDemo_f( void ) {
 	clc.demoplaying = qtrue;
 	Q_strncpyz( cls.servername, shortname, sizeof( cls.servername ) );
 
-	if ( protocol <= OLD_PROTOCOL_VERSION )
-		clc.compat = qtrue;
-	else
-		clc.compat = qfalse;
 
 	// read demo messages until connected
 #ifdef USE_CURL
@@ -1083,13 +1074,15 @@ qboolean CL_MapLoading( void ) {
 		Cvar_Set( "nextmap", "" );
 		CL_Disconnect( qtrue );
 		Q_strncpyz( cls.servername, "localhost", sizeof(cls.servername) );
-		cls.state = CA_CHALLENGING;		// so the connect screen is drawn
+		// RWA: always run the challenge handshake (even on localhost) so the server
+		// sends a fresh one-time nonce for Ed25519 player ID verification.
+		cls.state = CA_CONNECTING;		// so the connect screen is drawn
+		Com_RandomBytes( (byte*)&clc.challenge, sizeof( clc.challenge ) );
 		Key_SetCatcher( 0 );
 		cls.framecount++;
 		SCR_UpdateScreen();
 		clc.connectTime = cls.realtime - RECONNECT_TIMEOUT; // send packet immediately
 		NET_StringToAdr( cls.servername, &clc.serverAddress, NA_UNSPEC );
-		// we don't need a challenge on the localhost
 		CL_CheckForResend();
 	}
 
@@ -1116,28 +1109,37 @@ void CL_ClearState( void ) {
 ====================
 CL_UpdateGUID
 
-RWA: rwakey replaces qkey
-update cl_guid using QKEY_FILE (rwakey) and optional prefix
+RWA: set local cl_guid cvar from the signed Ed25519 player ID (global across servers)
 ====================
 */
-static void CL_UpdateGUID( const char *prefix, int prefix_len )
+static void CL_UpdateGUID( void )
 {
-#ifdef USE_Q3KEY
-	fileHandle_t f;
-	int len;
+	char idHex[RWA_ID_HEX_SIZE];
 
-	len = FS_SV_FOpenFileRead( QKEY_FILE, &f );
-	FS_FCloseFile( f );
-
-	if( len != QKEY_SIZE )
+	if ( RWA_ClientID_GetID( idHex ) ) {
+		Cvar_Set( "cl_guid", idHex );
+	} else {
 		Cvar_Set( "cl_guid", "" );
-	else
-		Cvar_Set( "cl_guid", Com_MD5File( QKEY_FILE, QKEY_SIZE,
-			prefix, prefix_len ) );
-#else
-	// RWA: no cl_guid when GUID support is not built in
-	Cvar_Set( "cl_guid", "" );
-#endif
+	}
+}
+
+/*
+====================
+CL_HandleAuthChallenge
+
+RWA: sign a server-issued one-time nonce on map change and send rwa_auth
+====================
+*/
+void CL_HandleAuthChallenge( const char *nonceHex )
+{
+	char pubkeyHex[RWA_ID_PUBKEY_HEX_SIZE];
+	char sigHex[RWA_ID_SIG_HEX_SIZE];
+
+	if ( !RWA_ClientID_SignNonce( nonceHex, pubkeyHex, sigHex ) ) {
+		Com_Printf( S_COLOR_RED "Failed to sign server player ID challenge.\n" );
+		return;
+	}
+	CL_AddReliableCommand( va( "rwa_auth %s %s", pubkeyHex, sigHex ), qfalse );
 }
 
 
@@ -1269,7 +1271,7 @@ qboolean CL_Disconnect( qboolean showMainMenu ) {
 	// not connected to a pure server anymore
 	cl_connectedToPureServer = 0;
 
-	CL_UpdateGUID( NULL, 0 );
+	CL_UpdateGUID();
 
 	// Cmd_RemoveCommand( "callvote" );
 	Cmd_RemoveCgameCommands();
@@ -1498,22 +1500,12 @@ static void CL_Connect_f( void ) {
 
 	Com_Printf( "%s resolved to %s\n", cls.servername, serverString );
 
-	if ( cl_guidServerUniq->integer )
-		CL_UpdateGUID( serverString, strlen( serverString ) );
-	else
-		CL_UpdateGUID( NULL, 0 );
+	CL_UpdateGUID();
 
-	// if we aren't playing on a lan, we need to authenticate
-	// with the cd key
-	if ( NET_IsLocalAddress( &clc.serverAddress ) ) {
-		cls.state = CA_CHALLENGING;
-	} else {
-		cls.state = CA_CONNECTING;
-
-		// Set a client challenge number that ideally is mirrored back by the server.
-		//clc.challenge = ((rand() << 16) ^ rand()) ^ Com_Milliseconds();
-		Com_RandomBytes( (byte*)&clc.challenge, sizeof( clc.challenge ) );
-	}
+	// RWA: always run the challenge handshake (even on localhost/LAN) so the
+	// server issues a fresh one-time nonce for Ed25519 player ID verification.
+	cls.state = CA_CONNECTING;
+	Com_RandomBytes( (byte*)&clc.challenge, sizeof( clc.challenge ) );
 
 	Key_SetCatcher( 0 );
 	clc.connectTime = cls.realtime - RECONNECT_TIMEOUT; // CL_CheckForResend() will fire immediately
@@ -2170,7 +2162,9 @@ Resend a connect message if the last one has timed out
 static void CL_CheckForResend( void ) {
 	int		port, len;
 	char	info[MAX_INFO_STRING*2]; // larger buffer to detect overflows
-	char	data[MAX_INFO_STRING];
+	char	data[MAX_INFO_STRING + 256]; // RWA: room for Ed25519 pubkey + signature
+	char	pubkeyHex[RWA_ID_PUBKEY_HEX_SIZE];
+	char	sigHex[RWA_ID_SIG_HEX_SIZE];
 	qboolean	notOverflowed;
 	qboolean	infoTruncated;
 
@@ -2236,7 +2230,12 @@ static void CL_CheckForResend( void ) {
 			Com_Printf( S_COLOR_YELLOW "WARNING: oversize userinfo, you might be not able to join remote server!\n" );
 		}
 
-		len = Com_sprintf( data, sizeof( data ), "connect \"%s\"", info );
+		// RWA: sign the server's one-time nonce with our Ed25519 private key
+		if ( !RWA_ClientID_SignNonce( clc.idNonce, pubkeyHex, sigHex ) ) {
+			Com_Error( ERR_DROP, "Could not sign player ID challenge (missing %s).", QKEY_FILE );
+			return;
+		}
+		len = Com_sprintf( data, sizeof( data ), "connect \"%s\" %s %s", info, pubkeyHex, sigHex );
 		// NOTE TTimo don't forget to set the right data length!
 		NET_OutOfBandCompress( NS_CLIENT, &clc.serverAddress, (byte *) &data[0], len );
 		// the most current userinfo has been sent, so watch for any
@@ -2535,14 +2534,19 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 			}
 		}
 
-		// RWA: protocol 75 only, no compat (protocol 68/71) mode
-		clc.compat = qfalse;
-
 		if ( *c == '\0' || challenge != clc.challenge )
 		{
 			Com_Printf( "Bad challenge for challengeResponse. Ignored.\n" );
 			return qfalse;
 		}
+
+		// RWA: require the server's one-time hex nonce for Ed25519 player ID verification
+		s = Cmd_Argv( 4 );
+		if ( (int)strlen( s ) != RWA_ID_NONCE_HEX_LEN ) {
+			Com_Error( ERR_DROP, "Server did not send a valid player ID challenge." );
+			return qfalse;
+		}
+		Q_strncpyz( clc.idNonce, s, sizeof( clc.idNonce ) );
 
 		// start sending connect instead of challenge request packets
 		clc.challenge = atoi(Cmd_Argv(1));
@@ -2572,39 +2576,33 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 			return qfalse;
 		}
 
-		if ( !clc.compat ) {
-			// first argument: challenge response
-			c = Cmd_Argv( 1 );
-			if ( *c != '\0' ) {
-				challenge = atoi( c );
-			} else {
-				Com_Printf( "Bad connectResponse received. Ignored.\n" );
-				return qfalse;
-			}
+		// first argument: challenge response
+		c = Cmd_Argv( 1 );
+		if ( *c != '\0' ) {
+			challenge = atoi( c );
+		} else {
+			Com_Printf( "Bad connectResponse received. Ignored.\n" );
+			return qfalse;
+		}
 
-			if ( challenge != clc.challenge ) {
-				Com_Printf( "ConnectResponse with bad challenge received. Ignored.\n" );
-				return qfalse;
-			}
+		if ( challenge != clc.challenge ) {
+			Com_Printf( "ConnectResponse with bad challenge received. Ignored.\n" );
+			return qfalse;
+		}
 
-			// second (optional) argument: actual protocol version used on server-side
-			// RWA: anything other than our protocol fails the connect; the
-			// legacy (no checksum) netchan is never used for live connections
-			c = Cmd_Argv( 2 );
-			if ( *c != '\0' ) {
-				int protocol = atoi( c );
-				// RWA: protocol 75 only: refuse servers with another protocol
-				if ( protocol > 0 && protocol != com_protocol->integer ) {
-					Com_Error( ERR_DROP, "Server uses protocol version %d, "
-						"this client requires protocol %d.", protocol, com_protocol->integer );
-					return qfalse;
-				}
+		// second argument: actual protocol version used on server-side
+		c = Cmd_Argv( 2 );
+		if ( *c != '\0' ) {
+			int protocol = atoi( c );
+			// RWA: standalone protocol only; refuse servers with another protocol
+			if ( protocol > 0 && protocol != com_protocol->integer ) {
+				Com_Error( ERR_DROP, "Server uses protocol version %d, "
+					"this client requires protocol %d.", protocol, com_protocol->integer );
+				return qfalse;
 			}
 		}
 
-		// RWA: protocol 75 only, no compat (protocol 68/71) mode
-		clc.compat = qfalse;
-		Netchan_Setup( NS_CLIENT, &clc.netchan, from, Cvar_VariableIntegerValue( "net_qport" ), clc.challenge, qfalse );
+		Netchan_Setup( NS_CLIENT, &clc.netchan, from, Cvar_VariableIntegerValue( "net_qport" ), clc.challenge );
 
 		cls.state = CA_CONNECTED;
 		clc.lastPacketSentTime = cls.realtime - RETRANSMIT_TIMEOUT; // send first packet immediately
@@ -3561,53 +3559,7 @@ static void CL_CompleteVideoName(const char *args, int argNum )
 }
 
 
-/*
-===============
-CL_GenerateQKey
-
-RWA: rwakey replaces qkey
-test to see if a valid QKEY_FILE (rwakey) exists.  If one does not, try to generate
-it by filling it with 2048 bytes of random data.
-===============
-*/
-#ifdef USE_Q3KEY
-static void CL_GenerateQKey(void)
-{
-	int len = 0;
-	unsigned char buff[ QKEY_SIZE ];
-	fileHandle_t f;
-
-	len = FS_SV_FOpenFileRead( QKEY_FILE, &f );
-	FS_FCloseFile( f );
-	if( len == QKEY_SIZE ) {
-		// RWA: rwakey replaces qkey
-		Com_Printf( "%s found.\n", QKEY_FILE );
-		return;
-	}
-	else {
-		if( len > 0 ) {
-			// RWA: rwakey replaces qkey
-			Com_Printf( "%s file size != %d, regenerating\n",
-				QKEY_FILE, QKEY_SIZE );
-		}
-
-		Com_Printf( "%s building random string\n", QKEY_FILE );
-		Com_RandomBytes( buff, sizeof(buff) );
-
-		f = FS_SV_FOpenFileWrite( QKEY_FILE );
-		if( !f ) {
-			// RWA: rwakey replaces qkey
-			Com_Printf( "could not open %s for write\n",
-				QKEY_FILE );
-			return;
-		}
-		FS_Write( buff, sizeof(buff), f );
-		FS_FCloseFile( f );
-		// RWA: rwakey replaces qkey
-		Com_Printf( "%s generated\n", QKEY_FILE );
-	}
-}
-#endif
+// RWA: key generation, backup/restore, and Ed25519 derivation moved to qcommon/rwa_id.c
 
 
 /*
@@ -3898,8 +3850,6 @@ void CL_Init( void ) {
 	cl_lanForcePackets = Cvar_Get( "cl_lanForcePackets", "1", CVAR_ARCHIVE_ND );
 	Cvar_SetDescription( cl_lanForcePackets, "Bypass \\cl_maxpackets for LAN games, send packets every frame." );
 
-	cl_guidServerUniq = Cvar_Get( "cl_guidServerUniq", "1", CVAR_ARCHIVE_ND );
-	Cvar_SetDescription( cl_guidServerUniq, "Makes cl_guid unique for each server." );
 
 	cl_dlURL = Cvar_Get( "cl_dlURL", "http://ws.q3df.org/maps/download/%1", CVAR_ARCHIVE_ND );
 	Cvar_SetDescription( cl_dlURL, "Cvar must point to download location." );
@@ -3981,13 +3931,12 @@ void CL_Init( void ) {
 	Cmd_AddCommand( "dlmap", CL_Download_f );
 #endif
 	Cmd_AddCommand( "modelist", CL_ModeList_f );
+	Cmd_AddCommand( "myid", RWA_MyID_f );	// RWA: print signed player ID offline
 
 	Cvar_Set( "cl_running", "1" );
-#ifdef USE_MD5
-	CL_GenerateQKey();
-#endif
+	RWA_ClientID_Init();	// RWA: load/restore/generate rwakey and derive Ed25519 keypair
 	Cvar_Get( "cl_guid", "", CVAR_USERINFO | CVAR_ROM | CVAR_PROTECTED );
-	CL_UpdateGUID( NULL, 0 );
+	CL_UpdateGUID();
 
 	// RWA: register client, input, sound, and key command help from client/cl_help.h
 	Cvar_SetHelp( "cl_conColor", help_cl_conColor ); Cvar_SetModule( "cl_conColor", HELP_MOD_CONSOLE );
@@ -4012,6 +3961,7 @@ void CL_Init( void ) {
 	Cmd_SetHelp( "unbindall", help_unbindall ); Cmd_SetModule( "unbindall", HELP_MOD_INPUT );
 	Cmd_SetHelp( "bindlist", help_bindlist ); Cmd_SetModule( "bindlist", HELP_MOD_INPUT );
 	Cmd_SetHelp( "rcon", help_rcon ); Cmd_SetModule( "rcon", HELP_MOD_CLIENT );	// RWA: rcon had no help text
+	Cmd_SetHelp( "myid", help_myid ); Cmd_SetModule( "myid", HELP_MOD_CLIENT );	// RWA
 	Cmd_SetHelp( "connect", help_connect ); Cmd_SetModule( "connect", HELP_MOD_CLIENT );
 	Cmd_SetHelp( "reconnect", help_reconnect ); Cmd_SetModule( "reconnect", HELP_MOD_CLIENT );
 	Cmd_SetHelp( "disconnect", help_disconnect ); Cmd_SetModule( "disconnect", HELP_MOD_CLIENT );
@@ -4073,6 +4023,8 @@ void CL_Shutdown( const char *finalmsg, qboolean quit ) {
 	Cmd_RemoveCommand ("demo");
 	Cmd_RemoveCommand ("cinematic");
 	Cmd_RemoveCommand ("stoprecord");
+	RWA_ClientID_Shutdown();	// RWA: wipe private key from memory
+	Cmd_RemoveCommand ("myid");
 	Cmd_RemoveCommand ("connect");
 	Cmd_RemoveCommand ("reconnect");
 	Cmd_RemoveCommand ("localservers");

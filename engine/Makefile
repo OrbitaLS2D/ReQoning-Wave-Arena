@@ -925,6 +925,9 @@ Q3OBJ = \
   $(B)/client/keys.o \
   $(B)/client/md4.o \
   $(B)/client/md5.o \
+  $(B)/client/monocypher.o \
+  $(B)/client/monocypher-ed25519.o \
+  $(B)/client/rwa_id.o \
   $(B)/client/msg.o \
   $(B)/client/net_chan.o \
   $(B)/client/net_ip.o \
@@ -944,7 +947,7 @@ Q3OBJ = \
   $(B)/client/sv_bot.o \
   $(B)/client/sv_ccmds.o \
   $(B)/client/sv_client.o \
-  $(B)/client/sv_filter.o \
+  $(B)/client/sv_admin.o \
   $(B)/client/sv_game.o \
   $(B)/client/sv_init.o \
   $(B)/client/sv_main.o \
@@ -1136,7 +1139,7 @@ Q3DOBJ = \
   $(B)/ded/sv_bot.o \
   $(B)/ded/sv_client.o \
   $(B)/ded/sv_ccmds.o \
-  $(B)/ded/sv_filter.o \
+  $(B)/ded/sv_admin.o \
   $(B)/ded/sv_game.o \
   $(B)/ded/sv_init.o \
   $(B)/ded/sv_main.o \
@@ -1157,6 +1160,9 @@ Q3DOBJ = \
   $(B)/ded/keys.o \
   $(B)/ded/md4.o \
   $(B)/ded/md5.o \
+  $(B)/ded/monocypher.o \
+  $(B)/ded/monocypher-ed25519.o \
+  $(B)/ded/rwa_id.o \
   $(B)/ded/msg.o \
   $(B)/ded/net_chan.o \
   $(B)/ded/net_ip.o \

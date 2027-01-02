@@ -811,6 +811,15 @@ static void CL_ParseCommandString( msg_t *msg ) {
 	Q_strncpyz( clc.serverCommands[ index ], s, sizeof( clc.serverCommands[ index ] ) );
 	clc.serverCommandsIgnore[ index ] = qfalse;
 
+	// RWA: handle server player-ID re-authentication challenge (map change)
+	if ( !Q_strncmp( s, "rwa_auth ", 9 ) ) {
+		clc.serverCommandsIgnore[ index ] = qtrue;
+		if ( !clc.demoplaying ) {
+			CL_HandleAuthChallenge( s + 9 );
+		}
+		return;
+	}
+
 #ifdef USE_CURL
 	if ( !clc.cURLUsed )
 #endif

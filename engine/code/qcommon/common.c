@@ -38,9 +38,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../client/keys.h"
 
-// RWA: 71 is hardcoded because NEW_PROTOCOL_VERSION is now 75; old ioq3/Quake3e
-// .dm_71 recordings still play (checksum netchan, same message format)
-const int demo_protocols[] = { 66, 67, OLD_PROTOCOL_VERSION, 71, NEW_PROTOCOL_VERSION, 0 };
+// RWA: standalone demo playback — only RWA protocols 75 and 76 (Q3 66-71 dropped)
+const int demo_protocols[] = { 75, NEW_PROTOCOL_VERSION, 0 };
 
 #define USE_MULTI_SEGMENT // allocate additional zone segments on demand
 
@@ -105,6 +104,7 @@ cvar_t	*com_cl_running;
 cvar_t	*sv_paused;
 cvar_t  *sv_packetdelay;
 cvar_t	*com_sv_running;
+qboolean	com_inRcon = qfalse; // RWA: true while executing rcon or !rcon
 
 cvar_t	*com_cameraMode;
 #if defined(_WIN32) && defined(_DEBUG)
@@ -3815,13 +3815,7 @@ void Com_Init( char *commandLine ) {
 	Cvar_Get( "sv_master3", "master.maverickservers.com", CVAR_INIT );
 
 	com_protocol = Cvar_Get( "protocol", XSTRING( DEFAULT_PROTOCOL_VERSION ), 0 );
-	Cvar_SetDescription( com_protocol, "Network protocol version number (RWA: " XSTRING( NEW_PROTOCOL_VERSION ) ", always uses the UDP spoofing checksum). A -compat suffix is stripped and ignored.");
-	if ( Q_stristr( com_protocol->string, "-compat" ) > com_protocol->string ) {
-		// strip -compat suffix
-		// RWA: kept for command-line compatibility only; the suffix is ignored
-		// and never enables the legacy (no checksum) netchan
-		Cvar_Set2( "protocol", va( "%i", com_protocol->integer ), qtrue );
-	}
+	Cvar_SetDescription( com_protocol, "Network protocol version number (RWA: " XSTRING( NEW_PROTOCOL_VERSION ) ")." );
 
 	Cvar_CheckRange( com_protocol, "0", NULL, CV_INTEGER );
 	com_protocol->flags &= ~CVAR_USER_CREATED;
@@ -5037,6 +5031,14 @@ printHelpResult_t Com_PrintHelp( const char *name, helpPrintf_t print, qboolean 
 	const cvar_t *cvar;
 
 	if ( !name || !name[0] ) return PHR_NOTFOUND;
+
+	// RWA: never reveal secret cvars in help output
+	if ( ( Cvar_Flags( name ) & CVAR_SECRET ) && Cvar_Flags( name ) != CVAR_NONEXISTENT ) {
+		if ( printNotFound ) {
+			print( "Found no cvar or command named '%s'.\n", name );
+		}
+		return PHR_NOTFOUND;
+	}
 
 	if ( Cvar_GetHelp( &desc, &help, name ) ) {
 		isCvar = qtrue;

@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../qcommon/q_shared.h"
 #include "../qcommon/qcommon.h"
+#include "../qcommon/rwa_id.h"
 #include "../renderercommon/tr_public.h"
 #include "../qcommon/vm_local.h"
 #include "../ui/ui_public.h"
@@ -36,9 +37,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #endif
 
 // file of random bytes, written to fs_homepath on first launch, that gets hashed into cl_guid
-// RWA: rwakey replaces qkey
-#define QKEY_FILE "rwakey"
-#define QKEY_SIZE 2048
+// RWA: rwakey replaces qkey (signed Ed25519 player ID)
+#define QKEY_FILE RWA_KEY_FILE
+#define QKEY_BACKUP_FILE RWA_KEY_BACKUP_FILE
+#define QKEY_SIZE RWA_KEY_SIZE
 
 #define	RECONNECT_TIMEOUT	3000	// time between packet retransmits at CA_CONNECTING / CA_CHALLENGING
 #define	RETRANSMIT_TIMEOUT	1000	// time between packet retransmits at CA_CONNECTED / CA_LOADING
@@ -245,15 +247,18 @@ typedef struct {
 	// big stuff at end of structure so most offsets are 15 bits or less
 	netchan_t	netchan;
 
-	qboolean compat;
-
 	// simultaneous demo playback and recording
 	int		eventMask;
 	int		demoCommandSequence;
 	int		demoDeltaNum;
 	int		demoMessageSequence;
 
+	// RWA: one-time server nonce for Ed25519 player ID connect handshake
+	char	idNonce[RWA_ID_NONCE_HEX_SIZE];
+
 } clientConnection_t;
+
+void CL_HandleAuthChallenge( const char *nonceHex );
 
 extern	clientConnection_t clc;
 

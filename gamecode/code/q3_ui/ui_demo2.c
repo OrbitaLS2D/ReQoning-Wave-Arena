@@ -177,8 +177,8 @@ static void UI_DemosRestorePosition( void ) {
 ===============
 UI_DemoPlayable
 
-RWA: qtrue for a demo name ending in .dm_66, 67, 68, 71 or 75, the formats
-the engine plays back (demo_protocols in common.c)
+RWA: qtrue for a demo name ending in .dm_75 or .dm_76, the RWA formats
+the engine plays back (demo_protocols in common.c; Q3 66-71 dropped)
 ===============
 */
 static qboolean UI_DemoPlayable( const char *name, int len ) {
@@ -192,7 +192,7 @@ static qboolean UI_DemoPlayable( const char *name, int len ) {
 	}
 	protocol = atoi( name + len - 2 );
 	switch ( protocol ) {
-	case 66: case 67: case 68: case 71: case 75:
+	case 75: case 76:
 		return qtrue;
 	}
 	return qfalse;
@@ -575,8 +575,8 @@ static void UI_DemosFillList( void ) {
 			strcpy( matchname, dentry[i].file_name );
 
 			// strip extension
-			// RWA: .dm_75 (our own recordings) is the one hidden extension
-			if ( len > 6 && !Q_stricmp( matchname + len - 6, ".dm_75" ) )
+			// RWA: .dm_76 (current recordings) is the hidden extension; .dm_75 keeps its extension
+			if ( len > 6 && !Q_stricmp( matchname + len - 6, ".dm_76" ) )
 				matchname[ len-6 ] = '\0';
 		
 			BG_StripColor( matchname );
@@ -603,8 +603,8 @@ static void UI_DemosFillList( void ) {
 
 		len = d->file_nlen;
 		// strip extension
-		// RWA: hide .dm_75 only; other playable formats keep their extension
-		if ( d->file_type == 0 && len > 6 && !Q_stricmp( show_names[i] +  len - 6,".dm_75" ) ) {
+		// RWA: hide .dm_76 only; .dm_75 keeps its extension
+		if ( d->file_type == 0 && len > 6 && !Q_stricmp( show_names[i] +  len - 6,".dm_76" ) ) {
 			memset( show_names[i] +  len - 6, ' ', 6 );
 			len -= 6;
 		}

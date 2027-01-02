@@ -993,9 +993,7 @@ const char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 	else
 		isAdmin = qfalse;
 
-	if ( !isAdmin && G_FilterPacket( value ) ) {
-		return "You are banned from this server.";
-	}
+	// RWA: ban check moved to engine banlist.txt (SV_Admin_CheckConnectBan)
 
 	// we don't check password for bots and local client
 	// NOTE: local client <-> "ip" "localhost"

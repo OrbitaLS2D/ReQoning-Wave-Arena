@@ -37,6 +37,14 @@ based on it: game/g_unlagged.c and cgame/cg_unlagged.c (the file headers
 keep the notice). Unlagged is always on in RWA.
 
 
+Cryptography: Monocypher
+------------------------
+Loup Vaillant - Monocypher 4.0.2 (CC0-1.0 public domain / BSD-2-Clause)
+  https://monocypher.org/
+  engine/code/qcommon/monocypher.{h,c} and monocypher-ed25519.{h,c}
+  License: docs/third-party/monocypher-LICENSE.txt
+
+
 Engine: Quake3e
 ---------------
 Eugene "ec-" - Quake3e

@@ -190,6 +190,10 @@ S_COLOR_VAL "    1 " S_COLOR_HELP "= Mute while minimized"
 "Usage: " S_COLOR_CMD "rcon " S_COLOR_VAL "<command> [args]" S_COLOR_HELP "\n" \
 "Needs " S_COLOR_CVAR "rconPassword" S_COLOR_HELP ". The server runs the command as if typed on its console."
 
+#define help_myid \
+"prints your signed RWA player ID (derived from rwakey in your home folder)\n" \
+"Works offline with no server connection. Back up " S_COLOR_VAL "rwakey " S_COLOR_HELP "to keep your ID."
+
 #define help_connect \
 "connects to a multiplayer server\n" \
 "Usage: " S_COLOR_CMD "connect " S_COLOR_VAL "<address[:port]>"

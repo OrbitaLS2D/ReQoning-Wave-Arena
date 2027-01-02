@@ -404,6 +404,7 @@ typedef enum {
 	G_CVAR_SETDESCRIPTION,
 	G_CVAR_SETHELP,		// RWA: cnq3-style cvar help extension
 	G_CMD_SETHELP,		// RWA: cnq3-style command help extension
+	G_RWA_ADMIN,		// RWA: server-side admin backend extension
 	G_TRAP_GETVALUE = COM_TRAP_GETVALUE
 
 } gameImport_t;

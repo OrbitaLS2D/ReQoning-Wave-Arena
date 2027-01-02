@@ -106,9 +106,80 @@ to their packets, to make it more difficult for malicious servers
 to hi-jack client connections.
 =================
 */
+// RWA: single-use Ed25519 nonce table for OOB connect handshakes
+#define RWA_MAX_ID_CHALLENGES 64
+#define RWA_ID_CHALLENGE_TTL_MS 30000
+
+typedef struct {
+	netadr_t	adr;
+	int			challenge;
+	char		nonce[RWA_ID_NONCE_HEX_SIZE];
+	int			time;
+	qboolean	active;
+} rwaIdChallenge_t;
+
+static rwaIdChallenge_t sv_idChallenges[RWA_MAX_ID_CHALLENGES];
+
+static qboolean SV_CreateIDNonce( const netadr_t *from, int challenge, char outNonce[RWA_ID_NONCE_HEX_SIZE] ) {
+	int i, slot = -1, oldest = 0;
+
+	if ( !RWA_GenerateNonceHex( outNonce ) ) {
+		return qfalse;
+	}
+
+	// Reuse existing slot for same address+challenge, or find free/oldest slot
+	for ( i = 0; i < RWA_MAX_ID_CHALLENGES; i++ ) {
+		if ( sv_idChallenges[i].active && sv_idChallenges[i].challenge == challenge &&
+			NET_CompareAdr( &sv_idChallenges[i].adr, from ) ) {
+			slot = i;
+			break;
+		}
+		if ( !sv_idChallenges[i].active && slot < 0 ) {
+			slot = i;
+		}
+		if ( sv_idChallenges[i].time < sv_idChallenges[oldest].time ) {
+			oldest = i;
+		}
+	}
+	if ( slot < 0 ) {
+		slot = oldest;
+	}
+
+	sv_idChallenges[slot].adr = *from;
+	sv_idChallenges[slot].challenge = challenge;
+	Q_strncpyz( sv_idChallenges[slot].nonce, outNonce, sizeof( sv_idChallenges[slot].nonce ) );
+	sv_idChallenges[slot].time = svs.time;
+	sv_idChallenges[slot].active = qtrue;
+	return qtrue;
+}
+
+static qboolean SV_ConsumeIDNonce( const netadr_t *from, int challenge, char outNonce[RWA_ID_NONCE_HEX_SIZE] ) {
+	int i;
+
+	for ( i = 0; i < RWA_MAX_ID_CHALLENGES; i++ ) {
+		if ( !sv_idChallenges[i].active ) {
+			continue;
+		}
+		if ( svs.time - sv_idChallenges[i].time > RWA_ID_CHALLENGE_TTL_MS || svs.time < sv_idChallenges[i].time ) {
+			sv_idChallenges[i].active = qfalse;
+			Com_Memset( sv_idChallenges[i].nonce, 0, sizeof( sv_idChallenges[i].nonce ) );
+			continue;
+		}
+		if ( sv_idChallenges[i].challenge == challenge && NET_CompareAdr( &sv_idChallenges[i].adr, from ) ) {
+			Q_strncpyz( outNonce, sv_idChallenges[i].nonce, RWA_ID_NONCE_HEX_SIZE );
+			// Single-use: wipe immediately to prevent replay
+			sv_idChallenges[i].active = qfalse;
+			Com_Memset( sv_idChallenges[i].nonce, 0, sizeof( sv_idChallenges[i].nonce ) );
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
 void SV_GetChallenge( const netadr_t *from ) {
 	int		challenge;
 	int		clientChallenge;
+	char		nonceHex[RWA_ID_NONCE_HEX_SIZE];
 
 	// ignore if we are in single player
 #ifndef DEDICATED
@@ -130,8 +201,8 @@ void SV_GetChallenge( const netadr_t *from ) {
 	challenge = SV_CreateChallenge( svs.time >> TS_SHIFT, from );
 
 	if ( Cmd_Argc() < 2 ) {
-		// legacy client query, don't send unneeded information
-		NET_OutOfBandPrint( NS_SERVER, from, "challengeResponse %i", challenge );
+		// RWA: drop legacy Q3 getchallenge queries (no client challenge)
+		return;
 	} else {
 		int sv_proto = com_protocol->integer;
 		if ( sv_proto == DEFAULT_PROTOCOL_VERSION ) {
@@ -142,8 +213,14 @@ void SV_GetChallenge( const netadr_t *from ) {
 		// Grab the client's challenge to echo back (if given)
 		clientChallenge = atoi( Cmd_Argv( 1 ) );
 
-		NET_OutOfBandPrint( NS_SERVER, from, "challengeResponse %i %i %i",
-			challenge, clientChallenge, sv_proto );
+		// RWA: issue fresh one-time random nonce for Ed25519 player ID verification
+		if ( !SV_CreateIDNonce( from, challenge, nonceHex ) ) {
+			Com_Printf( S_COLOR_RED "SV_GetChallenge: OS secure RNG failed\n" );
+			return;
+		}
+
+		NET_OutOfBandPrint( NS_SERVER, from, "challengeResponse %i %i %i %s",
+			challenge, clientChallenge, sv_proto, nonceHex );
 	}
 }
 
@@ -438,8 +515,11 @@ void SV_DirectConnect( const netadr_t *from ) {
 	int			count;
 	int			cl_proto, sv_proto;
 	const char	*ip, *info, *v;
-	qboolean	compat;
 	qboolean	longstr;
+	// RWA: Ed25519 player ID verification state
+	char		idNonce[RWA_ID_NONCE_HEX_SIZE];
+	byte		idPubKey[RWA_ID_PUBKEY_BYTES];
+	char		verifiedId[RWA_ID_HEX_SIZE];
 
 	Com_DPrintf( "SVC_DirectConnect()\n" );
 
@@ -529,8 +609,6 @@ void SV_DirectConnect( const netadr_t *from ) {
 		Com_DPrintf( "    rejected connect from version %i\n", cl_proto );
 		return;
 	}
-	// live connections always use the checksum netchan
-	compat = qfalse;
 
 	v = Info_ValueForKey( userinfo, "qport" );
 	if ( *v == '\0' )
@@ -542,6 +620,21 @@ void SV_DirectConnect( const netadr_t *from ) {
 		return;
 	}
 	qport = atoi( Info_ValueForKey( userinfo, "qport" ) );
+
+	// RWA: verify single-use nonce and Ed25519 signature before accepting or filtering
+	if ( !SV_ConsumeIDNonce( from, challenge, idNonce ) ) {
+		if ( !SVC_RateLimit( &bucket, 10, 200 ) ) {
+			NET_OutOfBandPrint( NS_SERVER, from, "print\nPlayer ID challenge expired or invalid, please reconnect.\n" );
+		}
+		return;
+	}
+	if ( !RWA_VerifyNonceSignature( idNonce, Cmd_Argv( 2 ), Cmd_Argv( 3 ), idPubKey, verifiedId ) ) {
+		if ( !SVC_RateLimit( &bucket, 10, 200 ) ) {
+			NET_OutOfBandPrint( NS_SERVER, from, "print\nPlayer ID verification failed.\n" );
+		}
+		Com_DPrintf( "SV_DirectConnect: rejected %s (invalid Ed25519 signature)\n", NET_AdrToString( from ) );
+		return;
+	}
 
 	// if "client" is present in userinfo and it is a modern client
 	// then assume it can properly decode long strings and protocol extensions
@@ -573,14 +666,24 @@ void SV_DirectConnect( const netadr_t *from ) {
 		return;
 	}
 
-	// run userinfo filter
+	// RWA: overwrite cl_guid with server-verified ID before filtering
+	if ( !Info_SetValueForKey( userinfo, "cl_guid", verifiedId ) ) {
+		if ( !SVC_RateLimit( &bucket, 10, 200 ) ) {
+			NET_OutOfBandPrint( NS_SERVER, from, "print\nUserinfo string length exceeded.\n" );
+		}
+		return;
+	}
+
+	// RWA: check banlist.txt (replaces sv_filter / filter.txt)
 	SV_SetTLD( tld, from, Sys_IsLANAddress( from ) );
 	Info_SetValueForKey( userinfo, "tld", tld );
-	v = SV_RunFilters( userinfo, from );
-	if ( *v != '\0' ) {
-		NET_OutOfBandPrint( NS_SERVER, from, "print\n%s\n", v );
-		Com_DPrintf( "Engine rejected a connection: %s.\n", v );
-		return;
+	{
+		char banMsg[512];
+		if ( SV_Admin_CheckConnectBan( verifiedId, from, banMsg, sizeof( banMsg ) ) ) {
+			NET_OutOfBandPrint( NS_SERVER, from, "print\n%s\n", banMsg );
+			Com_DPrintf( "SV_DirectConnect: rejected banned client %s\n", NET_AdrToString( from ) );
+			return;
+		}
 	}
 
 	// restore burst capacity
@@ -707,9 +810,16 @@ gotnewcl:
 	// save the challenge
 	newcl->challenge = challenge;
 
+	// RWA: lock verified Ed25519 player ID on this client slot
+	newcl->idVerified = qtrue;
+	Com_Memcpy( newcl->idPubKey, idPubKey, sizeof( newcl->idPubKey ) );
+	Q_strncpyz( newcl->verifiedId, verifiedId, sizeof( newcl->verifiedId ) );
+	// RWA: never print owner's ID in server logs/output
+	Com_Printf( "Client %i (%s) verified player ID %s\n", clientNum, NET_AdrToString( from ),
+		SV_Admin_IsIdOwner( newcl->verifiedId ) ? "(OWNER)" : newcl->verifiedId );
+
 	// save the address
-	newcl->compat = compat;
-	Netchan_Setup( NS_SERVER, &newcl->netchan, from, qport, challenge, compat );
+	Netchan_Setup( NS_SERVER, &newcl->netchan, from, qport, challenge );
 
 	// init the netchan queue
 	newcl->netchan_end_queue = &newcl->netchan_start_queue;
@@ -999,6 +1109,22 @@ static void SV_SendClientGameState( client_t *client ) {
 	// NOTE, MRE: all server->client messages now acknowledge
 	// let the client know which reliable clientCommands we have received
 	MSG_WriteLong( &msg, client->lastClientCommand );
+
+	// RWA: on every map change, issue a fresh one-time nonce to re-verify the client's Ed25519 key (bots skip)
+	if ( client->netchan.remoteAddress.type != NA_BOT ) {
+		if ( client->idNeedReauth ) {
+			if ( !RWA_GenerateNonceHex( client->idNonce ) ) {
+				SV_DropClient( client, "Server RNG error during player ID verification." );
+				return;
+			}
+			client->idNeedReauth = qfalse;
+			client->idReauthPending = qtrue;
+			client->idReauthSentTime = svs.time;
+			SV_SendServerCommand( client, "rwa_auth %s", client->idNonce );
+		} else if ( client->idReauthPending ) {
+			SV_SendServerCommand( client, "rwa_auth %s", client->idNonce );
+		}
+	}
 
 	// send any server commands waiting to be sent first.
 	// we have to do this cause we send the client->reliableSequence
@@ -1729,6 +1855,7 @@ void SV_UserinfoChanged( client_t *cl, qboolean updateUserinfo, qboolean runFilt
 	int	i;
 
 	if ( cl->netchan.remoteAddress.type == NA_BOT ) {
+		Info_RemoveKey( cl->userinfo, "cl_guid" );	// RWA: bots have no signed player ID
 		cl->lastSnapshotTime = svs.time - 9999; // generate a snapshot immediately
 		cl->snapshotMsec = 1000 / sv_fps->integer;
 		cl->rate = 0;
@@ -1817,15 +1944,22 @@ void SV_UserinfoChanged( client_t *cl, qboolean updateUserinfo, qboolean runFilt
 		return;
 	}
 
+	// RWA: lock cl_guid server-side to the verified Ed25519 player ID (client cannot spoof/change it)
+	if ( cl->idVerified ) {
+		if ( !Info_SetValueForKey( cl->userinfo, "cl_guid", cl->verifiedId ) ) {
+			SV_DropClient( cl, "userinfo string length exceeded" );
+			return;
+		}
+	} else {
+		Info_RemoveKey( cl->userinfo, "cl_guid" );
+	}
+
 	Info_SetValueForKey( cl->userinfo, "tld", cl->tld );
 
-	if ( runFilter )
-	{
-		val = SV_RunFilters( cl->userinfo, &cl->netchan.remoteAddress );
-		if ( *val != '\0' )
-		{
-			SV_DropClient( cl, val );
-		}
+	// RWA: record verified human player's alias in aliases.txt (bots excluded)
+	(void)runFilter;
+	if ( cl->idVerified && cl->netchan.remoteAddress.type != NA_BOT && cl->name[0] ) {
+		SV_Admin_RecordAlias( cl->verifiedId, cl->name );
 	}
 }
 
@@ -1936,8 +2070,36 @@ typedef struct {
 	void (*func)( client_t *cl );
 } ucmd_t;
 
+/*
+==================
+SV_VerifyPlayerID_f
+
+RWA: verify client's Ed25519 signature over the map-change re-auth nonce
+==================
+*/
+static void SV_VerifyPlayerID_f( client_t *cl ) {
+	byte pubkey[RWA_ID_PUBKEY_BYTES];
+
+	if ( cl->netchan.remoteAddress.type == NA_BOT || !cl->idReauthPending ) {
+		return;
+	}
+
+	if ( !RWA_VerifyNonceSignature( cl->idNonce, Cmd_Argv( 1 ), Cmd_Argv( 2 ), pubkey, NULL ) ||
+		!RWA_PubKeysEqual( pubkey, cl->idPubKey ) ) {
+		Com_Memset( cl->idNonce, 0, sizeof( cl->idNonce ) );
+		cl->idReauthPending = qfalse;
+		SV_DropClient( cl, "Player ID verification failed." );
+		return;
+	}
+
+	// Single-use nonce verified and consumed
+	Com_Memset( cl->idNonce, 0, sizeof( cl->idNonce ) );
+	cl->idReauthPending = qfalse;
+}
+
 static const ucmd_t ucmds[] = {
 	{"userinfo", SV_UpdateUserinfo_f},
+	{"rwa_auth", SV_VerifyPlayerID_f},
 	{"disconnect", SV_Disconnect_f},
 	{"cp", SV_VerifyPaks_f},
 	{"vdr", SV_ResetPureClient_f},
@@ -2148,6 +2310,10 @@ static void SV_UserMove( client_t *cl, msg_t *msg, qboolean delta ) {
 	// if this is the first usercmd we have received
 	// this gamestate, put the client into the world
 	if ( cl->state == CS_PRIMED ) {
+		// RWA: block entering world until map-change Ed25519 re-verification completes
+		if ( cl->idReauthPending ) {
+			return;
+		}
 		if ( sv.pure != 0 && !cl->gotCP ) {
 			// we didn't get a cp yet, don't assume anything and just send the gamestate all over again
 			if ( !SVC_RateLimit( &cl->gamestate_rate, 1, 1000 ) ) {

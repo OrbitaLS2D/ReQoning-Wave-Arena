@@ -280,7 +280,33 @@ static void Main_MenuDraw( void ) {
 skipBanner:
 	if (strlen(s_errorMessage.errorMessage))
 	{
-		UI_DrawProportionalString_AutoWrapped( 320, 192, 600, 20, s_errorMessage.errorMessage, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
+		// RWA: framed multi-line disconnect / kick / ban screen
+		vec4_t boxBg = { 0.05f, 0.08f, 0.12f, 0.90f };
+		vec4_t boxBorder = { 0.55f, 0.72f, 0.86f, 0.95f };
+		vec4_t hintColor = { 0.75f, 0.82f, 0.90f, 1.0f };
+		char lineBuf[256];
+		const char *p = s_errorMessage.errorMessage;
+		int drawY = 176;
+		int boxX = 48, boxY = 148, boxW = 544, boxH = 184;
+
+		UI_FillRect( boxX, boxY, boxW, boxH, boxBg );
+		UI_DrawRect( boxX, boxY, boxW, boxH, boxBorder );
+
+		while ( *p && drawY < boxY + boxH - 36 ) {
+			int len = 0;
+			while ( *p && *p != '\n' && len < (int)sizeof( lineBuf ) - 1 ) {
+				lineBuf[len++] = *p++;
+			}
+			lineBuf[len] = '\0';
+			if ( *p == '\n' ) p++;
+			if ( lineBuf[0] ) {
+				UI_DrawProportionalString_AutoWrapped( 320, drawY, boxW - 36, 20, lineBuf, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, menu_text_color );
+				drawY += 28 + ( ( len > 48 ) ? 20 : 0 );
+			} else {
+				drawY += 12;
+			}
+		}
+		UI_DrawString( 320, boxY + boxH - 22, "Press any key or click to continue", UI_CENTER|UI_SMALLFONT, hintColor );
 	}
 	else
 	{

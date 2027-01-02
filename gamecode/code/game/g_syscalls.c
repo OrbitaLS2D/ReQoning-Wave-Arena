@@ -780,3 +780,8 @@ void trap_Cvar_SetHelp( const char *var_name, const char *help ) {	// RWA
 void trap_Cmd_SetHelp( const char *cmd_name, const char *help ) {	// RWA
 	if ( dll_trap_Cmd_SetHelp ) syscall( dll_trap_Cmd_SetHelp, cmd_name, help );
 }
+
+int trap_RWA_Admin( int op, int a1, int a2, const char *s1, const char *s2, char *out, int outSize ) {	// RWA
+	if ( dll_trap_RWA_Admin ) return syscall( dll_trap_RWA_Admin, op, a1, a2, s1, s2, out, outSize );
+	return 0;
+}
