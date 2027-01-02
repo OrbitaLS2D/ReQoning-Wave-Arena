@@ -324,8 +324,6 @@ typedef struct {
 	int pingUpdateSource;		// source currently pinging or updating
 
 	// update server info
-	netadr_t	updateServer;
-	char		updateChallenge[MAX_TOKEN_CHARS];
 	char		updateInfoString[MAX_INFO_STRING];
 
 	// rendering info

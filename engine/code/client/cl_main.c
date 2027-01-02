@@ -28,7 +28,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 cvar_t	*cl_noprint;
 cvar_t	*cl_debugMove;
-cvar_t	*cl_motd;
 
 #ifdef USE_RENDERER_DLOPEN
 static cvar_t *cl_renderer;
@@ -53,8 +52,6 @@ cvar_t	*cl_forceavidemo;
 cvar_t	*cl_aviPipeFormat;
 
 cvar_t	*cl_activeAction;
-
-cvar_t	*cl_motdString;
 
 cvar_t	*cl_allowDownload;
 #ifdef USE_CURL
@@ -1325,45 +1322,7 @@ void CL_ForwardCommandToServer( const char *string ) {
 }
 
 
-/*
-===================
-CL_RequestMotd
-
-===================
-*/
-#if 0
-static void CL_RequestMotd( void ) {
-	char		info[MAX_INFO_STRING];
-
-	if ( !cl_motd->integer ) {
-		return;
-	}
-	Com_Printf( "Resolving %s\n", UPDATE_SERVER_NAME );
-	if ( !NET_StringToAdr( UPDATE_SERVER_NAME, &cls.updateServer, NA_IP ) ) {
-		Com_Printf( "Couldn't resolve address\n" );
-		return;
-	}
-	cls.updateServer.port = BigShort( PORT_UPDATE );
-	Com_Printf( "%s resolved to %i.%i.%i.%i:%i\n", UPDATE_SERVER_NAME,
-		cls.updateServer.ip[0], cls.updateServer.ip[1],
-		cls.updateServer.ip[2], cls.updateServer.ip[3],
-		BigShort( cls.updateServer.port ) );
-
-	info[0] = 0;
-	// NOTE TTimo xoring against Com_Milliseconds, otherwise we may not have a true randomization
-	// only srand I could catch before here is tr_noise.c l:26 srand(1001)
-	// https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=382
-	// NOTE: the Com_Milliseconds xoring only affects the lower 16-bit word,
-	//   but I decided it was enough randomization
-	Com_sprintf( cls.updateChallenge, sizeof( cls.updateChallenge ), "%i", ((rand() << 16) ^ rand()) ^ Com_Milliseconds());
-
-	Info_SetValueForKey( info, "challenge", cls.updateChallenge );
-	Info_SetValueForKey( info, "renderer", cls.glconfig.renderer_string );
-	Info_SetValueForKey( info, "version", com_version->string );
-
-	NET_OutOfBandPrint( NS_CLIENT, &cls.updateServer, "getmotd \"%s\"\n", info );
-}
-#endif
+// RWA: removed id's unused global MOTD request; server MOTD (g_motd) is separate.
 
 /*
 ======================================================================
@@ -2298,35 +2257,6 @@ static void CL_CheckForResend( void ) {
 
 /*
 ===================
-CL_MotdPacket
-===================
-*/
-static void CL_MotdPacket( const netadr_t *from ) {
-	const char *challenge;
-	const char *info;
-
-	// if not from our server, ignore it
-	if ( !NET_CompareAdr( from, &cls.updateServer ) ) {
-		return;
-	}
-
-	info = Cmd_Argv(1);
-
-	// check challenge
-	challenge = Info_ValueForKey( info, "challenge" );
-	if ( strcmp( challenge, cls.updateChallenge ) ) {
-		return;
-	}
-
-	challenge = Info_ValueForKey( info, "motd" );
-
-	Q_strncpyz( cls.updateInfoString, info, sizeof( cls.updateInfoString ) );
-	Cvar_Set( "cl_motdString", challenge );
-}
-
-
-/*
-===================
 CL_InitServerInfo
 ===================
 */
@@ -2702,11 +2632,7 @@ static qboolean CL_ConnectionlessPacket( const netadr_t *from, msg_t *msg ) {
 		return fromserver;
 	}
 
-	// global MOTD from id
-	if ( !Q_stricmp(c, "motd") ) {
-		CL_MotdPacket( from );
-		return qfalse;
-	}
+	// RWA: removed the out-of-band handler for id's global MOTD.
 
 	// print string from server
 	if ( !Q_stricmp(c, "print") ) {
@@ -3896,8 +3822,6 @@ void CL_Init( void ) {
 	//
 	cl_noprint = Cvar_Get( "cl_noprint", "0", 0 );
 	Cvar_SetDescription( cl_noprint, "Disable printing of information in the console." );
-	cl_motd = Cvar_Get( "cl_motd", "1", 0 );
-	Cvar_SetDescription( cl_motd, "Toggle the display of the 'Message of the day'. When Quake 3 Arena starts a map up, it sends the GL_RENDERER string to the Message Of The Day server at id. This responds back with a message of the day to the client." );
 
 	cl_timeout = Cvar_Get( "cl_timeout", "200", 0 );
 	Cvar_CheckRange( cl_timeout, "5", NULL, CV_INTEGER );
@@ -3966,9 +3890,6 @@ void CL_Init( void ) {
 	// init cg_autoswitch so the ui will have it correctly even
 	// if the cgame hasn't been started
 	Cvar_Get ("cg_autoswitch", "1", CVAR_ARCHIVE);
-
-	cl_motdString = Cvar_Get( "cl_motdString", "", CVAR_ROM );
-	Cvar_SetDescription( cl_motdString, "Message of the day string from id's master server, it is a read only variable." );
 
 	cv = Cvar_Get( "cl_maxPing", "800", CVAR_ARCHIVE_ND );
 	Cvar_CheckRange( cv, "100", "999", CV_INTEGER );

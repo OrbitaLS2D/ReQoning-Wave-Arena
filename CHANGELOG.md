@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Engine: removed id's unused global MOTD code and its display on the connect screen, along with `cl_motd` and `cl_motdString`. The server MOTD (`g_motd`) is unchanged.
 - Bot orders: the team task commands now match Quake Live. `taskOffense`, `taskDefense`, `taskPatrol`, `taskCamp`, `taskFollow`, `taskRetrieve` and `taskEscort` also tell your team in team chat, and the new `taskOwnFlag` says "I've got the flag!". The new `nextOrder` cycles a pending order and gives it after 3 seconds, `confirmOrder` gives it right away and `denyOrder` cancels it; the team leader gives the order to the whole team, otherwise it sets your own task. Your bot teammates react to your task (for example, more bots defend when you go on offense) and reply in team chat. Bots also answer "who is the leader", "I am the leader", "I quit being the leader" and "what is my job", and escort a teammate who says they have the flag.
 - Bot team chat: in Capture the Flag and One Flag CTF, bots call out flag events in team chat, such as "I've got the enemy flag!", "Enemy has our flag! <player> is carrying our flag.", "Getting our flag back.", "Escorting <player>." and "Base under attack!". Each bot and each team has a short cooldown so the chat does not get spammy.
 - Menus: the Team Orders entry is removed from the in-game menu, the Practice Esc menu and the Controls binds, as in Quake Live. The task and order commands can still be bound from the console. The unused single-player `spWin` and `spLose` commands are removed.

@@ -59,7 +59,6 @@ side areas through uis.screenXmin/screenXmax without changing the scale.
 */
 
 #define RWACS_STATUS	124		// connection status
-#define RWACS_MOTD		422
 #define RWACS_WIDTH		320		// header divider and download progress width
 
 static vec4_t rwacs_dim		= { 0.62f, 0.72f, 0.82f, 1.00f };
@@ -249,12 +248,7 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 		UI_DrawProportionalString_AutoWrapped( fx, RWACS_STATUS + 24, 560, 20, cstate.messageString, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, color_menu );
 	}
 
-	// global MOTD while connecting, directly over the background
-	Q_strncpyz( buf, Info_ValueForKey( cstate.updateInfoString, "motd" ), sizeof( buf ) );
-	if ( buf[0] ) {
-		UI_RWAFit( buf, 608, UI_SMALLFONT, qfalse );
-		UI_DrawProportionalString( fx, RWACS_MOTD, buf, UI_CENTER|UI_SMALLFONT|UI_DROPSHADOW, rwacs_dim );
-	}
+	// RWA: removed id's global MOTD display from the connect screen.
 
 	// connection status below the header
 	switch ( cstate.connState ) {

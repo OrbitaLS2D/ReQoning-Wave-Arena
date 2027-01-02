@@ -444,9 +444,6 @@ cl_aviFrameRate <1-1000> ; cl_aviMotionJpeg <0|1> ; cl_forceavidemo <0|1> ; cl_a
 activeAction <commands>  [default: ""; flags: not saved]
     Commands run on the first frame of play, then cleared.
 
-cl_motd <0|1>  [default: 1; flags: none]
-    Registered but unused.
-
 cl_conXOffset <pixels> ; cl_conColor <R G B A>  [default: 0, ""; flags: none]
     cl_conXOffset moves notification lines right in pixels. cl_conColor sets console background as
     red, green, blue and alpha (0..255); use seta to save it.
